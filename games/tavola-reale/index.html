@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Tavola Reale</title>
+<style>
+  :root {
+    --bg: #22180e;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #f2c86a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #8a2a1a, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay .menuList { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; max-width: 600px; font-size: 13px; color: var(--muted); }
+  #overlay .menuList span { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 4px 9px; }
+  #overlay .menuList b { color: var(--gold); }
+  #overlay .upgs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button.upg { display: flex; flex-direction: column; gap: 3px; width: 170px; text-align: center; letter-spacing: 0.3px; font-size: 13px; }
+  #overlay button.upg span { font-weight: 600; font-size: 12px; color: var(--muted); }
+  #overlay button.upg:disabled { opacity: 0.4; cursor: default; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+    #overlay .menuList { font-size: 11px; gap: 4px; }
+    #overlay button.upg { width: 150px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "il computer muove spesso a caso", level: 0 },
+    normale:   { label: "NORMALE",   color: "#f2c86a", desc: "il computer costruisce punti e corre verso casa", level: 1 },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "il computer conta i tiri che possono colpirlo e non lascia pedine scoperte", level: 2 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "tavola-difficulty";
+  const bestKey = (id) => `tavola-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- The rules ----------
+  // pts[i] > 0 white (you), < 0 black; white moves from 23 down to 0 (home 0-5) and bears off below 0.
+  // A move is {from, to}: from 24 is the bar, to -1 is off.
+  function initial() {
+    const pts = Array(24).fill(0);
+    pts[23] = 2; pts[12] = 5; pts[7] = 3; pts[5] = 5;
+    pts[0] = -2; pts[11] = -5; pts[16] = -3; pts[18] = -5;
+    return { pts, bar: [0, 0], off: [0, 0] }; // [white, black]
+  }
+  const clone = (s) => ({ pts: s.pts.slice(), bar: s.bar.slice(), off: s.off.slice() });
+  // the same position seen from black: colours swapped and the board turned round
+  const mirror = (s) => ({ pts: s.pts.map((_, i) => -s.pts[23 - i]), bar: [s.bar[1], s.bar[0]], off: [s.off[1], s.off[0]] });
+  const canBearOff = (s) => s.bar[0] === 0 && s.pts.every((x, i) => i < 6 || x <= 0);
+  function stepsFor(s, d) {
+    const out = [];
+    if (s.bar[0] > 0) { const t = 24 - d; if (s.pts[t] >= -1) out.push({ from: 24, to: t }); return out; }
+    const bear = canBearOff(s);
+    for (let p = 0; p < 24; p++) {
+      if (s.pts[p] <= 0) continue; const t = p - d;
+      if (t >= 0) { if (s.pts[t] >= -1) out.push({ from: p, to: t }); }
+      else if (bear) { if (t === -1) out.push({ from: p, to: -1 }); else { let higher = false; for (let q = p + 1; q < 6; q++) if (s.pts[q] > 0) higher = true; if (!higher) out.push({ from: p, to: -1 }); } }
+    }
+    return out;
+  }
+  function apply(s, m) {
+    const n = clone(s);
+    if (m.from === 24) n.bar[0]--; else n.pts[m.from]--;
+    if (m.to === -1) n.off[0]++;
+    else { if (n.pts[m.to] === -1) { n.pts[m.to] = 0; n.bar[1]++; m.hit = true; } n.pts[m.to]++; }
+    return n;
+  }
+  const keyOf = (s) => s.pts.join(",") + "|" + s.bar + "|" + s.off;
+  // every legal way to play a roll, keeping only those that use as many dice as possible
+  function sequences(s, dice) {
+    const res = new Map();
+    const orders = dice.length === 2 && dice[0] !== dice[1] ? [dice, [dice[1], dice[0]]] : [dice];
+    const rec = (st, left, steps, used) => {
+      let any = false;
+      if (left.length) for (const m of stepsFor(st, left[0])) { any = true; const mm = { ...m, die: left[0] }; const n = apply(st, mm); rec(n, left.slice(1), [...steps, mm], used.concat(left[0])); }
+      if (!any) { const k = keyOf(st) + "#" + steps.length; if (!res.has(k)) res.set(k, { steps, end: st, used }); }
+    };
+    for (const o of orders) rec(s, o, [], []);
+    let list = [...res.values()]; const maxN = Math.max(0, ...list.map((x) => x.steps.length));
+    list = list.filter((x) => x.steps.length === maxN);
+    if (maxN === 1 && dice.length === 2 && dice[0] !== dice[1]) { const big = Math.max(...dice); if (list.some((x) => x.used[0] === big)) list = list.filter((x) => x.used[0] === big); }
+    return list;
+  }
+  const pips = (s) => { let w = s.bar[0] * 25, b = s.bar[1] * 25; for (let i = 0; i < 24; i++) { if (s.pts[i] > 0) w += s.pts[i] * (i + 1); else if (s.pts[i] < 0) b += -s.pts[i] * (24 - i); } return [w, b]; };
+
+  // ---------- The computer (thinks as white on a mirrored board) ----------
+  function shotsAt(s, p) {
+    // how many of the 36 rolls let black hit a white blot on p
+    let hits = 0;
+    for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) {
+      let ok = false; const tryFrom = (q) => q >= 0 && q < 24 && s.pts[q] < 0;
+      const ds = a === b ? [a, 2 * a, 3 * a, 4 * a] : [a, b, a + b];
+      for (const d of ds) { const q = p - d; if (s.bar[1] > 0 ? q === -1 : tryFrom(q)) { ok = true; break; } }
+      if (ok) hits++;
+    }
+    return hits;
+  }
+  function evaluate(s, level) {
+    const [pw, pb] = pips(s); let v = (pb - pw) * 1.0;
+    v += s.off[0] * 6 + s.bar[1] * 14 - s.bar[0] * 14;
+    let run = 0, best = 0;
+    for (let i = 0; i < 24; i++) {
+      const x = s.pts[i];
+      if (x >= 2) { v += i < 6 ? 4 + (i >= 3 ? 2 : 0) : i < 12 ? 2.5 : 1; if (i === 6 || i === 4) v += 2; run++; best = Math.max(best, run); }
+      else run = 0;
+      if (x === 1) {
+        const anyBlack = s.pts.some((y, j) => y < 0 && j < i) || s.bar[1] > 0;
+        if (anyBlack) v -= level >= 2 ? shotsAt(s, i) / 36 * (8 + (24 - i) * 0.6) : 3 + (i > 11 ? 1 : 0);
+      }
+      if (x > 3) v -= (x - 3) * 0.6;
+    }
+    v += best >= 3 ? best * best * 0.8 : 0;
+    return v;
+  }
+  function cpuChoose(seqs, level) {
+    if (!seqs.length) return null;
+    if (level === 0 && Math.random() < 0.6) return seqs[Math.floor(Math.random() * seqs.length)];
+    let best = seqs[0], bv = -1e9;
+    for (const q of seqs) { const v = evaluate(q.end, level) + Math.random() * (level === 0 ? 6 : 0.3); if (v > bv) { bv = v; best = q; } }
+    return best;
+  }
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, portrait = false, pxRatio = 1;
+  // the board is laid out in a 600×330 frame; in portrait the frame is turned a quarter
+  const BW = 600, BH = 330;
+  let FX = 0, FY = 0, SC = 1;
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    SC = portrait ? 0.92 : 0.94; FX = portrait ? 28 : 36; FY = portrait ? 38 : 28;
+  }
+  window.addEventListener("resize", () => syncControls());
+  const map = (x, y) => (portrait ? { x: FX + (BH - y) * SC, y: FY + x * SC } : { x: FX + x * SC, y: FY + y * SC });
+  const unmap = (sx, sy) => (portrait ? { x: (sy - FY) / SC, y: BH - (sx - FX) / SC } : { x: (sx - FX) / SC, y: (sy - FY) / SC });
+  const pointX = (i) => (i < 6 ? 520 - i * 40 : i < 12 ? 240 - (i - 6) * 40 : i < 18 ? 40 + (i - 12) * 40 : 320 + (i - 18) * 40);
+  const top = (i) => i >= 12;
+  const R = 16.5;
+  function checkerPos(i, k) { const x = pointX(i), kk = Math.min(k, 4); return top(i) ? { x, y: 15 + R + kk * 2 * R } : { x, y: 315 - R - kk * 2 * R }; }
+  const barPos = (who, k) => ({ x: 280, y: who === 0 ? 205 + k * 2 * R * 0.8 : 125 - k * 2 * R * 0.8 });
+  const OFF = { x: 548, w: 44 };
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function tone(freq, dur, type = "square", vol = 0.03, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    dice: () => { for (let i = 0; i < 7; i++) tone(700 + Math.random() * 900, 0.03, "square", 0.02, i * 0.06); },
+    move: () => { tone(380, 0.05, "triangle", 0.05); tone(200, 0.06, "sine", 0.04); },
+    hit: () => { tone(220, 0.08, "square", 0.04); tone(120, 0.15, "triangle", 0.05, 0.05); },
+    off: () => tone(880, 0.08, "triangle", 0.04),
+    none: () => tone(200, 0.2, "triangle", 0.035),
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.2, "triangle", 0.045, i * 0.1)),
+    lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.32, "triangle", 0.04, i * 0.16)),
+  };
+
+  // ---------- State ----------
+  let state = "menu", menu = null, pausedFrom = null, clock = 0;
+  let S = initial(), turn = 0, phase = "roll", dice = [], left = [], seqs = [], done = [], startS = null, sel = null, targets = [], cpuPlan = null, cpuT = 0, rollT = 0, msg = "", msgT = 0, hitsGiven = 0, lastMoves = [];
+  function startGame() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    S = initial(); turn = 0; phase = "roll"; dice = []; left = []; done = []; sel = null; targets = []; hitsGiven = 0; lastMoves = [];
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+    say("Tira i dadi!", 2);
+  }
+  function say(t, d = 2) { msg = t; msgT = d; }
+  function roll() {
+    if (state !== "play" || phase !== "roll" || turn !== 0) return;
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+    dice = [a, b]; left = a === b ? [a, a, a, a] : [a, b]; rollT = 0.6; sfx.dice(); phase = "rolling";
+  }
+  function afterRoll() {
+    if (turn === 0) {
+      startS = clone(S); done = []; seqs = sequences(S, left);
+      if (!seqs.length || !seqs[0].steps.length) { say("Nessuna mossa possibile con questi dadi", 2); sfx.none(); phase = "pass"; cpuT = 1.6; return; }
+      phase = "move"; sel = null; targets = [];
+    } else {
+      const M = mirror(S), q = sequences(M, left);
+      if (!q.length || !q[0].steps.length) { say("Il computer non può muovere", 1.8); phase = "pass"; cpuT = 1.6; return; }
+      cpuPlan = cpuChoose(q, diff.level).steps.slice(); phase = "cpumove"; cpuT = 0.5;
+    }
+  }
+  // the moves still possible from here: first steps of the legal sequences that match what was already played
+  function nextSteps() {
+    const n = done.length, out = [];
+    for (const q of seqs) {
+      if (q.steps.length <= n) continue;
+      let ok = true; for (let k = 0; k < n; k++) if (q.steps[k].from !== done[k].from || q.steps[k].to !== done[k].to || q.steps[k].die !== done[k].die) { ok = false; break; }
+      if (ok) out.push(q.steps[n]);
+    }
+    return out;
+  }
+  function select(from) {
+    const opts = nextSteps().filter((m) => m.from === from);
+    if (!opts.length) { sel = null; targets = []; return; }
+    sel = from; targets = opts;
+  }
+  function moveTo(to) {
+    const opts = targets.filter((m) => m.to === to); if (!opts.length) return;
+    // with two dice that reach the same place by different routes, play the smaller die first
+    const m = opts.sort((a, b) => a.die - b.die)[0];
+    const mm = { from: m.from, to: m.to, die: m.die }; S = apply(S, mm); done.push(mm); lastMoves.push({ who: 0, ...mm });
+    if (mm.hit) { sfx.hit(); hitsGiven++; if (hitsGiven >= 3) feat("colpi"); } else mm.to === -1 ? sfx.off() : sfx.move();
+    const i = left.indexOf(m.die); if (i >= 0) left.splice(i, 1);
+    sel = null; targets = [];
+    if (checkWin()) return;
+    if (!nextSteps().length) { phase = "endturn"; cpuT = 0.6; }
+    else if (S.bar[0] > 0) select(24);
+  }
+  function undo() { if (phase !== "move" && phase !== "endturn") return; S = clone(startS); done = []; left = dice[0] === dice[1] ? [dice[0], dice[0], dice[0], dice[0]] : dice.slice(); lastMoves = lastMoves.filter((m) => m.who !== 0 || false); phase = "move"; sel = null; targets = []; if (S.bar[0] > 0) select(24); tone(500, 0.05, "triangle", 0.03); }
+  function cpuStep() {
+    const m = cpuPlan.shift(); const M = apply(mirror(S), m); S = mirror(M);
+    const real = { from: m.from === 24 ? 24 : 23 - m.from, to: m.to === -1 ? -1 : 23 - m.to, die: m.die };
+    lastMoves.push({ who: 1, ...real });
+    m.hit ? sfx.hit() : m.to === -1 ? sfx.off() : sfx.move();
+    const i = left.indexOf(m.die); if (i >= 0) left.splice(i, 1);
+    if (checkWin()) return;
+    if (!cpuPlan.length) { phase = "endturn"; cpuT = 0.8; } else cpuT = 0.55;
+  }
+  function endTurn() { turn = 1 - turn; dice = []; left = []; sel = null; targets = []; if (turn === 0) { phase = "roll"; lastMoves = lastMoves.filter((m) => m.who === 1); } else { lastMoves = lastMoves.filter((m) => m.who === 0); phase = "cpuroll"; cpuT = 0.7; } }
+  function checkWin() {
+    if (S.off[0] === 15 || S.off[1] === 15) {
+      const winner = S.off[0] === 15 ? 0 : 1, loser = 1 - winner;
+      // gammon: the loser has not borne off any; backgammon: and still has a checker on the bar or in the winner's home
+      let mult = 1;
+      if (S.off[loser] === 0) { mult = 2; const inHome = winner === 0 ? S.pts.some((x, i) => x < 0 && i < 6) : S.pts.some((x, i) => x > 0 && i > 17); if (S.bar[loser] > 0 || inHome) mult = 3; }
+      state = "ending"; setTimeout(() => endGame(winner, mult), 900); return true;
+    }
+    return false;
+  }
+  function endGame(winner, mult) {
+    state = "play"; const [pw, pb] = pips(S);
+    let score;
+    if (winner === 0) { score = 1000 * mult + pb * 3; sfx.win(); if (mult >= 2) feat("gammon"); if (difficulty === "difficile") feat("campione"); }
+    else { score = S.off[0] * 50; sfx.lose(); }
+    gameOver(winner, mult, false, score);
+  }
+  function gameOver(winner, mult, quit = false, score = 0) {
+    if (state === "over") return;
+    state = "over";
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = !quit && score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    const kind = mult === 3 ? " con un backgammon (vale tre)" : mult === 2 ? " con un gammon (vale doppio)" : "";
+    menu = () => showOverlay(
+      (quit ? `<h2 class="lose">PARTITA SOSPESA</h2><p>Le pedine tornano nella tavola.</p>` : winner === 0 ? `<h2>HAI VINTO!</h2><p>Tutte le tue pedine sono uscite${kind}.</p>` : `<h2 class="lose">HA VINTO IL COMPUTER</h2><p>Le sue pedine sono uscite tutte${kind}; tu ne hai portate fuori ${S.off[0]}.</p>`) +
+      `<p>Punti: <b>${nf(quit ? 0 : score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>NUOVA PARTITA</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; msgT = Math.max(0, msgT - dt);
+    if (state !== "play") return;
+    if (phase === "rolling") { rollT -= dt; if (rollT <= 0) afterRoll(); }
+    else if (phase === "cpuroll") { cpuT -= dt; if (cpuT <= 0) { const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6); dice = [a, b]; left = a === b ? [a, a, a, a] : [a, b]; rollT = 0.6; sfx.dice(); phase = "rolling"; } }
+    else if (phase === "cpumove") { cpuT -= dt; if (cpuT <= 0) cpuStep(); }
+    else if (phase === "endturn" && turn === 1) { cpuT -= dt; if (cpuT <= 0) endTurn(); }
+    else if (phase === "endturn" && turn === 0) { cpuT -= dt; if (cpuT <= 0) endTurn(); }
+    else if (phase === "pass") { cpuT -= dt; if (cpuT <= 0) endTurn(); }
+  }
+
+  // ---------- Drawing ----------
+  function poly(pts) { ctx.beginPath(); pts.forEach(([x, y], i) => { const p = map(x, y); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); }
+  function rectB(x, y, w, h) { poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]); }
+  function checker(x, y, white, hi) {
+    const p = map(x, y);
+    const R2 = R * SC; ctx.beginPath(); ctx.arc(p.x + 1, p.y + 2, R2, 0, TAU); ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y, R2, 0, TAU); const g = ctx.createRadialGradient(p.x - 5, p.y - 6, 2, p.x, p.y, R2); if (white) { g.addColorStop(0, "#fffaf0"); g.addColorStop(1, "#d8ccb4"); } else { g.addColorStop(0, "#d84a3a"); g.addColorStop(1, "#7a1a12"); } ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = white ? "#8a7a5a" : "#4a0a06"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(p.x, p.y, R2 * 0.62, 0, TAU); ctx.strokeStyle = white ? "rgba(120,100,70,0.5)" : "rgba(255,180,160,0.35)"; ctx.stroke();
+    if (hi) { ctx.beginPath(); ctx.arc(p.x, p.y, R2 + 3, 0, TAU); ctx.strokeStyle = "#7ee0a0"; ctx.lineWidth = 3; ctx.stroke(); }
+  }
+  function die(x, y, v, s, used) {
+    ctx.globalAlpha = used ? 0.35 : 1;
+    ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, s * 0.18); ctx.fillStyle = "#fffaf0"; ctx.fill(); ctx.strokeStyle = "#8a7a5a"; ctx.lineWidth = 1.2; ctx.stroke();
+    const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[v];
+    ctx.fillStyle = "#2a1a10"; for (const [a, b] of P) { ctx.beginPath(); ctx.arc(x + a * s * 0.26, y + b * s * 0.26, s * 0.09, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    ctx.fillStyle = "#22180e"; ctx.fillRect(0, 0, W, H);
+    // the board: wooden frame, felt, triangles, bar and the tray
+    rectB(-8, -8, BW + 16, BH + 16); ctx.fillStyle = "#5a3418"; ctx.fill();
+    rectB(0, 0, 540, BH); ctx.fillStyle = "#2a5a3a"; ctx.fill();
+    rectB(260, 0, 40, BH); ctx.fillStyle = "#4a2a12"; ctx.fill();
+    rectB(OFF.x, 0, OFF.w, BH); ctx.fillStyle = "#3a2210"; ctx.fill();
+    for (let i = 0; i < 24; i++) {
+      const x = pointX(i), up = top(i);
+      poly(up ? [[x - 20, 0], [x + 20, 0], [x, 145]] : [[x - 20, BH], [x + 20, BH], [x, BH - 145]]);
+      ctx.fillStyle = i % 2 ? "#e8d4a8" : "#a83a2a"; ctx.fill();
+      // point numbers from your side
+      const lp = map(x, up ? -1 : BH + 1); ctx.fillStyle = "rgba(255,230,190,0.5)"; ctx.font = "700 8px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      { const q = map(x, up ? -4 : BH + 4); ctx.fillText(i + 1, q.x, q.y); }
+    }
+    const playing = state === "play" || state === "paused" || state === "ending";
+    // target highlights
+    for (const m of targets) {
+      if (m.to === -1) { rectB(OFF.x + 2, 170, OFF.w - 4, 158); ctx.fillStyle = `rgba(126,224,160,${0.35 + 0.2 * Math.sin(clock * 6)})`; ctx.fill(); continue; }
+      const x = pointX(m.to), up = top(m.to); poly(up ? [[x - 20, 0], [x + 20, 0], [x, 145]] : [[x - 20, BH], [x + 20, BH], [x, BH - 145]]); ctx.fillStyle = `rgba(126,224,160,${0.35 + 0.2 * Math.sin(clock * 6)})`; ctx.fill();
+    }
+    // last moves
+    for (const m of lastMoves) { if (m.to < 0) continue; const x = pointX(m.to), up = top(m.to); const p = map(x, up ? 3 : BH - 3); ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, TAU); ctx.fillStyle = m.who === 0 ? "#fff" : "#ff7a6a"; ctx.fill(); }
+    // checkers
+    const movable = playing && turn === 0 && phase === "move" ? new Set(nextSteps().map((m) => m.from)) : new Set();
+    for (let i = 0; i < 24; i++) {
+      const n = Math.abs(S.pts[i]); if (!n) continue; const white = S.pts[i] > 0;
+      for (let k = 0; k < Math.min(n, 5); k++) { const p = checkerPos(i, k); checker(p.x, p.y, white, k === Math.min(n, 5) - 1 && (sel === i || (sel === null && movable.has(i)))); }
+      if (n > 5) { const p = map(checkerPos(i, 4).x, checkerPos(i, 4).y); ctx.fillStyle = white ? "#2a1a10" : "#fff"; ctx.font = "900 13px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(n, p.x, p.y); }
+    }
+    for (const who of [0, 1]) for (let k = 0; k < S.bar[who]; k++) { const p = barPos(who, Math.min(k, 3)); checker(p.x, p.y, who === 0, who === 0 && k === S.bar[0] - 1 && (sel === 24 || movable.has(24))); }
+    // borne off: thin slabs in the tray (black at the top, white at the bottom)
+    for (const who of [0, 1]) for (let k = 0; k < S.off[who]; k++) { const y = who === 0 ? BH - 6 - k * 9.5 : 6 + k * 9.5; rectB(OFF.x + 5, y - 3.5, OFF.w - 10, 7); ctx.fillStyle = who === 0 ? "#f2e8d0" : "#b82a1a"; ctx.fill(); }
+    // dice on your half of the board, the computer's on its half
+    if (dice.length) {
+      const rolling = phase === "rolling", dx = turn === 0 ? 400 : 140, vals = rolling ? [1 + Math.floor(clock * 23) % 6, 1 + Math.floor(clock * 19) % 6] : dice;
+      const used = turn === 0 && !rolling ? (dice[0] === dice[1] ? [left.length < 4, left.length < 3] : [!left.includes(dice[0]), !left.includes(dice[1]) || (dice[0] === dice[1])]) : [false, false];
+      for (let k = 0; k < 2; k++) { const p = map(dx + (k - 0.5) * 44, 165); die(p.x, p.y, vals[k], 32, used[k]); }
+      if (dice[0] === dice[1] && !rolling) { const p = map(dx, 196); ctx.fillStyle = "#ffe8a0"; ctx.font = "800 10px system-ui"; ctx.textAlign = "center"; ctx.fillText(`doppio: ${left.length} mosse da ${dice[0]}`, p.x, p.y); }
+    }
+    // HUD
+    const [pw, pb] = pips(S);
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    if (portrait) {
+      ctx.fillStyle = "#f2c86a"; ctx.font = "italic 900 18px Georgia, serif"; ctx.fillText("Tavola Reale", 14, 16);
+    }
+    const hud = portrait ? { x: 14, y: 620 } : { x: 20, y: 13 };
+    if (playing) {
+      ctx.font = "800 11px system-ui"; ctx.fillStyle = "#f2e8d0";
+      const st = phase === "roll" ? "Tocca a te: tocca i dadi o TIRA" : phase === "move" ? (S.bar[0] ? "Prima rientra dalla barra" : "Tocca una tua pedina, poi dove va") : turn === 1 ? "Muove il computer…" : "";
+      ctx.fillText(portrait ? st : `Tavola Reale · ${st}`, hud.x + (portrait ? 0 : 0), hud.y);
+      ctx.textAlign = "right"; ctx.fillStyle = "#c8b898"; ctx.fillText(`Tu ${pw} · Computer ${pb} (punti da percorrere)`, portrait ? W - 10 : W - 14, portrait ? 606 : hud.y);
+    }
+    // buttons: roll / undo
+    if (playing && turn === 0) {
+      const b1 = BTN.roll(), b2 = BTN.undo();
+      if (phase === "roll") btn(b1, "TIRA", true);
+      if (phase === "move" && done.length) btn(b2, "ANNULLA", false);
+    }
+    if (msgT > 0 && msg) { ctx.globalAlpha = Math.min(1, msgT * 2); const c = map(270, 165); ctx.font = "800 12px system-ui"; const w = ctx.measureText(msg).width + 20; ctx.beginPath(); ctx.roundRect(c.x - w / 2, c.y - 12 + (portrait ? 0 : 0), w, 24, 12); ctx.fillStyle = "rgba(20,12,6,0.9)"; ctx.fill(); ctx.fillStyle = "#ffe8a0"; ctx.textAlign = "center"; ctx.fillText(msg, c.x, c.y); ctx.globalAlpha = 1; }
+  }
+  const BTN = {
+    roll: () => { const p = map(400, 165); return { x: p.x - 40, y: p.y - 16, w: 80, h: 32 }; },
+    undo: () => { const p = map(140, 165); return { x: p.x - 44, y: p.y - 13, w: 88, h: 26 }; },
+  };
+  function btn(b, label, main) { ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 9); ctx.fillStyle = main ? "#f2c86a" : "rgba(20,12,6,0.75)"; ctx.fill(); ctx.strokeStyle = main ? "#8a6a2a" : "rgba(255,230,190,0.4)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = main ? "#2a1a02" : "#f2e8d0"; ctx.font = `900 ${main ? 15 : 11}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 0.5); }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1>TAVOLA <span>REALE</span></h1>
+       <p>Il backgammon contro il computer: quindici pedine per parte, due dadi e una corsa in senso opposto. Muovi le tue pedine bianche del numero dei dadi, portale tutte nella tua casa (le punte da 1 a 6) e poi falle uscire dalla tavola. Chi esce per primo con tutte vince.</p>
+       <div class="pts">
+         <span><b>Le punte</b></span><span>non puoi fermarti dove l'avversario ha due pedine o più; se ne ha una sola la colpisci e va sulla barra, da dove deve rientrare prima di muovere altro</span>
+         <span><b>I doppi</b></span><span>con due dadi uguali muovi quattro volte</span>
+         <span><b>Punti</b></span><span>vittoria 1.000 (2.000 col gammon, 3.000 col backgammon) più 3 per ogni punto che resta da percorrere all'avversario; se perdi, 50 per ogni pedina uscita</span>
+       </div>
+       <p class="muted help">${touchMode ? "Tocca TIRA, poi una tua pedina e la punta (verde) dove va." : "Clicca TIRA (o Spazio), poi una tua pedina e la punta verde dove va. U annulla. P pausa."}</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>ALLA TAVOLA</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { pausedFrom = state; state = "paused"; showOverlay(`<h2>PAUSA</h2><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = pausedFrom; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(1, 1, true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-start]")) { startGame(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function hitArea(sx, sy) {
+    const p = unmap(sx, sy);
+    if (p.x >= OFF.x && p.x <= OFF.x + OFF.w && p.y >= 0 && p.y <= BH) return -1;
+    if (p.x >= 260 && p.x <= 300 && p.y >= 0 && p.y <= BH) return 24;
+    if (p.y < 0 || p.y > BH || p.x < 0 || p.x > 540) return null;
+    const upper = p.y < BH / 2;
+    let best = null, bd = 99; for (let i = 0; i < 24; i++) { if (top(i) !== upper) continue; const d = Math.abs(pointX(i) - p.x); if (d < bd) { bd = d; best = i; } }
+    return bd <= 21 ? best : null;
+  }
+  const inB = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state !== "play" || turn !== 0) return;
+    const rc = canvas.getBoundingClientRect(), x = ((e.clientX - rc.left) / rc.width) * W, y = ((e.clientY - rc.top) / rc.height) * H;
+    if (phase === "roll") { roll(); return; }
+    if (phase !== "move") return;
+    if (done.length && inB(BTN.undo(), x, y)) { undo(); return; }
+    const a = hitArea(x, y); if (a === null) { sel = null; targets = []; return; }
+    if (sel !== null && targets.some((m) => m.to === a)) { moveTo(a); return; }
+    select(a);
+  });
+  window.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (state === "menu" || state === "over") { if (e.key === "Enter") startGame(); return; }
+    if (k === "p" || k === "escape") { if (!e.repeat) togglePause(); return; }
+    if (e.key === " " && phase === "roll") { e.preventDefault(); roll(); }
+    if (k === "u") undo();
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="tavola-best-" data-kind="score"></script>
+</body>
+</html>

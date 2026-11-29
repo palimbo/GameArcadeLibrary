@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "tavola-best-": [1200, 1150, 1100],   // tavola-reale (vittoria semplice 1.000 + 3 per punto che resta all'avversario: di solito 1.050-1.250)
     "scacchi-best-": [2700, 2500, 2000],   // scacchi (vittoria 2.000 + 15 per mossa sotto le 80: matto in 47 mosse = 2.495)
     "mancala-best-": [1900, 1800, 1600],   // mancala (stima: vittoria 28-20 a Normale, 25-23 a Difficile)
     "limonata-best-": [30000, 32000, 25000],   // limonata-fresca (punti = centesimi in cassa; bot: mediana 420 € a Facile, 275 € a Normale, 170 € a Difficile)

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tavola-best-": [   // tavola-reale
+      { id: "gammon", name: "Gammon", desc: "vinci prima che il computer abbia fatto uscire una sola pedina" },
+      { id: "colpi", name: "Tre sulla barra", desc: "colpisci tre pedine del computer nella stessa partita" },
+      { id: "campione", name: "Re della tavola", desc: "vinci una partita a Difficile" },
+    ],
     "scacchi-best-": [   // scacchi
       { id: "lampo", name: "Matto lampo", desc: "vinci in 25 mosse o meno" },
       { id: "promozione", name: "Promozione", desc: "porta un pedone fino in fondo e fallo diventare donna" },
