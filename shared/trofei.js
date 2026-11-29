@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "ragno-best-": [2000, 2000, 1500],   // ragno-tessitore (bot che lascia il filo salendo in avanti e lo riprende scendendo: 2.600-12.300 a Facile, 650-4.100 a Normale, 450-3.000 a Difficile)
     "fuochi-best-": [5000, 6000, 4000],   // notte-dei-fuochi (bot che prova 16 punti a caso e sceglie il migliore: 35.000-39.000 a Facile (tutti i cieli), 1.900-15.000 a Normale, 2.500-7.500 a Difficile; provandone 4, 800-3.600 a Normale)
     "macchinine-best-": [3500, 3500, 2500],   // pista-delle-macchinine (bot che va alla velocità che la curva regge per una frazione data: al 90% vince tutte le gare a Facile e Normale (circa 4.250 punti), a Difficile arriva 2°-4° (2.200-2.400); spingendo al 97% esce di pista di continuo)
     "perle-best-": [3000, 2800, 1800],   // perle-degli-abissi (bot che va alla conchiglia più vicina e risale per tempo: 2.900-4.800 a Facile, 1.100-4.300 a Normale, 700-2.400 a Difficile)

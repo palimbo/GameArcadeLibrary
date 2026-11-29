@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ragno-best-": [   // ragno-tessitore
+      { id: "mille", name: "Mille metri", desc: "attraversa 1.000 metri di giardino in un viaggio" },
+      { id: "rugiada", name: "Cinquanta gocce", desc: "raccogli 50 gocce di rugiada in un viaggio" },
+      { id: "volo", name: "Gran volo", desc: "fai un salto di 60 metri senza filo" },
+    ],
     "fuochi-best-": [   // notte-dei-fuochi
       { id: "tutte", name: "Cielo pulito", desc: "fai scoppiare tutte le lanterne di un cielo, dal terzo in poi" },
       { id: "catena", name: "Catena lunga", desc: "arriva al decimo anello di una catena" },
