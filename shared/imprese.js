@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "occhio-best-": [   // occhio-attento
+      { id: "occhiolungo", name: "Occhio di lince", desc: "finisci una scena senza nemmeno un tocco sbagliato" },
+      { id: "lampo", name: "Colpo d'occhio", desc: "trova tutte le differenze di una scena in meno di 20 secondi" },
+      { id: "tutte", name: "Niente sfugge", desc: "trova tutte le differenze in tutte e 5 le scene a Difficile" },
+    ],
     "dadi-best-": [   // poker-di-dadi
       { id: "generale", name: "Generale!", desc: "fai cinque dadi uguali" },
       { id: "bonus", name: "Parte alta piena", desc: "arriva a 63 nella parte alta e prendi il bonus di 35" },
