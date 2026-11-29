@@ -8,5 +8,22 @@ Il merge di una pull request aggiorna solo GitHub, non l'artefatto. Ogni volta c
 1. porta il checkout locale allo stato del ramo principale dopo il merge (`git fetch` e checkout della versione unita);
 2. leggi l'artefatto con l'Artifact tool (`action: "read"` sull'URL) prima di ripubblicarlo;
 3. prepara la copia pubblicata con `node tools/artefatto.mjs` (scrive in `.artefatto/`, che non va nel repository): la pagina con le copertine prese da `covers.js` (piccole, subito visibili) e da `covers-hd-1.js`…`covers-hd-4.js` (le originali, che le sostituiscono appena arrivano). L'artefatto accetta circa 500 file per versione, quindi i `cover.jpg` dei giochi non si pubblicano più uno per uno;
-4. ripubblicalo sullo stesso URL con `root` = la cartella del repository, `file_path` = `.artefatto/index.html` e in `files`: `covers.js` e i `covers-hd-N.js` cambiati (da `.artefatto/`), più tutti i file cambiati dalla pull request tranne i `cover.jpg` (per un gioco nuovo: `games/<id>/index.html`, `shared/trofei.js`, `shared/imprese.js`, e qualunque altro file toccato);
+4. ripubblicalo sullo stesso URL con `root` = la cartella del repository, `file_path` = `.artefatto/index.html` e in `files`: `covers.js` e i `covers-hd-N.js` cambiati (da `.artefatto/`), più tutti i file cambiati dalla pull request tranne i `cover.jpg` e i `README.md` (per un gioco nuovo: `games/<id>/index.html`, `shared/trofei.js`, `shared/imprese.js`, e qualunque altro file toccato);
 5. di' all'utente che l'artefatto è aggiornato.
+
+## Prima di ogni commit
+
+Lancia `node tools/verifica.mjs`: deve rispondere «tutto in ordine». Non lasciare file di prova nelle cartelle dei giochi; le schermate di `tools/nuovo-gioco/prova.mjs` vanno in `.prove/`, che non entra nel repository.
+
+## Creare un gioco nuovo
+
+Il procedimento e gli script sono in `tools/README.md`: si parte da `tools/nuovo-gioco/crea.mjs` e si finisce con `integra.mjs`. Prima di scegliere un gioco, guarda l'elenco completo in `index.html` per non farne un doppione. I giochi sono originali: generi e meccaniche note vanno bene, nomi, personaggi e grafica di giochi esistenti no.
+
+Ogni gioco è un unico `games/<id>/index.html` senza dipendenze esterne, in italiano, e segue queste regole (il modello le rispetta già tutte):
+
+- **record** in `localStorage` con la chiave `<prefisso>-best-<difficoltà>`, e `shared/iniziali.js` caricato in fondo con `data-record="<prefisso>-best-"`. Il prefisso non deve essere usato da nessun altro gioco, e lo stesso vale per le altre chiavi, come `<prefisso>-difficulty`;
+- **difficoltà** `facile`, `normale` e `difficile`, con un record per ciascuna;
+- **menu** in `#overlay`: il pulsante `[data-start]` comincia, `[data-resume]` riprende dopo la pausa. `iniziali.js` aggiunge al menu di pausa «Termina partita» ed «Esci alla Sala Giochi», poi manda l'evento `sala:termina`: il gioco lo ascolta e chiude la partita come un normale game over;
+- **imprese**: `window.dispatchEvent(new CustomEvent("sala:impresa", { detail: "<id>" }))` nel momento in cui il giocatore ci riesce;
+- **schermo**: canvas 640×360 in orizzontale e 360×640 in verticale. Il gioco va provato in entrambi i modi, con il mouse e con il tocco. Il pulsante di pausa compare solo quando si gioca col tocco, e il testo in alto a destra gli lascia spazio;
+- **trofei**: le soglie vengono da partite simulate con un bot quando si può, altrimenti da una stima sulle regole del punteggio; il bronzo dev'essere il più facile da prendere.

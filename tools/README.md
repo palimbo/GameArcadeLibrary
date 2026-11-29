@@ -1,0 +1,21 @@
+# Strumenti
+
+Script per chi lavora sulla raccolta. Si lanciano dalla cartella principale del repository con Node; quelli che aprono un browser usano Playwright.
+
+| Comando | A cosa serve |
+| --- | --- |
+| `node tools/verifica.mjs` | Controlla che la raccolta sia coerente; va lanciato prima di ogni commit. Verifica che ogni gioco abbia cartella, pagina, copertina 640×360, scheda, voce nella Sala Giochi e trofei, e che le chiavi dei record non si ripetano. Controlla anche che i numeri nella Sala Giochi e nel README tornino e che l'elenco dei giochi sia aggiornato |
+| `node tools/indice-giochi.mjs` | Ricostruisce l'elenco dei giochi nel README a partire da `index.html` |
+| `node tools/artefatto.mjs` | Prepara in `.artefatto/` la copia della Sala Giochi da pubblicare come artefatto (vedi `CLAUDE.md`) |
+| `node tools/nuovo-gioco/crea.mjs <id> <prefisso> "<Titolo>" [sfondo] [colore] [ombra]` | Crea `games/<id>/index.html` dal modello |
+| `node tools/nuovo-gioco/prova.mjs <id>` | Prova il gioco in un browser vero: al computer (Invio, pausa, «Termina partita»), sul telefono in verticale (tocchi, pulsante di pausa) e dalla Sala Giochi. Le schermate finiscono in `.prove/` |
+| `node tools/nuovo-gioco/integra.mjs <scheda.json>` | Inserisce un gioco finito in Sala Giochi, trofei, imprese e README, e scrive la sua scheda `games/<id>/README.md` |
+| `node tools/nuovo-gioco/rimuovi.mjs <id>` | Toglie un gioco da tutto (cartella compresa) |
+
+## Come nasce un gioco
+
+1. `crea.mjs` copia `tools/nuovo-gioco/modello.html`. È un gioco piccolo ma completo («prendi le stelle con il cesto») che rispetta già tutte le regole della sala: difficoltà, record, menu, pausa, imprese, tocco, schermo verticale e orizzontale. Poi si riscrive il gioco tenendo quelle regole (sono in `CLAUDE.md`).
+2. Si prova il gioco a mano e con `prova.mjs`. Il controllo sul cabinato passa solo dopo l'integrazione.
+3. Si fa la copertina: `games/<id>/cover.jpg`, uno screenshot JPEG 640×360 di un momento di gioco.
+4. Si scrive la scheda JSON, sul modello di `tools/nuovo-gioco/scheda-esempio.json`, e si lancia `integra.mjs`. Nella scheda, `trophies` sono le soglie di bronzo (qualsiasi difficoltà), argento (Normale o Difficile) e oro (Difficile); `feats` sono le tre imprese, nella forma `[id, nome, descrizione]`.
+5. Si lancia `verifica.mjs` e poi si fa il commit.

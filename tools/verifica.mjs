@@ -1,0 +1,72 @@
+// Checks that the collection is consistent; run it before every commit.
+// Usage: node tools/verifica.mjs        (exit code 1 if something is wrong)
+import fs from 'fs';
+import { at, read, readGames, readCats, readTrophies, readFeats, syncCounts, withIndex } from './lib.mjs';
+
+const problems = [];
+const bad = (msg) => problems.push(msg);
+const html = read('index.html'), readme = read('README.md');
+const games = readGames(html), cats = new Set(readCats(html).map((c) => c.id));
+const trophies = readTrophies(), feats = readFeats();
+const dirs = fs.readdirSync(at('games')).filter((d) => fs.statSync(at('games', d)).isDirectory());
+
+if (games.length !== (html.match(/^    \{ id: "/gm) || []).length) bad('index.html: una voce di GAMES non si legge (forma diversa dalle altre)');
+const dup = (list) => list.filter((x, i) => list.indexOf(x) !== i);
+for (const d of dup(games.map((g) => g.id))) bad(`id ripetuto in GAMES: ${d}`);
+for (const d of dup(games.map((g) => g.key))) bad(`chiave del record ripetuta: ${d}`);
+
+// JPEG size from its SOF marker
+function jpegSize(file) {
+  const b = fs.readFileSync(file);
+  if (b[0] !== 0xff || b[1] !== 0xd8) return null;
+  for (let i = 2; i < b.length - 9;) {
+    if (b[i] !== 0xff) return null;
+    const mk = b[i + 1], len = b.readUInt16BE(i + 2);
+    if (mk >= 0xc0 && mk <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(mk)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    i += 2 + len;
+  }
+  return null;
+}
+
+for (const g of games) {
+  const dir = at('games', g.id);
+  if (!fs.existsSync(dir)) { bad(`${g.id}: è in index.html ma la cartella games/${g.id} non c'è`); continue; }
+  for (const f of fs.readdirSync(dir)) if (!['index.html', 'cover.jpg', 'README.md'].includes(f)) bad(`${g.id}: file in più ${f}`);
+  for (const f of ['index.html', 'cover.jpg', 'README.md']) if (!fs.existsSync(at('games', g.id, f))) bad(`${g.id}: manca ${f}`);
+  if (fs.existsSync(at('games', g.id, 'cover.jpg'))) {
+    const sz = jpegSize(at('games', g.id, 'cover.jpg'));
+    if (!sz) bad(`${g.id}: cover.jpg non è un JPEG`); else if (sz[0] !== 640 || sz[1] !== 360) bad(`${g.id}: la copertina è ${sz.join('×')} invece di 640×360`);
+  }
+  if (fs.existsSync(at('games', g.id, 'index.html'))) {
+    const page = read('games', g.id, 'index.html');
+    const rec = page.match(/<script src="\.\.\/\.\.\/shared\/iniziali\.js" data-record="([^"]+)"/);
+    if (!rec) bad(`${g.id}: la pagina non carica shared/iniziali.js`);
+    else if (rec[1] !== g.key) bad(`${g.id}: data-record="${rec[1]}" ma in index.html la chiave è "${g.key}"`);
+    if (!page.includes('href="../../index.html"')) bad(`${g.id}: manca il link alla Sala Giochi`);
+  }
+  if (!g.cat.length || g.cat.some((c) => !cats.has(c))) bad(`${g.id}: famiglia di genere sconosciuta (${g.cat.join(', ')})`);
+  if (!trophies[g.key]) bad(`${g.id}: nessun trofeo in shared/trofei.js per "${g.key}"`);
+  if (feats[g.key]) for (const d of dup(feats[g.key])) bad(`${g.id}: impresa ripetuta ${d}`);
+}
+// other localStorage keys of a game (the chosen difficulty, options): no two games may share one
+const owner = {};
+for (const g of games) if (fs.existsSync(at('games', g.id, 'index.html')))
+  for (const [, k] of read('games', g.id, 'index.html').matchAll(/"([a-z0-9]+-(?:difficulty|difficolta|opzioni|options))"/g)) {
+    if (owner[k] && owner[k] !== g.id) bad(`la chiave "${k}" è usata sia da ${owner[k]} sia da ${g.id}`);
+    owner[k] = g.id;
+  }
+for (const d of dirs) if (!games.some((g) => g.id === d)) bad(`games/${d}: la cartella non è in index.html`);
+const keys = new Set(games.map((g) => g.key));
+for (const k of Object.keys(trophies)) if (!keys.has(k)) bad(`shared/trofei.js: "${k}" non è la chiave di nessun gioco`);
+for (const k of Object.keys(feats)) if (!keys.has(k)) bad(`shared/imprese.js: "${k}" non è la chiave di nessun gioco`);
+
+const c = syncCounts(html, readme, games, feats);
+if (c.html !== html) bad('index.html: il numero dei giochi non torna');
+if (c.readme !== readme) bad('README.md: i numeri (giochi, trofei o imprese) non tornano');
+try { if (withIndex(readme) !== readme) bad('README.md: l\'elenco dei giochi non è aggiornato (node tools/indice-giochi.mjs)'); } catch (e) { bad(e.message); }
+const featured = games.filter((g) => g.badge === 'Nuovo' && g.featured).length;
+if (featured < 2) bad('index.html: servono almeno due giochi con il bollino "Nuovo"');
+
+if (problems.length) { console.log(`✗ ${problems.length} problemi:\n- ` + problems.join('\n- ')); process.exit(1); }
+const nf = Object.values(feats);
+console.log(`✓ tutto in ordine: ${games.length} giochi, ${games.length * 3} trofei, ${nf.flat().length} imprese di ${nf.length} giochi`);
