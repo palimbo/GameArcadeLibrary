@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Quattro in Fila</title>
+<style>
+  :root {
+    --bg: #14204a;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd23a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #c82a3a, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay .menuList { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; max-width: 600px; font-size: 13px; color: var(--muted); }
+  #overlay .menuList span { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 4px 9px; }
+  #overlay .menuList b { color: var(--gold); }
+  #overlay .upgs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button.upg { display: flex; flex-direction: column; gap: 3px; width: 170px; text-align: center; letter-spacing: 0.3px; font-size: 13px; }
+  #overlay button.upg span { font-weight: 600; font-size: 12px; color: var(--muted); }
+  #overlay button.upg:disabled { opacity: 0.4; cursor: default; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+    #overlay .menuList { font-size: 11px; gap: 4px; }
+    #overlay button.upg { width: 150px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "il computer guarda poco avanti e ogni tanto si distrae", depth: 2, random: 0.25, time: 150 },
+    normale:   { label: "NORMALE",   color: "#ffd23a", desc: "il computer pensa qualche mossa avanti, e migliora a ogni vittoria", depth: 4, random: 0.05, time: 350 },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "il computer calcola in profondità fin dalla prima partita", depth: 7, random: 0, time: 800 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "quattro-difficulty";
+  const bestKey = (id) => `quattro-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+  const COLS = 7, ROWS = 6;
+  const COLOR = { 1: "#ff4a4a", 2: "#ffd23a" };
+
+  // ---------- Rules and the opponent ----------
+  // board[c][r], r = 0 at the bottom; 0 empty, 1 red (first player), 2 yellow
+  const newBoard = () => Array.from({ length: COLS }, () => Array(ROWS).fill(0));
+  const canDrop = (b, c) => b[c][ROWS - 1] === 0;
+  const dropRow = (b, c) => b[c].indexOf(0);
+  function winLine(b) {
+    const D = [[1, 0], [0, 1], [1, 1], [1, -1]];
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) { const p = b[c][r]; if (!p) continue; for (const [dc, dr] of D) { const cells = [[c, r]]; for (let k = 1; k < 4; k++) { const cc = c + dc * k, rr = r + dr * k; if (cc < 0 || cc >= COLS || rr < 0 || rr >= ROWS || b[cc][rr] !== p) break; cells.push([cc, rr]); } if (cells.length === 4) return { p, cells, diag: dc !== 0 && dr !== 0 }; } }
+    return null;
+  }
+  const full = (b) => b.every((col) => col[ROWS - 1] !== 0);
+  function scoreWindow(a, me) { const op = 3 - me; let m = 0, o = 0, e = 0; for (const v of a) v === me ? m++ : v === op ? o++ : e++; if (m === 4) return 10000; if (m === 3 && e === 1) return 50; if (m === 2 && e === 2) return 8; if (o === 3 && e === 1) return -60; if (o === 2 && e === 2) return -6; return 0; }
+  function evaluate(b, me) {
+    let s = 0;
+    for (let r = 0; r < ROWS; r++) { if (b[3][r] === me) s += 6; else if (b[3][r] === 3 - me) s -= 6; }
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+      if (c + 3 < COLS) s += scoreWindow([b[c][r], b[c + 1][r], b[c + 2][r], b[c + 3][r]], me);
+      if (r + 3 < ROWS) s += scoreWindow([b[c][r], b[c][r + 1], b[c][r + 2], b[c][r + 3]], me);
+      if (c + 3 < COLS && r + 3 < ROWS) s += scoreWindow([b[c][r], b[c + 1][r + 1], b[c + 2][r + 2], b[c + 3][r + 3]], me);
+      if (c + 3 < COLS && r - 3 >= 0) s += scoreWindow([b[c][r], b[c + 1][r - 1], b[c + 2][r - 2], b[c + 3][r - 3]], me);
+    }
+    return s;
+  }
+  const ORDER = [3, 2, 4, 1, 5, 0, 6];
+  let deadline = 0, nodes = 0;
+  function negamax(b, me, depth, alpha, beta, ply) {
+    if ((++nodes & 511) === 0 && performance.now() > deadline) throw 0;
+    const w = winLine(b); if (w) return w.p === me ? 100000 - ply : -100000 + ply;
+    if (full(b)) return 0;
+    if (depth === 0) return evaluate(b, me);
+    let best = -1e9;
+    for (const c of ORDER) { if (!canDrop(b, c)) continue; const r = dropRow(b, c); b[c][r] = me; const v = -negamax(b, 3 - me, depth - 1, -beta, -alpha, ply + 1); b[c][r] = 0; if (v > best) best = v; if (v > alpha) alpha = v; if (alpha >= beta) break; }
+    return best;
+  }
+  function chooseMove(b, me, depthMax) {
+    const moves = ORDER.filter((c) => canDrop(b, c));
+    // always take a win and always block one
+    for (const c of moves) { const r = dropRow(b, c); b[c][r] = me; const w = winLine(b); b[c][r] = 0; if (w) return c; }
+    for (const c of moves) { const r = dropRow(b, c); b[c][r] = 3 - me; const w = winLine(b); b[c][r] = 0; if (w && Math.random() > diff.random * 2) return c; }
+    if (Math.random() < diff.random) return moves[Math.floor(Math.random() * moves.length)];
+    deadline = performance.now() + diff.time; nodes = 0;
+    let bestC = moves[0];
+    for (let d = 1; d <= depthMax; d++) {
+      try { let alpha = -1e9, bc = moves[0]; for (const c of moves) { const r = dropRow(b, c); b[c][r] = me; const v = -negamax(b, 3 - me, d - 1, -1e9, -alpha, 1); b[c][r] = 0; if (v > alpha) { alpha = v; bc = c; } } bestC = bc; if (alpha > 90000) break; }
+      catch { break; } // out of time: keep the best move of the last full search (the board is a copy)
+    }
+    return bestC;
+  }
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, portrait = false, pxRatio = 1, G = null;
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    G = portrait ? { x: 12, y: 190, cell: 48 } : { x: 250, y: 40, cell: 48 };
+  }
+  window.addEventListener("resize", () => syncControls());
+  const cellXY = (c, r) => ({ x: G.x + c * G.cell + G.cell / 2, y: G.y + (ROWS - 1 - r) * G.cell + G.cell / 2 });
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function tone(freq, dur, type = "square", vol = 0.03, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    clack: (r) => { tone(500 + r * 60, 0.05, "triangle", 0.06); tone(250, 0.06, "sine", 0.05, 0.01); },
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, "triangle", 0.045, i * 0.09)),
+    lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.3, "triangle", 0.04, i * 0.15)),
+    draw: () => [440, 440].forEach((f, i) => tone(f, 0.2, "triangle", 0.035, i * 0.2)),
+    move: () => tone(900, 0.02, "square", 0.015),
+  };
+
+  // ---------- State ----------
+  let state = "menu", menu = null, pausedFrom = null, clock = 0;
+  let mode = "cpu", board = newBoard(), turn = 1, hover = 3, falling = null, result = null, winInfo = null, thinkT = 0, human = 1, score = 0, streak = 0, games = 0, wins = 0, myMoves = 0, fx = [], twoScore = { 1: 0, 2: 0 };
+  const depthNow = () => Math.min(diff.depth + Math.floor(wins / 2), difficulty === "facile" ? 4 : 9);
+  function startSeries(m) {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    mode = m; score = 0; streak = 0; games = 0; wins = 0; twoScore = { 1: 0, 2: 0 };
+    newGame();
+  }
+  function newGame() {
+    board = newBoard(); turn = 1; falling = null; result = null; winInfo = null; myMoves = 0; fx = [];
+    human = mode === "cpu" ? (games % 2 === 0 ? 1 : 2) : 0; // you start the first game, then you alternate
+    if (mode === "cpu" && turn !== human) thinkT = 0.6;
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+  }
+  function drop(c) {
+    if (state !== "play" || falling || result || !canDrop(board, c)) return false;
+    const r = dropRow(board, c); falling = { c, r, p: turn, y: G.y - G.cell * 0.6, vy: 0 };
+    if (mode === "cpu" && turn === human) myMoves++;
+    return true;
+  }
+  function land() {
+    const { c, r, p } = falling; board[c][r] = p; falling = null; sfx.clack(r);
+    const w = winLine(board);
+    if (w) { winInfo = w; endGame(p); return; }
+    if (full(board)) { endGame(0); return; }
+    turn = 3 - turn; if (mode === "cpu" && turn !== human) thinkT = 0.35;
+  }
+  function endGame(winner) {
+    result = winner === 0 ? "draw" : winner; games++;
+    if (mode === "two") { if (winner) twoScore[winner]++; winner ? sfx.win() : sfx.draw(); setTimeout(() => betweenTwo(), 1400); return; }
+    if (winner === human) {
+      wins++; streak++; const pts = 1000 + Math.max(0, 21 - myMoves) * 40 + (human === 2 ? 200 : 0); score += pts; sfx.win();
+      fx.push({ text: `VITTORIA! +${pts}`, t: 0 });
+      if (winInfo.diag) feat("diagonale"); if (streak >= 3) feat("tris"); if (myMoves <= 10) feat("fulmine");
+    } else if (winner === 0) { score += 300; sfx.draw(); fx.push({ text: "PATTA +300", t: 0 }); }
+    else { sfx.lose(); }
+    setTimeout(() => { if (state !== "play") return; if (winner && winner !== human) gameOver(); else betweenCpu(); }, 1600);
+  }
+  function betweenCpu() {
+    state = "between";
+    menu = () => showOverlay(`<h2>${result === "draw" ? "PATTA" : "HAI VINTO!"}</h2><p>Serie: ${wins} ${wins === 1 ? "vittoria" : "vittorie"} · punti <b>${nf(score)}</b></p>
+      <p class="muted">La prossima partita ${games % 2 === 0 ? "la cominci tu" : "la comincia il computer"}${depthNow() > diff.depth ? `, che ora pensa ${depthNow()} mosse avanti` : ""}.</p>
+      <button class="start" data-again>PROSSIMA PARTITA</button>`);
+    menu(); syncControls();
+  }
+  function betweenTwo() {
+    state = "between";
+    menu = () => showOverlay(`<h2>${result === "draw" ? "PATTA" : result === 1 ? "VINCE IL ROSSO!" : "VINCE IL GIALLO!"}</h2><p><span style="color:${COLOR[1]}">Rosso ${twoScore[1]}</span> – <span style="color:${COLOR[2]}">${twoScore[2]} Giallo</span></p>
+      <button class="start" data-again>RIVINCITA</button> <button type="button" data-title>MENU</button>`);
+    menu(); syncControls();
+  }
+  function gameOver(quit = false) {
+    if (state === "over") return;
+    state = "over";
+    if (mode === "two") { showTitle(); return; }
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = !quit && score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    menu = () => showOverlay(
+      `<h2 class="lose">${quit ? "PARTITA SOSPESA" : "HA VINTO IL COMPUTER"}</h2>
+       <p>${wins ? `La tua serie: ${wins} ${wins === 1 ? "vittoria" : "vittorie"} in ${games} partite.` : "Sarà per la prossima."}</p>
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>NUOVA SERIE</button> <button type="button" data-two>IN DUE</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt;
+    for (const f of fx) f.t += dt; fx = fx.filter((f) => f.t < 1.6);
+    if (state !== "play") return;
+    if (falling) {
+      const target = cellXY(falling.c, falling.r).y;
+      falling.vy += 2600 * dt; falling.y += falling.vy * dt;
+      if (falling.y >= target) { if (falling.vy > 500) { falling.y = target; falling.vy = -falling.vy * 0.25; sfx.move(); } else land(); }
+      return;
+    }
+    if (!result && mode === "cpu" && turn !== human) { thinkT -= dt; if (thinkT <= 0) { const c = chooseMove(board.map((col) => col.slice()), turn, depthNow()); hover = c; drop(c); } }
+  }
+
+  // ---------- Drawing ----------
+  function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function disc(x, y, p, r, alpha = 1) {
+    ctx.globalAlpha = alpha;
+    circ(x, y, r); ctx.fillStyle = p === 1 ? "#c82a2a" : "#d8a81a"; ctx.fill();
+    circ(x, y - 1.5, r * 0.92); ctx.fillStyle = COLOR[p]; ctx.fill();
+    circ(x, y, r * 0.62); ctx.strokeStyle = p === 1 ? "rgba(140,10,10,0.45)" : "rgba(160,110,0,0.45)"; ctx.lineWidth = 2; ctx.stroke();
+    circ(x - r * 0.35, y - r * 0.4, r * 0.18); ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2a3a7a"); g.addColorStop(1, "#101838"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const cs = G.cell, bw = cs * COLS, bh = cs * ROWS;
+    // the disc about to drop (hover column)
+    const myTurnNow = state === "play" && !falling && !result && (mode === "two" || turn === human);
+    if (myTurnNow) { const p = cellXY(hover, ROWS - 1); disc(p.x, G.y - cs * 0.6 + Math.sin(clock * 5) * 2, turn, cs * 0.4, 0.95); ctx.fillStyle = "rgba(255,255,255,0.06)"; ctx.fillRect(G.x + hover * cs, G.y, cs, bh); }
+    // discs behind the frame
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (board[c][r]) { const p = cellXY(c, r); disc(p.x, p.y, board[c][r], cs * 0.41); }
+    if (falling) disc(cellXY(falling.c, 0).x, falling.y, falling.p, cs * 0.41);
+    // the blue frame with holes
+    ctx.save(); ctx.beginPath(); rr(G.x - 8, G.y - 6, bw + 16, bh + 14, 12);
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) { const p = cellXY(c, r); ctx.moveTo(p.x + cs * 0.43, p.y); ctx.arc(p.x, p.y, cs * 0.43, 0, TAU, true); }
+    ctx.fillStyle = "#2a5ae8"; ctx.fill("evenodd"); ctx.restore();
+    ctx.strokeStyle = "#1a3aa8"; ctx.lineWidth = 3; rr(G.x - 8, G.y - 6, bw + 16, bh + 14, 12); ctx.stroke();
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) { const p = cellXY(c, r); circ(p.x, p.y, cs * 0.43); ctx.strokeStyle = "rgba(10,20,80,0.5)"; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.fillStyle = "#1a3aa8"; ctx.fillRect(G.x - 18, G.y + bh + 6, 14, 14); ctx.fillRect(G.x + bw + 4, G.y + bh + 6, 14, 14);
+    // the winning four
+    if (winInfo) { const a = cellXY(...winInfo.cells[0]), b = cellXY(...winInfo.cells[3]); ctx.strokeStyle = `rgba(255,255,255,${0.6 + 0.4 * Math.sin(clock * 10)})`; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.lineCap = "butt"; for (const [c, r] of winInfo.cells) { const p = cellXY(c, r); circ(p.x, p.y, cs * 0.45); ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke(); } }
+    if (!touchMode) { ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "700 10px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; for (let c = 0; c < COLS; c++) ctx.fillText(c + 1, cellXY(c, 0).x, G.y + bh + 18); }
+    // side panel
+    ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    const who = (p) => (mode === "two" ? (p === 1 ? "Rosso" : "Giallo") : p === human ? "Tu" : "Computer");
+    const status = result ? (result === "draw" ? "Patta!" : `${who(result)} ${mode === "cpu" && result === human ? "vinci!" : "vince!"}`) : falling ? "" : mode === "cpu" && turn !== human ? "Il computer ci pensa…" : `Tocca a ${mode === "two" ? who(turn) : "te"}`;
+    const px = portrait ? 18 : 24, py = portrait ? 30 : 40;
+    ctx.fillStyle = "#ffd23a"; ctx.font = "italic 900 22px system-ui"; ctx.fillText("QUATTRO IN FILA", px, py);
+    if (mode === "cpu") {
+      const lines = [["PUNTI", nf(score)], ["SERIE", `${wins} ${wins === 1 ? "vittoria" : "vittorie"}`], ["COMPUTER", `${depthNow()} mosse avanti`]];
+      lines.forEach(([a, b], i) => { const x = portrait ? px + (i % 3) * 112 : px, y = portrait ? py + 34 : py + 40 + i * 42; ctx.fillStyle = "#8a9ad8"; ctx.font = "800 9px system-ui"; ctx.fillText(a, x, y); ctx.fillStyle = "#fff"; ctx.font = "800 15px system-ui"; ctx.fillText(b, x, y + 15); });
+    } else { ctx.font = "800 16px system-ui"; ctx.fillStyle = COLOR[1]; ctx.fillText(`Rosso ${twoScore[1]}`, px, py + 40); ctx.fillStyle = COLOR[2]; ctx.fillText(`Giallo ${twoScore[2]}`, px + (portrait ? 110 : 0), py + (portrait ? 40 : 64)); }
+    if (status) { const sy = portrait ? G.y + bh + 48 : 236; disc(px + 12, sy, result && result !== "draw" ? result : turn, 11); ctx.fillStyle = "#fff"; ctx.font = "800 15px system-ui"; ctx.fillText(status, px + 32, sy); }
+    for (const f of fx) { ctx.globalAlpha = Math.min(1, (1.6 - f.t) * 2); ctx.font = "900 28px system-ui"; ctx.textAlign = "center"; ctx.lineWidth = 6; ctx.strokeStyle = "rgba(10,20,60,0.85)"; const x = G.x + bw / 2, y = G.y + bh / 2 - f.t * 20; ctx.strokeText(f.text, x, y); ctx.fillStyle = "#ffe060"; ctx.fillText(f.text, x, y); }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1>QUATTRO <span>IN FILA</span></h1>
+       <p>Le pedine cadono giù nella colonna che scegli e si fermano sulla prima casella libera. Chi mette per primo quattro pedine in fila, in orizzontale, in verticale o in diagonale, vince.</p>
+       <div class="pts">
+         <span><b>La serie</b></span><span>contro il computer si gioca finché non perdi: una partita la cominci tu, una lui, e ogni due vittorie lui pensa una mossa più avanti</span>
+         <span><b>Punti</b></span><span>1.000 a vittoria, di più se vinci in poche mosse o quando comincia lui; 300 per una patta</span>
+         <span><b>In due</b></span><span>rosso contro giallo sullo stesso schermo, a turno</span>
+       </div>
+       <p class="muted help">${touchMode ? "Tocca una colonna." : "Clicca una colonna, oppure frecce ← → e Invio (o i tasti da 1 a 7). P pausa."}</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>CONTRO IL COMPUTER</button> <button type="button" data-two>IN DUE</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { pausedFrom = state; state = "paused"; showOverlay(`<h2>PAUSA</h2><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = pausedFrom; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); state = "play"; gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-start]")) { startSeries("cpu"); return; }
+    if (q("[data-two]")) { startSeries("two"); return; }
+    if (q("[data-again]")) { newGame(); return; }
+    if (q("[data-title]")) { showTitle(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const colAt = (e) => { const rc = canvas.getBoundingClientRect(), x = ((e.clientX - rc.left) / rc.width) * W, y = ((e.clientY - rc.top) / rc.height) * H; const c = Math.floor((x - G.x) / G.cell); return c >= 0 && c < COLS && y > G.y - G.cell * 1.4 && y < G.y + G.cell * ROWS + 20 ? c : -1; };
+  const humanTurn = () => state === "play" && !falling && !result && (mode === "two" || turn === human);
+  canvas.addEventListener("pointermove", (e) => { const c = colAt(e); if (c >= 0 && humanTurn()) hover = c; });
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); const c = colAt(e); if (c < 0 || !humanTurn()) return; hover = c; drop(c); });
+  window.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (state === "menu" || state === "over") { if (e.key === "Enter") startSeries("cpu"); return; }
+    if (state === "between" && e.key === "Enter") { newGame(); return; }
+    if (k === "p" || k === "escape") { if (!e.repeat) togglePause(); return; }
+    if (!humanTurn()) return;
+    if (e.key === "ArrowLeft") { hover = (hover + COLS - 1) % COLS; sfx.move(); }
+    else if (e.key === "ArrowRight") { hover = (hover + 1) % COLS; sfx.move(); }
+    else if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") { e.preventDefault(); drop(hover); }
+    else if (/^[1-7]$/.test(e.key)) { hover = +e.key - 1; drop(hover); }
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  for (const [c, r, p] of [[3, 0, 1], [3, 1, 2], [2, 0, 2], [4, 0, 1], [4, 1, 1], [2, 1, 2], [5, 0, 2], [4, 2, 1]]) board[c][r] = p;
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="quattro-best-" data-kind="score"></script>
+</body>
+</html>
