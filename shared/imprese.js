@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "coro-best-": [   // coro-degli-animali
+      { id: "dieci", name: "Dieci giri", desc: "completa il giro 10" },
+      { id: "venti", name: "Venti giri", desc: "completa il giro 20" },
+      { id: "perfetto", name: "Orecchio perfetto", desc: "supera il giro 15 senza nessuna stonatura" },
+    ],
     "gemelle-best-": [   // carte-gemelle
       { id: "memoria", name: "Memoria d'elefante", desc: "finisci un livello da almeno 8 coppie senza errori" },
       { id: "combo", name: "Combo da sei", desc: "trova sei coppie di fila senza sbagliare" },
