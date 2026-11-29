@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "settemezzo-best-": [   // sette-e-mezzo
+      { id: "reale", name: "Sette e mezzo reale", desc: "fai sette e mezzo con due carte sole" },
+      { id: "matta", name: "Grazie, matta", desc: "vinci una mano arrivando a sette e mezzo con la matta" },
+      { id: "filotto", name: "Filotto", desc: "vinci cinque mani di fila" },
+      { id: "banco", name: "Sbanca il banco", desc: "finisci le dodici mani con almeno 250 fiches" },
+    ],
     "legno-best-": [   // labirinto-di-legno
       { id: "lampo", name: "Lampo", desc: "finisci un labirinto in meno di 12 secondi" },
       { id: "pulito", name: "Mano ferma", desc: "finisci tutti e otto i labirinti senza far cadere una biglia" },
