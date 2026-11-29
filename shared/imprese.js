@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "navale-best-": [   // battaglia-navale
+      { id: "cecchino", name: "Occhio di falco", desc: "vinci sparando 40 colpi o meno" },
+      { id: "intatta", name: "Flotta intatta", desc: "vinci senza perdere nemmeno una nave" },
+      { id: "ammiraglio", name: "Grande ammiraglio", desc: "vinci una battaglia a Difficile" },
+    ],
     "cassaforte-best-": [   // cassaforte
       { id: "lampo", name: "Mano lesta", desc: "apri una cassaforte in meno di 30 secondi" },
       { id: "fiuto", name: "Fiuto da scassinatore", desc: "apri una cassaforte in 3 tentativi o meno" },
