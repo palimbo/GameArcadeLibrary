@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "parole-best-": [   // pioggia-di-parole
+      { id: "serie", name: "Dita d'oro", desc: "scrivi 25 parole di fila senza sbagliare una lettera" },
+      { id: "diluvio", name: "Diluvio", desc: "arriva al livello 10" },
+      { id: "lunga", name: "Parolona", desc: "completa una parola di almeno 11 lettere" },
+    ],
     "piramide-best-": [   // solitario-piramide
       { id: "piramide", name: "Piramide sgombrata", desc: "togli tutte le 28 carte di una piramide" },
       { id: "tre", name: "Tre su tre", desc: "sgombra tutte e tre le piramidi di una partita" },

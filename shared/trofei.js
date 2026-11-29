@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "parole-best-": [10000, 14000, 12000],   // pioggia-di-parole (stima: chi scrive circa 3-4 lettere al secondo arriva a 10.000 punti, 5 lettere al secondo valgono circa 18.000 a Normale e 10.000 a Difficile)
     "piramide-best-": [2000, 1700, 1100],   // solitario-piramide (bot che prende la prima coppia che vede: mediana 1.570 a Facile, 1.050 a Normale, 770 a Difficile; chi guarda avanti fa meglio)
     "cinque-best-": [2300, 2200, 2100],   // cinque-in-fila (vittoria 1.500 + 20 per mossa sotto le 60: vincere in 20 mosse vale 2.300)
     "luci-best-": [3000, 3000, 2800],   // spegni-le-luci (500 a piazza col minimo di tocchi + premio di velocità: un bot perfetto fa 4.000-4.100, stima per chi gioca più bassa)
