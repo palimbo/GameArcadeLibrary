@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "ape-best-": [30, 60, 40],   // ape-ronzina (stima: il bot perfetto supera i 100)
     "quattro-best-": [2500, 4000, 2500],   // quattro-in-fila (stima: due-tre vittorie di fila)
     "quindici-best-": [3500, 4500, 4000],   // quindici (stima)
     "palleggi-best-": [40, 70, 60],   // palleggi (stima)

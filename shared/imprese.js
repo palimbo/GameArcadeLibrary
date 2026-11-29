@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ape-best-": [   // ape-ronzina
+      { id: "venti", name: "Venti", desc: "fai 20 punti in un volo" },
+      { id: "cinquanta", name: "Cinquanta", desc: "fai 50 punti in un volo" },
+      { id: "nettare", name: "Barattolo di miele", desc: "raccogli il nettare di 10 fiori in un volo" },
+    ],
     "quattro-best-": [   // quattro-in-fila
       { id: "diagonale", name: "In diagonale", desc: "vinci una partita con quattro pedine in diagonale" },
       { id: "tris", name: "Tris di vittorie", desc: "vinci tre partite di fila contro il computer" },
