@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "incastro-best-": [   // puzzle-a-incastro
+      { id: "lampo", name: "Mani di fata", desc: "finisci un puzzle di almeno 24 tessere in meno di due minuti" },
+      { id: "grande", name: "Quarantotto", desc: "finisci il puzzle da 48 tessere" },
+      { id: "bordo", name: "Prima la cornice", desc: "metti tutte le tessere del bordo prima di quelle in mezzo" },
+    ],
     "supertris-best-": [   // super-tris
       { id: "dominio", name: "Cinque quadrati", desc: "vinci conquistando almeno cinque tris piccoli" },
       { id: "lampo", name: "Partita lampo", desc: "vinci in 20 mosse o meno" },
