@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "paracadute-best-": [   // paracadutista
+      { id: "centro", name: "Centro pieno", desc: "atterra a meno di 2 metri dal centro del bersaglio" },
+      { id: "collana", name: "Collana di anelli", desc: "passa in tutti e 10 gli anelli di un lancio" },
+      { id: "maestro", name: "Precisione assoluta", desc: "atterra entro 6 metri dal centro in tutti e 5 i lanci di una partita" },
+    ],
     "curling-best-": [   // curling
       { id: "bottone", name: "Sul bottone", desc: "ferma una stone sul bottone, il cerchietto al centro della casa" },
       { id: "tris", name: "Mano da tre", desc: "segna almeno 3 punti in una sola mano" },

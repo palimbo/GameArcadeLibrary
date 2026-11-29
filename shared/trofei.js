@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "paracadute-best-": [5500, 6000, 5500],   // paracadutista (bot preciso 9.000-10.000, bot impreciso 7.500-8.300; stima per chi gioca più bassa)
     "curling-best-": [2500, 2200, 1950],   // curling (bot con la mira di un giocatore: vittorie da 1.950 a 2.800)
     "navale-best-": [2800, 3000, 2900],   // battaglia-navale (bot che spara a scacchiera e insegue: vittoria tipica 3.000-3.200)
     "cassaforte-best-": [2500, 3000, 3000],   // cassaforte (bot: 4.200-4.600 con 12 s a tentativo; stima per chi gioca: 6-7 tentativi, un minuto e mezzo a cassaforte)
