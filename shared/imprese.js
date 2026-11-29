@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "curling-best-": [   // curling
+      { id: "bottone", name: "Sul bottone", desc: "ferma una stone sul bottone, il cerchietto al centro della casa" },
+      { id: "tris", name: "Mano da tre", desc: "segna almeno 3 punti in una sola mano" },
+      { id: "campione", name: "Campione del ghiaccio", desc: "vinci una partita a Difficile" },
+    ],
     "navale-best-": [   // battaglia-navale
       { id: "cecchino", name: "Occhio di falco", desc: "vinci sparando 40 colpi o meno" },
       { id: "intatta", name: "Flotta intatta", desc: "vinci senza perdere nemmeno una nave" },
