@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "palleggi-best-": [   // palleggi
+      { id: "cinquanta", name: "Cinquanta", desc: "fai 50 punti in una partita" },
+      { id: "cento", name: "Cento", desc: "fai 100 punti in una partita" },
+      { id: "stelle", name: "Pioggia di stelle", desc: "prendi 10 stelle col pallone in una partita" },
+    ],
     "coro-best-": [   // coro-degli-animali
       { id: "dieci", name: "Dieci giri", desc: "completa il giro 10" },
       { id: "venti", name: "Venti giri", desc: "completa il giro 20" },
