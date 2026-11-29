@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "fuochi-best-": [   // notte-dei-fuochi
+      { id: "tutte", name: "Cielo pulito", desc: "fai scoppiare tutte le lanterne di un cielo, dal terzo in poi" },
+      { id: "catena", name: "Catena lunga", desc: "arriva al decimo anello di una catena" },
+      { id: "notte", name: "Gran finale", desc: "supera tutti e quindici i cieli senza perdere un razzo di scorta" },
+    ],
     "macchinine-best-": [   // pista-delle-macchinine
       { id: "vittoria", name: "Prima bandiera", desc: "vinci una gara" },
       { id: "pulito", name: "Mai fuori pista", desc: "finisci una gara senza uscire di pista" },
