@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pioli-best-": [   // solitario-dei-pioli
+      { id: "uno", name: "Uno solo", desc: "lascia una sola biglia sulla tavola" },
+      { id: "centro", name: "Nel mezzo", desc: "finisci la croce inglese con l'ultima biglia al centro" },
+      { id: "pulito", name: "Tavola europea", desc: "lascia al massimo tre biglie sulla tavola europea" },
+    ],
     "hanoi-best-": [   // torre-di-hanoi
       { id: "perfetto", name: "Mossa giusta", desc: "sposta una torre di almeno 5 dischi nel numero minimo di mosse" },
       { id: "otto", name: "Otto piani", desc: "sposta la torre da 8 dischi" },
