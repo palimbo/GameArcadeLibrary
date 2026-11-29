@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "oca-best-": [   // gioco-dell-oca
+      { id: "oche", name: "Stormo d'oche", desc: "atterra su un'oca cinque volte nella stessa partita" },
+      { id: "salvo", name: "Scampato", desc: "vinci dopo essere finito nel pozzo o in prigione" },
+      { id: "primo", name: "Re dell'oca", desc: "arriva primo a Difficile" },
+    ],
     "pioli-best-": [   // solitario-dei-pioli
       { id: "uno", name: "Uno solo", desc: "lascia una sola biglia sulla tavola" },
       { id: "centro", name: "Nel mezzo", desc: "finisci la croce inglese con l'ultima biglia al centro" },
