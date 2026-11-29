@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "regata-best-": [   // regata
+      { id: "vittoria", name: "Primo al traguardo", desc: "vinci una prova" },
+      { id: "testa", name: "Sempre in testa", desc: "vinci una prova passando primo a tutte e tre le boe" },
+      { id: "regata", name: "Campione della regata", desc: "vinci tutte e tre le prove" },
+    ],
     "ingorgo-best-": [   // ingorgo
       { id: "minimo", name: "Al primo colpo", desc: "risolvi un ingorgo con il numero minimo di mosse" },
       { id: "esperto", name: "Vigile esperto", desc: "risolvi con le mosse minime un ingorgo che ne chiede almeno 25" },
