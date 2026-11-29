@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "scacchi-best-": [   // scacchi
+      { id: "lampo", name: "Matto lampo", desc: "vinci in 25 mosse o meno" },
+      { id: "promozione", name: "Promozione", desc: "porta un pedone fino in fondo e fallo diventare donna" },
+      { id: "campione", name: "Gran maestro", desc: "vinci una partita a Difficile" },
+    ],
     "mancala-best-": [   // mancala
       { id: "catena", name: "Tre di fila", desc: "fai cadere l'ultimo seme nel granaio tre volte nello stesso turno" },
       { id: "bottino", name: "Gran bottino", desc: "cattura almeno 10 semi in una volta" },
