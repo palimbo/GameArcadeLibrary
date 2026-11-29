@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cinque-best-": [   // cinque-in-fila
+      { id: "lampo", name: "Cinque veloce", desc: "vinci in 12 mosse o meno" },
+      { id: "pulita", name: "Sempre un passo avanti", desc: "vinci senza che il computer arrivi mai a quattro in fila" },
+      { id: "campione", name: "Maestro delle pietre", desc: "vinci una partita a Difficile" },
+    ],
     "luci-best-": [   // spegni-le-luci
       { id: "perfetto", name: "Mano ferma", desc: "risolvi tutte e sei le piazze col minimo di tocchi" },
       { id: "lampo", name: "Lampionaio", desc: "risolvi in meno di 15 secondi una piazza che chiede almeno 6 tocchi" },
