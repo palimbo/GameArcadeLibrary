@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "mancala-best-": [1900, 1800, 1600],   // mancala (stima: vittoria 28-20 a Normale, 25-23 a Difficile)
     "limonata-best-": [30000, 32000, 25000],   // limonata-fresca (punti = centesimi in cassa; bot: mediana 420 € a Facile, 275 € a Normale, 170 € a Difficile)
     "occhio-best-": [4000, 4500, 4500],   // occhio-attento (stima: tutte trovate in circa 45 secondi a scena)
     "dadi-best-": [230, 250, 240],   // poker-di-dadi (bot semplice: mediana 210, un quarto delle partite sopra 240)

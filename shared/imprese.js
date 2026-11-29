@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "mancala-best-": [   // mancala
+      { id: "catena", name: "Tre di fila", desc: "fai cadere l'ultimo seme nel granaio tre volte nello stesso turno" },
+      { id: "bottino", name: "Gran bottino", desc: "cattura almeno 10 semi in una volta" },
+      { id: "maestro", name: "Maestro dei semi", desc: "vinci una partita a Difficile" },
+    ],
     "limonata-best-": [   // limonata-fresca
       { id: "cento", name: "Cento bicchieri", desc: "vendi 100 bicchieri in un solo giorno" },
       { id: "stelle", name: "Fama alle stelle", desc: "porta la fama del chiosco a quattro stelle e mezza" },
