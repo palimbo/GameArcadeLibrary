@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "raddoppia-best-": [   // raddoppia
+      { id: "mille", name: "Mille e ventiquattro", desc: "crea una tessera da 1024" },
+      { id: "duemila", name: "Duemilaquarantotto", desc: "crea una tessera da 2048" },
+      { id: "pietre", name: "Più duro del sasso", desc: "crea una tessera da 512 a Difficile" },
+    ],
     "tavola-best-": [   // tavola-reale
       { id: "gammon", name: "Gammon", desc: "vinci prima che il computer abbia fatto uscire una sola pedina" },
       { id: "colpi", name: "Tre sulla barra", desc: "colpisci tre pedine del computer nella stessa partita" },
