@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "dadi-best-": [   // poker-di-dadi
+      { id: "generale", name: "Generale!", desc: "fai cinque dadi uguali" },
+      { id: "bonus", name: "Parte alta piena", desc: "arriva a 63 nella parte alta e prendi il bonus di 35" },
+      { id: "trecento", name: "Trecento", desc: "fai almeno 300 punti in una partita" },
+    ],
     "paracadute-best-": [   // paracadutista
       { id: "centro", name: "Centro pieno", desc: "atterra a meno di 2 metri dal centro del bersaglio" },
       { id: "collana", name: "Collana di anelli", desc: "passa in tutti e 10 gli anelli di un lancio" },
