@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cassaforte-best-": [   // cassaforte
+      { id: "lampo", name: "Mano lesta", desc: "apri una cassaforte in meno di 30 secondi" },
+      { id: "fiuto", name: "Fiuto da scassinatore", desc: "apri una cassaforte in 3 tentativi o meno" },
+      { id: "scassinatore", name: "Colpo grosso", desc: "apri tutte e 5 le casseforti a Difficile" },
+    ],
     "quadratini-best-": [   // punti-e-quadratini
       { id: "catena", name: "Catena", desc: "conquista 5 quadratini nello stesso turno" },
       { id: "campione", name: "Maestro del quaderno", desc: "vinci una partita a Difficile" },

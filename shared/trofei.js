@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "cassaforte-best-": [2500, 3000, 3000],   // cassaforte (bot: 4.200-4.600 con 12 s a tentativo; stima per chi gioca: 6-7 tentativi, un minuto e mezzo a cassaforte)
     "quadratini-best-": [2400, 2600, 2300],   // punti-e-quadratini (stima: vincere 14-11 o meglio)
     "ape-best-": [30, 60, 40],   // ape-ronzina (stima: il bot perfetto supera i 100)
     "quattro-best-": [2500, 4000, 2500],   // quattro-in-fila (stima: due-tre vittorie di fila)
