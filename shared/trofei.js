@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "quindici-best-": [3500, 4500, 4000],   // quindici (stima)
     "palleggi-best-": [40, 70, 60],   // palleggi (stima)
     "coro-best-": [5000, 8000, 7000],   // coro-degli-animali (bot, stima sul giro 10-12)
     "gemelle-best-": [12000, 18000, 18000],   // carte-gemelle (bot)

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "quindici-best-": [   // quindici
+      { id: "lampo", name: "Lampo", desc: "risolvi uno schema 3×3 in 25 secondi" },
+      { id: "risparmio", name: "Mosse contate", desc: "risolvi uno schema 4×4 in al massimo 120 mosse" },
+      { id: "maestro", name: "Tutto in ordine", desc: "risolvi tutti e sei gli schemi" },
+    ],
     "palleggi-best-": [   // palleggi
       { id: "cinquanta", name: "Cinquanta", desc: "fai 50 punti in una partita" },
       { id: "cento", name: "Cento", desc: "fai 100 punti in una partita" },
