@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "perle-best-": [   // perle-degli-abissi
+      { id: "abisso", name: "Dal fondo dell'abisso", desc: "prendi una perla a più di 110 metri" },
+      { id: "carico", name: "Rete piena", desc: "porta in barca cinque perle in una volta" },
+      { id: "tesoro", name: "Tutto il tesoro", desc: "porta in barca tutte le perle del mare in una giornata" },
+    ],
     "biliardino-best-": [   // biliardino
       { id: "cappotto", name: "Cappotto", desc: "vinci la partita senza subire gol" },
       { id: "rimonta", name: "Rimonta", desc: "vinci una partita in cui eri sotto di due gol" },
