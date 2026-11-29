@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "limonata-best-": [   // limonata-fresca
+      { id: "cento", name: "Cento bicchieri", desc: "vendi 100 bicchieri in un solo giorno" },
+      { id: "stelle", name: "Fama alle stelle", desc: "porta la fama del chiosco a quattro stelle e mezza" },
+      { id: "tesoretto", name: "Tesoretto", desc: "finisci l'estate con almeno 400 euro in cassa" },
+    ],
     "occhio-best-": [   // occhio-attento
       { id: "occhiolungo", name: "Occhio di lince", desc: "finisci una scena senza nemmeno un tocco sbagliato" },
       { id: "lampo", name: "Colpo d'occhio", desc: "trova tutte le differenze di una scena in meno di 20 secondi" },
