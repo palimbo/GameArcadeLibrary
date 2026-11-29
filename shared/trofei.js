@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "supertris-best-": [2200, 2100, 2000],   // super-tris (vittoria 1.500 + 100 per tris piccolo + 15 per mossa sotto le 40: una vittoria con 4 tris in 25 mosse vale 2.125)
     "oca-best-": [2500, 2400, 2300],   // gioco-dell-oca (vittoria 2.000 + 20 per turno sotto i 40: si arriva in circa 13 turni scegliendo bene i dadi)
     "pioli-best-": [1500, 1650, 1700],   // solitario-dei-pioli (stima: 1.630 il triangolo vuotato a uno, 3.050 la croce finita al centro; restare con 2-3 biglie vale circa 1.500)
     "hanoi-best-": [2900, 2900, 3800],   // torre-di-hanoi (stima: torri risolte col minimo o quasi, a circa un secondo per mossa)

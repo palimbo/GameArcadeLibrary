@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "supertris-best-": [   // super-tris
+      { id: "dominio", name: "Cinque quadrati", desc: "vinci conquistando almeno cinque tris piccoli" },
+      { id: "lampo", name: "Partita lampo", desc: "vinci in 20 mosse o meno" },
+      { id: "campione", name: "Gran tris", desc: "vinci una partita a Difficile" },
+    ],
     "oca-best-": [   // gioco-dell-oca
       { id: "oche", name: "Stormo d'oche", desc: "atterra su un'oca cinque volte nella stessa partita" },
       { id: "salvo", name: "Scampato", desc: "vinci dopo essere finito nel pozzo o in prigione" },
