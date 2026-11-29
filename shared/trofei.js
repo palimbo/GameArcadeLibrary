@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "macchinine-best-": [3500, 3500, 2500],   // pista-delle-macchinine (bot che va alla velocità che la curva regge per una frazione data: al 90% vince tutte le gare a Facile e Normale (circa 4.250 punti), a Difficile arriva 2°-4° (2.200-2.400); spingendo al 97% esce di pista di continuo)
     "perle-best-": [3000, 2800, 1800],   // perle-degli-abissi (bot che va alla conchiglia più vicina e risale per tempo: 2.900-4.800 a Facile, 1.100-4.300 a Normale, 700-2.400 a Difficile)
     "biliardino-best-": [2000, 2300, 2000],   // biliardino (bot che segue la pallina con un quinto di secondo di ritardo: vince 12 partite su 16 a Facile, 9 a Normale e 1 a Difficile; vincendo si fanno 2.000-2.800 punti, perdendo 0-700)
     "barattoli-best-": [5000, 5000, 4000],   // tiro-ai-barattoli (bot che prova molti tiri e sceglie il migliore, con la mano che trema un poco: 12.000-15.000 a Facile, 3.000-12.000 a Normale, 3.000-11.000 a Difficile; un bot che mira solo alla lattina più bassa resta fra 1.000 e 9.000)

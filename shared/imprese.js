@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "macchinine-best-": [   // pista-delle-macchinine
+      { id: "vittoria", name: "Prima bandiera", desc: "vinci una gara" },
+      { id: "pulito", name: "Mai fuori pista", desc: "finisci una gara senza uscire di pista" },
+      { id: "tris", name: "Campione del circolo", desc: "vinci tutte e tre le gare" },
+    ],
     "perle-best-": [   // perle-degli-abissi
       { id: "abisso", name: "Dal fondo dell'abisso", desc: "prendi una perla a più di 110 metri" },
       { id: "carico", name: "Rete piena", desc: "porta in barca cinque perle in una volta" },
