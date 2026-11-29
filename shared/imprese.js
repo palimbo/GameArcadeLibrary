@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "giocoliere-best-": [   // giocoliere-in-piazza
+      { id: "sette", name: "Sette in aria", desc: "arriva a far girare sette palline" },
+      { id: "cento", name: "Cento di fila", desc: "fai una serie di 100 prese senza errori" },
+      { id: "pomodori", name: "Schiva-pomodori", desc: "lascia cadere 10 pomodori in uno spettacolo" },
+    ],
     "settemezzo-best-": [   // sette-e-mezzo
       { id: "reale", name: "Sette e mezzo reale", desc: "fai sette e mezzo con due carte sole" },
       { id: "matta", name: "Grazie, matta", desc: "vinci una mano arrivando a sette e mezzo con la matta" },
