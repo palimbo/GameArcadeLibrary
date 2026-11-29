@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "quadratini-best-": [   // punti-e-quadratini
+      { id: "catena", name: "Catena", desc: "conquista 5 quadratini nello stesso turno" },
+      { id: "campione", name: "Maestro del quaderno", desc: "vinci una partita a Difficile" },
+      { id: "dominio", name: "Dominio", desc: "conquista almeno 18 quadratini su 25" },
+    ],
     "ape-best-": [   // ape-ronzina
       { id: "venti", name: "Venti", desc: "fai 20 punti in un volo" },
       { id: "cinquanta", name: "Cinquanta", desc: "fai 50 punti in un volo" },
