@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "luci-best-": [   // spegni-le-luci
+      { id: "perfetto", name: "Mano ferma", desc: "risolvi tutte e sei le piazze col minimo di tocchi" },
+      { id: "lampo", name: "Lampionaio", desc: "risolvi in meno di 15 secondi una piazza che chiede almeno 6 tocchi" },
+      { id: "notte", name: "Notte fonda", desc: "spegni tutte le piazze a Difficile" },
+    ],
     "incastro-best-": [   // puzzle-a-incastro
       { id: "lampo", name: "Mani di fata", desc: "finisci un puzzle di almeno 24 tessere in meno di due minuti" },
       { id: "grande", name: "Quarantotto", desc: "finisci il puzzle da 48 tessere" },

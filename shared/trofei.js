@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "luci-best-": [3000, 3000, 2800],   // spegni-le-luci (500 a piazza col minimo di tocchi + premio di velocità: un bot perfetto fa 4.000-4.100, stima per chi gioca più bassa)
     "incastro-best-": [650, 750, 1300],   // puzzle-a-incastro (25 a tessera + 4 per secondo sotto gli 8 a tessera: 24 tessere in due minuti e mezzo fanno circa 770, 48 in sei minuti circa 1.300)
     "supertris-best-": [2200, 2100, 2000],   // super-tris (vittoria 1.500 + 100 per tris piccolo + 15 per mossa sotto le 40: una vittoria con 4 tris in 25 mosse vale 2.125)
     "oca-best-": [2500, 2400, 2300],   // gioco-dell-oca (vittoria 2.000 + 20 per turno sotto i 40: si arriva in circa 13 turni scegliendo bene i dadi)
