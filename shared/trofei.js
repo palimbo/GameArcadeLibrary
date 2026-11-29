@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "formazione-best-": [6500, 8000, 8000],   // formazione-in-volo (bot: 9.000-11.000 a tutte le difficoltà quando completa le sei formazioni, 6.000-7.500 quando ne manca qualcuna)
     "parole-best-": [10000, 14000, 12000],   // pioggia-di-parole (stima: chi scrive circa 3-4 lettere al secondo arriva a 10.000 punti, 5 lettere al secondo valgono circa 18.000 a Normale e 10.000 a Difficile)
     "piramide-best-": [2000, 1700, 1100],   // solitario-piramide (bot che prende la prima coppia che vede: mediana 1.570 a Facile, 1.050 a Normale, 770 a Difficile; chi guarda avanti fa meglio)
     "cinquefila-best-": [2300, 2200, 2100],   // cinque-in-fila (vittoria 1.500 + 20 per mossa sotto le 60: vincere in 20 mosse vale 2.300)
@@ -26,7 +27,6 @@
     "limonata-best-": [30000, 32000, 25000],   // limonata-fresca (punti = centesimi in cassa; bot: mediana 420 € a Facile, 275 € a Normale, 170 € a Difficile)
     "occhio-best-": [4000, 4500, 4500],   // occhio-attento (stima: tutte trovate in circa 45 secondi a scena)
     "dadi-best-": [230, 250, 240],   // poker-di-dadi (bot semplice: mediana 210, un quarto delle partite sopra 240)
-    "paracadute-best-": [5500, 6000, 5500],   // paracadutista (bot preciso 9.000-10.000, bot impreciso 7.500-8.300; stima per chi gioca più bassa)
     "curling-best-": [2500, 2200, 1950],   // curling (bot con la mira di un giocatore: vittorie da 1.950 a 2.800)
     "navale-best-": [2800, 3000, 2900],   // battaglia-navale (bot che spara a scacchiera e insegue: vittoria tipica 3.000-3.200)
     "cassaforte-best-": [2500, 3000, 3000],   // cassaforte (bot: 4.200-4.600 con 12 s a tentativo; stima per chi gioca: 6-7 tentativi, un minuto e mezzo a cassaforte)

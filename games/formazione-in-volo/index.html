@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Formazione in Volo</title>
+<style>
+  :root {
+    --bg: #14283e;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffb04a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #2a5a8a, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay .menuList { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; max-width: 600px; font-size: 13px; color: var(--muted); }
+  #overlay .menuList span { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 4px 9px; }
+  #overlay .menuList b { color: var(--gold); }
+  #overlay .upgs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button.upg { display: flex; flex-direction: column; gap: 3px; width: 170px; text-align: center; letter-spacing: 0.3px; font-size: 13px; }
+  #overlay button.upg span { font-weight: 600; font-size: 12px; color: var(--muted); }
+  #overlay button.upg:disabled { opacity: 0.4; cursor: default; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+    #overlay .menuList { font-size: 11px; gap: 4px; }
+    #overlay button.upg { width: 150px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "aggancio largo, vento leggero, si scende piano", dockR: 14, vmax: 75, wind: 30, fall: 40 },
+    normale:   { label: "NORMALE",   color: "#ffb04a", desc: "aggancio preciso e raffiche di vento", dockR: 10, vmax: 55, wind: 55, fall: 48 },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "aggancio millimetrico, vento forte, si scende in fretta", dockR: 7, vmax: 40, wind: 80, fall: 56 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "formazione-difficulty";
+  const bestKey = (id) => `formazione-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- The six formations: slot positions in units of one body; the first `base` are already linked ----------
+  const ring = (n, r, rot = -Math.PI / 2) => Array.from({ length: n }, (_, i) => [Math.cos(rot + i * TAU / n) * r, Math.sin(rot + i * TAU / n) * r]);
+  const FORMATIONS = [
+    { name: "Linea", base: 1, slots: [[0, 0], [-1, 0], [1, 0]] },
+    { name: "Rombo", base: 1, slots: [[0, -0.75], [0.75, 0], [0, 0.75], [-0.75, 0]] },
+    { name: "Stella", base: 1, slots: [[0, 0], ...ring(4, 1, -Math.PI / 4)] },
+    { name: "Freccia", base: 1, slots: [[0, -1.2], [-0.75, -0.4], [0.75, -0.4], [-1.5, 0.4], [1.5, 0.4]] },
+    { name: "Anello", base: 2, slots: ring(6, 1.15) },
+    { name: "Fiore", base: 2, slots: [[0, 0], ...ring(6, 1.15)] },
+  ];
+  const UNIT = 36, BODY = 13;
+  const ALT_START = 4000, ALT_BREAK = 1500;
+  const SUITS = ["#e84a5a", "#4a8ae8", "#5ad87a", "#c85ae8", "#e8d84a", "#4ad8d8", "#e88a4a", "#8a8ae8"];
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, CX = 320, CY = 190;
+  function resize() {
+    const portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    CX = W / 2; CY = portrait ? H / 2 + 10 : H / 2 + 12;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound ----------
+  let audioCtx = null, windNode = null;
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function startWind() {
+    if (!audioCtx || windNode) return;
+    const len = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 500;
+    const g = audioCtx.createGain(); g.gain.value = 0.0001;
+    src.connect(f).connect(g).connect(audioCtx.destination); src.start();
+    windNode = g;
+  }
+  const windLevel = (v) => { if (windNode) windNode.gain.setTargetAtTime(v, audioCtx.currentTime, 0.3); };
+  const sfx = {
+    dock: (perfect) => { tone(660, 0.08); tone(990, 0.12, "triangle", 0.04, 0.06); if (perfect) tone(1320, 0.16, "triangle", 0.04, 0.12); },
+    bump: () => { tone(140, 0.14, "square", 0.03); tone(90, 0.2, "triangle", 0.04, 0.03); },
+    done: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, "triangle", 0.045, i * 0.08)),
+    late: () => [440, 370, 311].forEach((f, i) => tone(f, 0.2, "triangle", 0.04, i * 0.12)),
+    chute: () => { tone(220, 0.25, "sawtooth", 0.02); tone(330, 0.2, "triangle", 0.03, 0.05); },
+  };
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0;
+  let jump = 0, phase = "intro", phaseT = 0, alt = ALT_START, slots = [], diver = null, toBring = 0, score = 0;
+  let perfectRow = 0, bumps = 0, completed = 0, fx = [], shake = 0, gust = { x: 0, y: 0 }, windT = 0, hintT = 0;
+  let chuteT = 0, jumpScore = 0;
+  const keys = {};
+  let pointer = null;
+  function startGame() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    startWind();
+    score = 0; jump = -1; perfectRow = 0; bumps = 0; completed = 0; fx = [];
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+    nextJump();
+  }
+  function nextJump() {
+    jump++;
+    if (jump >= FORMATIONS.length) { gameOver(false); return; }
+    const F = FORMATIONS[jump];
+    slots = F.slots.map(([x, y], i) => ({ x: x * UNIT, y: y * UNIT, filled: i < F.base, suit: SUITS[i % SUITS.length], wob: 0, ang: 0 }));
+    for (const s of slots) s.ang = Math.atan2(-s.y, -s.x) + (s.x === 0 && s.y === 0 ? Math.PI / 2 : 0);
+    toBring = F.slots.length - F.base; alt = ALT_START; phase = "intro"; phaseT = 1.8; diver = null; windT = Math.random() * 100; jumpScore = 0; chuteT = 0;
+  }
+  function spawnDiver() {
+    const a = Math.random() * TAU, r = Math.min(W, H) / 2 + 10;
+    const free = slots.filter((s) => !s.filled).length;
+    diver = { x: Math.cos(a) * r, y: Math.sin(a) * r, vx: -Math.cos(a) * 50, vy: -Math.sin(a) * 50, ang: a + Math.PI, suit: SUITS[(slots.length - free) % SUITS.length], bumpT: 0 };
+  }
+  // a free slot is open when it is next to someone already linked (you must have a hand to grab)
+  const isOpen = (s) => !s.filled && slots.some((o) => o.filled && Math.hypot(o.x - s.x, o.y - s.y) < UNIT * 1.25);
+
+  function gameOver(quit) {
+    if (state === "over") return;
+    state = "over"; windLevel(0.0001);
+    if (!quit) sfx.done();
+    if (!quit && completed === FORMATIONS.length && bumps === 0) feat("pulito");
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    menu = () => showOverlay(
+      (quit ? `<h2 class="lose">SALTO INTERROTTO</h2>` : `<h2>TUTTI A TERRA!</h2>`) +
+      `<p>Formazioni completate: <b>${completed}</b> su ${FORMATIONS.length}${bumps ? ` · urti: ${bumps}` : " · nessun urto"}</p>
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>DI NUOVO</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Update ----------
+  function popup(x, y, txt, col = "#ffd25a") { fx.push({ x, y, t: 0, txt, col }); }
+  function update(dt) {
+    clock += dt;
+    for (const f of fx) f.t += dt; fx = fx.filter((f) => f.t < 1.2);
+    shake = Math.max(0, shake - dt * 3);
+    for (const s of slots) s.wob = Math.max(0, s.wob - dt * 2);
+    if (state !== "play") return;
+    if (phase === "intro") { phaseT -= dt; if (phaseT <= 0) { phase = "fly"; spawnDiver(); } windLevel(0.03); return; }
+    if (phase === "break") {
+      phaseT -= dt; chuteT += dt; alt = Math.max(0, alt - 30 * dt);
+      if (phaseT <= 0) nextJump();
+      return;
+    }
+    // free fall
+    alt -= diff.fall * dt;
+    windT += dt;
+    const w = diff.wind;
+    gust.x = (Math.sin(windT * 0.7) * 0.6 + Math.sin(windT * 1.9 + 1) * 0.4) * w;
+    gust.y = (Math.cos(windT * 0.55 + 2) * 0.6 + Math.sin(windT * 1.4) * 0.4) * w * 0.7;
+    windLevel(0.03 + Math.hypot(gust.x, gust.y) / 2000);
+    if (diver) moveDiver(dt);
+    if (alt <= ALT_BREAK) endJump(false);
+  }
+  function moveDiver(dt) {
+    const d = diver;
+    // steering: keys, or toward the held pointer
+    let ix = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0);
+    let iy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
+    if (ix || iy) { const l = Math.hypot(ix, iy); ix /= l; iy /= l; }
+    else if (pointer) {
+      const px = pointer.x - CX - d.x, py = pointer.y - CY - d.y, l = Math.hypot(px, py);
+      if (l > 2) { const k = Math.min(1, l / 70); ix = px / l * k; iy = py / l * k; }
+    }
+    const thrust = 240, drag = 1.7;
+    d.vx += (ix * thrust + gust.x) * dt; d.vy += (iy * thrust + gust.y) * dt;
+    d.vx -= d.vx * drag * dt; d.vy -= d.vy * drag * dt;
+    d.x += d.vx * dt; d.y += d.vy * dt;
+    const sp = Math.hypot(d.vx, d.vy);
+    if (sp > 15) { const ta = Math.atan2(d.vy, d.vx); let da = ((ta - d.ang + Math.PI) % TAU + TAU) % TAU - Math.PI; d.ang += da * Math.min(1, dt * 4); }
+    d.bumpT = Math.max(0, d.bumpT - dt);
+    // keep on screen
+    const mx = W / 2 - 14, my = H / 2 - 14, ox = CX - W / 2, oy = CY - H / 2;
+    if (d.x < -mx - ox) { d.x = -mx - ox; d.vx = Math.abs(d.vx) * 0.4; } if (d.x > mx - ox) { d.x = mx - ox; d.vx = -Math.abs(d.vx) * 0.4; }
+    if (d.y < -my - oy + 30) { d.y = -my - oy + 30; d.vy = Math.abs(d.vy) * 0.4; } if (d.y > my - oy) { d.y = my - oy; d.vy = -Math.abs(d.vy) * 0.4; }
+    // docking: close enough to an open slot and slow enough
+    for (const s of slots) {
+      if (!isOpen(s)) continue;
+      const dist = Math.hypot(d.x - s.x, d.y - s.y);
+      if (dist < diff.dockR) {
+        if (sp < diff.vmax) { dock(s, dist, sp); return; }
+        if (hintT <= 0) { popup(s.x, s.y - 14, "troppo veloce!", "#ff9a6a"); hintT = 1; }
+      }
+    }
+    hintT -= dt;
+    // touching a linked diver: slow is a nudge, fast is a bump that shakes the formation
+    for (const s of slots) {
+      if (!s.filled) continue;
+      const dx = d.x - s.x, dy = d.y - s.y, dist = Math.hypot(dx, dy), min = BODY * 1.8;
+      if (dist < min && dist > 0.01) {
+        const nx = dx / dist, ny = dy / dist, vn = d.vx * nx + d.vy * ny;
+        d.x = s.x + nx * min; d.y = s.y + ny * min;
+        if (vn < 0) {
+          if (-vn > diff.vmax && d.bumpT <= 0) {
+            bumps++; perfectRow = 0; score = Math.max(0, score - 50); jumpScore -= 50; shake = 1; d.bumpT = 0.6; sfx.bump();
+            for (const o of slots) if (o.filled && Math.hypot(o.x - s.x, o.y - s.y) < UNIT * 1.3) o.wob = 1;
+            popup(s.x, s.y - 16, "URTO −50", "#ff6a5a");
+            d.vx -= 1.6 * vn * nx; d.vy -= 1.6 * vn * ny;
+          } else { d.vx -= vn * nx; d.vy -= vn * ny; }
+        }
+      }
+    }
+  }
+  function dock(s, dist, sp) {
+    s.filled = true; s.suit = diver.suit; diver = null; toBring--;
+    const pd = 1 - dist / diff.dockR, ps = 1 - sp / diff.vmax, perfect = pd > 0.55 && ps > 0.6;
+    const pts = 100 + Math.round(60 * pd) + Math.round(40 * ps) + (perfect ? 50 : 0);
+    score += pts; jumpScore += pts; sfx.dock(perfect);
+    popup(s.x, s.y - 16, perfect ? `PERFETTO +${pts}` : `+${pts}`, perfect ? "#7effa0" : "#ffd25a");
+    if (perfect) { perfectRow++; if (perfectRow >= 3) feat("velluto"); } else perfectRow = 0;
+    if (toBring <= 0) endJump(true); else spawnDiver();
+  }
+  function endJump(done) {
+    phase = "break"; phaseT = 2.6; chuteT = 0; diver = null;
+    if (done) {
+      completed++;
+      const bonus = 300 + Math.round((alt - ALT_BREAK) * 0.5);
+      score += bonus; jumpScore += bonus; sfx.done();
+      popup(0, -UNIT * 1.9, `FORMAZIONE! +${nf(bonus)}`, "#ffd25a");
+      if (FORMATIONS[jump].name === "Fiore") feat("fiore");
+    } else { sfx.late(); popup(0, -UNIT * 1.9, "1.500 METRI: SEPARARSI!", "#ff9a6a"); }
+    setTimeout(() => { if (state === "play" && phase === "break") sfx.chute(); }, 1100);
+  }
+
+  // ---------- Drawing ----------
+  // the ground far below: fields that grow as the ground comes closer
+  const FIELDS = []; { let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = -6; i < 6; i++) for (let j = -6; j < 6; j++) FIELDS.push({ x: i * 60 + r() * 10, y: j * 60 + r() * 10, w: 50 + r() * 20, h: 50 + r() * 20, c: ["#5a8a3a", "#7aa04a", "#a8b05a", "#c8a85a", "#4a7a4a", "#8a9a4a"][Math.floor(r() * 6)] }); }
+  function drawGround() {
+    const k = 0.45 + (1 - clamp(alt / ALT_START, 0, 1)) * 0.7;
+    ctx.fillStyle = "#4a6a3a"; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(CX, CY); ctx.scale(k, k); ctx.rotate(0.15);
+    for (const f of FIELDS) { ctx.fillStyle = f.c; ctx.fillRect(f.x, f.y, f.w, f.h); }
+    ctx.strokeStyle = "#c8c0a8"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-400, -30); ctx.bezierCurveTo(-100, 40, 80, -90, 400, 20); ctx.stroke();
+    ctx.strokeStyle = "#4a8ac8"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-60, -400); ctx.bezierCurveTo(-120, -100, 60, 80, -20, 400); ctx.stroke();
+    ctx.restore();
+    // haze: the higher, the paler
+    ctx.fillStyle = `rgba(200,220,240,${0.45 * clamp(alt / ALT_START, 0, 1)})`; ctx.fillRect(0, 0, W, H);
+    // clouds drifting with the wind
+    for (let i = 0; i < 4; i++) {
+      const x = ((i * 233 + clock * (12 + gust.x * 0.3)) % (W + 300)) - 150, y = ((i * 157 + clock * (8 + gust.y * 0.3)) % (H + 200)) - 100;
+      ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.beginPath(); ctx.ellipse(x, y, 90, 40, 0.3, 0, TAU); ctx.fill();
+    }
+  }
+  // a skydiver seen from above, in the box position, facing angle a
+  function drawDiver(x, y, a, suit, opts = {}) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a - Math.PI / 2);
+    if (opts.wob) ctx.rotate(Math.sin(clock * 30) * 0.15 * opts.wob);
+    ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.beginPath(); ctx.ellipse(4, 6, 10, 14, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = suit; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+    // arms forward and bent, legs back
+    ctx.beginPath(); ctx.moveTo(-5, 4); ctx.lineTo(-12, 8); ctx.lineTo(-11, 15); ctx.moveTo(5, 4); ctx.lineTo(12, 8); ctx.lineTo(11, 15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(-9, -13); ctx.lineTo(-7, -19); ctx.moveTo(4, -6); ctx.lineTo(9, -13); ctx.lineTo(7, -19); ctx.stroke();
+    ctx.fillStyle = suit; ctx.beginPath(); ctx.ellipse(0, -1, 6, 9, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#2a2a3a"; ctx.fillRect(-4, -4, 8, 7);
+    ctx.fillStyle = opts.player ? "#ffffff" : "#f0e0c8"; ctx.beginPath(); ctx.arc(0, 11, 4.5, 0, TAU); ctx.fill();
+    if (opts.player) { ctx.strokeStyle = "#ffb04a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 19, 0, TAU); ctx.stroke(); }
+    ctx.restore();
+  }
+  function drawChute(x, y, suit, t) {
+    const k = clamp(t / 0.6, 0, 1);
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    ctx.fillStyle = suit; ctx.beginPath(); ctx.roundRect(-24, -12, 48, 24, 8); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 1.5; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 9, -12); ctx.lineTo(i * 9, 12); ctx.stroke(); }
+    ctx.restore();
+  }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    drawGround();
+    const sx = shake ? (Math.random() - 0.5) * 6 * shake : 0, sy = shake ? (Math.random() - 0.5) * 6 * shake : 0;
+    ctx.save(); ctx.translate(CX + sx, CY + sy);
+    if (state === "play" || state === "paused" || state === "over") {
+      const br = phase === "break" ? clamp(chuteT / 1.2, 0, 1) : 0;
+      // slots still to fill, highlighted when you can grab them
+      for (const s of slots) {
+        if (s.filled) continue;
+        const open = isOpen(s) && phase === "fly";
+        ctx.strokeStyle = open ? `rgba(255,255,255,${0.6 + Math.sin(clock * 6) * 0.3})` : "rgba(255,255,255,0.25)";
+        ctx.setLineDash([4, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, BODY + 2, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+        if (open) { ctx.fillStyle = "rgba(255,255,255,0.15)"; ctx.beginPath(); ctx.arc(s.x, s.y, diff.dockR, 0, TAU); ctx.fill(); }
+      }
+      // hands linking neighbours
+      if (!br) {
+        ctx.strokeStyle = "rgba(255,240,200,0.8)"; ctx.lineWidth = 2;
+        for (let i = 0; i < slots.length; i++) for (let j = i + 1; j < slots.length; j++) {
+          const a = slots[i], b = slots[j];
+          if (a.filled && b.filled && Math.hypot(a.x - b.x, a.y - b.y) < UNIT * 1.25) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        }
+      }
+      for (const s of slots) if (s.filled) {
+        // break-off: everybody tracks away from the centre, then opens
+        const out = br * 120, l = Math.hypot(s.x, s.y) || 1, dx = s.x === 0 && s.y === 0 ? 0 : s.x / l, dy = s.x === 0 && s.y === 0 ? -1 : s.y / l;
+        const x = s.x + dx * out, y = s.y + dy * out;
+        if (phase === "break" && chuteT > 1.1) drawChute(x, y, s.suit, chuteT - 1.1);
+        else drawDiver(x, y, br ? Math.atan2(dy, dx) : s.ang, s.suit, { wob: s.wob });
+      }
+      if (diver) {
+        drawDiver(diver.x, diver.y, diver.ang, diver.suit, { player: true });
+        // speed gauge: green when slow enough to grab
+        const sp = Math.hypot(diver.vx, diver.vy), ok = sp < diff.vmax;
+        ctx.fillStyle = "rgba(0,0,0,0.45)"; rr(diver.x - 16, diver.y + 22, 32, 5, 2); ctx.fill();
+        ctx.fillStyle = ok ? "#7effa0" : "#ff7a5a"; rr(diver.x - 16, diver.y + 22, 32 * clamp(sp / (diff.vmax * 2), 0.05, 1), 5, 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.fillRect(diver.x - 16 + 16, diver.y + 21, 1.5, 7);
+      }
+      for (const f of fx) { ctx.globalAlpha = 1 - f.t / 1.2; ctx.fillStyle = f.col; ctx.font = "900 14px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = 3; ctx.strokeText(f.txt, f.x, f.y - f.t * 24); ctx.fillText(f.txt, f.x, f.y - f.t * 24); ctx.globalAlpha = 1; }
+    } else {
+      // title screen: a small formation turning slowly
+      for (const [i, p] of ring(5, 1.1).entries()) { const a = clock * 0.3; const x = (p[0] * Math.cos(a) - p[1] * Math.sin(a)) * UNIT, y = (p[0] * Math.sin(a) + p[1] * Math.cos(a)) * UNIT; drawDiver(x, y, Math.atan2(-y, -x), SUITS[i]); }
+    }
+    ctx.restore();
+    drawHUD();
+  }
+  function drawHUD() {
+    ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(10,20,34,0.55)"; ctx.fillRect(0, 0, W, 34);
+    ctx.fillStyle = "#ffb04a"; ctx.font = "italic 900 17px Georgia, serif"; ctx.fillText("Formazione in Volo", 10, 17);
+    if (state !== "play" && state !== "paused") return;
+    const F = FORMATIONS[jump];
+    ctx.textAlign = "right"; ctx.fillStyle = "#f4f6ee"; ctx.font = "800 12px system-ui";
+    ctx.fillText(`Salto ${jump + 1}/${FORMATIONS.length} · ${nf(score)}`, W - (touchMode ? 56 : 10), 17);
+    // altimeter
+    const ax = 10, ay = 46, ah = H - 70, k = clamp((alt - 1000) / (ALT_START - 1000), 0, 1), kb = (ALT_BREAK - 1000) / (ALT_START - 1000);
+    ctx.fillStyle = "rgba(10,20,34,0.6)"; rr(ax, ay, 14, ah, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,90,74,0.6)"; rr(ax, ay + ah * (1 - kb), 14, ah * kb, 7); ctx.fill();
+    ctx.fillStyle = alt < ALT_BREAK + 400 ? "#ff9a6a" : "#7ed0ff"; ctx.beginPath(); ctx.arc(ax + 7, ay + ah * (1 - k), 7, 0, TAU); ctx.fill();
+    ctx.textAlign = "left"; ctx.fillStyle = "#f4f6ee"; ctx.font = "800 11px system-ui"; ctx.fillText(`${nf(Math.max(0, alt))} m`, ax + 20, ay + ah * (1 - k));
+    // formation name and who is left
+    ctx.textAlign = "center"; ctx.font = "800 13px system-ui"; ctx.fillStyle = "#fff";
+    if (phase === "fly") ctx.fillText(`${F.name} · ${toBring === 1 ? "manca 1 paracadutista" : `mancano ${toBring} paracadutisti`}`, W / 2, H - 14);
+    // wind arrow
+    if (phase === "fly") {
+      const wx = W - 30, wy = 54, l = Math.hypot(gust.x, gust.y), a = Math.atan2(gust.y, gust.x), len = 6 + l / 6;
+      ctx.save(); ctx.translate(wx, wy); ctx.fillStyle = "rgba(10,20,34,0.55)"; ctx.beginPath(); ctx.arc(0, 0, 18, 0, TAU); ctx.fill();
+      ctx.rotate(a); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.lineTo(len / 2 - 5, -4); ctx.moveTo(len / 2, 0); ctx.lineTo(len / 2 - 5, 4); ctx.stroke(); ctx.restore();
+      ctx.font = "700 9px system-ui"; ctx.fillStyle = "#fff"; ctx.fillText("vento", wx, wy + 26);
+    }
+    if (phase === "intro") {
+      ctx.fillStyle = "rgba(10,20,34,0.75)"; rr(W / 2 - 120, H * 0.2 - 26, 240, 56, 12); ctx.fill();
+      ctx.fillStyle = "#ffb04a"; ctx.font = "900 20px system-ui"; ctx.fillText(`SALTO ${jump + 1}: ${F.name.toUpperCase()}`, W / 2, H * 0.2 - 6);
+      ctx.fillStyle = "#fff"; ctx.font = "700 12px system-ui"; ctx.fillText(`porta ${toBring} paracadutisti nella formazione`, W / 2, H * 0.2 + 16);
+    }
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1>FORMAZIONE <span>IN VOLO</span></h1>
+       <p>Sei salti a 4.000 metri. In caduta libera porta i compagni uno alla volta al loro posto nella figura, dalla Linea al Fiore: avvicinati a un posto libero accanto a qualcuno già agganciato e arrivaci piano, così lui ti prende per mano. A 1.500 metri ci si separa e si apre il paracadute, finita o no la formazione.</p>
+       <div class="pts">
+         <span><b>Aggancio</b></span><span>100 punti, di più se arrivi al centro del posto e lento; con la barra sotto il paracadutista verde vale «perfetto»</span>
+         <span><b>Formazione</b></span><span>300 punti più mezzo punto per ogni metro sopra i 1.500</span>
+         <span><b>Urto</b></span><span>se ti schianti su un compagno la formazione traballa: −50</span>
+       </div>
+       <p class="muted help">${touchMode ? "Tieni il dito sullo schermo: il paracadutista vola verso il dito." : "Frecce o WASD per volare · oppure tieni premuto il mouse dove vuoi andare · P pausa."}</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>SALTA!</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; windLevel(0.0001); showOverlay(`<h2>PAUSA</h2><p class="muted">L'aereo aspetta.</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-start]")) { startGame(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); canvas.setPointerCapture?.(e.pointerId); pointer = toCanvas(e); });
+  canvas.addEventListener("pointermove", (e) => { if (pointer) pointer = toCanvas(e); });
+  const release = () => { pointer = null; };
+  canvas.addEventListener("pointerup", release); canvas.addEventListener("pointercancel", release);
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true;
+    if (e.key.startsWith("Arrow")) e.preventDefault();
+  });
+  window.addEventListener("keyup", (e) => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
+  window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; pointer = null; });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="formazione-best-" data-kind="score"></script>
+</body>
+</html>

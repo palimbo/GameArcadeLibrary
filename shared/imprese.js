@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "formazione-best-": [   // formazione-in-volo
+      { id: "velluto", name: "Mano di velluto", desc: "fai tre agganci perfetti di fila" },
+      { id: "fiore", name: "Il Fiore", desc: "completa la formazione del Fiore, l'ultima" },
+      { id: "pulito", name: "Squadra perfetta", desc: "completa tutte e sei le formazioni senza nemmeno un urto" },
+    ],
     "parole-best-": [   // pioggia-di-parole
       { id: "serie", name: "Dita d'oro", desc: "scrivi 25 parole di fila senza sbagliare una lettera" },
       { id: "diluvio", name: "Diluvio", desc: "arriva al livello 10" },
@@ -93,11 +98,6 @@
       { id: "generale", name: "Generale!", desc: "fai cinque dadi uguali" },
       { id: "bonus", name: "Parte alta piena", desc: "arriva a 63 nella parte alta e prendi il bonus di 35" },
       { id: "trecento", name: "Trecento", desc: "fai almeno 300 punti in una partita" },
-    ],
-    "paracadute-best-": [   // paracadutista
-      { id: "centro", name: "Centro pieno", desc: "atterra a meno di 2 metri dal centro del bersaglio" },
-      { id: "collana", name: "Collana di anelli", desc: "passa in tutti e 10 gli anelli di un lancio" },
-      { id: "maestro", name: "Precisione assoluta", desc: "atterra entro 6 metri dal centro in tutti e 5 i lanci di una partita" },
     ],
     "curling-best-": [   // curling
       { id: "bottone", name: "Sul bottone", desc: "ferma una stone sul bottone, il cerchietto al centro della casa" },
