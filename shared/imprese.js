@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "domino-best-": [   // domino
+      { id: "venti", name: "Venti!", desc: "fai 20 punti con una tessera sola, il massimo possibile" },
+      { id: "senza", name: "Senza pescare", desc: "finisci le tue tessere in una mano senza aver mai pescato" },
+      { id: "cappotto", name: "Cappotto", desc: "vinci la partita con il computer sotto i 50 punti" },
+    ],
     "formazione-best-": [   // formazione-in-volo
       { id: "velluto", name: "Mano di velluto", desc: "fai tre agganci perfetti di fila" },
       { id: "fiore", name: "Il Fiore", desc: "completa la formazione del Fiore, l'ultima" },
