@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "biliardino-best-": [   // biliardino
+      { id: "cappotto", name: "Cappotto", desc: "vinci la partita senza subire gol" },
+      { id: "rimonta", name: "Rimonta", desc: "vinci una partita in cui eri sotto di due gol" },
+      { id: "portiere", name: "Gol del portiere", desc: "segna con un tiro del tuo portiere" },
+    ],
     "barattoli-best-": [   // tiro-ai-barattoli
       { id: "strike", name: "Tutte con un tiro", desc: "butta giù tutte le lattine di un banco con una pallina sola" },
       { id: "tris", name: "Tre di fila", desc: "pulisci tre banchi di fila, ognuno con un tiro solo" },

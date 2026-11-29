@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "biliardino-best-": [2000, 2300, 2000],   // biliardino (bot che segue la pallina con un quinto di secondo di ritardo: vince 12 partite su 16 a Facile, 9 a Normale e 1 a Difficile; vincendo si fanno 2.000-2.800 punti, perdendo 0-700)
     "barattoli-best-": [5000, 5000, 4000],   // tiro-ai-barattoli (bot che prova molti tiri e sceglie il migliore, con la mano che trema un poco: 12.000-15.000 a Facile, 3.000-12.000 a Normale, 3.000-11.000 a Difficile; un bot che mira solo alla lattina più bassa resta fra 1.000 e 9.000)
     "regata-best-": [3000, 3000, 2500],   // regata (bot che timona come gli avversari: circa 4.200 a Facile e Normale (vince tutte e tre le prove), 2.500 a Difficile; con il timone meno preciso 2.900-4.100 a Facile, 2.100-3.800 a Normale, 2.100-2.700 a Difficile)
     "ingorgo-best-": [9000, 8500, 7500],   // ingorgo (risolvendo tutto con le mosse minime e prendendosela comoda si fanno circa 10.400 punti; ogni mossa in più abbassa i 1.000 punti dell'ingorgo in proporzione)
