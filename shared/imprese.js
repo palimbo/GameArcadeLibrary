@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "piramide-best-": [   // solitario-piramide
+      { id: "piramide", name: "Piramide sgombrata", desc: "togli tutte le 28 carte di una piramide" },
+      { id: "tre", name: "Tre su tre", desc: "sgombra tutte e tre le piramidi di una partita" },
+      { id: "campione", name: "Faraone", desc: "sgombra una piramide a Difficile" },
+    ],
     "cinque-best-": [   // cinque-in-fila
       { id: "lampo", name: "Cinque veloce", desc: "vinci in 12 mosse o meno" },
       { id: "pulita", name: "Sempre un passo avanti", desc: "vinci senza che il computer arrivi mai a quattro in fila" },
