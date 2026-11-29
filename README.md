@@ -2,6 +2,8 @@
 
 Raccolta di giochi arcade per il browser. Ogni gioco è un singolo file HTML senza dipendenze: basta aprirlo.
 
+![La Sala Giochi: l'intestazione con trofei, ricerca e generi, e i primi cabinati](hall.png)
+
 ## 🕹️ Sala Giochi — `index.html`
 
 Apri `index.html` nella cartella principale per la pagina di raccolta: mostra tutti i 257 giochi con copertina, genere, comandi e i tuoi record per ogni difficoltà (Facile, Normale, Difficile). Tocca «Gioca» per avviare un gioco; in ogni gioco il pulsante «← Sala Giochi» in alto a sinistra (visibile nei menu) riporta alla raccolta.
