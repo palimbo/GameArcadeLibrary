@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "ingorgo-best-": [9000, 8500, 7500],   // ingorgo (risolvendo tutto con le mosse minime e prendendosela comoda si fanno circa 10.400 punti; ogni mossa in più abbassa i 1.000 punti dell'ingorgo in proporzione)
     "giocoliere-best-": [20000, 25000, 22000],   // giocoliere-in-piazza (bot con 40 millesimi di imprecisione: circa 35.000 a Facile, 35.000-40.000 a Normale e 30.000-43.000 a Difficile; con 55 millesimi 30.000 a Facile, 17.000-37.000 a Normale e sotto 5.500 a Difficile)
     "settemezzo-best-": [160, 150, 140],   // sette-e-mezzo (bot che sta a 5: puntando 10 finisce in media con 104 fiches a Facile, 96 a Normale e 83 a Difficile; puntando 30, un quarto delle partite supera 190 a Facile e 130-160 a Normale e Difficile)
     "legno-best-": [6000, 7000, 6500],   // labirinto-di-legno (bot che non cade mai e non prende le stelle: 9.800-10.100 a Facile, 9.300-9.600 a Normale, 8.800-9.100 a Difficile; le stelle valgono fino a 2.600 in più)

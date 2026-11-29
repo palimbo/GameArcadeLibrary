@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ingorgo-best-": [   // ingorgo
+      { id: "minimo", name: "Al primo colpo", desc: "risolvi un ingorgo con il numero minimo di mosse" },
+      { id: "esperto", name: "Vigile esperto", desc: "risolvi con le mosse minime un ingorgo che ne chiede almeno 25" },
+      { id: "autista", name: "Autista provetto", desc: "finisci i dieci ingorghi di una difficoltà con almeno due stelle ciascuno" },
+    ],
     "giocoliere-best-": [   // giocoliere-in-piazza
       { id: "sette", name: "Sette in aria", desc: "arriva a far girare sette palline" },
       { id: "cento", name: "Cento di fila", desc: "fai una serie di 100 prese senza errori" },
