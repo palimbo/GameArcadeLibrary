@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "filetto-best-": [   // filetto
+      { id: "mulino", name: "Mugnaio", desc: "fai filetto cinque volte nella stessa partita" },
+      { id: "intatto", name: "Quasi intatto", desc: "vinci con almeno sette pedine" },
+      { id: "campione", name: "Maestro del mulino", desc: "vinci una partita a Difficile" },
+    ],
     "raddoppia-best-": [   // raddoppia
       { id: "mille", name: "Mille e ventiquattro", desc: "crea una tessera da 1024" },
       { id: "duemila", name: "Duemilaquarantotto", desc: "crea una tessera da 2048" },
