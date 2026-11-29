@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "legno-best-": [6000, 7000, 6500],   // labirinto-di-legno (bot che non cade mai e non prende le stelle: 9.800-10.100 a Facile, 9.300-9.600 a Normale, 8.800-9.100 a Difficile; le stelle valgono fino a 2.600 in più)
     "domino-best-": [190, 200, 200],   // domino (bot: vincendo si fanno 150-235 punti (100 più 50 più il distacco), perdendo 30-95; un bot che gioca come il Normale vince l'87% a Facile, il 60% a Normale e il 43% a Difficile)
     "formazione-best-": [6500, 8000, 8000],   // formazione-in-volo (bot: 9.000-11.000 a tutte le difficoltà quando completa le sei formazioni, 6.000-7.500 quando ne manca qualcuna)
     "parole-best-": [10000, 14000, 12000],   // pioggia-di-parole (stima: chi scrive circa 3-4 lettere al secondo arriva a 10.000 punti, 5 lettere al secondo valgono circa 18.000 a Normale e 10.000 a Difficile)

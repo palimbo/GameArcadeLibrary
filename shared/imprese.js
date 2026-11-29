@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "legno-best-": [   // labirinto-di-legno
+      { id: "lampo", name: "Lampo", desc: "finisci un labirinto in meno di 12 secondi" },
+      { id: "pulito", name: "Mano ferma", desc: "finisci tutti e otto i labirinti senza far cadere una biglia" },
+      { id: "stelle", name: "Tutte le stelle", desc: "raccogli tutte le stelle degli otto labirinti in una partita" },
+    ],
     "domino-best-": [   // domino
       { id: "venti", name: "Venti!", desc: "fai 20 punti con una tessera sola, il massimo possibile" },
       { id: "senza", name: "Senza pescare", desc: "finisci le tue tessere in una mano senza aver mai pescato" },
