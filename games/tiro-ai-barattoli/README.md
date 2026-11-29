@@ -8,6 +8,7 @@ Il banco del tiro ai barattoli della fiera, visto di lato.
 - **Difficoltà:** Facile 4 palline a banco e la traiettoria mostrata più a lungo; Normale 3 palline; Difficile 3 palline, traiettoria corta e lattine piene di sabbia, più pesanti
 - **Punti:** 100 per lattina, 300 per ogni pallina avanzata quando pulisci un banco, 500 se le butti giù tutte con un tiro. Record separati per ogni difficoltà
 - **Imprese:** *Tutte con un tiro*, *Tre di fila* (tre banchi di fila con un tiro ciascuno), *Re della fiera* (tutti e dieci i banchi senza perdere un gettone)
+- **Sul telefono:** in verticale il banco è ridisegnato più alto e stretto, con gli scaffali più vicini, così si vede più grande
 - **Comandi:** trascina indietro e lascia, con il dito o con il mouse · `P` pausa
 
 Per giocare apri [`index.html`](index.html) nel browser, oppure scegli il gioco dalla Sala Giochi (`index.html` nella cartella principale).

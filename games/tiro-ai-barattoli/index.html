@@ -116,8 +116,21 @@
   let diff = DIFFICULTIES[difficulty];
 
   // ---------- The world: a stall seen from the side, 520 × 340 ----------
-  const WW = 520, WH = 340, GROUND = 322, CW = 22, CH = 30, BR = 9, G = 900, MB = 5;
-  const START = { x: 62, y: 250 };
+  const CW = 22, CH = 30, BR = 9, G = 900, MB = 5;
+  // landscape: a wide stall; portrait (phone held upright): a tall, narrow one, seen bigger
+  let WW = 520, WH = 340, GROUND = 322, START = { x: 62, y: 250 };
+  const WORLD = { land: { WW: 520, WH: 340, GROUND: 322, START: { x: 62, y: 250 } }, port: { WW: 330, WH: 560, GROUND: 542, START: { x: 40, y: 470 } } };
+  // the stalls are drawn for landscape; for portrait they come closer and the room grows upwards
+  const PX = 0.62, LIFT = 220;
+  function toPortrait(s, isShelf) {
+    const w = isShelf ? Math.round(s.w * (s.w > 50 ? 0.85 : 1)) : s.w;
+    // a board stays further from the shelf behind it, so there is room to drop the ball over it
+    let x = Math.round(40 + (s.x - 62) * (isShelf ? PX : 0.48));
+    if (isShelf) x = Math.min(x, 330 - 8 - w);
+    const out = { ...s, x, y: s.y + LIFT, w };
+    if (s.move) out.move = [s.move[0] * PX, s.move[1], s.move[2]];
+    return out;
+  }
   // shelves: x, y (top), w; move: [dx, dy, speed]; boards: static obstacles
   const pyr = (sh, rows) => { const out = []; rows.forEach((n, r) => { for (let i = 0; i < n; i++) out.push({ x: sh.x + sh.w / 2 + (i - (n - 1) / 2) * (CW + 1) - CW / 2, y: sh.y - (r + 1) * CH }); }); return out; };
   const LEVELS = [
@@ -140,8 +153,12 @@
   function resize() {
     portrait = window.innerHeight > window.innerWidth * 1.05;
     W = portrait ? 360 : 640; H = portrait ? 640 : 360;
-    SC = portrait ? W / WW : Math.min(W / WW, (H - 20) / WH);
-    OX = (W - WW * SC) / 2; OY = portrait ? (H - WH * SC) / 2 : H - WH * SC;
+    const wasPortrait = WW === WORLD.port.WW, wd = portrait ? WORLD.port : WORLD.land;
+    WW = wd.WW; WH = wd.WH; GROUND = wd.GROUND; START = wd.START;
+    SC = portrait ? Math.min(W / WW, (H - 44) / WH) : Math.min(W / WW, (H - 20) / WH);
+    OX = (W - WW * SC) / 2; OY = portrait ? 40 : H - WH * SC;
+    // turning the phone mid-stall: set the stall up again for the new shape, keeping what was already knocked down
+    if (wasPortrait !== portrait && shelves.length && (state === "play" || state === "paused")) relayout();
     const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
     pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
     canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
@@ -180,10 +197,20 @@
   }
   function loadLevel(n) {
     level = n; const L = LEVELS[n];
-    shelves = L.shelves.map((s) => ({ ...s, x0: s.x, y0: s.y, vx: 0, vy: 0 }));
-    boards = (L.boards || []).map((b) => ({ ...b }));
-    cans = L.cans(shelves).map((p, i) => ({ x: p.x, y: p.y, vx: 0, vy: 0, down: false, col: ["#e84a4a", "#4a8ae8", "#e8c84a", "#5ac87a", "#c86ae8"][i % 5], rot: 0 }));
+    build(L);
     balls = diff.balls + (L.extra || 0); throwsThisLevel = 0; phase = "aim"; ball = null; banner = null; levelT = 0; aimV = null;
+  }
+  function build(L) {
+    shelves = L.shelves.map((s) => portrait ? toPortrait(s, true) : { ...s }).map((s) => ({ ...s, x0: s.x, y0: s.y, vx: 0, vy: 0 }));
+    boards = (L.boards || []).map((b) => portrait ? toPortrait(b, false) : { ...b });
+    cans = L.cans(shelves).map((p, i) => ({ x: p.x, y: p.y, vx: 0, vy: 0, down: false, col: ["#e84a4a", "#4a8ae8", "#e8c84a", "#5ac87a", "#c86ae8"][i % 5], rot: 0 }));
+  }
+  function relayout() {
+    const down = cans.map((c) => c.down);
+    build(LEVELS[level]);
+    cans.forEach((c, i) => { if (down[i]) { c.down = true; c.y = GROUND + 100; } });
+    cans = cans.filter((c) => !c.down).concat(cans.filter((c) => c.down));
+    ball = null; if (phase === "flight") phase = "aim"; levelT = 0;
   }
   const upCans = () => cans.filter((c) => !c.down).length;
 
@@ -342,8 +369,8 @@
     ctx.setTransform(pxRatio * SC, 0, 0, pxRatio * SC, pxRatio * OX, pxRatio * OY);
     // the stall: striped awning, back curtain
     ctx.fillStyle = "#3a1a3a"; ctx.fillRect(0, 0, WW, GROUND);
-    for (let i = 0; i < 13; i++) { ctx.fillStyle = i % 2 ? "#e84a4a" : "#f4ecd8"; ctx.beginPath(); ctx.moveTo(i * 40, 0); ctx.lineTo(i * 40 + 40, 0); ctx.lineTo(i * 40 + 40, 26); ctx.quadraticCurveTo(i * 40 + 20, 40, i * 40, 26); ctx.fill(); }
-    for (let i = 0; i < 14; i++) { ctx.fillStyle = ["#ffd84a", "#ff7a7a", "#7ad8ff", "#9aff7a"][i % 4]; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(clock * 4 + i); ctx.beginPath(); ctx.arc(20 + i * 37, 48, 3, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+    for (let i = 0; i * 40 < WW; i++) { ctx.fillStyle = i % 2 ? "#e84a4a" : "#f4ecd8"; ctx.beginPath(); ctx.moveTo(i * 40, 0); ctx.lineTo(i * 40 + 40, 0); ctx.lineTo(i * 40 + 40, 26); ctx.quadraticCurveTo(i * 40 + 20, 40, i * 40, 26); ctx.fill(); }
+    for (let i = 0; 20 + i * 37 < WW; i++) { ctx.fillStyle = ["#ffd84a", "#ff7a7a", "#7ad8ff", "#9aff7a"][i % 4]; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(clock * 4 + i); ctx.beginPath(); ctx.arc(20 + i * 37, 48, 3, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
     ctx.fillStyle = "#ffcc4a"; ctx.font = "900 14px system-ui"; ctx.textAlign = "center"; ctx.fillText(`BANCO ${level + 1}: ${LEVELS[level].name.toUpperCase()}`, WW / 2, 72);
     // floor
     ctx.fillStyle = "#5a3a2a"; ctx.fillRect(0, GROUND, WW, WH - GROUND);
@@ -385,15 +412,14 @@
     drawWorld();
     ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
     ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillStyle = "#ffcc4a"; ctx.font = "italic 900 17px Georgia, serif";
-    const hy = portrait ? OY - 70 : 13;
     ctx.fillText("Tiro ai Barattoli", 10, portrait ? 16 : 13);
     if (state === "menu") return;
     ctx.textAlign = portrait ? "left" : "right"; ctx.fillStyle = "#fff"; ctx.font = "800 12px system-ui";
     const info = `${nf(score)} punti · gettoni ${"●".repeat(tokens)}${"○".repeat(Math.max(0, 3 - tokens))} · lattine ${upCans()}`;
-    if (portrait) ctx.fillText(info, 10, hy + 30); else ctx.fillText(info, W - (touchMode ? 56 : 10), 13);
+    if (portrait) { ctx.font = "800 11px system-ui"; ctx.fillText(info, 10, 33); } else ctx.fillText(info, W - (touchMode ? 56 : 10), 13);
     if (phase === "aim" && !banner && !aimV) {
       ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "700 12px system-ui";
-      const ty = portrait ? OY + WH * SC + 30 : OY + 96 * SC;
+      const ty = OY + 96 * SC;
       ctx.fillText(touchMode ? "Trascina indietro il dito e lascia per tirare" : "Trascina indietro col mouse e lascia per tirare", W / 2, ty);
     }
     if (banner) {
