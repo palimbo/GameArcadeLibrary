@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "barattoli-best-": [   // tiro-ai-barattoli
+      { id: "strike", name: "Tutte con un tiro", desc: "butta giù tutte le lattine di un banco con una pallina sola" },
+      { id: "tris", name: "Tre di fila", desc: "pulisci tre banchi di fila, ognuno con un tiro solo" },
+      { id: "fiera", name: "Re della fiera", desc: "finisci i dieci banchi senza perdere un gettone" },
+    ],
     "regata-best-": [   // regata
       { id: "vittoria", name: "Primo al traguardo", desc: "vinci una prova" },
       { id: "testa", name: "Sempre in testa", desc: "vinci una prova passando primo a tutte e tre le boe" },
