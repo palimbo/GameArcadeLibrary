@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "lampadine-best-": [   // lampadine
+      { id: "lampo", name: "Lampo", desc: "risolvi uno schema in meno di 30 secondi" },
+      { id: "perfetto", name: "Senza sbagli", desc: "risolvi uno schema senza aiuti e senza mai mettere due lampadine che si vedono o sbagliare un numero" },
+      { id: "senzaiuti", name: "Tutto da solo", desc: "risolvi gli otto schemi di una difficoltà senza chiedere aiuto" },
+    ],
     "ragno-best-": [   // ragno-tessitore
       { id: "mille", name: "Mille metri", desc: "attraversa 1.000 metri di giardino in un viaggio" },
       { id: "rugiada", name: "Cinquanta gocce", desc: "raccogli 50 gocce di rugiada in un viaggio" },
