@@ -19,7 +19,7 @@
       { id: "tre", name: "Tre su tre", desc: "sgombra tutte e tre le piramidi di una partita" },
       { id: "campione", name: "Faraone", desc: "sgombra una piramide a Difficile" },
     ],
-    "cinque-best-": [   // cinque-in-fila
+    "cinquefila-best-": [   // cinque-in-fila
       { id: "lampo", name: "Cinque veloce", desc: "vinci in 12 mosse o meno" },
       { id: "pulita", name: "Sempre un passo avanti", desc: "vinci senza che il computer arrivi mai a quattro in fila" },
       { id: "campione", name: "Maestro delle pietre", desc: "vinci una partita a Difficile" },
