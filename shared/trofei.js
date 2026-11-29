@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "hanoi-best-": [2900, 2900, 3800],   // torre-di-hanoi (stima: torri risolte col minimo o quasi, a circa un secondo per mossa)
     "filetto-best-": [2200, 2000, 1900],   // filetto (vittoria 1.500 + 100 per pedina rimasta + premio di velocità: con 5 pedine in 80 mosse circa 2.200)
     "raddoppia-best-": [8000, 7000, 5000],   // raddoppia (bot con la strategia dell'angolo: mediana 3.650 a Normale, 15.000 a Facile; chi conosce il trucco arriva a 1.024 e oltre)
     "tavola-best-": [1200, 1150, 1100],   // tavola-reale (vittoria semplice 1.000 + 3 per punto che resta all'avversario: di solito 1.050-1.250)

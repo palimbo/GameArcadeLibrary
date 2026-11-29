@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "hanoi-best-": [   // torre-di-hanoi
+      { id: "perfetto", name: "Mossa giusta", desc: "sposta una torre di almeno 5 dischi nel numero minimo di mosse" },
+      { id: "otto", name: "Otto piani", desc: "sposta la torre da 8 dischi" },
+      { id: "lampo", name: "Mani veloci", desc: "sposta la torre da 6 dischi in meno di un minuto" },
+    ],
     "filetto-best-": [   // filetto
       { id: "mulino", name: "Mugnaio", desc: "fai filetto cinque volte nella stessa partita" },
       { id: "intatto", name: "Quasi intatto", desc: "vinci con almeno sette pedine" },
