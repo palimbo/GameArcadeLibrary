@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "sigilli-best-": [   // scacciaspiriti
+      { id: "perfetti", name: "Mano di fata", desc: "sciogli otto sigilli di fila con un tratto Perfetto" },
+      { id: "doppio", name: "Doppio colpo", desc: "sciogli due sigilli di fila a meno di 0,45 secondi l'uno dall'altro, il secondo con un tratto Perfetto" },
+      { id: "tranquilla", name: "Notte tranquilla", desc: "supera nove ondate di fila senza perdere olio (quindici a Facile)" },
+    ],
     "lampadine-best-": [   // lampadine
       { id: "lampo", name: "Lampo", desc: "risolvi uno schema in meno di 30 secondi" },
       { id: "perfetto", name: "Senza sbagli", desc: "risolvi uno schema senza aiuti e senza mai mettere due lampadine che si vedono o sbagliare un numero" },
