@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "vigile-best-": [   // vigile-urbano
+      { id: "liscio", name: "Liscio come l'olio", desc: "arriva a fine turno senza incidenti, con almeno 90 auto passate" },
+      { id: "ambulanze", name: "Strada alle sirene", desc: "fai passare cinque ambulanze senza farle aspettare troppo" },
+      { id: "scorrevole", name: "Traffico scorrevole", desc: "fai passare 40 auto di fila senza incidenti né ambulanze in ritardo" },
+    ],
     "sopra-best-": [   // sopra-e-sotto
       { id: "lampo", name: "Colpo d'occhio", desc: "risolvi uno schema da 5×5 o più in meno di 50 secondi" },
       { id: "pulito", name: "Nemmeno un errore", desc: "risolvi uno schema da 5×5 o più senza mai creare un conflitto" },
