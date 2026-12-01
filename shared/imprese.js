@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "mongolfiere-best-": [   // mongolfiere-al-vento
+      { id: "stelle", name: "Cielo stellato", desc: "raccogli tutte e cinque le stelle in un volo e atterra sulla pista" },
+      { id: "morbido", name: "Piuma sul prato", desc: "atterra sulla pista con una discesa sotto 15" },
+      { id: "tutti", name: "Capitano dei venti", desc: "atterra sulla pista in tutti e cinque i voli di una partita" },
+    ],
     "tavolozza-best-": [   // tavolozza-matta
       { id: "esatto", name: "Occhio d'artista", desc: "consegna un colore con una differenza sotto 2" },
       { id: "pochi", name: "Mano leggera", desc: "azzecca un colore al primo colpo usando solo le gocce della ricetta" },
