@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "eco-best-": [800, 1800, 2800],   // eco-di-pipistrello (stima sulle regole del punteggio e partite simulate di un bot che conosce la mappa (massimo teorico circa 3.500 punti): il bronzo basta anche perdendosi un po', l'argento chiede di orientarsi bene, l'oro solo a Difficile quasi senza fischi sprecati e senza farsi prendere)
     "ancora-best-": [1000, 2000, 3000],   // ancora-io (livelli con soluzione verificata passo per passo nel gioco (minimo di passi noto per ognuno): il massimo teorico è 2.000 a Facile, 2.600 a Normale e 3.400 a Difficile; bronzo con tre livelli quasi giusti, argento chiede Normale o Difficile con pochi passi sprecati, oro solo a Difficile quasi senza sbagli)
     "pulci-best-": [500, 1500, 2700],   // domatore-di-pulci (partite simulate con un bot a tre livelli di precisione nel tempo di carica (±12, ±30 e ±70 ms): il bronzo si prende anche a occhio, l'argento chiede buona mano a Normale o Difficile, l'oro solo a Difficile quasi senza errori)
     "vigile-best-": [600, 1400, 2200],   // vigile-urbano (partite simulate con un bot a tre livelli di prontezza: il bronzo basta anche con riflessi lenti, l'argento chiede di non sbagliare quasi mai gli scambi, l'oro solo a Difficile giocando quasi senza errori)

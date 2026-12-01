@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "eco-best-": [   // eco-di-pipistrello
+      { id: "silenzio", name: "Pipistrello silenzioso", desc: "esci da una caverna dalla terza in poi con al massimo due fischi" },
+      { id: "intatto", name: "Mai preso", desc: "esci da una caverna dalla quarta in poi senza farti prendere da un gufo" },
+      { id: "caverna", name: "Fuori dalla caverna", desc: "esci da tutte e cinque le caverne di una partita" },
+    ],
     "ancora-best-": [   // ancora-io
       { id: "sobrio", name: "Passo dopo passo", desc: "risolvi un livello con il minimo dei passi, senza sprecarne nemmeno uno" },
       { id: "serpente", name: "Tre ricordi", desc: "risolvi il quarto livello con al massimo quattro passi in più del minimo" },
