@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "fionda-best-": [   // fionda-cosmica
+      { id: "tre", name: "Tre stelle", desc: "supera un livello prendendo tutte e tre le stelle" },
+      { id: "primo", name: "Al primo colpo", desc: "supera un livello dal terzo in poi con un solo lancio" },
+      { id: "tutti", name: "Tutti i portali", desc: "supera tutti e cinque i livelli di una partita" },
+    ],
     "sabbia-best-": [   // sabbia-magica
       { id: "risparmio", name: "Inchiostro da risparmiatore", desc: "supera un livello con almeno il 60% di inchiostro avanzato" },
       { id: "colmo", name: "Fino all'orlo", desc: "riempi tutti i bicchieri di un livello oltre un quarto in più del necessario" },

@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "fionda-best-": [1500, 3500, 5500],   // fionda-cosmica (ogni livello è costruito con una vera soluzione trovata dal gioco stesso (con le tre stelle sul suo percorso) e le soglie stimano il punteggio: 300 a livello, 100 a stella e 50 a lancio avanzato, per il moltiplicatore; l'oro serve solo a Difficile con poche stelle perse e pochi lanci sprecati)
     "sabbia-best-": [1200, 3000, 4200],   // sabbia-magica (ogni livello ha una soluzione di riferimento verificata in simulazione a tutte e tre le difficoltà (anche in verticale); le soglie stimano il punteggio di chi riesce a riempire i bicchieri con inchiostro avanzato: bronzo con tre livelli, argento con tutti a Normale, oro a Difficile risparmiando inchiostro)
     "caso-best-": [1500, 3500, 5500],   // caso-chiuso (stima sulle regole del punteggio (300 a caso più i secondi avanzati e un bonus per chi non sbaglia, per un moltiplicatore): il bronzo con pochi casi risolti con calma, l'argento con tutti a Normale, l'oro solo a Difficile risolvendo ogni caso in meno di circa 35 secondi e senza errori)
     "funambolo-best-": [500, 1500, 2300],   // funambolo (partite simulate con un bot a tre tempi di reazione (0,12, 0,22 e 0,35 secondi): il bronzo si prende anche con riflessi lenti, l'argento chiede buoni riflessi, l'oro solo a Difficile con riflessi pronti e poche cadute)
