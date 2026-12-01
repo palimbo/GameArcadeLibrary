@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "lana-best-": [   // filo-di-lana
+      { id: "lampo", name: "Filo veloce", desc: "chiudi una figura da 6×6 o più in meno di 60 secondi" },
+      { id: "pulito", name: "Senza ripensamenti", desc: "chiudi una figura da 5×5 o più senza mai togliere un filo messo" },
+      { id: "tutte", name: "Gomitolo finito", desc: "chiudi tutte e cinque le figure di una serie" },
+    ],
     "biglie-best-": [   // biglie-in-cortile
       { id: "pulizia", name: "Colpo grosso", desc: "vinci almeno sette biglie in una sola partita" },
       { id: "zero", name: "Quasi a secco", desc: "vinci una partita lasciando all'avversario al massimo una biglia" },
