@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tangram-best-": [   // tangram
+      { id: "lampo", name: "Colpo d'occhio", desc: "componi una figura da cinque pezzi o più in meno di 40 secondi" },
+      { id: "sette", name: "Tutti e sette", desc: "componi la figura da sette pezzi in meno di 90 secondi" },
+      { id: "tutti", name: "Tangram completo", desc: "componi tutte e cinque le figure di una serie" },
+    ],
     "fune-best-": [   // tiro-alla-fune
       { id: "ritmo", name: "Tiri perfetti", desc: "metti otto tiri perfetti di fila in un incontro" },
       { id: "lampo", name: "Strappo lampo", desc: "vinci un incontro contro la terza squadra o una successiva in meno di 10 secondi" },
