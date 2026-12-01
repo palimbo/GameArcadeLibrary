@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ancora-best-": [   // ancora-io
+      { id: "sobrio", name: "Passo dopo passo", desc: "risolvi un livello con il minimo dei passi, senza sprecarne nemmeno uno" },
+      { id: "serpente", name: "Tre ricordi", desc: "risolvi il quarto livello con al massimo quattro passi in più del minimo" },
+      { id: "tutti", name: "Tutti i livelli", desc: "risolvi tutti e quattro i livelli di una partita" },
+    ],
     "pulci-best-": [   // domatore-di-pulci
       { id: "serie", name: "Dodici di fila", desc: "metti dodici atterraggi perfetti di fila" },
       { id: "cerchi", name: "Sputafuoco", desc: "infila 30 cerchi di fuoco in una sola partita" },
