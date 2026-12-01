@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tavolozza-best-": [   // tavolozza-matta
+      { id: "esatto", name: "Occhio d'artista", desc: "consegna un colore con una differenza sotto 2" },
+      { id: "pochi", name: "Mano leggera", desc: "azzecca un colore al primo colpo usando solo le gocce della ricetta" },
+      { id: "tutti", name: "Maestro del colore", desc: "azzecca tutti e sei i colori di una serie" },
+    ],
     "ombre-best-": [   // teatro-d-ombre
       { id: "lampo", name: "Ombra lampo", desc: "risolvi un quadro con 3 sagome o più in meno di 25 secondi" },
       { id: "perfetto", name: "Ombra perfetta", desc: "ottieni una somiglianza del 99% o più in un quadro" },
