@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "onda-best-": [   // onda-perfetta
+      { id: "doppio", name: "Doppio avvitamento", desc: "fai due giri completi in un solo salto e atterra pulito" },
+      { id: "combo", name: "Serie al massimo", desc: "arriva a ×5 con atterraggi puliti dopo i giri" },
+      { id: "trio", name: "Tre perfetti", desc: "tre atterraggi perfetti di fila" },
+    ],
     "tuffi-best-": [   // gara-di-tuffi
       { id: "pulita", name: "Entrata pulita", desc: "entra in acqua a meno di 3° dalla verticale" },
       { id: "giuria", name: "Dieci dalla giuria", desc: "ottieni almeno 9 da tutti e cinque i giudici in un tuffo" },
