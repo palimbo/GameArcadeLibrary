@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "pulci-best-": [500, 1500, 2700],   // domatore-di-pulci (partite simulate con un bot a tre livelli di precisione nel tempo di carica (±12, ±30 e ±70 ms): il bronzo si prende anche a occhio, l'argento chiede buona mano a Normale o Difficile, l'oro solo a Difficile quasi senza errori)
     "vigile-best-": [600, 1400, 2200],   // vigile-urbano (partite simulate con un bot a tre livelli di prontezza: il bronzo basta anche con riflessi lenti, l'argento chiede di non sbagliare quasi mai gli scambi, l'oro solo a Difficile giocando quasi senza errori)
     "sopra-best-": [1200, 3000, 4500],   // sopra-e-sotto (stima sulle regole del punteggio (150 più 6 a casella e 2 al secondo avanzato, per un moltiplicatore): il bronzo con tre schemi risolti con calma, l'argento con tutti e cinque a Normale, l'oro solo a Difficile con tempi veloci)
     "lana-best-": [1200, 3000, 4500],   // filo-di-lana (stima sulle regole del punteggio (100 più 8 a quadretto e 2 al secondo avanzato, per un moltiplicatore): il bronzo con tre figure chiuse con calma, l'argento con tutte e cinque a Normale, l'oro solo a Difficile con tempi veloci)

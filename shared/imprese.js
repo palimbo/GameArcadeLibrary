@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pulci-best-": [   // domatore-di-pulci
+      { id: "serie", name: "Dodici di fila", desc: "metti dodici atterraggi perfetti di fila" },
+      { id: "cerchi", name: "Sputafuoco", desc: "infila 30 cerchi di fuoco in una sola partita" },
+      { id: "doppio", name: "Doppio salto", desc: "salta oltre una piattaforma e atterra su quella dopo" },
+    ],
     "vigile-best-": [   // vigile-urbano
       { id: "liscio", name: "Liscio come l'olio", desc: "arriva a fine turno senza incidenti, con almeno 90 auto passate" },
       { id: "ambulanze", name: "Strada alle sirene", desc: "fai passare cinque ambulanze senza farle aspettare troppo" },
