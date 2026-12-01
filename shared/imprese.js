@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "sabbia-best-": [   // sabbia-magica
+      { id: "risparmio", name: "Inchiostro da risparmiatore", desc: "supera un livello con almeno il 60% di inchiostro avanzato" },
+      { id: "colmo", name: "Fino all'orlo", desc: "riempi tutti i bicchieri di un livello oltre un quarto in più del necessario" },
+      { id: "tutti", name: "Clessidra piena", desc: "supera tutti e cinque i livelli di una partita" },
+    ],
     "caso-best-": [   // caso-chiuso
       { id: "lampo", name: "Occhio di lince", desc: "risolvi un caso con 7 sospettati o più in meno di 30 secondi" },
       { id: "fiuto", name: "Buon fiuto", desc: "risolvi tre casi senza accuse sbagliate e senza scagionare il colpevole" },
