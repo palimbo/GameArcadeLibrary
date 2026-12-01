@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "orto-best-": [250, 650, 1000],   // orto-di-nonna (partite simulate con un bot a tre livelli di riflessi (un gesto ogni 0,5, 1 e 2 secondi): il bronzo si prende anche con riflessi lenti, l'argento con buoni riflessi a Normale, l'oro solo a Difficile giocando quasi senza pause)
     "matassa-best-": [1000, 2200, 3200],   // matassa (stima sulle regole del punteggio (150 più 20 a nodo e 2 al secondo avanzato, per un moltiplicatore): il bronzo con tre matasse sbrogliate con calma, l'argento con tutte, l'oro solo a Difficile con tempi veloci)
     "specchi-best-": [1200, 2400, 3200],   // specchi-e-raggi (stima sulle regole del punteggio (250 a schema più i secondi e gli specchi avanzati, con un moltiplicatore per la difficoltà): il bronzo con tre schemi risolti con calma, l'argento con tutti, l'oro solo a Difficile con tempi veloci)
     "esagoni-best-": [700, 2200, 4300],   // esagoni (partite simulate tra giocatori-bot dei tre livelli: una vittoria sul campo piccolo basta per il bronzo, due vittorie a Normale danno l'argento, l'oro richiede tutte e tre le vittorie a Difficile)

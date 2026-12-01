@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "orto-best-": [   // orto-di-nonna
+      { id: "zucche", name: "Re delle zucche", desc: "raccogli 15 zucche in una giornata" },
+      { id: "spaventapasseri", name: "Spaventapasseri", desc: "caccia 15 corvi in una giornata" },
+      { id: "ordini", name: "Ordine del mercato", desc: "vendi sei volte la coltura richiesta dal mercato in una giornata" },
+    ],
     "matassa-best-": [   // matassa
       { id: "lampo", name: "Colpo di forbici", desc: "sbroglia una matassa da 10 nodi o più in meno di 15 secondi" },
       { id: "pochi", name: "Poche mosse", desc: "sbroglia una matassa da 10 nodi o più con non più mosse di nodi" },
