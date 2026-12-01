@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "sopra-best-": [   // sopra-e-sotto
+      { id: "lampo", name: "Colpo d'occhio", desc: "risolvi uno schema da 5×5 o più in meno di 50 secondi" },
+      { id: "pulito", name: "Nemmeno un errore", desc: "risolvi uno schema da 5×5 o più senza mai creare un conflitto" },
+      { id: "tutti", name: "Serie completa", desc: "risolvi tutti e cinque gli schemi di una serie" },
+    ],
     "lana-best-": [   // filo-di-lana
       { id: "lampo", name: "Filo veloce", desc: "chiudi una figura da 6×6 o più in meno di 60 secondi" },
       { id: "pulito", name: "Senza ripensamenti", desc: "chiudi una figura da 5×5 o più senza mai togliere un filo messo" },
