@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "biglie-best-": [   // biglie-in-cortile
+      { id: "pulizia", name: "Colpo grosso", desc: "vinci almeno sette biglie in una sola partita" },
+      { id: "zero", name: "Quasi a secco", desc: "vinci una partita lasciando all'avversario al massimo una biglia" },
+      { id: "tutte", name: "Re del cortile", desc: "vinci tutte e tre le partite di una giornata" },
+    ],
     "orto-best-": [   // orto-di-nonna
       { id: "zucche", name: "Re delle zucche", desc: "raccogli 15 zucche in una giornata" },
       { id: "spaventapasseri", name: "Spaventapasseri", desc: "caccia 15 corvi in una giornata" },
