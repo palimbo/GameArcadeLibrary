@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "specchi-best-": [   // specchi-e-raggi
+      { id: "lampo", name: "Raggio lampo", desc: "risolvi uno schema in meno di 15 secondi" },
+      { id: "essenziale", name: "Neanche uno di scorta", desc: "a Difficile, risolvi uno schema usando esattamente gli specchi del progetto" },
+      { id: "tutti", name: "Tutti gli schemi", desc: "risolvi tutti e cinque gli schemi di una serie" },
+    ],
     "esagoni-best-": [   // esagoni
       { id: "essenziale", name: "Strada dritta", desc: "vinci una partita con al massimo tre pedine più del lato del campo" },
       { id: "grande", name: "Campo grande", desc: "vinci la partita sul campo da 11×11" },
