@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "esagoni-best-": [   // esagoni
+      { id: "essenziale", name: "Strada dritta", desc: "vinci una partita con al massimo tre pedine più del lato del campo" },
+      { id: "grande", name: "Campo grande", desc: "vinci la partita sul campo da 11×11" },
+      { id: "tutte", name: "Tutte e tre", desc: "vinci tutte e tre le partite della sfida" },
+    ],
     "tangram-best-": [   // tangram
       { id: "lampo", name: "Colpo d'occhio", desc: "componi una figura da cinque pezzi o più in meno di 40 secondi" },
       { id: "sette", name: "Tutti e sette", desc: "componi la figura da sette pezzi in meno di 90 secondi" },

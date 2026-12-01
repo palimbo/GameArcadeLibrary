@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "esagoni-best-": [700, 2200, 4300],   // esagoni (partite simulate tra giocatori-bot dei tre livelli: una vittoria sul campo piccolo basta per il bronzo, due vittorie a Normale danno l'argento, l'oro richiede tutte e tre le vittorie a Difficile)
     "tangram-best-": [1500, 3500, 4600],   // tangram (stima sulle regole del punteggio (100 punti a pezzo più i secondi avanzati, con un moltiplicatore per la difficoltà): il bronzo si prende componendo qualche figura con calma, l'argento componendole tutte, l'oro solo a Difficile con tempi veloci)
     "fune-best-": [800, 2000, 3600],   // tiro-alla-fune (partite simulate con un bot a tre livelli di precisione: il bronzo si prende vincendo uno o due incontri, l'argento battendo almeno tre squadre, l'oro solo a Difficile con tutti e cinque gli incontri vinti quasi senza errori)
     "onda-best-": [1800, 3800, 6000],   // onda-perfetta (partite simulate con un bot a tre livelli di abilità: il bronzo si prende anche senza acrobazie, l'argento con qualche giro, l'oro solo a Difficile con serie di giri puliti)
