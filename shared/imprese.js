@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ombre-best-": [   // teatro-d-ombre
+      { id: "lampo", name: "Ombra lampo", desc: "risolvi un quadro con 3 sagome o più in meno di 25 secondi" },
+      { id: "perfetto", name: "Ombra perfetta", desc: "ottieni una somiglianza del 99% o più in un quadro" },
+      { id: "tutti", name: "Applausi a scena aperta", desc: "risolvi tutti e cinque i quadri di una partita" },
+    ],
     "fionda-best-": [   // fionda-cosmica
       { id: "tre", name: "Tre stelle", desc: "supera un livello prendendo tutte e tre le stelle" },
       { id: "primo", name: "Al primo colpo", desc: "supera un livello dal terzo in poi con un solo lancio" },
