@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tuffi-best-": [   // gara-di-tuffi
+      { id: "pulita", name: "Entrata pulita", desc: "entra in acqua a meno di 3° dalla verticale" },
+      { id: "giuria", name: "Dieci dalla giuria", desc: "ottieni almeno 9 da tutti e cinque i giudici in un tuffo" },
+      { id: "triplo", name: "Triplo salto", desc: "riesci un tuffo da tre salti o più entrando a meno di 20° dalla verticale" },
+    ],
     "tombola-best-": [   // tombola
       { id: "tombola", name: "Doppia tombola", desc: "vinci due tombole nella stessa partita" },
       { id: "quattro", name: "Pioggia di premi", desc: "vinci quattro premi diversi nello stesso giro" },
