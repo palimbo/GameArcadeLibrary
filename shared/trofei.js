@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "fune-best-": [800, 2000, 3600],   // tiro-alla-fune (partite simulate con un bot a tre livelli di precisione: il bronzo si prende vincendo uno o due incontri, l'argento battendo almeno tre squadre, l'oro solo a Difficile con tutti e cinque gli incontri vinti quasi senza errori)
     "onda-best-": [1800, 3800, 6000],   // onda-perfetta (partite simulate con un bot a tre livelli di abilità: il bronzo si prende anche senza acrobazie, l'argento con qualche giro, l'oro solo a Difficile con serie di giri puliti)
     "tuffi-best-": [1100, 2200, 3400],   // gara-di-tuffi (partite simulate con un bot a tre livelli di abilità: il bronzo lo prende anche chi sbaglia spesso l'entrata, l'argento chi entra dritto di solito, l'oro serve la scelta di tuffi difficili tutti riusciti)
     "tombola-best-": [1500, 1800, 2500],   // tombola (giocatore simulato che segna e rivendica con un ritardo di reazione (60 partite per caso): a Facile il medio fa circa 2.300, a Normale 1.500 (bravo 1.800, 90° percentile 3.400), a Difficile 1.200 (bravo 1.400, 90° percentile 3.500); le cartelle sono casuali, quindi la fortuna conta molto)

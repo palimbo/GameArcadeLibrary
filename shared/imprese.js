@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "fune-best-": [   // tiro-alla-fune
+      { id: "ritmo", name: "Tiri perfetti", desc: "metti otto tiri perfetti di fila in un incontro" },
+      { id: "lampo", name: "Strappo lampo", desc: "vinci un incontro contro la terza squadra o una successiva in meno di 10 secondi" },
+      { id: "campioni", name: "Campioni del paese", desc: "batti tutte e cinque le squadre" },
+    ],
     "onda-best-": [   // onda-perfetta
       { id: "doppio", name: "Doppio avvitamento", desc: "fai due giri completi in un solo salto e atterra pulito" },
       { id: "combo", name: "Serie al massimo", desc: "arriva a ×5 con atterraggi puliti dopo i giri" },
