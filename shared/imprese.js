@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tombola-best-": [   // tombola
+      { id: "tombola", name: "Doppia tombola", desc: "vinci due tombole nella stessa partita" },
+      { id: "quattro", name: "Pioggia di premi", desc: "vinci quattro premi diversi nello stesso giro" },
+      { id: "lampo", name: "Dito veloce", desc: "rivendica un premio entro mezzo secondo da quando ne hai diritto" },
+    ],
     "sigilli-best-": [   // scacciaspiriti
       { id: "perfetti", name: "Mano di fata", desc: "sciogli otto sigilli di fila con un tratto Perfetto" },
       { id: "doppio", name: "Doppio colpo", desc: "sciogli due sigilli di fila a meno di 0,45 secondi l'uno dall'altro, il secondo con un tratto Perfetto" },
