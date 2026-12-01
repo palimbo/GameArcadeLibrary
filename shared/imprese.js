@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "matassa-best-": [   // matassa
+      { id: "lampo", name: "Colpo di forbici", desc: "sbroglia una matassa da 10 nodi o più in meno di 15 secondi" },
+      { id: "pochi", name: "Poche mosse", desc: "sbroglia una matassa da 10 nodi o più con non più mosse di nodi" },
+      { id: "tutte", name: "Tutte sbrogliate", desc: "sbroglia tutte e cinque le matasse di una serie" },
+    ],
     "specchi-best-": [   // specchi-e-raggi
       { id: "lampo", name: "Raggio lampo", desc: "risolvi uno schema in meno di 15 secondi" },
       { id: "essenziale", name: "Neanche uno di scorta", desc: "a Difficile, risolvi uno schema usando esattamente gli specchi del progetto" },
