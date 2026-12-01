@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "funambolo-best-": [   // funambolo
+      { id: "sicuro", name: "Passo fermo", desc: "chiudi una traversata restando in equilibrio per oltre l'80% del tempo" },
+      { id: "intatta", name: "Senza rete", desc: "chiudi una traversata dalla terza in poi senza mai cadere" },
+      { id: "grande", name: "La grande traversata", desc: "completa la quinta e ultima traversata" },
+    ],
     "eco-best-": [   // eco-di-pipistrello
       { id: "silenzio", name: "Pipistrello silenzioso", desc: "esci da una caverna dalla terza in poi con al massimo due fischi" },
       { id: "intatto", name: "Mai preso", desc: "esci da una caverna dalla quarta in poi senza farti prendere da un gufo" },
