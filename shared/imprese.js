@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "caso-best-": [   // caso-chiuso
+      { id: "lampo", name: "Occhio di lince", desc: "risolvi un caso con 7 sospettati o più in meno di 30 secondi" },
+      { id: "fiuto", name: "Buon fiuto", desc: "risolvi tre casi senza accuse sbagliate e senza scagionare il colpevole" },
+      { id: "tutti", name: "Archivio chiuso", desc: "risolvi tutti e cinque i casi di una partita" },
+    ],
     "funambolo-best-": [   // funambolo
       { id: "sicuro", name: "Passo fermo", desc: "chiudi una traversata restando in equilibrio per oltre l'80% del tempo" },
       { id: "intatta", name: "Senza rete", desc: "chiudi una traversata dalla terza in poi senza mai cadere" },

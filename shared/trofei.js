@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "caso-best-": [1500, 3500, 5500],   // caso-chiuso (stima sulle regole del punteggio (300 a caso più i secondi avanzati e un bonus per chi non sbaglia, per un moltiplicatore): il bronzo con pochi casi risolti con calma, l'argento con tutti a Normale, l'oro solo a Difficile risolvendo ogni caso in meno di circa 35 secondi e senza errori)
     "funambolo-best-": [500, 1500, 2300],   // funambolo (partite simulate con un bot a tre tempi di reazione (0,12, 0,22 e 0,35 secondi): il bronzo si prende anche con riflessi lenti, l'argento chiede buoni riflessi, l'oro solo a Difficile con riflessi pronti e poche cadute)
     "eco-best-": [800, 1800, 2800],   // eco-di-pipistrello (stima sulle regole del punteggio e partite simulate di un bot che conosce la mappa (massimo teorico circa 3.500 punti): il bronzo basta anche perdendosi un po', l'argento chiede di orientarsi bene, l'oro solo a Difficile quasi senza fischi sprecati e senza farsi prendere)
     "ancora-best-": [1000, 2000, 3000],   // ancora-io (livelli con soluzione verificata passo per passo nel gioco (minimo di passi noto per ognuno): il massimo teorico è 2.000 a Facile, 2.600 a Normale e 3.400 a Difficile; bronzo con tre livelli quasi giusti, argento chiede Normale o Difficile con pochi passi sprecati, oro solo a Difficile quasi senza sbagli)
