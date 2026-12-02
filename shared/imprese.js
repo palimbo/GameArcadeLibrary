@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "lucciole-best-": [   // lucciole-nel-bosco
+      { id: "nessuna", name: "Nessuna al buio", desc: "chiudi una notte senza perdere neppure una lucciola" },
+      { id: "rapida", name: "Lanterna lampo", desc: "riempi i barattoli in meno di 28 secondi" },
+      { id: "tutti", name: "Re delle lucciole", desc: "riesci in tutte e cinque le notti di una serata" },
+    ],
     "aggancio-best-": [   // aggancio-orbitale
       { id: "morbido", name: "Bacio alla stazione", desc: "aggancia con una velocità relativa sotto 6 e un angolo sotto 5°" },
       { id: "risparmio", name: "Serbatoio pieno", desc: "aggancia con almeno il 60% del carburante ancora nel serbatoio" },
