@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "calamita-best-": [   // calamita-matta
+      { id: "nessuna", name: "Nemmeno una persa", desc: "libera un tavolo senza perdere nessuna pallina" },
+      { id: "serie", name: "Serie perfetta", desc: "metti dieci palline di fila nella buca giusta" },
+      { id: "tutti", name: "Calamita d'oro", desc: "libera tutti e cinque i tavoli di una partita" },
+    ],
     "ingranaggi-best-": [   // ingranaggi
       { id: "pulito", name: "Mano di velluto", desc: "risolvi una macchina senza errori (niente ingranaggi che non ci stanno, niente blocchi)" },
       { id: "lampo", name: "Orologiaio lampo", desc: "risolvi una macchina in meno di 15 secondi" },
