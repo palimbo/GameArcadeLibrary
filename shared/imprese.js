@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pendolo-best-": [   // pendolo-matto
+      { id: "stelle", name: "Cielo di grotta", desc: "raccogli tutte e cinque le stelle di una grotta e arriva alla bandiera" },
+      { id: "senza", name: "Piedi asciutti", desc: "supera una grotta senza cadere nella lava né farti raggiungere" },
+      { id: "tutti", name: "Re dei pendoli", desc: "supera tutte e cinque le grotte di una corsa" },
+    ],
     "calamita-best-": [   // calamita-matta
       { id: "nessuna", name: "Nemmeno una persa", desc: "libera un tavolo senza perdere nessuna pallina" },
       { id: "serie", name: "Serie perfetta", desc: "metti dieci palline di fila nella buca giusta" },
