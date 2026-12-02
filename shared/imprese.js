@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "aggancio-best-": [   // aggancio-orbitale
+      { id: "morbido", name: "Bacio alla stazione", desc: "aggancia con una velocità relativa sotto 6 e un angolo sotto 5°" },
+      { id: "risparmio", name: "Serbatoio pieno", desc: "aggancia con almeno il 60% del carburante ancora nel serbatoio" },
+      { id: "tutti", name: "Pilota d'élite", desc: "aggancia la stazione in tutte e cinque le missioni di una serie" },
+    ],
     "mongolfiere-best-": [   // mongolfiere-al-vento
       { id: "stelle", name: "Cielo stellato", desc: "raccogli tutte e cinque le stelle in un volo e atterra sulla pista" },
       { id: "morbido", name: "Piuma sul prato", desc: "atterra sulla pista con una discesa sotto 15" },
