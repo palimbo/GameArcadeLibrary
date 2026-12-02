@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ingranaggi-best-": [   // ingranaggi
+      { id: "pulito", name: "Mano di velluto", desc: "risolvi una macchina senza errori (niente ingranaggi che non ci stanno, niente blocchi)" },
+      { id: "lampo", name: "Orologiaio lampo", desc: "risolvi una macchina in meno di 15 secondi" },
+      { id: "tutti", name: "Maestro orologiaio", desc: "risolvi tutte e sei le macchine di una serie" },
+    ],
     "lucciole-best-": [   // lucciole-nel-bosco
       { id: "nessuna", name: "Nessuna al buio", desc: "chiudi una notte senza perdere neppure una lucciola" },
       { id: "rapida", name: "Lanterna lampo", desc: "riempi i barattoli in meno di 28 secondi" },
