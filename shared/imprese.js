@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "telegrafista-best-": [   // telegrafista
+      { id: "orecchio", name: "Orecchio fino", desc: "riconosci una parola senza riascoltarla" },
+      { id: "mano", name: "Mano di burro", desc: "trasmetti una parola senza errori e senza aprire la tabella" },
+      { id: "tutti", name: "Capo telegrafista", desc: "porta a termine tutti e sei i telegrammi di un turno" },
+    ],
     "cannone-best-": [   // uomo-cannone
       { id: "cerchi", name: "Anelli di fuoco", desc: "passa in tutti i cerchi di un numero (almeno due)" },
       { id: "centro", name: "Dritto al centro", desc: "atterra a meno di 8 pixel dal centro della rete" },
