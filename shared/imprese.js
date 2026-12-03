@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "aquilone-best-": [   // aquilone-nel-vento
+      { id: "alto", name: "Mai a terra", desc: "porta a termine un volo senza che l'aquilone tocchi mai terra" },
+      { id: "schivata", name: "Schiva-uccelli", desc: "porta a termine un volo con almeno due uccelli senza essere toccato" },
+      { id: "tutti", name: "Re del vento", desc: "porta a termine tutti e cinque i voli di una partita" },
+    ],
     "moneta-best-": [   // moneta-falsa
       { id: "senza_scorta", name: "Pesata magistrale", desc: "trova la falsa senza usare la pesata di scorta (solo le pesate strettamente necessarie)" },
       { id: "lampo", name: "Occhio di falco", desc: "smaschera la falsa in meno di 25 secondi" },
