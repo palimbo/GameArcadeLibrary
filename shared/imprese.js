@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "nuoto-best-": [   // gara-di-nuoto
+      { id: "distacco", name: "Distacco abissale", desc: "vinci una gara con più di 3 secondi sul secondo" },
+      { id: "virate", name: "Virata perfetta", desc: "fai due virate perfette nella stessa gara" },
+      { id: "tutti", name: "Campione di nuoto", desc: "vinci tutte e cinque le gare di un torneo" },
+    ],
     "gatto-best-": [   // gatto-ladro
       { id: "fantasma", name: "Fantasma", desc: "svaligia una sala senza che nessuna guardia ti illumini neppure un attimo" },
       { id: "lampo", name: "Gatto lampo", desc: "completa una sala in meno di 28 secondi" },
