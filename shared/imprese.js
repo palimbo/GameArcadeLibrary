@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "boomerang-best-": [   // il-boomerang
+      { id: "tris", name: "Tris di palloncini", desc: "scoppia tre palloncini con un solo lancio" },
+      { id: "presa", name: "Mani di velluto", desc: "riprendi al volo tre boomerang di fila" },
+      { id: "tutti", name: "Re del boomerang", desc: "ripulisci tutte e cinque le radure di una partita" },
+    ],
     "telegrafista-best-": [   // telegrafista
       { id: "orecchio", name: "Orecchio fino", desc: "riconosci una parola senza riascoltarla" },
       { id: "mano", name: "Mano di burro", desc: "trasmetti una parola senza errori e senza aprire la tabella" },
