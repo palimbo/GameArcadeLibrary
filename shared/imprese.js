@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "gatto-best-": [   // gatto-ladro
+      { id: "fantasma", name: "Fantasma", desc: "svaligia una sala senza che nessuna guardia ti illumini neppure un attimo" },
+      { id: "lampo", name: "Gatto lampo", desc: "completa una sala in meno di 28 secondi" },
+      { id: "tutti", name: "Gatto leggendario", desc: "svaligia tutte e cinque le sale di un colpo" },
+    ],
     "torta-best-": [   // torta-a-piani
       { id: "perfetti", name: "Cinque di fila", desc: "fai cinque piani perfetti di fila" },
       { id: "ciliegie", name: "Ciliegina sulla torta", desc: "copri tre ciliegie nello stesso ordine" },
