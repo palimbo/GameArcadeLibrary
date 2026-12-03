@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "torta-best-": [   // torta-a-piani
+      { id: "perfetti", name: "Cinque di fila", desc: "fai cinque piani perfetti di fila" },
+      { id: "ciliegie", name: "Ciliegina sulla torta", desc: "copri tre ciliegie nello stesso ordine" },
+      { id: "tutti", name: "Maestro pasticcere", desc: "consegna tutte e cinque le torte di una partita" },
+    ],
     "boomerang-best-": [   // il-boomerang
       { id: "tris", name: "Tris di palloncini", desc: "scoppia tre palloncini con un solo lancio" },
       { id: "presa", name: "Mani di velluto", desc: "riprendi al volo tre boomerang di fila" },
