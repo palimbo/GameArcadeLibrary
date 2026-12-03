@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "moneta-best-": [   // moneta-falsa
+      { id: "senza_scorta", name: "Pesata magistrale", desc: "trova la falsa senza usare la pesata di scorta (solo le pesate strettamente necessarie)" },
+      { id: "lampo", name: "Occhio di falco", desc: "smaschera la falsa in meno di 25 secondi" },
+      { id: "tutti", name: "Cacciatore di falsari", desc: "smaschera la falsa in tutte e cinque le prove" },
+    ],
     "trottole-best-": [   // trottole-in-arena
       { id: "tripla", name: "Triplo K.O.", desc: "butta fuori tre avversarie in un solo incontro" },
       { id: "fresca", name: "Giri da campione", desc: "vinci un incontro con più di 80 giri ancora in corpo" },
