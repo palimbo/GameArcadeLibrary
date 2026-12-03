@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cannone-best-": [   // uomo-cannone
+      { id: "cerchi", name: "Anelli di fuoco", desc: "passa in tutti i cerchi di un numero (almeno due)" },
+      { id: "centro", name: "Dritto al centro", desc: "atterra a meno di 8 pixel dal centro della rete" },
+      { id: "tutti", name: "Stella del circo", desc: "porta a segno tutti e cinque i numeri di uno spettacolo" },
+    ],
     "rabdomante-best-": [   // rabdomante
       { id: "pulito", name: "Pala sicura", desc: "ripulisci un campo senza scavare neppure una buca a vuoto" },
       { id: "lampo", name: "Fiuto da cane", desc: "ripulisci un campo con cinque scansioni o meno" },
