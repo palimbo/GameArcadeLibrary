@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "trottole-best-": [   // trottole-in-arena
+      { id: "tripla", name: "Triplo K.O.", desc: "butta fuori tre avversarie in un solo incontro" },
+      { id: "fresca", name: "Giri da campione", desc: "vinci un incontro con più di 80 giri ancora in corpo" },
+      { id: "tutti", name: "Campione di trottole", desc: "vinci tutti e cinque gli incontri di un torneo" },
+    ],
     "tratto-best-": [   // tratto-unico
       { id: "pulito", name: "Mano ferma", desc: "finisci un ricamo senza tornare indietro neppure una volta" },
       { id: "lampo", name: "Ago lampo", desc: "finisci un ricamo in meno di 12 secondi" },

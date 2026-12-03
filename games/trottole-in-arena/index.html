@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Trottole in Arena</title>
+<style>
+  :root {
+    --bg: #1a1432;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd84a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #4a2a6a, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay .menuList { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; max-width: 600px; font-size: 13px; color: var(--muted); }
+  #overlay .menuList span { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 4px 9px; }
+  #overlay .menuList b { color: var(--gold); }
+  #overlay .upgs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button.upg { display: flex; flex-direction: column; gap: 3px; width: 170px; text-align: center; letter-spacing: 0.3px; font-size: 13px; }
+  #overlay button.upg span { font-weight: 600; font-size: 12px; color: var(--muted); }
+  #overlay button.upg:disabled { opacity: 0.4; cursor: default; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+    #overlay .menuList { font-size: 11px; gap: 4px; }
+    #overlay button.upg { width: 150px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "avversari goffi e meno resistenti, 5 vite e lo scatto si ricarica in fretta", skill: 0.55, lives: 5, dashCd: 1.4, spinK: 0.85, mult: 1 },
+    normale:   { label: "NORMALE",   color: "#ffd84a", desc: "avversari svegli, 3 vite", skill: 0.8, lives: 3, dashCd: 1.9, spinK: 1, mult: 1.3 },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "avversari spietati che mirano al bordo, 2 vite e scatto lento a ricaricarsi", skill: 1.05, lives: 2, dashCd: 2.4, spinK: 1.15, mult: 1.7 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "trottole-difficulty";
+  const bestKey = (id) => `trottole-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, portrait = false, pxRatio = 1;
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+  const AR = () => (portrait ? 150 : 128), CC = () => ({ x: W / 2, y: portrait ? 300 : 52 + (H - 52) / 2 });
+  const dashBtn = () => (portrait ? { x: W - 112, y: H - 76, w: 100, h: 62 } : { x: W - 120, y: H - 76, w: 108, h: 62 });
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    hit: (k) => { tone(200 + k * 5, 0.07, "square", 0.04); tone(120, 0.1, "sawtooth", 0.03, 0.03); }, dash: () => tone(500, 0.08, "triangle", 0.04), orb: () => { tone(880, 0.07, "sine", 0.05); tone(1320, 0.1, "sine", 0.04, 0.05); },
+    fall: () => { tone(300, 0.3, "sawtooth", 0.04); tone(150, 0.4, "sawtooth", 0.035, 0.15); }, ko: () => { tone(440, 0.1, "square", 0.05); tone(660, 0.15, "square", 0.05, 0.08); },
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.15, "triangle", 0.05, i * 0.08)), fail: () => [330, 262, 196].forEach((f, i) => tone(f, 0.22, "triangle", 0.04, i * 0.12)),
+  };
+
+  // ---------- State ----------
+  const ROUNDS = 5, OPP = [1, 2, 2, 3, 3], TR = 17;
+  const COLORS = ["#ffd84a", "#ff5a7a", "#5ad8ff", "#a0ff6a", "#c88aff"];
+  let state = "menu", menu = null, clock = 0;
+  let ri = 0, total = 0, won = 0, phase = "ready", phaseT = 0, result = null, T = [], me = null, orbs = [], popups = [], sparks = [], lives = 0, kos = 0, orbT = 0, tr = 0, ptr = null, dashReq = false, readyT = 0, hits = 0, roundScore = 0, keyDir = { x: 0, y: 0 }, kbMove = false;
+  function startGame() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    ri = 0; total = 0; won = 0; lives = diff.lives;
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+    newRound();
+  }
+  function mkTop(x, y, col, isMe, idx) { return { x, y, vx: 0, vy: 0, spin: 100, col, me: isMe, alive: true, fall: 0, dashCd: 0, ai: { think: 0, tx: x, ty: y, wanderA: Math.random() * TAU, dashT: 1.5 + Math.random() }, idx, rot: 0, last: -1 }; }
+  function newRound() {
+    const C = CC(), n = OPP[ri], R = AR();
+    T = [mkTop(C.x, C.y + R * 0.55, COLORS[0], true, 0)]; me = T[0];
+    for (let i = 0; i < n; i++) { const a = (-Math.PI / 2) + (i - (n - 1) / 2) * 1.5 + (n === 1 ? 0 : 0); const t = mkTop(C.x + Math.cos(a) * R * 0.55, C.y + Math.sin(a) * R * 0.55, COLORS[i + 1], false, i + 1); T.push(t); }
+    orbs = []; popups = []; sparks = []; kos = 0; orbT = 3; tr = 0; ptr = null; hits = 0; roundScore = 0; phase = "ready"; phaseT = 0; readyT = 2.6; result = null;
+  }
+  function popup(txt, col = "#ffe27a") { popups.push({ txt, col, t: 0 }); if (popups.length > 3) popups.shift(); }
+  function spark(x, y, col, n = 8) { for (let i = 0; i < n; i++) sparks.push({ x, y, vx: (Math.random() - 0.5) * 200, vy: (Math.random() - 0.5) * 200, t: 0, col }); }
+  function dash(t, dx, dy) {
+    if (t.dashCd > 0 || !t.alive || t.spin < 6) return; const d = Math.hypot(dx, dy) || 1;
+    t.vx += dx / d * 360; t.vy += dy / d * 360; t.dashCd = diff.dashCd; t.spin -= 5; sfx.dash(); spark(t.x, t.y, "#fff", 5);
+  }
+  function endRound(ok) {
+    if (phase !== "play") return; phase = "end"; phaseT = 0;
+    let pts = 0;
+    if (ok) { pts = Math.round((300 + kos * 100 + Math.round(me.spin) * 2 + Math.max(0, Math.round((45 - tr) * 3)) + (hits === 0 ? 0 : 0)) * diff.mult); won++; sfx.win(); if (kos >= 3) feat("tripla"); if (me.spin > 80) feat("fresca"); if (won === ROUNDS) feat("tutti"); }
+    else { lives--; sfx.fail(); }
+    total += pts; result = { ok, pts, over: !ok && lives <= 0 };
+  }
+  function afterEnd() {
+    if (phase !== "end" || phaseT < 1.2) return;
+    if (result.over) { gameOver(false); return; }
+    if (result.ok) { if (ri + 1 >= ROUNDS) { gameOver(false); return; } ri++; }
+    newRound();
+  }
+  function gameOver(quit) {
+    if (state === "over") return;
+    state = "over";
+    const sc = Math.round(total);
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = sc > prev;
+    if (record) store(bestKey(difficulty), String(sc));
+    menu = () => showOverlay(
+      (quit ? `<h2 class="lose">ARENA LIBERA</h2>` : won === ROUNDS ? `<h2>CAMPIONE DI TROTTOLE!</h2>` : `<h2 class="lose">FUORI DALL'ARENA</h2>`) +
+      `<p>Incontri vinti: <b>${won}</b> su ${ROUNDS} · Punti: <b>${nf(sc)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>UN ALTRO TORNEO</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- AI ----------
+  function aiControl(t, dt) {
+    const C = CC(), R = AR(), a = t.ai; a.think -= dt;
+    const enemies = T.filter((o) => o !== t && o.alive);
+    if (a.think <= 0) {
+      a.think = 0.25 + Math.random() * 0.25 / diff.skill;
+      const orb = orbs.length && t.spin < 55 ? orbs.reduce((b, o) => (Math.hypot(o.x - t.x, o.y - t.y) < Math.hypot(b.x - t.x, b.y - t.y) ? o : b)) : null;
+      if (orb) { a.tx = orb.x; a.ty = orb.y; }
+      else if (enemies.length) {
+        const e = enemies.reduce((b, o) => (Math.hypot(o.x - t.x, o.y - t.y) < Math.hypot(b.x - t.x, b.y - t.y) ? o : b));
+        // get on the far side of the enemy from the centre, so the hit pushes it out
+        const ex = e.x - C.x, ey = e.y - C.y, el = Math.hypot(ex, ey) || 1, k = diff.skill > 0.9 ? 1 : 0.5;
+        a.tx = e.x + ex / el * 14 * k + (Math.random() - 0.5) * 40 / diff.skill; a.ty = e.y + ey / el * 14 * k + (Math.random() - 0.5) * 40 / diff.skill;
+      } else { a.tx = C.x; a.ty = C.y; }
+    }
+    let dx = a.tx - t.x, dy = a.ty - t.y, d = Math.hypot(dx, dy) || 1;
+    const acc = 330 * (0.6 + 0.5 * diff.skill); t.vx += dx / d * acc * dt; t.vy += dy / d * acc * dt;
+    // avoid the rim
+    const rx = t.x - C.x, ry = t.y - C.y, rl = Math.hypot(rx, ry);
+    if (rl > R * 0.82) { t.vx -= rx / rl * 520 * dt; t.vy -= ry / rl * 520 * dt; }
+    a.dashT -= dt; if (a.dashT <= 0 && d < 90 && t.dashCd <= 0 && t.spin > 20) { dash(t, dx, dy); a.dashT = (1.6 + Math.random() * 1.6) / diff.skill; }
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; phaseT += dt; popups.forEach((p) => p.t += dt); popups = popups.filter((p) => p.t < 1.8);
+    sparks.forEach((p) => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; }); sparks = sparks.filter((p) => p.t < 0.5);
+    if (state !== "play" || !T.length) return;
+    if (phase === "ready") { readyT -= dt; if (readyT <= 0) { phase = "play"; phaseT = 0; tr = 0; } return; }
+    const C = CC(), R = AR();
+    if (phase === "play") tr += dt;
+    // orbs
+    orbT -= dt; if (phase === "play" && orbT <= 0 && orbs.length < 2) { orbT = 3.5 + Math.random() * 2; const a = Math.random() * TAU, r = Math.random() * R * 0.65; orbs.push({ x: C.x + Math.cos(a) * r, y: C.y + Math.sin(a) * r, t: 0 }); }
+    orbs.forEach((o) => o.t += dt); orbs = orbs.filter((o) => o.t < 9);
+    for (const t of T) {
+      if (!t.alive) { t.fall = Math.min(1, t.fall + dt * 1.6); continue; }
+      t.dashCd = Math.max(0, t.dashCd - dt); t.rot += dt * (4 + t.spin * 0.25);
+      if (phase === "play") {
+        if (t.me) {
+          let ax = 0, ay = 0;
+          if (kbMove) { ax = keyDir.x * 420; ay = keyDir.y * 420; }
+          else if (ptr) { const dx = ptr.x - t.x, dy = ptr.y - t.y, d = Math.hypot(dx, dy); if (d > 4) { const a = clamp(d * 7, 0, 430); ax = dx / d * a; ay = dy / d * a; } }
+          t.vx += ax * dt; t.vy += ay * dt;
+          if (dashReq) { dashReq = false; const dx = ptr ? ptr.x - t.x : keyDir.x, dy = ptr ? ptr.y - t.y : keyDir.y; if (dx || dy) dash(t, dx, dy); else dash(t, t.vx, t.vy); }
+        } else aiControl(t, dt);
+        // spin decay (movement burns it faster)
+        t.spin = Math.max(0, t.spin - (1.7 * diff.spinK * (t.me ? 1 : 1) + 0.012 * Math.hypot(t.vx, t.vy)) * dt);
+      }
+      // bowl pull + friction
+      const rx = t.x - C.x, ry = t.y - C.y, rl = Math.hypot(rx, ry) || 1; const pull = 70 * (rl / R);
+      t.vx += -rx / rl * pull * dt; t.vy += -ry / rl * pull * dt; t.vx *= 1 - 0.9 * dt; t.vy *= 1 - 0.9 * dt;
+      const sp = Math.hypot(t.vx, t.vy), mx = 330; if (sp > mx) { t.vx *= mx / sp; t.vy *= mx / sp; }
+      t.x += t.vx * dt; t.y += t.vy * dt;
+      for (let i = orbs.length - 1; i >= 0; i--) if (Math.hypot(orbs[i].x - t.x, orbs[i].y - t.y) < TR + 10) { t.spin = Math.min(100, t.spin + 28); orbs.splice(i, 1); if (t.me) { sfx.orb(); popup("più giri!", "#9ae8ff"); } }
+      if (t.spin <= 0 && phase === "play") { t.alive = false; t.fall = 0; t.dead = "stop"; if (t.me) popup("hai smesso di girare!", "#ff9a7a"); spark(t.x, t.y, "#888", 6); }
+      if (Math.hypot(t.x - C.x, t.y - C.y) > R + 6) { t.alive = false; t.fall = 0; t.dead = "rim"; sfx.fall(); if (!t.me && t.last === 0) { kos++; sfx.ko(); popup(`K.O.! +100`, "#ffd84a"); } if (t.me) popup("sei caduto!", "#ff9a7a"); }
+    }
+    // collisions
+    for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
+      const a = T[i], b = T[j]; if (!a.alive || !b.alive) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d < TR * 2 && d > 0.01) {
+        const nx = dx / d, ny = dy / d, ov = TR * 2 - d; a.x -= nx * ov / 2; a.y -= ny * ov / 2; b.x += nx * ov / 2; b.y += ny * ov / 2;
+        const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (rv < 0) { const j2 = -(1 + 0.85) * rv / 2; a.vx -= j2 * nx; a.vy -= j2 * ny; b.vx += j2 * nx; b.vy += j2 * ny; }
+        const pa = 60 * (a.spin / 100) + 30, pb = 60 * (b.spin / 100) + 30; b.vx += nx * pa; b.vy += ny * pa; a.vx -= nx * pb; a.vy -= ny * pb;
+        a.spin = Math.max(0, a.spin - 3); b.spin = Math.max(0, b.spin - 3); a.last = a.me ? 0 : a.idx; b.last = b.me ? 0 : b.idx; if (a.me || b.me) hits++; sfx.hit(Math.abs(rv) / 10); spark((a.x + b.x) / 2, (a.y + b.y) / 2, "#fff", 6);
+        if (Math.random() < 0.2 && !a.me) a.last = a.idx;
+      }
+    }
+    if (phase === "play") {
+      const alive = T.filter((t) => t.alive);
+      if (!me.alive) { endRound(false); }
+      else if (alive.length === 1) endRound(true);
+      else if (tr > 75) { endRound(me.spin >= Math.max(...alive.filter((t) => !t.me).map((t) => t.spin))); }
+    }
+  }
+
+  // ---------- Drawing ----------
+  function text(t, x, y, font, col, align = "center") { ctx.font = font; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(t, x, y); }
+  function drawTop(t) {
+    const sc = t.alive ? 1 : 1 - t.fall * 0.8; if (sc <= 0.05) return;
+    ctx.save(); ctx.translate(t.x, t.y); ctx.scale(sc, sc); ctx.globalAlpha = t.alive ? 1 : 1 - t.fall;
+    ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(2, 4, TR, TR * 0.8, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = t.col; ctx.beginPath(); ctx.arc(0, 0, TR, 0, TAU); ctx.fill();
+    ctx.save(); ctx.rotate(t.rot); ctx.fillStyle = "rgba(0,0,0,0.25)"; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, TR - 2, k * TAU / 3, k * TAU / 3 + 0.9); ctx.closePath(); ctx.fill(); } ctx.restore();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, 4, 0, TAU); ctx.fill(); ctx.strokeStyle = "rgba(20,20,40,0.8)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, TR, 0, TAU); ctx.stroke();
+    if (t.me) { ctx.strokeStyle = "#fff"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(0, 0, TR + 4, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore(); ctx.globalAlpha = 1;
+    if (t.alive) { ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(t.x - 14, t.y - TR - 10, 28, 4); ctx.fillStyle = t.spin < 25 ? "#ff6a4a" : "#9aff6a"; ctx.fillRect(t.x - 14, t.y - TR - 10, 28 * t.spin / 100, 4); }
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2a1c4a"); g.addColorStop(1, "#140c28"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (state === "menu" || !T.length) { text("Trottole in Arena", 10, 15, "italic 900 17px Georgia, serif", "#ffd84a", "left"); return; }
+    const C = CC(), R = AR();
+    // dish
+    const gd = ctx.createRadialGradient(C.x, C.y, 10, C.x, C.y, R + 12); gd.addColorStop(0, "#5a4a8a"); gd.addColorStop(0.8, "#3a2e60"); gd.addColorStop(1, "#8a7aba"); ctx.fillStyle = gd; ctx.beginPath(); ctx.arc(C.x, C.y, R + 10, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1.5; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.arc(C.x, C.y, R * k / 4, 0, TAU); ctx.stroke(); }
+    ctx.strokeStyle = "#e8d8ff"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(C.x, C.y, R + 10, 0, TAU); ctx.stroke();
+    // orbs
+    for (const o of orbs) { const s = 1 + Math.sin(clock * 6 + o.x) * 0.15, fade = o.t > 6.5 ? Math.floor(clock * 8) % 2 : 1; if (!fade) continue; const gr = ctx.createRadialGradient(o.x, o.y, 1, o.x, o.y, 14 * s); gr.addColorStop(0, "#fff"); gr.addColorStop(0.4, "#9aff6a"); gr.addColorStop(1, "rgba(154,255,106,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(o.x, o.y, 14 * s, 0, TAU); ctx.fill(); }
+    T.slice().sort((a, b) => (a.alive ? 1 : 0) - (b.alive ? 1 : 0)).forEach(drawTop);
+    for (const p of sparks) { ctx.globalAlpha = 1 - p.t / 0.5; ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, 3, 3); ctx.globalAlpha = 1; }
+    // HUD
+    ctx.fillStyle = "rgba(14,8,30,0.78)"; ctx.fillRect(0, 0, W, 30);
+    text("Trottole in Arena", 10, 15, "italic 900 17px Georgia, serif", "#ffd84a", "left");
+    text(`${nf(total)}`, W - (touchMode ? 56 : 10), 15, "800 13px system-ui", "#fff", "right");
+    ctx.fillStyle = "rgba(14,8,30,0.5)"; ctx.fillRect(0, 30, W, 22);
+    text(`incontro ${ri + 1}/${ROUNDS}`, 10, 41, "700 11px system-ui", "#fff", "left");
+    text("♥".repeat(Math.max(0, Math.min(lives, 8))), W - 8, 41, "800 12px system-ui", "#ff7a6a", "right");
+    ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.fillRect(portrait ? 120 : 140, 36, portrait ? 110 : 150, 10); ctx.fillStyle = me.spin < 25 ? "#ff7a5a" : "#9aff6a"; ctx.fillRect(portrait ? 120 : 140, 36, (portrait ? 110 : 150) * me.spin / 100, 10); text("giri", portrait ? 116 : 136, 41.5, "700 10px system-ui", "#fff", "right");
+    // dash cooldown ring + button
+    const db = dashBtn(); if (touchMode && (phase === "play" || phase === "ready")) { const rdy = me.dashCd <= 0; ctx.fillStyle = rdy ? "rgba(255,216,74,0.8)" : "rgba(255,255,255,0.18)"; ctx.beginPath(); ctx.roundRect(db.x, db.y, db.w, db.h, 14); ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1.5; ctx.stroke(); text("SCATTO", db.x + db.w / 2, db.y + db.h / 2 - 5, "900 15px system-ui", rdy ? "#2a1a00" : "#c8c0e0"); text(rdy ? "tocca" : "ricarica…", db.x + db.w / 2, db.y + db.h / 2 + 13, "600 10px system-ui", rdy ? "#5a3a00" : "#a8a0c0"); }
+    else if (!touchMode && phase === "play") text(me.dashCd <= 0 ? "SCATTO pronto (clic o Spazio)" : "scatto in ricarica…", W / 2, H - 12, "700 10px system-ui", me.dashCd <= 0 ? "#ffd84a" : "#a8a0c0");
+    for (const p of popups) { ctx.globalAlpha = Math.min(1, 1.8 - p.t); text(p.txt, W / 2, 72 + popups.indexOf(p) * 15, "800 12px system-ui", p.col); ctx.globalAlpha = 1; }
+    if (phase === "ready") { text(readyT > 0.6 ? String(Math.ceil(readyT - 0.6)) : "VIA!", W / 2, C.y - R - 24 < 70 ? 76 : C.y - R - 24, "900 28px system-ui", "#fff"); text(touchMode ? "trascina il dito: la trottola ti segue; SCATTO per colpire" : "muovi il mouse: la trottola ti segue; clic per lo scatto", W / 2, H - 12, "700 10px system-ui", "rgba(255,255,255,0.95)"); }
+    if (phase === "end") {
+      ctx.fillStyle = "rgba(14,8,30,0.92)"; ctx.beginPath(); ctx.roundRect(W / 2 - 150, H / 2 - 54, 300, 108, 14); ctx.fill();
+      text(result.ok ? "HAI VINTO L'INCONTRO!" : result.over ? "NESSUNA VITA RIMASTA" : "HAI PERSO L'INCONTRO", W / 2, H / 2 - 30, "900 16px system-ui", result.ok ? "#9ae87a" : "#ff9a7a");
+      text(result.ok ? `+${result.pts}` : "riprova", W / 2, H / 2 - 4, "900 22px system-ui", "#ffd84a");
+      if (result.ok) text(`K.O. ${kos} · giri rimasti ${Math.round(me.spin)}`, W / 2, H / 2 + 20, "700 11px system-ui", "#fff");
+      if (phaseT >= 1.2) text("tocca per continuare", W / 2, H / 2 + 38, "600 11px system-ui", "#c8c0e0");
+    }
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const bs = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${bs}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1>TROTTOLE <span>IN ARENA</span></h1>
+       <p>Una scodella, qualche trottola e un solo vincitore. Guida la tua trottola gialla: urta le avversarie per spingerle oltre il bordo, ma attenta ai giri: ogni urto e ogni scatto li consumano, e quando finiscono ti fermi. Le sfere verdi ridanno giri. Lo scatto è un colpo secco che ti lancia contro l'avversaria, ma ha bisogno di ricaricarsi. Cinque incontri, sempre più avversarie e sempre più cattive.</p>
+       <div class="pts">
+         <span><b>Comandi</b></span><span>${touchMode ? "tieni premuto il dito: la trottola ti segue; il tasto SCATTO lancia il colpo verso il dito" : "muovi il mouse: la trottola ti segue; clic o Spazio per lo scatto (frecce/WASD per muoverti a tastiera)"}</span>
+         <span><b>Punti</b></span><span>300 a incontro vinto, 100 per ogni avversaria buttata fuori, 2 a giro rimasto e bonus rapidità; ×1,3 a Normale, ×1,7 a Difficile</span>
+       </div>
+       <p class="muted help">${touchMode ? "Trascina e tocca SCATTO." : "Mouse · clic scatto · P pausa."}</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>VIA ALLA SFIDA!</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; ptr = null; showOverlay(`<h2>PAUSA</h2><p class="muted">Le trottole girano a vuoto.</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver("quit"); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const qq = (s) => e.target.closest(s); let el;
+    if ((el = qq("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (qq("[data-start]")) { startGame(); return; }
+    if (qq("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches), movePtr = -1;
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state !== "play") return;
+    if (phase === "end") { afterEnd(); return; }
+    const m = toCanvas(e), db = dashBtn();
+    if (touchMode && e.pointerType === "touch" && m.x >= db.x && m.x <= db.x + db.w && m.y >= db.y && m.y <= db.y + db.h) { dashReq = true; return; }
+    kbMove = false; ptr = m;
+    if (e.pointerType === "mouse") dashReq = true; else { movePtr = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } }
+  });
+  canvas.addEventListener("pointermove", (e) => { if (state !== "play") return; if (e.pointerType === "mouse") { ptr = toCanvas(e); kbMove = false; } else if (e.pointerId === movePtr) ptr = toCanvas(e); });
+  const rel = (e) => { if (e.pointerId === movePtr) { movePtr = -1; ptr = null; } };
+  canvas.addEventListener("pointerup", rel); canvas.addEventListener("pointercancel", rel);
+  const KM = { ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0], ArrowRight: [1, 0], d: [1, 0], D: [1, 0], ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1] }, kdown = new Set();
+  const recalc = () => { let x = 0, y = 0; kdown.forEach((k) => { x += KM[k][0]; y += KM[k][1]; }); keyDir = { x, y }; kbMove = !!(x || y); if (kbMove) ptr = null; };
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state !== "play") return;
+    if (phase === "end") { if ((e.key === "Enter" || e.key === " ") && !e.repeat) afterEnd(); return; }
+    if (KM[e.key]) { e.preventDefault(); kdown.add(e.key); recalc(); }
+    if (e.key === " " && !e.repeat) { e.preventDefault(); dashReq = true; }
+  });
+  window.addEventListener("keyup", (e) => { if (KM[e.key]) { kdown.delete(e.key); recalc(); } });
+  window.addEventListener("blur", () => { kdown.clear(); recalc(); });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frameLoop(now) {
+    const dt = Math.min(0.033, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frameLoop);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frameLoop);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="trottole-best-" data-kind="score"></script>
+</body>
+</html>
