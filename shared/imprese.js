@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "rabdomante-best-": [   // rabdomante
+      { id: "pulito", name: "Pala sicura", desc: "ripulisci un campo senza scavare neppure una buca a vuoto" },
+      { id: "lampo", name: "Fiuto da cane", desc: "ripulisci un campo con cinque scansioni o meno" },
+      { id: "tutti", name: "Rabdomante leggendario", desc: "ripulisci tutti e cinque i campi di una partita" },
+    ],
     "pendolo-best-": [   // pendolo-matto
       { id: "stelle", name: "Cielo di grotta", desc: "raccogli tutte e cinque le stelle di una grotta e arriva alla bandiera" },
       { id: "senza", name: "Piedi asciutti", desc: "supera una grotta senza cadere nella lava né farti raggiungere" },
