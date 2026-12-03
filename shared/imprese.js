@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tratto-best-": [   // tratto-unico
+      { id: "pulito", name: "Mano ferma", desc: "finisci un ricamo senza tornare indietro neppure una volta" },
+      { id: "lampo", name: "Ago lampo", desc: "finisci un ricamo in meno di 12 secondi" },
+      { id: "tutti", name: "Ricamatore d'oro", desc: "finisci tutti e sei i ricami di una partita" },
+    ],
     "nuoto-best-": [   // gara-di-nuoto
       { id: "distacco", name: "Distacco abissale", desc: "vinci una gara con più di 3 secondi sul secondo" },
       { id: "virate", name: "Virata perfetta", desc: "fai due virate perfette nella stessa gara" },
