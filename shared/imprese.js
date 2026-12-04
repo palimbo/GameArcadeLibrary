@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "carillon-best-": [   // carillon
+      { id: "orecchio", name: "Orecchio assoluto", desc: "azzecca una melodia intera ascoltandola una sola volta" },
+      { id: "perfetta", name: "Tris di perfette", desc: "tre melodie perfette di fila nella stessa partita" },
+      { id: "concerto", name: "Gran concerto", desc: "riesci tutte e sei le melodie" },
+    ],
     "pesce-best-": [   // pesce-vorace
       { id: "voracita", name: "Voracità", desc: "mangia cinque pesci di seguito prima che la serie si spenga" },
       { id: "nessuno", name: "Intoccabile", desc: "finisci un mare senza farti mangiare nemmeno una volta" },

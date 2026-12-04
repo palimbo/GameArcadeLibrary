@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Carillon</title>
+<style>
+  :root {
+    --bg: #2a1608;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #e8b84a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #5a3a18, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay .menuList { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; max-width: 600px; font-size: 13px; color: var(--muted); }
+  #overlay .menuList span { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 4px 9px; }
+  #overlay .menuList b { color: var(--gold); }
+  #overlay .upgs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button.upg { display: flex; flex-direction: column; gap: 3px; width: 170px; text-align: center; letter-spacing: 0.3px; font-size: 13px; }
+  #overlay button.upg span { font-weight: 600; font-size: 12px; color: var(--muted); }
+  #overlay button.upg:disabled { opacity: 0.4; cursor: default; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+    #overlay .menuList { font-size: 11px; gap: 4px; }
+    #overlay button.upg { width: 150px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "4 note, melodie corte e lente; basta azzeccarne metà; 4 vite", rows: 4, lens: [4, 5, 5, 6, 6, 7], step: 0.5, need: 0.5, lives: 4, rest: 0, mult: 1 },
+    normale:   { label: "NORMALE",   color: "#ffd84a", desc: "5 note e melodie più lunghe; ne servono 7 su 10; 3 vite", rows: 5, lens: [5, 6, 7, 7, 8, 8], step: 0.4, need: 0.7, lives: 3, rest: 0, mult: 1.3 },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "6 note, pause nella melodia, ritmo veloce; quasi tutte giuste; 3 vite", rows: 6, lens: [6, 7, 8, 9, 10, 10], step: 0.32, need: 0.85, lives: 3, rest: 0.15, mult: 1.7 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "carillon-difficulty";
+  const bestKey = (id) => `carillon-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, portrait = false, pxRatio = 1;
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  let audioCtx = null;
+  function tone(freq, dur, type = "sine", vol = 0.05, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const FREQ = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25], NAMES = ["do", "re", "mi", "sol", "la", "do"], COLS = ["#ff6a5a", "#ffb030", "#ffe64a", "#6ae88a", "#5ac8ff", "#b88aff"];
+  function note(r) { const f = FREQ[r]; tone(f, 1.0, "sine", 0.08); tone(f * 2, 0.45, "sine", 0.03); tone(f * 4, 0.12, "sine", 0.014); }
+  const sfx = {
+    ok: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "triangle", 0.05, i * 0.07)),
+    bad: () => [330, 262, 196].forEach((f, i) => tone(f, 0.22, "triangle", 0.045, i * 0.12)),
+    pin: () => tone(1200, 0.04, "square", 0.02),
+  };
+
+  // ---------- Model ----------
+  const ROUNDS = 6;
+  let state = "menu", menu = null, clock = 0;
+  let ri = 0, total = 0, passed = 0, lives = 0, mel = [], pins = [], L = 0, phase = "edit", phaseT = 0, listens = 0, play = null, flash = { r: -1, t: 0 }, res = null, streak = 0, hint = true;
+  function startGame() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    ri = 0; total = 0; passed = 0; lives = diff.lives; streak = 0; hint = true;
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+    startRound();
+  }
+  function makeMelody(n, rows, restP) {
+    const m = []; let r = Math.floor(Math.random() * rows);
+    for (let i = 0; i < n; i++) {
+      if (i > 0) { const d = [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)]; r = clamp(r + d, 0, rows - 1); }
+      m.push(r);
+    }
+    if (n >= 6 && Math.random() < 0.7) { const k = Math.floor(n / 2); for (let i = 0; i < k - 1; i++) m[k + i] = m[i]; }
+    for (let i = 1; i < n; i++) if (restP && Math.random() < restP) m[i] = -1;
+    return m;
+  }
+  function startRound() {
+    L = diff.lens[ri]; mel = makeMelody(L, diff.rows, diff.rest); pins = new Array(L).fill(-1);
+    phase = "edit"; phaseT = 0; listens = 0; res = null; play = null; layout(); playSeq("t");
+  }
+  function playSeq(kind) { play = { kind, seq: kind === "t" ? mel.slice() : pins.slice(), t: -0.3, i: -1 }; if (kind === "t") listens++; }
+  function submit() {
+    if (phase !== "edit") return;
+    let ok = 0; for (let i = 0; i < L; i++) if (pins[i] === mel[i]) ok++;
+    const acc = ok / L, perfect = ok === L, pass = acc >= diff.need, extra = Math.max(0, listens - 1);
+    const pts = Math.round((ok * 40 * (1 + ri * 0.15) + (perfect ? 150 : 0) + Math.max(0, 100 - 40 * extra) * acc) * diff.mult);
+    total += pts; res = { ok, pass, perfect, pts }; phase = "result"; phaseT = 0; hint = false;
+    if (pass) { passed++; sfx.ok(); } else { lives--; sfx.bad(); }
+    if (perfect) { streak++; if (extra === 0) feat("orecchio"); if (streak >= 3) feat("perfetta"); } else streak = 0;
+    if (pass && passed === ROUNDS) feat("concerto");
+    playSeq("t"); listens--;
+  }
+  function afterResult() {
+    if (phase !== "result" || phaseT < 0.9) return;
+    if (lives <= 0 || (res.pass && ri + 1 >= ROUNDS)) { gameOver(false); return; }
+    if (res.pass) ri++;
+    startRound();
+  }
+  function gameOver(quit) {
+    if (state === "over") return;
+    state = "over"; play = null;
+    const sc = Math.round(total);
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = sc > prev;
+    if (record) store(bestKey(difficulty), String(sc));
+    menu = () => showOverlay(
+      (quit ? `<h2 class="lose">CARILLON FERMO</h2>` : passed >= ROUNDS ? `<h2>CONCERTO PERFETTO!</h2>` : `<h2 class="lose">SI È INCEPPATO</h2>`) +
+      `<p>Melodie riuscite: <b>${passed}</b> su ${ROUNDS} · Punti: <b>${nf(sc)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>UN'ALTRA CARICA</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Layout ----------
+  let G = null;
+  function layout() {
+    const R = diff.rows, n = L || 6;
+    if (!portrait) {
+      const aw = 380, cw = Math.min(46, aw / n), ch = Math.min(40, 232 / R), gw = cw * n, gx = 90 + (aw - gw) / 2, gy = 70;
+      G = { gx, gy, cw, ch, gw, gh: ch * R, btns: ["ascolta", "prova", "cancella", "consegna"].map((id, i) => ({ id, x: 500, y: 74 + i * 52, w: 128, h: 42 })), sx: W / 2, sy: 326 };
+    } else {
+      const aw = 300, cw = Math.min(44, aw / n), ch = Math.min(46, 270 / R), gw = cw * n, gx = 48 + (aw - gw) / 2, gy = 74, by = gy + ch * R + 26;
+      G = { gx, gy, cw, ch, gw, gh: ch * R, btns: ["ascolta", "prova", "cancella", "consegna"].map((id, i) => ({ id, x: 20 + (i % 2) * 168, y: by + Math.floor(i / 2) * 54, w: 152, h: 44 })), sx: W / 2, sy: by + 130 };
+    }
+  }
+  const BL = { ascolta: "ASCOLTA", prova: "PROVA", cancella: "CANCELLA", consegna: "CONSEGNA" };
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; phaseT += dt; flash.t = Math.max(0, flash.t - dt);
+    if (state !== "play") return;
+    if (play) {
+      play.t += dt; const idx = Math.floor(play.t / diff.step);
+      while (play.i < idx) {
+        play.i++;
+        if (play.i < L && play.seq[play.i] >= 0) { note(play.seq[play.i]); flash = { r: play.seq[play.i], t: 0.25 }; }
+      }
+      if (play.i >= L) play = null;
+    }
+  }
+
+  // ---------- Drawing ----------
+  function text(t, x, y, font, col, align = "center") { ctx.font = font; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(t, x, y); }
+  function pin(x, y, r, col, alpha = 1) {
+    ctx.globalAlpha = alpha; ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.arc(x + 1.5, y + 2, r, 0, TAU); ctx.fill();
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r); g.addColorStop(0, "#fff6c8"); g.addColorStop(0.5, "#e8b84a"); g.addColorStop(1, "#8a5a18");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#3a2210"); bg.addColorStop(1, "#1e1008"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    if (state === "menu" || !G) { text("Carillon", 10, 15, "italic 900 17px Georgia, serif", "#e8b84a", "left"); return; }
+    const R = diff.rows, { gx, gy, cw, ch, gw, gh } = G;
+    // cylinder
+    ctx.fillStyle = "#6a4a20"; ctx.fillRect(gx - 8, gy - 8, gw + 16, gh + 16);
+    const cg = ctx.createLinearGradient(0, gy, 0, gy + gh); cg.addColorStop(0, "#c89a4a"); cg.addColorStop(0.5, "#e8c070"); cg.addColorStop(1, "#b8883a"); ctx.fillStyle = cg; ctx.fillRect(gx, gy, gw, gh);
+    for (let c = 0; c < L; c++) { ctx.fillStyle = c % 2 ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.08)"; ctx.fillRect(gx + c * cw, gy, cw, gh); }
+    ctx.strokeStyle = "rgba(90,50,10,0.45)"; ctx.lineWidth = 1;
+    for (let r = 0; r < R; r++) { const y = gy + (R - 1 - r) * ch + ch / 2; ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke(); }
+    if (play && play.i >= 0 && play.i < L) { ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.fillRect(gx + play.i * cw, gy, cw, gh); }
+    // lamps
+    for (let r = 0; r < R; r++) {
+      const y = gy + (R - 1 - r) * ch + ch / 2, on = flash.r === r && flash.t > 0, lx = gx - (portrait ? 22 : 56);
+      ctx.fillStyle = on ? COLS[r] : "rgba(255,255,255,0.12)"; ctx.beginPath(); ctx.arc(lx, y, 9, 0, TAU); ctx.fill(); ctx.strokeStyle = COLS[r]; ctx.lineWidth = 2; ctx.stroke();
+      if (on) { ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(lx, y, 15, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+      if (!portrait) text(NAMES[r], lx + 18, y, "700 11px system-ui", "#e8c890", "left");
+    }
+    // pins
+    const pr = Math.min(cw, ch) * 0.34;
+    for (let c = 0; c < L; c++) {
+      const x = gx + c * cw + cw / 2;
+      for (let r = 0; r < R; r++) { const y = gy + (R - 1 - r) * ch + ch / 2; if (pins[c] !== r) { ctx.fillStyle = "rgba(60,30,5,0.35)"; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.fill(); } }
+      if (phase === "result" && res) {
+        const ok = pins[c] === mel[c];
+        if (!ok && mel[c] >= 0) { const y = gy + (R - 1 - mel[c]) * ch + ch / 2; ctx.strokeStyle = "#fff"; ctx.setLineDash([3, 3]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, pr + 2, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+        if (pins[c] >= 0) { const y = gy + (R - 1 - pins[c]) * ch + ch / 2; pin(x, y, pr, ok ? "#3ac860" : "#ff4a3a", ok ? 1 : 0.7); if (!ok) { ctx.strokeStyle = "#ff4a3a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - pr, y - pr); ctx.lineTo(x + pr, y + pr); ctx.moveTo(x + pr, y - pr); ctx.lineTo(x - pr, y + pr); ctx.stroke(); } }
+        else if (mel[c] < 0) { ctx.fillStyle = "#3ac860"; ctx.font = "800 11px system-ui"; ctx.textAlign = "center"; ctx.fillText("·", x, gy + gh + 8); }
+      } else if (pins[c] >= 0) { const y = gy + (R - 1 - pins[c]) * ch + ch / 2; pin(x, y, pr, COLS[pins[c]]); }
+    }
+    // comb
+    ctx.fillStyle = "#b8b8c0"; for (let r = 0; r < R; r++) { const y = gy + (R - 1 - r) * ch + ch / 2; ctx.fillRect(gx + gw + 8, y - 2, 18 + (R - 1 - r) * 3, 4); }
+    // buttons
+    for (const b of G.btns) {
+      const dis = phase === "result" || (b.id === "prova" && pins.every((p) => p < 0)), hot = b.id === "consegna" && phase === "edit";
+      ctx.fillStyle = dis ? "rgba(255,255,255,0.08)" : hot ? "#e8b84a" : "#5a3a18"; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill();
+      ctx.strokeStyle = dis ? "rgba(255,255,255,0.15)" : "#e8b84a"; ctx.lineWidth = 2; ctx.stroke();
+      text(BL[b.id], b.x + b.w / 2, b.y + b.h / 2, "800 13px system-ui", dis ? "rgba(255,255,255,0.35)" : hot ? "#2a1608" : "#ffe8b0");
+    }
+    // HUD
+    ctx.fillStyle = "rgba(20,10,4,0.85)"; ctx.fillRect(0, 0, W, 30);
+    text("Carillon", 10, 15, "italic 900 17px Georgia, serif", "#e8b84a", "left");
+    text(`${nf(total)}`, W - (touchMode ? 56 : 10), 15, "800 13px system-ui", "#fff", "right");
+    ctx.fillStyle = "rgba(20,10,4,0.55)"; ctx.fillRect(0, 30, W, 22);
+    text(`melodia ${ri + 1}/${ROUNDS}`, 10, 41, "700 11px system-ui", "#fff", "left");
+    text(`ascolti ${listens}`, portrait ? 112 : 130, 41, "700 11px system-ui", "#e8c890", "left");
+    text(`serve ${Math.ceil(diff.need * L)} su ${L}`, portrait ? 196 : 230, 41, "700 11px system-ui", "#e8c890", "left");
+    text("♥".repeat(Math.max(0, Math.min(lives, 8))), W - 8, 41, "800 12px system-ui", "#ff7a6a", "right");
+    // status
+    let st = "", col = "#e8c890";
+    if (phase === "result") { st = res.perfect ? `PERFETTA! +${res.pts}` : res.pass ? `ci siamo: ${res.ok} su ${L} · +${res.pts}` : `${res.ok} su ${L}: non basta · +${res.pts}`; col = res.pass ? "#8ae89a" : "#ff9a7a"; }
+    else if (play && play.kind === "t") st = "ascolta la melodia…";
+    else if (play) st = "ecco la tua melodia…";
+    else if (hint) st = touchMode ? "tocca la griglia: una puntina per colonna, più in alto = nota più acuta" : "clicca la griglia: una puntina per colonna, più in alto = nota più acuta";
+    else st = "metti le puntine, poi CONSEGNA";
+    text(st, G.sx, G.sy, "700 12px system-ui", col);
+    if (phase === "result" && phaseT >= 0.9) text("tocca per continuare", G.sx, G.sy + 20, "600 11px system-ui", "#c8b090");
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const bs = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${bs}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1>CARIL<span>LON</span></h1>
+       <p>Un carillon suona una melodia di note sulla scala di do, e tu devi rifarla infilando le puntine sul cilindro. Ogni colonna è un istante, e l'altezza della puntina è la nota: più in alto, più acuta. Ascolta quante volte vuoi, ma ogni ascolto in più costa punti; con PROVA senti la tua versione prima di consegnare.</p>
+       <div class="pts">
+         <span><b>Comandi</b></span><span>${touchMode ? "tocca la griglia per mettere o togliere una puntina; i pulsanti ascoltano, provano e consegnano" : "clic sulla griglia per mettere o togliere una puntina; Spazio ascolta, Invio consegna"}</span>
+         <span><b>Punti</b></span><span>40 per ogni nota giusta (sempre di più avanti nelle melodie), 150 per la melodia perfetta e fino a 100 se ascolti una volta sola; ×1,3 a Normale, ×1,7 a Difficile</span>
+       </div>
+       <p class="muted help">${touchMode ? "Tocca." : "Mouse · Spazio ascolta · Invio consegna · P pausa."}</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>CARICA LA MOLLA</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">Il carillon aspetta.</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver("quit"); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); if (L) layout(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const qq = (s) => e.target.closest(s); let el;
+    if ((el = qq("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (qq("[data-start]")) { startGame(); return; }
+    if (qq("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  function press(p) {
+    if (phase === "result") { afterResult(); return; }
+    for (const b of G.btns) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { act(b.id); return; }
+    const c = Math.floor((p.x - G.gx) / G.cw), rr = diff.rows - 1 - Math.floor((p.y - G.gy) / G.ch);
+    if (c >= 0 && c < L && rr >= 0 && rr < diff.rows && p.x >= G.gx && p.y >= G.gy) { pins[c] = pins[c] === rr ? -1 : rr; hint = false; if (pins[c] >= 0) note(rr); else sfx.pin(); }
+  }
+  function act(id) {
+    if (phase !== "edit") return;
+    if (id === "ascolta") playSeq("t");
+    else if (id === "prova") { if (pins.some((p) => p >= 0)) playSeq("m"); }
+    else if (id === "cancella") { pins.fill(-1); sfx.pin(); }
+    else if (id === "consegna") submit();
+  }
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); if (state !== "play" || !G) return; press(toCanvas(e)); });
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state !== "play" || e.repeat) return;
+    if (phase === "result") { if (e.key === "Enter" || e.key === " ") afterResult(); return; }
+    if (e.key === "Enter") submit(); else if (e.key === " ") { e.preventDefault(); act("ascolta"); } else if (e.key === "c" || e.key === "C") act("cancella"); else if (e.key === "m" || e.key === "M") act("prova");
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frameLoop(now) {
+    const dt = Math.min(0.033, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frameLoop);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frameLoop);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="carillon-best-" data-kind="score"></script>
+</body>
+</html>
