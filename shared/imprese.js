@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "lava-best-": [   // argine-di-lava
+      { id: "intatto", name: "Villaggio intatto", desc: "salva tutte le case in un'eruzione" },
+      { id: "economo", name: "Poche pietre, buone", desc: "salva tutte le case usando al massimo la metà delle pietre" },
+      { id: "vulcanologo", name: "Vulcanologo", desc: "doma tutte e sei le eruzioni" },
+    ],
     "sarto-best-": [   // il-sarto
       { id: "filo", name: "Taglio perfetto", desc: "ritaglia un pezzo con almeno il 95% di precisione" },
       { id: "dritto", name: "Mano da sarto", desc: "tre pezzi di fila con almeno il 90% di precisione" },
