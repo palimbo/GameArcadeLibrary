@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "slittino-best-": [   // slittino-sul-ghiaccio
+      { id: "pulita", name: "Discesa pulita", desc: "porta a termine una discesa senza toccare i bordi" },
+      { id: "cancelli", name: "Tutti i cancelli", desc: "passa dentro tutti i cancelli di una discesa" },
+      { id: "tutte", name: "Campione di slittino", desc: "porta a termine tutte e cinque le discese" },
+    ],
     "aquilone-best-": [   // aquilone-nel-vento
       { id: "alto", name: "Mai a terra", desc: "porta a termine un volo senza che l'aquilone tocchi mai terra" },
       { id: "schivata", name: "Schiva-uccelli", desc: "porta a termine un volo con almeno due uccelli senza essere toccato" },
