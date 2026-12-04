@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "sillabe-best-": [   // sillabe-in-disordine
+      { id: "lampo", name: "Lampo di sillabe", desc: "ricomponi una parola in meno di 5 secondi" },
+      { id: "quadro", name: "Quadro perfetto", desc: "completa un quadro di quattro parole senza errori né aiuti" },
+      { id: "tutte", name: "Maestro di sillabe", desc: "ricomponi tutte e venti le parole di una lezione" },
+    ],
     "slittino-best-": [   // slittino-sul-ghiaccio
       { id: "pulita", name: "Discesa pulita", desc: "porta a termine una discesa senza toccare i bordi" },
       { id: "cancelli", name: "Tutti i cancelli", desc: "passa dentro tutti i cancelli di una discesa" },
