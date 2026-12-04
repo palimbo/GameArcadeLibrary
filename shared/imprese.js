@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "vasaio-best-": [   // il-vasaio
+      { id: "fedele", name: "Capolavoro", desc: "consegna un vaso uguale al disegno al 95% o più" },
+      { id: "tris", name: "Mano ferma", desc: "tre vasi di fila con almeno il 90% di somiglianza" },
+      { id: "collezione", name: "Collezione completa", desc: "riesci tutti e sei i vasi" },
+    ],
     "origami-best-": [   // origami
       { id: "perfetto", name: "Piega perfetta", desc: "risolvi un foglio col numero minimo di pieghe" },
       { id: "tris", name: "Tre di fila", desc: "tre fogli di seguito col numero minimo di pieghe" },
