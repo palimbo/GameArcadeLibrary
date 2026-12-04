@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "radici-best-": [   // radici-assetate
+      { id: "ramificata", name: "Radice ramificata", desc: "arriva ad avere quattro punte vive insieme" },
+      { id: "dissetata", name: "Terra dissetata", desc: "bevi tutta l'acqua di una falda prima di arrivarci" },
+      { id: "foresta", name: "Albero secolare", desc: "raggiungi tutte e sei le falde" },
+    ],
     "centralino-best-": [   // il-centralinista
       { id: "rapido", name: "Linee rapide", desc: "collega cinque chiamate in meno di 8 secondi" },
       { id: "conferenza", name: "Conferenza a tre", desc: "collega una conferenza telefonica a tre" },
