@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "origami-best-": [   // origami
+      { id: "perfetto", name: "Piega perfetta", desc: "risolvi un foglio col numero minimo di pieghe" },
+      { id: "tris", name: "Tre di fila", desc: "tre fogli di seguito col numero minimo di pieghe" },
+      { id: "lampo", name: "Mani di carta", desc: "risolvi un foglio dal terzo in poi con almeno il 60% del tempo ancora a disposizione" },
+      { id: "maestro", name: "Maestro di carta", desc: "risolvi tutti e otto i fogli" },
+    ],
     "carillon-best-": [   // carillon
       { id: "orecchio", name: "Orecchio assoluto", desc: "azzecca una melodia intera ascoltandola una sola volta" },
       { id: "perfetta", name: "Tris di perfette", desc: "tre melodie perfette di fila nella stessa partita" },
