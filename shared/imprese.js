@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "traghetto-best-": [   // il-traghettatore
+      { id: "ambulanza", name: "Corsa urgente", desc: "porta un'ambulanza a destinazione" },
+      { id: "scarico", name: "Scarico generale", desc: "fai scendere tre passeggeri di fila nello stesso molo" },
+      { id: "giornata", name: "Giornata tranquilla", desc: "finisci una giornata senza che nessun passeggero se ne vada" },
+      { id: "capitano", name: "Capitano del porto", desc: "finisci tutte e cinque le giornate" },
+    ],
     "vasaio-best-": [   // il-vasaio
       { id: "fedele", name: "Capolavoro", desc: "consegna un vaso uguale al disegno al 95% o più" },
       { id: "tris", name: "Mano ferma", desc: "tre vasi di fila con almeno il 90% di somiglianza" },
