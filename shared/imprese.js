@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pesce-best-": [   // pesce-vorace
+      { id: "voracita", name: "Voracità", desc: "mangia cinque pesci di seguito prima che la serie si spenga" },
+      { id: "nessuno", name: "Intoccabile", desc: "finisci un mare senza farti mangiare nemmeno una volta" },
+      { id: "tutti", name: "Re degli abissi", desc: "attraversa tutti e cinque i mari" },
+    ],
     "sillabe-best-": [   // sillabe-in-disordine
       { id: "lampo", name: "Lampo di sillabe", desc: "ricomponi una parola in meno di 5 secondi" },
       { id: "quadro", name: "Quadro perfetto", desc: "completa un quadro di quattro parole senza errori né aiuti" },
