@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "centralino-best-": [   // il-centralinista
+      { id: "rapido", name: "Linee rapide", desc: "collega cinque chiamate in meno di 8 secondi" },
+      { id: "conferenza", name: "Conferenza a tre", desc: "collega una conferenza telefonica a tre" },
+      { id: "turno", name: "Turno tranquillo", desc: "finisci un turno senza che nessuno riattacchi" },
+      { id: "serata", name: "Regina del centralino", desc: "finisci tutti e cinque i turni" },
+    ],
     "funivia-best-": [   // la-funivia
       { id: "preciso", name: "Fermata perfetta", desc: "ferma la cabina al centro della zona verde, a meno di 12 pixel dal segno" },
       { id: "serena", name: "Corsa serena", desc: "arriva in stazione senza che i passeggeri perdano mai la calma" },
