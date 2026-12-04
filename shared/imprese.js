@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "funivia-best-": [   // la-funivia
+      { id: "preciso", name: "Fermata perfetta", desc: "ferma la cabina al centro della zona verde, a meno di 12 pixel dal segno" },
+      { id: "serena", name: "Corsa serena", desc: "arriva in stazione senza che i passeggeri perdano mai la calma" },
+      { id: "capostazione", name: "Capostazione", desc: "completa tutte e sei le corse" },
+    ],
     "lava-best-": [   // argine-di-lava
       { id: "intatto", name: "Villaggio intatto", desc: "salva tutte le case in un'eruzione" },
       { id: "economo", name: "Poche pietre, buone", desc: "salva tutte le case usando al massimo la metà delle pietre" },
