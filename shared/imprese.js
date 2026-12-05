@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "retro-best-": [   // trattore-in-retromarcia
+      { id: "pulito", name: "Nemmeno un graffio", desc: "parcheggia il rimorchio senza urtare niente" },
+      { id: "rapido", name: "Manovra lampo", desc: "parcheggia in meno del doppio del tempo minimo (più tre secondi)" },
+      { id: "fattore", name: "Fattore provetto", desc: "completa la sesta e ultima manovra di una partita" },
+    ],
     "pozioni-best-": [   // pozioni-a-misura
       { id: "preciso", name: "Misura esatta", desc: "ottieni la quantità richiesta con il minimo di mosse e senza suggerimenti" },
       { id: "tre", name: "Tre misure esatte", desc: "chiudi tre prove di una partita con il minimo di mosse" },
