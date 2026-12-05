@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "costell-best-": [   // costellazioni
+      { id: "senzaerrori", name: "Occhio di lince", desc: "trova una costellazione senza toccare nemmeno una stella sbagliata" },
+      { id: "lampo", name: "Cielo in un lampo", desc: "collega una costellazione in 12 secondi o meno" },
+      { id: "astronomo", name: "Astronomo di notte", desc: "trova tutte e otto le costellazioni di una partita" },
+    ],
     "maratona-best-": [   // la-maratona
       { id: "vittoria", name: "Primo al traguardo", desc: "vinci una gara" },
       { id: "rimonta", name: "Rimonta da ultimo", desc: "vinci una gara dopo essere stato ultimo a metà percorso" },
