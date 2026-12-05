@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pattini-best-": [   // pattinaggio-artistico
+      { id: "triplo", name: "Triplo perfetto", desc: "esegui un salto con tre giri, colpendo il tempo con precisione" },
+      { id: "senzacadute", name: "Esibizione pulita", desc: "chiudi un programma senza cadute e con almeno il 70% del punteggio massimo" },
+      { id: "campione", name: "Oro senza cadute", desc: "chiudi tutti e tre i programmi di una gara senza mai cadere" },
+    ],
     "fabbro-best-": [   // il-fabbro
       { id: "impeccabile", name: "Pezzo impeccabile", desc: "finisci un pezzo senza difetti e con battute precise (precisione media dell'80%)" },
       { id: "sulrosso", name: "Sempre sul rosso", desc: "finisci un pezzo con tutte le battute date col ferro nella fascia verde del caldo" },
