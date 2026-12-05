@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "vetro-best-": [   // il-soffiatore-di-vetro
+      { id: "perfetto", name: "Pezzo perfetto", desc: "consegna un pezzo con somiglianza di almeno 95%" },
+      { id: "rapido", name: "Mano veloce", desc: "consegna un pezzo con almeno il 90% di somiglianza e 15 secondi ancora sul timer" },
+      { id: "senzascarti", name: "Nessuno scarto", desc: "finisci tutti e cinque i pezzi senza romperne nemmeno uno" },
+    ],
     "camaleonte-best-": [   // il-camaleonte
       { id: "invisibile", name: "Invisibile", desc: "finisci i 90 secondi senza che il falco ti scopra mai" },
       { id: "dorata", name: "Preda dorata", desc: "prendi un insetto dorato" },
