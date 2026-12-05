@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "recinto-best-": [   // il-recinto
+      { id: "puliti", name: "Senza aiuti", desc: "chiudi un recinto senza usare Controlla né Suggerimento" },
+      { id: "veloce", name: "Recinto lampo", desc: "chiudi un recinto di almeno 5×5 usando meno della metà del tempo" },
+      { id: "tuttirecinti", name: "Cinque su cinque", desc: "chiudi tutti e cinque i recinti di una partita" },
+    ],
     "piatti-best-": [   // piatti-roteanti
       { id: "seipiatti", name: "Sei piatti in aria", desc: "tieni in rotazione tutti e sei i piatti per 8 secondi di fila" },
       { id: "allultimo", name: "All'ultimo giro", desc: "salva un piatto quando gli resta pochissima rotazione" },
