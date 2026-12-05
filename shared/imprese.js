@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "piatti-best-": [   // piatti-roteanti
+      { id: "seipiatti", name: "Sei piatti in aria", desc: "tieni in rotazione tutti e sei i piatti per 8 secondi di fila" },
+      { id: "allultimo", name: "All'ultimo giro", desc: "salva un piatto quando gli resta pochissima rotazione" },
+      { id: "senzacocci", name: "Nemmeno un coccio", desc: "arriva a fine spettacolo senza rompere nessun piatto" },
+    ],
     "astrofoto-best-": [   // astrofotografo
       { id: "comete", name: "Cacciatore di comete", desc: "fotografa 3 comete in una partita" },
       { id: "nitida", name: "Meteora in alta definizione", desc: "fotografa una meteora con lo zoom attivo" },

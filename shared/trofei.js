@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "piatti-best-": [1400, 3800, 8000],   // piatti-roteanti (stima da simulazioni con un bot che salva il piatto più debole, deciso ogni 0,2, 0,5 o 0,8 secondi: a Facile fa circa 2800–3300 punti, a Normale 5100–5200 e a Difficile 9700 (col bot più veloce) o 5300 (col bot più lento); una persona non è misurata, quindi le soglie sono una stima)
     "astrofoto-best-": [1500, 4800, 9000],   // astrofotografo (stima da simulazioni con un bot che insegue i bersagli (velocità del mirino 300 e 600 pixel al secondo, con ritardo): fa circa 4600 punti a Facile, 6700 a Normale e 8700 a Difficile; una persona insegue peggio di un bot, quindi le soglie sono prudenti e non misurate su giocatori veri)
     "vetro-best-": [150, 380, 700],   // il-soffiatore-di-vetro (stima da simulazioni con un bot che modella il pezzo con reazioni da 0,25 e 0,6 secondi: fa circa 360 punti a Facile, 420 a Normale e 340 (fino a 610) a Difficile, e di rado completa il quinto pezzo, il più complicato; una persona non è misurata, quindi le soglie sono una stima)
     "camaleonte-best-": [900, 2600, 5200],   // il-camaleonte (stima da simulazioni con un bot che prende ogni insetto senza sbagliare mai e si mimetizza prima del falco: fa circa 2200 punti a Facile, 3700 a Normale e 6900 a Difficile; una persona è meno precisa (la catena si interrompe a ogni errore), quindi le soglie sono prudenti e non misurate su giocatori veri)
