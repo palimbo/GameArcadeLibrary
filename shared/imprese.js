@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "impollina-best-": [   // il-giro-dell-ape
+      { id: "catena", name: "Catena di polline", desc: "impollina sei fiori di fila senza perdere il polline né farti pungere" },
+      { id: "lontano", name: "Lungo volo", desc: "impollina un fiore che dista almeno 300 punti dal fiore del polline" },
+      { id: "intatta", name: "Ape intatta", desc: "arriva alla fine del tempo senza nemmeno una puntura" },
+    ],
     "siepe-best-": [   // il-topiario
       { id: "perfetto", name: "Lama perfetta", desc: "ottieni una forma con fedeltà del 93% o più" },
       { id: "lampo", name: "Potatura lampo", desc: "ottieni una forma all'80% o più con più di metà del tempo ancora a disposizione" },
