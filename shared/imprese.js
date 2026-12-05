@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "radio-best-": [   // radio-notturna
+      { id: "rapida", name: "Stazione al volo", desc: "chiudi una notte con più di metà del tempo ancora a disposizione" },
+      { id: "debole", name: "Voce lontana", desc: "aggancia una stazione debole" },
+      { id: "radiocronista", name: "Radiocronista", desc: "supera tutte e sei le notti" },
+    ],
     "safari-best-": [   // safari-fotografico
       { id: "perfetta", name: "Scatto da copertina", desc: "fai una foto da 90 punti o più" },
       { id: "serie", name: "Tre di fila", desc: "tre foto buone consecutive senza uno scatto sprecato" },
