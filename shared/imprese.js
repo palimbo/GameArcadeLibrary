@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "fabbro-best-": [   // il-fabbro
+      { id: "impeccabile", name: "Pezzo impeccabile", desc: "finisci un pezzo senza difetti e con battute precise (precisione media dell'80%)" },
+      { id: "sulrosso", name: "Sempre sul rosso", desc: "finisci un pezzo con tutte le battute date col ferro nella fascia verde del caldo" },
+      { id: "maestro", name: "Maestro fabbro", desc: "finisci tutti e sei i pezzi di una partita" },
+    ],
     "frittelle-best-": [   // frittelle-in-pila
       { id: "alpar", name: "Mosse minime", desc: "sistema una pila nel numero minimo di mosse" },
       { id: "bruciate", name: "Dorate dappertutto", desc: "sistema nel numero minimo di mosse una pila con frittelle bruciate" },
