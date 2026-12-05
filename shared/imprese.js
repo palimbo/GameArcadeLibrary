@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cordata-best-": [   // cordata-sul-ghiacciaio
+      { id: "minimo", name: "Via più breve", desc: "raggiungi la vetta con il numero minimo di mosse e senza suggerimenti" },
+      { id: "tre", name: "Tre vie perfette", desc: "chiudi tre salite di una partita con il numero minimo di mosse" },
+      { id: "vetta", name: "Cima raggiunta", desc: "completa la sesta e ultima salita di una partita" },
+    ],
     "diga-best-": [   // la-diga
       { id: "intatta", name: "Diga intatta", desc: "arriva a fine turno con almeno il 90% di tenuta" },
       { id: "elettrica", name: "Centrale elettrica", desc: "produci 400 di energia con la turbina in un turno" },
