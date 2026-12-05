@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "faro-best-": [   // il-guardiano-del-faro
+      { id: "pulita", name: "Notte tranquilla", desc: "supera una notte senza naufragi" },
+      { id: "tre", name: "Tre sotto la luce", desc: "illumina tre navi nello stesso momento" },
+      { id: "convoglio", name: "Convoglio sicuro", desc: "porta in porto sei navi di fila senza naufragi" },
+      { id: "guardiano", name: "Guardiano leggendario", desc: "supera tutte e cinque le notti" },
+    ],
     "radici-best-": [   // radici-assetate
       { id: "ramificata", name: "Radice ramificata", desc: "arriva ad avere quattro punte vive insieme" },
       { id: "dissetata", name: "Terra dissetata", desc: "bevi tutta l'acqua di una falda prima di arrivarci" },
