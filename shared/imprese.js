@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "sassolini-best-": [   // sassolini-zen
+      { id: "senzaaiuti", name: "Senza suggerimenti", desc: "vinci una partita senza usare il suggerimento" },
+      { id: "misere", name: "Vince chi perde", desc: "vinci una partita in cui chi prende l'ultimo sassolino perde" },
+      { id: "imbattuto", name: "Imbattuto nel giardino", desc: "vinci tutte e cinque le partite di una sfida" },
+    ],
     "retro-best-": [   // trattore-in-retromarcia
       { id: "pulito", name: "Nemmeno un graffio", desc: "parcheggia il rimorchio senza urtare niente" },
       { id: "rapido", name: "Manovra lampo", desc: "parcheggia in meno del doppio del tempo minimo (più tre secondi)" },
