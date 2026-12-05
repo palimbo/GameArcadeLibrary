@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "spezie-best-": [   // mercante-di-spezie
+      { id: "ricco", name: "Mercante ricco", desc: "arriva ad avere almeno 2500 monete" },
+      { id: "colpogrosso", name: "Colpo grosso", desc: "chiudi una vendita con almeno 300 monete di guadagno" },
+      { id: "nessunladro", name: "Strada sicura", desc: "fai almeno otto viaggi senza farti derubare dai briganti" },
+    ],
     "recinto-best-": [   // il-recinto
       { id: "puliti", name: "Senza aiuti", desc: "chiudi un recinto senza usare Controlla né Suggerimento" },
       { id: "veloce", name: "Recinto lampo", desc: "chiudi un recinto di almeno 5×5 usando meno della metà del tempo" },
