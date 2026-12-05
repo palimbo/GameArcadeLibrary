@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "maratona-best-": [   // la-maratona
+      { id: "vittoria", name: "Primo al traguardo", desc: "vinci una gara" },
+      { id: "rimonta", name: "Rimonta da ultimo", desc: "vinci una gara dopo essere stato ultimo a metà percorso" },
+      { id: "tripletta", name: "Tripletta", desc: "vinci tutte e tre le gare di una partita" },
+    ],
     "pattini-best-": [   // pattinaggio-artistico
       { id: "triplo", name: "Triplo perfetto", desc: "esegui un salto con tre giri, colpendo il tempo con precisione" },
       { id: "senzacadute", name: "Esibizione pulita", desc: "chiudi un programma senza cadute e con almeno il 70% del punteggio massimo" },
