@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pozioni-best-": [   // pozioni-a-misura
+      { id: "preciso", name: "Misura esatta", desc: "ottieni la quantità richiesta con il minimo di mosse e senza suggerimenti" },
+      { id: "tre", name: "Tre misure esatte", desc: "chiudi tre prove di una partita con il minimo di mosse" },
+      { id: "alchimista", name: "Maestro alchimista", desc: "completa tutte e sei le prove di una partita" },
+    ],
     "cordata-best-": [   // cordata-sul-ghiacciaio
       { id: "minimo", name: "Via più breve", desc: "raggiungi la vetta con il numero minimo di mosse e senza suggerimenti" },
       { id: "tre", name: "Tre vie perfette", desc: "chiudi tre salite di una partita con il numero minimo di mosse" },
