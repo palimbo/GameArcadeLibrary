@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ruspa-best-": [   // la-ruspa
+      { id: "lampo", name: "Camion lampo", desc: "riempi un camion in 16 secondi o meno" },
+      { id: "quattro", name: "Quattro camion", desc: "riempi quattro camion in una partita" },
+      { id: "ottocamion", name: "Turno da record", desc: "riempi otto camion in una partita" },
+    ],
     "canoa-best-": [   // discesa-in-canoa
       { id: "slalom", name: "Slalom perfetto", desc: "passa in mezzo a otto porte di boe di fila" },
       { id: "sfiorato", name: "Nemmeno un graffio", desc: "completa un tratto senza urtare nessun sasso" },
