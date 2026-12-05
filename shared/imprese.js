@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "diga-best-": [   // la-diga
+      { id: "intatta", name: "Diga intatta", desc: "arriva a fine turno con almeno il 90% di tenuta" },
+      { id: "elettrica", name: "Centrale elettrica", desc: "produci 400 di energia con la turbina in un turno" },
+      { id: "livellata", name: "Livello perfetto", desc: "tieni per 60 secondi di fila il bacino nella fascia giusta e la portata a valle sicura" },
+    ],
     "costell-best-": [   // costellazioni
       { id: "senzaerrori", name: "Occhio di lince", desc: "trova una costellazione senza toccare nemmeno una stella sbagliata" },
       { id: "lampo", name: "Cielo in un lampo", desc: "collega una costellazione in 12 secondi o meno" },
