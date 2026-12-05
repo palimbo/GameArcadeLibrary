@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "tosa-best-": [1200, 3300, 5000],   // il-tosaerba (partite simulate con un bot che taglia a occhio, scegliendo la direzione con più erba davanti: a Facile prende circa 3000 punti, a Normale circa 3200 finendo i quattro prati, a Difficile fatica; il bot non fa spirali come un giocatore esperto, quindi le soglie (bronzo facile, argento da Normale, oro con tutti i prati di Difficile) sono una stima)
     "impollina-best-": [1800, 5500, 7500],   // il-giro-dell-ape (partite simulate con un'ape-bot a tre livelli di prontezza: con un bot distratto si fanno circa 1500-2800 punti, con uno attento 6000-9000 a Facile; i moltiplicatori (×0,7, ×1,1 e ×1,7) tengono l'oro solo a Difficile giocando quasi senza punture. Un bot non è un giocatore vero, quindi le soglie sono una stima)
     "siepe-best-": [2500, 5500, 7500],   // il-topiario (stima da un bot che pota con mano più o meno ferma (errore di 0,4–1,3 celle): a Facile con mano media si fanno circa 4000 punti, a Normale con mano ferma circa 5500, a Difficile serve una precisione sotto la cella per arrivare a 7500; il bot non misura il tempo, quindi non è tarato su giocatori veri)
     "nebbia-best-": [2500, 6500, 9000],   // bussola-e-nebbia (stima da formula e da un bot che conosce la posizione: i punteggi pieni sono circa 6800 a Facile, 8800 a Normale, 11500 a Difficile finendo i 6 percorsi con metà tempo avanzato; non sono tarati su giocatori veri, perché a Difficile ci si deve orientare da soli)

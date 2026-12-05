@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tosa-best-": [   // il-tosaerba
+      { id: "pulito", name: "Lavoro pulito", desc: "tosa un prato senza urtare alberi o stagni, senza toccare fiori e senza investire ricci" },
+      { id: "veloce", name: "Tosatura lampo", desc: "finisci un prato con più del 40% del tempo ancora a disposizione" },
+      { id: "giardiniere", name: "Giardiniere dell'anno", desc: "tosa tutti e quattro i prati di una partita" },
+    ],
     "impollina-best-": [   // il-giro-dell-ape
       { id: "catena", name: "Catena di polline", desc: "impollina sei fiori di fila senza perdere il polline né farti pungere" },
       { id: "lontano", name: "Lungo volo", desc: "impollina un fiore che dista almeno 300 punti dal fiore del polline" },
