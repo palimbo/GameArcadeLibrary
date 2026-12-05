@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "astrofoto-best-": [   // astrofotografo
+      { id: "comete", name: "Cacciatore di comete", desc: "fotografa 3 comete in una partita" },
+      { id: "nitida", name: "Meteora in alta definizione", desc: "fotografa una meteora con lo zoom attivo" },
+      { id: "serata", name: "Serata perfetta", desc: "scatta almeno 14 foto in una partita senza rovinarne nemmeno una" },
+    ],
     "vetro-best-": [   // il-soffiatore-di-vetro
       { id: "perfetto", name: "Pezzo perfetto", desc: "consegna un pezzo con somiglianza di almeno 95%" },
       { id: "rapido", name: "Mano veloce", desc: "consegna un pezzo con almeno il 90% di somiglianza e 15 secondi ancora sul timer" },
