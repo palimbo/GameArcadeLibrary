@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Safari Fotografico</title>
+<style>
+  :root {
+    --bg: #2a1a08;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffb84a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #6a4a1a, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay .menuList { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; max-width: 600px; font-size: 13px; color: var(--muted); }
+  #overlay .menuList span { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 4px 9px; }
+  #overlay .menuList b { color: var(--gold); }
+  #overlay .upgs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button.upg { display: flex; flex-direction: column; gap: 3px; width: 170px; text-align: center; letter-spacing: 0.3px; font-size: 13px; }
+  #overlay button.upg span { font-weight: 600; font-size: 12px; color: var(--muted); }
+  #overlay button.upg:disabled { opacity: 0.4; cursor: default; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+    #overlay .menuList { font-size: 11px; gap: 4px; }
+    #overlay button.upg { width: 150px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "12 scatti e 70 secondi per missione, animali lenti, basta una foto da 55; 3 vite", film: 12, time: 70, speed: 0.8, need: 55, lives: 3, mult: 1 },
+    normale:   { label: "NORMALE",   color: "#ffd84a", desc: "9 scatti e 58 secondi, animali a velocità normale, serve una foto da 65; 3 vite", film: 9, time: 58, speed: 1, need: 65, lives: 3, mult: 1.3 },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "8 scatti e 52 secondi, animali veloci, serve una foto da 75; 3 vite", film: 8, time: 52, speed: 1.15, need: 75, lives: 3, mult: 1.7 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "safari-difficulty";
+  const bestKey = (id) => `safari-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, portrait = false, pxRatio = 1;
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  let audioCtx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    shutter: () => { tone(1800, 0.03, "square", 0.03); tone(900, 0.06, "square", 0.025, 0.04); }, good: () => { tone(880, 0.1, "triangle", 0.04); tone(1175, 0.12, "triangle", 0.035, 0.07); }, bad: () => tone(180, 0.15, "sawtooth", 0.03), zoom: () => tone(500, 0.02, "sine", 0.012),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, "triangle", 0.05, i * 0.08)), fail: () => [330, 262, 196].forEach((f, i) => tone(f, 0.22, "triangle", 0.04, i * 0.12)),
+  };
+
+  // ---------- World ----------
+  const WW = 1800, GROUND = 300;
+  const SPECIES = {
+    giraffa: { name: "giraffa", w: 64, h: 128, sp: 24, color: "#e8b84a" },
+    zebra: { name: "zebra", w: 80, h: 56, sp: 52, color: "#f0f0f0" },
+    elefante: { name: "elefante", w: 128, h: 100, sp: 20, color: "#9a9aa8" },
+    gazzella: { name: "gazzella", w: 62, h: 46, sp: 85, color: "#d89a5a" },
+    uccello: { name: "uccello", w: 34, h: 24, sp: 100, color: "#5ab8e8" },
+  };
+  const MISSIONS = [
+    { text: "2 foto di giraffa", need: { giraffa: 2 }, herd: { giraffa: 3, zebra: 2, elefante: 1 } },
+    { text: "3 foto di zebra", need: { zebra: 3 }, herd: { zebra: 4, giraffa: 2, gazzella: 2 } },
+    { text: "2 foto di elefante", need: { elefante: 2 }, herd: { elefante: 2, giraffa: 2, zebra: 3 } },
+    { text: "2 foto di gazzella", need: { gazzella: 2 }, herd: { gazzella: 3, zebra: 3, uccello: 2 } },
+    { text: "2 foto di uccello", need: { uccello: 2 }, herd: { uccello: 3, gazzella: 2, giraffa: 2 } },
+    { text: "giraffa, zebra e uccello: una foto ciascuno", need: { giraffa: 1, zebra: 1, uccello: 1 }, herd: { giraffa: 2, zebra: 2, uccello: 2, gazzella: 2, elefante: 1 } },
+  ];
+  const LEVELS = MISSIONS.length;
+  let state = "menu", menu = null, clock = 0;
+  let li = 0, total = 0, done = 0, lives = 0, animals = [], cx = 600, cy = 220, zoom = 1, vx = 0, vy = 0, stick = null, film = 0, timeLeft = 0, got = {}, phase = "play", phaseT = 0, res = null, flash = 0, card = null, streak = 0, best = 0, G = null, popups = [], bestPhoto = 0, dragging = false;
+  function layout() { G = portrait ? { Wc: 180, Cc: 336, fw: 250, fh: 200, zm: { x: 20, y: 590, w: 70, h: 40 }, zp: { x: 270, y: 590, w: 70, h: 40 }, shot: { x: 100, y: 586, w: 160, h: 48 } } : { Wc: 320, Cc: 192, fw: 250, fh: 170, zm: { x: 150, y: 322, w: 70, h: 32 }, zp: { x: 420, y: 322, w: 70, h: 32 }, shot: { x: 240, y: 316, w: 160, h: 40 } }; }
+  function startGame() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    li = 0; total = 0; done = 0; lives = diff.lives; streak = 0;
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+    startLevel();
+  }
+  function startLevel() {
+    layout(); const m = MISSIONS[li]; animals = []; got = {}; for (const k in m.need) got[k] = 0;
+    for (const sp in m.herd) for (let k = 0; k < m.herd[sp]; k++) { const S = SPECIES[sp]; animals.push({ sp, x: 150 + Math.random() * (WW - 300), dir: Math.random() < 0.5 ? -1 : 1, ph: Math.random() * TAU, v: S.sp * diff.speed * (0.85 + Math.random() * 0.3), y: 0, vy: 0, jump: 0 }); }
+    cx = 600; cy = 230; zoom = 1; vx = 0; vy = 0; film = diff.film; timeLeft = diff.time; phase = "play"; phaseT = 0; res = null; flash = 0; card = null; stick = null; popups = []; bestPhoto = 0;
+    for (const a of animals) updAnimalY(a, 0);
+  }
+  function updAnimalY(a, dt) {
+    const S = SPECIES[a.sp]; a.ph += dt;
+    if (a.sp === "uccello") a.y = 120 + Math.sin(a.ph * 1.3) * 38; else if (a.sp === "gazzella") { const j = Math.max(0, Math.sin(a.ph * 2.2)); a.y = GROUND - S.h / 2 - Math.pow(j, 1.5) * 34; } else a.y = GROUND - S.h / 2;
+  }
+  const sX = (wx) => G.Wc + (wx - cx) * zoom, sY = (wy) => G.Cc + (wy - cy) * zoom;
+  function needLeft() { const m = MISSIONS[li]; return Object.keys(m.need).every((k) => got[k] >= m.need[k]); }
+  function shoot() {
+    if (phase !== "play" || film <= 0) return;
+    film--; flash = 0.25; sfx.shutter();
+    const fx0 = G.Wc - G.fw / 2, fy0 = G.Cc - G.fh / 2; let bestC = null;
+    for (const a of animals) {
+      const S = SPECIES[a.sp], x0 = sX(a.x - S.w / 2), x1 = sX(a.x + S.w / 2), y0 = sY(a.y - S.h / 2), y1 = sY(a.y + S.h / 2);
+      if (x1 < fx0 || x0 > fx0 + G.fw || y1 < fy0 || y0 > fy0 + G.fh) continue;
+      const inside = x0 >= fx0 - 4 && x1 <= fx0 + G.fw + 4 && y0 >= fy0 - 4 && y1 <= fy0 + G.fh + 4;
+      const fill = Math.max((x1 - x0) / G.fw, (y1 - y0) / G.fh), fs = clamp(1 - Math.abs(fill - 0.68) / 0.45, 0, 1);
+      const dcx = ((x0 + x1) / 2 - G.Wc) / (G.fw / 2), dcy = ((y0 + y1) / 2 - G.Cc) / (G.fh / 2), cs = clamp(1 - Math.hypot(dcx, dcy), 0, 1);
+      const rel = Math.hypot(vx - a.dir * a.v, vy) * zoom, ss = clamp(1 - rel / 90, 0, 1);
+      const sc = inside ? Math.round(100 * (0.35 * fs + 0.3 * cs + 0.35 * ss)) : 0;
+      const c = { a, sc, fs, cs, ss, inside, fill };
+      if (!bestC || (MISSIONS[li].need[a.sp] && !MISSIONS[li].need[bestC.a.sp]) || (!!MISSIONS[li].need[a.sp] === !!MISSIONS[li].need[bestC.a.sp] && sc > bestC.sc)) bestC = c;
+    }
+    if (!bestC) { card = { t: 0, txt: "niente nel mirino", sc: 0, ok: false }; streak = 0; sfx.bad(); return; }
+    const sp = bestC.a.sp, wanted = !!MISSIONS[li].need[sp] && got[sp] < MISSIONS[li].need[sp], ok = wanted && bestC.sc >= diff.need;
+    if (ok) { got[sp]++; const pts = Math.round(bestC.sc * 4 * (1 + li * 0.1) * diff.mult); total += pts; streak++; sfx.good(); popups.push({ txt: "+" + pts, t: 0 }); if (bestC.sc >= 90) feat("perfetta"); if (streak >= 3) feat("serie"); }
+    else { streak = 0; sfx.bad(); }
+    card = { t: 0, txt: !bestC.inside ? `${sp} tagliato fuori` : !MISSIONS[li].need[sp] ? `${sp}: non è quello della missione` : !wanted ? `${sp}: ne hai già abbastanza` : ok ? `${sp} ${bestC.sc}!` : `${sp} ${bestC.sc}: serve ${diff.need}`, sc: bestC.sc, ok, parts: bestC.inside ? `inquadratura ${Math.round(bestC.fs * 100)} · centro ${Math.round(bestC.cs * 100)} · nitidezza ${Math.round(bestC.ss * 100)}` : "" };
+    bestPhoto = Math.max(bestPhoto, bestC.sc);
+    if (needLeft()) { const bonus = Math.round((200 + timeLeft * 4) * (1 + li * 0.1) * diff.mult); total += bonus; done++; res = { ok: true, bonus }; phase = "result"; phaseT = 0; sfx.win(); if (done === LEVELS) feat("safari"); }
+    else if (film <= 0) { lives--; res = { ok: false, why: "pellicola finita" }; phase = "result"; phaseT = 0; sfx.fail(); }
+  }
+  function afterResult() {
+    if (phase !== "result" || phaseT < 0.9) return;
+    if (lives <= 0 || (res.ok && li + 1 >= LEVELS)) { gameOver(false); return; }
+    if (res.ok) li++;
+    startLevel();
+  }
+  function gameOver(quit) {
+    if (state === "over") return;
+    state = "over"; const sc = Math.round(total);
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = sc > prev;
+    if (record) store(bestKey(difficulty), String(sc));
+    menu = () => showOverlay(
+      (quit ? `<h2 class="lose">SAFARI FINITO</h2>` : done >= LEVELS ? `<h2>FOTOGRAFO DELL'ANNO!</h2>` : `<h2 class="lose">TORNI A CASA A MANI VUOTE</h2>`) +
+      `<p>Missioni compiute: <b>${done}</b> su ${LEVELS} · Punti: <b>${nf(sc)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>UN ALTRO SAFARI</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; phaseT += dt; flash = Math.max(0, flash - dt); popups.forEach((p) => p.t += dt); popups = popups.filter((p) => p.t < 1.2); if (card) { card.t += dt; if (card.t > 2.4) card = null; }
+    if (state !== "play") return;
+    for (const a of animals) { a.x += a.dir * a.v * dt; if (a.x < 60) { a.x = 60; a.dir = 1; } if (a.x > WW - 60) { a.x = WW - 60; a.dir = -1; } if (Math.random() < dt * 0.05) a.dir *= -1; updAnimalY(a, dt); }
+    if (phase !== "play") return;
+    timeLeft -= dt; if (timeLeft <= 0) { timeLeft = 0; lives--; res = { ok: false, why: "tempo scaduto" }; phase = "result"; phaseT = 0; sfx.fail(); return; }
+    let tx = 0, ty = 0; if (stick) { const dx = stick.x - G.Wc, dy = stick.y - G.Cc; tx = (Math.abs(dx) < 10 ? 0 : (dx - Math.sign(dx) * 10)) * 3.2 / zoom; ty = (Math.abs(dy) < 10 ? 0 : (dy - Math.sign(dy) * 10)) * 3.2 / zoom; }
+    vx += (tx - vx) * Math.min(1, dt * 10); vy += (ty - vy) * Math.min(1, dt * 10); cx = clamp(cx + vx * dt, 100, WW - 100); cy = clamp(cy + vy * dt, 100, 320);
+  }
+
+  // ---------- Drawing ----------
+  function text(t, x, y, font, col, align = "center") { ctx.font = font; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(t, x, y); }
+  function drawAnimal(a) {
+    const S = SPECIES[a.sp], x = sX(a.x), y = sY(a.y), z = zoom, w = S.w * z, h = S.h * z, d = a.dir; ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
+    ctx.fillStyle = S.color; ctx.strokeStyle = "#3a2a10"; ctx.lineWidth = Math.max(1, 1.5 * z);
+    if (a.sp === "giraffa") { ctx.fillRect(-w * 0.28, h * 0.12, w * 0.07, h * 0.38); ctx.fillRect(w * 0.1, h * 0.12, w * 0.07, h * 0.38); ctx.beginPath(); ctx.ellipse(0, h * 0.05, w * 0.4, h * 0.14, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(w * 0.25, 0); ctx.lineTo(w * 0.42, -h * 0.4); ctx.lineTo(w * 0.34, -h * 0.4); ctx.lineTo(w * 0.15, 0); ctx.fill(); ctx.beginPath(); ctx.ellipse(w * 0.45, -h * 0.44, w * 0.14, h * 0.05, 0.3, 0, TAU); ctx.fill(); ctx.fillStyle = "#8a5a1a"; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(-w * 0.2 + k * w * 0.1, h * 0.04 + (k % 2) * h * 0.04, w * 0.035, 0, TAU); ctx.fill(); } }
+    else if (a.sp === "zebra") { ctx.beginPath(); ctx.ellipse(0, 0, w * 0.4, h * 0.3, 0, 0, TAU); ctx.fill(); ctx.fillRect(-w * 0.3, h * 0.2, w * 0.07, h * 0.3); ctx.fillRect(w * 0.2, h * 0.2, w * 0.07, h * 0.3); ctx.beginPath(); ctx.ellipse(w * 0.45, -h * 0.15, w * 0.15, h * 0.17, 0.3, 0, TAU); ctx.fill(); ctx.fillStyle = "#222"; for (let k = -3; k <= 3; k++) ctx.fillRect(k * w * 0.1, -h * 0.28, w * 0.04, h * 0.5); }
+    else if (a.sp === "elefante") { ctx.beginPath(); ctx.ellipse(0, 0, w * 0.4, h * 0.38, 0, 0, TAU); ctx.fill(); ctx.fillRect(-w * 0.3, h * 0.2, w * 0.14, h * 0.3); ctx.fillRect(w * 0.12, h * 0.2, w * 0.14, h * 0.3); ctx.beginPath(); ctx.ellipse(w * 0.42, -h * 0.1, w * 0.16, h * 0.22, 0, 0, TAU); ctx.fill(); ctx.fillRect(w * 0.5, -h * 0.02, w * 0.06, h * 0.4); ctx.fillStyle = "#7a7a88"; ctx.beginPath(); ctx.ellipse(w * 0.3, -h * 0.05, w * 0.1, h * 0.2, 0, 0, TAU); ctx.fill(); }
+    else if (a.sp === "gazzella") { ctx.beginPath(); ctx.ellipse(0, 0, w * 0.38, h * 0.28, 0, 0, TAU); ctx.fill(); ctx.fillRect(-w * 0.28, h * 0.15, w * 0.05, h * 0.35); ctx.fillRect(w * 0.18, h * 0.15, w * 0.05, h * 0.35); ctx.beginPath(); ctx.ellipse(w * 0.42, -h * 0.2, w * 0.12, h * 0.14, 0.4, 0, TAU); ctx.fill(); ctx.strokeStyle = "#5a3a1a"; ctx.beginPath(); ctx.moveTo(w * 0.42, -h * 0.3); ctx.lineTo(w * 0.36, -h * 0.55); ctx.moveTo(w * 0.46, -h * 0.3); ctx.lineTo(w * 0.5, -h * 0.55); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.fillRect(-w * 0.35, h * 0.0, w * 0.7, h * 0.05); }
+    else { const f = Math.sin(clock * 14 + a.ph * 5) * h * 0.4; ctx.beginPath(); ctx.ellipse(0, 0, w * 0.32, h * 0.26, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(-w * 0.1, 0); ctx.lineTo(-w * 0.3, -h * 0.6 - f); ctx.lineTo(w * 0.1, -h * 0.1); ctx.fill(); ctx.beginPath(); ctx.arc(w * 0.34, -h * 0.05, h * 0.2, 0, TAU); ctx.fill(); ctx.fillStyle = "#ffb030"; ctx.beginPath(); ctx.moveTo(w * 0.5, -h * 0.05); ctx.lineTo(w * 0.62, 0); ctx.lineTo(w * 0.5, h * 0.05); ctx.fill(); }
+    ctx.restore();
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    ctx.fillStyle = "#1a1208"; ctx.fillRect(0, 0, W, H);
+    if (state === "menu" || !G) { text("Safari Fotografico", 10, 15, "italic 900 17px Georgia, serif", "#ffb84a", "left"); return; }
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 52, W, H - 52); ctx.clip();
+    const sk = ctx.createLinearGradient(0, 52, 0, sY(GROUND)); sk.addColorStop(0, "#f8c870"); sk.addColorStop(1, "#ffe8b0"); ctx.fillStyle = sk; ctx.fillRect(0, 52, W, Math.max(0, sY(GROUND) - 52));
+    ctx.fillStyle = "#e8a030"; ctx.beginPath(); ctx.arc(sX(1350), sY(90), 44 * zoom, 0, TAU); ctx.fill();
+    for (let layer = 0; layer < 2; layer++) { ctx.fillStyle = layer ? "#b0803a" : "#c89a5a"; ctx.beginPath(); ctx.moveTo(0, H); const par = 0.4 + layer * 0.3; for (let px = 0; px <= W + 20; px += 20) { const wx = (px - G.Wc) / zoom + cx * par / 1; const yy = sY(GROUND) - (40 - layer * 15) * zoom - (Math.sin(wx * 0.01 + layer) * 0.5 + 0.5) * 50 * zoom; ctx.lineTo(px, yy); } ctx.lineTo(W, H); ctx.fill(); }
+    ctx.fillStyle = "#c8a050"; ctx.fillRect(0, sY(GROUND), W, H); ctx.fillStyle = "#a88838"; for (let k = 0; k < 40; k++) { const wx = k * 47 + (k * 91 % 30), x = sX(wx), y = sY(GROUND + 10 + (k * 37 % 80)); ctx.fillRect(x, y, 14 * zoom, 3 * zoom); }
+    for (let k = 0; k < 9; k++) { const wx = 120 + k * 200, x = sX(wx), y = sY(GROUND); ctx.fillStyle = "#6a4a22"; ctx.fillRect(x - 3 * zoom, y - 40 * zoom, 6 * zoom, 40 * zoom); ctx.fillStyle = "#4a8a3a"; ctx.beginPath(); ctx.ellipse(x, y - 52 * zoom, 38 * zoom, 14 * zoom, 0, 0, TAU); ctx.fill(); }
+    for (const a of animals.slice().sort((p, q) => p.y - q.y)) drawAnimal(a);
+    ctx.restore();
+    // viewfinder
+    const fx0 = G.Wc - G.fw / 2, fy0 = G.Cc - G.fh / 2; ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(0, 52, W, fy0 - 52); ctx.fillRect(0, fy0 + G.fh, W, H - fy0 - G.fh); ctx.fillRect(0, fy0, fx0, G.fh); ctx.fillRect(fx0 + G.fw, fy0, W - fx0 - G.fw, G.fh);
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(fx0, fy0, G.fw, G.fh); ctx.lineWidth = 1; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(fx0 + G.fw / 3, fy0); ctx.lineTo(fx0 + G.fw / 3, fy0 + G.fh); ctx.moveTo(fx0 + G.fw * 2 / 3, fy0); ctx.lineTo(fx0 + G.fw * 2 / 3, fy0 + G.fh); ctx.moveTo(fx0, fy0 + G.fh / 3); ctx.lineTo(fx0 + G.fw, fy0 + G.fh / 3); ctx.moveTo(fx0, fy0 + G.fh * 2 / 3); ctx.lineTo(fx0 + G.fw, fy0 + G.fh * 2 / 3); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = "#ff5a4a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(G.Wc - 8, G.Cc); ctx.lineTo(G.Wc + 8, G.Cc); ctx.moveTo(G.Wc, G.Cc - 8); ctx.lineTo(G.Wc, G.Cc + 8); ctx.stroke();
+    if (stick) { ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(G.Wc, G.Cc); ctx.lineTo(stick.x, stick.y); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(stick.x, stick.y, 8, 0, TAU); ctx.stroke(); }
+    if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash / 0.25})`; ctx.fillRect(fx0, fy0, G.fw, G.fh); }
+    // buttons
+    for (const [b, lab] of [[G.zm, "ZOOM −"], [G.zp, "ZOOM +"], [G.shot, "SCATTA"]]) { ctx.fillStyle = b === G.shot ? (film > 0 && phase === "play" ? "#ff5a4a" : "rgba(255,255,255,0.1)") : "rgba(30,20,10,0.8)"; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); ctx.strokeStyle = "#ffb84a"; ctx.lineWidth = 2; ctx.stroke(); text(lab, b.x + b.w / 2, b.y + b.h / 2, "800 12px system-ui", "#fff"); }
+    text(`×${zoom.toFixed(1)}`, G.Wc, portrait ? G.zm.y - 10 : G.zm.y - 8, "800 11px system-ui", "#fff");
+    // card
+    if (card) { const cw = 260, ch = card.parts ? 50 : 32; ctx.fillStyle = "rgba(20,12,4,0.9)"; ctx.beginPath(); ctx.roundRect(W / 2 - cw / 2, 62, cw, ch, 10); ctx.fill(); text(card.txt, W / 2, 62 + 14, "800 13px system-ui", card.ok ? "#8ae89a" : "#ff9a7a"); if (card.parts) text(card.parts, W / 2, 62 + 34, "600 10px system-ui", "#e8d8b8"); }
+    for (const p of popups) { ctx.globalAlpha = clamp(1.2 - p.t, 0, 1); text(p.txt, W / 2 + 90, 120 - p.t * 24, "800 15px system-ui", "#ffe27a"); ctx.globalAlpha = 1; }
+    // HUD
+    ctx.fillStyle = "rgba(20,12,4,0.88)"; ctx.fillRect(0, 0, W, 30);
+    text("Safari Fotografico", 10, 15, "italic 900 17px Georgia, serif", "#ffb84a", "left");
+    text(`${nf(total)}`, W - (touchMode ? 56 : 10), 15, "800 13px system-ui", "#fff", "right");
+    ctx.fillStyle = "rgba(20,12,4,0.6)"; ctx.fillRect(0, 30, W, 22);
+    const m = MISSIONS[li], prog = Object.keys(m.need).map((k) => `${k} ${got[k]}/${m.need[k]}`).join(" · ");
+    text(`${li + 1}/${LEVELS} · ${portrait ? prog.slice(0, 22) : prog}`, 10, 41, "700 11px system-ui", "#fff", "left");
+    const tl = Math.ceil(timeLeft); text(`${tl}s · scatti ${film}`, W - 70, 41, "800 11px system-ui", tl <= 10 ? "#ff7a6a" : "#ffd89a", "right"); text("♥".repeat(Math.max(0, Math.min(lives, 8))), W - 8, 41, "800 12px system-ui", "#ff7a6a", "right");
+    if (phase === "play" && li === 0 && clock < 10) text(touchMode ? "tieni premuto per muovere il mirino, poi SCATTA" : "tieni premuto il mouse per muovere il mirino, poi SCATTA", W / 2, portrait ? 556 : 296, "700 11px system-ui", "#fff");
+    if (phase === "result") { ctx.fillStyle = "rgba(20,12,4,0.92)"; ctx.beginPath(); ctx.roundRect(W / 2 - 150, H / 2 - 60, 300, 100, 14); ctx.fill(); text(res.ok ? "MISSIONE COMPIUTA!" : "MISSIONE FALLITA", W / 2, H / 2 - 34, "900 17px system-ui", res.ok ? "#8ae89a" : "#ff9a7a"); text(res.ok ? `bonus +${res.bonus}` : res.why, W / 2, H / 2 - 8, "800 13px system-ui", "#ffe27a"); if (phaseT >= 0.9) text("tocca per continuare", W / 2, H / 2 + 22, "600 11px system-ui", "#c8b890"); }
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const bs = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best2 = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${bs}</div><p class="muted">${diff.desc}${best2 ? ` · Record: ${nf(best2)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1>SAFARI <span>FOTOGRAFICO</span></h1>
+       <p>Sei un fotografo naturalista nella savana, con una pellicola contata e il tempo che scorre. Ogni missione chiede foto di una specie precisa: tra tante giraffe, zebre, elefanti, gazzelle e uccelli devi trovarla, seguirla con il mirino e scattare quando è tutta nel riquadro, grande al punto giusto, vicina al centro e a fuoco. Più zoom serve per gli animali piccoli, ma l'immagine corre più veloce: se l'animale si muove rispetto a te la foto viene mossa.</p>
+       <div class="pts">
+         <span><b>Comandi</b></span><span>${touchMode ? "tieni premuto sullo schermo: il mirino va verso il dito; ZOOM − e + e SCATTA sono i pulsanti in basso" : "tieni premuto il mouse: il mirino va verso il puntatore · Spazio scatta · + e − per lo zoom"}</span>
+         <span><b>Punti</b></span><span>quattro volte il voto di ogni foto buona (inquadratura, centro e nitidezza, da 0 a 100), più un bonus a fine missione, sempre di più nelle missioni avanti; ×1,3 a Normale, ×1,7 a Difficile</span>
+       </div>
+       <p class="muted help">${touchMode ? "Tieni premuto e scatta." : "Mouse · Spazio scatta · P pausa."}</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>PARTI IN SAFARI</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; stick = null; showOverlay(`<h2>PAUSA</h2><p class="muted">Gli animali aspettano.</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver("quit"); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); layout(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const qq = (s) => e.target.closest(s); let el;
+    if ((el = qq("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (qq("[data-start]")) { startGame(); return; }
+    if (qq("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches), downId = -1;
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  const inR = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+  function setZoom(z) { zoom = clamp(Math.round(z * 10) / 10, 0.7, 5); sfx.zoom(); }
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state !== "play" || !G) return;
+    const p = toCanvas(e);
+    if (phase === "result") { afterResult(); return; }
+    if (inR(p, G.shot)) { shoot(); return; }
+    if (inR(p, G.zm)) { setZoom(zoom / 1.25); return; }
+    if (inR(p, G.zp)) { setZoom(zoom * 1.25); return; }
+    if (p.y < 56) return;
+    downId = e.pointerId; stick = p; try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+  });
+  canvas.addEventListener("pointermove", (e) => { if (e.pointerId === downId) stick = toCanvas(e); });
+  const rel = (e) => { if (e.pointerId === downId) { downId = -1; stick = null; } };
+  canvas.addEventListener("pointerup", rel); canvas.addEventListener("pointercancel", rel);
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state !== "play") return;
+    if (phase === "result") { if ((e.key === "Enter" || e.key === " ") && !e.repeat) afterResult(); return; }
+    if (e.key === " " && !e.repeat) { e.preventDefault(); shoot(); } else if (e.key === "+" || e.key === "=") setZoom(zoom * 1.25); else if (e.key === "-") setZoom(zoom / 1.25);
+  });
+  window.addEventListener("blur", () => { stick = null; downId = -1; });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frameLoop(now) {
+    const dt = Math.min(0.033, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frameLoop);
+  }
+  resize(); layout();
+  showTitle();
+  requestAnimationFrame(frameLoop);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="safari-best-" data-kind="score"></script>
+</body>
+</html>

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "safari-best-": [   // safari-fotografico
+      { id: "perfetta", name: "Scatto da copertina", desc: "fai una foto da 90 punti o più" },
+      { id: "serie", name: "Tre di fila", desc: "tre foto buone consecutive senza uno scatto sprecato" },
+      { id: "safari", name: "Fotografo dell'anno", desc: "porta a termine tutte e sei le missioni" },
+    ],
     "faro-best-": [   // il-guardiano-del-faro
       { id: "pulita", name: "Notte tranquilla", desc: "supera una notte senza naufragi" },
       { id: "tre", name: "Tre sotto la luce", desc: "illumina tre navi nello stesso momento" },
