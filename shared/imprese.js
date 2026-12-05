@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "camaleonte-best-": [   // il-camaleonte
+      { id: "invisibile", name: "Invisibile", desc: "finisci i 90 secondi senza che il falco ti scopra mai" },
+      { id: "dorata", name: "Preda dorata", desc: "prendi un insetto dorato" },
+      { id: "catena", name: "Lingua veloce", desc: "prendi 12 insetti di fila senza sbagliare" },
+    ],
     "sassolini-best-": [   // sassolini-zen
       { id: "senzaaiuti", name: "Senza suggerimenti", desc: "vinci una partita senza usare il suggerimento" },
       { id: "misere", name: "Vince chi perde", desc: "vinci una partita in cui chi prende l'ultimo sassolino perde" },
