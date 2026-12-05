@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "frittelle-best-": [   // frittelle-in-pila
+      { id: "alpar", name: "Mosse minime", desc: "sistema una pila nel numero minimo di mosse" },
+      { id: "bruciate", name: "Dorate dappertutto", desc: "sistema nel numero minimo di mosse una pila con frittelle bruciate" },
+      { id: "frittellaio", name: "Frittellaio provetto", desc: "sistema tutte e sei le pile di una partita con al massimo una mossa in più del minimo" },
+    ],
     "marea-best-": [   // bassa-marea
       { id: "carico", name: "Carico pieno", desc: "porta al secchio sei tesori in un solo viaggio" },
       { id: "perla", name: "Pescatore di perle", desc: "porta al secchio una perla" },
