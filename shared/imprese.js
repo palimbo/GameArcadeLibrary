@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "antincendio-best-": [   // fuoco-nel-bosco
+      { id: "illesi", name: "Nemmeno una casetta", desc: "arriva a fine turno senza perdere neanche una casetta" },
+      { id: "boscaiolo", name: "Bosco quasi intatto", desc: "finisci il turno con almeno il 70% del bosco e dei prati ancora non bruciati" },
+      { id: "pioggia", name: "Pioggia battente", desc: "spegni 35 fuochi in venti secondi" },
+    ],
     "tosa-best-": [   // il-tosaerba
       { id: "pulito", name: "Lavoro pulito", desc: "tosa un prato senza urtare alberi o stagni, senza toccare fiori e senza investire ricci" },
       { id: "veloce", name: "Tosatura lampo", desc: "finisci un prato con più del 40% del tempo ancora a disposizione" },
