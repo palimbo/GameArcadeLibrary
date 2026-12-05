@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "autosc-best-": [   // autoscontri
+      { id: "senzascatto", name: "A cornate pulite", desc: "vinci un turno senza mai usare lo scatto" },
+      { id: "doppio", name: "Doppia caduta", desc: "spingi fuori pista due avversari in meno di quattro secondi" },
+      { id: "campione", name: "Campione della pista", desc: "vinci tutti e sei i turni di una partita" },
+    ],
     "sushi-best-": [   // sushi-girevole
       { id: "catena", name: "Catena da maestro", desc: "porta la catena a 12 clienti serviti di fila" },
       { id: "lampo", name: "Servizio lampo", desc: "servi sei clienti quando gli resta più dell'80% della pazienza" },
