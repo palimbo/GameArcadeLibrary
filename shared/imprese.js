@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "canoa-best-": [   // discesa-in-canoa
+      { id: "slalom", name: "Slalom perfetto", desc: "passa in mezzo a otto porte di boe di fila" },
+      { id: "sfiorato", name: "Nemmeno un graffio", desc: "completa un tratto senza urtare nessun sasso" },
+      { id: "fiume", name: "Campione del fiume", desc: "completa tutti e quattro i tratti di una partita" },
+    ],
     "autosc-best-": [   // autoscontri
       { id: "senzascatto", name: "A cornate pulite", desc: "vinci un turno senza mai usare lo scatto" },
       { id: "doppio", name: "Doppia caduta", desc: "spingi fuori pista due avversari in meno di quattro secondi" },
