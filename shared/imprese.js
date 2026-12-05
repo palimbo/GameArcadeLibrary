@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "vampiro-best-": [   // vampiro-all-ombra
+      { id: "illeso", name: "Pelle intatta", desc: "arriva al tramonto senza mai superare il 25% di bruciatura" },
+      { id: "tripletta", name: "Tripletta", desc: "fai tre morsi ravvicinati di fila (serie ×3)" },
+      { id: "dieci", name: "Sazio", desc: "fai dieci morsi in una partita" },
+    ],
     "maggmin-best-": [   // maggiore-o-minore
       { id: "pulito", name: "Senza aiuti", desc: "risolvi uno schema senza usare Controlla né Suggerimento" },
       { id: "rapidissimo", name: "Mente fulminea", desc: "risolvi uno schema di almeno 5×5 con più del 60% del tempo ancora sul timer" },
