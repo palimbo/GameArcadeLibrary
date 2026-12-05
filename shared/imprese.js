@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "nebbia-best-": [   // bussola-e-nebbia
+      { id: "svelto", name: "Passo svelto", desc: "finisci un percorso con più del 45% del tempo ancora a disposizione" },
+      { id: "asciutto", name: "Piedi asciutti", desc: "completa un percorso senza finire nemmeno una volta nell'acqua del lago" },
+      { id: "maestro", name: "Maestro d'orientamento", desc: "completa tutti e 6 i percorsi di una partita" },
+    ],
     "radio-best-": [   // radio-notturna
       { id: "rapida", name: "Stazione al volo", desc: "chiudi una notte con più di metà del tempo ancora a disposizione" },
       { id: "debole", name: "Voce lontana", desc: "aggancia una stazione debole" },
