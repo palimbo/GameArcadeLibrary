@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "brontosauro-best-": [   // il-collo-del-brontosauro
+      { id: "golosone", name: "Golosone", desc: "mangia trenta frutti in una partita" },
+      { id: "collolungo", name: "Collo da giraffa", desc: "allunga il collo al massimo" },
+      { id: "schivata", name: "Mai colpito", desc: "arriva a fine partita senza farti colpire da un pterodattilo" },
+    ],
     "barbaverde-best-": [   // tesoro-di-barbaverde
       { id: "colpogiusto", name: "Al primo colpo", desc: "trova il tesoro con la prima buca, senza usare l'aiuto del pappagallo" },
       { id: "pirataveloce", name: "Occhio da pirata", desc: "trova il tesoro con il 70% del tempo ancora sul timer" },
