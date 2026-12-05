@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "barbaverde-best-": [   // tesoro-di-barbaverde
+      { id: "colpogiusto", name: "Al primo colpo", desc: "trova il tesoro con la prima buca, senza usare l'aiuto del pappagallo" },
+      { id: "pirataveloce", name: "Occhio da pirata", desc: "trova il tesoro con il 70% del tempo ancora sul timer" },
+      { id: "mappacompleta", name: "Isole pulite", desc: "trova tutti e cinque i tesori di una partita senza buche sbagliate e senza aiuti" },
+    ],
     "murisiepe-best-": [   // muri-di-siepe
       { id: "sbarramento", name: "Sbarramento", desc: "pianta un muro che allunga di almeno tre passi la strada della volpe" },
       { id: "senzamuri", name: "Corsa pulita", desc: "vinci una partita senza piantare nessun muro" },
