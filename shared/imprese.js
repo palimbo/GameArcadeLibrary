@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "marea-best-": [   // bassa-marea
+      { id: "carico", name: "Carico pieno", desc: "porta al secchio sei tesori in un solo viaggio" },
+      { id: "perla", name: "Pescatore di perle", desc: "porta al secchio una perla" },
+      { id: "illeso", name: "Mai travolto", desc: "arriva a fine giornata senza essere travolto da nessuna onda" },
+    ],
     "ruspa-best-": [   // la-ruspa
       { id: "lampo", name: "Camion lampo", desc: "riempi un camion in 16 secondi o meno" },
       { id: "quattro", name: "Quattro camion", desc: "riempi quattro camion in una partita" },
