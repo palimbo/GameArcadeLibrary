@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "siepe-best-": [   // il-topiario
+      { id: "perfetto", name: "Lama perfetta", desc: "ottieni una forma con fedeltà del 93% o più" },
+      { id: "lampo", name: "Potatura lampo", desc: "ottieni una forma all'80% o più con più di metà del tempo ancora a disposizione" },
+      { id: "scultore", name: "Scultore di siepi", desc: "riesci tutte e 6 le forme di una partita (80% o più ciascuna)" },
+    ],
     "nebbia-best-": [   // bussola-e-nebbia
       { id: "svelto", name: "Passo svelto", desc: "finisci un percorso con più del 45% del tempo ancora a disposizione" },
       { id: "asciutto", name: "Piedi asciutti", desc: "completa un percorso senza finire nemmeno una volta nell'acqua del lago" },
