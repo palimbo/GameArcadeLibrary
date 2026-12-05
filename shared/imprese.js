@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "sushi-best-": [   // sushi-girevole
+      { id: "catena", name: "Catena da maestro", desc: "porta la catena a 12 clienti serviti di fila" },
+      { id: "lampo", name: "Servizio lampo", desc: "servi sei clienti quando gli resta più dell'80% della pazienza" },
+      { id: "sempre", name: "Nessuno se ne va", desc: "arriva a fine servizio senza perdere nemmeno una vita" },
+    ],
     "antincendio-best-": [   // fuoco-nel-bosco
       { id: "illesi", name: "Nemmeno una casetta", desc: "arriva a fine turno senza perdere neanche una casetta" },
       { id: "boscaiolo", name: "Bosco quasi intatto", desc: "finisci il turno con almeno il 70% del bosco e dei prati ancora non bruciati" },
