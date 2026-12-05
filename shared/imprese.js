@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "lift-best-": [   // ascensorista
+      { id: "pieno", name: "Tutti a bordo", desc: "porta quattro persone insieme nell'ascensore" },
+      { id: "lampo", name: "Corsa lampo", desc: "porta un cliente a destinazione entro 8 secondi da quando è arrivato" },
+      { id: "turnointero", name: "Turno senza lamentele", desc: "finisci il turno senza che nessun cliente se ne vada infuriato" },
+    ],
     "spezie-best-": [   // mercante-di-spezie
       { id: "ricco", name: "Mercante ricco", desc: "arriva ad avere almeno 2500 monete" },
       { id: "colpogrosso", name: "Colpo grosso", desc: "chiudi una vendita con almeno 300 monete di guadagno" },
