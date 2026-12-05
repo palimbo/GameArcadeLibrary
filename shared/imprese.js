@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "murisiepe-best-": [   // muri-di-siepe
+      { id: "sbarramento", name: "Sbarramento", desc: "pianta un muro che allunga di almeno tre passi la strada della volpe" },
+      { id: "senzamuri", name: "Corsa pulita", desc: "vinci una partita senza piantare nessun muro" },
+      { id: "imbattuta", name: "Nemmeno una sconfitta", desc: "vinci la sfida per due a zero" },
+    ],
     "vampiro-best-": [   // vampiro-all-ombra
       { id: "illeso", name: "Pelle intatta", desc: "arriva al tramonto senza mai superare il 25% di bruciatura" },
       { id: "tripletta", name: "Tripletta", desc: "fai tre morsi ravvicinati di fila (serie ×3)" },
