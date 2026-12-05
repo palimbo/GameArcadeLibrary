@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "maggmin-best-": [   // maggiore-o-minore
+      { id: "pulito", name: "Senza aiuti", desc: "risolvi uno schema senza usare Controlla né Suggerimento" },
+      { id: "rapidissimo", name: "Mente fulminea", desc: "risolvi uno schema di almeno 5×5 con più del 60% del tempo ancora sul timer" },
+      { id: "cinque", name: "Cinque su cinque", desc: "risolvi tutti e cinque gli schemi di una partita" },
+    ],
     "lift-best-": [   // ascensorista
       { id: "pieno", name: "Tutti a bordo", desc: "porta quattro persone insieme nell'ascensore" },
       { id: "lampo", name: "Corsa lampo", desc: "porta un cliente a destinazione entro 8 secondi da quando è arrivato" },
