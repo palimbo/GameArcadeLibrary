@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "gnomi-best-": [   // gnomi-alla-carica
+      { id: "centogiomi", name: "Folla da cento", desc: "arriva ad avere almeno cento gnomi nella squadra" },
+      { id: "evitatutti", name: "Strada libera", desc: "supera una tappa senza combattere nessun gruppo di goblin prima del capo" },
+      { id: "cinquestage", name: "Regno liberato", desc: "supera tutte e cinque le tappe" },
+    ],
     "brontosauro-best-": [   // il-collo-del-brontosauro
       { id: "golosone", name: "Golosone", desc: "mangia trenta frutti in una partita" },
       { id: "collolungo", name: "Collo da giraffa", desc: "allunga il collo al massimo" },
