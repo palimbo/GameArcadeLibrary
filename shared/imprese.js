@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "regni-best-": [   // regni-in-guerra
+      { id: "conquista", name: "La tana è caduta", desc: "abbatti la tana dei goblin" },
+      { id: "lampo", name: "Guerra lampo", desc: "vinci entro cinque minuti e mezzo" },
+      { id: "eroico", name: "L'eroe sopravvive", desc: "vinci con l'eroe ancora vivo" },
+    ],
     "gnomi-best-": [   // gnomi-alla-carica
       { id: "centogiomi", name: "Folla da cento", desc: "arriva ad avere almeno cento gnomi nella squadra" },
       { id: "evitatutti", name: "Strada libera", desc: "supera una tappa senza combattere nessun gruppo di goblin prima del capo" },

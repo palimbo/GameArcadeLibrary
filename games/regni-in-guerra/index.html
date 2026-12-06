@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Regni in Guerra</title>
+<style>
+  :root {
+    --bg: #1c2a18;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd84a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #4a6a2a, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay .menuList { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; max-width: 600px; font-size: 13px; color: var(--muted); }
+  #overlay .menuList span { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 4px 9px; }
+  #overlay .menuList b { color: var(--gold); }
+  #overlay .upgs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button.upg { display: flex; flex-direction: column; gap: 3px; width: 170px; text-align: center; letter-spacing: 0.3px; font-size: 13px; }
+  #overlay button.upg span { font-weight: 600; font-size: 12px; color: var(--muted); }
+  #overlay button.upg:disabled { opacity: 0.4; cursor: default; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+    #overlay .menuList { font-size: 11px; gap: 4px; }
+    #overlay button.upg { width: 150px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+(() => {
+  "use strict";
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "ondate goblin rade e piccole, la tana ha poche difese", inc: 4.5, wave: 58, first: 80, tanaHp: 1800, mult: 0.7 },
+    normale:   { label: "NORMALE",   color: "#ffd84a", desc: "ondate regolari che crescono col tempo", inc: 6.5, wave: 46, first: 62, tanaHp: 2600, mult: 1.1 },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "ondate fitte e precoci, la tana si rafforza", inc: 9, wave: 38, first: 48, tanaHp: 3400, mult: 1.9 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "regni-difficulty", FAC_KEY = "regni-faction";
+  const bestKey = (id) => `regni-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+  let faction = load(FAC_KEY) === "nani" ? "nani" : "elfi";
+
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, portrait = false, pxRatio = 1;
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  let audioCtx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    click: () => tone(520, 0.04, "sine", 0.03), buy: () => [600, 800].forEach((f, i) => tone(f, 0.06, "triangle", 0.04, i * 0.04)), err: () => tone(180, 0.1, "sawtooth", 0.03), hit: () => tone(140 + Math.random() * 60, 0.04, "square", 0.015),
+    spell: () => [300, 500, 800].forEach((f, i) => tone(f, 0.12, "sawtooth", 0.05, i * 0.06)), done: () => [660, 880, 1100].forEach((f, i) => tone(f, 0.08, "triangle", 0.04, i * 0.06)), alarm: () => [500, 400].forEach((f, i) => tone(f, 0.12, "square", 0.03, i * 0.1)),
+    boom: () => [120, 80, 50].forEach((f, i) => tone(f, 0.15, "sawtooth", 0.06, i * 0.06)), win: () => [523, 659, 784, 1047, 1318].forEach((f, i) => tone(f, 0.16, "triangle", 0.05, i * 0.09)), lose: () => [330, 262, 196, 131].forEach((f, i) => tone(f, 0.2, "sawtooth", 0.06, i * 0.1)), end: () => [523, 440, 349].forEach((f, i) => tone(f, 0.18, "triangle", 0.05, i * 0.1)),
+  };
+
+  // ---------- Dati ----------
+  const LIMIT = 540;
+  const UN = {
+    elfi: { fante: { n: "Guardia elfica", hp: 70, dmg: 9, rng: 16, cd: 0.8, spd: 62 }, tiratore: { n: "Arciere", hp: 45, dmg: 13, rng: 96, cd: 1.0, spd: 56 }, eroe: { n: "Arcimaga", hp: 160, dmg: 15, rng: 84, cd: 0.9, spd: 56 } },
+    nani: { fante: { n: "Fante nano", hp: 120, dmg: 13, rng: 16, cd: 0.9, spd: 46 }, tiratore: { n: "Archibugiere", hp: 62, dmg: 22, rng: 82, cd: 1.8, spd: 42 }, eroe: { n: "Re Martello", hp: 300, dmg: 24, rng: 18, cd: 1.0, spd: 44 } },
+    goblin: { grunt: { n: "Goblin", hp: 55, dmg: 10, rng: 16, cd: 0.9, spd: 54, cost: 40 }, arcg: { n: "Arciere goblin", hp: 36, dmg: 10, rng: 88, cd: 1.0, spd: 52, cost: 50 }, bruto: { n: "Bruto", hp: 190, dmg: 19, rng: 18, cd: 1.1, spd: 38, cost: 110 } },
+  };
+  const COST = { operaio: [50, 0], fante: [60, 0], tiratore: [50, 25], eroe: [150, 100], caserma: [0, 120], torre: [60, 100] };
+  const TRAIN = { operaio: 5, fante: 6, tiratore: 6.5, eroe: 18 };
+  const BHP = { rocca: 1300, caserma: 520, torre: 380, tana: 900, torreg: 340 };
+  let state = "menu", menu = null, clock = 0, L = null;
+  let etBuilt = 0, garT = 0; let units = [], blds = [], gold = 0, wood = 0, workers = 0, mode = 1, rally = { x: 0, y: 0 }, t = 0, score = 0, kills = 0, popups = [], fx = [], eGold = 0, waveT = 0, waveN = 0, heroT = 0, heroAlive = false, heroTrained = false, abilT = 0, flash = 0, outcome = "", towersBuilt = 0, nid = 1, castN = 0, endT = 0, bldKilled = 0, lastAlarm = 0;
+  const rr = (a, b) => a + Math.random() * (b - a);
+  function layout() {
+    L = portrait ? { WW: 360, WH: 390, ox: 0, oy: 62, hq: { x: 180, y: 335 }, en: { x: 180, y: 55 }, slots: [[-82, -62], [82, -62], [-125, 0], [125, 0]], eslots: [[-82, 62], [82, 62]], bx: 8, by: 458, bw: 82, bh: 50, cols: 4 }
+      : { WW: 470, WH: 290, ox: 0, oy: 62, hq: { x: 58, y: 145 }, en: { x: 412, y: 145 }, slots: [[62, -72], [62, 72], [8, -108], [8, 108]], eslots: [[-62, -72], [-62, 72]], bx: 478, by: 62, bw: 76, bh: 46, cols: 2 };
+  }
+  const wx = (x) => L.ox + x, wy = (y) => L.oy + y;
+  function bld(team, kind, x, y, built) { const b = { id: nid++, team, kind, x, y, hp: kind === "tana" ? diff.tanaHp : BHP[kind], mhp: kind === "tana" ? diff.tanaHp : BHP[kind], built: built ? 1 : 0, bt: 0, q: [], prog: 0, cd: 0, r: kind === "rocca" || kind === "tana" ? 26 : 17 }; blds.push(b); return b; }
+  function startGame() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    layout(); units = []; blds = []; gold = 300; wood = 160; workers = 5; mode = 1; t = 0; score = 0; kills = 0; popups = []; fx = []; eGold = 0; waveT = diff.first; waveN = 0; heroT = 0; heroAlive = false; heroTrained = false; abilT = 0; flash = 0; outcome = ""; towersBuilt = 0; castN = 0; endT = 0; bldKilled = 0; lastAlarm = 0; etBuilt = 0; garT = 6;
+    bld(0, "rocca", L.hq.x, L.hq.y, true); bld(1, "tana", L.en.x, L.en.y, true);
+    rally = { x: L.hq.x + (portrait ? 0 : 90), y: L.hq.y + (portrait ? -90 : 0) };
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+  }
+  const pb = () => blds.filter((b) => b.team === 0 && b.hp > 0), eb = () => blds.filter((b) => b.team === 1 && b.hp > 0);
+  const find = (team, kind) => blds.find((b) => b.team === team && b.kind === kind && b.hp > 0 && b.built >= 1);
+  function gameOver(quit) {
+    if (state === "over") return;
+    state = "over"; const win = outcome === "win"; let sc = score; if (win) sc += (800 + Math.max(0, LIMIT - t) * 2) * diff.mult; sc = Math.round(sc);
+    if (win) { sfx.win(); feat("conquista"); if (t <= 330) feat("lampo"); if (heroAlive) feat("eroico"); } else if (outcome === "lose") sfx.lose(); else sfx.end();
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = sc > prev; if (record) store(bestKey(difficulty), String(sc));
+    const mm = Math.floor(t / 60), ss = String(Math.floor(t % 60)).padStart(2, "0");
+    menu = () => showOverlay(
+      (quit ? `<h2 class="lose">GUERRA INTERROTTA</h2>` : win ? `<h2>LA TANA È CADUTA!</h2>` : outcome === "lose" ? `<h2 class="lose">LA ROCCA È CADUTA</h2>` : `<h2>TEMPO SCADUTO</h2>`) +
+      `<p>Tempo: <b>${mm}:${ss}</b> · Goblin sconfitti: <b>${kills}</b> · Edifici nemici abbattuti: <b>${bldKilled}</b> · Punti: <b>${nf(sc)}</b> · ${diff.label} · ${faction === "elfi" ? "Elfi" : "Nani"}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${facHTML()}${difficultyHTML()}
+       <button class="start" data-start>NUOVA GUERRA</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Azioni ----------
+  function pay(c) { if (gold < c[0] || wood < c[1]) { sfx.err(); popups.push({ s: "risorse insufficienti", x: 0, y: 0, t: 0, bad: true, ui: true }); return false; } gold -= c[0]; wood -= c[1]; sfx.buy(); return true; }
+  function train(kind) {
+    if (state !== "play") return false;
+    const host = kind === "operaio" || kind === "eroe" ? find(0, "rocca") : find(0, "caserma");
+    if (!host) { sfx.err(); popups.push({ s: kind === "operaio" || kind === "eroe" ? "serve la rocca" : "serve la caserma", x: 0, y: 0, t: 0, bad: true, ui: true }); return false; }
+    if (kind === "operaio" && workers + host.q.filter((q) => q === "operaio").length >= 10) { sfx.err(); return false; }
+    if (kind === "eroe" && (heroAlive || heroTrained || host.q.includes("eroe"))) { sfx.err(); return false; }
+    const army = units.filter((u) => u.team === 0 && u.hp > 0).length + blds.reduce((a, b) => a + (b.team === 0 ? b.q.filter((q) => q === "fante" || q === "tiratore").length : 0), 0); if ((kind === "fante" || kind === "tiratore") && army >= 40) { sfx.err(); return false; }
+    if (host.q.length >= 5) { sfx.err(); return false; }
+    if (!pay(COST[kind])) return false; host.q.push(kind); if (kind === "eroe") heroTrained = true; return true;
+  }
+  function build(kind) {
+    if (state !== "play") return false; const hq = find(0, "rocca"); if (!hq) return false;
+    if (kind === "caserma" && pb().some((b) => b.kind === "caserma")) { sfx.err(); return false; }
+    if (kind === "torre" && pb().filter((b) => b.kind === "torre").length >= 3) { sfx.err(); return false; }
+    const used = pb().filter((b) => b.kind !== "rocca").length; if (used >= L.slots.length) { sfx.err(); return false; }
+    if (!pay(COST[kind])) return false; const s = L.slots[used]; bld(0, kind, hq.x + s[0], hq.y + s[1], false); if (kind === "torre") towersBuilt++; return true;
+  }
+  function spawn(team, kind, x, y) { const base = team === 0 ? UN[faction][kind] : UN.goblin[kind]; const u = { id: nid++, team, kind, x: x + rr(-8, 8), y: y + rr(-8, 8), hp: base.hp, mhp: base.hp, dmg: base.dmg, rng: base.rng, cd: base.cd, cdt: rr(0, base.cd), spd: base.spd, tgt: null, stun: 0, wave: team === 1 }; units.push(u); return u; }
+  function ability() {
+    if (state !== "play" || abilT > 0) { if (abilT > 0) sfx.err(); return false; } const h = units.find((u) => u.team === 0 && u.kind === "eroe" && u.hp > 0); if (!h) { sfx.err(); return false; }
+    let best = null, bn = 0; const foes = units.filter((u) => u.team === 1 && u.hp > 0 && Math.hypot(u.x - h.x, u.y - h.y) < 190);
+    for (const f of foes) { let n = 0; for (const g of foes) if (Math.hypot(f.x - g.x, f.y - g.y) < 70) n++; if (n > bn) { bn = n; best = f; } }
+    let target = best ? { x: best.x, y: best.y } : null; if (!target) { const bb = eb().find((b) => Math.hypot(b.x - h.x, b.y - h.y) < 150); if (bb) target = { x: bb.x, y: bb.y }; } if (!target) { sfx.err(); popups.push({ s: "nessun nemico a tiro", x: 0, y: 0, t: 0, bad: true, ui: true }); return false; }
+    abilT = 18; castN++; sfx.spell(); const R = 72;
+    fx.push({ k: "burst", x: target.x, y: target.y, r: R, t: 0, col: faction === "elfi" ? "#9aff7a" : "#ffd84a" });
+    for (const f of units) if (f.team === 1 && f.hp > 0 && Math.hypot(f.x - target.x, f.y - target.y) < R) { dmgUnit(f, faction === "elfi" ? 85 : 60, 0); if (faction === "nani") f.stun = 2.2; }
+    for (const b of blds) if (b.team === 1 && b.hp > 0 && Math.hypot(b.x - target.x, b.y - target.y) < R + b.r) dmgBld(b, faction === "elfi" ? 70 : 90, 0);
+    return true;
+  }
+  const dmgUnit = (u, d, from) => { u.hp -= d; if (u.hp <= 0 && !u.dead) { u.dead = true; if (u.team === 1) { kills++; score += 12 * diff.mult; } else if (u.kind === "eroe") { heroAlive = false; popups.push({ s: "l'eroe è caduto!", x: u.x, y: u.y, t: 0, bad: true }); } fx.push({ k: "puff", x: u.x, y: u.y, t: 0 }); } };
+  const dmgBld = (b, d) => { b.hp -= d; if (b.hp <= 0 && !b.dead) { b.dead = true; sfx.boom(); fx.push({ k: "puff", x: b.x, y: b.y, t: 0, big: 1 }); if (b.team === 1) { bldKilled++; score += (b.kind === "tana" ? 600 : 120) * diff.mult; popups.push({ s: b.kind === "tana" ? "la tana è distrutta!" : "torre abbattuta!", x: b.x, y: b.y, t: 0 }); if (b.kind === "tana") { outcome = "win"; endT = 1.6; } } else if (b.kind === "rocca") { outcome = "lose"; endT = 1.6; } } };
+  const ARMY = () => units.filter((u) => u.team === 0 && u.hp > 0 && !u.dead);
+  const cmdMove = (x, y) => { rally = { x: clamp(x, 8, L.WW - 8), y: clamp(y, 8, L.WH - 8) }; sfx.click(); fx.push({ k: "flag", x: rally.x, y: rally.y, t: 0 }); };
+  const cmdAttack = () => { const e = find(1, "tana") || eb()[0]; if (e) cmdMove(e.x + (portrait ? 0 : -50), e.y + (portrait ? 50 : 0)); };
+  const cmdHome = () => { const h = find(0, "rocca"); if (h) cmdMove(h.x + (portrait ? 0 : 90), h.y + (portrait ? -90 : 0)); };
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; popups.forEach((p) => p.t += dt); popups = popups.filter((p) => p.t < 1.6); fx.forEach((f) => f.t += dt); fx = fx.filter((f) => f.t < (f.k === "flag" ? 1.2 : 0.8)); flash = Math.max(0, flash - dt * 2);
+    if (state !== "play" || !L) return;
+    if (endT > 0) { endT -= dt; if (endT <= 0) { gameOver(false); } }
+    if (outcome) { /* mantiene il combattimento visivo */ }
+    else { t += dt; if (t >= LIMIT) { outcome = "time"; gameOver(false); return; } }
+    abilT = Math.max(0, abilT - dt);
+    // economia
+    const gw = workers * (mode === 0 ? 0.85 : mode === 1 ? 0.55 : 0.2), ww = workers - gw; gold += Math.min(gw, 8) * 1.7 * dt; wood += Math.min(ww, 7) * 1.4 * dt;
+    // edifici
+    for (const b of blds) { if (b.hp <= 0) continue; if (b.built < 1) { b.bt += dt; b.built = Math.min(1, b.bt / 12); if (b.built >= 1) sfx.done(); continue; }
+      if (b.team === 0 && b.q.length) { b.prog += dt; const k = b.q[0]; if (b.prog >= TRAIN[k]) { b.prog = 0; b.q.shift(); if (k === "operaio") workers++; else { const u = spawn(0, k, b.x + (portrait ? 0 : 28), b.y + (portrait ? -28 : 0)); if (k === "eroe") { heroAlive = true; heroTrained = false; } u.tgt = null; sfx.done(); } } }
+      if ((b.kind === "torre" || b.kind === "torreg" || b.kind === "rocca" || b.kind === "tana") && b.built >= 1) { b.cd -= dt; if (b.cd <= 0) { let tg = null, bd = 1e9; for (const u of units) if (u.team !== b.team && u.hp > 0) { const d = Math.hypot(u.x - b.x, u.y - b.y); if (d < (b.kind === "rocca" || b.kind === "tana" ? 112 : 128) && d < bd) { bd = d; tg = u; } } if (tg) { b.cd = b.kind === "rocca" || b.kind === "tana" ? 1.4 : 1.2; dmgUnit(tg, b.kind === "torre" ? 15 : b.kind === "torreg" ? 14 : 12, b); fx.push({ k: "shot", x: b.x, y: b.y, x2: tg.x, y2: tg.y, t: 0 }); } } } }
+    // IA nemica
+    if (!outcome) {
+      eGold += diff.inc * (1 + t / 260) * dt; waveT -= dt;
+      const tana = find(1, "tana");
+      if (tana) { const slots = L.eslots; if (etBuilt < 2 && t > (etBuilt ? 200 : 80) && !blds.some((b) => b.team === 1 && b.kind === "torreg" && b.built < 1)) { const s = slots[etBuilt]; bld(1, "torreg", tana.x + s[0], tana.y + s[1], false); etBuilt++; } }
+      garT -= dt; if (garT <= 0 && tana) { garT = difficulty === "facile" ? 16 : difficulty === "difficile" ? 8 : 11; const gcap = Math.round((5 + t / 30) * (difficulty === "facile" ? 0.6 : difficulty === "difficile" ? 1.4 : 1)); if (units.filter((u) => u.team === 1 && !u.wave && u.hp > 0).length < gcap) { const r = Math.random(), k = t > 200 && r < 0.12 ? "bruto" : r < 0.55 ? "grunt" : "arcg"; const u = spawn(1, k, tana.x + (portrait ? rr(-40, 40) : -rr(30, 50)), tana.y + (portrait ? rr(30, 50) : rr(-40, 40))); u.wave = false; u.home = { x: u.x, y: u.y }; } }
+      if (waveT <= 0 && tana) { waveT = diff.wave * rr(0.9, 1.1); waveN++; const grp = []; const cap = (140 + 95 * waveN) * (difficulty === "facile" ? 0.7 : difficulty === "difficile" ? 1.4 : 1); let bud = Math.min(eGold * 0.9, cap); eGold = Math.min(eGold - bud, cap); const kinds = ["grunt", "arcg", "bruto"]; while (bud >= 40 && grp.length < 18) { const k = bud > 160 && Math.random() < 0.3 ? "bruto" : kinds[Math.floor(Math.random() * 2)]; const c = UN.goblin[k].cost; if (bud < c) { if (bud >= 40) { grp.push("grunt"); bud -= 40; } else break; continue; } bud -= c; grp.push(k); }
+        for (const k of grp) { const u = spawn(1, k, tana.x + (portrait ? 0 : -30), tana.y + (portrait ? 30 : 0)); u.wave = true; } eGold = Math.min(eGold + bud, cap * 2); if (grp.length) { sfx.alarm(); popups.push({ s: `ondata di goblin! (${grp.length})`, x: 0, y: 0, t: 0, bad: true, ui: true }); } }
+    }
+    // unità
+    const ps = pb(), es = eb();
+    for (const u of units) { if (u.hp <= 0 || u.dead) continue; if (u.stun > 0) { u.stun -= dt; continue; } u.cdt -= dt;
+      // bersaglio
+      if (!u.tgt || (u.tgt.hp <= 0)) { u.tgt = null; let bd = (u.team === 0 ? 135 : 150), tg = null; for (const o of units) if (o.team !== u.team && o.hp > 0) { const d = Math.hypot(o.x - u.x, o.y - u.y); if (d < bd) { bd = d; tg = o; } } if (!tg) { const list = u.team === 0 ? es : ps; for (const b of list) { const d = Math.hypot(b.x - u.x, b.y - u.y) - b.r; if (d < bd) { bd = d; tg = b; } } } u.tgt = tg; }
+      const tg = u.tgt;
+      if (tg) { const tr = tg.r || 6, d = Math.hypot(tg.x - u.x, tg.y - u.y) - tr;
+        if (d <= u.rng) { if (u.cdt <= 0) { u.cdt = u.cd; if (tg.kind && tg.r) dmgBld(tg, u.dmg * 0.55); else dmgUnit(tg, u.dmg, u); if (u.rng > 30) fx.push({ k: "shot", x: u.x, y: u.y, x2: tg.x, y2: tg.y, t: 0, col: u.team === 0 ? "#fff" : "#ff8a6a" }); else if (Math.random() < 0.3) sfx.hit(); } }
+        else { const dx = tg.x - u.x, dy = tg.y - u.y, dd = Math.hypot(dx, dy) || 1; u.x += dx / dd * u.spd * dt; u.y += dy / dd * u.spd * dt; } }
+      else if (u.team === 1 && !u.wave) { if (u.home) { const dx = u.home.x - u.x, dy = u.home.y - u.y, dd = Math.hypot(dx, dy); if (dd > 8) { u.x += dx / dd * u.spd * dt; u.y += dy / dd * u.spd * dt; } } } else { let gx, gy; if (u.team === 0) { gx = rally.x + ((u.id * 7) % 5 - 2) * 8; gy = rally.y + ((u.id * 13) % 5 - 2) * 8; } else { const list = ps; if (!list.length) continue; let bd = 1e9, bb = null; for (const b of list) { const d = Math.hypot(b.x - u.x, b.y - u.y); if (d < bd) { bd = d; bb = b; } } gx = bb.x; gy = bb.y; } const dx = gx - u.x, dy = gy - u.y, dd = Math.hypot(dx, dy); if (dd > 6) { u.x += dx / dd * u.spd * dt; u.y += dy / dd * u.spd * dt; } }
+      u.x = clamp(u.x, 4, L.WW - 4); u.y = clamp(u.y, 4, L.WH - 4);
+    }
+    // separazione
+    for (let i = 0; i < units.length; i++) { const a = units[i]; if (a.hp <= 0) continue; for (let j = i + 1; j < units.length; j++) { const c = units[j]; if (c.hp <= 0) continue; const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy); if (d < 11 && d > 0.01) { const p = (11 - d) / 2; a.x -= dx / d * p; a.y -= dy / d * p; c.x += dx / d * p; c.y += dy / d * p; } } }
+    units = units.filter((u) => u.hp > 0 && !u.dead || (u.dead && false));
+    if (ps.some((b) => b.hp < b.mhp * 0.999) && t - lastAlarm > 12 && units.some((u) => u.team === 1 && ps.some((b) => Math.hypot(b.x - u.x, b.y - u.y) < 140))) { lastAlarm = t; sfx.alarm(); flash = 0.6; popups.push({ s: "attaccano la base!", x: 0, y: 0, t: 0, bad: true, ui: true }); }
+    blds = blds.filter((b) => b.hp > 0);
+  }
+
+  // ---------- Disegno ----------
+  function text(s, x, y, font, col, align = "center") { ctx.font = font; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(s, x, y); }
+  let BTN = [];
+  const FCOL = { elfi: ["#4ac870", "#d8ffd0"], nani: ["#c88a3a", "#ffe0a0"], goblin: ["#8a3a2a", "#ffb09a"] };
+  function drawBld(b) {
+    const x = wx(b.x), y = wy(b.y), r = b.r, col = b.team === 0 ? FCOL[faction] : FCOL.goblin; ctx.globalAlpha = b.built < 1 ? 0.5 : 1;
+    if (b.kind === "rocca" || b.kind === "tana") { ctx.fillStyle = col[0]; ctx.fillRect(x - r, y - r * 0.8, r * 2, r * 1.6); ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(x - r, y - r * 0.8, r * 2, 6); ctx.fillStyle = col[1]; ctx.beginPath(); ctx.moveTo(x - r - 4, y - r * 0.8); ctx.lineTo(x, y - r * 1.6); ctx.lineTo(x + r + 4, y - r * 0.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = "#2a1a0a"; ctx.fillRect(x - 5, y + 2, 10, r * 0.8 - 2); }
+    else if (b.kind === "caserma") { ctx.fillStyle = col[0]; ctx.fillRect(x - r, y - r * 0.7, r * 2, r * 1.4); ctx.fillStyle = col[1]; ctx.fillRect(x - r, y - r * 0.7, r * 2, 5); ctx.strokeStyle = "#222"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 8, y + 2); ctx.lineTo(x + 8, y + 2 - 8); ctx.moveTo(x - 8, y - 6); ctx.lineTo(x + 8, y + 4); ctx.stroke(); }
+    else { ctx.fillStyle = col[0]; ctx.fillRect(x - 9, y - 4, 18, 16); ctx.fillStyle = col[1]; ctx.fillRect(x - 11, y - 12, 22, 8); ctx.fillStyle = "#222"; ctx.fillRect(x - 2, y - 16, 4, 6); }
+    ctx.globalAlpha = 1; if (b.built < 1) { ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(x - r, y + r * 0.9, r * 2, 4); ctx.fillStyle = "#ffd84a"; ctx.fillRect(x - r, y + r * 0.9, r * 2 * b.built, 4); } else if (b.hp < b.mhp) { ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(x - r, y - r - 8, r * 2, 4); ctx.fillStyle = b.team === 0 ? "#6aff7a" : "#ff6a5a"; ctx.fillRect(x - r, y - r - 8, r * 2 * clamp(b.hp / b.mhp, 0, 1), 4); }
+    if (b.team === 0 && b.q.length && b.built >= 1) { ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(x - r, y + r * 0.8 + 6, r * 2, 4); ctx.fillStyle = "#7ad8ff"; ctx.fillRect(x - r, y + r * 0.8 + 6, r * 2 * clamp(b.prog / TRAIN[b.q[0]], 0, 1), 4); text(String(b.q.length), x + r + 6, y + r * 0.8 + 8, "800 9px system-ui", "#fff"); }
+  }
+  function drawUnit(u) {
+    const x = wx(u.x), y = wy(u.y), col = u.team === 0 ? FCOL[faction] : FCOL.goblin, big = u.kind === "eroe" || u.kind === "bruto", r = big ? 8 : 5.5;
+    ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(x, y + r, r, r * 0.4, 0, 0, TAU); ctx.fill(); ctx.fillStyle = col[0]; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.strokeStyle = col[1]; ctx.lineWidth = 1.5; ctx.stroke();
+    if (u.kind === "tiratore" || u.kind === "arcg") { ctx.fillStyle = col[1]; ctx.fillRect(x - 1, y - 2, 6, 2); } if (u.kind === "eroe") { ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.moveTo(x - 5, y - r - 1); ctx.lineTo(x - 3, y - r - 6); ctx.lineTo(x, y - r - 2); ctx.lineTo(x + 3, y - r - 6); ctx.lineTo(x + 5, y - r - 1); ctx.closePath(); ctx.fill(); }
+    if (u.stun > 0) text("✶", x, y - r - 8, "900 10px system-ui", "#ffe27a"); if (u.hp < u.mhp) { ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(x - 7, y - r - 5, 14, 3); ctx.fillStyle = u.team === 0 ? "#6aff7a" : "#ff6a5a"; ctx.fillRect(x - 7, y - r - 5, 14 * clamp(u.hp / u.mhp, 0, 1), 3); }
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    ctx.fillStyle = "#101a0e"; ctx.fillRect(0, 0, W, H);
+    text("Regni in Guerra", 10, 15, "italic 900 16px Georgia, serif", "#ffd84a", "left");
+    if (state === "menu" || !L) return;
+    const rx = W - (touchMode ? 62 : 10);
+    text(nf(score), rx, 15, "800 17px system-ui", "#fff", "right");
+    text(`oro ${nf(gold)}`, 10, 41, "800 12px system-ui", "#ffe27a", "left"); text(`legno ${nf(wood)}`, portrait ? 70 : 76, 41, "800 12px system-ui", "#c8a070", "left"); text(`operai ${workers}`, portrait ? 128 : 150, 41, "800 12px system-ui", "#d0e8c0", "left");
+    const army = units.filter((u) => u.team === 0).length; text(`esercito ${army}`, portrait ? 190 : 232, 41, "800 12px system-ui", "#a8d8ff", "left"); const tl = Math.max(0, LIMIT - t); text(`${Math.floor(tl / 60)}:${String(Math.floor(tl % 60)).padStart(2, "0")}`, rx, 41, "800 12px system-ui", tl < 60 ? "#ff7a5a" : "#ffe27a", "right");
+    ctx.fillStyle = "#2a3a1c"; ctx.fillRect(10, 52, W - 20, 3); ctx.fillStyle = "#ffd84a"; ctx.fillRect(10, 52, (W - 20) * (1 - t / LIMIT), 3);
+    // mondo
+    ctx.save(); ctx.beginPath(); ctx.rect(L.ox, L.oy, L.WW, L.WH); ctx.clip(); ctx.fillStyle = "#4a7a3a"; ctx.fillRect(L.ox, L.oy, L.WW, L.WH);
+    for (let k = 0; k < 40; k++) { const hx = (Math.sin(k * 12.9898) * 43758.5453) % 1, hy = (Math.sin(k * 78.233) * 12345.678) % 1; ctx.fillStyle = "rgba(30,70,30,0.35)"; ctx.beginPath(); ctx.ellipse(wx(Math.abs(hx) * L.WW), wy(Math.abs(hy) * L.WH), 14, 6, 0, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = "rgba(200,170,110,0.45)"; ctx.lineWidth = 16; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(wx(L.hq.x), wy(L.hq.y)); ctx.lineTo(wx(L.en.x), wy(L.en.y)); ctx.stroke();
+    // miniere e alberi vicino alla rocca
+    const hq = { x: L.hq.x, y: L.hq.y }; for (const o of portrait ? [[-60, 40], [60, 40]] : [[-30, -45], [-30, 45]]) { const x = wx(hq.x + o[0]), y = wy(hq.y + o[1]); ctx.fillStyle = "#6a5a4a"; ctx.beginPath(); ctx.arc(x, y, 13, 0, TAU); ctx.fill(); ctx.fillStyle = "#ffd84a"; for (let q = 0; q < 4; q++) { ctx.beginPath(); ctx.arc(x - 6 + q * 4, y - 3 + (q % 2) * 5, 2.6, 0, TAU); ctx.fill(); } }
+    for (const o of portrait ? [[-150, 80], [-165, 40], [150, 80], [165, 40]] : [[20, -125], [40, 125], [90, -130]]) { const x = wx(hq.x + o[0]), y = wy(hq.y + o[1]); ctx.fillStyle = "#6a4a2a"; ctx.fillRect(x - 2, y, 4, 9); ctx.fillStyle = "#2a6a2a"; ctx.beginPath(); ctx.arc(x, y - 2, 10, 0, TAU); ctx.fill(); }
+    for (let k = 0; k < 7; k++) { const x = wx(L.en.x + (portrait ? (k - 3) * 40 : -30 - (k % 2) * 28)), y = wy(L.en.y + (portrait ? 70 + (k % 2) * 18 : (k - 3) * 30)); ctx.fillStyle = "#3a5a2a"; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); }
+    // bandiera di raduno
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(wx(rally.x), wy(rally.y)); ctx.lineTo(wx(rally.x), wy(rally.y) - 16); ctx.stroke(); ctx.fillStyle = faction === "elfi" ? "#4ac870" : "#c88a3a"; ctx.beginPath(); ctx.moveTo(wx(rally.x), wy(rally.y) - 16); ctx.lineTo(wx(rally.x) + 10, wy(rally.y) - 12); ctx.lineTo(wx(rally.x), wy(rally.y) - 8); ctx.closePath(); ctx.fill();
+    for (const b of blds) drawBld(b); for (const u of units) drawUnit(u);
+    for (const f of fx) { if (f.k === "shot") { ctx.strokeStyle = f.col || "#ffe8a0"; ctx.globalAlpha = 1 - f.t / 0.8; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(wx(f.x), wy(f.y)); ctx.lineTo(wx(f.x2), wy(f.y2)); ctx.stroke(); ctx.globalAlpha = 1; } else if (f.k === "burst") { ctx.strokeStyle = f.col; ctx.globalAlpha = 1 - f.t / 0.8; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(wx(f.x), wy(f.y), f.r * (0.3 + f.t / 0.8 * 0.7), 0, TAU); ctx.stroke(); ctx.fillStyle = f.col; ctx.globalAlpha = 0.25 * (1 - f.t / 0.8); ctx.beginPath(); ctx.arc(wx(f.x), wy(f.y), f.r, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; } else if (f.k === "puff") { ctx.fillStyle = `rgba(80,70,60,${0.6 - f.t / 0.8 * 0.6})`; ctx.beginPath(); ctx.arc(wx(f.x), wy(f.y), (f.big ? 22 : 9) * (0.5 + f.t), 0, TAU); ctx.fill(); } else if (f.k === "flag") { ctx.strokeStyle = `rgba(255,255,255,${1 - f.t / 1.2})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(wx(f.x), wy(f.y), 8 + f.t * 24, 0, TAU); ctx.stroke(); } }
+    ctx.restore();
+    if (flash > 0) { ctx.fillStyle = `rgba(255,60,40,${flash * 0.18})`; ctx.fillRect(L.ox, L.oy, L.WW, L.WH); }
+    popups.forEach((p) => { const px = p.ui ? L.ox + L.WW / 2 : wx(p.x), py = p.ui ? L.oy + L.WH / 2 - 20 : wy(p.y); text(p.s, clamp(px, 70, W - 70), py - p.t * 18, "900 12px system-ui", p.bad ? `rgba(255,150,120,${1 - p.t / 1.6})` : `rgba(255,255,255,${1 - p.t / 1.6})`); });
+    // pannello
+    ctx.fillStyle = "#1a2616"; if (portrait) ctx.fillRect(0, 452, W, H - 452); else ctx.fillRect(472, 58, W - 472, H - 58);
+    BTN = []; const hasC = !!find(0, "caserma"), hero = heroAlive || heroTrained;
+    const defs = [["OPERAIO", `${COST.operaio[0]}o`, "operaio", true], ["FANTE", `${COST.fante[0]}o`, "fante", hasC], ["TIRATORE", `${COST.tiratore[0]}o ${COST.tiratore[1]}l`, "tiratore", hasC], [heroAlive ? "ABILITÀ" : "EROE", heroAlive ? (abilT > 0 ? Math.ceil(abilT) + " s" : "pronta") : `${COST.eroe[0]}o ${COST.eroe[1]}l`, heroAlive ? "abil" : "eroe", heroAlive ? abilT <= 0 : !hero], ["CASERMA", `${COST.caserma[1]}l`, "caserma", !hasC && !blds.some((b) => b.team === 0 && b.kind === "caserma")], ["TORRE", `${COST.torre[0]}o ${COST.torre[1]}l`, "torre", pb().filter((b) => b.kind === "torre").length < 3], ["ATTACCA!", "tutti", "attack", true], ["RITIRATA", "alla rocca", "home", true], ["RACCOLTA", mode === 0 ? "solo oro" : mode === 1 ? "mista" : "più legno", "mode", true]];
+    defs.forEach((d, i) => { const col = i % L.cols, row = Math.floor(i / L.cols), bx = L.bx + col * (L.bw + 4), by = L.by + row * (L.bh + 4); BTN.push({ x: bx, y: by, w: L.bw, h: L.bh, act: d[2] }); const ok = d[3]; ctx.fillStyle = ok ? (d[2] === "attack" ? "#a03a2a" : d[2] === "home" ? "#3a5a8a" : d[2] === "abil" ? "#7a3a9a" : "#3a6a2a") : "#2c2c2c"; ctx.beginPath(); ctx.roundRect(bx, by, L.bw, L.bh, 7); ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 1.5; ctx.stroke(); text(d[0], bx + L.bw / 2, by + L.bh / 2 - 6, "900 10px system-ui", ok ? "#fff" : "#8a8a8a"); text(d[1], bx + L.bw / 2, by + L.bh / 2 + 9, "700 8.5px system-ui", ok ? "rgba(255,255,255,0.85)" : "#7a7a7a"); });
+    const iy = portrait ? L.by + 3 * (L.bh + 4) + 10 : L.by + 5 * (L.bh + 4) + 12;
+    text(`${faction === "elfi" ? "Elfi" : "Nani"} · ondata ${waveN + 1} tra ${Math.max(0, Math.ceil(waveT))} s`, portrait ? 180 : 555, iy, "700 9.5px system-ui", "#c8d8b0");
+    text(touchMode ? "tocca il campo: l'esercito va lì" : "clic sul campo: l'esercito va lì", portrait ? 180 : 555, iy + 14, "700 9px system-ui", "#98a888");
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function facHTML() { return `<div class="diff"><button type="button" data-fac="elfi" class="${faction === "elfi" ? "on" : ""}" style="--c:#7aff9a">ELFI</button><button type="button" data-fac="nani" class="${faction === "nani" ? "on" : ""}" style="--c:#ffb04a">NANI</button></div><p class="muted">${faction === "elfi" ? "Elfi: guardie agili, arcieri precisi, l'Arcimaga scaglia una pioggia di frecce." : "Nani: fanti robusti, archibugieri lenti ma potenti, il Re Martello stordisce i nemici."}</p>`; }
+  function difficultyHTML() {
+    const bs = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best2 = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${bs}</div><p class="muted">${diff.desc}${best2 ? ` · Record: ${nf(best2)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function setFaction(f) { faction = f === "nani" ? "nani" : "elfi"; store(FAC_KEY, faction); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1>REGNI <span>IN GUERRA</span></h1>
+       <p>Strategia in tempo reale in miniatura. Scegli il tuo popolo, gli Elfi o i Nani, e costruisci il tuo regno: gli operai raccolgono oro e legno, la caserma addestra guerrieri e tiratori, le torri difendono, e un eroe con un incantesimo ribalta le battaglie. Dall'altra parte della mappa c'è la tana dei goblin, che manda ondate sempre più grosse. Abbatti la tana prima che i goblin abbattano la tua rocca.</p>
+       <div class="pts">
+         <span><b>Comandi</b></span><span>${touchMode ? "i pulsanti in basso costruiscono e addestrano; tocca il campo per mandarci l'esercito" : "clic sui pulsanti per costruire e addestrare; clic sul campo per mandarci l'esercito; tasti 1–9 per i pulsanti"}</span>
+         <span><b>Punti</b></span><span>12 per goblin, 120 per torre abbattuta, 600 per la tana, più un bonus per la vittoria e per il tempo risparmiato; ×0,7 a Facile, ×1,1 a Normale, ×1,9 a Difficile</span>
+       </div>
+       <p class="muted help">${touchMode ? "Costruisci, addestra, attacca." : "Mouse · 1–9 · P pausa."}</p>
+       ${facHTML()}${difficultyHTML()}
+       <button class="start" data-start>ALLE ARMI!</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">I regni trattengono il fiato.</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver("quit"); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); layout(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const qq = (s) => e.target.closest(s); let el;
+    if ((el = qq("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if ((el = qq("[data-fac]"))) { setFaction(el.dataset.fac); return; }
+    if (qq("[data-start]")) { startGame(); return; }
+    if (qq("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const rc = canvas.getBoundingClientRect(); return { x: ((e.clientX - rc.left) / rc.width) * W, y: ((e.clientY - rc.top) / rc.height) * H }; };
+  function act(a) { if (a === "operaio" || a === "fante" || a === "tiratore" || a === "eroe") train(a); else if (a === "caserma" || a === "torre") build(a); else if (a === "abil") ability(); else if (a === "attack") cmdAttack(); else if (a === "home") cmdHome(); else if (a === "mode") { mode = (mode + 1) % 3; sfx.click(); } }
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state !== "play" || !L) return; const p = toCanvas(e); if (e.pointerType === "touch" && p.y < 56) return;
+    for (const b of BTN) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { act(b.act); return; }
+    if (p.x >= L.ox && p.x <= L.ox + L.WW && p.y >= L.oy && p.y <= L.oy + L.WH) cmdMove(p.x - L.ox, p.y - L.oy);
+  });
+  const KEYACT = ["operaio", "fante", "tiratore", null, "caserma", "torre", "attack", "home", "mode"];
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state !== "play" || e.repeat) return;
+    if (e.key >= "1" && e.key <= "9") { const k = KEYACT[+e.key - 1]; if (k) act(k); else act(heroAlive ? "abil" : "eroe"); } else if (e.key === " ") { e.preventDefault(); ability(); }
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  let lastT = performance.now();
+  function frameLoop(now) {
+    const dt = Math.min(0.033, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frameLoop);
+  }
+  resize(); layout();
+  showTitle();
+  requestAnimationFrame(frameLoop);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="regni-best-" data-kind="score"></script>
+</body>
+</html>
