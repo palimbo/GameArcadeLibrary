@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "orchestra-best-": [   // direttore-d-orchestra
+      { id: "armonia", name: "Armonia perfetta", desc: "tieni tutte e quattro le sezioni nella fascia per dieci secondi di fila" },
+      { id: "concerto", name: "Concerto completo", desc: "arriva alla fine dei 120 secondi senza fischi" },
+      { id: "applauso", name: "Ovazione", desc: "chiudi il concerto con almeno l'85% di precisione media" },
+    ],
     "sonar-best-": [   // sonar-nel-buio
       { id: "treperle", name: "Tre cristalli", desc: "raccogli i tre cristalli di un livello" },
       { id: "senzagraffi", name: "Nemmeno un graffio", desc: "supera un livello senza subire alcun danno" },
