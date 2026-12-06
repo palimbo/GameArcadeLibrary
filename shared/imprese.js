@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "rubamazzo-best-": [   // rubamazzo
+      { id: "ruba", name: "Rubamazzo!", desc: "ruba all'avversario una pila di almeno otto carte" },
+      { id: "cappotto", name: "Cappotto", desc: "vinci una mano con almeno sedici carte di vantaggio o lasciando l'avversario a otto carte o meno" },
+      { id: "duezero", name: "Vittoria piena", desc: "vinci la partita per due mani a zero" },
+    ],
     "orchestra-best-": [   // direttore-d-orchestra
       { id: "armonia", name: "Armonia perfetta", desc: "tieni tutte e quattro le sezioni nella fascia per dieci secondi di fila" },
       { id: "concerto", name: "Concerto completo", desc: "arriva alla fine dei 120 secondi senza fischi" },
