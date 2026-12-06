@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "sonar-best-": [   // sonar-nel-buio
+      { id: "treperle", name: "Tre cristalli", desc: "raccogli i tre cristalli di un livello" },
+      { id: "senzagraffi", name: "Nemmeno un graffio", desc: "supera un livello senza subire alcun danno" },
+      { id: "cinquelivelli", name: "Esploratore degli abissi", desc: "supera tutti e cinque i livelli" },
+    ],
     "gabbie-best-": [   // gabbie-di-numeri
       { id: "pulito", name: "Senza aiuti", desc: "risolvi uno schema senza usare Controlla né Suggerimento" },
       { id: "rapidissimo", name: "Calcolo fulmineo", desc: "risolvi uno schema di almeno 5×5 con più del 60% del tempo ancora sul timer" },
