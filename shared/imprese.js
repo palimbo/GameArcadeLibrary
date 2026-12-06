@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "gabbie-best-": [   // gabbie-di-numeri
+      { id: "pulito", name: "Senza aiuti", desc: "risolvi uno schema senza usare Controlla né Suggerimento" },
+      { id: "rapidissimo", name: "Calcolo fulmineo", desc: "risolvi uno schema di almeno 5×5 con più del 60% del tempo ancora sul timer" },
+      { id: "cinque", name: "Cinque su cinque", desc: "risolvi tutti e cinque gli schemi di una partita" },
+    ],
     "regni-best-": [   // regni-in-guerra
       { id: "conquista", name: "La tana è caduta", desc: "abbatti la tana dei goblin" },
       { id: "lampo", name: "Guerra lampo", desc: "vinci entro cinque minuti e mezzo" },
