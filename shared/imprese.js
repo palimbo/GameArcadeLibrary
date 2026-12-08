@@ -20,6 +20,7 @@
       { id: "oro", name: "Pesce d'oro", desc: "Prendi un pesce d'oro che salta tra le onde" },
       { id: "colonia", name: "Colonia felina", desc: "Arriva a 100 tra gatti e costruzioni" },
       { id: "luna", name: "Nuova luna", desc: "Celebra la Festa della Nuova Luna" },
+      { id: "capitano", name: "Capitano dei gatti", desc: "Unisci i gatti della spiaggia fino al Capitano (livello 8)" },
     ],
     "mollette-best-": [   // stendi-il-bucato
       { id: "zeroperse", name: "Nemmeno un panno perso", desc: "finisci i 120 secondi senza perdere nessun panno" },

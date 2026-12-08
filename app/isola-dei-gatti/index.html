@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>L'Isola dei Gatti</title>
-<!-- generato da tools/app-isola.mjs da games/isola-dei-gatti/index.html (c9768db474ae): non modificare a mano -->
+<!-- generato da tools/app-isola.mjs da games/isola-dei-gatti/index.html (f06cfaa679a0): non modificare a mano -->
 <meta name="description" content="Un'isoletta in mezzo al mare e una colonia di gatti pescatori: un gioco idle che continua anche quando non ci sei.">
 <meta name="theme-color" content="#14203a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -160,7 +160,15 @@
   // the paw: each level adds a fish per tap and 4% of the production
   const TAPC = [100, 5000, 2.5e5, 1.25e7, 6e8, 3e10, 1.5e12, 7.5e13];
   const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
-  const STAR_RUN = 1e7;   // stars of the moon festival: floor(sqrt(fish of this round / 10 million))
+  const STAR_RUN = 1e7;
+  // the beach: kittens to buy and merge, two equal cats make one of the next level
+  const BEACH = 12;
+  const MERGE = [
+    ["Gattino", 3, {}], ["Micetto rosso", 0, {}], ["Soriano", 4, {}], ["Certosino", 1, {}], ["Gatto nero", 2, {}], ["Calicò", 5, {}],
+    ["Gatto marinaio", 3, { cap: 1 }], ["Capitano", 0, { cap: 1, scarf: 1 }], ["Gatto delle nebbie", 6, { scarf: 1 }],
+    ["Gatto della luna", 7, { glow: "#c8b8ff" }], ["Gatto d'oro", 8, { glow: "#ffd860" }], ["Re dei gatti", 8, { crown: 1, glow: "#ffd860" }],
+  ];
+  const QTYS = [1, 3, 5, 10, 0];   // stars of the moon festival: floor(sqrt(fish of this round / 10 million))
 
   const DIFFICULTIES = {
     facile:    { label: "FACILE",    isle: "Isola Serena",         color: "#8fe0a8", desc: "costi che salgono piano · offline al 100% fino a 12 ore", g: 1.12, p: 1, off: 1, offH: 12, gold: [60, 140] },
@@ -174,7 +182,7 @@
   let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
   let diff = DIFFICULTIES[difficulty];
 
-  function fresh() { return { v: 1, own: PROD.map(() => 0), up: PROD.map(() => 0), tap: 0, stars: 0, fish: 0, life: 0, run: 0, t: Date.now(), golds: 0, tut: 0, day: "", streak: 0 }; }
+  function fresh() { return { v: 1, own: PROD.map(() => 0), up: PROD.map(() => 0), tap: 0, stars: 0, fish: 0, life: 0, run: 0, t: Date.now(), golds: 0, tut: 0, day: "", streak: 0, board: Array(BEACH).fill(0), kitN: 0, maxLv: 0, seenBeach: 1 }; }
   function loadSave(id) {
     try {
       const s = JSON.parse(load(saveKey(id)));
@@ -183,6 +191,9 @@
         // islands saved before the tutorial existed skip it
         if (!Number.isFinite(s.tut)) s.tut = s.life > 0 ? 9 : 0;
         if (typeof s.day !== "string") s.day = "";
+        if (!Array.isArray(s.board) || s.board.length !== BEACH) s.board = Array(BEACH).fill(0);
+        s.board = s.board.map((v) => (Number.isInteger(v) && v >= 0 && v <= MERGE.length ? v : 0));
+        for (const k of ["kitN", "maxLv", "seenBeach"]) if (!Number.isFinite(s[k])) s[k] = 0;
         return s;
       }
     } catch { /* ignore */ }
@@ -195,7 +206,23 @@
   const mult = (i) => Math.pow(2, G.up[i]);
   const starBonus = () => 1 + 0.05 * G.stars;
   const rateOf = (i) => PROD[i].rate * mult(i) * diff.p * starBonus();
-  function baseFps() { let r = 0; for (let i = 0; i < PROD.length; i++) r += G.own[i] * rateOf(i); return r; }
+  // each cat on the beach fishes a little and makes the whole island fish more
+  const mRate = (L) => 0.3 * Math.pow(2.2, L - 1) * diff.p * starBonus();
+  const mBonus = (L) => 2 * Math.pow(1.3, L - 1);
+  const boardBonus = () => G.board.reduce((a, L) => a + (L ? mBonus(L) : 0), 0);
+  const boardFps = () => G.board.reduce((a, L) => a + (L ? mRate(L) : 0), 0);
+  function baseFps() { let r = boardFps(); for (let i = 0; i < PROD.length; i++) r += G.own[i] * rateOf(i); return r * (1 + boardBonus() / 100); }
+  // kittens come at the level of the best cat found minus four, and cost a little more each time
+  const buyLv = () => Math.max(1, (G.maxLv || 1) - 4);
+  const kitOne = (k) => 60 * Math.pow(6, buyLv() - 1) * Math.pow(1.12, G.kitN + k);
+  const freeSlots = () => G.board.filter((v) => !v).length;
+  function kitPlan() {
+    const free = freeSlots();
+    if (!free) return { n: 0, cost: kitOne(0) };
+    if (qty === 0) { let n = 0, c = 0; while (n < free && c + kitOne(n) <= G.fish) { c += kitOne(n); n++; } return n ? { n, cost: c } : { n: 1, cost: kitOne(0) }; }
+    const n = Math.min(qty, free); let c = 0; for (let k = 0; k < n; k++) c += kitOne(k);
+    return { n, cost: c };
+  }
   const fps = () => baseFps() * (frenzy > 0 ? 7 : 1);
   const tapVal = () => (1 + G.tap) * starBonus() + baseFps() * 0.04 * G.tap;
   function unitCost(i) { return PROD[i].base * Math.pow(diff.g, G.own[i]); }
@@ -336,10 +363,13 @@
   const CAT_COLS = [
     ["#eca45e", "#b9703a", "#ffe0b0"], ["#8e94a4", "#5d6375", "#dfe5f2"], ["#3c3644", "#221e2a", "#9a8fb4"],
     ["#f4eee4", "#c6bcae", "#ffffff"], ["#c99f74", "#93704c", "#f6d8ae"], ["#e8dccb", "#b69a7a", "#fff6e6"],
+    ["#a8c0d8", "#6f8aa8", "#eef6ff"], ["#c8b8f0", "#8f7ec8", "#f4eeff"], ["#f0c850", "#b8862a", "#fff2b0"],
   ];
+  const mergeCat = (c, x, y, s, L, face, t) => { const [, ci, o] = MERGE[L - 1]; cat(c, x, y, s * (0.8 + L * 0.04), ci, face, t, o); };
   // a sitting cat seen from the side, cel shaded, rim light on the side facing the light (upper left)
   function cat(c, x, y, s, ci, face, t, o = {}) {
     const [col, sh, rim] = CAT_COLS[ci % CAT_COLS.length];
+    if (o.glow) { const g = c.createRadialGradient(x, y - s * 0.8, 0, x, y - s * 0.8, s * 1.8); g.addColorStop(0, rgba(o.glow, 0.45 + 0.15 * Math.sin(t * 3 + x))); g.addColorStop(1, rgba(o.glow, 0)); c.fillStyle = g; c.fillRect(x - s * 2, y - s * 2.8, s * 4, s * 4); }
     c.fillStyle = "rgba(20,30,40,.2)"; ell(c, x, y, s * 0.72, s * 0.16); c.fill();
     const sw = Math.sin(t * 2.1 + x * 0.7);
     c.strokeStyle = sh; c.lineWidth = s * 0.2; c.lineCap = "round";
@@ -365,6 +395,9 @@
     c.save(); ell(c, hx, hy, hr, hr * 0.9); c.clip(); c.fillStyle = sh; ell(c, hx + hr * 0.55, hy + hr * 0.35, hr * 0.8, hr * 0.8); c.fill(); c.restore();
     c.strokeStyle = rim; c.lineWidth = Math.max(0.5, s * 0.09);
     c.beginPath(); c.ellipse(hx, hy, hr * 0.92, hr * 0.82, 0, Math.PI * 1.0, Math.PI * 1.6); c.stroke();
+    if (o.scarf) { c.fillStyle = "#d8443a"; c.beginPath(); c.ellipse(hx - face * hr * 0.1, hy + hr * 0.85, hr * 0.85, hr * 0.28, 0, 0, TAU); c.fill(); c.fillRect(hx - face * hr * 0.6, hy + hr * 0.9, hr * 0.3, hr * 0.8); }
+    if (o.cap) { c.fillStyle = "#f6f6f0"; c.beginPath(); c.ellipse(hx, hy - hr * 0.72, hr * 0.8, hr * 0.32, 0, Math.PI, 0); c.fill(); c.fillStyle = "#2f5a8a"; c.fillRect(hx - hr * 0.8, hy - hr * 0.78, hr * 1.6, hr * 0.18); }
+    if (o.crown) { c.fillStyle = "#f0c850"; c.beginPath(); c.moveTo(hx - hr * 0.7, hy - hr * 0.7); c.lineTo(hx - hr * 0.7, hy - hr * 1.35); c.lineTo(hx - hr * 0.35, hy - hr * 1.0); c.lineTo(hx, hy - hr * 1.5); c.lineTo(hx + hr * 0.35, hy - hr * 1.0); c.lineTo(hx + hr * 0.7, hy - hr * 1.35); c.lineTo(hx + hr * 0.7, hy - hr * 0.7); c.closePath(); c.fill(); c.fillStyle = "#e0503c"; c.beginPath(); c.arc(hx, hy - hr * 0.95, hr * 0.12, 0, TAU); c.fill(); }
     if (!o.back) {
       c.fillStyle = "#1c1820";
       if (o.sleep) {
@@ -696,6 +729,35 @@
     if (totalOwn() >= 100) feat("colonia");
     const sp = spotOf(i); for (let k = 0; k < 10; k++) sparks.push({ x: sp[0], y: sp[1], vx: (Math.random() - 0.5) * 50, vy: -20 - Math.random() * 40, t: 0, col: "#fff2b0" });
   }
+  function buyKits() {
+    if (state !== "play") return;
+    const plan = kitPlan();
+    if (!plan.n || G.fish < plan.cost) { tone(180, 0.12, "triangle", 0.025); if (!freeSlots()) toast("La spiaggia è piena: unisci due gatti uguali", "#ffe7a8"); return; }
+    G.fish -= plan.cost;
+    for (let k = 0; k < plan.n; k++) { const i = G.board.indexOf(0); if (i < 0) break; G.board[i] = buyLv(); G.kitN++; beachPop[i] = 0.4; }
+    if (G.maxLv < buyLv()) G.maxLv = buyLv();
+    chime([880, 1175], 0.05, 0.025);
+  }
+  let beachPop = Array(BEACH).fill(0), beachSel = -1;
+  function mergeAt(from, to) {
+    if (from === to || from < 0 || to < 0) return;
+    const a = G.board[from], b = G.board[to];
+    if (!a) return;
+    if (a === b && a < MERGE.length) {
+      const L = a + 1, oldBuy = buyLv();
+      G.board[to] = L; G.board[from] = 0; beachPop[to] = 0.6;
+      chime([523 * Math.pow(1.06, L), 659 * Math.pow(1.06, L), 784 * Math.pow(1.06, L)], 0.06, 0.03);
+      if (L > G.maxLv) {
+        G.maxLv = L; const bonus = Math.max(30, baseFps() * 60); earn(bonus);
+        toast(`Nuovo gatto scoperto: ${MERGE[L - 1][0]}! +${nf(bonus)} pesci`, "#ffe7a8");
+        if (buyLv() > oldBuy) { G.kitN = 0; toast(`Ora i gattini arrivano già come ${MERGE[buyLv() - 1][0]}`, "#ffe7a8"); }
+      }
+      if (L >= 8) feat("capitano");
+      const sp = beachSpot(to); for (let k = 0; k < 14; k++) sparks.push({ x: sp[0], y: sp[1] - 6, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 50, t: 0, col: L >= 10 ? "#ffe08a" : "#fff2b0" });
+    } else { G.board[to] = a; G.board[from] = b; tone(600, 0.05, "sine", 0.02); }
+    save();
+  }
+  const beachSpot = (i) => [150 + (i % 6) * 26 + (i >= 6 ? 13 : 0), 262 + (i >= 6 ? 7 : 0)];
   function buyUpgrade(u) {
     if (state !== "play" || G.fish < u.cost) { tone(180, 0.12, "triangle", 0.025); return; }
     G.fish -= u.cost;
@@ -707,7 +769,7 @@
     if (state !== "play" || s < 1) return;
     if (!confirmLuna || clock - confirmLuna > 4) { confirmLuna = clock; tone(520, 0.15); return; }
     confirmLuna = 0;
-    G.stars += s; G.own = PROD.map(() => 0); G.up = PROD.map(() => 0); G.tap = 0; G.fish = 0; G.run = 0;
+    G.stars += s; G.own = PROD.map(() => 0); G.up = PROD.map(() => 0); G.tap = 0; G.fish = 0; G.run = 0; G.board = Array(BEACH).fill(0); G.kitN = 0;
     feat("luna"); chime([523, 659, 784, 1047, 1319], 0.1, 0.03);
     toast(`Festa della Nuova Luna! ★ ${s}: ora i gatti pescano il ${G.stars * 5}% in più`, "#e8dcff");
     for (let k = 0; k < 40; k++) sparks.push({ x: 200 + (Math.random() - 0.5) * 300, y: 150 + Math.random() * 120, vx: (Math.random() - 0.5) * 30, vy: -30 - Math.random() * 50, t: 0, col: "#e8dcff" });
@@ -745,6 +807,8 @@
   function update(dt) {
     clock += dt; dayT += dt;
     for (const a of [toasts, pops, jumps, sparks]) for (const o of a) o.t += dt;
+    for (let i = 0; i < BEACH; i++) beachPop[i] = Math.max(0, beachPop[i] - dt);
+    if (state === "play" && !G.seenBeach && G.tut >= 9 && G.fish >= kitOne(0)) { G.seenBeach = 1; toast("Novità: nella scheda «Gatti» compri gattini e li unisci!", "#ffe7a8"); }
     toasts = toasts.filter((o) => o.t < 5); pops = pops.filter((o) => o.t < 1.2); jumps = jumps.filter((o) => o.t < 1); sparks = sparks.filter((o) => o.t < 1.2);
     for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 60 * dt; }
     if (state !== "play") return;
@@ -849,7 +913,11 @@
     const BOATS = [[52, 226, 7], [26, 318, 10], [196, 304, 9], [110, 324, 10.5], [262, 318, 10]];
     for (let k = 0; k < Math.min(o[1], 5); k++) { const [bx, by, bs] = BOATS[k]; boat(c, bx + Math.sin(t * 0.2 + k) * 4, by, bs, k + 2, t); LIGHTS_DYN.push({ x: bx + Math.sin(t * 0.2 + k) * 4 + bs * 1.1, y: by - bs * 0.5, r: 7, col: "#ffc070" }); }
     // cats strolling on the beach
-    const walkers = o[0] > 0 ? Math.min(4, 1 + Math.floor(totalOwn() / 25)) : 0;
+    G.board.map((L, i) => [L, i]).filter(([L]) => L).sort((a, b) => beachSpot(a[1])[1] - beachSpot(b[1])[1]).forEach(([L, i]) => {
+      const [bx, by] = beachSpot(i), pop = beachPop[i] > 0 ? 1 + Math.sin(beachPop[i] * 8) * beachPop[i] * 0.6 : 1;
+      mergeCat(c, bx, by, 7 * pop, L, i % 2 ? 1 : -1, t + i);
+    });
+    const walkers = o[0] > 0 && !G.board.some((v) => v) ? Math.min(4, 1 + Math.floor(totalOwn() / 25)) : 0;
     for (let k = 0; k < walkers; k++) {
       const span = 150, u = ((t * (6 + k * 1.5) + k * 57) % (span * 2)), dir = u < span ? 1 : -1, x = 150 + (u < span ? u : span * 2 - u);
       cat(c, x, 264 + k * 2.5, 7, (k + 3) % 6, dir, t);
@@ -1061,28 +1129,27 @@
     while (ctx.measureText(amount).width > pw - 42 - rightPad && size > 14) { size--; ctx.font = `800 ${size}px system-ui, sans-serif`; }
     ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(amount, hx + 24, top + 23);
     ctx.font = "600 11px system-ui, sans-serif"; ctx.fillStyle = frenzy > 0 ? "#c07a10" : MUTED;
-    ctx.fillText(fit(`+${nr(fps())} al secondo · ${nr(tapVal())} a tocco`, pw - 28 - rightPad), hx, top + 44);
+    ctx.fillText(fit(`+${nr(fps())} al secondo · ${nr(tapVal())} a tocco`, pw - 70 - (touchMode && land ? 0 : 0)), hx, top + 44);
+    if (tab === "gatti" || tab === "fusione") {
+      const label = qty === 0 ? "MAX" : "×" + qty, w = 44, h = 22, x = px + pw - w - 10, y = top + 33;
+      ctx.fillStyle = "rgba(47,143,157,.14)"; ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill();
+      ctx.font = "800 11.5px system-ui, sans-serif"; ctx.fillStyle = TEAL; ctx.textAlign = "center"; ctx.fillText(label, x + w / 2, y + h / 2 + 0.5);
+      hits.push({ x, y: y - 3, w, h: h + 6, fn: () => { qty = QTYS[(QTYS.indexOf(qty) + 1) % QTYS.length]; tone(800, 0.05, "sine", 0.02); } });
+    }
     // tabs
     const ups = upgrades(), canUp = ups.some((u) => u.cost <= G.fish), canLuna = starsNow() >= 1;
-    const tabs = [["gatti", "Gatti"], ["migliorie", "Migliorie"], ["luna", "Luna"]];
-    let tx = px + 10; const ty = top + 58, th = 26, tpad = land ? 15 : 22;
+    const canBeach = (freeSlots() > 0 && G.fish >= kitOne(0)) || G.board.some((L, i) => L && L < MERGE.length && G.board.indexOf(L) !== i);
+    const tabs = [["gatti", "Pesca"], ["fusione", "Gatti"], ["migliorie", "Migliorie"], ["luna", "Luna"]];
+    let tx = px + 10; const ty = top + 58, th = 26, tpad = land ? 13 : 20;
     ctx.font = `800 ${land ? 11.5 : 12}px system-ui, sans-serif`;
     for (const [id, label] of tabs) {
       const w = ctx.measureText(label).width + tpad, on = tab === id;
       ctx.fillStyle = on ? INK : "rgba(59,44,34,.07)"; ctx.beginPath(); ctx.roundRect(tx, ty, w, th, th / 2); ctx.fill();
       ctx.fillStyle = on ? "#fbf4e6" : INK; ctx.textAlign = "center"; ctx.fillText(label, tx + w / 2, ty + th / 2 + 0.5);
-      if ((id === "migliorie" && canUp) || (id === "luna" && canLuna)) { ctx.fillStyle = CORAL; ctx.beginPath(); ctx.arc(tx + w - 5, ty + 5, 4, 0, TAU); ctx.fill(); }
+      if ((id === "migliorie" && canUp) || (id === "luna" && canLuna) || (id === "fusione" && canBeach)) { ctx.fillStyle = CORAL; ctx.beginPath(); ctx.arc(tx + w - 5, ty + 5, 4, 0, TAU); ctx.fill(); }
       hits.push({ x: tx, y: ty, w, h: th, fn: () => { tab = id; scroll = 0; confirmLuna = 0; tone(700, 0.05, "sine", 0.02); } });
       tutRects[id] = { x: tx, y: ty, w, h: th };
-      tx += w + 6;
-    }
-    if (tab === "gatti") {
-      const label = qty === 0 ? "MAX" : "×" + qty, w = land ? 38 : 44, x = px + pw - w - 10;
-      if (x > tx) {
-        ctx.fillStyle = "rgba(47,143,157,.14)"; ctx.beginPath(); ctx.roundRect(x, ty, w, th, th / 2); ctx.fill();
-        ctx.fillStyle = TEAL; ctx.textAlign = "center"; ctx.fillText(label, x + w / 2, ty + th / 2 + 0.5);
-        hits.push({ x, y: ty, w, h: th, fn: () => { qty = qty === 1 ? 10 : qty === 10 ? 0 : 1; tone(800, 0.05, "sine", 0.02); } });
-      }
+      tx += w + 5;
     }
     // the list
     const lx = px + 10, lw = pw - 20, ly = ty + th + 10, lh = py + ph - ly - 8;
@@ -1107,6 +1174,38 @@
           if (!locked && !ok) { ctx.fillStyle = "rgba(47,143,157,.25)"; ctx.fillRect(tx2, yy + rowH - 8, (lw - 54) * clamp(G.fish / c), 2.5); }
         }, locked ? null : () => buy(i));
       }
+    } else if (tab === "fusione") {
+      // the buy button, then the beach grid (no scrolling: it always fits)
+      const plan = kitPlan(), ok = plan.n > 0 && G.fish >= plan.cost, bh = 34;
+      card(lx, y, lw, bh, ok);
+      ctx.save(); ctx.beginPath(); ctx.arc(lx + 18, y + bh / 2, 13, 0, TAU); ctx.fillStyle = "#f2d2a0"; ctx.fill(); ctx.clip(); mergeCat(ctx, lx + 19, y + bh / 2 + 10, 9, buyLv(), -1, clock); ctx.restore();
+      ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = INK;
+      const cw = Math.min(84, lw * 0.36);
+      ctx.fillText(fitFont(`Compra ${plan.n > 1 ? plan.n + " " : "un "}${buyLv() > 1 ? MERGE[buyLv() - 1][0].toLowerCase() : plan.n > 1 ? "gattini" : "gattino"}`, lw - 44 - cw - 10, 800, 12, 9.5), lx + 36, y + bh / 2 + 0.5);
+      costPill(lx + lw - cw - 6, y + 6, cw, bh - 12, freeSlots() ? nf(plan.cost) : "piena", ok);
+      hits.push({ x: lx, y, w: lw, h: bh, fn: buyKits, list: true });
+      y += bh + 6;
+      ctx.font = "600 10px system-ui, sans-serif"; ctx.fillStyle = MUTED; ctx.textAlign = "left";
+      const selName = beachSel >= 0 && G.board[beachSel] ? `${MERGE[G.board[beachSel] - 1][0]} (livello ${G.board[beachSel]})` : "";
+      ctx.fillText(fit(selName ? `${selName}: tocca un gatto uguale per unirli` : `Unisci due gatti uguali · scoperti ${G.maxLv}/${MERGE.length} · +${nf(boardBonus())}% di pesca`, lw), lx + 2, y + 6);
+      y += 14;
+      const cols = 4, rows = BEACH / cols, gp = 6, sw = (lw - gp * (cols - 1)) / cols, sh = Math.min(64, (ly + lh - y - gp * (rows - 1) - 2) / rows);
+      slotRects = [];
+      for (let i = 0; i < BEACH; i++) {
+        const r = { x: lx + (i % cols) * (sw + gp), y: y + Math.floor(i / cols) * (sh + gp), w: sw, h: sh }; slotRects.push(r);
+        const L = G.board[i], dragging = catDrag && catDrag.from === i && catDrag.moved;
+        ctx.fillStyle = beachSel === i ? "#fff3d0" : L ? "#fffaf0" : "rgba(59,44,34,.06)"; ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 10); ctx.fill();
+        if (beachSel === i) { ctx.strokeStyle = "#e6a83a"; ctx.lineWidth = 2; ctx.stroke(); }
+        if (catDrag && catDrag.moved && catDrag.over === i && i !== catDrag.from) { ctx.strokeStyle = G.board[catDrag.from] === L ? "#3fa8b4" : "#c8b8a0"; ctx.lineWidth = 2.5; ctx.stroke(); }
+        if (L && !dragging) {
+          const pop = beachPop[i] > 0 ? 1 + Math.sin(beachPop[i] * 10) * beachPop[i] * 0.5 : 1;
+          mergeCat(ctx, r.x + r.w / 2, r.y + r.h - 7, Math.min(r.h * 0.42, r.w * 0.34) * pop, L, i % 2 ? 1 : -1, clock + i);
+          ctx.fillStyle = L >= 10 ? "#e6a83a" : TEAL; ctx.beginPath(); ctx.arc(r.x + 10, r.y + 10, 7.5, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "800 9px system-ui"; ctx.textAlign = "center"; ctx.fillText(String(L), r.x + 10, r.y + 10.5);
+        }
+      }
+      if (catDrag && catDrag.moved) { const L = G.board[catDrag.from]; if (L) mergeCat(ctx, catDrag.x, catDrag.y + 14, Math.min(sh * 0.4, sw * 0.34), L, 1, clock); }
+      y = ly + lh - scroll;
     } else if (tab === "migliorie") {
       if (!ups.length) row((yy) => { ctx.fillStyle = MUTED; ctx.font = "600 12px system-ui"; ctx.textAlign = "left"; ctx.fillText("Nessuna miglioria per ora:", lx + 6, yy + 20); ctx.fillText("prendi altri gatti e costruzioni.", lx + 6, yy + 37); }, null);
       tutRects.up0 = ups.length ? { x: lx, y, w: lw, h: rowH } : null;
@@ -1161,7 +1260,7 @@
     }
     listArea = { x: px, y: ly, w: pw, h: lh };
   }
-  let listArea = { x: 0, y: 0, w: 0, h: 0 };
+  let listArea = { x: 0, y: 0, w: 0, h: 0 }, slotRects = [], catDrag = null;
 
   function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1316,23 +1415,43 @@
     const p = toCanvas(e);
     if (gift && state === "play") { if (giftRect && inside(p, giftRect)) takeGift(); return; }
     if (inside(p, SC)) { fishAt((p.x - SC.x - wox) / wk, (p.y - SC.y - woy) / wk); return; }
+    if (state === "play" && tab === "fusione") {
+      const i = slotRects.findIndex((r) => inside(p, r));
+      if (i >= 0) { catDrag = { id: e.pointerId, from: i, x: p.x, y: p.y, x0: p.x, y0: p.y, moved: false, over: i }; try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } return; }
+    }
     drag = { id: e.pointerId, y0: p.y, s0: scroll, moved: false, p };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
   });
   canvas.addEventListener("pointermove", (e) => {
+    if (catDrag && e.pointerId === catDrag.id) {
+      const p = toCanvas(e); catDrag.x = p.x; catDrag.y = p.y;
+      if (Math.hypot(p.x - catDrag.x0, p.y - catDrag.y0) > 6 && G.board[catDrag.from]) { catDrag.moved = true; beachSel = -1; }
+      catDrag.over = slotRects.findIndex((r) => inside(p, r));
+      return;
+    }
     if (!drag || e.pointerId !== drag.id) return;
     const p = toCanvas(e);
     if (Math.abs(p.y - drag.y0) > 7) drag.moved = true;
     if (drag.moved) scroll = clamp(drag.s0 - (p.y - drag.y0), 0, maxScroll);
   });
   canvas.addEventListener("pointerup", (e) => {
+    if (catDrag && e.pointerId === catDrag.id) {
+      const d = catDrag; catDrag = null;
+      if (state !== "play") return;
+      if (d.moved) { if (d.over >= 0) mergeAt(d.from, d.over); return; }
+      // taps: the first picks a cat, the second merges, moves or swaps
+      if (beachSel < 0) { if (G.board[d.from]) { beachSel = d.from; tone(700, 0.04, "sine", 0.02); } }
+      else if (beachSel === d.from) beachSel = -1;
+      else { mergeAt(beachSel, d.from); beachSel = -1; }
+      return;
+    }
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
     if (d.moved || state !== "play") return;
     const h = hits.find((b) => inside(d.p, b) && (!b.list || inside(d.p, listArea)));
     if (h) h.fn();
   });
-  canvas.addEventListener("pointercancel", () => { drag = null; });
+  canvas.addEventListener("pointercancel", () => { drag = null; catDrag = null; });
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); scroll = clamp(scroll + e.deltaY * 0.6, 0, maxScroll); }, { passive: false });
   window.addEventListener("keydown", (e) => {
     if (e.target && /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;

@@ -5,6 +5,8 @@ Il primo gioco della scheda **Telefonino**: un gioco *idle*, da tenere aperto qu
 Su un'isoletta in mezzo al mare vive una colonia di gatti pescatori. Tocca (o clicca) il mare per pescare; con i pesci prendi gatti con la canna, barchette a remi, reti, la pescheria, il faro, il peschereccio, il mercato del porto e il Tempio della Luna. Ognuno pesca da solo, e l'isola si riempie man mano di quello che compri.
 
 - **Salvataggio**: l'isola resta salvata in questo browser, una per difficoltà. Mentre sei via i gatti continuano a pescare (al 100% fino a 12 ore a Facile, al 50% fino a 8 ore a Normale, al 25% fino a 4 ore a Difficile).
+- **Spiaggia dei gatti**: nella scheda «Gatti» compri gattini e unisci due gatti uguali (trascinandoli uno sull'altro, o con due tocchi) per averne uno del livello dopo. Ci sono 12 livelli, dal Gattino al Re dei gatti, ognuno con nome e aspetto. Ogni gatto della spiaggia pesca e aumenta in percentuale la pesca di tutta l'isola; i livelli scoperti restano anche dopo la Festa della Nuova Luna.
+- **Quantità**: il pulsante ×1 / ×3 / ×5 / ×10 / MAX vale per gatti, barche e costruzioni e per i gattini.
 - **Migliorie**: raddoppiano la pesca di un tipo di gatto o costruzione; la *Zampa svelta* rende ogni tocco più ricco.
 - **Pesce d'oro**: ogni tanto un pesce d'oro salta tra le onde. Prendilo per una manciata di pesci o per mezzo minuto di frenesia (pesca ×7).
 - **Festa della Nuova Luna**: dopo 10 milioni di pesci puoi ricominciare l'isola da capo in cambio di stelle, e ogni stella dà +5% di pesca per sempre.
