@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>La Ruota dei Saperi</title>
+<style>
+  :root {
+    --bg: #141a3a;
+    --fg: #f4f2ff;
+    --muted: #c4c6e8;
+    --gold: #ffd25a;
+    --red: #ff6a7a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(ellipse at 50% 30%, #2a3270, #0c1028 75%);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; touch-action: none; border-radius: 10px; box-shadow: 0 0 0 2px #2e3670, 0 12px 44px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(244, 242, 255, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(14, 18, 44, 0.93);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(34px, 10vw, 58px); font-weight: 900; line-height: 1; color: #fff;
+    text-shadow: 0 3px 0 #5a3ad8, 0 6px 0 #2a1a6a, 0 0 26px rgba(160,140,255,.5); }
+  #overlay h1 span { display: block; font-size: .28em; letter-spacing: 6px; color: var(--gold); text-shadow: none; margin-bottom: 8px; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,242,255,0.3); border-radius: 12px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: linear-gradient(#ffe48a, #f2b23a); padding: 11px 32px; box-shadow: 0 4px 0 #a8700a; }
+  #overlay .gems { font-size: 26px; letter-spacing: 6px; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 32px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// La Ruota dei Saperi: a general-knowledge quiz for the "Telefonino" shelf.
+// Spin the wheel, answer the question of the category it lands on before the time runs out.
+// Three right answers in a category win its gem; all six gems make a crown and a new, harder round.
+// Lives, a streak multiplier and three help cards (50:50, more time, change question).
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "18 secondi a domanda, 4 vite, domande più semplici", time: 18, lives: 4, lv: [0.6, 0.33, 0.07] },
+    normale:   { label: "NORMALE",   color: "#ffd25a", desc: "13 secondi a domanda, 3 vite", time: 13, lives: 3, lv: [0.35, 0.45, 0.2] },
+    difficile: { label: "DIFFICILE", color: "#ff6a7a", desc: "9 secondi a domanda, 3 vite, domande più difficili", time: 9, lives: 3, lv: [0.15, 0.4, 0.45] },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "saperi-difficulty";
+  const bestKey = (id) => `saperi-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Categories and questions (level | question | right | wrong | wrong | wrong) ----------
+  const CATS = [
+    { id: "geo", name: "Geografia", ic: "🌍", col: "#3a8ee6" },
+    { id: "sto", name: "Storia", ic: "🏛️", col: "#e6a83a" },
+    { id: "sci", name: "Scienza", ic: "🔬", col: "#3ac85a" },
+    { id: "art", name: "Arte e lettere", ic: "🎨", col: "#a05ae6" },
+    { id: "spo", name: "Sport e giochi", ic: "⚽", col: "#ff7a3a" },
+    { id: "nat", name: "Natura", ic: "🐾", col: "#2ab0a8" },
+  ];
+  const Q = {
+    geo: `1|Qual è la capitale della Francia?|Parigi|Lione|Marsiglia|Nizza
+1|Qual è il fiume più lungo d'Italia?|Po|Tevere|Adige|Arno
+1|In quale continente si trova l'Egitto?|Africa|Asia|Europa|Oceania
+1|Qual è la capitale della Spagna?|Madrid|Barcellona|Siviglia|Valencia
+1|Quale oceano bagna le coste del Portogallo?|Atlantico|Pacifico|Indiano|Artico
+1|Su quale isola si trova l'Etna?|Sicilia|Sardegna|Corsica|Capri
+1|Qual è la vetta più alta delle Alpi?|Monte Bianco|Monte Rosa|Cervino|Gran Paradiso
+1|Qual è la capitale della Germania?|Berlino|Monaco di Baviera|Amburgo|Francoforte
+1|Quale città italiana è famosa per i canali e le gondole?|Venezia|Genova|Trieste|Napoli
+1|Qual è la capitale del Giappone?|Tokyo|Osaka|Kyoto|Pechino
+1|In quale regione si trova Firenze?|Toscana|Umbria|Emilia-Romagna|Lazio
+1|Qual è il lago più grande d'Italia?|Lago di Garda|Lago Maggiore|Lago di Como|Lago Trasimeno
+1|Quale paese ha la forma di uno stivale?|Italia|Grecia|Cile|Portogallo
+2|Qual è la capitale dell'Australia?|Canberra|Sydney|Melbourne|Perth
+2|Qual è il fiume più lungo dell'Africa?|Nilo|Congo|Niger|Zambesi
+2|Qual è il deserto caldo più grande del mondo?|Sahara|Gobi|Kalahari|Atacama
+2|Quale stretto separa la Sicilia dalla Calabria?|Stretto di Messina|Stretto di Gibilterra|Bosforo|Stretto di Bonifacio
+2|Qual è la capitale del Canada?|Ottawa|Toronto|Montréal|Vancouver
+2|Quale catena di montagne attraversa l'Italia da nord a sud?|Appennini|Alpi|Pirenei|Carpazi
+2|In quale paese si trova la città di Marrakech?|Marocco|Tunisia|Egitto|Algeria
+2|Qual è la capitale della Norvegia?|Oslo|Stoccolma|Copenaghen|Helsinki
+2|Quale mare bagna Venezia?|Adriatico|Tirreno|Ionio|Ligure
+2|Qual è lo stato più grande del mondo per superficie?|Russia|Canada|Cina|Stati Uniti
+2|In quale paese si trova il Kilimangiaro?|Tanzania|Kenya|Etiopia|Uganda
+2|Qual è la capitale dell'Argentina?|Buenos Aires|Santiago|Montevideo|Lima
+2|Quale fiume attraversa Roma?|Tevere|Arno|Po|Volturno
+2|In quale regione si trova Matera?|Basilicata|Puglia|Calabria|Campania
+3|Qual è la capitale della Mongolia?|Ulan Bator|Astana|Biškek|Tashkent
+3|Come si chiama il punto più profondo degli oceani?|Fossa delle Marianne|Fossa di Porto Rico|Fossa delle Tonga|Fossa delle Curili
+3|Qual è il lago più profondo del mondo?|Bajkal|Tanganica|Lago Superiore|Lago Vittoria
+3|Qual è la capitale della Nuova Zelanda?|Wellington|Auckland|Christchurch|Dunedin
+3|Quale fiume attraversa Budapest?|Danubio|Reno|Elba|Vistola
+3|Qual è la regione italiana più piccola?|Valle d'Aosta|Molise|Liguria|Umbria
+3|Qual è la capitale della Turchia?|Ankara|Istanbul|Smirne|Antalya
+3|Il Monte Everest si trova al confine tra il Nepal e…|la Cina|l'India|il Bhutan|il Pakistan
+3|Qual è lo stato più piccolo del mondo?|Città del Vaticano|Principato di Monaco|San Marino|Liechtenstein`,
+    sto: `1|Chi fu il primo imperatore romano?|Augusto|Giulio Cesare|Nerone|Traiano
+1|In che anno Cristoforo Colombo arrivò in America?|1492|1452|1512|1500
+1|Quale antica civiltà costruì le piramidi di Giza?|Gli Egizi|I Romani|I Greci|I Maya
+1|In che anno iniziò la Seconda guerra mondiale?|1939|1914|1945|1929
+1|Come si chiamava la città fondata, secondo la leggenda, da Romolo?|Roma|Alba Longa|Veio|Ostia
+1|Chi guidò la spedizione dei Mille?|Giuseppe Garibaldi|Camillo Cavour|Giuseppe Mazzini|Vittorio Emanuele II
+1|Quale muro cadde nel 1989?|Il Muro di Berlino|Il Vallo di Adriano|La Grande Muraglia|Il Muro del Pianto
+1|Chi fu il primo uomo a camminare sulla Luna?|Neil Armstrong|Jurij Gagarin|Buzz Aldrin|Michael Collins
+2|In che anno l'Italia è diventata una repubblica?|1946|1861|1918|1948
+2|In che anno nacque il Regno d'Italia?|1861|1848|1870|1815
+2|Quale città fu distrutta dall'eruzione del Vesuvio nel 79 d.C.?|Pompei|Paestum|Capua|Cuma
+2|Quale imperatore romano fece costruire un vallo in Britannia?|Adriano|Augusto|Caligola|Costantino
+2|In che anno finì la Prima guerra mondiale?|1918|1915|1920|1914
+2|Quale condottiero cartaginese attraversò le Alpi con gli elefanti?|Annibale|Amilcare|Asdrubale|Scipione
+2|Quale rivoluzione iniziò nel 1789?|La Rivoluzione francese|La Rivoluzione russa|La Rivoluzione americana|La Rivoluzione industriale
+2|Quale navigatore guidò la prima spedizione intorno al mondo (1519)?|Ferdinando Magellano|Vasco da Gama|Amerigo Vespucci|James Cook
+2|In che anno cadde l'Impero romano d'Occidente?|476|410|1453|395
+2|Quale città era la capitale dell'Impero bizantino?|Costantinopoli|Atene|Roma|Alessandria
+2|Quale regina d'Egitto fu alleata di Marco Antonio?|Cleopatra|Nefertiti|Hatshepsut|Berenice
+2|Chi fu il primo presidente degli Stati Uniti?|George Washington|Thomas Jefferson|Abraham Lincoln|John Adams
+3|In che anno avvenne lo sbarco in Normandia?|1944|1942|1943|1945
+3|Quale battaglia segnò la sconfitta definitiva di Napoleone?|Waterloo|Austerlitz|Lipsia|Trafalgar
+3|Chi fu proclamato re d'Italia nel 1861?|Vittorio Emanuele II|Umberto I|Carlo Alberto|Vittorio Emanuele III
+3|In che anno avvenne la breccia di Porta Pia?|1870|1861|1848|1866
+3|Quale città greca era famosa per la disciplina militare dei suoi guerrieri?|Sparta|Atene|Corinto|Tebe
+3|Chi scrisse il «Manifesto del Partito Comunista» insieme a Engels?|Karl Marx|Lenin|Lev Trockij|Hegel
+3|Come si chiamava la nave dei Padri Pellegrini (1620)?|Mayflower|Santa Maria|Victory|Endeavour
+3|Sotto quale dinastia cinese fu costruita la Città Proibita?|Ming|Han|Qing|Tang
+3|Chi fu l'ultimo re di Roma secondo la tradizione?|Tarquinio il Superbo|Numa Pompilio|Servio Tullio|Anco Marzio`,
+    sci: `1|Quante zampe ha un insetto?|6|8|4|10
+1|Qual è il pianeta più vicino al Sole?|Mercurio|Venere|Marte|Terra
+1|Quale gas ci serve per respirare?|Ossigeno|Elio|Azoto|Idrogeno
+1|A quanti gradi bolle l'acqua al livello del mare?|100 °C|90 °C|80 °C|120 °C
+1|Qual è il pianeta più grande del Sistema solare?|Giove|Saturno|Nettuno|Terra
+1|Quale organo pompa il sangue nel corpo?|Il cuore|Il fegato|I polmoni|I reni
+1|Qual è la formula chimica dell'acqua?|H₂O|CO₂|O₂|NaCl
+1|Quanti pianeti ci sono nel Sistema solare?|8|9|7|10
+2|Qual è il simbolo chimico dell'oro?|Au|Ag|Or|Go
+2|Quante ossa ha, circa, il corpo umano adulto?|206|150|306|180
+2|Chi formulò la teoria della relatività?|Albert Einstein|Isaac Newton|Galileo Galilei|Niels Bohr
+2|Quale pianeta è chiamato «pianeta rosso»?|Marte|Venere|Giove|Mercurio
+2|Qual è l'organo più grande del corpo umano?|La pelle|Il fegato|L'intestino|Il cervello
+2|Quale scienziato è legato alla mela e alla gravità?|Isaac Newton|Galileo Galilei|Keplero|Copernico
+2|Quale metallo è liquido a temperatura ambiente?|Mercurio|Piombo|Stagno|Alluminio
+2|Quanto impiega, circa, la luce del Sole ad arrivare sulla Terra?|8 minuti|8 secondi|1 ora|1 giorno
+2|Quale vitamina produce la pelle con la luce del sole?|Vitamina D|Vitamina C|Vitamina A|Vitamina B12
+2|Chi inventò la pila elettrica?|Alessandro Volta|Thomas Edison|Nikola Tesla|Luigi Galvani
+2|Qual è il simbolo chimico del sodio?|Na|So|Sd|S
+3|Quanti cromosomi ha una normale cellula umana del corpo?|46|23|48|44
+3|Qual è, circa, la velocità della luce nel vuoto?|300.000 km/s|30.000 km/s|3.000 km/s|3 milioni di km/s
+3|Qual è l'elemento più abbondante nell'universo?|Idrogeno|Elio|Ossigeno|Carbonio
+3|Qual è il gas più abbondante nell'aria?|Azoto|Ossigeno|Anidride carbonica|Argon
+3|Chi scoprì il radio e il polonio?|Marie e Pierre Curie|Ernest Rutherford|Enrico Fermi|Dmitrij Mendeleev
+3|In quale parte della cellula si trova il DNA dei cromosomi?|Nel nucleo|Nel ribosoma|Nella membrana|Nel citoplasma
+3|Qual è l'unità di misura della forza?|Newton|Joule|Watt|Pascal
+3|Quale fisico italiano guidò il primo reattore nucleare (1942)?|Enrico Fermi|Guglielmo Marconi|Ettore Majorana|Amedeo Avogadro
+3|Chi ricevette il premio Nobel nel 1909 per la telegrafia senza fili?|Guglielmo Marconi|Antonio Meucci|Alessandro Volta|Enrico Fermi
+3|Qual è il satellite più grande del Sistema solare?|Ganimede|Titano|La Luna|Europa`,
+    art: `1|Chi dipinse la Gioconda?|Leonardo da Vinci|Michelangelo|Raffaello|Caravaggio
+1|Chi scrisse la Divina Commedia?|Dante Alighieri|Francesco Petrarca|Giovanni Boccaccio|Alessandro Manzoni
+1|Chi scrisse «I promessi sposi»?|Alessandro Manzoni|Giovanni Verga|Ugo Foscolo|Italo Calvino
+1|Chi scrisse «Le avventure di Pinocchio»?|Carlo Collodi|Gianni Rodari|Edmondo De Amicis|Emilio Salgari
+1|Chi scolpì il David di marmo di Firenze (1504)?|Michelangelo|Donatello|Gian Lorenzo Bernini|Antonio Canova
+1|In quale città si trova la Torre pendente?|Pisa|Firenze|Siena|Lucca
+2|Chi dipinse «Notte stellata»?|Vincent van Gogh|Claude Monet|Paul Cézanne|Pablo Picasso
+2|Chi compose «Le quattro stagioni»?|Antonio Vivaldi|Giuseppe Verdi|Gioachino Rossini|Giacomo Puccini
+2|Chi scrisse «Romeo e Giulietta»?|William Shakespeare|Charles Dickens|Molière|Goethe
+2|Chi dipinse la volta della Cappella Sistina?|Michelangelo|Raffaello|Botticelli|Giotto
+2|Chi compose l'opera «La traviata»?|Giuseppe Verdi|Giacomo Puccini|Gioachino Rossini|Vincenzo Bellini
+2|Chi dipinse «La nascita di Venere»?|Sandro Botticelli|Tiziano|Leonardo da Vinci|Raffaello
+2|A chi la tradizione attribuisce l'«Iliade» e l'«Odissea»?|Omero|Virgilio|Sofocle|Esiodo
+2|Chi è l'autore del «Decameron»?|Giovanni Boccaccio|Dante Alighieri|Francesco Petrarca|Ludovico Ariosto
+2|In quale museo si trova la Gioconda?|Louvre|Uffizi|Prado|British Museum
+2|Chi scrisse «Il piccolo principe»?|Antoine de Saint-Exupéry|Jules Verne|Victor Hugo|Albert Camus
+2|Quale pittore spagnolo dipinse «Guernica»?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco Goya
+2|Chi compose «Il barbiere di Siviglia» (1816)?|Gioachino Rossini|Wolfgang Amadeus Mozart|Giuseppe Verdi|Gaetano Donizetti
+3|Chi scrisse «Il nome della rosa»?|Umberto Eco|Italo Calvino|Primo Levi|Leonardo Sciascia
+3|Chi scrisse «Il Gattopardo»?|Giuseppe Tomasi di Lampedusa|Luigi Pirandello|Giovanni Verga|Leonardo Sciascia
+3|Chi è l'autore dell'«Orlando furioso»?|Ludovico Ariosto|Torquato Tasso|Matteo Maria Boiardo|Luigi Pulci
+3|Quale pittore dipinse la «Vocazione di san Matteo», famosa per la luce e l'ombra?|Caravaggio|Tintoretto|Tiziano|Rembrandt
+3|Chi scrisse «Uno, nessuno e centomila»?|Luigi Pirandello|Italo Svevo|Gabriele D'Annunzio|Alberto Moravia
+3|Chi compose la Nona sinfonia con l'«Inno alla gioia»?|Ludwig van Beethoven|Johann Sebastian Bach|Franz Schubert|Johannes Brahms
+3|Chi dipinse il Cenacolo («L'ultima cena») di Milano?|Leonardo da Vinci|Raffaello|Andrea Mantegna|Giotto
+3|Chi scrisse «Cent'anni di solitudine»?|Gabriel García Márquez|Jorge Luis Borges|Pablo Neruda|Isabel Allende
+3|Chi è l'autore di «Se questo è un uomo»?|Primo Levi|Italo Calvino|Cesare Pavese|Elio Vittorini
+3|Chi progettò la cupola di Santa Maria del Fiore a Firenze?|Filippo Brunelleschi|Leon Battista Alberti|Donato Bramante|Michelangelo`,
+    spo: `1|Quanti giocatori ha in campo una squadra di calcio?|11|10|9|12
+1|In quale sport si gioca con racchetta, pallina gialla e rete su un campo in terra o erba?|Tennis|Golf|Baseball|Hockey
+1|Quanti punti vale un canestro da oltre l'arco nel basket?|3|2|4|1
+1|Ogni quanti anni si svolgono le Olimpiadi estive?|4|2|3|5
+1|Quanti sono i cerchi del simbolo olimpico?|5|4|6|7
+1|Quale corsa ciclistica assegna la maglia rosa?|Giro d'Italia|Tour de France|Vuelta|Milano-Sanremo
+1|In quale gioco si dà «scacco matto»?|Scacchi|Dama|Backgammon|Go
+1|Quante caselle ha una scacchiera?|64|81|100|49
+1|Quanto dura un tempo di una partita di calcio?|45 minuti|40 minuti|30 minuti|60 minuti
+2|In quale sport si segna una «meta»?|Rugby|Calcio|Pallavolo|Pallanuoto
+2|Quanti giocatori per squadra sono in campo nella pallavolo?|6|5|7|11
+2|In quale città si svolsero le Olimpiadi estive del 1960?|Roma|Tokyo|Londra|Città del Messico
+2|Quanti Mondiali di calcio maschili ha vinto l'Italia?|4|3|5|2
+2|In quale sport il «par» è il numero di colpi previsto per una buca?|Golf|Tennis|Cricket|Biliardo
+2|In quale sport si fa scivolare sul ghiaccio una pietra di granito?|Curling|Hockey|Bob|Biathlon
+2|Quanto è lunga una maratona?|42,195 km|40 km|21,097 km|50 km
+2|Quanti giocatori per squadra sono in campo nel basket?|5|6|7|4
+2|Quale pilota ha vinto sette titoli mondiali di Formula 1, come Lewis Hamilton?|Michael Schumacher|Ayrton Senna|Alain Prost|Sebastian Vettel
+2|Su quale superficie si gioca il torneo di Wimbledon?|Erba|Terra rossa|Cemento|Moquette
+3|In quale sport si assegna la Stanley Cup?|Hockey su ghiaccio|Football americano|Baseball|Basket
+3|Quanti pezzi ha ogni giocatore all'inizio di una partita a scacchi?|16|12|18|20
+3|In che anno l'Italia vinse i Mondiali di calcio in Germania?|2006|1982|1994|2010
+3|Quanti birilli ci sono nel bowling?|10|9|12|8
+3|In quale paese nacquero i Giochi olimpici antichi?|Grecia|Italia|Egitto|Turchia
+3|In quale sport si usa il «fioretto»?|Scherma|Tiro con l'arco|Equitazione|Canottaggio
+3|Quante carte ha un mazzo di carte napoletane?|40|52|36|54
+3|Quanti dadi si tirano nel backgammon?|2|1|3|4
+3|Quanti giocatori per squadra sono in campo nel rugby a 15?|15|13|11|12`,
+    nat: `1|Qual è l'animale terrestre più veloce?|Ghepardo|Leone|Antilope|Cavallo
+1|Qual è il mammifero più grande del mondo?|Balenottera azzurra|Elefante africano|Orca|Capodoglio
+1|Di che cosa si nutre soprattutto il panda gigante?|Bambù|Pesce|Frutta|Insetti
+1|Quante zampe ha un ragno?|8|6|10|12
+1|Come si chiama il cucciolo della pecora?|Agnello|Capretto|Vitello|Puledro
+1|Quale insetto produce il miele?|Ape|Vespa|Formica|Calabrone
+1|Che tipo di animale è la balena?|Un mammifero|Un pesce|Un rettile|Un anfibio
+1|Quale felino ha la criniera (il maschio)?|Leone|Tigre|Ghepardo|Leopardo
+1|Da quale albero cadono le ghiande?|Quercia|Pino|Castagno|Faggio
+1|Come si chiama la trasformazione del bruco in farfalla?|Metamorfosi|Muta|Fotosintesi|Migrazione
+2|Qual è l'uccello più grande del mondo?|Struzzo|Aquila reale|Emù|Condor
+2|Quanti cuori ha un polpo?|3|1|2|8
+2|Quale animale è il simbolo del WWF?|Panda gigante|Tigre|Koala|Elefante
+2|Che cosa liberano le piante con la fotosintesi?|Ossigeno|Azoto|Anidride carbonica|Metano
+2|Qual è l'animale più alto del mondo?|Giraffa|Elefante|Struzzo|Cammello
+2|In quale continente vivono allo stato selvatico i canguri?|Oceania|Africa|America del Sud|Asia
+2|Dove vive il pinguino imperatore?|In Antartide|Nell'Artico|In Groenlandia|In Islanda
+2|Quale di questi mammiferi sa volare?|Pipistrello|Scoiattolo|Topo|Talpa
+2|Quale di questi animali è un anfibio?|Rana|Lucertola|Tartaruga|Serpente
+2|Quante zampe ha un granchio, chele comprese?|10|8|6|12
+3|Quale di questi animali vive più a lungo?|Tartaruga gigante|Elefante|Cavallo|Cane
+3|Qual è il serpente più lungo del mondo?|Pitone reticolato|Anaconda verde|Cobra reale|Boa constrictor
+3|In quanti compartimenti è diviso lo stomaco di una mucca?|4|2|3|1
+3|Come si chiama la scienza che studia le piante?|Botanica|Zoologia|Geologia|Ecologia
+3|Quale di questi mammiferi depone le uova?|Ornitorinco|Koala|Canguro|Riccio
+3|Qual è l'albero più alto del mondo?|Sequoia sempreverde|Baobab|Abete rosso|Quercia
+3|Quale uccello che non vola è il simbolo della Nuova Zelanda?|Kiwi|Emù|Casuario|Nandù
+3|Quante api regine ci sono, di solito, in un alveare?|Una|Due|Dieci|Cento
+3|Come si chiama un gruppo di lupi?|Branco|Stormo|Gregge|Sciame
+3|Quale di questi animali marini può cambiare colore per mimetizzarsi?|Seppia|Medusa|Stella marina|Riccio di mare`,
+  };
+  const BANK = {};
+  for (const c of CATS) BANK[c.id] = Q[c.id].split("\n").map((l) => { const [lv, q, ...a] = l.split("|"); return { lv: +lv, q, a }; });
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1;
+  function resize() {
+    const portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.03, delay = 0, slide = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  // ---------- State ----------
+  // phases: spin (waiting), spinning, choose (crown: pick a category), question, reveal
+  let state = "menu", menu = null, clock = 0, ph = "spin";
+  let score = 0, lives = 3, streak = 0, bestStreak = 0, round = 1, gems = {}, prog = {}, used = new Set(), helps = {}, usedHelpThisRound = false;
+  let wheelA = 0, spinFrom = 0, spinTo = 0, spinT = 0, slice = 0, cur = null, timeLeft = 0, chosen = -1, removed = [], revealT = 0, fx = [], banner = null, fast = 0, answered = 0, rightCount = 0;
+  let hits = [];
+  const SLICES = [...CATS.map((c, i) => i), "crown"];   // six categories and the crown
+  function startGame() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    score = 0; lives = diff.lives; streak = 0; bestStreak = 0; round = 1; gems = {}; prog = {}; used = new Set(); fast = 0; answered = 0; rightCount = 0;
+    helps = { half: 1, time: 1, swap: 1 }; usedHelpThisRound = false;
+    ph = "spin"; cur = null; fx = [];
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+  }
+  function spin() {
+    if (state !== "play" || ph !== "spin") return;
+    ph = "spinning"; spinT = 0; spinFrom = wheelA;
+    slice = Math.floor(Math.random() * SLICES.length);
+    // the pointer is at the top: bring the middle of the slice there, after a few turns
+    const sa = TAU / SLICES.length, target = -Math.PI / 2 - (slice + 0.5) * sa + (Math.random() - 0.5) * sa * 0.6;
+    spinTo = spinFrom - (((spinFrom - target) % TAU) + TAU) % TAU - TAU * 4;
+    tone(440, 0.08);
+  }
+  function pickQuestion(catIdx) {
+    const cat = CATS[catIdx].id, w = diff.lv.slice();
+    // later rounds lean towards harder questions
+    for (let k = 1; k < round; k++) { w[0] *= 0.7; w[2] *= 1.25; }
+    const pool = BANK[cat].filter((q, i) => !used.has(cat + i));
+    if (!pool.length) { for (const k of [...used]) if (k.startsWith(cat)) used.delete(k); return pickQuestion(catIdx); }
+    const r = Math.random() * (w[0] + w[1] + w[2]), lv = r < w[0] ? 1 : r < w[0] + w[1] ? 2 : 3;
+    let cand = pool.filter((q) => q.lv === lv); if (!cand.length) cand = pool;
+    const q = cand[Math.floor(Math.random() * cand.length)], idx = BANK[cat].indexOf(q);
+    used.add(cat + idx);
+    const answers = shuffle(q.a.map((t, i) => ({ t, ok: i === 0 })));
+    cur = { cat: catIdx, q: q.q, lv: q.lv, answers };
+    timeLeft = diff.time; chosen = -1; removed = []; ph = "question";
+    tone(660, 0.08, "sine", 0.025); tone(880, 0.1, "sine", 0.025, 0.08);
+  }
+  function answer(i) {
+    if (ph !== "question" || removed.includes(i) || !cur) return;
+    chosen = i; ph = "reveal"; revealT = 0; answered++;
+    const ok = i >= 0 && cur.answers[i].ok;
+    if (ok) {
+      streak++; bestStreak = Math.max(bestStreak, streak); rightCount++;
+      const mult = 1 + 0.25 * Math.min(streak - 1, 8), pts = Math.round((100 + 12 * timeLeft) * (1 + 0.5 * (cur.lv - 1)) * mult);
+      score += pts; banner = { text: `+${nf(pts)}${mult > 1 ? `  ×${mult.toLocaleString("it-IT")}` : ""}`, col: "#7ee0a0", t: 0 };
+      if (diff.time - timeLeft < 3) { fast++; if (fast >= 5) feat("lampo"); }
+      if (streak >= 10) feat("serie");
+      const c = CATS[cur.cat].id; prog[c] = (prog[c] || 0) + 1;
+      if (prog[c] >= 3 && !gems[c]) { gems[c] = 1; banner = { text: `Gemma di ${CATS[cur.cat].name}!`, col: CATS[cur.cat].col, t: 0 }; tone(988, 0.3, "triangle", 0.035, 0.1); tone(1319, 0.4, "triangle", 0.035, 0.25); }
+      tone(784, 0.12, "triangle", 0.035); tone(1047, 0.18, "triangle", 0.035, 0.1);
+      for (let k = 0; k < 18; k++) fx.push({ x: W / 2, y: H * 0.5, vx: (Math.random() - 0.5) * 260, vy: (Math.random() - 0.8) * 220, t: 0, col: CATS[cur.cat].col });
+    } else {
+      streak = 0; lives--;
+      banner = { text: i < 0 ? "Tempo scaduto!" : "Sbagliato!", col: "#ff6a7a", t: 0 };
+      tone(220, 0.25, "sawtooth", 0.03, 0, 0.6);
+    }
+  }
+  function afterReveal() {
+    if (lives <= 0) return gameOver(false);
+    if (CATS.every((c) => gems[c.id])) {
+      score += 1000 * round; feat("corona"); if (!usedHelpThisRound) feat("senzaaiuti");
+      banner = { text: `Corona del sapere! +${nf(1000 * round)}`, col: "#ffd25a", t: 0 };
+      round++; gems = {}; prog = {}; helps = { half: 1, time: 1, swap: 1 }; usedHelpThisRound = false;
+      if (lives < diff.lives) lives++;
+      tone(523, 0.3, "triangle", 0.04); tone(659, 0.3, "triangle", 0.04, 0.15); tone(784, 0.3, "triangle", 0.04, 0.3); tone(1047, 0.5, "triangle", 0.04, 0.45);
+    }
+    ph = "spin"; cur = null;
+  }
+  function useHelp(k) {
+    if (ph !== "question" || !helps[k]) return;
+    helps[k] = 0; usedHelpThisRound = true; tone(1200, 0.08, "sine", 0.025);
+    if (k === "half") { const wrong = cur.answers.map((a, i) => (a.ok ? -1 : i)).filter((i) => i >= 0); removed = shuffle(wrong).slice(0, 2); }
+    if (k === "time") timeLeft += 10;
+    if (k === "swap") pickQuestion(cur.cat);
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt;
+    for (const f of fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 300 * dt; }
+    fx = fx.filter((f) => f.t < 1.2);
+    if (banner) { banner.t += dt; if (banner.t > 1.6) banner = null; }
+    if (state !== "play") return;
+    if (ph === "spinning") {
+      spinT += dt / 2.6; const prevSlice = Math.floor(((-wheelA - Math.PI / 2) % TAU + TAU) % TAU / (TAU / SLICES.length));
+      wheelA = spinFrom + (spinTo - spinFrom) * ease(spinT);
+      const nowSlice = Math.floor(((-wheelA - Math.PI / 2) % TAU + TAU) % TAU / (TAU / SLICES.length));
+      if (nowSlice !== prevSlice) tone(1500, 0.015, "square", 0.01);
+      if (spinT >= 1) {
+        const s = SLICES[slice];
+        if (s === "crown") { ph = "choose"; banner = { text: "Corona! Scegli tu la categoria", col: "#ffd25a", t: 0 }; tone(988, 0.2); }
+        else pickQuestion(s);
+      }
+    } else if (ph === "question") {
+      timeLeft -= dt;
+      if (timeLeft <= 3 && Math.floor(timeLeft * 2) !== Math.floor((timeLeft + dt) * 2)) tone(1000, 0.04, "square", 0.015);
+      if (timeLeft <= 0) { timeLeft = 0; answer(-1); }
+    } else if (ph === "reveal") {
+      revealT += dt; if (revealT > 1.5) afterReveal();
+    }
+  }
+
+  // ---------- Drawing ----------
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function wrap(text, maxW) {
+    const words = text.split(" "), lines = []; let line = "";
+    for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    lines.push(line); return lines;
+  }
+  function background() {
+    const g = ctx.createRadialGradient(W / 2, H * 0.35, 20, W / 2, H * 0.4, Math.max(W, H) * 0.8);
+    g.addColorStop(0, "#3a3e9a"); g.addColorStop(0.5, "#1e2460"); g.addColorStop(1, "#0c1028");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // studio light beams
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (let k = 0; k < 6; k++) {
+      const a = -Math.PI / 2 + Math.sin(clock * 0.3 + k * 1.3) * 0.6, x = W * (k + 0.5) / 6;
+      const lg = ctx.createLinearGradient(x, 0, x + Math.cos(a) * H, Math.sin(a + Math.PI) * -H); lg.addColorStop(0, "rgba(150,140,255,.08)"); lg.addColorStop(1, "rgba(150,140,255,0)");
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x - 10, 0); ctx.lineTo(x + 10, 0); ctx.lineTo(x + Math.cos(a + 0.2) * H * 1.2, H); ctx.lineTo(x + Math.cos(a - 0.2) * H * 1.2 - 80, H); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    for (let k = 0; k < 30; k++) { const x = (k * 97) % W, y = (k * 57) % H, a = 0.2 + 0.2 * Math.sin(clock * 2 + k); ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(x, y, 1.5, 1.5); }
+  }
+  function topBar() {
+    const right = W - (touchMode ? 56 : 10);
+    ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.font = "15px system-ui"; ctx.fillStyle = "#fff"; ctx.globalAlpha = 1;
+    ctx.fillText("❤️".repeat(Math.max(0, lives)) + "🤍".repeat(Math.max(0, diff.lives - lives)), 10, 20);
+    ctx.textAlign = "right"; ctx.font = "900 18px system-ui"; ctx.fillStyle = "#ffd25a"; ctx.fillText(nf(score), right, 18);
+    ctx.font = "700 10px system-ui"; ctx.fillStyle = "#c4c6e8"; ctx.fillText(`round ${round}${streak > 1 ? ` · serie ${streak}` : ""}`, right, 36);
+    // the six gems
+    const gx = W > H ? 150 : 10, gy = W > H ? 20 : 46;
+    CATS.forEach((c, i) => {
+      const x = gx + i * 26 + (W > H ? 0 : 0), got = gems[c.id], p = prog[c.id] || 0;
+      ctx.fillStyle = got ? c.col : "rgba(255,255,255,.1)"; ctx.beginPath(); ctx.moveTo(x + 10, gy - 10); ctx.lineTo(x + 20, gy); ctx.lineTo(x + 10, gy + 10); ctx.lineTo(x, gy); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = c.col; ctx.lineWidth = 1.5; ctx.stroke();
+      if (!got && p) { ctx.fillStyle = c.col; for (let k = 0; k < p; k++) ctx.fillRect(x + 3 + k * 5.5, gy + 13, 4, 3); }
+      if (got) { ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.moveTo(x + 10, gy - 7); ctx.lineTo(x + 14, gy - 2); ctx.lineTo(x + 10, gy); ctx.closePath(); ctx.fill(); }
+    });
+  }
+  function drawWheel(cx, cy, R) {
+    const n = SLICES.length, sa = TAU / n;
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.arc(4, 8, R + 10, 0, TAU); ctx.fill();
+    // the rim with lights
+    ctx.fillStyle = "#f2c45a"; ctx.beginPath(); ctx.arc(0, 0, R + 10, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#8a5a14"; ctx.beginPath(); ctx.arc(0, 0, R + 3, 0, TAU); ctx.fill();
+    for (let k = 0; k < 21; k++) { const a = k * TAU / 21, on = (Math.floor(clock * (ph === "spinning" ? 12 : 3)) + k) % 3 === 0; ctx.fillStyle = on ? "#fff8d0" : "#c89a3a"; ctx.beginPath(); ctx.arc(Math.cos(a) * (R + 6.5), Math.sin(a) * (R + 6.5), 2.4, 0, TAU); ctx.fill(); }
+    ctx.rotate(wheelA);
+    SLICES.forEach((s, i) => {
+      const col = s === "crown" ? "#ffd25a" : CATS[s].col;
+      const g = ctx.createRadialGradient(0, 0, R * 0.2, 0, 0, R); g.addColorStop(0, col); g.addColorStop(1, shade(col));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, i * sa, (i + 1) * sa); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); ctx.rotate((i + 0.5) * sa); ctx.translate(R * 0.66, 0); ctx.rotate(Math.PI / 2);
+      ctx.font = `${R * 0.22}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s === "crown" ? "👑" : CATS[s].ic, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
+    // hub and pointer
+    const hg = ctx.createRadialGradient(cx - 6, cy - 6, 2, cx, cy, R * 0.22); hg.addColorStop(0, "#fff"); hg.addColorStop(1, "#c8a0ff");
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx, cy, R * 0.2, 0, TAU); ctx.fill(); ctx.strokeStyle = "#5a3ad8"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#5a3ad8"; ctx.font = `900 ${R * 0.11}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(ph === "spin" ? "GIRA" : "", cx, cy + 1);
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#2a1a6a"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy - R + 8); ctx.lineTo(cx - 12, cy - R - 16); ctx.lineTo(cx + 12, cy - R - 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  function shade(hex) { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.round(v * 0.62).toString(16).padStart(2, "0"); return "#" + f(n >> 16 & 255) + f(n >> 8 & 255) + f(n & 255); }
+  function button(x, y, w, h, label, col, fn, opts = {}) {
+    ctx.fillStyle = "rgba(0,0,0,.3)"; rr(x, y + 4, w, h, 14); ctx.fill();
+    ctx.fillStyle = col; rr(x, y, w, h, 14); ctx.fill();
+    if (opts.stroke) { ctx.strokeStyle = opts.stroke; ctx.lineWidth = 3; ctx.stroke(); }
+    ctx.fillStyle = opts.text || "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    let size = opts.size || 15; ctx.font = `800 ${size}px system-ui`;
+    const lines = wrap(label, w - 18);
+    if (lines.length > 2) { size -= 2; ctx.font = `800 ${size}px system-ui`; }
+    const ls = wrap(label, w - 18).slice(0, 3), lh = size + 2;
+    ls.forEach((l, k) => ctx.fillText(l, x + w / 2, y + h / 2 + (k - (ls.length - 1) / 2) * lh + 1));
+    if (fn) hits.push({ x, y, w, h, fn });
+  }
+  function drawQuestion() {
+    const portrait = H > W, c = CATS[cur.cat];
+    // the card with the question
+    const cx = portrait ? 14 : 16, cy = portrait ? 70 : 46, cw = W - cx * 2, ch = portrait ? 190 : 110;
+    ctx.fillStyle = "rgba(0,0,0,.35)"; rr(cx, cy + 5, cw, ch, 18); ctx.fill();
+    ctx.fillStyle = "#f8f6ff"; rr(cx, cy, cw, ch, 18); ctx.fill();
+    ctx.fillStyle = c.col; rr(cx, cy, cw, 30, [18, 18, 0, 0]); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "800 13px system-ui"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(`${c.ic}  ${c.name}`, cx + 12, cy + 15);
+    ctx.textAlign = "right"; ctx.font = "700 11px system-ui"; ctx.fillText("★".repeat(cur.lv) + "☆".repeat(3 - cur.lv), cx + cw - 12, cy + 15);
+    let size = portrait ? 19 : 17; ctx.font = `800 ${size}px system-ui`;
+    let lines = wrap(cur.q, cw - 30);
+    while (lines.length > (portrait ? 5 : 3) && size > 12) { size--; ctx.font = `800 ${size}px system-ui`; lines = wrap(cur.q, cw - 30); }
+    ctx.fillStyle = "#1e1a40"; ctx.textAlign = "center";
+    const top = cy + 30 + (ch - 30) / 2 - (lines.length - 1) * (size + 4) / 2;
+    lines.forEach((l, k) => ctx.fillText(l, W / 2, top + k * (size + 4)));
+    // the time bar
+    const ty = cy + ch + 10, frac = clamp(timeLeft / diff.time);
+    ctx.fillStyle = "rgba(255,255,255,.15)"; rr(cx, ty, cw, 10, 5); ctx.fill();
+    ctx.fillStyle = frac < 0.25 ? "#ff6a7a" : frac < 0.5 ? "#ffd25a" : "#7ee0a0"; rr(cx, ty, cw * Math.min(1, frac), 10, 5); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "800 11px system-ui"; ctx.textAlign = "right"; ctx.fillText(`${Math.ceil(timeLeft)} s`, cx + cw, ty + 22);
+    // answers
+    const ay = ty + 30, gap = 10;
+    const layout = portrait ? cur.answers.map((_, i) => ({ x: cx, y: ay + i * (54 + gap), w: cw, h: 54 }))
+      : cur.answers.map((_, i) => ({ x: cx + (i % 2) * (cw / 2 + gap / 2), y: ay + Math.floor(i / 2) * (52 + gap), w: cw / 2 - gap / 2, h: 52 }));
+    const letters = ["A", "B", "C", "D"];
+    cur.answers.forEach((a, i) => {
+      const r = layout[i]; if (removed.includes(i)) { ctx.fillStyle = "rgba(255,255,255,.06)"; rr(r.x, r.y, r.w, r.h, 14); ctx.fill(); return; }
+      let col = "#4a4ec8", stroke = null;
+      if (ph === "reveal") { if (a.ok) col = "#3aa860"; else if (i === chosen) col = "#d84a5a"; else col = "#3a3e7a"; }
+      if (ph === "reveal" && a.ok && Math.floor(revealT * 6) % 2 === 0) stroke = "#fff";
+      button(r.x, r.y, r.w, r.h, `${letters[i]}. ${a.t}`, col, ph === "question" ? () => answer(i) : null, { stroke, size: 15 });
+    });
+    // help cards
+    const hy = layout[3].y + layout[3].h + (portrait ? 18 : 10), hw = portrait ? (cw - 20) / 3 : 110;
+    const hx0 = portrait ? cx : W / 2 - (hw * 3 + 20) / 2;
+    [["half", "50:50"], ["time", "+10 s"], ["swap", "Cambia"]].forEach(([k, label], i) => {
+      if (hy + 34 > H - 4) return;
+      const on = helps[k] && ph === "question";
+      button(hx0 + i * (hw + 10), hy, hw, 32, label, on ? "#6a3ad8" : "rgba(255,255,255,.1)", on ? () => useHelp(k) : null, { size: 13, text: on ? "#fff" : "rgba(255,255,255,.35)" });
+    });
+  }
+  function drawSpin() {
+    const portrait = H > W, R = portrait ? 132 : 128, cx = portrait ? W / 2 : 190, cy = portrait ? 290 : 196;
+    drawWheel(cx, cy, R);
+    hits.push({ x: cx - R, y: cy - R, w: R * 2, h: R * 2, fn: spin });
+    const tx = portrait ? W / 2 : 480, ty = portrait ? 470 : 110;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (ph === "spin") { button(tx - 90, ty, 180, 50, "GIRA LA RUOTA", "#f2b23a", spin, { text: "#2a1a02", size: 17 }); }
+    if (ph === "choose") {
+      ctx.font = "800 14px system-ui"; ctx.fillStyle = "#ffd25a"; ctx.fillText("Scegli la categoria", tx, ty - 8);
+      const left = CATS.map((c, i) => ({ c, i })).filter(({ c }) => !gems[c.id]), list = left.length ? left : CATS.map((c, i) => ({ c, i }));
+      list.forEach(({ c, i }, k) => { const cols = portrait ? 2 : 2, bw = portrait ? 160 : 150, bx = tx - bw - 5 + (k % cols) * (bw + 10), by = ty + 10 + Math.floor(k / cols) * 44; button(bx, by, bw, 38, `${c.ic} ${c.name}`, c.col, () => pickQuestion(i), { size: 13 }); });
+    }
+    // what each gem needs
+    if (ph !== "choose") {
+      ctx.font = `600 ${portrait ? 11 : 10}px system-ui`; ctx.fillStyle = "#c4c6e8";
+      const y = portrait ? 540 : 180;
+      ctx.fillText("3 risposte giuste in una categoria = la sua gemma", tx, y);
+      ctx.fillText("6 gemme = la corona e un round più difficile", tx, y + 16);
+      const aid = Object.entries(helps).filter(([, v]) => v).length;
+      ctx.fillText(`Aiuti: ${aid ? ["50:50", "+10 s", "Cambia"].filter((_, i) => helps[["half", "time", "swap"][i]]).join(" · ") : "finiti per questo round"}`, tx, y + 32);
+    }
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    hits = [];
+    background();
+    if (state === "menu") { drawWheel(W / 2, H / 2, Math.min(W, H) * 0.36); return; }
+    topBar();
+    if (ph === "question" || ph === "reveal") drawQuestion(); else drawSpin();
+    for (const f of fx) { ctx.globalAlpha = clamp(1.2 - f.t); ctx.fillStyle = f.col; ctx.fillRect(f.x - 3, f.y - 3, 6, 6); }
+    ctx.globalAlpha = 1;
+    if (banner) {
+      ctx.globalAlpha = clamp(Math.min(banner.t * 6, (1.6 - banner.t) * 3)); ctx.font = "900 22px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const by = ph === "question" || ph === "reveal" ? (H > W ? H - 26 : 32) : (H > W ? 64 : 60);
+      ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,10,40,.8)"; ctx.strokeText(banner.text, W / 2, by); ctx.fillStyle = banner.col; ctx.fillText(banner.text, W / 2, by);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // ---------- Game over ----------
+  function gameOver(quit) {
+    if (state === "over") return;
+    state = "over";
+    if (!quit) [392, 330, 262].forEach((f, i) => tone(f, 0.3, "triangle", 0.04, i * 0.15));
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    menu = () => showOverlay(
+      `<h2${quit ? "" : ' class="lose"'}>${quit ? "PARTITA FINITA" : "FINE DELLE VITE"}</h2>
+       <p>${rightCount} risposte giuste su ${answered} · serie migliore ${bestStreak} · round ${round}</p>
+       <p class="gems">${CATS.map((c) => (gems[c.id] ? c.ic : "▫️")).join(" ")}</p>
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>DI NUOVO</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1><span>TELEFONINO · QUIZ</span>La Ruota dei Saperi</h1>
+       <p>Gira la ruota: esce una delle sei categorie (geografia, storia, scienza, arte e lettere, sport e giochi, natura) o la corona, che ti lascia scegliere. Rispondi prima che scada il tempo: tre risposte giuste in una categoria valgono la sua gemma, e con tutte e sei vinci la corona e passi a un round più difficile. Le risposte di fila moltiplicano i punti.</p>
+       <p class="muted help">${touchMode ? "Tocca la ruota per girarla e la risposta giusta." : "Spazio o clic per girare · 1–4 per rispondere · 5 50:50 · 6 +10 s · 7 cambia domanda · P pausa."}</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>COMINCIA</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">La domanda resta coperta finché non torni.</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-start]")) { startGame(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") togglePause(); });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state !== "play") return;
+    const p = toCanvas(e);
+    for (let k = hits.length - 1; k >= 0; k--) { const h = hits[k]; if (p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h) { h.fn(); return; } }
+  });
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state !== "play" || e.repeat) return;
+    if ((e.key === " " || e.key === "Enter") && ph === "spin") { e.preventDefault(); spin(); return; }
+    if (ph === "question" && /^[1-4]$/.test(e.key)) answer(+e.key - 1);
+    if (ph === "question" && e.key === "5") useHelp("half");
+    if (ph === "question" && e.key === "6") useHelp("time");
+    if (ph === "question" && e.key === "7") useHelp("swap");
+    if (ph === "choose" && /^[1-6]$/.test(e.key)) { const left = CATS.map((c, i) => i).filter((i) => !gems[CATS[i].id]); const list = left.length ? left : CATS.map((c, i) => i); const i = list[+e.key - 1]; if (i !== undefined) pickQuestion(i); }
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    if (state === "paused") { ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); background(); }
+    else draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="saperi-best-" data-kind="score"></script>
+</body>
+</html>
