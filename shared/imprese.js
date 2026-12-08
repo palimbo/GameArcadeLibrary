@@ -9,6 +9,13 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "rune-best-": [   // frecce-e-rune
+      { id: "guardiano", name: "Primo guardiano", desc: "Sconfiggi un guardiano" },
+      { id: "intatto", name: "Senza un graffio", desc: "Sconfiggi un guardiano senza essere colpito nella sua stanza" },
+      { id: "dieci", name: "Dieci stanze", desc: "Supera la decima stanza della prima terra" },
+      { id: "terra", name: "Terra nuova", desc: "Finisci tutte e quindici le stanze di una terra" },
+      { id: "arsenale", name: "Arsenale", desc: "Raccogli otto rune diverse nella stessa partita" },
+    ],
     "abisso-best-": [   // abisso-di-cenere
       { id: "guardiano", name: "Primo guardiano", desc: "Sconfiggi il guardiano del piano 5" },
       { id: "leggendario", name: "Oro dell'Abisso", desc: "Trova un oggetto leggendario" },
