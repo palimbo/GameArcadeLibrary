@@ -659,6 +659,7 @@
   }
   function alertPack(m) { for (const o of mons) if (!o.dead && dist(o, m) < 5) o.aggro = true; m.aggro = true; }
   function killMon(m) {
+    if (P) P.mp = Math.min(S.mana, P.mp + S.mana * 0.04 + 2);
     m.dead = true; m.deadT = 0; H.kills++; sfx.die();
     gainXP(m.xp);
     if (S.sp.has("sangue")) P.hp = Math.min(S.life, P.hp + S.life * 0.03);
@@ -712,7 +713,7 @@
     const C = CLASSES[H.cls], sk = C.skills[i], rank = H.ranks[i];
     if (!rank) { toast(`${sk.name} si sblocca al livello ${sk.lvl}`, "#a8998a"); return; }
     if (P.cds[i] > 0) return;
-    if (P.mp < sk.cost) { toast("Non hai abbastanza mana", "#7c98ff"); tone(160, 0.1); return; }
+    if (P.mp < sk.cost) { toast("Mana finito: usa l'attacco base (gratis) o aspetta che si ricarichi", "#7c98ff"); tone(160, 0.1); return; }
     const a = aimPoint(), mult = sk.mult * (1 + 0.12 * (rank - 1));
     const ang = Math.atan2(a.y - P.y, a.x - P.x);
     let ok = true;
@@ -775,6 +776,13 @@
     projs.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, kind, mult, skill, life: 1.2, hero: true, hitSet: new Set() });
     if (kind !== "fire") sfx.shoot();
   }
+  function attackNearest() {
+    if (state !== "play" || P.dead) return;
+    if (P.tgt && P.tgt.T && !P.tgt.dead && dist(P.tgt, P) < 9) return;
+    let best = null, bd = 9;
+    for (const m of mons) if (!m.dead && M.explored[Math.floor(m.y) * N + Math.floor(m.x)] && dist(m, P) < bd && lineClear(P.x, P.y, m.x, m.y)) { bd = dist(m, P); best = m; }
+    if (best) { P.tgt = best; P.path = []; holdGoal = null; } else toast("Nessun nemico qui vicino", "#a8998a");
+  }
   function usePotion() {
     if (state !== "play" || P.dead) return;
     if (H.potions <= 0) { toast("Nessuna pozione: comprane dallo zaino", "#a8998a"); return; }
@@ -796,7 +804,7 @@
     for (const k in P.buffs) if (P.buffs[k] > 0) { P.buffs[k] -= dt; if (P.buffs[k] <= 0) { P.buffs[k] = 0; changed = true; } }
     if (changed) recalc();
     for (let i = 0; i < 3; i++) P.cds[i] = Math.max(0, P.cds[i] - dt);
-    P.hp = Math.min(S.life, P.hp + S.regen * dt); P.mp = Math.min(S.mana, P.mp + S.mana * 0.035 * dt);
+    P.hp = Math.min(S.life, P.hp + S.regen * dt); P.mp = Math.min(S.mana, P.mp + (2 + S.mana * 0.05) * dt);
     if (P.potion > 0) { const k = Math.min(dt, P.potion); P.potion -= k; P.hp = Math.min(S.life, P.hp + S.life * 0.5 * k / 1.2); }
     P.hurt = Math.max(0, P.hurt - dt); P.atk = Math.max(0, P.atk - dt); P.swing = Math.max(0, P.swing - dt);
     // holding the pointer on the floor keeps walking towards it
@@ -845,6 +853,12 @@
         if (P.tgt && !P.tgt.T && dist(P.tgt, P) < 1.1) { interact(P.tgt); P.tgt = null; P.path = []; }
       }
       reveal();
+    }
+    // standing still with a monster at hand: fight back on your own (with the free attack)
+    if (!P.tgt && !P.path.length && !holdGoal && !P.dash) {
+      let best = null, bd = S.range < 2 ? 2.2 : S.range;
+      for (const m of mons) if (!m.dead && m.aggro && dist(m, P) < bd && lineClear(P.x, P.y, m.x, m.y)) { bd = dist(m, P); best = m; }
+      if (best) P.tgt = best;
     }
     // automatic pick up of gold and potions walked over; items when there is room
     for (const d of drops) { d.t += dt; if (!d.taken && dist(d, P) < 0.65 && (d.gold || d.potion || (d.item && H.inv.length < 24 && d.auto !== false))) interact(d); }
@@ -1302,9 +1316,13 @@
   const mini = document.createElement("canvas"), mx = mini.getContext("2d");
   function layoutHUD() {
     const land = W > H2;
-    const r = land ? 21 : 25, y = H2 - (land ? 30 : 42);
-    const xs = land ? [W - 140, W - 88, W - 36, W - 192] : [W - 172, W - 112, W - 52, W - 232];
-    return { land, r, y, skills: [0, 1, 2].map((i) => ({ x: xs[i], y })), potion: { x: xs[3], y }, bars: land ? { x: 10, y: H2 - 40, w: 170 } : { x: 12, y: H2 - 128, w: 200 } };
+    const r = land ? 20 : 24;
+    // the big free attack button in the corner, the three skills around it, the potion
+    if (land) {
+      const y = H2 - 30;
+      return { land, r, y, attack: { x: W - 40, y: H2 - 40, r: 28 }, skills: [{ x: W - 108, y }, { x: W - 156, y }, { x: W - 204, y }], potion: { x: W - 252, y }, bars: { x: 10, y: H2 - 40, w: 170 } };
+    }
+    return { land, r, y: H2 - 42, attack: { x: W - 52, y: H2 - 56, r: 34 }, skills: [{ x: W - 132, y: H2 - 40 }, { x: W - 116, y: H2 - 104 }, { x: W - 58, y: H2 - 136 }], potion: { x: W - 192, y: H2 - 40 }, bars: { x: 12, y: H2 - 128, w: 180 } };
   }
   function drawHUD() {
     ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
@@ -1361,9 +1379,17 @@
     ctx.font = "800 10px system-ui"; ctx.fillStyle = "#fff"; ctx.fillText(`${H.potions}`, pp.x + L.r * 0.6, pp.y + L.r * 0.6);
     if (!touchMode) { ctx.fillStyle = "#a8998a"; ctx.font = "700 8px system-ui"; ctx.fillText("Q", pp.x - L.r * 0.6, pp.y + L.r * 0.6); }
     hits.push({ x: pp.x - L.r, y: pp.y - L.r, w: L.r * 2, h: L.r * 2, fn: usePotion });
+    // the attack: free, on the nearest enemy
+    const A = L.attack, aim = iconImg(H.cls, "#f0dcc0");
+    const ag = ctx.createRadialGradient(A.x, A.y - A.r * 0.3, 2, A.x, A.y, A.r + 2); ag.addColorStop(0, "#5a2a1e"); ag.addColorStop(1, "#1a0c0a");
+    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(A.x, A.y, A.r + 2, 0, TAU); ctx.fill();
+    ctx.strokeStyle = P.tgt && P.tgt.T ? "#ffcf7a" : "#c8a050"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.x, A.y, A.r, 0, TAU); ctx.stroke();
+    if (aim.complete) ctx.drawImage(aim, A.x - A.r * 0.75, A.y - A.r * 0.75, A.r * 1.5, A.r * 1.5);
+    if (!touchMode) { ctx.font = "800 9px system-ui"; ctx.fillStyle = "#a8998a"; ctx.fillText("Spazio", A.x, A.y + A.r - 7); }
+    hits.push({ x: A.x - A.r - 4, y: A.y - A.r - 4, w: A.r * 2 + 8, h: A.r * 2 + 8, fn: attackNearest });
     // stairs within reach
     if (near(M.stairs, 1.4) && M.stairs.open) {
-      const text = `▼ Scendi al piano ${floorN + 1}${touchMode ? "" : " (Invio)"}`, y = L.land ? H2 - 74 : H2 - 166;
+      const text = `▼ Scendi al piano ${floorN + 1}${touchMode ? "" : " (Invio)"}`, y = L.land ? H2 - 76 : H2 - 186;
       ctx.font = "700 12px Georgia, serif"; const w = ctx.measureText(text).width + 24;
       ctx.fillStyle = "rgba(30,12,8,.9)"; ctx.strokeStyle = "#c8a050"; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, y - 13, w, 26, 6); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#f0dcc0"; ctx.fillText(text, W / 2, y + 0.5);
@@ -1379,7 +1405,7 @@
     ctx.globalAlpha = 1;
     if (H.lvl === 1 && H.xp < 30 && floorN === 1) {
       ctx.font = "600 11px system-ui"; ctx.fillStyle = `rgba(240,220,192,${0.6 + 0.3 * Math.sin(clock * 3)})`;
-      ctx.fillText(touchMode ? "Tocca il pavimento per camminare, un nemico per attaccarlo" : "Clic per camminare e attaccare · 1 2 3 abilità · Q pozione · I zaino", W / 2, L.land ? H2 - 74 : H2 - 166);
+      ctx.fillText(touchMode ? "Il pulsante grande attacca: è gratis, senza mana" : "Clic per camminare e attaccare · Spazio attacca · 1 2 3 abilità · Q pozione · I zaino", W / 2, L.land ? H2 - 76 : H2 - 186);
     }
   }
   function drawMinimap(x, y, w) {
@@ -1514,7 +1540,7 @@
     showOverlay(
       `<h1><span>TELEFONINO · AVVENTURA</span>Abisso di Cenere</h1>
        <p>Sotto la città in rovina si apre l'Abisso: piani di cripte che non finiscono mai, pieni di mostri e di tesori. Scendi, diventa più forte e trova oggetti sempre migliori. Ogni cinque piani un guardiano sbarra la strada.</p>
-       <p class="muted help">${touchMode ? "Tocca il pavimento per camminare e un nemico per attaccarlo; le abilità sono in basso a destra." : "Clic per camminare e attaccare · 1 2 3 abilità (verso il mouse) · Q pozione · I zaino · P pausa."} L'eroe resta salvato.</p>
+       <p class="muted help">${touchMode ? "Tocca il pavimento per camminare; il pulsante grande in basso a destra attacca il nemico più vicino ed è gratis (anche toccare un nemico lo attacca). Le abilità tonde usano il mana." : "Clic per camminare e attaccare · Spazio attacca il più vicino · 1 2 3 abilità (verso il mouse) · Q pozione · I zaino · P pausa."} L'eroe resta salvato.</p>
        ${difficultyHTML()}${classes}${state2}${waypointHTML()}
        <button class="start" data-start>${H ? "ENTRA NELL'ABISSO" : "COMINCIA"}</button>
        ${H ? `<button type="button" class="reset" data-reset>Nuovo eroe (cancella ${CLASSES[H.cls].name.toLowerCase()} di ${DIFFICULTIES[difficulty].label.toLowerCase()})</button>` : ""}`);
@@ -1629,6 +1655,7 @@
     if (state !== "play") return;
     if (/^[123]$/.test(e.key)) cast(+e.key - 1);
     if (e.key === "q" || e.key === "Q") keys.q = true;
+    if (e.key === " ") { e.preventDefault(); attackNearest(); }
     if (e.key === "Enter") keys.Enter = true;
   });
   window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);

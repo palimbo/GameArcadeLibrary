@@ -11,6 +11,8 @@ Un'avventura con bottino per la scheda **Telefonino**, con le dinamiche classich
 
 La grafica segue la skill del progetto *stile-dark-fantasy* (`.claude/skills/stile-dark-fantasy/`): tutto è buio tranne quello che le torce, l'eroe e gli incantesimi illuminano.
 
+L'**attacco base è gratis**: non usa mana. Il pulsante grande in basso a destra (o Spazio) attacca il nemico più vicino, e l'eroe fermo risponde da solo ai mostri che lo attaccano; il mana serve solo alle abilità e si ricarica col tempo e a ogni nemico ucciso.
+
 Comandi: tocco o clic sul pavimento per camminare, su un nemico per attaccarlo, su oggetti, scrigni e scale per raggiungerli (tenendo premuto l'eroe segue il dito). Abilità e pozione con i pulsanti in basso a destra; con la tastiera 1, 2, 3 (verso il mouse, clic destro per la prima), Q pozione, I zaino, Invio per scendere, P pausa.
 
 Per giocare apri [`index.html`](index.html) nel browser, oppure scegli il gioco dalla Sala Giochi (`index.html` nella cartella principale).
