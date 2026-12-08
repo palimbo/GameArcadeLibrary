@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cucciolo-best-": [   // il-mio-cucciolo
+      { id: "adulto", name: "È cresciuto!", desc: "Fai diventare adulto il tuo cucciolo" },
+      { id: "felice", name: "Felice come una pasqua", desc: "Porta pancia, pulizia, allegria ed energia sopra il 90% tutte insieme" },
+      { id: "stelle", name: "Pioggia di stelle", desc: "Prendi 30 stelle in una partita alle stelle" },
+      { id: "guardaroba", name: "Guardaroba completo", desc: "Compra tutti e quattro i cappelli" },
+    ],
     "tratt-best-": [   // trattoria-di-corsa
       { id: "pienone", name: "Pienone", desc: "Riempi tutti i tavoli della sala nello stesso momento" },
       { id: "perfetta", name: "Giornata perfetta", desc: "Supera un giorno senza che nessun cliente se ne vada arrabbiato" },
