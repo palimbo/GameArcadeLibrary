@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Il Fuoco di Valfonda</title>
+<style>
+  :root {
+    --bg: #1a1410;
+    --fg: #f6eedc;
+    --muted: #cfc2a6;
+    --gold: #ffc85a;
+    --red: #ff7a5a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(ellipse at 50% 30%, #3a2a1c, #120c08 75%);
+    color: var(--fg);
+    font-family: Georgia, "Times New Roman", serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; touch-action: none; border-radius: 10px; box-shadow: 0 0 0 2px #4a3620, 0 12px 44px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(244, 232, 210, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 14, 10, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 9.5vw, 54px); font-weight: 700; line-height: 1.05; color: #ffe9b8;
+    text-shadow: 0 0 18px rgba(255,150,40,.6), 0 3px 0 #7a3a10; }
+  #overlay h1 span { display: block; font: 700 .3em system-ui, sans-serif; letter-spacing: 6px; color: var(--gold); text-shadow: none; margin-bottom: 10px; }
+  #overlay h2 { font-size: clamp(24px, 6.5vw, 38px); font-weight: 700; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(14px, 3.5vw, 17px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); font-family: system-ui, sans-serif; font-size: clamp(12px, 3.2vw, 14px); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,232,210,0.3); border-radius: 12px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1402; background: linear-gradient(#ffe0a0, #f2a03a); padding: 11px 32px; box-shadow: 0 4px 0 #a8580a; }
+  #overlay .ends { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 520px; font: 13px system-ui, sans-serif; }
+  #overlay .ends span { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.07); color: var(--muted); }
+  #overlay .ends span.got { background: rgba(255,200,90,.18); color: var(--gold); }
+  #overlay table { font: 14px system-ui, sans-serif; border-collapse: collapse; }
+  #overlay td { padding: 2px 10px; text-align: left; }
+  #overlay td + td { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Il Fuoco di Valfonda: an illustrated story with choices (a "librogame") for the "Telefonino" shelf.
+// The village fire has gone out: climb the Grey Mountain and bring back a flame before nightfall.
+// Energy, hours of daylight, coins and items; some choices need an item, some are decided by two dice.
+// Seven endings; the score depends on the ending and on what is left at the end.
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "12 di energia, 16 ore di luce, +1 ai dadi", energy: 12, hours: 16, mod: 1 },
+    normale:   { label: "NORMALE",   color: "#ffd25a", desc: "10 di energia, 14 ore di luce", energy: 10, hours: 14, mod: 0 },
+    difficile: { label: "DIFFICILE", color: "#ff6a7a", desc: "8 di energia, 12 ore di luce, −1 ai dadi", energy: 8, hours: 12, mod: -1 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "bivi-difficulty", ENDS_KEY = "bivi-finali";
+  const bestKey = (id) => `bivi-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  const ITEMS = {
+    lanterna: ["🏮", "lanterna"], pane: ["🍞", "pane"], corda: ["🪢", "corda"], erba: ["🌿", "erba medica"], fischietto: ["📯", "fischietto"],
+    mappa: ["🗺️", "mappa delle grotte"], moneta: ["🏅", "moneta antica"], amuleto: ["🔴", "amuleto di pietra rossa"], flauto: ["🎶", "flauto di legno"], chiave: ["🗝️", "chiave di ferro"],
+  };
+  const TREASURES = ["mappa", "moneta", "amuleto", "flauto", "chiave"];
+
+  // ---------- The story ----------
+  // node: scene, text, fx {energy, gold, hours, add:[items], take:[items], flag}, free (no hour spent), end {title, value},
+  // choices [{t, go | auto(S), need: item, cost: coins, take: item, hide(S), test: {n, ok, ko}}]
+  const has = (S, i) => S.items.has(i);
+  const STORY = {
+    inizio: { scene: "villaggio", free: true, fx: { add: ["lanterna", "pane"], gold: 3 },
+      text: "A Valfonda il Fuoco della piazza non si è mai spento da cent'anni. Stamattina è cenere fredda. La vecchia Tessa ti mette in mano una lanterna vuota: «Solo la Fornace sulla Montagna Grigia può riaccenderlo. Torna prima che cali la notte.» Nella bisaccia hai un pane e tre monete.",
+      choices: [{ t: "Passa dal mercato prima di partire", go: "mercato" }, { t: "Parti subito per il bosco dei Faggi", go: "bosco" }, { t: "Scendi al fiume: più lungo, ma tranquillo", go: "fiume" }] },
+    mercato: { scene: "mercato", text: "Al mercato c'è un solo banco aperto. Il merciaio, un ometto con un cappello enorme, ti mostra la sua merce e intanto chiacchiera senza sosta.",
+      choices: [
+        { t: "Compra una corda (2 monete)", cost: 2, go: "compra_corda", hide: (S) => has(S, "corda") },
+        { t: "Compra un'erba medica (1 moneta)", cost: 1, go: "compra_erba", hide: (S) => has(S, "erba") },
+        { t: "Ascolta le chiacchiere del merciaio", go: "voci", hide: (S) => S.flags.has("voci") },
+        { t: "Parti per il bosco", go: "bosco" }, { t: "Parti per il fiume", go: "fiume" }] },
+    compra_corda: { scene: "mercato", free: true, fx: { add: ["corda"] }, text: "Una corda robusta, lunga venti braccia. «Lassù serve sempre», dice il merciaio.", choices: [{ t: "Torna al banco", go: "mercato_b" }] },
+    compra_erba: { scene: "mercato", free: true, fx: { add: ["erba"] }, text: "Un mazzetto di erba medica. «Se ti senti mancare, masticala», ti spiega il merciaio. Ti rimetterà in piedi una volta.", choices: [{ t: "Torna al banco", go: "mercato_b" }] },
+    voci: { scene: "mercato", free: true, fx: { add: ["fischietto"], flag: "voci" },
+      text: "«Lassù, nella Fornace, dorme la Salamandra di brace. Non dà il fuoco a chi lo pretende: vuole un dono che scaldi... o una cosa bella. E nel bosco ci sono i lupi!» Ti regala un vecchio fischietto: «Fischia forte e scapperanno.»",
+      choices: [{ t: "Torna al banco", go: "mercato_b" }] },
+    bosco: { scene: "bosco", text: "Il bosco dei Faggi è silenzioso. Il sentiero si divide: a sinistra sale verso una capanna da cui esce un filo di fumo, a destra scende fra i rovi, verso ululati lontani. È la via più corta.",
+      choices: [{ t: "Sali verso la capanna", go: "capanna" }, { t: "Taglia per i rovi", go: "lupi" }] },
+    capanna: { scene: "capanna", text: "Un eremita con la barba piena di foglie ti apre la porta. «La montagna inganna, viaggiatore. Indovina e ti darò la mappa delle grotte. Ha i denti ma non morde, e apre senza essere una bocca. Che cos'è?»",
+      choices: [{ t: "Una chiave", go: "capanna_si" }, { t: "Un pettine", go: "capanna_no" }, { t: "Una sega", go: "capanna_no" }] },
+    capanna_si: { scene: "capanna", fx: { add: ["mappa"], energy: 2 }, text: "«Giusto!» L'eremita ti dà la mappa delle grotte, disegnata su una pelle di capra, e una tazza di tè bollente che ti scalda fino alle dita dei piedi.",
+      choices: [{ t: "Prosegui verso il ponte di corda", go: "ponte" }, { t: "Vai alle grotte con la mappa", go: "grotta" }] },
+    capanna_no: { scene: "capanna", fx: { energy: 1 }, text: "L'eremita scuote la testa: «Era una chiave.» Ti offre lo stesso un tè caldo, ma la mappa resta appesa al chiodo.",
+      choices: [{ t: "Prosegui verso il ponte di corda", go: "ponte" }, { t: "Vai alle grotte", go: "grotta" }] },
+    lupi: { scene: "lupi", fx: { energy: -1 }, text: "Fra i rovi ti graffi le gambe. Poi, nel buio fra i tronchi, due occhi gialli. Quattro. Sei. Un branco di lupi ti circonda, a testa bassa.",
+      choices: [{ t: "Soffia nel fischietto", need: "fischietto", go: "lupi_fischio" }, { t: "Lancia loro il pane", need: "pane", take: "pane", go: "lupi_pane" }, { t: "Corri verso un albero", test: { n: 8, ok: "lupi_albero", ko: "lupi_morso" } }] },
+    lupi_fischio: { scene: "bosco", fx: { add: ["moneta"], gold: 2 }, text: "Il fischio è così acuto che i lupi scappano guaiolando. Nella loro tana, fra le ossa, luccica una moneta antica con un drago inciso, e accanto due monete d'argento.",
+      choices: [{ t: "Prosegui verso il ponte di corda", go: "ponte" }, { t: "Prendi la via delle grotte", go: "grotta" }] },
+    lupi_pane: { scene: "bosco", text: "I lupi si azzuffano per il pane e si dimenticano di te. Ti allontani in punta di piedi.",
+      choices: [{ t: "Prosegui verso il ponte di corda", go: "ponte" }, { t: "Prendi la via delle grotte", go: "grotta" }] },
+    lupi_albero: { scene: "bosco", fx: { hours: -1 }, text: "Ti arrampichi su un faggio appena in tempo. I lupi girano sotto di te per un'ora buona, poi si stancano e se ne vanno.",
+      choices: [{ t: "Scendi e prosegui verso il ponte", go: "ponte" }] },
+    lupi_morso: { scene: "lupi", fx: { energy: -3 }, text: "Un lupo ti morde la caviglia prima che tu riesca a salire sul faggio. Resti lassù finché il branco si allontana, poi riparti zoppicando.",
+      choices: [{ t: "Prosegui verso il ponte", go: "ponte" }] },
+    fiume: { scene: "fiume", text: "Il fiume Lento scorre largo e verde. Un traghettatore dorme sulla sua barca; più a monte, una fila di sassi forma un guado. Fra le canne qualcosa si muove con la corrente.",
+      choices: [{ t: "Sveglia il traghettatore (2 monete)", cost: 2, go: "traghetto" }, { t: "Attraversa il guado", test: { n: 7, ok: "guado_si", ko: "guado_no" } }, { t: "Guarda fra le canne", go: "canneto", hide: (S) => has(S, "flauto") }] },
+    canneto: { scene: "fiume", free: true, fx: { add: ["flauto"] }, text: "Fra le canne è incagliata una cesta. Dentro, avvolto in un panno, c'è un flauto di legno intagliato. Soffi piano: ha un suono dolcissimo.",
+      choices: [{ t: "Sveglia il traghettatore (2 monete)", cost: 2, go: "traghetto" }, { t: "Attraversa il guado", test: { n: 7, ok: "guado_si", ko: "guado_no" } }] },
+    traghetto: { scene: "fiume", text: "Il traghettatore rema e racconta: «Sulla montagna c'è un ponte di corda che nessuno ripara da anni. Meglio passare dal lago.» Ti lascia sulla riva opposta.",
+      choices: [{ t: "Cammina fino al lago", go: "lago" }] },
+    guado_si: { scene: "fiume", text: "Salti di sasso in sasso senza bagnarti nemmeno le scarpe. Dall'altra parte il sentiero porta al lago.", choices: [{ t: "Cammina fino al lago", go: "lago" }] },
+    guado_no: { scene: "fiume", fx: { energy: -2 }, text: "Un sasso si muove, scivoli e la corrente ti trascina per un tratto. Riemergi fradicio e tremante sull'altra riva.", choices: [{ t: "Cammina fino al lago", go: "lago" }] },
+    lago: { scene: "lago", text: "Il lago Specchio riflette la montagna come un vetro. Su un'isoletta in mezzo all'acqua brilla qualcosa di rosso. Dalla riva partono due sentieri: uno verso le grotte, uno verso il passo dei Pastori.",
+      choices: [{ t: "Nuota fino all'isoletta", test: { n: 8, ok: "isola_si", ko: "isola_no" } }, { t: "Vai alle grotte", go: "grotta" }, { t: "Sali al passo dei Pastori", go: "passo" }] },
+    isola_si: { scene: "lago", fx: { add: ["amuleto"] }, text: "Sull'isola trovi un amuleto di pietra rossa, tiepido come se fosse vivo. Mettendolo al collo ti senti più fortunato: d'ora in poi i dadi ti daranno +1.",
+      choices: [{ t: "Vai alle grotte", go: "grotta" }, { t: "Sali al passo dei Pastori", go: "passo" }] },
+    isola_no: { scene: "lago", fx: { energy: -2 }, text: "L'acqua è gelida e a metà strada le braccia non ti reggono più. Torni a riva battendo i denti.",
+      choices: [{ t: "Vai alle grotte", go: "grotta" }, { t: "Sali al passo dei Pastori", go: "passo" }] },
+    ponte: { scene: "ponte", text: "Un ponte di corda attraversa il burrone. Mancano alcune assi e il vento lo fa dondolare come un'altalena. Dall'altra parte, il passo dei Pastori.",
+      choices: [{ t: "Lega la corda e attraversa assicurato", need: "corda", go: "ponte_corda" }, { t: "Attraversa piano piano", test: { n: 8, ok: "ponte_si", ko: "ponte_no" } }, { t: "Torna indietro e prendi la via delle grotte", go: "grotta" }] },
+    ponte_corda: { scene: "ponte", text: "Leghi la corda al corrimano e alla cintura. Il ponte dondola, ma tu attraversi tranquillo fino all'altra parte.", choices: [{ t: "Sali al passo", go: "passo" }] },
+    ponte_si: { scene: "ponte", text: "Un passo alla volta, senza guardare giù. Arrivi dall'altra parte con il cuore in gola, ma intero.", choices: [{ t: "Sali al passo", go: "passo" }] },
+    ponte_no: { scene: "ponte", fx: { energy: -3 }, text: "Un'asse si spezza! Resti appeso con le mani sopra il vuoto e risali con le ultime forze.", choices: [{ t: "Sali al passo", go: "passo" }] },
+    grotta: { scene: "grotta", text: "L'ingresso delle grotte è una bocca nera nella montagna. Dentro, gallerie in tutte le direzioni e un rumore d'acqua lontano. La tua lanterna è vuota: non fa luce.",
+      choices: [{ t: "Segui la mappa", need: "mappa", go: "grotta_mappa" }, { t: "Procedi a tentoni", test: { n: 8, ok: "grotta_si", ko: "grotta_no" } }, { t: "Segui il rumore dell'acqua", go: "cascata" }] },
+    grotta_mappa: { scene: "grotta", fx: { gold: 4 }, text: "La mappa ti guida per una galleria che sale dritta verso la Fornace. Lungo la strada trovi la cassetta di un vecchio minatore: dentro ci sono quattro monete.", choices: [{ t: "Sali verso la Fornace", go: "porta" }] },
+    grotta_si: { scene: "grotta", text: "Con una mano sulla roccia e l'altra davanti a te, trovi la galleria che sale. Più avanti l'aria si fa calda.", choices: [{ t: "Sali verso la Fornace", go: "porta" }] },
+    grotta_no: { scene: "grotta", fx: { hours: -2, energy: -1 }, text: "Ti perdi nelle gallerie per ore, sbattendo la testa contro le stalattiti. Quando ritrovi la strada, fuori la luce sta già calando.", choices: [{ t: "Sali verso la Fornace", go: "porta" }] },
+    cascata: { scene: "cascata", fx: { add: ["chiave"], energy: -1 }, text: "Una cascata sotterranea fa brillare i cristalli della grotta. Ti bagni fino alle ossa per passarle dietro, ma fra i sassi trovi una chiave di ferro arrugginita.",
+      choices: [{ t: "Sali verso la Fornace", go: "porta" }] },
+    passo: { scene: "passo", text: "Il passo dei Pastori è coperto di neve e il vento taglia la faccia. Più su, nella roccia, c'è la porta di ferro della Fornace; ancora più in alto, la vetta che fuma.",
+      choices: [{ t: "Mangia il pane per scaldarti", need: "pane", take: "pane", go: "passo_pane", hide: (S) => !has(S, "pane") }, { t: "Vai alla porta di ferro", go: "porta" }, { t: "Sali alla vetta", go: "camino" }] },
+    passo_pane: { scene: "passo", free: true, fx: { energy: 3 }, text: "Il pane è un po' duro, ma ti rimette in forze (+3 energia).", choices: [{ t: "Vai alla porta di ferro", go: "porta" }, { t: "Sali alla vetta", go: "camino" }] },
+    porta: { scene: "porta", text: "La porta della Fornace è chiusa da un grosso lucchetto arrugginito. Dalle fessure esce un'aria calda che sa di ferro e di pane cotto.",
+      choices: [{ t: "Apri con la chiave di ferro", need: "chiave", go: "fornace" }, { t: "Forza il lucchetto", test: { n: 9, ok: "fornace", ko: "porta_no" } }, { t: "Sali alla vetta e scendi dal camino", go: "camino" }] },
+    porta_no: { scene: "porta", fx: { energy: -2 }, text: "Il lucchetto non cede e ti spelli le mani.",
+      choices: [{ t: "Riprova", test: { n: 9, ok: "fornace", ko: "porta_no" } }, { t: "Sali alla vetta e scendi dal camino", go: "camino" }] },
+    camino: { scene: "vetta", text: "Dalla vetta si vede tutta la valle. Un grande camino di pietra sputa fumo caldo: scende dritto nella Fornace. Le pietre sono calde e scivolose.",
+      choices: [{ t: "Scendi dal camino", test: { n: 7, ok: "fornace", ko: "camino_no" } }] },
+    camino_no: { scene: "vetta", fx: { energy: -3 }, text: "Scivoli e cadi per l'ultimo tratto, atterrando in un mucchio di cenere tiepida. Ammaccato, ma dentro.", choices: [{ t: "Guardati intorno", go: "fornace" }] },
+    fornace: { scene: "fornace", text: "Una caverna rossa e calda. Su un letto di brace dorme la Salamandra, lunga come un carro, con le scaglie che sembrano carboni accesi. Apre un occhio d'oro: «Chi viene a rubare il mio fuoco?»",
+      choices: [{ t: "Suona il flauto", need: "flauto", go: "canto" }, { t: "Offrile la moneta antica", need: "moneta", take: "moneta", go: "dono" }, { t: "Offrile l'amuleto rosso", need: "amuleto", take: "amuleto", go: "dono" },
+        { t: "Chiedile il fuoco con gentilezza", test: { n: 8, ok: "gentile_si", ko: "gentile_no" } }, { t: "Riempi la lanterna mentre richiude gli occhi", test: { n: 10, ok: "furto_si", ko: "furto_no" } }] },
+    fornace2: { scene: "fornace", free: true, text: "La Salamandra ti fissa, sbuffando fumo dalle narici. «Hai ancora qualcosa da dire, piccolo ladro di luce?»",
+      choices: [{ t: "Suona il flauto", need: "flauto", go: "canto" }, { t: "Offrile la moneta antica", need: "moneta", take: "moneta", go: "dono" }, { t: "Offrile l'amuleto rosso", need: "amuleto", take: "amuleto", go: "dono" },
+        { t: "Chiedile ancora, con più garbo", test: { n: 8, ok: "gentile_si", ko: "gentile_no" } }, { t: "Torna a casa a mani vuote", go: "fine_vuoto" }] },
+    canto: { scene: "fornace", fx: { flag: "oro" }, text: "Le note del flauto riempiono la caverna. La Salamandra chiude gli occhi e sorride: «Da cent'anni nessuno suonava per me.» Soffia nella tua lanterna una fiamma d'oro che non scotta.", choices: [{ t: "Torna a Valfonda", auto: () => "ritorno" }] },
+    dono: { scene: "fornace", fx: { flag: "fiamma" }, text: "La Salamandra prende il dono con la punta della coda e lo guarda brillare. «Una cosa calda per una cosa calda.» Con un soffio accende la tua lanterna.", choices: [{ t: "Torna a Valfonda", auto: () => "ritorno" }] },
+    gentile_si: { scene: "fornace", fx: { flag: "fiamma" }, text: "«Educato, almeno», brontola la Salamandra. Con uno sbadiglio accende la tua lanterna e torna a dormire.", choices: [{ t: "Torna a Valfonda", auto: () => "ritorno" }] },
+    gentile_no: { scene: "fornace", fx: { energy: -2 }, text: "«Le parole non scaldano.» Uno sbuffo di cenere bollente ti fa indietreggiare tossendo.", choices: [{ t: "Riprova a convincerla", go: "fornace2" }] },
+    furto_si: { scene: "fornace", fx: { flag: "rubata" }, text: "Mentre la Salamandra russa, raccogli un tizzone con la lanterna e scappi in punta di piedi. Il cuore ti batte forte.", choices: [{ t: "Corri a Valfonda", auto: () => "ritorno_furto" }] },
+    furto_no: { scene: "fornace", fx: { energy: -4 }, text: "La Salamandra si sveglia di colpo: una vampata ti brucia il mantello e le sopracciglia!", choices: [{ t: "Chiedi scusa", go: "fornace2" }] },
+    ritorno: { scene: "discesa", text: "Con la lanterna accesa scendi dalla montagna. La fiammella balla dietro il vetro e illumina il sentiero.",
+      choices: [{ t: "Entra a Valfonda", auto: (S) => (S.hours <= 0 ? "fine_notte" : S.flags.has("oro") ? "fine_oro" : "fine_festa") }] },
+    ritorno_furto: { scene: "discesa", text: "Corri giù per la montagna con il tizzone rubato. La brace si fa sempre più piccola dietro il vetro della lanterna...",
+      choices: [{ t: "Proteggila dal vento", test: { n: 8, ok: "fine_furto", ko: "fine_spenta" } }] },
+    fine_oro: { scene: "festa", end: { title: "La fiamma d'oro", value: 1000 }, text: "Arrivi in piazza prima del tramonto. La fiamma d'oro salta nel braciere e il Fuoco di Valfonda torna ad ardere, più bello di prima. Tessa piange, i bambini ballano. Dicono che da allora, nelle notti d'inverno, nel fuoco si senta una musica." },
+    fine_festa: { scene: "festa", end: { title: "Il fuoco ritrovato", value: 700 }, text: "Arrivi in piazza prima del tramonto e versi la fiamma nel braciere. Il Fuoco riprende vita e tutta Valfonda festeggia fino a tardi. Tessa ti abbraccia: «Lo sapevo che ce l'avresti fatta.»" },
+    fine_notte: { scene: "notte", end: { title: "Nel cuore della notte", value: 400 }, text: "Quando arrivi è notte fonda e il villaggio dorme al freddo. Ma la tua fiamma riaccende il braciere, e al mattino Valfonda si sveglia al caldo. Nessuno sa chi è stato: ma Tessa ti strizza l'occhio." },
+    fine_furto: { scene: "festa", end: { title: "La fiamma rubata", value: 300 }, text: "La brace resiste fino alla piazza e il Fuoco si riaccende. Ma lassù, sulla Montagna Grigia, la Salamandra ha giurato che non darà mai più il suo fuoco a Valfonda. Speriamo che questo non si spenga." },
+    fine_spenta: { scene: "notte", end: { title: "La brace spenta", value: 100 }, text: "A metà strada il tizzone diventa nero. Arrivi a Valfonda con la lanterna fredda. Il villaggio passa la notte stretto sotto le coperte, aspettando un altro viaggiatore." },
+    fine_vuoto: { scene: "notte", end: { title: "A mani vuote", value: 100 }, text: "Scendi dalla montagna con la lanterna vuota. Tessa non dice niente, ti dà una scodella di zuppa. Domani forse qualcun altro tenterà la salita." },
+    fine_stanco: { scene: "notte", end: { title: "Le forze finite", value: 50 }, text: "Le gambe non ti reggono più e ti accasci sul sentiero. Ti trovano dei pastori, che ti riportano a Valfonda su un mulo. Il Fuoco resta spento, ma tu sei salvo." },
+  };
+  STORY.mercato_b = Object.assign({}, STORY.mercato, { free: true, text: "Il merciaio sistema il cappello. «Altro? Il sole non aspetta nessuno, sai.»" });
+  const ENDINGS = Object.keys(STORY).filter((k) => STORY[k].end);
+
+  // ---------- Story engine ----------
+  let S = null;   // energy, hours, gold, items, flags, node, msgs, lost, sixes
+  function newRun() {
+    S = { energy: diff.energy, hours: diff.hours, gold: 0, items: new Set(), flags: new Set(), node: null, msgs: [], lost: false, roll: null, typed: 0 };
+    enter("inizio");
+  }
+  function enter(id) {
+    let node = STORY[id];
+    S.node = id; S.msgs = []; S.typed = 0; S.roll = null; S.t = 0;
+    if (!node.free && !node.end) S.hours = Math.max(0, S.hours - 1);
+    const fx = node.fx || {};
+    if (fx.energy) { S.energy = Math.min(diff.energy + 4, S.energy + fx.energy); S.msgs.push(`${fx.energy > 0 ? "+" : "−"}${Math.abs(fx.energy)} ❤️`); if (fx.energy < 0) S.lost = true; }
+    if (fx.gold) { S.gold += fx.gold; S.msgs.push(`+${fx.gold} 🪙`); }
+    if (fx.hours) { S.hours = Math.max(0, S.hours + fx.hours); S.msgs.push(`−${-fx.hours} ☀️`); }
+    for (const i of fx.add || []) { S.items.add(i); S.msgs.push(`+ ${ITEMS[i][0]} ${ITEMS[i][1]}`); }
+    if (fx.flag) S.flags.add(fx.flag);
+    if (S.energy <= 0 && !node.end) {
+      if (S.items.has("erba")) { S.items.delete("erba"); S.energy = 3; S.msgs.push("🌿 l'erba medica ti rimette in piedi: 3 ❤️"); }
+      else { S.pendingEnd = "fine_stanco"; }
+    }
+    if (node.end) arrived(id);
+    tone(330, 0.08, "sine", 0.02);
+  }
+  function choicesOf() {
+    const node = STORY[S.node];
+    if (S.pendingEnd) return [{ t: "Continua", go: S.pendingEnd, forced: true }];
+    if (node.end) return [{ t: "Fine", fin: true }];
+    return (node.choices || []).filter((c) => !(c.hide && c.hide(S)));
+  }
+  const usable = (c) => (!c.need || S.items.has(c.need)) && (!c.cost || S.gold >= c.cost);
+  const bonus = () => diff.mod + (S.items.has("amuleto") ? 1 : 0);
+  function choose(c) {
+    if (!usable(c) || S.roll) return;
+    if (c.fin) return gameOver(false);
+    if (c.forced) { S.pendingEnd = null; return enter(c.go); }
+    if (c.cost) { S.gold -= c.cost; }
+    if (c.take) S.items.delete(c.take);
+    if (c.test) {
+      const d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6), tot = d1 + d2 + bonus();
+      if (d1 === 6 && d2 === 6) feat("seisei");
+      S.roll = { d1, d2, tot, n: c.test.n, ok: tot >= c.test.n, go: tot >= c.test.n ? c.test.ok : c.test.ko, t: 0 };
+      tone(200, 0.05, "square", 0.02);
+      return;
+    }
+    enter(c.auto ? c.auto(S) : c.go);
+  }
+  function arrived(id) {
+    const got = new Set(JSON.parse(load(ENDS_KEY) || "[]"));
+    got.add(id); store(ENDS_KEY, JSON.stringify([...got]));
+    if (id === "fine_oro") feat("oro");
+    if (!S.lost && (id === "fine_oro" || id === "fine_festa")) feat("illeso");
+    if (got.size >= 4) feat("esploratore");
+  }
+  function scoreParts() {
+    const end = STORY[S.node].end || { value: 0, title: "" }, alive = S.node !== "fine_stanco";
+    const parts = [["Finale: " + end.title, end.value], ["Monete × 10", S.gold * 10], ["Energia × 20", alive ? Math.max(0, S.energy) * 20 : 0],
+      ["Ore di luce × 15", alive ? S.hours * 15 : 0], ["Tesori × 40", TREASURES.filter((i) => S.items.has(i)).length * 40]];
+    return parts;
+  }
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1;
+  function resize() {
+    const portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.03, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  // ---------- Illustrations ----------
+  // every scene is painted in a box (x, y, w, h); "night" (0..1) darkens the sky as the hours run out
+  function seeded(n) { let s = n * 9301 + 49297; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  function mix(c1, c2, k) { const a = c1.match(/\w\w/g).map((h) => parseInt(h, 16)), b = c2.match(/\w\w/g).map((h) => parseInt(h, 16)); return "rgb(" + a.map((v, i) => Math.round(lerp(v, b[i], k))).join(",") + ")"; }
+  function sky(x, y, w, h, night, warm = 0) {
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, mix("#6aa8e0", "#0c1430", night)); g.addColorStop(0.6, mix(warm ? "#f2c48a" : "#cfe4f2", "#3a2a5a", night)); g.addColorStop(1, mix("#f6e0b0", "#5a3a4a", night));
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    if (night > 0.5) { const r = seeded(3); ctx.fillStyle = `rgba(255,255,240,${(night - 0.5) * 1.6})`; for (let k = 0; k < 40; k++) ctx.fillRect(x + r() * w, y + r() * h * 0.6, 1.4, 1.4); }
+    // the sun goes down with the hours
+    const sy = y + h * lerp(0.18, 0.75, night), sx = x + w * 0.78;
+    ctx.fillStyle = mix("#fff6c8", "#ff7a3a", night); ctx.globalAlpha = 1 - night * 0.6; ctx.beginPath(); ctx.arc(sx, sy, h * 0.07, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  function mountains(x, y, w, h, night, seed, base, col1, col2) {
+    const r = seeded(seed);
+    for (let layer = 0; layer < 2; layer++) {
+      ctx.fillStyle = mix(layer ? col2 : col1, "#141a2a", night * 0.7);
+      ctx.beginPath(); ctx.moveTo(x, y + h);
+      const top = y + h * (base - 0.18 + layer * 0.12);
+      for (let k = 0; k <= 8; k++) ctx.lineTo(x + (w * k) / 8, top + r() * h * 0.22 - (k % 2) * h * 0.08);
+      ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fill();
+    }
+  }
+  function ground(x, y, w, h, top, col, night) { ctx.fillStyle = mix(col, "#10141c", night * 0.7); ctx.fillRect(x, y + h * top, w, h * (1 - top)); }
+  function tree(tx, ty, s, col) { ctx.fillStyle = "#4a3020"; ctx.fillRect(tx - s * 0.06, ty - s * 0.3, s * 0.12, s * 0.3); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tx, ty - s * 0.55, s * 0.32, 0, TAU); ctx.arc(tx - s * 0.2, ty - s * 0.4, s * 0.24, 0, TAU); ctx.arc(tx + s * 0.2, ty - s * 0.4, s * 0.24, 0, TAU); ctx.fill(); }
+  function pine(tx, ty, s, col) { ctx.fillStyle = col; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(tx, ty - s + k * s * 0.22); ctx.lineTo(tx - s * (0.22 + k * 0.08), ty - s * 0.45 + k * s * 0.22); ctx.lineTo(tx + s * (0.22 + k * 0.08), ty - s * 0.45 + k * s * 0.22); ctx.closePath(); ctx.fill(); } ctx.fillStyle = "#3a2618"; ctx.fillRect(tx - s * 0.04, ty - s * 0.12, s * 0.08, s * 0.12); }
+  function house(hx, hy, s, wall, roof, lit) {
+    ctx.fillStyle = wall; ctx.fillRect(hx - s * 0.5, hy - s * 0.6, s, s * 0.6);
+    ctx.fillStyle = roof; ctx.beginPath(); ctx.moveTo(hx - s * 0.62, hy - s * 0.58); ctx.lineTo(hx, hy - s * 1.05); ctx.lineTo(hx + s * 0.62, hy - s * 0.58); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = lit ? "#ffd27a" : "#3a3040"; ctx.fillRect(hx - s * 0.3, hy - s * 0.42, s * 0.18, s * 0.16); ctx.fillRect(hx + s * 0.12, hy - s * 0.42, s * 0.18, s * 0.16);
+    ctx.fillStyle = "#4a2a1a"; ctx.fillRect(hx - s * 0.08, hy - s * 0.26, s * 0.16, s * 0.26);
+  }
+  function flame(fx, fy, s, k = 1) {
+    const f = Math.sin(clock * 9) * 0.1 + Math.sin(clock * 13) * 0.06;
+    const g = ctx.createRadialGradient(fx, fy - s * 0.3, 1, fx, fy - s * 0.3, s * 2.4 * k); g.addColorStop(0, "rgba(255,200,90,.45)"); g.addColorStop(1, "rgba(255,120,40,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, fy - s * 0.3, s * 2.4 * k, 0, TAU); ctx.fill();
+    [["#ff5a1a", 1], ["#ffb02a", 0.7], ["#fff2a0", 0.4]].forEach(([c, m]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(fx - s * 0.4 * m, fy); ctx.quadraticCurveTo(fx - s * 0.5 * m, fy - s * 0.6 * m, fx + f * s, fy - s * (1.3 + f) * m); ctx.quadraticCurveTo(fx + s * 0.5 * m, fy - s * 0.6 * m, fx + s * 0.4 * m, fy); ctx.closePath(); ctx.fill(); });
+  }
+  function eyes(ex, ey, s, a) { ctx.fillStyle = `rgba(255,220,60,${a})`; ctx.beginPath(); ctx.ellipse(ex - s, ey, s * 0.7, s * 0.45, 0, 0, TAU); ctx.ellipse(ex + s, ey, s * 0.7, s * 0.45, 0, 0, TAU); ctx.fill(); }
+
+  const SCENES = {
+    villaggio(x, y, w, h, n) {
+      sky(x, y, w, h, n, 1); mountains(x, y, w, h, n, 2, 0.55, "#7a8aa8", "#5a6a88"); ground(x, y, w, h, 0.72, "#8a7a5a", n);
+      house(x + w * 0.18, y + h * 0.78, h * 0.32, "#e6d0a8", "#a85a3a", false); house(x + w * 0.82, y + h * 0.8, h * 0.3, "#d8c4a0", "#8a4a32", false);
+      // the cold brazier
+      ctx.fillStyle = "#5a5a62"; ctx.fillRect(x + w * 0.5 - h * 0.09, y + h * 0.78, h * 0.18, h * 0.08); ctx.fillStyle = "#3a3a40"; ctx.fillRect(x + w * 0.5 - h * 0.03, y + h * 0.86, h * 0.06, h * 0.1);
+      ctx.fillStyle = "#8a8a8a"; ctx.globalAlpha = 0.5; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x + w * 0.5 + Math.sin(clock + k) * 6, y + h * (0.72 - k * 0.08) - (clock * 8 + k * 10) % 20, 4 + k * 2, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;
+    },
+    mercato(x, y, w, h, n) {
+      sky(x, y, w, h, n, 1); ground(x, y, w, h, 0.66, "#b09a72", n);
+      house(x + w * 0.12, y + h * 0.7, h * 0.36, "#e8d8b8", "#b0603a", false); house(x + w * 0.9, y + h * 0.7, h * 0.34, "#e0c8a0", "#9a5032", false);
+      const bx = x + w * 0.5, by = y + h * 0.84;
+      ctx.fillStyle = "#7a4a2a"; ctx.fillRect(bx - h * 0.3, by - h * 0.18, h * 0.6, h * 0.18);
+      for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? "#e85a4a" : "#f6ecd8"; ctx.beginPath(); ctx.moveTo(bx - h * 0.36 + k * h * 0.12, by - h * 0.42); ctx.lineTo(bx - h * 0.24 + k * h * 0.12, by - h * 0.42); ctx.lineTo(bx - h * 0.24 + k * h * 0.12, by - h * 0.34); ctx.lineTo(bx - h * 0.36 + k * h * 0.12, by - h * 0.34); ctx.fill(); }
+      ctx.fillStyle = "#5a3a22"; ctx.fillRect(bx - h * 0.34, by - h * 0.42, h * 0.03, h * 0.42); ctx.fillRect(bx + h * 0.31, by - h * 0.42, h * 0.03, h * 0.42);
+      // the merchant and his huge hat
+      ctx.fillStyle = "#3a5a8a"; ctx.fillRect(bx - h * 0.05, by - h * 0.3, h * 0.1, h * 0.12); ctx.fillStyle = "#f2c8a0"; ctx.beginPath(); ctx.arc(bx, by - h * 0.33, h * 0.045, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#6a2a4a"; ctx.beginPath(); ctx.ellipse(bx, by - h * 0.37, h * 0.11, h * 0.025, 0, 0, TAU); ctx.fill(); ctx.fillRect(bx - h * 0.05, by - h * 0.44, h * 0.1, h * 0.07);
+      [["#c84a3a", -0.2], ["#3a8a4a", -0.08], ["#d8a83a", 0.06], ["#8a5ac8", 0.18]].forEach(([c, o]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(bx + h * o, by - h * 0.2, h * 0.03, 0, TAU); ctx.fill(); });
+    },
+    bosco(x, y, w, h, n) {
+      sky(x, y, w, h, Math.min(1, n + 0.15)); ground(x, y, w, h, 0.7, "#4a6a32", n);
+      const r = seeded(7); for (let k = 0; k < 9; k++) tree(x + r() * w, y + h * (0.7 + r() * 0.05), h * (0.4 + r() * 0.2), mix(["#3a6a2a", "#4a7a32", "#2a5a2a"][k % 3], "#101a14", n * 0.6));
+      ctx.strokeStyle = mix("#c8a878", "#2a2a2a", n * 0.6); ctx.lineWidth = h * 0.06; ctx.beginPath(); ctx.moveTo(x + w * 0.5, y + h); ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.82, x + w * 0.3, y + h * 0.72); ctx.moveTo(x + w * 0.5, y + h * 0.86); ctx.quadraticCurveTo(x + w * 0.62, y + h * 0.78, x + w * 0.76, y + h * 0.73); ctx.stroke();
+      for (let k = 0; k < 9; k++) tree(x + ((k * 0.13 + 0.04) % 1) * w, y + h * 0.98, h * 0.5, mix("#2a4a22", "#0a120c", n * 0.6));
+    },
+    capanna(x, y, w, h, n) {
+      sky(x, y, w, h, n); mountains(x, y, w, h, n, 5, 0.5, "#8a9ab8", "#6a7a98"); ground(x, y, w, h, 0.7, "#5a7a3a", n);
+      const cx = x + w * 0.5, cy = y + h * 0.82;
+      ctx.fillStyle = "#7a5a3a"; ctx.fillRect(cx - h * 0.22, cy - h * 0.24, h * 0.44, h * 0.24);
+      ctx.fillStyle = "#c8a85a"; ctx.beginPath(); ctx.moveTo(cx - h * 0.3, cy - h * 0.22); ctx.lineTo(cx, cy - h * 0.48); ctx.lineTo(cx + h * 0.3, cy - h * 0.22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ffcf7a"; ctx.fillRect(cx - h * 0.05, cy - h * 0.16, h * 0.1, h * 0.16);
+      ctx.fillStyle = "rgba(220,220,220,.5)"; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(cx + h * 0.16 + Math.sin(clock * 0.8 + k) * 5, cy - h * (0.5 + k * 0.1) - (clock * 6) % 10, 4 + k * 2, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = "#5a4a3a"; ctx.fillRect(cx + h * 0.13, cy - h * 0.5, h * 0.06, h * 0.12);
+      pine(x + w * 0.15, cy + h * 0.04, h * 0.5, mix("#2a5a3a", "#0a1a10", n)); pine(x + w * 0.86, cy + h * 0.06, h * 0.44, mix("#2a5a3a", "#0a1a10", n));
+    },
+    lupi(x, y, w, h, n) {
+      SCENES.bosco(x, y, w, h, Math.min(1, n + 0.45));
+      ctx.fillStyle = "rgba(0,0,10,.45)"; ctx.fillRect(x, y, w, h);
+      [[0.25, 0.62], [0.5, 0.56], [0.74, 0.64], [0.38, 0.76], [0.64, 0.8]].forEach(([ex, ey], k) => eyes(x + w * ex, y + h * ey, h * 0.018, 0.6 + 0.4 * Math.sin(clock * 2 + k)));
+    },
+    fiume(x, y, w, h, n) {
+      sky(x, y, w, h, n); mountains(x, y, w, h, n, 9, 0.5, "#8aa0b8", "#6a8098"); ground(x, y, w, h, 0.6, "#6a8a42", n);
+      ctx.fillStyle = mix("#4a8ab8", "#141a30", n * 0.7); ctx.beginPath(); ctx.moveTo(x, y + h * 0.7); ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.62, x + w, y + h * 0.68); ctx.lineTo(x + w, y + h * 0.9); ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.98, x, y + h * 0.9); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1.5; for (let k = 0; k < 6; k++) { const ox = ((clock * 20 + k * 60) % (w + 40)) - 20; ctx.beginPath(); ctx.moveTo(x + ox, y + h * (0.74 + (k % 3) * 0.05)); ctx.lineTo(x + ox + 16, y + h * (0.74 + (k % 3) * 0.05)); ctx.stroke(); }
+      ctx.fillStyle = "#6a3a1a"; ctx.beginPath(); ctx.moveTo(x + w * 0.2, y + h * 0.76); ctx.lineTo(x + w * 0.42, y + h * 0.76); ctx.lineTo(x + w * 0.38, y + h * 0.82); ctx.lineTo(x + w * 0.24, y + h * 0.82); ctx.fill();
+      ctx.fillStyle = "#8a8a8a"; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.ellipse(x + w * (0.6 + k * 0.06), y + h * (0.72 + k * 0.035), h * 0.03, h * 0.015, 0, 0, TAU); ctx.fill(); }
+      ctx.strokeStyle = mix("#7a9a3a", "#1a2a10", n); ctx.lineWidth = 2; for (let k = 0; k < 14; k++) { ctx.beginPath(); ctx.moveTo(x + w * 0.04 + k * 4, y + h * 0.9); ctx.lineTo(x + w * 0.04 + k * 4 + Math.sin(clock + k) * 3, y + h * 0.7); ctx.stroke(); }
+    },
+    lago(x, y, w, h, n) {
+      sky(x, y, w, h, n); mountains(x, y, w, h, n, 4, 0.48, "#7a8ab0", "#5a6a90");
+      ctx.save(); ctx.translate(0, (y + h * 0.62) * 2); ctx.scale(1, -1); ctx.globalAlpha = 0.35; mountains(x, y + h * 0.0, w, h * 0.62, n, 4, 0.48 / 0.62 * 0.62, "#7a8ab0", "#5a6a90"); ctx.restore(); ctx.globalAlpha = 1;
+      ctx.fillStyle = mix("#5a8ac8", "#101a34", n * 0.7); ctx.globalAlpha = 0.8; ctx.fillRect(x, y + h * 0.62, w, h * 0.38); ctx.globalAlpha = 1;
+      ctx.fillStyle = mix("#6a8a42", "#14200c", n); ctx.beginPath(); ctx.ellipse(x + w * 0.62, y + h * 0.74, h * 0.12, h * 0.03, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = `rgba(255,70,50,${0.6 + 0.4 * Math.sin(clock * 3)})`; ctx.beginPath(); ctx.arc(x + w * 0.62, y + h * 0.72, h * 0.012, 0, TAU); ctx.fill();
+      ground(x, y, w, h, 0.92, "#6a7a42", n);
+    },
+    ponte(x, y, w, h, n) {
+      sky(x, y, w, h, n); mountains(x, y, w, h, n, 11, 0.45, "#8a8ab0", "#6a6a90");
+      ctx.fillStyle = mix("#6a5a4a", "#141014", n * 0.7); ctx.fillRect(x, y + h * 0.6, w * 0.22, h * 0.4); ctx.fillRect(x + w * 0.78, y + h * 0.6, w * 0.22, h * 0.4);
+      ctx.fillStyle = "#1a1418"; ctx.fillRect(x + w * 0.22, y + h * 0.75, w * 0.56, h * 0.25);
+      const sag = (t) => y + h * 0.6 + Math.sin(t * Math.PI) * h * 0.08 + Math.sin(clock * 1.5) * h * 0.01 * Math.sin(t * Math.PI);
+      ctx.strokeStyle = "#a88a5a"; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k <= 20; k++) { const t = k / 20; ctx.lineTo(x + w * (0.22 + 0.56 * t), sag(t) - h * 0.08); } ctx.stroke();
+      ctx.fillStyle = "#8a6a3a"; for (let k = 0; k < 18; k++) { if (k === 6 || k === 11 || k === 12) continue; const t = (k + 0.5) / 18; ctx.fillRect(x + w * (0.22 + 0.56 * t) - 4, sag(t) - 2, 8, 4); }
+    },
+    grotta(x, y, w, h, n) {
+      ctx.fillStyle = "#1a1612"; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = "#2a241e"; ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + w * 0.12, y + h * 0.3); ctx.quadraticCurveTo(x + w * 0.5, y - h * 0.1, x + w * 0.88, y + h * 0.3); ctx.lineTo(x + w, y + h); ctx.fill();
+      ctx.fillStyle = "#050404"; ctx.beginPath(); ctx.ellipse(x + w * 0.5, y + h * 0.72, w * 0.22, h * 0.36, 0, Math.PI, 0); ctx.lineTo(x + w * 0.72, y + h); ctx.lineTo(x + w * 0.28, y + h); ctx.fill();
+      ctx.fillStyle = "#3a322a"; for (let k = 0; k < 9; k++) { const sx = x + w * (0.1 + k * 0.1); ctx.beginPath(); ctx.moveTo(sx - 6, y + h * 0.12); ctx.lineTo(sx + 6, y + h * 0.12); ctx.lineTo(sx, y + h * (0.22 + (k % 3) * 0.06)); ctx.fill(); }
+      ctx.fillStyle = "rgba(120,180,255,.25)"; ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.66, h * 0.03 + Math.sin(clock * 2) * 1.5, 0, TAU); ctx.fill();
+    },
+    cascata(x, y, w, h, n) {
+      ctx.fillStyle = "#141820"; ctx.fillRect(x, y, w, h);
+      const g = ctx.createLinearGradient(x + w * 0.42, 0, x + w * 0.58, 0); g.addColorStop(0, "rgba(120,200,255,.2)"); g.addColorStop(0.5, "rgba(200,240,255,.8)"); g.addColorStop(1, "rgba(120,200,255,.2)");
+      ctx.fillStyle = g; ctx.fillRect(x + w * 0.42, y, w * 0.16, h * 0.8);
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.5; for (let k = 0; k < 8; k++) { const yy = y + ((clock * 120 + k * 40) % (h * 0.8)); ctx.beginPath(); ctx.moveTo(x + w * (0.44 + (k % 4) * 0.035), yy); ctx.lineTo(x + w * (0.44 + (k % 4) * 0.035), yy + 14); ctx.stroke(); }
+      ctx.fillStyle = "rgba(90,160,220,.6)"; ctx.fillRect(x, y + h * 0.8, w, h * 0.2);
+      const r = seeded(13); for (let k = 0; k < 16; k++) { const cx = x + r() * w, cy = y + r() * h * 0.8, s = 4 + r() * 8; ctx.fillStyle = `hsla(${180 + r() * 100},80%,70%,${0.4 + 0.4 * Math.sin(clock * 2 + k)})`; ctx.beginPath(); ctx.moveTo(cx, cy - s); ctx.lineTo(cx + s * 0.5, cy); ctx.lineTo(cx, cy + s); ctx.lineTo(cx - s * 0.5, cy); ctx.fill(); }
+    },
+    passo(x, y, w, h, n) {
+      sky(x, y, w, h, Math.min(1, n + 0.1)); mountains(x, y, w, h, n, 6, 0.4, "#c8d0e0", "#a8b0c8"); ground(x, y, w, h, 0.72, "#e8eef6", n * 0.8);
+      ctx.fillStyle = "rgba(255,255,255,.8)"; const r = seeded(4); for (let k = 0; k < 50; k++) { const fx = x + ((r() * w + clock * 30 * (0.5 + r())) % w), fy = y + ((r() * h + clock * 40 * (0.5 + r())) % h); ctx.fillRect(fx, fy, 2, 2); }
+      pine(x + w * 0.2, y + h * 0.9, h * 0.36, mix("#2a4a3a", "#0a140e", n)); pine(x + w * 0.8, y + h * 0.88, h * 0.3, mix("#2a4a3a", "#0a140e", n));
+    },
+    porta(x, y, w, h, n) {
+      ctx.fillStyle = mix("#5a5258", "#1a161a", n * 0.6); ctx.fillRect(x, y, w, h);
+      const r = seeded(21); ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 2; for (let k = 0; k < 14; k++) { ctx.beginPath(); ctx.moveTo(x + r() * w, y + r() * h); ctx.lineTo(x + r() * w, y + r() * h); ctx.stroke(); }
+      const dx = x + w * 0.5, dw = h * 0.42;
+      ctx.fillStyle = "#3a3438"; ctx.beginPath(); ctx.moveTo(dx - dw / 2, y + h); ctx.lineTo(dx - dw / 2, y + h * 0.35); ctx.arc(dx, y + h * 0.35, dw / 2, Math.PI, 0); ctx.lineTo(dx + dw / 2, y + h); ctx.fill();
+      ctx.strokeStyle = "#6a5a52"; ctx.lineWidth = 3; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(dx - dw / 2, y + h * (0.35 + k * 0.15)); ctx.lineTo(dx + dw / 2, y + h * (0.35 + k * 0.15)); ctx.stroke(); }
+      ctx.fillStyle = "#8a5a2a"; ctx.fillRect(dx - 9, y + h * 0.62, 18, 16); ctx.strokeStyle = "#8a5a2a"; ctx.beginPath(); ctx.arc(dx, y + h * 0.62, 6, Math.PI, 0); ctx.stroke();
+      ctx.fillStyle = `rgba(255,120,40,${0.4 + 0.2 * Math.sin(clock * 3)})`; ctx.fillRect(dx - dw / 2, y + h * 0.98, dw, h * 0.02);
+    },
+    vetta(x, y, w, h, n) {
+      sky(x, y, w, h, n, 1); mountains(x, y, w, h, n, 8, 0.8, "#8a9ab8", "#7a8aa8");
+      ctx.fillStyle = mix("#7a7078", "#1a1418", n * 0.6); ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + w * 0.5, y + h * 0.45); ctx.lineTo(x + w, y + h); ctx.fill();
+      ctx.fillStyle = "#5a4a48"; ctx.fillRect(x + w * 0.5 - h * 0.06, y + h * 0.36, h * 0.12, h * 0.14);
+      ctx.fillStyle = "rgba(200,190,190,.55)"; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(x + w * 0.5 + Math.sin(clock + k) * 8 + k * 4, y + h * (0.32 - k * 0.06) - (clock * 10) % 12, 5 + k * 3, 0, TAU); ctx.fill(); }
+    },
+    fornace(x, y, w, h, n) {
+      const g = ctx.createRadialGradient(x + w / 2, y + h * 0.75, 10, x + w / 2, y + h * 0.7, w); g.addColorStop(0, "#c8501a"); g.addColorStop(0.5, "#5a1a0a"); g.addColorStop(1, "#1a0806");
+      ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+      // the bed of embers
+      for (let k = 0; k < 30; k++) { ctx.fillStyle = `hsla(${15 + (k * 7) % 30},100%,${45 + 15 * Math.sin(clock * 3 + k)}%,1)`; ctx.beginPath(); ctx.arc(x + w * (0.1 + (k * 0.031) % 0.8), y + h * (0.86 + (k % 4) * 0.03), h * 0.03, 0, TAU); ctx.fill(); }
+      // the Salamander: a long body of coal-like scales
+      const bx = x + w * 0.5, by = y + h * 0.74, s = h * 0.1, breath = Math.sin(clock * 1.5) * 0.04;
+      for (let k = 0; k < 9; k++) { const t = k / 8, px = bx - w * 0.32 + t * w * 0.56, py = by - Math.sin(t * Math.PI) * s * 0.8 + Math.sin(clock + k) * 1.5, r = s * (0.5 + Math.sin(t * Math.PI) * 0.5) * (1 + breath);
+        ctx.fillStyle = "#2a1410"; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill(); ctx.fillStyle = `rgba(255,${90 + k * 10},30,${0.5 + 0.3 * Math.sin(clock * 2 + k)})`; ctx.beginPath(); ctx.arc(px, py - r * 0.3, r * 0.35, 0, TAU); ctx.fill(); }
+      const hx = bx + w * 0.26, hy = by - s * 0.3;
+      ctx.fillStyle = "#3a1a12"; ctx.beginPath(); ctx.ellipse(hx, hy, s * 1.1, s * 0.7, -0.15, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#ffc83a"; ctx.beginPath(); ctx.ellipse(hx + s * 0.3, hy - s * 0.2, s * 0.22, s * (0.12 + 0.08 * Math.max(0, Math.sin(clock * 0.7))), 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#1a0a06"; ctx.fillRect(hx + s * 0.28, hy - s * 0.3, s * 0.05, s * 0.2);
+      ctx.fillStyle = "rgba(160,150,150,.5)"; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(hx + s * 1.1 + k * 8 + (clock * 12) % 8, hy - k * 6, 3 + k * 2, 0, TAU); ctx.fill(); }
+    },
+    discesa(x, y, w, h, n) {
+      sky(x, y, w, h, n, 1); mountains(x, y, w, h, n, 12, 0.5, "#7a8aa8", "#5a6a88"); ground(x, y, w, h, 0.76, "#6a7a4a", n);
+      ctx.strokeStyle = mix("#c8a878", "#2a2a2a", n * 0.6); ctx.lineWidth = h * 0.04; ctx.beginPath(); ctx.moveTo(x + w * 0.2, y + h); ctx.quadraticCurveTo(x + w * 0.7, y + h * 0.88, x + w * 0.5, y + h * 0.76); ctx.stroke();
+      flame(x + w * 0.48, y + h * 0.84, h * 0.06, 2);
+      ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 2; ctx.strokeRect(x + w * 0.48 - h * 0.05, y + h * 0.74, h * 0.1, h * 0.12);
+    },
+    festa(x, y, w, h, n) {
+      sky(x, y, w, h, Math.max(n, 0.55), 1); mountains(x, y, w, h, Math.max(n, 0.55), 2, 0.55, "#7a8aa8", "#5a6a88"); ground(x, y, w, h, 0.72, "#8a7a5a", 0.4);
+      house(x + w * 0.18, y + h * 0.78, h * 0.32, "#e6d0a8", "#a85a3a", true); house(x + w * 0.82, y + h * 0.8, h * 0.3, "#d8c4a0", "#8a4a32", true);
+      ctx.fillStyle = "#5a5a62"; ctx.fillRect(x + w * 0.5 - h * 0.09, y + h * 0.78, h * 0.18, h * 0.08);
+      flame(x + w * 0.5, y + h * 0.78, h * 0.14, 1.4);
+      for (let k = 0; k < 6; k++) { const px = x + w * (0.3 + k * 0.08), py = y + h * 0.9 - Math.abs(Math.sin(clock * 4 + k)) * h * 0.04; ctx.fillStyle = ["#e85a4a", "#3a8ae8", "#e8c83a", "#5ac85a", "#c85ae8", "#e88a3a"][k]; ctx.fillRect(px - 3, py - 12, 6, 12); ctx.fillStyle = "#f2c8a0"; ctx.beginPath(); ctx.arc(px, py - 15, 4, 0, TAU); ctx.fill(); }
+      for (let k = 0; k < 12; k++) { ctx.fillStyle = `rgba(255,${150 + (k * 9) % 100},60,${0.7 - ((clock * 0.6 + k / 12) % 1) * 0.7})`; ctx.beginPath(); ctx.arc(x + w * 0.5 + Math.sin(k * 2 + clock) * 20, y + h * 0.7 - ((clock * 0.6 + k / 12) % 1) * h * 0.5, 2, 0, TAU); ctx.fill(); }
+    },
+    notte(x, y, w, h) {
+      sky(x, y, w, h, 1); mountains(x, y, w, h, 1, 2, 0.55, "#7a8aa8", "#5a6a88"); ground(x, y, w, h, 0.72, "#8a7a5a", 1);
+      house(x + w * 0.18, y + h * 0.78, h * 0.32, "#3a3a4a", "#2a2028", false); house(x + w * 0.82, y + h * 0.8, h * 0.3, "#34343e", "#241c22", false);
+      ctx.fillStyle = "#e8e4d0"; ctx.beginPath(); ctx.arc(x + w * 0.24, y + h * 0.2, h * 0.06, 0, TAU); ctx.fill(); ctx.fillStyle = mix("#0c1430", "#0c1430", 0); ctx.beginPath(); ctx.arc(x + w * 0.24 + h * 0.025, y + h * 0.19, h * 0.055, 0, TAU); ctx.fill();
+      if (S && (S.node === "fine_notte")) flame(x + w * 0.5, y + h * 0.8, h * 0.08, 1.2);
+    },
+  };
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0, hits = [], scrollHint = 0;
+  function startGame() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    newRun(); state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+  }
+  function update(dt) {
+    clock += dt;
+    if (state !== "play" || !S) return;
+    S.t += dt; S.typed += dt * 70;
+    if (S.roll) { const before = S.roll.t; S.roll.t += dt; if (S.roll.t < 1 && Math.floor(S.roll.t * 12) !== Math.floor(before * 12)) tone(180 + Math.random() * 120, 0.03, "square", 0.012); if (before < 1 && S.roll.t >= 1) S.roll.ok ? (tone(660, 0.12), tone(880, 0.16, "triangle", 0.03, 0.1)) : tone(200, 0.3, "sawtooth", 0.025); }
+  }
+
+  // ---------- Drawing ----------
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function wrapLines(text, maxW) {
+    const words = text.split(" "), lines = []; let line = "";
+    for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    lines.push(line); return lines;
+  }
+  function layout() {
+    const portrait = H > W;
+    return portrait ? { pic: [0, 0, W, 210], text: [16, 222, W - 32], bottom: H - 10, chH: 44, gap: 7, portrait }
+      : { pic: [0, 0, 250, H], text: [266, 44, W - 266 - 16], bottom: H - 10, chH: 38, gap: 6, portrait };
+  }
+  function drawHUD(L) {
+    const x = L.portrait ? 10 : L.text[0], y = L.portrait ? 10 : 10, maxX = W - (touchMode ? 60 : 12);
+    ctx.font = "700 13px system-ui"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    const parts = [`❤️ ${Math.max(0, S.energy)}`, `☀️ ${S.hours}`, `🪙 ${S.gold}`];
+    let cx = x;
+    if (L.portrait) { ctx.fillStyle = "rgba(0,0,0,.5)"; rr(6, 6, Math.min(maxX - 6, 240), 24, 12); ctx.fill(); }
+    for (const p of parts) { ctx.fillStyle = "#fff"; ctx.fillText(p, cx + 4, y + 8); cx += ctx.measureText(p).width + 16; }
+    // items
+    const items = [...S.items]; ctx.font = "14px system-ui";
+    if (L.portrait) { let ix = 10; ctx.fillStyle = "rgba(0,0,0,.5)"; if (items.length) { rr(6, 34, items.length * 22 + 8, 22, 11); ctx.fill(); } items.forEach((i) => { ctx.fillText(ITEMS[i][0], ix + 2, 46); ix += 22; }); }
+    else items.forEach((i) => { if (cx + 18 < maxX) { ctx.fillText(ITEMS[i][0], cx, y + 8); cx += 20; } });
+  }
+  function drawChoice(c, x, y, w, h, i) {
+    const ok = usable(c);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; rr(x, y + 3, w, h, 10); ctx.fill();
+    ctx.fillStyle = ok ? (c.test ? "#5a3a7a" : "#6a4422") : "rgba(255,255,255,.07)"; rr(x, y, w, h, 10); ctx.fill();
+    ctx.strokeStyle = ok ? "rgba(255,210,140,.45)" : "rgba(255,255,255,.1)"; ctx.lineWidth = 1.5; ctx.stroke();
+    let label = `${i + 1}. ${c.t}`, tag = "";
+    if (c.test) tag = `🎲 ${c.test.n}+`;
+    if (c.need) tag = `${ITEMS[c.need][0]}${ok ? "" : " 🔒"}`;
+    if (c.cost && !ok) tag = "🪙 🔒";
+    ctx.fillStyle = ok ? "#fff3dc" : "rgba(255,255,255,.4)"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    let size = 14; ctx.font = `600 ${size}px system-ui`;
+    const tagW = tag ? ctx.measureText(tag).width + 12 : 0;
+    while (ctx.measureText(label).width > (w - 20 - tagW) * 2 && size > 10) { size--; ctx.font = `600 ${size}px system-ui`; }
+    const lines = wrapLines(label, w - 20 - tagW).slice(0, 2);
+    lines.forEach((l, k) => ctx.fillText(l, x + 10, y + h / 2 + (k - (lines.length - 1) / 2) * (size + 2)));
+    if (tag) { ctx.textAlign = "right"; ctx.font = "700 13px system-ui"; ctx.fillStyle = ok ? "#ffd27a" : "rgba(255,255,255,.4)"; ctx.fillText(tag, x + w - 10, y + h / 2); }
+    if (ok && !S.roll) hits.push({ x, y, w, h, fn: () => choose(c) });
+  }
+  function drawDice(L) {
+    const r = S.roll, [px, py, pw, ph] = L.pic, cx = px + pw / 2, cy = py + ph / 2;
+    ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(px, py, pw, ph);
+    const rolling = r.t < 1;
+    [r.d1, r.d2].forEach((d, k) => {
+      const v = rolling ? 1 + Math.floor((r.t * 20 + k * 3) % 6) : d, s = 46, x0 = cx + (k ? 8 : -8 - s), y0 = cy - s / 2 - 10 + (rolling ? Math.sin(r.t * 20 + k) * 6 : 0);
+      ctx.save(); ctx.translate(x0 + s / 2, y0 + s / 2); ctx.rotate(rolling ? (r.t * 9 + k) : 0);
+      ctx.fillStyle = "#f6eedc"; rr(-s / 2, -s / 2, s, s, 8); ctx.fill(); ctx.fillStyle = "#3a1a0a";
+      const pip = (a, b) => { ctx.beginPath(); ctx.arc(a * s * 0.27, b * s * 0.27, 4.5, 0, TAU); ctx.fill(); };
+      ({ 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] })[v].forEach(([a, b]) => pip(a, b));
+      ctx.restore();
+    });
+    if (!rolling) {
+      const b = bonus();
+      ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "700 14px system-ui";
+      ctx.fillText(`${r.d1} + ${r.d2}${b ? (b > 0 ? ` + ${b}` : ` − ${-b}`) : ""} = ${r.tot}   (serve ${r.n})`, cx, cy + 40);
+      ctx.font = "900 22px Georgia"; ctx.fillStyle = r.ok ? "#7ee0a0" : "#ff7a5a"; ctx.fillText(r.ok ? "Ce la fai!" : "Non va bene…", cx, cy + 66);
+    }
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    hits = [];
+    ctx.fillStyle = "#1a1410"; ctx.fillRect(0, 0, W, H);
+    const L = layout();
+    const night = S ? clamp(1 - S.hours / diff.hours * 1.15 + 0.05) : 0.15;
+    const node = S ? STORY[S.node] : STORY.inizio;
+    const [px, py, pw, ph] = L.pic;
+    ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+    SCENES[state === "menu" ? "villaggio" : node.scene](px, py, pw, ph, node.end ? 0.3 : night);
+    // a soft frame, like a page of an old book
+    const vg = ctx.createRadialGradient(px + pw / 2, py + ph / 2, Math.min(pw, ph) * 0.3, px + pw / 2, py + ph / 2, Math.max(pw, ph) * 0.75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(20,10,0,.55)");
+    ctx.fillStyle = vg; ctx.fillRect(px, py, pw, ph);
+    if (S && S.roll) drawDice(L);
+    ctx.restore();
+    if (state === "menu" || !S) return;
+    // the page
+    const g = ctx.createLinearGradient(0, L.portrait ? ph : 0, 0, H); g.addColorStop(0, "#2a1e14"); g.addColorStop(1, "#1a120c");
+    ctx.fillStyle = g; if (L.portrait) ctx.fillRect(0, ph, W, H - ph); else ctx.fillRect(pw, 0, W - pw, H);
+    drawHUD(L);
+    // choices from the bottom
+    const ch = S.roll ? (S.roll.t >= 1 ? [{ t: S.roll.ok ? "Continua" : "Continua…", go: S.roll.go, after: true }] : []) : choicesOf();
+    const n = ch.length, top = L.bottom - n * L.chH - (n - 1) * L.gap;
+    ch.forEach((c, i) => {
+      if (c.after) { const y = top; ctx.fillStyle = "#8a5a22"; rr(L.text[0], y, L.text[2], L.chH, 10); ctx.fill(); ctx.fillStyle = "#fff3dc"; ctx.font = "700 15px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(c.t, L.text[0] + L.text[2] / 2, y + L.chH / 2); hits.push({ x: L.text[0], y, w: L.text[2], h: L.chH, fn: () => enter(c.go) }); return; }
+      drawChoice(c, L.text[0], top + i * (L.chH + L.gap), L.text[2], L.chH, i);
+    });
+    S.choiceList = ch;
+    // the text, fitted between the HUD and the choices
+    const [tx, ty, tw] = L.text, avail = top - 8 - ty - (S.msgs.length ? 22 : 0);
+    let size = 16, lines, lh;
+    const text = node.end ? `✦ ${node.end.title} ✦  ${node.text}` : node.text;
+    do { ctx.font = `${size}px Georgia`; lh = size * 1.35; lines = wrapLines(text, tw); size -= 0.5; } while (lines.length * lh > avail && size > 10);
+    ctx.fillStyle = "#f6eedc"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    let left = Math.floor(S.typed);
+    lines.forEach((l, k) => { if (left <= 0) return; ctx.fillText(l.slice(0, left), tx, ty + k * lh); left -= l.length + 1; });
+    if (S.msgs.length && S.typed > text.length) {
+      ctx.font = "700 12px system-ui"; let mx = tx; const my = ty + lines.length * lh + 6;
+      for (const m of S.msgs) { const mw = ctx.measureText(m).width + 14; if (mx + mw > tx + tw) break; ctx.fillStyle = m.includes("−") ? "rgba(255,90,70,.25)" : "rgba(120,220,140,.2)"; rr(mx, my, mw, 18, 9); ctx.fill(); ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(m, mx + 7, my + 9); ctx.textBaseline = "top"; mx += mw + 6; }
+    }
+  }
+
+  // ---------- Game over ----------
+  function gameOver(quit) {
+    if (state === "over") return;
+    state = "over";
+    const parts = scoreParts(), score = quit ? 0 : parts.reduce((t, p) => t + p[1], 0);
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = !quit && score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    const node = STORY[S.node];
+    menu = () => showOverlay(
+      `<h2${node.end && node.end.value >= 700 ? "" : ' class="lose"'}>${quit ? "STORIA INTERROTTA" : node.end.title.toUpperCase()}</h2>
+       ${quit ? "<p>La storia resta a metà: ricomincia quando vuoi.</p>" : `<table>${parts.map(([k, v]) => `<tr><td>${k}</td><td>${nf(v)}</td></tr>`).join("")}<tr><td><b>Punti</b></td><td><b>${nf(score)}</b></td></tr></table>`}
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${endsHTML()}
+       ${difficultyHTML()}
+       <button class="start" data-start>RICOMINCIA</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function endsHTML() {
+    const got = new Set(JSON.parse(load(ENDS_KEY) || "[]"));
+    return `<p class="muted">Finali scoperti: ${ENDINGS.filter((e) => got.has(e)).length} su ${ENDINGS.length}</p><div class="ends">${ENDINGS.map((e) => `<span class="${got.has(e) ? "got" : ""}">${got.has(e) ? STORY[e].end.title : "???"}</span>`).join("")}</div>`;
+  }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1><span>TELEFONINO · STORIE A BIVI</span>Il Fuoco di Valfonda</h1>
+       <p>Il fuoco del villaggio si è spento. Sali sulla Montagna Grigia e riportalo indietro prima che faccia notte. A ogni pagina scegli tu la strada: alcune scelte chiedono un oggetto, altre le decidono i dadi. Sette finali da scoprire.</p>
+       <p class="muted help">${touchMode ? "Tocca una scelta per andare avanti; tocca il testo per leggerlo subito tutto." : "Clic o tasti 1–5 per scegliere · Spazio per mostrare subito il testo · P pausa."}</p>
+       ${endsHTML()}
+       ${difficultyHTML()}
+       <button class="start" data-start>COMINCIA</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">❤️ ${S.energy} · ☀️ ${S.hours} ore di luce · 🪙 ${S.gold}</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-start]")) { startGame(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") togglePause(); });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  const fullText = () => { const node = STORY[S.node]; return (node.end ? node.end.title.length + 6 : 0) + node.text.length; };
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state !== "play" || !S) return;
+    const p = toCanvas(e);
+    if (S.typed < fullText()) { S.typed = 9999; return; }   // first tap: show all the text
+    if (S.roll && S.roll.t < 1) { S.roll.t = 1; return; }
+    for (let k = hits.length - 1; k >= 0; k--) { const h = hits[k]; if (p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h) { h.fn(); return; } }
+  });
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state !== "play" || e.repeat || !S) return;
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (S.typed < fullText()) { S.typed = 9999; return; }
+      if (S.roll) { if (S.roll.t < 1) S.roll.t = 1; else enter(S.roll.go); return; }
+      const ch = choicesOf(); if (ch.length === 1 && usable(ch[0])) choose(ch[0]);
+      return;
+    }
+    if (/^[1-9]$/.test(e.key)) {
+      if (S.typed < fullText()) S.typed = 9999;
+      if (S.roll) { if (S.roll.t >= 1) enter(S.roll.go); return; }
+      const c = choicesOf()[+e.key - 1]; if (c) choose(c);
+    }
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    if (state === "paused") { ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); ctx.fillStyle = "#1a1410"; ctx.fillRect(0, 0, W, H); }
+    else draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="bivi-best-" data-kind="score"></script>
+</body>
+</html>

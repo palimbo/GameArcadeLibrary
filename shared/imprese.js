@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "bivi-best-": [   // fuoco-di-valfonda
+      { id: "oro", name: "La fiamma d'oro", desc: "Arriva al finale migliore della storia" },
+      { id: "illeso", name: "Senza un graffio", desc: "Riporta il fuoco a Valfonda prima di notte senza perdere mai energia" },
+      { id: "esploratore", name: "Esploratore", desc: "Scopri quattro finali diversi (anche in partite diverse)" },
+      { id: "seisei", name: "Doppio sei", desc: "Fai sei e sei in un tiro di dadi" },
+    ],
     "duo-best-": [   // sfide-a-due
       { id: "fulmine", name: "Riflesso di fulmine", desc: "Vinci a Riflesso toccando in meno di 300 millisecondi" },
       { id: "serie", name: "Cinque di fila", desc: "Vinci cinque sfide di fila contro il telefono" },
