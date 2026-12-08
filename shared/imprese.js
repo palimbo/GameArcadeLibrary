@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "crepu-best-": [   // compagnia-del-crepuscolo
+      { id: "intatti", name: "Nessuno resta indietro", desc: "Vinci una missione senza che cada nessun eroe" },
+      { id: "lampo", name: "Colpo di mano", desc: "Vinci una missione entro il quarto turno" },
+      { id: "triplo", name: "Tre in un turno", desc: "Sconfiggi tre nemici nello stesso turno" },
+      { id: "signore", name: "L'alba sulla marca", desc: "Sconfiggi il Signore della Cenere e vinci la campagna" },
+    ],
     "cucciolo-best-": [   // il-mio-cucciolo
       { id: "adulto", name: "È cresciuto!", desc: "Fai diventare adulto il tuo cucciolo" },
       { id: "felice", name: "Felice come una pasqua", desc: "Porta pancia, pulizia, allegria ed energia sopra il 90% tutte insieme" },
