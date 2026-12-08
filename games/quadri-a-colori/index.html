@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Quadri a Colori</title>
+<style>
+  :root {
+    --bg: #f6eedc;
+    --fg: #3a2a1a;
+    --muted: #7a6a5a;
+    --gold: #c8781a;
+    --red: #d83a3a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(ellipse at 50% 30%, #fbf4e4, #e0d2b4 80%);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; touch-action: none; border-radius: 10px; box-shadow: 0 0 0 2px #c8b48a, 0 12px 36px rgba(90,60,20,0.3); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: #fff;
+    background: rgba(60, 40, 20, 0.7); border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 12px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(246, 238, 220, 0.97);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(60,40,20,.7);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(60,40,20,.9); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(36px, 10.5vw, 58px); font-weight: 900; line-height: 1; letter-spacing: 1px;
+    background: linear-gradient(90deg, #e8303a, #ff9a2a, #e8b81a, #3aa84a, #3a8ae8, #8a5ac8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #overlay h1 span { display: block; font-size: .28em; letter-spacing: 6px; color: var(--gold); -webkit-text-fill-color: var(--gold); margin-bottom: 10px; }
+  #overlay h2 { font-size: clamp(22px, 6vw, 36px); font-weight: 900; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.5; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .diff, #overlay .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1px; color: var(--fg);
+    background: #fffaf0; cursor: pointer;
+    border: 2px solid #d8c49a; border-radius: 12px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 10px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #fff; background: linear-gradient(#f2a83a, #c8781a); padding: 11px 32px; box-shadow: 0 4px 0 #8a4a0a; }
+  #overlay .album { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(460px, 100%); }
+  #overlay .album button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; letter-spacing: 0; font-size: 13px; }
+  #overlay .album img { width: 64px; height: 64px; image-rendering: pixelated; border-radius: 4px; background: #efe4c8; }
+  #overlay .album small { font: 600 11px system-ui; color: var(--muted); }
+  #overlay .album button.done small { color: #3aa84a; }
+  @media (max-height: 560px) {
+    #overlay { gap: 7px; }
+    #overlay h1 { font-size: 32px; }
+    #overlay p { font-size: 13px; line-height: 1.35; }
+    #overlay .help { display: none; }
+    #overlay .album { grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(640px, 100%); }
+    #overlay .album img { width: 48px; height: 48px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Quadri a Colori: coloured nonograms for the "Telefonino" shelf. The clues are coloured: "3" in red
+// is three red cells in a row. Two groups of different colours may touch, two of the same colour need
+// at least one empty cell between them. Eighteen pictures in an album of three pages (8×8, 10×10, 12×12);
+// every picture can be solved by reasoning one line at a time (checked by a line solver).
+// Unfinished pictures are saved.
+(() => {
+  "use strict";
+
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#3aa84a", desc: "Griglie 8×8, 5 cuori a quadro", lv: 1, hearts: 5, base: 300, par: 150, perfect: 200 },
+    normale:   { label: "NORMALE",   color: "#c8781a", desc: "Griglie 10×10, 3 cuori a quadro", lv: 2, hearts: 3, base: 500, par: 300, perfect: 300 },
+    difficile: { label: "DIFFICILE", color: "#d83a3a", desc: "Griglie 12×12, 3 cuori a quadro", lv: 3, hearts: 3, base: 800, par: 480, perfect: 500 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "quadri-difficulty", ALBUM_KEY = "quadri-album";
+  const bestKey = (id) => `quadri-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "facile";
+  let diff = DIFFICULTIES[difficulty];
+  const COLORS = { r: "#e8303a", g: "#3aa84a", l: "#9ad86a", b: "#3a8ae8", o: "#ff9a2a", y: "#ffd23a", p: "#ff8ac0", w: "#ffffff", k: "#2a2a3a", m: "#8a5a32", c: "#f2d4a0", s: "#9aa0aa" };
+  const LIGHT = new Set(["y", "w", "c", "l", "p"]);
+  // level | name | rows (each a string of colour letters, "." = empty)
+  const PICS = `1|Fragola|...gg.../.gggggg./.rrrrrr./rrrrrrrr/rrrrrrrr/.rrrrrr./..rrrr../...rr...
+1|Pesce|......../..ooo..o/.ooooooo/okoooooo/.ooooooo/..ooo..o/......../........
+1|Fungo|..rrrr../.rwrrwr./rrrrrrrr/rwrrrrwr/..cccc../..cccc../..cccc../...cc...
+1|Albero|...gg.../..gggg../.gggggg./gggggggg/.gggggg./...mm.../...mm.../..mmmm..
+1|Gelato|..pppp../.pppppp./.pppppp./.yyyyyy./..yyyy../..yyyy../...yy.../...yy...
+1|Casetta|...rr.../..rrrr../.rrrrrr./rrrrrrrr/.yyyyyy./.ybyyby./.yyyyyy./.yybbyy.
+2|Gatto|.oo....oo./.ooo..ooo./.oooooooo./oookookooo/oooooooooo/oooppppooo/.oooooooo./..oooooo../...oooo.../..........
+2|Barchetta|....r...../....rr..../....rrr.../....rrrr../....rrrrr./....m...../mmmmmmmmmm/.mmmmmmmm./..mmmmmm../bbbbbbbbbb
+2|Fiore|...pp...../..pppp..../.ppyypp.../.ppyypp.../..pppp..../...gg...../...gg.gg../...gggg.../...gg...../...gg.....
+2|Razzo|....rr..../...rwwr.../...wwww.../...wbbw.../...wbbw.../...wwww.../..rwwwwr../.rrwwwwrr./...oooo.../....oo....
+2|Ape|..ww..ww../..ww..ww../...wwww.../..yyyyyy../.ykkkkkky./.yyyyyyyy./.ykkkkkky./..yyyyyy../...kkkk.../....kk....
+2|Cuore|.rrr..rrr./rrwrrrrrrr/rwrrrrrrrr/rrrrrrrrrr/rrrrrrrrrr/.rrrrrrrr./..rrrrrr../...rrrr.../....rr..../..........
+3|Faro|.....yy...../....kkkk..../....kyyk..../....kkkk..../.....rr...../.....ww...../....rrrr..../....wwww..../...rrrrrr.../...wwwwww.../bbbbbbbbbbbb/bbbbbbbbbbbb
+3|Mongolfiera|....rrrr..../..rryyyyrr../.rrryyyyrrr./.rrryyyyrrr./rrrryyyyrrrr/rrrryyyyrrrr/.rrryyyyrrr./..rryyyyrr../....m..m..../....m..m..../....mmmm..../....mmmm....
+3|Gufo|.m........m./.mm......mm./.mmmmmmmmmm./mmyymmmmyymm/mykymmmmykym/mmyymmmmyymm/mmmmmoommmmm/.mmmmoommmm./.mmmmmmmmmm./..mmmmmmmm../...o....o.../..oo....oo..
+3|Castello|..b......b../..bb.....bb./..s......s../.sss.ss.sss./.ssssssssss./.ssssssssss./.ssbssssbss./.ssssssssss./.sssssmmsss./.sssssmmsss./gggggggggggg/gggggggggggg
+3|Tartaruga|............/....gggg..../..gglgglgg../.gllgglllgg./.gglgglglgg./lggggggggggl/l.gggggggg.l/..l......l../............/............/............/............
+3|Pappagallo|....rrr...../..rrrrrr..../..rrkrrrr.../..rrrrrryyy./..rrrrrr.yy./...rrrr...../...bbbb...../..bbbbbb..../..bbggbb..../...bggb...../....gg....../....gg......`;
+  const ALL = PICS.split("\n").map((l) => { const [lv, name, rows] = l.split("|"); return { lv: +lv, name, rows: rows.split("/") }; });
+  const clueOf = (cells) => { const out = []; let i = 0; while (i < cells.length) { if (cells[i] === ".") { i++; continue; } const c = cells[i]; let j = i; while (j < cells.length && cells[j] === c) j++; out.push([j - i, c]); i = j; } return out; };
+
+  // ---------- Album (saved) ----------
+  let album = (() => { try { return JSON.parse(load(ALBUM_KEY)) || {}; } catch { return {}; } })();
+  const saveAlbum = () => store(ALBUM_KEY, JSON.stringify(album));
+  const pageOf = (id = difficulty) => ALL.filter((p) => p.lv === DIFFICULTIES[id].lv);
+  const pageScore = (id = difficulty) => pageOf(id).reduce((t, p) => t + ((album[p.name] && album[p.name].best) || 0), 0);
+  function thumb(P, reveal) {
+    const h = P.rows.length, w = P.rows[0].length, c = document.createElement("canvas"); c.width = w * 4; c.height = h * 4; const x = c.getContext("2d");
+    const st = album[P.name], grid = st && st.grid;
+    for (let r = 0; r < h; r++) for (let q = 0; q < w; q++) {
+      const s = P.rows[r][q], g = grid ? grid[r * w + q] : "?";
+      if (reveal && s !== ".") { x.fillStyle = COLORS[s]; x.fillRect(q * 4, r * 4, 4, 4); }
+      else if (!reveal && g !== "?" && g !== "x" && g !== ".") { x.fillStyle = COLORS[g]; x.fillRect(q * 4, r * 4, 4, 4); }
+    }
+    return c.toDataURL();
+  }
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, portrait = false;
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.03, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  // ---------- The puzzle ----------
+  let state = "menu", menu = null, clock = 0, P = null, S = null, hits = [], tool = null, stroke = null, flashes = [], done = null;
+  function openPicture(P0) {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    P = P0; const h = P.rows.length, w = P.rows[0].length, st = album[P.name];
+    S = { w, h, sol: P.rows.join(""), rowClues: P.rows.map((r) => clueOf(r)), colClues: [...Array(w).keys()].map((x) => clueOf(P.rows.map((r) => r[x]).join(""))),
+      grid: st && st.grid && !st.finished && st.grid.length === w * h ? st.grid.split("") : Array(w * h).fill("?"),
+      hearts: st && st.grid && !st.finished && st.hearts ? st.hearts : diff.hearts, hints: st && !st.finished ? st.hints || 0 : 0, mistakes: st && !st.finished ? st.mistakes || 0 : 0, secs: st && !st.finished ? st.secs || 0 : 0 };
+    S.palette = [...new Set(S.sol.replace(/\./g, ""))];
+    tool = S.palette[0]; done = null; flashes = []; stroke = null;
+    for (let y = 0; y < h; y++) lineCheck("r", y);
+    for (let x = 0; x < w; x++) lineCheck("c", x);
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+  }
+  function persist(finished = false) {
+    if (!P || done) return;   // a finished picture is already in the album
+    const prev = album[P.name] || {};
+    album[P.name] = Object.assign(prev, { grid: S.grid.join(""), hearts: S.hearts, hints: S.hints, mistakes: S.mistakes, secs: Math.floor(S.secs), finished });
+    saveAlbum();
+  }
+  const cellsOfLine = (kind, i) => (kind === "r" ? [...Array(S.w).keys()].map((x) => i * S.w + x) : [...Array(S.h).keys()].map((y) => y * S.w + i));
+  const lineDone = (kind, i) => cellsOfLine(kind, i).every((k) => S.sol[k] === "." || S.grid[k] === S.sol[k]);
+  function lineCheck(kind, i) {
+    // a finished line: the cells left are certainly empty
+    if (!lineDone(kind, i)) return false;
+    for (const k of cellsOfLine(kind, i)) if (S.grid[k] === "?") S.grid[k] = "x";
+    return true;
+  }
+  function apply(k) {
+    const cur = S.grid[k], sol = S.sol[k];
+    if (cur !== "?") return true;
+    const want = tool === "x" ? "." : tool;
+    if (want === sol) {
+      S.grid[k] = tool === "x" ? "x" : tool;
+      if (tool !== "x") tone(500 + S.palette.indexOf(tool) * 90, 0.04, "sine", 0.02);
+      const x = k % S.w, y = Math.floor(k / S.w), was = [lineDone("r", y), lineDone("c", x)];
+      if (lineCheck("r", y) | lineCheck("c", x)) { if (tool !== "x") tone(880, 0.08, "triangle", 0.025); }
+      if (S.sol.split("").every((s, i) => s === "." || S.grid[i] === s)) finish();
+      return true;
+    }
+    // a mistake: the cell shows what it really is, and a heart goes
+    S.grid[k] = sol === "." ? "x" : sol; S.mistakes++; S.hearts--;
+    flashes.push({ k, t: 0 }); tone(180, 0.25, "sawtooth", 0.03);
+    if (navigator.vibrate) try { navigator.vibrate(60); } catch {}
+    const x = k % S.w, y = Math.floor(k / S.w); lineCheck("r", y); lineCheck("c", x);
+    if (S.hearts <= 0) { persist(); setTimeout(() => failed(), 500); }
+    else if (S.sol.split("").every((s, i) => s === "." || S.grid[i] === s)) finish();
+    persist();
+    return false;
+  }
+  function hint() {
+    const open = S.sol.split("").map((s, i) => (s !== "." && S.grid[i] === "?" ? i : -1)).filter((i) => i >= 0);
+    if (!open.length || S.hints >= 3) return;
+    const k = open[Math.floor(Math.random() * open.length)];
+    S.hints++; const t = tool; tool = S.sol[k]; apply(k); tool = t;
+    flashes.push({ k, t: 0, good: true }); persist();
+  }
+  function scoreNow() {
+    return Math.max(50, diff.base + 2 * Math.max(0, Math.floor(diff.par - S.secs)) + (S.mistakes === 0 && S.hints === 0 ? diff.perfect : 0) - 100 * S.hints - 50 * S.mistakes);
+  }
+  function finish() {
+    if (done) return;
+    const score = scoreNow(), prev = album[P.name] && album[P.name].best || 0;
+    done = { t: 0, score, best: Math.max(prev, score), newBest: score > prev };
+    album[P.name] = { best: Math.max(prev, score), finished: true, grid: "", times: ((album[P.name] && album[P.name].times) || 0) + 1, secs: Math.floor(S.secs) };
+    saveAlbum();
+    if (S.mistakes === 0 && S.hints === 0) feat("perfetto");
+    if (diff.lv >= 2 && S.secs < 180) feat("lampo");
+    if (pageOf().every((p) => album[p.name] && album[p.name].best)) feat("album");
+    if (ALL.every((p) => album[p.name] && album[p.name].best)) feat("maestro");
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, "triangle", 0.035, i * 0.12));
+    setTimeout(() => { if (state === "play") pictureDone(); }, 2600);
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt;
+    for (const f of flashes) f.t += dt;
+    flashes = flashes.filter((f) => f.t < 0.8);
+    if (state !== "play" || !S) return;
+    if (done) { done.t += dt; return; }
+    S.secs += dt;
+  }
+
+  // ---------- Layout and drawing ----------
+  function layout() {
+    const maxR = Math.max(1, ...S.rowClues.map((c) => c.length)), maxC = Math.max(1, ...S.colClues.map((c) => c.length));
+    if (portrait) {
+      const cw = maxR * 14 + 6, ch = maxC * 15 + 6, cell = Math.floor(Math.min((W - 16 - cw) / S.w, (H - 210 - ch) / S.h));
+      const gw = cell * S.w, gx = Math.round((W - gw - cw) / 2) + cw, gy = 60 + ch;
+      return { cell, gx, gy, cw, ch, tools: { x: 10, y: gy + cell * S.h + 16, w: W - 20, h: 48, vertical: false } };
+    }
+    const cw = maxR * 13 + 6, ch = maxC * 12 + 4, cell = Math.floor(Math.min((W - 190 - cw) / S.w, (H - 30 - ch) / S.h));
+    const gx = Math.round(14 + cw + Math.max(0, (W - 190 - cw - cell * S.w) / 2)), gy = 24 + ch;
+    return { cell, gx, gy, cw, ch, tools: { x: W - 160, y: 60, w: 148, h: 46, vertical: true } };
+  }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function text(s, x, y, size, col = "#3a2a1a", weight = 800, align = "center") { ctx.font = `${weight} ${size}px system-ui`; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = col; ctx.fillText(s, x, y); }
+  function chip(x, y, n, c, faded) {
+    const h = portrait ? 13 : 11;
+    ctx.globalAlpha = faded ? 0.28 : 1;
+    ctx.fillStyle = COLORS[c]; rr(x, y, 12, h, 3); ctx.fill();
+    if (c === "w") { ctx.strokeStyle = "#b8a888"; ctx.lineWidth = 1; ctx.stroke(); }
+    text(`${n}`, x + 6, y + h / 2 + 0.5, portrait ? 10 : 9, LIGHT.has(c) ? "#3a2a1a" : "#fff", 900);
+    ctx.globalAlpha = 1;
+  }
+  function drawBoard(L) {
+    const { cell, gx, gy } = L, gw = cell * S.w, gh = cell * S.h;
+    // clues
+    const rs = portrait ? 14 : 13, cs = portrait ? 15 : 12;
+    S.rowClues.forEach((cl, y) => { const fd = lineDone("r", y); cl.forEach(([n, c], i) => chip(gx - 6 - (cl.length - i) * rs, gy + y * cell + cell / 2 - 6, n, c, fd)); if (!cl.length) text("0", gx - 12, gy + y * cell + cell / 2, 10, "#b8a888"); });
+    S.colClues.forEach((cl, x) => { const fd = lineDone("c", x); cl.forEach(([n, c], i) => chip(gx + x * cell + cell / 2 - 6, gy - 4 - (cl.length - i) * cs, n, c, fd)); if (!cl.length) text("0", gx + x * cell + cell / 2, gy - 10, 10, "#b8a888"); });
+    // cells
+    ctx.fillStyle = "#fbf3df"; ctx.fillRect(gx, gy, gw, gh);
+    for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+      const k = y * S.w + x, g = S.grid[k], cx = gx + x * cell, cy = gy + y * cell;
+      if (done) { const s = S.sol[k], t = clamp(done.t * 2 - (x + y) * 0.04); if (s !== ".") { ctx.fillStyle = COLORS[s]; ctx.fillRect(cx, cy, cell + 0.5, cell + 0.5); } continue; }
+      if (g !== "?" && g !== "x") { ctx.fillStyle = COLORS[g]; ctx.fillRect(cx + 0.5, cy + 0.5, cell - 1, cell - 1); if (g === "w") { ctx.strokeStyle = "#d8ccb0"; ctx.strokeRect(cx + 2, cy + 2, cell - 4, cell - 4); } }
+      else if (g === "x") { ctx.strokeStyle = "#b8a888"; ctx.lineWidth = 1.5; const m = cell * 0.3; ctx.beginPath(); ctx.moveTo(cx + m, cy + m); ctx.lineTo(cx + cell - m, cy + cell - m); ctx.moveTo(cx + cell - m, cy + m); ctx.lineTo(cx + m, cy + cell - m); ctx.stroke(); }
+    }
+    if (!done) {
+      // the grid lines, thicker every five
+      for (let i = 0; i <= S.w; i++) { ctx.strokeStyle = i % 5 === 0 || i === S.w ? "#8a7a5a" : "#d8ccb0"; ctx.lineWidth = i % 5 === 0 || i === S.w ? 1.6 : 1; ctx.beginPath(); ctx.moveTo(gx + i * cell, gy); ctx.lineTo(gx + i * cell, gy + gh); ctx.stroke(); }
+      for (let i = 0; i <= S.h; i++) { ctx.strokeStyle = i % 5 === 0 || i === S.h ? "#8a7a5a" : "#d8ccb0"; ctx.lineWidth = i % 5 === 0 || i === S.h ? 1.6 : 1; ctx.beginPath(); ctx.moveTo(gx, gy + i * cell); ctx.lineTo(gx + gw, gy + i * cell); ctx.stroke(); }
+      if (hover >= 0) { const x = hover % S.w, y = Math.floor(hover / S.w); ctx.fillStyle = "rgba(200,120,26,.1)"; ctx.fillRect(gx, gy + y * cell, gw, cell); ctx.fillRect(gx + x * cell, gy, cell, gh); }
+      for (const f of flashes) { const x = f.k % S.w, y = Math.floor(f.k / S.w); ctx.strokeStyle = f.good ? `rgba(58,168,74,${1 - f.t})` : `rgba(216,58,58,${1 - f.t})`; ctx.lineWidth = 3; ctx.strokeRect(gx + x * cell + 1.5, gy + y * cell + 1.5, cell - 3, cell - 3); }
+    } else { ctx.strokeStyle = "#8a7a5a"; ctx.lineWidth = 2; ctx.strokeRect(gx, gy, gw, gh); }
+    hits.push({ x: gx, y: gy, w: gw, h: gh, grid: true });
+  }
+  function drawTools(L) {
+    const T = L.tools, items = [...S.palette, "x"], n = items.length;
+    if (T.vertical) {
+      const bs = 42; items.forEach((c, i) => { const col = i % 3, row = Math.floor(i / 3), x = T.x + col * (bs + 6), y = T.y + row * (bs + 6); toolBtn(x, y, bs, c); });
+      const hy = T.y + Math.ceil(n / 3) * (bs + 6) + 6;
+      smallBtn(T.x, hy, T.w, 34, `💡 Aiuto (${3 - S.hints})`, S.hints < 3 && !done, hint);
+      smallBtn(T.x, hy + 40, T.w, 34, "📖 Album", true, () => { persist(); showAlbum(); });
+    } else {
+      const bs = Math.min(48, (T.w - (n - 1) * 8) / n); items.forEach((c, i) => toolBtn(T.x + (T.w - (n * bs + (n - 1) * 8)) / 2 + i * (bs + 8), T.y, bs, c));
+      const by = T.y + bs + 12, bw = (T.w - 10) / 2;
+      smallBtn(T.x, by, bw, 36, `💡 Aiuto (${3 - S.hints})`, S.hints < 3 && !done, hint);
+      smallBtn(T.x + bw + 10, by, bw, 36, "📖 Album", true, () => { persist(); showAlbum(); });
+    }
+  }
+  function toolBtn(x, y, s, c) {
+    const on = tool === c;
+    ctx.fillStyle = "rgba(90,60,20,.18)"; rr(x, y + 3, s, s, 10); ctx.fill();
+    ctx.fillStyle = c === "x" ? "#fffaf0" : COLORS[c]; rr(x, y, s, s, 10); ctx.fill();
+    ctx.strokeStyle = on ? "#3a2a1a" : c === "w" || c === "x" ? "#d8c49a" : "rgba(0,0,0,.15)"; ctx.lineWidth = on ? 3.5 : 1.5; ctx.stroke();
+    if (c === "x") { ctx.strokeStyle = "#8a7a5a"; ctx.lineWidth = 3; const m = s * 0.3; ctx.beginPath(); ctx.moveTo(x + m, y + m); ctx.lineTo(x + s - m, y + s - m); ctx.moveTo(x + s - m, y + m); ctx.lineTo(x + m, y + s - m); ctx.stroke(); }
+    if (on) { ctx.fillStyle = "#3a2a1a"; ctx.beginPath(); ctx.arc(x + s / 2, y + s + 6, 3, 0, Math.PI * 2); ctx.fill(); }
+    hits.push({ x, y, w: s, h: s, fn: () => { tool = c; tone(700, 0.03, "sine", 0.015); } });
+  }
+  function smallBtn(x, y, w, h, label, on, fn) {
+    ctx.fillStyle = on ? "#fffaf0" : "rgba(255,250,240,.5)"; rr(x, y, w, h, 10); ctx.fill(); ctx.strokeStyle = "#d8c49a"; ctx.lineWidth = 1.5; ctx.stroke();
+    text(label, x + w / 2, y + h / 2 + 1, 13, on ? "#3a2a1a" : "#b8a888", 800);
+    if (on) hits.push({ x, y, w, h, fn });
+  }
+  function drawHUD() {
+    const right = W - (touchMode ? 58 : 10);
+    text(P.name.toUpperCase(), portrait ? 12 : 14, portrait ? 22 : 14, portrait ? 16 : 14, "#3a2a1a", 900, "left");
+    const m = Math.floor(S.secs / 60), s = Math.floor(S.secs % 60);
+    const hearts = "❤️".repeat(Math.max(0, S.hearts)) + "🤍".repeat(Math.max(0, diff.hearts - S.hearts));
+    if (portrait) { text(hearts, 12, 44, 13, "#3a2a1a", 400, "left"); text(`⏱ ${m}:${String(s).padStart(2, "0")}`, right, 22, 13, "#7a6a5a", 800, "right"); text(`⭐ ${nf(scoreNow())}`, right, 44, 13, "#c8781a", 900, "right"); }
+    else { text(hearts, W - 160, 26, 12, "#3a2a1a", 400, "left"); text(`⏱ ${m}:${String(s).padStart(2, "0")}   ⭐ ${nf(scoreNow())}`, W - 160, 46, 12, "#7a6a5a", 800, "left"); }
+  }
+  let hover = -1;
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    hits = [];
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#fbf4e4"); g.addColorStop(1, "#efe2c4"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (!S) return;
+    const L = layout();
+    drawBoard(L); drawHUD();
+    if (!done) drawTools(L);
+    else {
+      const a = clamp(done.t * 2 - 0.6);
+      ctx.globalAlpha = a; const y = portrait ? L.gy + L.cell * S.h + 40 : H / 2, x = portrait ? W / 2 : W - 90;
+      text(`${P.name}!`, x, y, 22, "#c8781a", 900); text(`+${nf(done.score)} punti${done.newBest ? " · nuovo miglior punteggio" : ""}`, x, y + 26, 12, "#3a2a1a", 700);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // ---------- Overlays ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function keepRecord() { const v = pageScore(), prev = parseInt(load(bestKey(difficulty)), 10) || 0; if (v > prev) store(bestKey(difficulty), String(v)); }
+  function albumHTML() {
+    return `<div class="album">${pageOf().map((p) => { const st = album[p.name], fin = st && st.best, started = st && st.grid && !st.finished;
+      return `<button type="button" data-pic="${p.name}" class="${fin ? "done" : ""}"><img alt="" src="${thumb(p, fin)}"><b>${fin ? p.name : "???"}</b><small>${fin ? `★ ${nf(st.best)}` : started ? "iniziato" : `${p.rows[0].length}×${p.rows.length}`}</small></button>`; }).join("")}</div>`;
+  }
+  function nextPic() { return pageOf().find((p) => album[p.name] && album[p.name].grid && !album[p.name].finished) || pageOf().find((p) => !(album[p.name] && album[p.name].best)) || pageOf()[0]; }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc} · album: ${pageOf().filter((p) => album[p.name] && album[p.name].best).length} quadri su 6${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu"; keepRecord();
+    const np = nextPic(), started = album[np.name] && album[np.name].grid && !album[np.name].finished;
+    showOverlay(
+      `<h1><span>TELEFONINO · ROMPICAPO</span>Quadri a Colori</h1>
+       <p>In ogni griglia c'è un quadro nascosto. I numeri colorati dicono quante caselle di quel colore vanno di fila, in ordine: due gruppi di colori diversi possono toccarsi, due dello stesso colore hanno almeno una casella vuota in mezzo. Scegli il colore e tocca o trascina; con la croce segni le caselle vuote. Ogni quadro si risolve ragionando, senza tirare a indovinare.</p>
+       <p class="muted help">${touchMode ? "Trascina il dito lungo una riga per colorarla tutta. Un errore costa un cuore." : "Trascina lungo una riga per colorarla · clic destro: croce · 1–5 i colori, X la croce · P pausa."}</p>
+       ${difficultyHTML()}
+       ${albumHTML()}
+       <button class="start" data-start>${started ? `CONTINUA ${np.name.toUpperCase()}` : pageOf().every((p) => album[p.name] && album[p.name].best) ? "RIGIOCA DAL PRIMO" : "IL PROSSIMO QUADRO"}</button>`);
+    syncControls();
+  }
+  function showAlbum() { state = "menu"; showTitle(); }
+  function pictureDone() {
+    state = "over"; keepRecord();
+    const all = pageOf().every((p) => album[p.name] && album[p.name].best);
+    menu = () => showOverlay(
+      `<h2>${P.name.toUpperCase()}</h2>
+       <p>Quadro finito in ${Math.floor(S.secs / 60)}:${String(Math.floor(S.secs % 60)).padStart(2, "0")} con ${S.mistakes} error${S.mistakes === 1 ? "e" : "i"} e ${S.hints} aiut${S.hints === 1 ? "o" : "i"}: <b>${nf(done.score)}</b> punti${done.newBest ? " (miglior punteggio)" : ` (il migliore resta ${nf(done.best)})`}.</p>
+       <p>Album ${diff.label.toLowerCase()}: <b>${nf(pageScore())}</b> punti${all ? " · pagina completa! 🎉" : ""}</p>
+       ${difficultyHTML()}
+       ${albumHTML()}
+       <button class="start" data-start>${all ? "RIGIOCA UN QUADRO" : "IL PROSSIMO QUADRO"}</button>`);
+    menu(); syncControls();
+  }
+  function failed() {
+    if (state !== "play") return;
+    state = "over";
+    if (album[P.name]) { album[P.name].grid = ""; album[P.name].finished = false; saveAlbum(); }
+    menu = () => showOverlay(
+      `<h2 class="lose">IL QUADRO SI È MACCHIATO</h2>
+       <p>Hai finito i cuori su <b>${P.name}</b>: il quadro riparte da capo. I quadri già finiti restano nell'album.</p>
+       ${difficultyHTML()}
+       ${albumHTML()}
+       <button class="start" data-pic="${P.name}">RIPROVA ${P.name.toUpperCase()}</button>`);
+    menu(); syncControls();
+  }
+  function gameOver() {
+    // "Termina partita": the picture stays saved as it is
+    if (state === "over") return;
+    state = "over"; persist(); keepRecord();
+    menu = () => showOverlay(
+      `<h2>QUADRO MESSO DA PARTE</h2>
+       <p><b>${P.name}</b> resta a metà nell'album: lo riprendi quando vuoi.</p>
+       <p>Album ${diff.label.toLowerCase()}: <b>${nf(pageScore())}</b> punti</p>
+       ${difficultyHTML()}
+       ${albumHTML()}
+       <button class="start" data-start>CONTINUA</button>`);
+    menu(); syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; persist(); showOverlay(`<h2>PAUSA</h2><p class="muted">Il quadro è coperto e il tempo è fermo.</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if ((el = q("[data-pic]"))) { const p = ALL.find((x) => x.name === el.dataset.pic); if (p) openPicture(p); return; }
+    if (q("[data-start]")) { openPicture(nextPic()); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") togglePause(); });
+  window.addEventListener("pagehide", () => { if (state === "play" || state === "paused") persist(); });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  function cellAt(p) { const L = layout(); const x = Math.floor((p.x - L.gx) / L.cell), y = Math.floor((p.y - L.gy) / L.cell); return x >= 0 && y >= 0 && x < S.w && y < S.h ? y * S.w + x : -1; }
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state !== "play" || !S || done) return;
+    const p = toCanvas(e);
+    for (let k = hits.length - 1; k >= 0; k--) { const h = hits[k]; if (!h.grid && p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h) { h.fn(); return; } }
+    const k = cellAt(p); if (k < 0) return;
+    const saved = tool; if (e.button === 2) tool = "x";
+    stroke = { start: k, last: k, dir: null, restore: e.button === 2 ? saved : null, alive: true };
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    if (!apply(k)) stroke.alive = false;
+    persist();
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (state !== "play" || !S) return;
+    const p = toCanvas(e), k = cellAt(p);
+    hover = e.pointerType === "mouse" ? k : -1;
+    if (!stroke || !stroke.alive || k < 0 || k === stroke.last) return;
+    // the stroke stays on the row or the column where it started
+    const sx = stroke.start % S.w, sy = Math.floor(stroke.start / S.w), x = k % S.w, y = Math.floor(k / S.w);
+    if (!stroke.dir) stroke.dir = y === sy ? "r" : x === sx ? "c" : Math.abs(x - sx) >= Math.abs(y - sy) ? "r" : "c";
+    const tx = stroke.dir === "r" ? x : sx, ty = stroke.dir === "c" ? y : sy;
+    const lx = stroke.last % S.w, ly = Math.floor(stroke.last / S.w), steps = Math.max(Math.abs(tx - lx), Math.abs(ty - ly));
+    for (let i = 1; i <= steps; i++) { const cx = lx + Math.sign(tx - lx) * i, cy = ly + Math.sign(ty - ly) * i; if (!apply(cy * S.w + cx)) { stroke.alive = false; break; } }
+    stroke.last = ty * S.w + tx;
+  });
+  const endStroke = () => { if (stroke && stroke.restore) tool = stroke.restore; if (stroke) persist(); stroke = null; };
+  window.addEventListener("pointerup", endStroke); window.addEventListener("pointercancel", endStroke);
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { openPicture(nextPic()); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state !== "play" || !S) return;
+    if (/^[1-5]$/.test(e.key) && S.palette[+e.key - 1]) tool = S.palette[+e.key - 1];
+    if (e.key === "x" || e.key === "X") tool = "x";
+    if (e.key === "h" || e.key === "H") hint();
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    if (state === "paused") { ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); ctx.fillStyle = "#f6eedc"; ctx.fillRect(0, 0, W, H); }
+    else draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="quadri-best-" data-kind="score"></script>
+</body>
+</html>

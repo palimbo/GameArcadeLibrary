@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "quadri-best-": [   // quadri-a-colori
+      { id: "perfetto", name: "Pennellata perfetta", desc: "Finisci un quadro senza errori e senza aiuti" },
+      { id: "lampo", name: "Pittore lampo", desc: "Finisci un quadro 10×10 o 12×12 in meno di tre minuti" },
+      { id: "album", name: "Pagina completa", desc: "Finisci tutti e sei i quadri di una pagina dell'album" },
+      { id: "maestro", name: "Maestro del colore", desc: "Finisci tutti i diciotto quadri" },
+    ],
     "borgo-best-": [   // borgo-in-collina
       { id: "villaggio", name: "Da borgo a villaggio", desc: "Arriva a 20 abitanti" },
       { id: "cittadina", name: "Quasi una cittadina", desc: "Arriva a 50 abitanti" },
