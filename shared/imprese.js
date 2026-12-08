@@ -10,7 +10,7 @@
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
     "saperi-best-": [   // ruota-dei-saperi
-      { id: "corona", name: "Corona del sapere", desc: "Vinci tutte e sei le gemme" },
+      { id: "corona", name: "Corona del sapere", desc: "Vinci tutte le gemme della ruota" },
       { id: "serie", name: "Dieci di fila", desc: "Dai dieci risposte giuste di fila" },
       { id: "lampo", name: "Risposta lampo", desc: "Dai cinque risposte giuste in meno di tre secondi ciascuna in una partita" },
       { id: "senzaaiuti", name: "Tutto da solo", desc: "Vinci una corona senza usare aiuti" },
