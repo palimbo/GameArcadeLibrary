@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "mazzo-best-": [   // mazzo-del-viandante
+      { id: "elite", name: "Cacciatore", desc: "Sconfiggi un nemico élite" },
+      { id: "drago", name: "Ammazzadraghi", desc: "Sconfiggi il Drago di Cenere" },
+      { id: "secondo", name: "Oltre le terre bruciate", desc: "Sconfiggi lo Scorpione d'Ossidiana, guardiano del secondo atto" },
+      { id: "torre", name: "In cima alla torre", desc: "Sconfiggi l'Occhio della Torre, guardiano del terzo atto" },
+    ],
     "rune-best-": [   // frecce-e-rune
       { id: "guardiano", name: "Primo guardiano", desc: "Sconfiggi un guardiano" },
       { id: "intatto", name: "Senza un graffio", desc: "Sconfiggi un guardiano senza essere colpito nella sua stanza" },
