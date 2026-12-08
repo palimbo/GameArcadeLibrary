@@ -71,6 +71,10 @@
   #overlay button.start { border-color: #ffcf7a; color: #3a1e08; background: linear-gradient(#ffe29a, #f6b45a); padding: 12px 34px; box-shadow: 0 4px 0 #b06f2a, 0 0 24px rgba(255,190,100,.35); }
   #overlay button.reset { font-size: 12px; font-weight: 600; letter-spacing: .3px; border-width: 1px; padding: 6px 12px; color: var(--muted); }
   #overlay button.reset.armed { color: var(--red); border-color: var(--red); }
+  #overlay .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  #overlay textarea { width: min(540px, 90vw); height: 96px; font: 11px/1.4 ui-monospace, Menlo, monospace; color: var(--fg); background: rgba(0,0,0,.35);
+    border: 1px solid rgba(255,240,210,.3); border-radius: 10px; padding: 8px; resize: none; word-break: break-all; user-select: text; -webkit-user-select: text; touch-action: auto; }
+  #overlay p.err { color: var(--red); }
   @media (max-height: 560px) {
     #overlay { gap: 8px; }
     #overlay h1 { font-size: 34px; }
@@ -159,12 +163,15 @@
   let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
   let diff = DIFFICULTIES[difficulty];
 
-  function fresh() { return { v: 1, own: PROD.map(() => 0), up: PROD.map(() => 0), tap: 0, stars: 0, fish: 0, life: 0, run: 0, t: Date.now(), golds: 0 }; }
+  function fresh() { return { v: 1, own: PROD.map(() => 0), up: PROD.map(() => 0), tap: 0, stars: 0, fish: 0, life: 0, run: 0, t: Date.now(), golds: 0, tut: 0, day: "", streak: 0 }; }
   function loadSave(id) {
     try {
       const s = JSON.parse(load(saveKey(id)));
       if (s && s.v === 1 && Array.isArray(s.own) && s.own.length === PROD.length && Array.isArray(s.up)) {
-        for (const k of ["tap", "stars", "fish", "life", "run", "t", "golds"]) if (!Number.isFinite(s[k])) s[k] = k === "t" ? Date.now() : 0;
+        for (const k of ["tap", "stars", "fish", "life", "run", "t", "golds", "streak"]) if (!Number.isFinite(s[k])) s[k] = k === "t" ? Date.now() : 0;
+        // islands saved before the tutorial existed skip it
+        if (!Number.isFinite(s.tut)) s.tut = s.life > 0 ? 9 : 0;
+        if (typeof s.day !== "string") s.day = "";
         return s;
       }
     } catch { /* ignore */ }
@@ -601,12 +608,47 @@
     if (gain >= 1) { earn(gain); toast(`Mentre eri via (${dur(sec)}) i gatti hanno pescato ${nf(gain)} pesci`, "#ffe7a8"); }
   }
   function earn(n) { G.fish += n; G.life += n; G.run += n; }
+  // ---------- The basket of the day: once a day, bigger for each day in a row (up to 7) ----------
+  let gift = null;
+  const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  function checkDaily() {
+    const t = dayKey(new Date());
+    if (G.day === t || G.life < 1) return;
+    const streak = G.day === dayKey(new Date(Date.now() - 864e5)) ? Math.min(7, (G.streak || 0) + 1) : 1;
+    gift = { day: t, streak, amount: Math.max(60, (60 + baseFps() * 900 + tapVal() * 60) * (1 + 0.25 * (streak - 1))), t: 0 };
+  }
+  function takeGift() {
+    if (!gift) return;
+    earn(gift.amount); G.day = gift.day; G.streak = gift.streak;
+    toast(`Cesta del giorno: +${nf(gift.amount)} pesci`, "#ffe7a8"); chime([659, 784, 988, 1319], 0.08, 0.03);
+    for (let k = 0; k < 24; k++) sparks.push({ x: 200 + (Math.random() - 0.5) * 120, y: 200 + (Math.random() - 0.5) * 60, vx: (Math.random() - 0.5) * 80, vy: -30 - Math.random() * 60, t: 0, col: "#ffe08a" });
+    gift = null; save();
+  }
+  // ---------- First steps: a short guided tour ----------
+  const TUT = [
+    () => (touchMode ? "Tocca il mare per pescare!" : "Clicca sul mare per pescare!"),
+    () => "Bene! Ora prendi il tuo primo gatto pescatore",
+    () => "Ogni gatto pesca da solo. Con 100 pesci prendi una barchetta",
+    () => "Le migliorie raddoppiano la pesca: apri «Migliorie»",
+  ];
+  let tutRects = {};
+  function tutStep() {
+    if (G.tut === 0 && (G.fish >= 15 || G.own[0] > 0)) G.tut = 1;
+    if (G.tut === 1 && G.own[0] > 0) G.tut = 2;
+    if (G.tut === 2 && G.own[1] > 0) G.tut = 3;
+    if (G.tut === 3 && (G.up.some((u) => u > 0) || G.tap > 0)) { G.tut = 9; toast("Ora l'isola è tua: buona pesca!", "#ffe7a8"); save(); }
+  }
+  function tutTarget() {
+    if (G.tut === 1 || (G.tut === 2 && G.fish >= costOf(1, 1))) return tab === "gatti" ? tutRects[G.tut === 1 ? "row0" : "row1"] : tutRects.gatti;
+    if (G.tut === 3 && upgrades().some((u) => u.cost <= G.fish)) return tab === "migliorie" ? tutRects.up0 : tutRects.migliorie;
+    return null;
+  }
   function startGame() {
     if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     state = "play"; menu = null; overlay.classList.add("hidden");
     sessionStart = G.life; frenzy = 0; gold = null; goldT = 25 + Math.random() * 20; confirmLuna = 0;
-    collectOffline(); save(); syncControls();
+    collectOffline(); checkDaily(); save(); syncControls();
     if (G.life < 1) hintT = 1;
     chime([523, 659, 784], 0.08, 0.025);
   }
@@ -912,9 +954,9 @@
     if (state === "play" || state === "paused") {
       pill(SC.x + 8, SC.y + 8, `${diff.isle}${G.stars ? ` · ★ ${G.stars}` : ""}`, "rgba(20,24,40,.5)", "#fff6e4", 11);
       if (frenzy > 0) pill(SC.x + 8, SC.y + 32, `✦ Frenesia ×7 · ${Math.ceil(frenzy)} s`, "rgba(120,80,10,.7)", "#ffe08a", 11);
-      if (hintT > 0 || G.life < 30) {
-        const a = 0.65 + 0.35 * Math.sin(clock * 4);
-        ctx.globalAlpha = a; centerPill(SC.x + SC.w * 0.32, SC.y + SC.h * 0.62, touchMode ? "Tocca il mare per pescare!" : "Clicca sul mare per pescare!"); ctx.globalAlpha = 1;
+      if (G.tut < 4 && !gift && (G.tut !== 3 || tutTarget())) {
+        const a = 0.75 + 0.25 * Math.sin(clock * 4);
+        ctx.globalAlpha = a; centerPill(SC.x + (G.tut === 0 ? SC.w * 0.32 : SC.w / 2), SC.y + SC.h * (G.tut === 0 ? 0.62 : 0.5), TUT[G.tut](), "#fff6e4"); ctx.globalAlpha = 1;
       }
       toasts.forEach((tt, i) => {
         ctx.globalAlpha = clamp(Math.min(tt.t * 4, 5 - tt.t)); const y = SC.y + SC.h - 20 - (toasts.length - 1 - i) * 24;
@@ -1020,6 +1062,7 @@
       ctx.fillStyle = on ? "#fbf4e6" : INK; ctx.textAlign = "center"; ctx.fillText(label, tx + w / 2, ty + th / 2 + 0.5);
       if ((id === "migliorie" && canUp) || (id === "luna" && canLuna)) { ctx.fillStyle = CORAL; ctx.beginPath(); ctx.arc(tx + w - 5, ty + 5, 4, 0, TAU); ctx.fill(); }
       hits.push({ x: tx, y: ty, w, h: th, fn: () => { tab = id; scroll = 0; confirmLuna = 0; tone(700, 0.05, "sine", 0.02); } });
+      tutRects[id] = { x: tx, y: ty, w, h: th };
       tx += w + 6;
     }
     if (tab === "gatti") {
@@ -1039,6 +1082,7 @@
       const reach = Math.min(PROD.length, Math.max(2, G.own.reduce((m, n, i) => (n > 0 ? i + 2 : m), 2)));
       for (let i = 0; i < PROD.length; i++) {
         const locked = i >= reach, n = qty === 0 ? Math.max(1, maxAfford(i)) : qty, c = costOf(i, n), ok = !locked && G.fish >= c;
+        if (i < 2) tutRects["row" + i] = { x: lx, y, w: lw, h: rowH };
         row((yy) => {
           card(lx, yy, lw, rowH, ok);
           icon(i, lx + 22, yy + rowH / 2, 16, locked);
@@ -1054,6 +1098,7 @@
       }
     } else if (tab === "migliorie") {
       if (!ups.length) row((yy) => { ctx.fillStyle = MUTED; ctx.font = "600 12px system-ui"; ctx.textAlign = "left"; ctx.fillText("Nessuna miglioria per ora:", lx + 6, yy + 20); ctx.fillText("prendi altri gatti e costruzioni.", lx + 6, yy + 37); }, null);
+      tutRects.up0 = ups.length ? { x: lx, y, w: lw, h: rowH } : null;
       for (const u of ups) {
         const ok = G.fish >= u.cost;
         row((yy) => {
@@ -1112,6 +1157,39 @@
     ctx.fillStyle = "#1a2238"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     drawScene();
     drawPanel();
+    if (state === "play") { tutStep(); drawTutArrow(); drawGift(); }
+  }
+  function drawTutArrow() {
+    const r = G.tut < 4 && !gift ? tutTarget() : null; if (!r) return;
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    const b = Math.sin(clock * 6) * 4, x = r.x + Math.min(r.w / 2, 34), y = r.y - 4 - Math.abs(b);
+    ctx.strokeStyle = "#ffcf5a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(r.x - 2, r.y - 2, r.w + 4, r.h + 4, 12); ctx.stroke();
+    ctx.fillStyle = "#e3735e"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 9, y - 12); ctx.lineTo(x + 9, y - 12); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  let giftRect = null;
+  function drawGift() {
+    giftRect = null; if (!gift) return;
+    gift.t += 1 / 60;
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    const w = Math.min(250, SC.w - 30), h = 168, x = SC.x + (SC.w - w) / 2, y = SC.y + (SC.h - h) / 2 + Math.sin(clock * 2) * 2;
+    ctx.fillStyle = "rgba(10,16,32,.35)"; ctx.fillRect(SC.x, SC.y, SC.w, SC.h);
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 16; ctx.fillStyle = "#fbf4e6"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.fill(); ctx.restore();
+    // the basket
+    const bx = x + w / 2, by = y + 46;
+    ctx.fillStyle = "#b07a44"; ctx.beginPath(); ctx.moveTo(bx - 24, by - 6); ctx.lineTo(bx + 24, by - 6); ctx.lineTo(bx + 18, by + 14); ctx.lineTo(bx - 18, by + 14); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#7a5028"; ctx.lineWidth = 1; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(bx + k * 8, by - 6); ctx.lineTo(bx + k * 6.5, by + 14); ctx.stroke(); }
+    ctx.strokeStyle = "#8a5a30"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx, by - 6, 20, Math.PI, 0); ctx.stroke();
+    fishGlyph(bx - 8, by - 9, 6, "#7fb0c8"); fishGlyph(bx + 9, by - 11, 6, "#ffd860"); fishGlyph(bx, by - 13, 6, "#e3735e");
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = INK; ctx.font = "italic 700 15px Georgia, serif"; ctx.fillText("Cesta del giorno", bx, y + 78);
+    for (let k = 0; k < 7; k++) { ctx.fillStyle = k < gift.streak ? "#e6a83a" : "#e6dccb"; ctx.beginPath(); ctx.arc(bx + (k - 3) * 14, y + 96, 4.5, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = MUTED; ctx.font = "600 10.5px system-ui, sans-serif"; ctx.fillText(gift.streak > 1 ? `${gift.streak} giorni di fila: +${(gift.streak - 1) * 25}%` : "Torna domani: la cesta cresce", bx, y + 111);
+    const bw = w - 40, bh = 28, bx0 = x + 20, by0 = y + h - bh - 12;
+    const g = ctx.createLinearGradient(0, by0, 0, by0 + bh); g.addColorStop(0, "#3fa8b4"); g.addColorStop(1, "#2a8592");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(bx0, by0, bw, bh, bh / 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "800 12px system-ui, sans-serif"; ctx.fillText(`Ritira ${nf(gift.amount)} pesci`, bx, by0 + bh / 2 + 0.5);
+    giftRect = { x, y, w, h };
   }
 
   // ---------- Menus ----------
@@ -1134,6 +1212,34 @@
     G = loadSave(id); islandC = null; if (menu) menu();
   }
   let resetArmed = 0;
+  // ---------- Moving an island to another phone: a code to copy and paste ----------
+  function islandCode() {
+    const body = btoa(unescape(encodeURIComponent(JSON.stringify({ d: difficulty, s: G }))));
+    let sum = 0; for (let i = 0; i < body.length; i++) sum = (sum * 31 + body.charCodeAt(i)) % 1679616;
+    return `MICIO1.${body}.${sum.toString(36)}`;
+  }
+  function readCode(code) {
+    const m = /^MICIO1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/.exec(code.replace(/\s+/g, ""));
+    if (!m) return null;
+    let sum = 0; for (let i = 0; i < m[1].length; i++) sum = (sum * 31 + m[1].charCodeAt(i)) % 1679616;
+    if (sum.toString(36) !== m[2]) return null;
+    try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if (DIFFICULTIES[o.d] && o.s && o.s.v === 1 && Array.isArray(o.s.own) && o.s.own.length === PROD.length) return o; } catch { /* ignore */ }
+    return null;
+  }
+  function showExport() {
+    menu = showExport; save();
+    showOverlay(`<h2>Esporta l'isola</h2>
+      <p>Copia questo codice e incollalo con «Importa un'isola» sull'altro telefono o browser. Contiene ${diff.isle} con tutti i gatti e i pesci.</p>
+      <textarea readonly id="code">${islandCode()}</textarea>
+      <div class="row"><button class="start" data-copy>COPIA</button><button type="button" data-back>INDIETRO</button></div><p class="muted" id="msg"></p>`);
+  }
+  function showImport(err) {
+    menu = () => showImport(); 
+    showOverlay(`<h2>Importa un'isola</h2>
+      <p>Incolla qui il codice esportato. L'isola importata prende il posto di quella salvata con la stessa difficoltà.</p>
+      <textarea id="code" placeholder="MICIO1…"></textarea>${err ? `<p class="err">${err}</p>` : ""}
+      <div class="row"><button class="start" data-doimport>IMPORTA</button><button type="button" data-back>INDIETRO</button></div>`);
+  }
   function showTitle() {
     menu = showTitle; state = "menu";
     showOverlay(
@@ -1143,7 +1249,8 @@
        ${difficultyHTML()}
        ${islandState()}
        <button class="start" data-start>${G.life >= 1 ? "CONTINUA" : "COMINCIA"}</button>
-       ${G.life >= 1 ? `<button type="button" class="reset" data-reset>Ricomincia ${diff.isle} da zero</button>` : ""}`);
+       <div class="row">${G.life >= 1 ? `<button type="button" class="reset" data-export>Esporta l'isola</button>` : ""}<button type="button" class="reset" data-import>Importa un'isola</button>
+       ${G.life >= 1 ? `<button type="button" class="reset" data-reset>Ricomincia ${diff.isle} da zero</button>` : ""}</div>`);
     syncControls();
   }
   function togglePause() {
@@ -1158,6 +1265,21 @@
   overlay.addEventListener("click", (e) => {
     const q = (s) => e.target.closest(s); let el;
     if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-export]")) { showExport(); return; }
+    if (q("[data-import]")) { showImport(); return; }
+    if (q("[data-back]")) { showTitle(); return; }
+    if (q("[data-copy]")) {
+      const ta = document.getElementById("code"), msg = document.getElementById("msg");
+      const fallback = () => { ta.focus(); ta.select(); msg.textContent = "Il codice è selezionato: copialo con Copia del telefono."; };
+      try { navigator.clipboard.writeText(ta.value).then(() => { msg.textContent = "Codice copiato!"; }, fallback); } catch { fallback(); }
+      return;
+    }
+    if (q("[data-doimport]")) {
+      const o = readCode(document.getElementById("code").value || "");
+      if (!o) { showImport("Il codice non è valido: controlla di averlo copiato tutto."); return; }
+      o.s.t = Date.now(); store(saveKey(o.d), JSON.stringify(o.s)); setDifficulty(o.d); G = loadSave(o.d); islandC = null; showTitle();
+      return;
+    }
     if ((el = q("[data-reset]"))) {
       if (performance.now() - resetArmed < 3000) { store(saveKey(difficulty), JSON.stringify(fresh())); G = loadSave(difficulty); islandC = null; resetArmed = 0; showTitle(); }
       else { resetArmed = performance.now(); el.classList.add("armed"); el.textContent = "Sicuro? Clicca di nuovo per cancellare l'isola"; }
@@ -1181,6 +1303,7 @@
   canvas.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     const p = toCanvas(e);
+    if (gift && state === "play") { if (giftRect && inside(p, giftRect)) takeGift(); return; }
     if (inside(p, SC)) { fishAt((p.x - SC.x - wox) / wk, (p.y - SC.y - woy) / wk); return; }
     drag = { id: e.pointerId, y0: p.y, s0: scroll, moved: false, p };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
@@ -1201,6 +1324,8 @@
   canvas.addEventListener("pointercancel", () => { drag = null; });
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); scroll = clamp(scroll + e.deltaY * 0.6, 0, maxScroll); }, { passive: false });
   window.addEventListener("keydown", (e) => {
+    if (e.target && /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+    if (gift && state === "play" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); takeGift(); return; }
     if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
     if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
     if (state === "play" && /^[1-8]$/.test(e.key)) { buy(+e.key - 1); return; }

@@ -60,6 +60,12 @@ const keys = new Set(games.map((g) => g.key));
 for (const k of Object.keys(trophies)) if (!keys.has(k)) bad(`shared/trofei.js: "${k}" non è la chiave di nessun gioco`);
 for (const k of Object.keys(feats)) if (!keys.has(k)) bad(`shared/imprese.js: "${k}" non è la chiave di nessun gioco`);
 
+// the installable copy of L'Isola dei Gatti (app/) must come from the current game
+if (fs.existsSync(at('app', 'isola-dei-gatti', 'index.html'))) {
+  const { createHash } = await import('crypto');
+  const h = createHash('sha1').update(read('games', 'isola-dei-gatti', 'index.html')).digest('hex').slice(0, 12);
+  if (!read('app', 'isola-dei-gatti', 'index.html').includes(`(${h})`)) bad('app/isola-dei-gatti: la versione da installare non è aggiornata (node tools/app-isola.mjs)');
+}
 const c = syncCounts(html, readme, games, feats);
 if (c.html !== html) bad('index.html: il numero dei giochi non torna');
 if (c.readme !== readme) bad('README.md: i numeri (giochi, trofei o imprese) non tornano');

@@ -8,6 +8,7 @@ Script per chi lavora sulla raccolta. Si lanciano dalla cartella principale del 
 | `node tools/indice-giochi.mjs` | Ricostruisce l'elenco dei giochi nel README a partire da `index.html` |
 | `node tools/foto-sala.mjs` | Rifà `hall.png`, lo screenshot della Sala Giochi in cima al README |
 | `node tools/artefatto.mjs` | Prepara in `.artefatto/` la copia della Sala Giochi da pubblicare come artefatto (vedi `CLAUDE.md`) |
+| `node tools/app-isola.mjs` | Rifà la versione installabile (app per telefono, funziona offline) di *L'Isola dei Gatti* in `app/isola-dei-gatti/`, dal gioco della sala: va lanciato dopo ogni modifica al gioco (`verifica.mjs` se ne accorge) |
 | `node tools/nuovo-gioco/crea.mjs <id> <prefisso> "<Titolo>" [sfondo] [colore] [ombra]` | Crea `games/<id>/index.html` dal modello |
 | `node tools/nuovo-gioco/prova.mjs <id>` | Prova il gioco in un browser vero: al computer (Invio, pausa, «Termina partita»), sul telefono in verticale (tocchi, pulsante di pausa) e dalla Sala Giochi. Le schermate finiscono in `.prove/` |
 | `node tools/nuovo-gioco/integra.mjs <scheda.json>` | Inserisce un gioco finito in Sala Giochi, trofei, imprese e README, e scrive la sua scheda `games/<id>/README.md` |
