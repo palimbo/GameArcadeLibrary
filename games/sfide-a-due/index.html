@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Sfide a Due</title>
+<style>
+  :root {
+    --bg: #161a30;
+    --fg: #f6f4ff;
+    --muted: #c4c8e4;
+    --gold: #ffd25a;
+    --blue: #4a9aff;
+    --red: #ff5a6a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: linear-gradient(180deg, #3a1a2a, #161a30 50%, #142a4a);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; touch-action: none; border-radius: 10px; box-shadow: 0 0 0 2px #2e3460, 0 12px 44px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(244, 242, 255, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(18, 18, 38, 0.93);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(36px, 11vw, 60px); font-weight: 900; line-height: 1; color: #fff;
+    text-shadow: -3px 3px 0 var(--red), 3px 6px 0 var(--blue), 0 0 26px rgba(255,255,255,.25); }
+  #overlay h1 span { display: block; font-size: .28em; letter-spacing: 6px; color: var(--gold); text-shadow: none; margin-bottom: 10px; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.blue { color: var(--blue); }
+  #overlay h2.red { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .diff, #overlay .modes { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,242,255,0.3); border-radius: 12px; padding: 9px 16px;
+  }
+  #overlay .diff button.on, #overlay .modes button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay .modes button { font-size: 16px; padding: 11px 18px; }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: linear-gradient(#ffe48a, #f2b23a); padding: 11px 32px; box-shadow: 0 4px 0 #a8700a; }
+  #overlay .minis { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 520px; }
+  #overlay .minis span { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.08); }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 32px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .minis { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Sfide a Due: six quick duels for two players on the same phone, or against the phone.
+// The screen is split in two halves: Blue at the bottom (or on the right), Red at the top (or on the
+// left). In portrait the Red half is drawn upside down, so the phone can lie on the table between the players.
+// Two players: first to 5 duels. Against the phone: you win duels until the phone has won 3 (the record).
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;   // about -1..1
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+
+  // the difficulty is the strength of the phone when you play against it
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "Il telefono è lento e distratto", react: 0.46, tug: 5.6, pong: 230, pongErr: 26, stroop: 0.8, stroopErr: 0.035, target: 0.86, needle: 0.17 },
+    normale:   { label: "NORMALE",   color: "#ffd25a", desc: "Il telefono gioca come una persona sveglia", react: 0.36, tug: 6.9, pong: 320, pongErr: 16, stroop: 0.68, stroopErr: 0.02, target: 0.72, needle: 0.11 },
+    difficile: { label: "DIFFICILE", color: "#ff6a7a", desc: "Il telefono ha i riflessi di un campione", react: 0.3, tug: 7.9, pong: 430, pongErr: 9, stroop: 0.58, stroopErr: 0.01, target: 0.62, needle: 0.075 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "duo-difficulty", MODE_KEY = "duo-mode";
+  const bestKey = (id) => `duo-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+  let mode = load(MODE_KEY) === "cpu" ? "cpu" : "due";
+  const TARGET = 5, CPU_LIVES = 3;
+  const COL = ["#4a9aff", "#ff5a6a"], DARK = ["#0e2a52", "#4a1424"];
+  const nameOf = (p) => (mode === "cpu" ? (p === 0 ? "Tu" : "Il telefono") : p === 0 ? "Blu" : "Rosso");
+
+  // ---------- Canvas and halves ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, portrait = false;
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+  // each player sees their own half the right way up; local coordinates: (0,0) top-left, size HW × HH,
+  // local top = the middle of the screen in portrait
+  const HW = () => (portrait ? W : W / 2), HH = () => (portrait ? H / 2 : H);
+  const playerAt = (x, y) => (portrait ? (y >= H / 2 ? 0 : 1) : x >= W / 2 ? 0 : 1);
+  function toLocal(p, x, y) {
+    if (portrait) return p === 0 ? { x, y: y - H / 2 } : { x: W - x, y: H / 2 - y };
+    return p === 0 ? { x: x - W / 2, y } : { x, y };
+  }
+  function inHalf(p, fn) {
+    ctx.save();
+    if (portrait) { if (p === 0) ctx.translate(0, H / 2); else { ctx.translate(W, H / 2); ctx.rotate(Math.PI); } }
+    else if (p === 0) ctx.translate(W / 2, 0);
+    ctx.beginPath(); ctx.rect(0, 0, HW(), HH()); ctx.clip();
+    fn(HW(), HH());
+    ctx.restore();
+  }
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.03, delay = 0, slide = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  // ---------- Drawing helpers ----------
+  function text(str, x, y, size, col = "#fff", weight = 800, align = "center") {
+    ctx.font = `${weight} ${size}px system-ui`; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = col; ctx.fillText(str, x, y);
+  }
+  function fitText(str, x, y, size, maxW, col = "#fff", weight = 800) {
+    ctx.font = `${weight} ${size}px system-ui`;
+    while (ctx.measureText(str).width > maxW && size > 9) { size--; ctx.font = `${weight} ${size}px system-ui`; }
+    text(str, x, y, size, col, weight);
+  }
+  function wrapText(str, x, y, size, maxW, col = "#fff", weight = 600, lh = 1.3) {
+    ctx.font = `${weight} ${size}px system-ui`;
+    const words = str.split(" "), lines = []; let line = "";
+    for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    lines.push(line);
+    lines.forEach((l, i) => text(l, x, y + (i - (lines.length - 1) / 2) * size * lh, size, col, weight));
+  }
+  function halfBackground(p, w, h, tint) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, tint || DARK[p]); g.addColorStop(1, "#0c0e1c");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.035)";
+    for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.arc(w * ((k * 37) % 100) / 100, h * ((k * 61) % 100) / 100, 30 + k * 9, 0, TAU); ctx.fill(); }
+  }
+
+  // ---------- Input state ----------
+  const aim = [null, null];          // the last pointer position of each player (global), for ping-pong
+  const keys = new Set();
+
+  // ---------- The six duels ----------
+  // each one: name, ic, how (instructions), start(), update(dt), half(p, w, h) draws a half in local coordinates,
+  // over() draws on top of both halves (global coordinates), tap(p, local, fromKeyboard)
+  let mini = null, miniT = 0;
+  const cpu = () => mode === "cpu";
+
+  const riflesso = {
+    id: "riflesso", name: "Riflesso", ic: "⚡", how: "Aspetta il verde, poi tocca prima dell'altro. Se tocchi prima, perdi!",
+    start() { this.goAt = rnd(1.6, 4.2); this.went = false; this.goPerf = 0; this.cpuAt = 0; },
+    update(dt) {
+      if (!this.went && miniT >= this.goAt) { this.went = true; this.goPerf = performance.now(); this.goT = miniT; this.cpuAt = miniT + diff.react * (1 + 0.15 * gauss()); tone(880, 0.12, "square", 0.03); }
+      if (cpu() && this.went && miniT >= this.cpuAt) finish(1, `Il telefono in ${Math.round((this.cpuAt - this.goT) * 1000)} ms`);
+    },
+    tap(p) {
+      if (!this.went) return finish(1 - p, `${nameOf(p)}: troppo presto!`);
+      const ms = Math.round(performance.now() - this.goPerf);
+      if (ms < 300 && (!cpu() || p === 0)) feat("fulmine");
+      finish(p, `${nameOf(p)} in ${ms} ms`);
+    },
+    half(p, w, h) {
+      halfBackground(p, w, h, this.went ? "#1ea85a" : "#3a3e58");
+      text(this.went ? "TOCCA!" : "Aspetta il verde…", w / 2, h / 2, this.went ? 54 : 24, "#fff", 900);
+      if (!this.went) { const k = (miniT * 2) % 1; ctx.strokeStyle = `rgba(255,255,255,${0.4 - k * 0.4})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(w / 2, h / 2, 50 + k * 60, 0, TAU); ctx.stroke(); }
+    },
+  };
+
+  const fune = {
+    id: "fune", name: "Tiro alla fune", ic: "🪢", how: "Tocca più veloce che puoi per tirare la corda dalla tua parte.",
+    start() { this.r = 0; this.taps = [0, 0]; this.cpuNext = 0.5; this.limit = 10; },
+    update(dt) {
+      if (cpu()) { this.cpuNext -= dt; while (this.cpuNext <= 0) { this.pull(1); this.cpuNext += (1 / diff.tug) * (1 + 0.35 * gauss()); } }
+      if (mini !== this) return;
+      if (miniT >= this.limit) finish(this.r === 0 ? (this.taps[0] >= this.taps[1] ? 0 : 1) : this.r > 0 ? 0 : 1, "Tempo scaduto: vince chi tira di più");
+    },
+    pull(p) { if (mini !== this || phase !== "play") return; this.taps[p]++; this.r += (p === 0 ? 1 : -1) / 18; if (p === 0 || !cpu()) tone(300 + this.taps[p] * 3, 0.03, "square", 0.012); if (Math.abs(this.r) >= 1) finish(this.r > 0 ? 0 : 1, `${nameOf(this.r > 0 ? 0 : 1)} trascina la corda!`); },
+    tap(p) { this.pull(p); },
+    half(p, w, h) {
+      halfBackground(p, w, h);
+      const lead = p === 0 ? this.r : -this.r;
+      text("TOCCA VELOCE!", w / 2, h * 0.62, 26, COL[p], 900);
+      text(`${this.taps[p]} strappi`, w / 2, h * 0.76, 16, "#fff", 700);
+      text(`${Math.max(0, Math.ceil(this.limit - miniT))} s`, w / 2, h * 0.88, 13, "#c4c8e4", 700);
+      if (lead > 0.3) text("Ci sei quasi!", w / 2, h * 0.5, 15, "#7ee0a0", 800);
+    },
+    over() {
+      // the rope crosses the middle line; the knot moves towards whoever is winning
+      const X = W * 0.86, Y = H * 0.3;   // off the middle, so it does not cover the words
+      const c = portrait ? { x: X, y: H / 2 + this.r * (H / 2 - 40) } : { x: W / 2 + this.r * (W / 2 - 40), y: Y };
+      ctx.strokeStyle = "#c89a5a"; ctx.lineWidth = 9; ctx.lineCap = "round";
+      ctx.beginPath(); if (portrait) { ctx.moveTo(X, 10); ctx.lineTo(X, H - 10); } else { ctx.moveTo(10, Y); ctx.lineTo(W - 10, Y); } ctx.stroke();
+      ctx.strokeStyle = "rgba(90,60,20,.6)"; ctx.lineWidth = 2;
+      for (let k = -30; k <= 30; k++) { const s = k * 11 + (this.r * 200) % 11; ctx.beginPath(); if (portrait) { ctx.moveTo(X - 4, H / 2 + s); ctx.lineTo(X + 4, H / 2 + s + 6); } else { ctx.moveTo(W / 2 + s, Y - 4); ctx.lineTo(W / 2 + s + 6, Y + 4); } ctx.stroke(); }
+      ctx.fillStyle = "#ffd25a"; ctx.beginPath(); ctx.arc(c.x, c.y, 13, 0, TAU); ctx.fill(); ctx.strokeStyle = "#7a4a10"; ctx.lineWidth = 3; ctx.stroke();
+      // the finish lines
+      ctx.fillStyle = "rgba(255,255,255,.5)";
+      if (portrait) { ctx.fillRect(X - 24, 38, 48, 3); ctx.fillRect(X - 24, H - 41, 48, 3); } else { ctx.fillRect(38, Y - 24, 3, 48); ctx.fillRect(W - 41, Y - 24, 3, 48); }
+      ctx.fillStyle = "rgba(255,255,255,.75)"; if (portrait) ctx.fillRect(X - 12, H / 2 - 1.5, 24, 3); else ctx.fillRect(W / 2 - 1.5, Y - 12, 3, 24);
+    },
+  };
+
+  // ping-pong: (u, v) field coordinates, u across (0..C), v along (0..L); Blue defends v = L, Red v = 0
+  const pong = {
+    id: "pong", name: "Ping-pong", ic: "🏓", how: "Muovi la racchetta col dito e rimanda la pallina. Tre punti e vinci.",
+    start() { this.L = portrait ? H : W; this.C = portrait ? W : H; this.pw = 82; this.pu = [this.C / 2, this.C / 2]; this.pts = [0, 0]; this.serve(Math.random() < 0.5 ? 0 : 1); this.err = 0; },
+    serve(towards) { this.b = { u: this.C / 2, v: this.L / 2, du: 0, dv: 0 }; this.wait = 0.9; this.towards = towards; this.speed = 250; },
+    g(u, v) { return portrait ? { x: u, y: v } : { x: v, y: u }; },
+    update(dt) {
+      const b = this.b, edge = [this.L - 26, 26];
+      // paddles: pointer, keyboard or the phone
+      for (const p of [0, 1]) {
+        let target = null;
+        if (p === 1 && cpu()) {
+          if (b.dv < 0) target = b.u + this.err; else target = this.C / 2;
+          const sp = diff.pong * dt; this.pu[1] += clamp(target - this.pu[1], -sp, sp);
+          continue;
+        }
+        if (aim[p]) target = portrait ? aim[p].x : aim[p].y;
+        const kNeg = p === 0 ? (portrait ? "ArrowLeft" : "ArrowUp") : portrait ? "a" : "w", kPos = p === 0 ? (portrait ? "ArrowRight" : "ArrowDown") : portrait ? "d" : "s";
+        if (keys.has(kNeg) || keys.has(kPos)) { aim[p] = null; this.pu[p] += ((keys.has(kPos) ? 1 : 0) - (keys.has(kNeg) ? 1 : 0)) * 380 * dt; }
+        else if (target !== null) { const sp = 1400 * dt; this.pu[p] += clamp(target - this.pu[p], -sp, sp); }
+      }
+      for (const p of [0, 1]) this.pu[p] = clamp(this.pu[p], this.pw / 2, this.C - this.pw / 2);
+      if (this.wait > 0) {
+        this.wait -= dt;
+        if (this.wait <= 0) { const a = rnd(-0.5, 0.5); b.du = Math.sin(a) * this.speed; b.dv = Math.cos(a) * this.speed * (this.towards === 0 ? 1 : -1); this.err = gauss() * diff.pongErr; }
+        return;
+      }
+      const steps = 3;
+      for (let s = 0; s < steps; s++) {
+        b.u += b.du * dt / steps; b.v += b.dv * dt / steps;
+        if (b.u < 7) { b.u = 7; b.du = Math.abs(b.du); } if (b.u > this.C - 7) { b.u = this.C - 7; b.du = -Math.abs(b.du); }
+        for (const p of [0, 1]) {
+          const comingIn = p === 0 ? b.dv > 0 && b.v >= edge[0] - 12 && b.v <= edge[0] : b.dv < 0 && b.v <= edge[1] + 12 && b.v >= edge[1];
+          if (comingIn && Math.abs(b.u - this.pu[p]) <= this.pw / 2 + 7) {
+            const off = (b.u - this.pu[p]) / (this.pw / 2), a = off * 0.95;
+            this.speed = Math.min(560, this.speed * 1.07);
+            b.du = Math.sin(a) * this.speed; b.dv = Math.cos(a) * this.speed * (p === 0 ? -1 : 1);
+            this.err = gauss() * diff.pongErr * (1 + this.speed / 400);
+            tone(p === 0 ? 520 : 440, 0.05, "square", 0.02);
+          }
+        }
+        if (b.v > this.L + 10 || b.v < -10) {
+          const scorer = b.v < 0 ? 0 : 1; this.pts[scorer]++; tone(scorer === 0 || !cpu() ? 760 : 240, 0.15, "triangle", 0.03);
+          if (this.pts[scorer] >= 3) return finish(scorer, `Ping-pong ${Math.max(...this.pts)}–${Math.min(...this.pts)}`);
+          this.serve(1 - scorer); return;
+        }
+      }
+    },
+    tap(p, l) {},
+    half(p, w, h) {
+      halfBackground(p, w, h, p === 0 ? "#123a6a" : "#5a1a2c");
+      ctx.globalAlpha = 0.28; text(`${this.pts[p]}`, w / 2, h * 0.55, 96, COL[p], 900); ctx.globalAlpha = 1;
+      text(`${nameOf(1 - p)}: ${this.pts[1 - p]}`, w / 2, h * 0.55 + 62, 13, COL[1 - p], 800);
+      if (this.wait > 0) text("Pronti…", w / 2, h * 0.5, 18, "#fff", 700);
+    },
+    over() {
+      ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.setLineDash([8, 8]); ctx.lineWidth = 2; ctx.beginPath();
+      if (portrait) { ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); } else { ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); }
+      ctx.stroke(); ctx.setLineDash([]);
+      for (const p of [0, 1]) {
+        const v = p === 0 ? this.L - 26 : 26, a = this.g(this.pu[p] - this.pw / 2, v + (p === 0 ? 0 : -10)), bb = this.g(this.pu[p] + this.pw / 2, v + (p === 0 ? 10 : 0));
+        ctx.fillStyle = COL[p]; ctx.shadowColor = COL[p]; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.roundRect(Math.min(a.x, bb.x), Math.min(a.y, bb.y), Math.abs(bb.x - a.x), Math.abs(bb.y - a.y), 5); ctx.fill(); ctx.shadowBlur = 0;
+      }
+      const c = this.g(this.b.u, this.b.v);
+      ctx.fillStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(c.x, c.y, 7, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+    },
+  };
+
+  const WORDS = [["ROSSO", "#ff4a4a"], ["BLU", "#3a7aff"], ["VERDE", "#2ecc5a"], ["GIALLO", "#ffd23a"]];
+  const colori = {
+    id: "colori", name: "Colori", ic: "🎨", how: "Tocca solo quando la parola è scritta del suo colore. Se sbagli, il punto va all'altro.",
+    start() { this.card = null; this.next = 0.7; this.miss = 0; this.cpuAt = -1; this.cpuWrong = false; },
+    deal() {
+      const match = this.miss >= 5 || Math.random() < 0.3, w = WORDS[Math.floor(Math.random() * 4)];
+      let c = w; if (!match) { const others = WORDS.filter((x) => x !== w); c = others[Math.floor(Math.random() * 3)]; }
+      this.card = { w: w[0], c: c[1], match }; this.miss = match ? 0 : this.miss + 1; this.next = miniT + 1.3; this.cpuAt = -1;
+      if (cpu()) {
+        if (match) this.cpuAt = miniT + diff.stroop * (1 + 0.15 * gauss());
+        else if (Math.random() < diff.stroopErr * 6) { this.cpuAt = miniT + rnd(0.35, 1.0); }
+      }
+      tone(600, 0.03, "sine", 0.015);
+    },
+    update(dt) {
+      if (miniT >= this.next) this.deal();
+      if (cpu() && this.cpuAt > 0 && miniT >= this.cpuAt) { this.cpuAt = -1; this.tap(1); }
+    },
+    tap(p) {
+      if (!this.card) return;
+      if (this.card.match) finish(p, `${nameOf(p)}: giusto, ${this.card.w.toLowerCase()} in ${this.card.w.toLowerCase()}!`);
+      else finish(1 - p, `${nameOf(p)} ha sbagliato: non erano uguali`);
+    },
+    half(p, w, h) {
+      halfBackground(p, w, h, "#24263a");
+      if (this.card) {
+        ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.beginPath(); ctx.roundRect(w / 2 - 120, h / 2 - 50, 240, 100, 20); ctx.fill();
+        text(this.card.w, w / 2, h / 2, 50, this.card.c, 900);
+      }
+      text("Uguali? Tocca!", w / 2, h * 0.84, 14, "#c4c8e4", 700);
+    },
+  };
+
+  const bersagli = {
+    id: "bersagli", name: "Bersagli", ic: "🎯", how: "Tocca i bersagli che compaiono nella tua metà. Chi ne prende sei per primo vince.",
+    N: 6, R: 30,
+    start() { this.seq = Array.from({ length: this.N }, () => [rnd(0.15, 0.85), rnd(0.22, 0.8)]); this.idx = [0, 0]; this.shown = [0, 0]; this.cpuNext = diff.target * rnd(0.85, 1.2); },
+    pos(p, w, h) { const s = this.seq[this.idx[p]]; return { x: s[0] * w, y: s[1] * h }; },
+    hit(p) {
+      this.idx[p]++; this.shown[p] = miniT; tone(500 + this.idx[p] * 80, 0.06, "triangle", 0.025);
+      if (this.idx[p] >= this.N) finish(p, `${nameOf(p)} prende sei bersagli`);
+    },
+    update(dt) {
+      if (cpu()) { this.cpuNext -= dt; if (this.cpuNext <= 0) { this.cpuNext = diff.target * rnd(0.8, 1.25); this.hit(1); } }
+    },
+    tap(p, l, kbd) {
+      if (kbd) { if (miniT - this.shown[p] >= 0.45) this.hit(p); return; }
+      const t = this.pos(p, HW(), HH());
+      if (l && Math.hypot(l.x - t.x, l.y - t.y) <= this.R + 10) this.hit(p);
+    },
+    half(p, w, h) {
+      halfBackground(p, w, h);
+      for (let k = 0; k < this.N; k++) { ctx.fillStyle = k < this.idx[p] ? COL[p] : "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.arc(w / 2 + (k - (this.N - 1) / 2) * 18, h - 16, 5, 0, TAU); ctx.fill(); }
+      if (this.idx[p] >= this.N) return;
+      const t = this.pos(p, w, h), g = clamp((miniT - this.shown[p]) * 8);
+      [["#fff", 1], [COL[p], 0.72], ["#fff", 0.44], [COL[p], 0.18]].forEach(([c, f]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(t.x, t.y, this.R * f * g, 0, TAU); ctx.fill(); });
+    },
+  };
+
+  const lancetta = {
+    id: "lancetta", name: "Lancetta", ic: "⏱️", how: "Ferma la lancetta il più vicino possibile al verde. Hai un tocco solo.",
+    start() { this.stop = [null, null]; this.cpuAim = gauss() * diff.needle; this.w = rnd(2.8, 3.6); this.limit = 7; },
+    pos() { return Math.sin(miniT * this.w); },
+    stopAt(p) {
+      if (this.stop[p] !== null) return; this.stop[p] = this.pos(); tone(700, 0.06, "square", 0.02);
+      if (this.stop[0] !== null && this.stop[1] !== null) this.resolve();
+    },
+    resolve() {
+      const d = this.stop.map((s) => Math.abs(s)), w = d[0] <= d[1] ? 0 : 1;
+      finish(w, `${nameOf(w)} più vicino: ${Math.round(d[w] * 60)}° contro ${Math.round(d[1 - w] * 60)}°`);
+    },
+    update(dt) {
+      if (cpu() && this.stop[1] === null && miniT > 1.2 && Math.abs(this.pos() - this.cpuAim) < 0.06) this.stopAt(1);
+      if (phase === "play" && miniT >= this.limit) {
+        // whoever did not stop it is as far as possible
+        for (const p of [0, 1]) if (this.stop[p] === null) this.stop[p] = 1;
+        if (this.stop[0] === 1 && this.stop[1] === 1) finish(Math.random() < 0.5 ? 0 : 1, "Nessuno ha fermato la lancetta: tira la sorte"); else this.resolve();
+      }
+    },
+    tap(p) { this.stopAt(p); },
+    half(p, w, h) {
+      halfBackground(p, w, h, "#2a2440");
+      const cx = w / 2, cy = h * 0.72, r = Math.min(w * 0.4, h * 0.52);
+      ctx.lineWidth = 16; ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 1.17, Math.PI * 1.83); ctx.stroke();
+      ctx.strokeStyle = "#2ecc5a"; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 - 0.06, -Math.PI / 2 + 0.06); ctx.stroke();
+      const v = this.stop[p] !== null ? this.stop[p] : this.pos(), a = -Math.PI / 2 + v * Math.PI / 3;
+      ctx.strokeStyle = this.stop[p] !== null ? COL[p] : "#fff"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, TAU); ctx.fill();
+      text(this.stop[p] !== null ? `Fermata a ${Math.round(Math.abs(this.stop[p]) * 60)}°` : "Tocca per fermarla!", cx, h * 0.86, 15, "#fff", 700);
+      if (this.stop[1 - p] !== null && this.stop[p] === null) text(`${nameOf(1 - p)} ha già fermato`, cx, 26, 13, COL[1 - p], 700);
+    },
+  };
+
+  const MINIS = [riflesso, fune, pong, colori, bersagli, lancetta];
+
+  // ---------- Match state ----------
+  let state = "menu", menu = null, clock = 0, phase = "intro", winner = -1, note = "";
+  let score = [0, 0], wins = 0, lives = CPU_LIVES, streak = 0, bag = [], wonKinds = new Set();
+  function startGame() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    score = [0, 0]; wins = 0; lives = CPU_LIVES; streak = 0; bag = []; wonKinds = new Set(); aim[0] = aim[1] = null;
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+    nextMini();
+  }
+  function nextMini() {
+    if (!bag.length) { bag = shuffle(MINIS.slice()); if (mini && bag[0] === mini) bag.push(bag.shift()); }
+    mini = bag.shift(); phase = "intro"; miniT = 0; winner = -1;
+    tone(523, 0.08); tone(659, 0.08, "triangle", 0.03, 0.08);
+  }
+  function finish(w, why) {
+    if (phase !== "play") return;
+    phase = "result"; miniT = 0; winner = w; note = why;
+    if (cpu()) {
+      if (w === 0) { wins++; streak++; wonKinds.add(mini.id); if (streak >= 5) feat("serie"); if (wonKinds.size === MINIS.length) feat("tutti"); }
+      else { lives--; streak = 0; }
+    } else score[w]++;
+    const good = !cpu() || w === 0;
+    if (good) { tone(784, 0.12); tone(1047, 0.2, "triangle", 0.03, 0.1); } else tone(220, 0.3, "sawtooth", 0.03, 0, 0.6);
+  }
+  function afterResult() {
+    if (cpu() && lives <= 0) return gameOver(false);
+    if (!cpu() && Math.max(...score) >= TARGET) { feat("duello"); return gameOver(false); }
+    nextMini();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt;
+    if (state !== "play" || !mini) return;
+    miniT += dt;
+    if (phase === "intro" && miniT >= 2.4) { phase = "play"; miniT = 0; mini.start(); tone(988, 0.1, "square", 0.025); }
+    else if (phase === "play") mini.update(dt);
+    else if (phase === "result" && miniT >= 2.1) afterResult();
+  }
+
+  // ---------- Drawing ----------
+  function scoreLine(p) {
+    if (cpu()) return p === 0 ? `Vinte ${wins}` : `${"❤️".repeat(Math.max(0, lives))}${"🤍".repeat(CPU_LIVES - Math.max(0, lives))}`;
+    return `${nameOf(p)} ${score[p]} · ${score[1 - p]} ${nameOf(1 - p)}`;
+  }
+  function drawHalves() {
+    for (const p of [0, 1]) inHalf(p, (w, h) => {
+      if (phase === "intro") {
+        halfBackground(p, w, h);
+        text(mini.ic, w / 2, h * 0.3, 46, "#fff", 400);
+        fitText(mini.name.toUpperCase(), w / 2, h * 0.5, 30, w - 30, "#fff", 900);
+        wrapText(mini.how, w / 2, h * 0.68, 14, w - 50, "#dfe2f6", 600);
+        const n = Math.ceil(2.4 - miniT); text(n > 0 ? `${n}` : "", w / 2, h * 0.88, 20, COL[p], 900);
+      } else mini.half(p, w, h);
+      // the score, near the middle line
+      ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.roundRect(w / 2 - 92, 24, 184, 22, 11); ctx.fill();
+      fitText(cpu() && p === 1 ? `Il telefono ${scoreLine(1)}` : scoreLine(p), w / 2, 35, 12, 176, "#fff", 700);
+      if (phase === "result") {
+        const won = winner === p;
+        ctx.fillStyle = won ? "rgba(20,120,60,.82)" : "rgba(120,20,40,.78)"; ctx.fillRect(0, h * 0.34, w, h * 0.34);
+        text(won ? (cpu() && p === 1 ? "VINCE IL TELEFONO" : "HAI VINTO!") : "PERSO", w / 2, h * 0.44, 28, "#fff", 900);
+        fitText(note, w / 2, h * 0.58, 14, w - 24, "#fff", 700);
+      }
+    });
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    if (state === "menu" || !mini) { inHalf(0, (w, h) => halfBackground(0, w, h)); inHalf(1, (w, h) => halfBackground(1, w, h)); drawMiddle(); return; }
+    drawHalves();
+    if (phase === "play" && mini.over) mini.over();
+    drawMiddle();
+  }
+  function drawMiddle() {
+    ctx.fillStyle = "rgba(255,255,255,.75)";
+    if (portrait) ctx.fillRect(0, H / 2 - 1.5, W, 3); else ctx.fillRect(W / 2 - 1.5, 0, 3, H);
+    if (state !== "menu" && mini && mini.id === "pong" && phase === "play") return;
+    if (mini && mini.id === "fune" && phase === "play") return;
+    ctx.fillStyle = "#141628"; ctx.beginPath(); ctx.arc(W / 2, H / 2, 17, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#ffd25a"; ctx.lineWidth = 2.5; ctx.stroke();
+    text("VS", W / 2, H / 2 + 1, 13, "#ffd25a", 900);
+  }
+
+  // ---------- Game over ----------
+  function gameOver(quit) {
+    if (state === "over") return;
+    state = "over";
+    let html;
+    if (cpu()) {
+      const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = wins > prev;
+      if (record) store(bestKey(difficulty), String(wins));
+      if (!quit) [392, 330, 262].forEach((f, i) => tone(f, 0.3, "triangle", 0.04, i * 0.15));
+      html = `<h2>${quit ? "PARTITA FINITA" : "IL TELEFONO HA VINTO"}</h2>
+        <p>Hai vinto <b>${wins}</b> sfid${wins === 1 ? "a" : "e"} · ${diff.label}</p>
+        ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+        ${modeHTML()}${mode === "cpu" ? difficultyHTML() : ""}
+        <button class="start" data-start>DI NUOVO</button>`;
+    } else {
+      const w = score[0] >= score[1] ? 0 : 1;
+      if (!quit) [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, "triangle", 0.04, i * 0.12));
+      html = `<h2 class="${quit ? "" : w === 0 ? "blue" : "red"}">${quit ? "SFIDA INTERROTTA" : `VINCE ${nameOf(w).toUpperCase()}!`}</h2>
+        <p>Blu <b>${score[0]}</b> – <b>${score[1]}</b> Rosso</p>
+        ${modeHTML()}${mode === "cpu" ? difficultyHTML() : ""}
+        <button class="start" data-start>RIVINCITA</button>`;
+    }
+    menu = () => showOverlay(html);
+    menu(); syncControls();
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function modeHTML() {
+    const b = (id, label, c) => `<button type="button" data-mode="${id}" class="${mode === id ? "on" : ""}" style="--c:${c}">${label}</button>`;
+    return `<div class="modes">${b("due", "👥 In due", "#ffd25a")}${b("cpu", "📱 Contro il telefono", "#7ee0a0")}</div>`;
+  }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${best}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (state === "over") return gameOver.rerender(); if (menu) menu(); }
+  function setMode(m) { mode = m; store(MODE_KEY, m); if (state === "over") return gameOver.rerender(); if (menu) menu(); }
+  gameOver.rerender = () => { state = "menu"; showTitle(); };
+  function showTitle() {
+    menu = showTitle; state = "menu"; mini = null;
+    showOverlay(
+      `<h1><span>TELEFONINO · SFIDE A DUE</span>Sfide a Due</h1>
+       <p>Sei sfide lampo per due giocatori sullo stesso telefono: appoggiatelo sul tavolo, uno da una parte e uno dall'altra, ognuno tocca solo la sua metà. Vince chi arriva per primo a ${TARGET}. Da soli si gioca contro il telefono: vinci più sfide che puoi prima che lui ne vinca ${CPU_LIVES}.</p>
+       <div class="minis">${MINIS.map((m) => `<span>${m.ic} ${m.name}</span>`).join("")}</div>
+       <p class="muted help">${touchMode ? "Blu tocca la metà in basso (o a destra), Rosso quella in alto (o a sinistra)." : "Blu: L (frecce nel ping-pong) · Rosso: A (A/D o W/S nel ping-pong) · col mouse giochi da Blu · P pausa."}</p>
+       ${modeHTML()}
+       ${mode === "cpu" ? difficultyHTML() : `<p class="muted">Blu contro Rosso, al meglio delle sfide: chi arriva a ${TARGET}.</p>`}
+       <button class="start" data-start>COMINCIA</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">${cpu() ? `Vinte ${wins} · vite ${lives}` : `Blu ${score[0]} – ${score[1]} Rosso`}</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if ((el = q("[data-mode]"))) { setMode(el.dataset.mode); return; }
+    if (q("[data-start]")) { startGame(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") togglePause(); });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  const who = (pt) => (cpu() ? 0 : playerAt(pt.x, pt.y));
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state !== "play" || !mini) return;
+    const pt = toCanvas(e), p = who(pt);
+    aim[p] = pt;
+    if (phase === "play") mini.tap(p, toLocal(p, pt.x, pt.y), false);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (state !== "play") return;
+    if (e.pointerType !== "mouse" && !e.buttons && e.pressure === 0) return;
+    const pt = toCanvas(e), p = who(pt);
+    if (e.pointerType === "mouse" && !cpu() && !e.buttons) return;
+    aim[p] = pt;
+  });
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(k)) e.preventDefault();
+    keys.add(k);
+    if (state !== "play" || !mini || e.repeat || phase !== "play") return;
+    if (k === "l" || k === " " || k === "Enter") mini.tap(0, null, true);
+    else if (k === "a" && !cpu()) mini.tap(1, null, true);
+  });
+  window.addEventListener("keyup", (e) => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    if (state === "paused") { ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); ctx.fillStyle = "#161a30"; ctx.fillRect(0, 0, W, H); }
+    else draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="duo-best-" data-kind="score"></script>
+</body>
+</html>

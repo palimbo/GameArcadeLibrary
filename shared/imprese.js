@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "duo-best-": [   // sfide-a-due
+      { id: "fulmine", name: "Riflesso di fulmine", desc: "Vinci a Riflesso toccando in meno di 300 millisecondi" },
+      { id: "serie", name: "Cinque di fila", desc: "Vinci cinque sfide di fila contro il telefono" },
+      { id: "tutti", name: "Tuttofare", desc: "Vinci tutte e sei le sfide almeno una volta nella stessa partita contro il telefono" },
+      { id: "duello", name: "Duello completo", desc: "Gioca in due una sfida fino alla fine, fino a cinque punti" },
+    ],
     "saperi-best-": [   // ruota-dei-saperi
       { id: "corona", name: "Corona del sapere", desc: "Vinci tutte le gemme della ruota" },
       { id: "serie", name: "Dieci di fila", desc: "Dai dieci risposte giuste di fila" },
