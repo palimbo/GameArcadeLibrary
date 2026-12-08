@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "mollette-best-": [   // stendi-il-bucato
+      { id: "zeroperse", name: "Nemmeno un panno perso", desc: "finisci i 120 secondi senza perdere nessun panno" },
+      { id: "lenzuola", name: "Tre lenzuola", desc: "raccogli tre lenzuoli asciutti in una partita" },
+      { id: "catena", name: "Raccolta a catena", desc: "raccogli cinque panni asciutti di fila, a pochi secondi uno dall'altro" },
+    ],
     "rubamazzo-best-": [   // rubamazzo
       { id: "ruba", name: "Rubamazzo!", desc: "ruba all'avversario una pila di almeno otto carte" },
       { id: "cappotto", name: "Cappotto", desc: "vinci una mano con almeno sedici carte di vantaggio o lasciando l'avversario a otto carte o meno" },
