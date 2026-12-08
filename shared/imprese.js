@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tratt-best-": [   // trattoria-di-corsa
+      { id: "pienone", name: "Pienone", desc: "Riempi tutti i tavoli della sala nello stesso momento" },
+      { id: "perfetta", name: "Giornata perfetta", desc: "Supera un giorno senza che nessun cliente se ne vada arrabbiato" },
+      { id: "decimo", name: "Dieci giorni di fila", desc: "Supera il decimo giorno nella stessa carriera" },
+      { id: "tutto", name: "Trattoria di lusso", desc: "Compra tutte le migliorie fino all'ultimo livello" },
+    ],
     "bivi-best-": [   // fuoco-di-valfonda
       { id: "oro", name: "La fiamma d'oro", desc: "Arriva al finale migliore della storia" },
       { id: "illeso", name: "Senza un graffio", desc: "Riporta il fuoco a Valfonda prima di notte senza perdere mai energia" },

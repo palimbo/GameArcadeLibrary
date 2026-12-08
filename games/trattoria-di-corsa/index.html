@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Trattoria di Corsa</title>
+<style>
+  :root {
+    --bg: #2a1a14;
+    --fg: #fff6ea;
+    --muted: #e0cdb8;
+    --gold: #ffcf5a;
+    --red: #ff6a5a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(ellipse at 50% 30%, #5a3420, #1e120c 75%);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; touch-action: none; border-radius: 10px; box-shadow: 0 0 0 2px #6a4028, 0 12px 44px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 240, 220, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 12px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(34, 20, 14, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(36px, 10.5vw, 58px); font-weight: 900; line-height: 1; color: #fff;
+    text-shadow: 0 3px 0 #c8322a, 0 6px 0 #6a1a14, 0 0 24px rgba(255,180,90,.4); }
+  #overlay h1 span { display: block; font-size: .28em; letter-spacing: 6px; color: var(--gold); text-shadow: none; margin-bottom: 10px; }
+  #overlay h2 { font-size: clamp(24px, 6.5vw, 40px); font-weight: 900; letter-spacing: 1px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.5; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .diff, #overlay .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.2px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(255,240,220,0.3); border-radius: 12px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1402; background: linear-gradient(#ffe48a, #f2a83a); padding: 11px 32px; box-shadow: 0 4px 0 #a8600a; }
+  #overlay button.cont { border-color: #7ee0a0; color: #0e2a14; background: linear-gradient(#b8f2c8, #5ac87a); padding: 11px 26px; box-shadow: 0 4px 0 #2a7a42; }
+  #overlay .shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: min(560px, 100%); }
+  #overlay .shop button { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; letter-spacing: 0; padding: 9px 12px; }
+  #overlay .shop button b { font-size: 15px; }
+  #overlay .shop button small { font: 500 12px system-ui; color: var(--muted); }
+  #overlay .shop button em { font-style: normal; color: var(--gold); font-size: 13px; }
+  #overlay .shop button:disabled { opacity: .4; cursor: default; }
+  #overlay table { border-collapse: collapse; font-size: 14px; }
+  #overlay td { padding: 2px 10px; text-align: left; }
+  #overlay td + td { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-height: 560px) {
+    #overlay { gap: 7px; }
+    #overlay h1 { font-size: 32px; }
+    #overlay p { font-size: 13px; line-height: 1.35; }
+    #overlay .help { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Trattoria di Corsa: run the dining room of a little trattoria, one service after another.
+// Seat the groups that wait at the door, take their orders, bring the dishes from the kitchen
+// and collect the bill before they lose their patience. Every day has a takings target; between
+// days you spend the money on upgrades. The game is saved after each day.
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const drop = (k) => { try { localStorage.removeItem(k); } catch {} };
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+
+  // ==== ENGINE (no drawing here: the trophy simulations reuse it) ====
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "Clienti pazienti, incassi da raggiungere più bassi", drain: 0.75, target: 0.5 },
+    normale:   { label: "NORMALE",   color: "#ffd25a", desc: "La trattoria come ce la si aspetta", drain: 1, target: 0.6 },
+    difficile: { label: "DIFFICILE", color: "#ff6a7a", desc: "Clienti nervosi, incassi da raggiungere più alti", drain: 1.25, target: 0.68 },
+  };
+  const DISHES = {
+    insalata: { ic: "🥗", name: "insalata", price: 8, cook: 3, day: 1 },
+    pasta:    { ic: "🍝", name: "pasta", price: 12, cook: 6, day: 1 },
+    pizza:    { ic: "🍕", name: "pizza", price: 14, cook: 7, day: 2 },
+    dolce:    { ic: "🍮", name: "dolce", price: 7, cook: 4, day: 3 },
+    arrosto:  { ic: "🍖", name: "arrosto", price: 20, cook: 10, day: 5 },
+  };
+  const SEATS = [2, 4, 2, 4, 2, 4];
+  const UPGRADES = {
+    scarpe:  { ic: "👟", name: "Scarpe da corsa", desc: "Il cameriere cammina più svelto", cost: [70, 150, 260] },
+    cuoco:   { ic: "👨‍🍳", name: "Aiuto cuoco", desc: "Un secondo cuoco ai fornelli, poi una cucina più veloce", cost: [120, 240] },
+    tavolo:  { ic: "🪑", name: "Tavolo in più", desc: "Più posti in sala", cost: [110, 230] },
+    musica:  { ic: "🎻", name: "Musica dal vivo", desc: "I clienti perdono la pazienza più piano", cost: [90, 200] },
+    vassoio: { ic: "🍽️", name: "Vassoio grande", desc: "Porti tre piatti alla volta invece di due", cost: [160] },
+  };
+  const STATES = { queue: 0, reading: 1, order: 2, food: 3, eating: 4, pay: 5 };
+  function layout(W, H) {
+    const portrait = H > W;
+    if (portrait) return {
+      portrait, queue: (i) => ({ x: 40 + i * 60, y: 86 }), table: (i) => ({ x: [92, 268][i % 2], y: 182 + Math.floor(i / 2) * 104 }),
+      pass: (i) => ({ x: 34 + i * 58, y: 520 }), home: { x: 180, y: 470 }, kitchen: { x: 0, y: 500, w: 360, h: 140 }, door: { x: 0, y: 46, w: 360, h: 84 },
+    };
+    return {
+      portrait, queue: (i) => ({ x: 46, y: 84 + i * 56 }), table: (i) => ({ x: 178 + (i % 3) * 112, y: 132 + Math.floor(i / 3) * 128 }),
+      pass: (i) => ({ x: 536 + (i % 2) * 62, y: 92 + Math.floor(i / 2) * 64 }), home: { x: 470, y: 200 }, kitchen: { x: 506, y: 40, w: 134, h: 320 }, door: { x: 0, y: 40, w: 92, h: 320 },
+    };
+  }
+  function newCareer(diffId) {
+    return { diff: diffId, day: 1, coins: 0, score: 0, upg: { scarpe: 0, cuoco: 0, tavolo: 0, musica: 0, vassoio: 0 }, angryTotal: 0 };
+  }
+  // one day of service
+  function newDay(C, L, rand = Math.random) {
+    const d = C.day, diff = DIFFICULTIES[C.diff];
+    const n = Math.min(30, Math.round(7 + d * 2.2)), span = Math.min(100, 70 + d * 3);
+    const menu = Object.keys(DISHES).filter((k) => DISHES[k].day <= d);
+    const arrivals = [];
+    for (let k = 0; k < n; k++) {
+      const r = rand(), size = r < 0.2 ? 1 : r < 0.65 ? 2 : r < 0.8 ? 3 : 4;
+      arrivals.push({ t: 2 + (k / n) * span + (rand() - 0.5) * (span / n), size, dish: menu[Math.floor(rand() * menu.length)], hue: Math.floor(rand() * 360) });
+    }
+    arrivals.sort((a, b) => a.t - b.t);
+    return {
+      C, L, t: 0, arrivals, groups: [], tables: Array.from({ length: 4 + C.upg.tavolo }, () => null), tickets: [], ready: [],
+      waiter: { x: L.home.x, y: L.home.y, q: [], hands: [], busy: 0 }, earned: 0, angry: 0, served: 0, lostAtDoor: 0, nextId: 1,
+      // the target is a share of what the day could bring in at most (every bill with the biggest tip)
+      target: Math.round(arrivals.reduce((t, a) => t + DISHES[a.dish].price * a.size * 1.4, 0) * (diff.target + Math.min(0.3, 0.02 * (d - 1))) / 5) * 5, drain: diff.drain * (1 + 0.06 * (d - 1)) * (1 - 0.15 * C.upg.musica), done: false, events: [], maxFull: 0,   // later days: pickier customers
+    };
+  }
+  const waiterSpeed = (G) => 150 * (1 + 0.2 * G.C.upg.scarpe);
+  const handsMax = (G) => (G.C.upg.vassoio ? 3 : 2);
+  const cooks = (G) => 1 + Math.min(1, G.C.upg.cuoco);
+  const cookMul = (G) => (G.C.upg.cuoco >= 2 ? 0.75 : 1);
+  function emit(G, type, data) { G.events.push({ type, ...data }); }
+  // actions from the player
+  function seat(G, gid, ti) {
+    const g = G.groups.find((x) => x.id === gid);
+    if (!g || g.state !== "queue" || G.tables[ti] !== null || ti >= G.tables.length || SEATS[ti] < g.size) return false;
+    G.tables[ti] = g.id; g.table = ti; g.state = "reading"; g.timer = 2.2; g.patience = Math.min(1, g.patience + 0.25);
+    emit(G, "seat", {}); const full = G.tables.every((x) => x !== null); if (full) emit(G, "full", {});
+    return true;
+  }
+  function tapTable(G, ti) {
+    const gid = G.tables[ti]; if (gid === null || gid === undefined) return false;
+    const g = G.groups.find((x) => x.id === gid);
+    if (g.queued) return false;
+    if (g.state === "order") { G.waiter.q.push({ type: "order", table: ti, gid }); g.queued = true; return true; }
+    if (g.state === "pay") { G.waiter.q.push({ type: "collect", table: ti, gid }); g.queued = true; return true; }
+    return false;
+  }
+  function tapDish(G, rid) {
+    const r = G.ready.find((x) => x.id === rid); if (!r || r.claimed) return false;
+    const planned = G.waiter.hands.length + G.waiter.q.filter((a) => a.type === "pick").length;
+    if (planned >= handsMax(G)) return false;
+    r.claimed = true; G.waiter.q.push({ type: "pick", rid }, { type: "serve", rid, gid: r.gid });
+    return true;
+  }
+  function targetOf(G, a) {
+    if (a.type === "pick") { const i = G.ready.findIndex((x) => x.id === a.rid); return i < 0 ? null : G.L.pass(i); }
+    if (a.type === "serve") { const g = G.groups.find((x) => x.id === a.gid); return g && g.table !== null ? G.L.table(g.table) : null; }
+    const p = G.L.table(a.table); return p;
+  }
+  function leave(G, g, angry) {
+    if (g.table !== null && G.tables[g.table] === g.id) G.tables[g.table] = null;
+    g.gone = true;
+    if (angry) { G.angry++; G.C.angryTotal++; emit(G, "angry", {}); G.tickets = G.tickets.filter((t) => t.gid !== g.id); G.ready = G.ready.filter((r) => r.gid !== g.id); G.waiter.hands = G.waiter.hands.filter((h) => h.gid !== g.id); }
+  }
+  function step(G, dt) {
+    if (G.done) return;
+    G.t += dt;
+    // arrivals at the door (five places in the queue)
+    while (G.arrivals.length && G.arrivals[0].t <= G.t) {
+      const a = G.arrivals.shift();
+      if (G.groups.filter((g) => !g.gone && g.state === "queue").length >= 5) { G.lostAtDoor++; continue; }
+      G.groups.push({ id: G.nextId++, size: a.size, dish: a.dish, hue: a.hue, state: "queue", patience: 1, table: null, timer: 0, queued: false, born: G.t });
+      emit(G, "arrive", {});
+    }
+    const drainRate = { queue: 1 / 34, order: 1 / 26, food: 1 / 40, pay: 1 / 24 };
+    for (const g of G.groups) {
+      if (g.gone) continue;
+      if (drainRate[g.state]) { g.patience -= drainRate[g.state] * G.drain * dt; if (g.patience <= 0) { leave(G, g, true); continue; } }
+      if (g.state === "reading") { g.timer -= dt; if (g.timer <= 0) { g.state = "order"; emit(G, "ready", {}); } }
+      else if (g.state === "eating") { g.timer -= dt; if (g.timer <= 0) { g.state = "pay"; g.queued = false; } }
+    }
+    // the kitchen: each cook takes the oldest ticket
+    let free = cooks(G);
+    for (const t of G.tickets) { if (free <= 0) break; free--; t.left -= dt; }
+    for (const t of G.tickets.filter((x) => x.left <= 0)) {
+      if (G.ready.length < 6) { G.ready.push({ id: G.nextId++, gid: t.gid, dish: t.dish, size: t.size, claimed: false }); emit(G, "cooked", {}); G.tickets.splice(G.tickets.indexOf(t), 1); }
+    }
+    // the waiter walks to the next job and does it on arrival
+    const w = G.waiter;
+    while (w.q.length) {
+      const a = w.q[0], p = targetOf(G, a);
+      if (!p) { w.q.shift(); continue; }
+      const dx = p.x - w.x, dy = p.y - w.y, d = Math.hypot(dx, dy), s = waiterSpeed(G) * dt;
+      if (d > s) { w.x += (dx / d) * s; w.y += (dy / d) * s; break; }
+      w.x = p.x; w.y = p.y; w.q.shift(); doAction(G, a);
+      break;
+    }
+    if (!w.q.length) { const p = G.L.home, dx = p.x - w.x, dy = p.y - w.y, d = Math.hypot(dx, dy), s = waiterSpeed(G) * 0.5 * dt; if (d > 1) { w.x += (dx / d) * Math.min(s, d); w.y += (dy / d) * Math.min(s, d); } }
+    G.maxFull = Math.max(G.maxFull, G.tables.filter((x) => x !== null).length);
+    G.groups = G.groups.filter((g) => !g.gone || G.t - (g.goneAt || (g.goneAt = G.t)) < 1.2);
+    if (!G.arrivals.length && G.groups.every((g) => g.gone)) G.done = true;
+  }
+  function doAction(G, a) {
+    const g = a.gid ? G.groups.find((x) => x.id === a.gid && !x.gone) : null;
+    if (a.type === "order" && g && g.state === "order") {
+      g.state = "food"; g.queued = false; g.patience = Math.min(1, g.patience + 0.2);
+      const D = DISHES[g.dish]; G.tickets.push({ gid: g.id, dish: g.dish, size: g.size, left: (D.cook + 0.8 * (g.size - 1)) * cookMul(G) });
+      emit(G, "order", {});
+    } else if (a.type === "pick") {
+      const i = G.ready.findIndex((x) => x.id === a.rid);
+      if (i >= 0) { G.waiter.hands.push(G.ready[i]); G.ready.splice(i, 1); emit(G, "pick", {}); }
+    } else if (a.type === "serve") {
+      const h = G.waiter.hands.findIndex((x) => x.id === a.rid);
+      if (h >= 0 && g && g.state === "food") { G.waiter.hands.splice(h, 1); g.state = "eating"; g.timer = 6 + g.size * 0.6; g.patience = Math.min(1, g.patience + 0.3); emit(G, "serve", {}); }
+      else if (h >= 0) G.waiter.hands.splice(h, 1);
+    } else if (a.type === "collect" && g && g.state === "pay") {
+      const D = DISHES[g.dish], bill = D.price * g.size, tip = Math.round(bill * 0.4 * g.patience);
+      G.earned += bill + tip; G.C.coins += bill + tip; G.C.score += bill + tip; G.served++;
+      emit(G, "paid", { amount: bill + tip, tip, x: G.L.table(g.table).x, y: G.L.table(g.table).y });
+      leave(G, g, false);
+    }
+  }
+  // ==== END ENGINE ====
+
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "tratt-difficulty";
+  const bestKey = (id) => `tratt-best-${id}`, saveKey = (id) => `tratt-partita-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, L = layout(W, H);
+  function resize() {
+    const portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360; L = layout(W, H);
+    if (G) { G.L = L; G.waiter.x = clamp(G.waiter.x, 0, W); G.waiter.y = clamp(G.waiter.y, 0, H); }
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.03, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  // ---------- Game state ----------
+  let state = "menu", menu = null, clock = 0, C = null, G = null, selected = null, floats = [], hits = [];
+  function startCareer(fresh) {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    if (fresh) { C = newCareer(difficulty); drop(saveKey(difficulty)); }
+    else { try { C = JSON.parse(load(saveKey(difficulty))); } catch { C = null; } if (!C) C = newCareer(difficulty); }
+    startDay();
+  }
+  function startDay() {
+    G = newDay(C, L); selected = null; floats = [];
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+    tone(523, 0.1); tone(784, 0.15, "triangle", 0.03, 0.1);
+  }
+  function handleEvents() {
+    for (const e of G.events) {
+      if (e.type === "arrive") tone(880, 0.06, "sine", 0.02);
+      else if (e.type === "ready") tone(660, 0.05, "sine", 0.015);
+      else if (e.type === "cooked") tone(1175, 0.08, "triangle", 0.02);
+      else if (e.type === "serve") tone(523, 0.08);
+      else if (e.type === "paid") { tone(988, 0.08); tone(1319, 0.12, "triangle", 0.03, 0.07); floats.push({ x: e.x, y: e.y - 30, text: `+${e.amount} €`, t: 0, col: e.tip >= 10 ? "#7ee0a0" : "#ffd25a" }); }
+      else if (e.type === "angry") tone(180, 0.3, "sawtooth", 0.03);
+      else if (e.type === "full") feat("pienone");
+    }
+    G.events = [];
+  }
+  function endDay() {
+    const ok = G.earned >= G.target;
+    if (ok) {
+      if (G.angry === 0 && G.served >= 5) feat("perfetta");
+      C.day++;
+      if (C.day > 10) feat("decimo");
+      store(saveKey(difficulty), JSON.stringify(C));
+      state = "shop"; menu = showShop; showShop(); syncControls();
+      [523, 659, 784].forEach((f, i) => tone(f, 0.2, "triangle", 0.035, i * 0.1));
+    } else gameOver(false);
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt;
+    for (const f of floats) { f.t += dt; f.y -= 24 * dt; }
+    floats = floats.filter((f) => f.t < 1.4);
+    if (state !== "play" || !G) return;
+    step(G, dt); handleEvents();
+    if (selected !== null && !G.groups.some((g) => g.id === selected && !g.gone && g.state === "queue")) selected = null;
+    if (G.done) endDay();
+  }
+
+  // ---------- Drawing ----------
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function text(s, x, y, size, col = "#fff", weight = 800, align = "center") { ctx.font = `${weight} ${size}px system-ui`; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = col; ctx.fillText(s, x, y); }
+  function floor() {
+    ctx.fillStyle = "#8a5a36"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(60,30,14,.35)"; ctx.lineWidth = 1;
+    for (let y = 0; y < H; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); for (let x = ((y / 22) % 2) * 40; x < W; x += 80) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 22); ctx.stroke(); } }
+    // the door area and the kitchen
+    const d = L.door, k = L.kitchen;
+    ctx.fillStyle = "rgba(255,240,200,.13)"; ctx.fillRect(d.x, d.y, d.w, d.h);
+    ctx.fillStyle = "#e8e2d8"; ctx.fillRect(k.x, k.y, k.w, k.h);
+    ctx.fillStyle = "#cfc6b8"; for (let x = k.x; x < k.x + k.w; x += 20) for (let y = k.y; y < k.y + k.h; y += 20) if (((x - k.x) / 20 + (y - k.y) / 20) % 2 < 1) ctx.fillRect(x, y, 20, 20);
+    // the counter where the dishes come out
+    ctx.fillStyle = "#6a4a3a";
+    if (L.portrait) ctx.fillRect(k.x, k.y + 2, k.w, 44); else ctx.fillRect(k.x + 2, k.y + 26, 128, k.h - 34);
+    ctx.fillStyle = "#b0a898"; if (L.portrait) ctx.fillRect(k.x, k.y, k.w, 6); else ctx.fillRect(k.x, k.y, 6, k.h);
+    text("CUCINA", L.portrait ? k.x + k.w / 2 : k.x + k.w / 2, L.portrait ? k.y + 130 : k.y + 12, 10, "rgba(60,40,30,.6)", 800);
+    text("INGRESSO", L.portrait ? d.x + 50 : d.x + d.w / 2, L.portrait ? d.y + 10 : d.y + 12, 10, "rgba(255,240,220,.6)", 800);
+  }
+  function person(x, y, s, hue, k = 0) {
+    const bob = Math.sin(clock * 3 + k) * 0.8;
+    ctx.fillStyle = `hsl(${hue},55%,45%)`; rr(x - s * 0.55, y - s * 0.2 + bob, s * 1.1, s * 1.1, s * 0.4); ctx.fill();
+    ctx.fillStyle = "#f2c8a0"; ctx.beginPath(); ctx.arc(x, y - s * 0.55 + bob, s * 0.45, 0, TAU); ctx.fill();
+    ctx.fillStyle = `hsl(${(hue + 140) % 360},30%,${25 + (k % 3) * 12}%)`; ctx.beginPath(); ctx.arc(x, y - s * 0.7 + bob, s * 0.45, Math.PI, 0); ctx.fill();
+  }
+  function patienceBar(x, y, p, w = 40) {
+    ctx.fillStyle = "rgba(0,0,0,.45)"; rr(x - w / 2, y, w, 6, 3); ctx.fill();
+    ctx.fillStyle = p > 0.6 ? "#5ad07a" : p > 0.3 ? "#ffcf3a" : "#ff5a4a"; rr(x - w / 2, y, w * clamp(p), 6, 3); ctx.fill();
+  }
+  function bubble(x, y, label, col = "#fff", tcol = "#2a1a10") {
+    ctx.font = "800 13px system-ui"; const w = Math.max(28, ctx.measureText(label).width + 14);
+    ctx.fillStyle = col; rr(x - w / 2, y - 12, w, 24, 12); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 5, y + 11); ctx.lineTo(x, y + 18); ctx.lineTo(x + 5, y + 11); ctx.fill();
+    text(label, x, y + 1, 13, tcol, 800);
+  }
+  function drawTables() {
+    G.tables.forEach((gid, i) => {
+      const p = L.table(i), seats = SEATS[i], r = seats === 4 ? 30 : 24;
+      const g = gid !== null ? G.groups.find((x) => x.id === gid) : null;
+      const canSeat = selected !== null && gid === null && SEATS[i] >= (G.groups.find((x) => x.id === selected) || { size: 9 }).size;
+      // chairs
+      for (let k = 0; k < seats; k++) { const a = (k / seats) * TAU + (seats === 2 ? 0 : Math.PI / 4), cx = p.x + Math.cos(a) * (r + 12), cy = p.y + Math.sin(a) * (r + 10); ctx.fillStyle = "#5a3418"; rr(cx - 8, cy - 8, 16, 16, 4); ctx.fill(); }
+      // people around the table
+      if (g) for (let k = 0; k < g.size; k++) { const a = (k / seats) * TAU + (seats === 2 ? 0 : Math.PI / 4), cx = p.x + Math.cos(a) * (r + 12), cy = p.y + Math.sin(a) * (r + 10); person(cx, cy + 4, 10, (g.hue + k * 50) % 360, k + g.id); }
+      // the checked tablecloth
+      ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.clip();
+      ctx.fillStyle = "#fff"; ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2); ctx.fillStyle = "#d8322a";
+      for (let x = -r; x < r; x += 8) for (let y = -r; y < r; y += 8) if (((x + r) / 8 + (y + r) / 8) % 2 < 1) ctx.fillRect(p.x + x, p.y + y, 8, 8);
+      ctx.restore();
+      ctx.strokeStyle = canSeat ? `rgba(126,224,160,${0.6 + 0.4 * Math.sin(clock * 8)})` : "rgba(80,30,20,.5)"; ctx.lineWidth = canSeat ? 4 : 2; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.stroke();
+      if (!g) { ctx.fillStyle = "rgba(255,255,255,.85)"; rr(p.x - 22, p.y - 8, 44, 16, 8); ctx.fill(); text(`${seats} posti`, p.x, p.y, 10, "#6a2a1a", 800); }
+      else {
+        const top = p.y - r - 30;
+        if (g.state === "order") bubble(p.x, top, "📝 !", "#fff8d0");
+        else if (g.state === "food") bubble(p.x, top, `${g.size}×${DISHES[g.dish].ic}`);
+        else if (g.state === "pay") bubble(p.x, top, "💶 conto", "#d8f8d8");
+        else if (g.state === "reading") bubble(p.x, top, "📖 …", "rgba(255,255,255,.7)");
+        if (g.state === "eating") { ctx.font = "18px system-ui"; ctx.textAlign = "center"; ctx.fillText(DISHES[g.dish].ic, p.x, p.y + 1); }
+        if (g.state !== "eating" && g.state !== "reading") patienceBar(p.x, p.y + r + 14, g.patience);
+        if (g.queued) { ctx.fillStyle = "#3a8ae8"; ctx.beginPath(); ctx.arc(p.x + r - 2, p.y - r + 2, 7, 0, TAU); ctx.fill(); text("✓", p.x + r - 2, p.y - r + 3, 9, "#fff"); }
+      }
+      hits.push({ x: p.x - r - 14, y: p.y - r - 40, w: (r + 14) * 2, h: (r + 14) * 2 + 40, fn: () => onTable(i) });
+    });
+  }
+  function drawQueue() {
+    const q = G.groups.filter((g) => !g.gone && g.state === "queue");
+    q.forEach((g, i) => {
+      const p = L.queue(i), sel = g.id === selected;
+      if (sel) { ctx.fillStyle = "rgba(126,224,160,.35)"; ctx.beginPath(); ctx.arc(p.x, p.y, 28, 0, TAU); ctx.fill(); }
+      for (let k = 0; k < g.size; k++) person(p.x + (k % 2 ? 9 : -9) * (g.size > 1 ? 1 : 0), p.y + (k > 1 ? 10 : -2), 9, (g.hue + k * 50) % 360, k + g.id);
+      text(`${g.size}`, p.x + 20, p.y - 18, 11, "#fff", 900);
+      patienceBar(p.x, p.y + 20, g.patience, 36);
+      hits.push({ x: p.x - 28, y: p.y - 28, w: 56, h: 56, fn: () => { selected = sel ? null : g.id; tone(700, 0.04, "sine", 0.02); } });
+    });
+  }
+  function drawKitchen() {
+    // dishes ready on the counter
+    G.ready.forEach((r, i) => {
+      const p = L.pass(i), g = G.groups.find((x) => x.id === r.gid), ti = g ? g.table : null;
+      ctx.fillStyle = r.claimed ? "rgba(255,255,255,.5)" : "#fff"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 24, 16, 0, 0, TAU); ctx.fill();
+      ctx.font = "20px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.globalAlpha = r.claimed ? 0.5 : 1; ctx.fillText(DISHES[r.dish].ic, p.x, p.y); ctx.globalAlpha = 1;
+      if (ti !== null) { ctx.fillStyle = "#3a2a1a"; ctx.beginPath(); ctx.arc(p.x + 18, p.y - 12, 9, 0, TAU); ctx.fill(); text(`${ti + 1}`, p.x + 18, p.y - 11, 10, "#fff", 900); }
+      if (!r.claimed) { const s = 0.5 + 0.5 * Math.sin(clock * 6); ctx.strokeStyle = `rgba(255,207,90,${s})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y, 27, 19, 0, 0, TAU); ctx.stroke(); }
+      hits.push({ x: p.x - 28, y: p.y - 24, w: 56, h: 48, fn: () => { if (tapDish(G, r.id)) tone(600, 0.04, "sine", 0.02); } });
+    });
+    // tickets being cooked
+    const k = L.kitchen, n = cooks(G);
+    G.tickets.slice(0, 6).forEach((t, i) => {
+      const x = L.portrait ? k.x + 14 + i * 56 : k.x + 12 + (i % 2) * 60, y = L.portrait ? k.y + 72 : k.y + k.h - 70 + Math.floor(i / 2) * 0 - (i >= 2 ? 0 : 0);
+      if (!L.portrait && i >= 2) return;
+      const D = DISHES[t.dish], total = (D.cook + 0.8 * (t.size - 1)) * cookMul(G), cooking = i < n;
+      ctx.fillStyle = "#fffbe8"; rr(x, y, 50, 34, 5); ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.15)"; ctx.stroke();
+      ctx.font = "15px system-ui"; ctx.textAlign = "center"; ctx.fillText(D.ic, x + 16, y + 14);
+      text(`×${t.size}`, x + 37, y + 14, 10, "#5a3a2a", 800);
+      ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(x + 5, y + 26, 40, 4);
+      ctx.fillStyle = cooking ? "#ff8a3a" : "#c8b8a8"; ctx.fillRect(x + 5, y + 26, 40 * clamp(1 - t.left / total), 4);
+      if (cooking) { ctx.fillStyle = "rgba(255,255,255,.6)"; for (let s = 0; s < 2; s++) { ctx.beginPath(); ctx.arc(x + 14 + s * 16 + Math.sin(clock * 3 + s) * 3, y - 4 - ((clock * 14 + s * 7) % 14), 3, 0, TAU); ctx.fill(); } }
+    });
+    if (!L.portrait && G.tickets.length > 2) text(`+${G.tickets.length - 2} in cucina`, k.x + k.w / 2, k.y + k.h - 22, 10, "#5a3a2a", 800);
+  }
+  function drawWaiter() {
+    const w = G.waiter, moving = w.q.length > 0, b = moving ? Math.sin(clock * 14) * 1.5 : 0;
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(w.x, w.y + 14, 13, 5, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#1e1e28"; rr(w.x - 11, w.y - 6 + b, 22, 20, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; rr(w.x - 7, w.y - 2 + b, 14, 16, 3); ctx.fill();
+    ctx.fillStyle = "#f2c8a0"; ctx.beginPath(); ctx.arc(w.x, w.y - 14 + b, 9, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#3a2214"; ctx.beginPath(); ctx.arc(w.x, w.y - 17 + b, 9, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#c8322a"; ctx.beginPath(); ctx.moveTo(w.x - 5, w.y - 6 + b); ctx.lineTo(w.x + 5, w.y - 6 + b); ctx.lineTo(w.x, w.y - 2 + b); ctx.fill();
+    w.hands.forEach((h, i) => { ctx.font = "15px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(DISHES[h.dish].ic, w.x + (i - (w.hands.length - 1) / 2) * 16, w.y - 32 + b); });
+    // where he is going next
+    let px = w.x, py = w.y;
+    w.q.forEach((a, i) => { const p = targetOf(G, a); if (!p) return; ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.setLineDash([4, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.setLineDash([]); px = p.x; py = p.y; });
+  }
+  function drawHUD() {
+    const right = W - (touchMode ? 58 : 10);
+    ctx.fillStyle = "rgba(30,16,10,.82)"; ctx.fillRect(0, 0, W, 40);
+    text(`Giorno ${C.day}`, 10, 13, 13, "#ffcf5a", 900, "left");
+    text(`💶 ${nf(C.coins)} €`, 10, 30, 11, "#fff", 700, "left");
+    const bx = L.portrait ? 96 : 120, bw = right - bx - (L.portrait ? 6 : 140);
+    ctx.fillStyle = "rgba(255,255,255,.15)"; rr(bx, 10, bw, 12, 6); ctx.fill();
+    const f = clamp(G.earned / G.target); ctx.fillStyle = f >= 1 ? "#5ad07a" : "#ffcf3a"; rr(bx, 10, Math.max(6, bw * f), 12, 6); ctx.fill();
+    text(`Incasso ${nf(G.earned)} / ${nf(G.target)} €`, bx + bw / 2, 16, 10, "#2a1a10", 800);
+    const left = G.arrivals.length, inside = G.groups.filter((g) => !g.gone).length;
+    text(left ? `In arrivo: ${left} gruppi` : inside ? "Ultimi clienti in sala" : "", bx + bw / 2, 31, 10, "#e0cdb8", 700);
+    if (!L.portrait) text(`😠 ${G.angry}  ·  ⭐ ${nf(C.score)}`, right, 20, 12, "#fff", 800, "right");
+    else text(`😠 ${G.angry}`, right, 31, 11, "#fff", 800, "right");
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    hits = [];
+    floor();
+    if (!G) return;
+    drawQueue(); drawTables(); drawKitchen(); drawWaiter(); drawHUD();
+    for (const f of floats) { ctx.globalAlpha = clamp(1.4 - f.t); text(f.text, f.x, f.y, 16, f.col, 900); ctx.globalAlpha = 1; }
+    if (selected !== null) { text("Tocca un tavolo libero abbastanza grande", W / 2, L.portrait ? 140 : H - 14, 12, "#b8f2c8", 800); }
+    if (G.t < 6 && C.day === 1) {
+      const msg = L.portrait ? ["Tocca i clienti all'ingresso, poi un tavolo.", "Tocca il tavolo per l'ordine e per il conto,", "e i piatti pronti per portarli."] : ["Tocca i clienti all'ingresso, poi un tavolo. Tocca il tavolo per l'ordine e per il conto,", "e i piatti pronti al bancone per portarli."];
+      ctx.fillStyle = "rgba(0,0,0,.6)"; rr(W / 2 - 170, H / 2 - 30, 340, 22 + msg.length * 16, 10); ctx.fill();
+      msg.forEach((m, i) => text(m, W / 2, H / 2 - 16 + i * 16, 11, "#fff", 700));
+    }
+  }
+  function onTable(i) {
+    if (selected !== null) { if (seat(G, selected, i)) { selected = null; tone(523, 0.06); } return; }
+    if (tapTable(G, i)) tone(600, 0.04, "sine", 0.02);
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function showShop() {
+    const dayDone = C.day - 1;
+    const items = Object.entries(UPGRADES).map(([id, u]) => {
+      const lv = C.upg[id], max = u.cost.length, cost = u.cost[lv], can = lv < max && C.coins >= cost;
+      return `<button type="button" data-buy="${id}" ${can ? "" : "disabled"}><b>${u.ic} ${u.name}</b><small>${u.desc}</small><em>${lv >= max ? "al massimo ✓" : `${nf(cost)} € · livello ${lv + 1} di ${max}`}</em></button>`;
+    }).join("");
+    showOverlay(
+      `<h2>FINE DEL GIORNO ${dayDone}</h2>
+       <table><tr><td>Incasso</td><td>${nf(G.earned)} € (servivano ${nf(G.target)})</td></tr><tr><td>Tavoli serviti</td><td>${G.served}</td></tr><tr><td>Clienti andati via arrabbiati</td><td>${G.angry}</td></tr><tr><td>Punti della carriera</td><td><b>${nf(C.score)}</b></td></tr></table>
+       <p class="muted">La partita è salvata. Spendi l'incasso per migliorare la trattoria: hai <b>${nf(C.coins)} €</b>.</p>
+       <div class="shop">${items}</div>
+       <button class="cont" data-next>APRI IL GIORNO ${C.day}</button>`);
+  }
+  function buy(id) {
+    const u = UPGRADES[id], lv = C.upg[id], cost = u.cost[lv];
+    if (lv >= u.cost.length || C.coins < cost) return;
+    C.coins -= cost; C.upg[id]++; store(saveKey(difficulty), JSON.stringify(C)); tone(988, 0.1);
+    if (Object.entries(UPGRADES).every(([k, x]) => C.upg[k] >= x.cost.length)) feat("tutto");
+    showShop();
+  }
+  function gameOver(quit) {
+    if (state === "over") return;
+    state = "over";
+    if (!quit) [392, 330, 262].forEach((f, i) => tone(f, 0.3, "triangle", 0.04, i * 0.15));
+    const score = C.score, prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    if (!quit) drop(saveKey(difficulty));
+    menu = () => showOverlay(
+      `<h2${quit ? "" : ' class="lose"'}>${quit ? "TRATTORIA CHIUSA PER OGGI" : "INCASSO TROPPO BASSO"}</h2>
+       <p>${quit ? `Hai chiuso al giorno ${C.day}: la partita resta salvata all'inizio di questo giorno.` : `Il giorno ${C.day} hai incassato ${nf(G.earned)} € su ${nf(G.target)}: la trattoria chiude.`}</p>
+       <p>Punti della carriera: <b>${nf(score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <div class="row">${hasSave() ? `<button class="cont" data-continue>CONTINUA DAL GIORNO ${savedDay()}</button>` : ""}<button class="start" data-start>NUOVA TRATTORIA</button></div>`);
+    menu(); syncControls();
+  }
+  const hasSave = () => !!load(saveKey(difficulty));
+  const savedDay = () => { try { return JSON.parse(load(saveKey(difficulty))).day; } catch { return 1; } };
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1><span>TELEFONINO · IDLE E GESTIONE</span>Trattoria di Corsa</h1>
+       <p>Sei il cameriere di una piccola trattoria. Fai sedere i clienti che aspettano all'ingresso, prendi le ordinazioni, porta i piatti dalla cucina e incassa il conto prima che perdano la pazienza. Ogni giorno c'è un incasso da raggiungere; fra un giorno e l'altro compri scarpe, cuochi, tavoli e musica. La partita si salva a fine giornata.</p>
+       <p class="muted help">${touchMode ? "Tocca i clienti e poi un tavolo; tocca i tavoli e i piatti pronti: il cameriere li fa in fila." : "Clic sui clienti e poi su un tavolo; clic sui tavoli e sui piatti pronti: il cameriere li fa in fila · P pausa."}</p>
+       ${difficultyHTML()}
+       <div class="row">${hasSave() ? `<button class="cont" data-continue>CONTINUA DAL GIORNO ${savedDay()}</button>` : ""}<button class="start" data-start>${hasSave() ? "NUOVA TRATTORIA" : "APRI LA TRATTORIA"}</button></div>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">Giorno ${C.day} · incasso ${nf(G.earned)} / ${nf(G.target)} €</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if ((el = q("[data-buy]"))) { buy(el.dataset.buy); return; }
+    if (q("[data-next]")) { startDay(); return; }
+    if (q("[data-continue]")) { startCareer(false); return; }
+    if (q("[data-start]")) { startCareer(true); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") togglePause(); });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state !== "play") return;
+    const p = toCanvas(e);
+    for (let k = hits.length - 1; k >= 0; k--) { const h = hits[k]; if (p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h) { h.fn(); return; } }
+    selected = null;
+  });
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startCareer(!hasSave()); return; }
+    if (state === "shop" && e.key === "Enter") { startDay(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    if (state === "paused") { ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); ctx.fillStyle = "#2a1a14"; ctx.fillRect(0, 0, W, H); }
+    else draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="tratt-best-" data-kind="score"></script>
+</body>
+</html>
