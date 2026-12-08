@@ -19,6 +19,8 @@ Lancia `node tools/verifica.mjs`: deve rispondere «tutto in ordine». Non lasci
 
 Il procedimento e gli script sono in `tools/README.md`: si parte da `tools/nuovo-gioco/crea.mjs` e si finisce con `integra.mjs`. Prima di scegliere un gioco, guarda l'elenco completo in `index.html` per non farne un doppione. I giochi sono originali: generi e meccaniche note vanno bene, nomi, personaggi e grafica di giochi esistenti no.
 
+Per la grafica ci sono skill di stile: `.claude/skills/stile-dark-fantasy/` (nel repository: dungeon, torce, bottino) e, fra quelle dell'account, `stile-anime-ghibli`; i giochi da telefonino vanno nella scheda Telefonino con `"phone": true` nella scheda JSON.
+
 Ogni gioco è un unico `games/<id>/index.html` senza dipendenze esterne, in italiano, e segue queste regole (il modello le rispetta già tutte):
 
 - **record** in `localStorage` con la chiave `<prefisso>-best-<difficoltà>`, e `shared/iniziali.js` caricato in fondo con `data-record="<prefisso>-best-"`. Il prefisso non deve essere usato da nessun altro gioco, e lo stesso vale per le altre chiavi, come `<prefisso>-difficulty`;

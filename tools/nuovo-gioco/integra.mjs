@@ -26,7 +26,7 @@ const entry = `    { id: ${s(sp.id)}, title: ${s(sp.title)}, genre: ${s(sp.genre
   `      desc: ${s(sp.desc)},\n      chips: ${s(sp.chips).replace(/","/g, '", "')}, rec: { key: ${s(sp.key)}, kind: "score" }${sp.phone ? ', phone: true' : ''} },\n`;
 // a phone game (scheda "Telefonino") lives on its own shelf: each shelf keeps its own two newest games
 const old = sp.phone ? mp[1] : m[1];
-const lineStart = html.lastIndexOf('\n', m[0].index) + 1;
+const lineStart = html.lastIndexOf('\n', (sp.phone && mp[0] ? mp[0] : m[0]).index) + 1;
 html = html.slice(0, lineStart) + entry + html.slice(lineStart);
 if (old) {
   const at2 = old.index + (old.index >= lineStart ? entry.length : 0);

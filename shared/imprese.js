@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "abisso-best-": [   // abisso-di-cenere
+      { id: "guardiano", name: "Primo guardiano", desc: "Sconfiggi il guardiano del piano 5" },
+      { id: "leggendario", name: "Oro dell'Abisso", desc: "Trova un oggetto leggendario" },
+      { id: "eroe", name: "Eroe temprato", desc: "Porta il tuo eroe al livello 15" },
+      { id: "abisso", name: "Nel cuore dell'Abisso", desc: "Raggiungi il piano 20" },
+    ],
     "micio-best-": [   // isola-dei-gatti
       { id: "faro", name: "Luce sul mare", desc: "Costruisci il faro" },
       { id: "oro", name: "Pesce d'oro", desc: "Prendi un pesce d'oro che salta tra le onde" },
