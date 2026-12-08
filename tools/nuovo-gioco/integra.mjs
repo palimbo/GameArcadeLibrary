@@ -16,15 +16,22 @@ if (readGames(html).some((g) => g.key === sp.key)) { console.error(`la chiave ${
 if (readGames(html).some((g) => g.id === sp.id)) { console.error(`${sp.id} è già nella Sala Giochi`); process.exit(1); }
 
 // GAMES: the new entry goes before the newest one; the second newest loses "Nuovo" and its featured place
+// ("phone": true in the card puts the game on the Telefonino shelf of the hall)
 const s = JSON.stringify;
 const NEW = /\{ id: "[^"]+", title: "(?:[^"\\]|\\.)*", genre: "(?:[^"\\]|\\.)*", cat: \[[^\]]*\], hue: "[^"]*", badge: "Nuovo", featured: true,/g;
-const m = [...html.matchAll(NEW)];
+const isPhone = (x) => /phone: true/.test(html.slice(x.index, html.indexOf('\n    {', x.index + 1)));
+const all = [...html.matchAll(NEW)], m = all.filter((x) => !isPhone(x)), mp = all.filter(isPhone);
 if (m.length < 2) throw new Error('index.html: expected at least two games with the "Nuovo" badge');
 const entry = `    { id: ${s(sp.id)}, title: ${s(sp.title)}, genre: ${s(sp.genre)}, cat: ${s(sp.cat).replace(/,/g, ', ')}, hue: ${s(sp.hue)}, badge: "Nuovo", featured: true,\n` +
-  `      desc: ${s(sp.desc)},\n      chips: ${s(sp.chips).replace(/","/g, '", "')}, rec: { key: ${s(sp.key)}, kind: "score" } },\n`;
-html = html.slice(0, m[1].index) + m[1][0].replace(', badge: "Nuovo", featured: true,', ',') + html.slice(m[1].index + m[1][0].length);
+  `      desc: ${s(sp.desc)},\n      chips: ${s(sp.chips).replace(/","/g, '", "')}, rec: { key: ${s(sp.key)}, kind: "score" }${sp.phone ? ', phone: true' : ''} },\n`;
+// a phone game (scheda "Telefonino") lives on its own shelf: each shelf keeps its own two newest games
+const old = sp.phone ? mp[1] : m[1];
 const lineStart = html.lastIndexOf('\n', m[0].index) + 1;
 html = html.slice(0, lineStart) + entry + html.slice(lineStart);
+if (old) {
+  const at2 = old.index + (old.index >= lineStart ? entry.length : 0);
+  html = html.slice(0, at2) + old[0].replace(', badge: "Nuovo", featured: true,', ',') + html.slice(at2 + old[0].length);
+}
 
 const t = read('shared/trofei.js'), a = '  const DATA = {\n';
 write('shared/trofei.js', t.replace(a, `${a}    ${s(sp.key)}: ${s(sp.trophies).replace(/,/g, ', ')},   // ${sp.id} (${sp.tnote})\n`));

@@ -53,6 +53,8 @@ p = await b.newPage({ viewport: { width: 1200, height: 800 } }); watch(p);
 await p.goto('file://' + at('index.html')); await p.waitForTimeout(800);
 const link = p.locator(`a[href*="games/${id}/"]`);
 check(await link.count() > 0, 'Sala Giochi: c\'è il cabinato del gioco');
+// a phone game sits on the Telefonino shelf of the hall: open that shelf first
+if (await link.count() && !(await link.first().isVisible()) && await p.locator('[data-scheda="telefonino"]').count()) { await p.locator('[data-scheda="telefonino"]').click(); await p.waitForTimeout(200); }
 if (await link.count()) { await link.first().click(); await p.waitForTimeout(600); check(p.url().includes(`games/${id}/`), 'Sala Giochi: «Gioca» apre il gioco'); }
 await b.close();
 

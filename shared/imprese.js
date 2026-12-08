@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "micio-best-": [   // isola-dei-gatti
+      { id: "faro", name: "Luce sul mare", desc: "Costruisci il faro" },
+      { id: "oro", name: "Pesce d'oro", desc: "Prendi un pesce d'oro che salta tra le onde" },
+      { id: "colonia", name: "Colonia felina", desc: "Arriva a 100 tra gatti e costruzioni" },
+      { id: "luna", name: "Nuova luna", desc: "Celebra la Festa della Nuova Luna" },
+    ],
     "mollette-best-": [   // stendi-il-bucato
       { id: "zeroperse", name: "Nemmeno un panno perso", desc: "finisci i 120 secondi senza perdere nessun panno" },
       { id: "lenzuola", name: "Tre lenzuola", desc: "raccogli tre lenzuoli asciutti in una partita" },

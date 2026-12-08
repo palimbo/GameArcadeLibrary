@@ -18,6 +18,6 @@ Script per chi lavora sulla raccolta. Si lanciano dalla cartella principale del 
 1. `crea.mjs` copia `tools/nuovo-gioco/modello.html`. È un gioco piccolo ma completo («prendi le stelle con il cesto») che rispetta già tutte le regole della sala: difficoltà, record, menu, pausa, imprese, tocco, schermo verticale e orizzontale. Poi si riscrive il gioco tenendo quelle regole (sono in `CLAUDE.md`).
 2. Si prova il gioco a mano e con `prova.mjs`. Il controllo sul cabinato passa solo dopo l'integrazione.
 3. Si fa la copertina: `games/<id>/cover.jpg`, uno screenshot JPEG 640×360 di un momento di gioco.
-4. Si scrive la scheda JSON, sul modello di `tools/nuovo-gioco/scheda-esempio.json`, e si lancia `integra.mjs`. Nella scheda, `trophies` sono le soglie di bronzo (qualsiasi difficoltà), argento (Normale o Difficile) e oro (Difficile); `feats` sono le tre imprese, nella forma `[id, nome, descrizione]`.
+4. Si scrive la scheda JSON, sul modello di `tools/nuovo-gioco/scheda-esempio.json`, e si lancia `integra.mjs`. Nella scheda, `trophies` sono le soglie di bronzo (qualsiasi difficoltà), argento (Normale o Difficile) e oro (Difficile); `feats` sono le tre imprese, nella forma `[id, nome, descrizione]`. Per un gioco da telefonino (scheda **Telefonino** della sala, per esempio un idle con salvataggio) si aggiunge `"phone": true`: il gioco va in quella scheda e i bollini «Nuovo» delle due schede restano separati.
 5. Si rifà lo screenshot della sala con `foto-sala.mjs`, così il README mostra il gioco nuovo.
 6. Si lancia `verifica.mjs` e poi si fa il commit.
