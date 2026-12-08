@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "borgo-best-": [   // borgo-in-collina
+      { id: "villaggio", name: "Da borgo a villaggio", desc: "Arriva a 20 abitanti" },
+      { id: "cittadina", name: "Quasi una cittadina", desc: "Arriva a 50 abitanti" },
+      { id: "felici", name: "Tutti contenti", desc: "Porta la felicità a 95 con almeno 10 abitanti" },
+      { id: "castello", name: "Il castello sulla collina", desc: "Costruisci il castello" },
+    ],
     "crepu-best-": [   // compagnia-del-crepuscolo
       { id: "intatti", name: "Nessuno resta indietro", desc: "Vinci una missione senza che cada nessun eroe" },
       { id: "lampo", name: "Colpo di mano", desc: "Vinci una missione entro il quarto turno" },
