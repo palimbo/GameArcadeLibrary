@@ -20,4 +20,16 @@ Comandi: tocco o clic sulla ruota e sulle risposte. Con la tastiera: Spazio gira
 
 Per giocare apri [`index.html`](index.html) nel browser, oppure scegli il gioco dalla Sala Giochi (`index.html` nella cartella principale).
 
+## Prossime categorie
+
+Idee già scelte, da aggiungere più avanti:
+
+- **🇩🇪 Tedesco**, come le altre lingue (liste di parole per tema, domande nei due sensi, niente parole uguali all'italiano).
+- **🎬 Cinema e TV**: grandi film, registi, cartoni animati, il cinema italiano.
+- **🎵 Musica**: strumenti, compositori, Sanremo, cantautori italiani.
+- **🫀 Corpo umano e salute**: organi, ossa, sensi, alimentazione.
+- **🌌 Spazio**: pianeti, stelle, missioni spaziali (togliendo i doppioni con Scienza).
+
+Con più di 17 categorie la ruota diventa fitta: conviene lasciare spente di partenza le nuove, o limitare quante se ne mettono sulla ruota insieme.
+
 [← Tutti i giochi](../../README.md)
