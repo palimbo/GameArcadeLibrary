@@ -9,6 +9,12 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "panchina-best-": [   // panchina-d-oro
+      { id: "scudetto", name: "Campioni!", desc: "Vinci il campionato" },
+      { id: "cinquina", name: "Cinquina", desc: "Vinci una partita con almeno cinque gol di scarto" },
+      { id: "rimonta", name: "La rimonta", desc: "Vinci una partita in cui all'intervallo eri in svantaggio" },
+      { id: "triennio", name: "Tre anni in panchina", desc: "Supera l'obiettivo per tre stagioni di fila" },
+    ],
     "quadri-best-": [   // quadri-a-colori
       { id: "perfetto", name: "Pennellata perfetta", desc: "Finisci un quadro senza errori e senza aiuti" },
       { id: "lampo", name: "Pittore lampo", desc: "Finisci un quadro 10×10 o 12×12 in meno di tre minuti" },
