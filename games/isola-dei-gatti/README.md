@@ -28,4 +28,8 @@ Comandi: tocco o mouse sul mare per pescare (e sui gatti in visita), sul pannell
 
 Per giocare apri [`index.html`](index.html) nel browser, oppure scegli il gioco dalla Sala Giochi (`index.html` nella cartella principale).
 
+**Crediti e privacy**: dal menu iniziale. Il gioco non raccoglie dati personali: tutto resta sul dispositivo. L'informativa per gli store è in [`app/isola-dei-gatti/privacy.html`](../../app/isola-dei-gatti/privacy.html) (online: https://palimbo.github.io/GameArcadeLibrary/app/isola-dei-gatti/privacy.html).
+
+© 2026 Gigimbo. Tutti i diritti riservati.
+
 [← Tutti i giochi](../../README.md)

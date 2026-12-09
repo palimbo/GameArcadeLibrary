@@ -84,7 +84,55 @@ write('manifest.webmanifest', JSON.stringify({
     { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
 }, null, 2) + '\n');
-const files = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+// the privacy notice, a page of its own: the stores ask for its address
+write('privacy.html', `<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Isola dei Gatti · Informativa sulla privacy</title>
+<!-- generato da tools/app-isola.mjs: non modificare a mano -->
+<style>
+  body { margin: 0; padding: 32px 20px 48px; background: #14203a; color: #fff6e4; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font: italic 700 32px/1.2 Georgia, "Times New Roman", serif; color: #fff3d6; margin: 0 0 4px; }
+  h2 { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: #ffd27a; margin: 28px 0 6px; }
+  p, li { color: #e8dcc6; }
+  .muted { color: #b9ad98; font-size: 14px; }
+  a { color: #ffd27a; }
+</style>
+</head>
+<body>
+<main>
+  <h1>L'Isola dei Gatti</h1>
+  <p class="muted">Informativa sulla privacy · aggiornata a dicembre 2026</p>
+  <h2>In breve</h2>
+  <p>L'Isola dei Gatti, un gioco di Gigimbo, non raccoglie, non invia e non condivide dati personali.</p>
+  <h2>Cosa resta sul tuo dispositivo</h2>
+  <ul>
+    <li>L'isola salvata (pesci, gatti, costruzioni, album, tappe), una per difficoltà.</li>
+    <li>I record e le impostazioni (difficoltà, musica e suoni).</li>
+  </ul>
+  <p>Questi dati restano nella memoria del browser o dell'app sul tuo dispositivo e non arrivano a nessun server. Il codice «Esporta l'isola» lo vedi e lo copi solo tu.</p>
+  <h2>Cosa il gioco non fa</h2>
+  <ul>
+    <li>Niente account, registrazioni o accessi.</li>
+    <li>Niente pubblicità e niente acquisti nel gioco.</li>
+    <li>Niente statistiche, cookie di terze parti o tracciamento.</li>
+    <li>Non chiede accesso a fotocamera, microfono, posizione o contatti. L'immagine di «Mostra la mia isola» viene creata sul dispositivo e la condividi solo se lo scegli tu.</li>
+  </ul>
+  <h2>Come cancellare i dati</h2>
+  <p>Basta cancellare i dati del sito nelle impostazioni del browser, oppure disinstallare l'app.</p>
+  <h2>Bambini</h2>
+  <p>Il gioco non raccoglie dati di nessuno, quindi nemmeno dei bambini.</p>
+  <h2>Modifiche</h2>
+  <p>Se un giorno il gioco cambiasse questo comportamento, questa pagina sarà aggiornata prima.</p>
+  <p class="muted">© 2026 Gigimbo. Tutti i diritti riservati. · <a href="./">Torna al gioco</a></p>
+</main>
+</body>
+</html>
+`);
+const files = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 write('sw.js', `// Service worker of L'Isola dei Gatti (generato da tools/app-isola.mjs): the game works offline.
 // A new version of the game changes the cache name, so the old files are thrown away.
 const CACHE = "isola-dei-gatti-${hash}";

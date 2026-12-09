@@ -502,3 +502,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 ## Per chi sviluppa
 
 Gli strumenti per creare un gioco nuovo, controllare che la raccolta sia coerente e pubblicare l'artefatto sono in [`tools/`](tools/README.md).
+
+## Diritti
+
+© 2026 Gigimbo. Tutti i diritti riservati: i giochi si possono giocare e il codice si può leggere, ma non copiare o ripubblicare senza permesso (vedi [`LICENSE`](LICENSE)).
