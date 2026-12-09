@@ -88,6 +88,10 @@
       { id: "colonia", name: "Colonia felina", desc: "Arriva a 100 tra gatti e costruzioni" },
       { id: "luna", name: "Nuova luna", desc: "Celebra la Festa della Nuova Luna" },
       { id: "capitano", name: "Capitano dei gatti", desc: "Unisci i gatti della spiaggia fino al Capitano (livello 8)" },
+      { id: "tappe", name: "Dieci tappe", desc: "Completa 10 tappe del cammino dell'isola" },
+      { id: "album", name: "Album dei gatti", desc: "Trova 8 gatti speciali in visita sull'isola" },
+      { id: "leggenda", name: "Gatto leggendario", desc: "Trova un gatto speciale leggendario" },
+      { id: "inverno", name: "Tre isole", desc: "Porta la colonia sull'Isola d'Inverno" },
     ],
     "mollette-best-": [   // stendi-il-bucato
       { id: "zeroperse", name: "Nemmeno un panno perso", desc: "finisci i 120 secondi senza perdere nessun panno" },

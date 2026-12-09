@@ -10,6 +10,11 @@ Su un'isoletta in mezzo al mare vive una colonia di gatti pescatori. Tocca (o cl
 - **Migliorie**: raddoppiano la pesca di un tipo di gatto o costruzione; la *Zampa svelta* rende ogni tocco più ricco.
 - **Pesce d'oro**: ogni tanto un pesce d'oro salta tra le onde. Prendilo per una manciata di pesci o per mezzo minuto di frenesia (pesca ×7).
 - **Festa della Nuova Luna**: dopo 10 milioni di pesci puoi ricominciare l'isola da capo in cambio di stelle, e ogni stella dà +5% di pesca per sempre.
+- **Tre isole**: con la Festa della Nuova Luna la colonia può trasferirsi su un'isola nuova. L'**Isola dei Ciliegi** (dalla prima festa) ha alberi in fiore e petali nel vento, e il pesce d'oro salta più spesso; l'**Isola d'Inverno** (dalla seconda festa) ha neve, abeti e lastre di ghiaccio sul mare, e la frenesia dura 45 secondi. Sull'**Isola d'Estate** i gatti speciali passano più spesso.
+- **Gatti speciali**: ogni tanto un gatto speciale passa a trovarti (con un «!» sopra la testa): toccalo prima che se ne vada e finisce nell'album. Sono 16, comuni, rari, epici e leggendari, alcuni solo su un'isola; ognuno dà per sempre dal +1% al +12% di pesca, e se torna porta pesci. I più rari si siedono sulla collina.
+- **Tappe**: 33 obiettivi uno dopo l'altro, dal primo pesce all'album completo, ognuno con un premio di pesci; ogni cinque tappe arriva anche un gatto speciale raro. Si vedono nella scheda «Isola».
+- **Musica e suoni**: una musica tranquilla, diversa per ogni isola, composta dal gioco mentre suoni, con le onde, i gabbiani e i grilli di notte (sull'isola d'inverno il vento). Si accendono e si spengono dal menu e dalla pausa.
+- **Mostra la mia isola**: nella scheda «Isola», «Foto» fa un'immagine dell'isola con i pesci pescati e i tuoi gatti speciali, da salvare o condividere.
 - **Primi passi**: una piccola guida con le frecce accompagna i primi acquisti.
 - **Cesta del giorno**: una volta al giorno una cesta di pesci, più ricca per ogni giorno di fila (fino a 7).
 - **Esporta e importa**: dal menu iniziale un codice da copiare porta l'isola su un altro telefono o browser.
@@ -17,7 +22,7 @@ Su un'isoletta in mezzo al mare vive una colonia di gatti pescatori. Tocca (o cl
 
 La grafica è dipinta col codice nello stile dei film d'animazione: cielo a più colori, nuvole morbide, luce che cambia dal giorno al tramonto alla notte, finestre e lanterne che si accendono al buio.
 
-Comandi: tocco o mouse sul mare per pescare, sul pannello per comprare (trascina o usa la rotella per scorrere). Con la tastiera: Spazio pesca, 1–8 compra, P pausa.
+Comandi: tocco o mouse sul mare per pescare (e sui gatti in visita), sul pannello per comprare (trascina o usa la rotella per scorrere). Con la tastiera: Spazio pesca, 1–8 compra, P pausa.
 
 **Da installare sul telefono**: la versione app è in [`app/isola-dei-gatti/`](../../app/isola-dei-gatti/) e, pubblicata con GitHub Pages, si apre da https://palimbo.github.io/GameArcadeLibrary/app/isola-dei-gatti/ : nel browser compare «Installa» (su iPhone: Condividi → Aggiungi alla schermata Home) e funziona anche offline.
 
