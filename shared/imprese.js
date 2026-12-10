@@ -92,6 +92,11 @@
       { id: "album", name: "Album dei gatti", desc: "Trova 8 gatti speciali in visita sull'isola" },
       { id: "leggenda", name: "Gatto leggendario", desc: "Trova un gatto speciale leggendario" },
       { id: "inverno", name: "Tre isole", desc: "Porta la colonia sull'Isola d'Inverno" },
+      { id: "coccole", name: "Cento carezze", desc: "Accarezza i gatti dell'isola 100 volte" },
+      { id: "pescatore", name: "Libro dei pesci", desc: "Trova 12 specie del libro dei pesci" },
+      { id: "arredatore", name: "Isola arredata", desc: "Sistema 6 arredi sull'isola nello stesso momento" },
+      { id: "esploratore", name: "Capitan Baffo", desc: "Torna da 5 viaggi in barca" },
+      { id: "festa", name: "Gatto delle feste", desc: "Trova un gatto che arriva solo nei giorni di festa" },
     ],
     "mollette-best-": [   // stendi-il-bucato
       { id: "zeroperse", name: "Nemmeno un panno perso", desc: "finisci i 120 secondi senza perdere nessun panno" },
