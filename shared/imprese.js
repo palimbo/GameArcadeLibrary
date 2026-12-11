@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "paroliere-best-": [   // paroliere-del-borgo
+      { id: "otto", name: "Parolona", desc: "componi una parola di almeno 8 lettere" },
+      { id: "trenta", name: "Lavagna piena", desc: "trova 30 parole in una partita" },
+      { id: "qu", name: "Il dado della Q", desc: "componi una parola con la Q" },
+    ],
     "italiapezzi-best-": [   // italia-a-pezzi
       { id: "stivale", name: "Stivale perfetto", desc: "metti tutte le 20 regioni senza un errore" },
       { id: "centro", name: "Colpo da cartografo", desc: "trova un capoluogo a meno di 10 km" },
