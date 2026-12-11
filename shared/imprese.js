@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "catena-best-": [   // catena-di-parole
+      { id: "catena10", name: "Catena d'oro", desc: "scrivi 10 parole di fila senza perdere un cuore" },
+      { id: "parolona", name: "Parolona", desc: "scrivi una parola di almeno 10 lettere" },
+      { id: "muta", name: "Senza parole", desc: "lascia a Ottavia una sillaba da cui non comincia nessuna parola comune" },
+    ],
     "acquario-best-": [   // bolle-e-pinne
       { id: "dieci-specie", name: "Vasca variopinta", desc: "tieni 10 specie diverse nella vasca" },
       { id: "avannotto", name: "Fiocco azzurro", desc: "fai nascere un avannotto" },
