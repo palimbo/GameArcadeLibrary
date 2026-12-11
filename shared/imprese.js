@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "acquario-best-": [   // bolle-e-pinne
+      { id: "dieci-specie", name: "Vasca variopinta", desc: "tieni 10 specie diverse nella vasca" },
+      { id: "avannotto", name: "Fiocco azzurro", desc: "fai nascere un avannotto" },
+      { id: "serenita", name: "Pace perfetta", desc: "porta la serenità della vasca a 100" },
+    ],
     "damacinese-best-": [   // dama-cinese
       { id: "catena", name: "Cavalletta", desc: "fai un salto a catena da 6 balzi in una sola mossa" },
       { id: "difficile", name: "Re della stella", desc: "vinci una partita a Difficile, contro due avversari" },
