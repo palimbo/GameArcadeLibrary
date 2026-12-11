@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "casacollina-best-": [   // casa-sulla-collina
+      { id: "impavido", name: "Senza un brivido", desc: "completa un piano dal terzo in su senza perdere coraggio" },
+      { id: "casa", name: "La casa intera", desc: "sali tutti e cinque i piani fino alla torretta" },
+      { id: "riserva", name: "Luce di riserva", desc: "finisci la casa a Normale o Difficile con almeno metà pila" },
+    ],
     "tabelline-best-": [   // tabelline-in-volo
       { id: "venti", name: "Venti di fila", desc: "dai 20 risposte giuste di fila in una partita" },
       { id: "tavola", name: "Tavola tutta verde", desc: "porta al verde tutte le 55 caselle della tua tavola pitagorica" },
