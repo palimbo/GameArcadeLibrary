@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "italiapezzi-best-": [   // italia-a-pezzi
+      { id: "stivale", name: "Stivale perfetto", desc: "metti tutte le 20 regioni senza un errore" },
+      { id: "centro", name: "Colpo da cartografo", desc: "trova un capoluogo a meno di 10 km" },
+      { id: "giro", name: "Giro d'Italia", desc: "completa una partita a Difficile" },
+    ],
     "casacollina-best-": [   // casa-sulla-collina
       { id: "impavido", name: "Senza un brivido", desc: "completa un piano dal terzo in su senza perdere coraggio" },
       { id: "casa", name: "La casa intera", desc: "sali tutti e cinque i piani fino alla torretta" },
