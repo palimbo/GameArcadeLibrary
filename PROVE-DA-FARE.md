@@ -32,6 +32,33 @@ Le novità della versione 1.2 sono state provate solo con partite automatiche: n
 - [ ] Scrivi qui quello che ti viene in mente giocando:
   -
 
+## I quattro giochi nuovi
+
+Provati con partite automatiche in orizzontale (mouse) e in verticale (tocco), senza errori. Le soglie dei trofei vengono da simulazioni: dimmi se sono troppo facili o troppo difficili.
+
+### Delitto a Villa Glicine (Gialli e misteri)
+- [ ] Le regole (gli innocenti dicono il vero, il ladro mente solo all'ora del furto) si capiscono dalla schermata iniziale?
+- [ ] Il taccuino degli alibi è comodo? Segnare le caselle serve davvero?
+- [ ] A Difficile il complice rende il caso bello o frustrante?
+
+### La Stanza Chiusa (Gialli e misteri, Telefonino)
+- [ ] Gli enigmi sono logici? Ti sei bloccato da qualche parte senza capire perché?
+- [ ] Gli aiuti a tre livelli servono al momento giusto?
+- [ ] Il tempo per stanza (10, 7 e 5 minuti) è giusto?
+- [ ] Le rotelle dei lucchetti girano solo in avanti: è scomodo?
+- [ ] Le scritte piccole nelle scene (il biglietto della cassaforte, il manifesto) si leggono sul telefono?
+
+### Bottega del Mosaico (Crea e disegna, Telefonino)
+- [ ] Posare le tessere trascinando il dito è preciso?
+- [ ] I soggetti piccoli (10×10) si riconoscono?
+- [ ] A Difficile il tempo è molto stretto apposta: troppo?
+- [ ] La galleria: ti piace rivedere i tuoi mosaici?
+
+### Il Compositore (Crea e disegna)
+- [ ] I brani suonano bene? Gli strumenti hanno il volume giusto?
+- [ ] Le richieste dei clienti si capiscono? Le spunte aiutano?
+- [ ] Il punteggio di «bellezza» ti sembra giusto per quello che senti?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
