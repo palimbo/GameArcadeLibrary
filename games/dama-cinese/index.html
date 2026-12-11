@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Dama Cinese</title>
+<style>
+  :root {
+    --bg: #1f150d;
+    --fg: #f8f1e4;
+    --muted: #d6c8b2;
+    --gold: #ffcf6a;
+    --red: #ff6a52;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #4a3420, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(248, 241, 228, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer; min-width: 40px; min-height: 34px;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: radial-gradient(ellipse at 50% 30%, rgba(70, 44, 22, 0.94), rgba(22, 14, 8, 0.96));
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #7a2a14, 0 0 22px rgba(255,200,90,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer; min-height: 42px;
+    border: 2px solid rgba(248,241,228,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a8720a; }
+  #overlay .marbles { display: flex; gap: 10px; justify-content: center; }
+  #overlay .marbles i { width: 26px; height: 26px; border-radius: 50%; display: block;
+    background: radial-gradient(circle at 35% 30%, #fff 0 8%, var(--m) 30%, #000 140%); box-shadow: 0 3px 5px rgba(0,0,0,.5); }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts, #overlay .marbles { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Dama Cinese: the six-pointed star with 121 holes. Bring your 10 marbles into the opposite point,
+// one step at a time or jumping over marbles (also in chains). Hall conventions as in the template:
+// records "damacinese-best-<difficulty>", menus in #overlay, "sala:termina", "sala:impresa".
+(() => {
+  "use strict";
+
+  // ==== LOGICA (pure: no page, the simulated games in Node use this same block) ====
+  const Logic = (() => {
+    const cells = [], at = new Map();
+    for (let z = -8; z <= 8; z++) for (let x = -8; x <= 8; x++) {
+      const y = -x - z;
+      if (y < -8 || y > 8) continue;
+      if ((x <= 4 && y <= 4 && z <= 4) || (x >= -4 && y >= -4 && z >= -4)) {
+        at.set(x + "," + z, cells.length);
+        cells.push({ x, y, z, ux: x + z / 2, uy: z * Math.sqrt(3) / 2 });
+      }
+    }
+    const N = cells.length; // 121
+    const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]]; // (dx, dz)
+    const nb = new Int16Array(N * 6).fill(-1), jp = new Int16Array(N * 6).fill(-1);
+    cells.forEach((c, i) => DIRS.forEach(([dx, dz], k) => {
+      const a = at.get((c.x + dx) + "," + (c.z + dz)), b = at.get((c.x + 2 * dx) + "," + (c.z + 2 * dz));
+      if (a !== undefined) nb[i * 6 + k] = a;
+      if (a !== undefined && b !== undefined) jp[i * 6 + k] = b;
+    }));
+    // the six points: which cells, where the tip is, which point is opposite
+    const POINTS = {
+      bottom: { test: (c) => c.z >= 5, tip: [-4, 8], opp: "top" },
+      top:    { test: (c) => c.z <= -5, tip: [4, -8], opp: "bottom" },
+      ur:     { test: (c) => c.x >= 5, tip: [8, -4], opp: "ll" },
+      ll:     { test: (c) => c.x <= -5, tip: [-8, 4], opp: "ur" },
+      ul:     { test: (c) => c.y >= 5, tip: [-4, -4], opp: "lr" },
+      lr:     { test: (c) => c.y <= -5, tip: [4, 4], opp: "ul" },
+    };
+    const pointCells = {};
+    for (const k in POINTS) pointCells[k] = cells.map((c, i) => (POINTS[k].test(c) ? i : -1)).filter((i) => i >= 0);
+    const hexDist = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.z - b.z));
+    const tipCell = (k) => cells[at.get(POINTS[k].tip[0] + "," + POINTS[k].tip[1])];
+
+    // two players face to face; three players on alternate points (you always start at the bottom)
+    function newGame(np) {
+      const homes = np === 2 ? ["bottom", "top"] : ["bottom", "ul", "ur"];
+      const pl = homes.map((home) => {
+        const target = POINTS[home].opp, tip = tipCell(target), htip = tipCell(home);
+        const tmask = new Uint8Array(N); pointCells[target].forEach((i) => (tmask[i] = 1));
+        const ax = tip.ux - htip.ux, ay = tip.uy - htip.uy, al = Math.hypot(ax, ay);
+        // cost of a marble on each hole: distance from the target tip, more for the stragglers
+        // and a little for wandering far from the straight lane
+        const cost = new Float32Array(N);
+        cells.forEach((c, i) => {
+          const d = hexDist(c, tip), lat = Math.abs(ax * (c.uy - htip.uy) - ay * (c.ux - htip.ux)) / al;
+          cost[i] = d + 0.035 * d * d + 0.3 * Math.max(0, lat - 2);
+        });
+        return { home, target, homeCells: pointCells[home], targetCells: pointCells[target], tmask, cost };
+      });
+      const board = new Int8Array(N).fill(-1);
+      pl.forEach((p, i) => p.homeCells.forEach((c) => (board[c] = i)));
+      return { np, pl, board };
+    }
+
+    // all moves of player p: a flat list [from, to, from, to, ...]. A marble already in its target
+    // point cannot leave it again.
+    const stamp = new Int32Array(N), queue = new Int16Array(N); let stampV = 0;
+    function genMoves(g, b, p) {
+      const res = [], tm = g.pl[p].tmask;
+      for (let i = 0; i < N; i++) {
+        if (b[i] !== p) continue;
+        const inT = tm[i];
+        for (let k = 0; k < 6; k++) { const n = nb[i * 6 + k]; if (n >= 0 && b[n] < 0 && (!inT || tm[n])) res.push(i, n); }
+        stampV++; stamp[i] = stampV; b[i] = -1;
+        let qh = 0, qt = 0; queue[qt++] = i;
+        while (qh < qt) {
+          const c = queue[qh++];
+          for (let k = 0; k < 6; k++) {
+            const m = nb[c * 6 + k]; if (m < 0 || b[m] < 0) continue;
+            const j = jp[c * 6 + k]; if (j < 0 || b[j] >= 0 || stamp[j] === stampV) continue;
+            stamp[j] = stampV; queue[qt++] = j;
+            if (!inT || tm[j]) res.push(i, j);
+          }
+        }
+        b[i] = p;
+      }
+      return res;
+    }
+    // the path of a move (shortest chain of hops), for the animation and the hop count
+    function findPath(b, from, to) {
+      for (let k = 0; k < 6; k++) if (nb[from * 6 + k] === to) return [from, to];
+      const par = new Int16Array(N).fill(-2), own = b[from]; b[from] = -1; par[from] = -1;
+      const q = [from];
+      while (q.length) {
+        const c = q.shift(); if (c === to) break;
+        for (let k = 0; k < 6; k++) {
+          const m = nb[c * 6 + k]; if (m < 0 || b[m] < 0) continue;
+          const j = jp[c * 6 + k]; if (j < 0 || b[j] >= 0 || par[j] !== -2) continue;
+          par[j] = c; q.push(j);
+        }
+      }
+      b[from] = own;
+      if (par[to] === -2) return [from, to];
+      const path = []; for (let c = to; c !== -1; c = par[c]) path.push(c);
+      return path.reverse();
+    }
+    const ANTISTALL = 30; // from your 30th move a full target point with at least one own marble wins
+    function hasWon(g, b, p, nMoves) {
+      let own = 0;
+      for (const c of g.pl[p].targetCells) { if (b[c] < 0) return false; if (b[c] === p) own++; }
+      return own === 10 || (own >= 1 && nMoves >= ANTISTALL);
+    }
+    const homeCount = (g, b, p) => g.pl[p].targetCells.reduce((s, c) => s + (b[c] === p ? 1 : 0), 0);
+    function costOf(g, b, p) { const ct = g.pl[p].cost; let s = 0; for (let i = 0; i < N; i++) if (b[i] === p) s += ct[i]; return s; }
+    function evalFor(g, b, root) {
+      const mine = costOf(g, b, root); let best = Infinity;
+      for (let p = 0; p < g.np; p++) if (p !== root) best = Math.min(best, costOf(g, b, p));
+      // the opponents count a little less than your own race: no waiting games
+      return 0.7 * best - mine;
+    }
+
+    // AI levels: search depth in plies (alpha-beta, paranoid with 3 players), beam of moves kept
+    // per node, random noise and blunders for the weak ones, and a time limit
+    const LEVELS = {
+      principiante: { depth: 1, noise: 3.2, blunder: 0.22, time: 200 },     // "average human" for the bot games
+      facile:       { depth: 1, noise: 3.6, blunder: 0.26, time: 200 },
+      normale:      { depth: 3, beam: 9, rootBeam: 14, noise: 0.4, blunder: 0, time: 450 },
+      difficile:    { depth: 4, beam: 8, oppBeam: 2, rootBeam: 12, noise: 0.15, blunder: 0, time: 600 },
+      esperto:      { depth: 7, beam: 6, oppBeam: 2, rootBeam: 12, noise: 0.15, blunder: 0, time: 600 }, // "expert" for the bot games
+    };
+    const WIN = 100000;
+    function think(g, board, p, lvlName, movesBy, rnd = Math.random) {
+      const L = LEVELS[lvlName], b = Int8Array.from(board), np = g.np;
+      const raw = genMoves(g, b, p);
+      if (!raw.length) return null;
+      const ordered = (list, q) => {
+        const ct = g.pl[q].cost, out = [];
+        for (let i = 0; i < list.length; i += 2) out.push([list[i], list[i + 1], ct[list[i]] - ct[list[i + 1]]]);
+        out.sort((a, c) => c[2] - a[2]);
+        return out;
+      };
+      const rootMoves = ordered(raw, p);
+      const mv = movesBy.slice();
+      const winNow = (q) => hasWon(g, b, q, mv[q] + 1);
+      if (L.depth <= 1) {
+        let best = null, bv = -Infinity;
+        const scored = rootMoves.map(([f, t]) => {
+          b[t] = p; b[f] = -1;
+          const v = winNow(p) ? WIN : evalFor(g, b, p);
+          b[f] = p; b[t] = -1;
+          return [f, t, v + (rnd() + rnd() + rnd() - 1.5) * L.noise];
+        }).sort((a, c) => c[2] - a[2]);
+        best = scored[0];
+        if (scored[0][2] < WIN / 2 && rnd() < L.blunder) best = scored[Math.floor(rnd() * Math.min(6, scored.length))];
+        bv = best[2];
+        return { from: best[0], to: best[1], value: bv };
+      }
+      const t0 = Date.now(); let nodes = 0, aborted = false;
+      function ab(mover, depth, alpha, beta) {
+        if ((++nodes & 255) === 0 && Date.now() - t0 > L.time) aborted = true;
+        if (aborted) return 0;
+        if (depth === 0) return evalFor(g, b, p);
+        const list = genMoves(g, b, mover);
+        const nx = (mover + 1) % np;
+        if (!list.length) return ab(nx, depth - 1, alpha, beta);
+        const ms = ordered(list, mover), K = Math.min(ms.length, mover === p ? L.beam : (L.oppBeam || L.beam));
+        if (mover === p) {
+          let v = -Infinity;
+          for (let i = 0; i < K; i++) {
+            const [f, t] = ms[i]; b[t] = mover; b[f] = -1; mv[mover]++;
+            const w = hasWon(g, b, mover, mv[mover]) ? WIN + depth : ab(nx, depth - 1, alpha, beta);
+            mv[mover]--; b[f] = mover; b[t] = -1;
+            if (w > v) v = w; if (v > alpha) alpha = v; if (alpha >= beta) break;
+          }
+          return v;
+        }
+        let v = Infinity;
+        for (let i = 0; i < K; i++) {
+          const [f, t] = ms[i]; b[t] = mover; b[f] = -1; mv[mover]++;
+          const w = hasWon(g, b, mover, mv[mover]) ? -WIN - depth : ab(nx, depth - 1, alpha, beta);
+          mv[mover]--; b[f] = mover; b[t] = -1;
+          if (w < v) v = w; if (v < beta) beta = v; if (alpha >= beta) break;
+        }
+        return v;
+      }
+      let result = null;
+      const R = Math.min(rootMoves.length, L.rootBeam);
+      const noise = rootMoves.slice(0, R).map(() => (rnd() - 0.5) * 2 * L.noise);
+      for (let depth = 2; depth <= L.depth; depth++) {
+        let best = null, bv = -Infinity, alpha = -Infinity;
+        for (let i = 0; i < R; i++) {
+          const [f, t] = rootMoves[i]; b[t] = p; b[f] = -1; mv[p]++;
+          // a small bonus for progress right now breaks ties between "later" and "now"
+          const w = (hasWon(g, b, p, mv[p]) ? WIN + depth : ab((p + 1) % np, depth - 1, alpha, Infinity)) + noise[i] + 0.3 * rootMoves[i][2];
+          mv[p]--; b[f] = p; b[t] = -1;
+          if (aborted) break;
+          if (w > bv) { bv = w; best = [f, t]; } if (w > alpha) alpha = w;
+        }
+        if (aborted) break;
+        result = { from: best[0], to: best[1], value: bv, depth };
+      }
+      if (!result) { const [f, t] = rootMoves[0]; result = { from: f, to: t, value: 0, depth: 1 }; }
+      return result;
+    }
+
+    // score of a game ("una gara": the first to fill the opposite point wins)
+    const MULT = { facile: 1, normale: 1.5, difficile: 2 };
+    function scoreGame(won, moves, margin, home, diffId) {
+      const m = MULT[diffId] || 1;
+      return won ? Math.round(m * (1000 + 15 * Math.max(0, 90 - moves) + 30 * margin)) : Math.round(m * 25 * home);
+    }
+    return { cells, N, nb, POINTS, pointCells, tipCell, newGame, genMoves, findPath, hasWon, homeCount, think, scoreGame, LEVELS, ANTISTALL };
+  })();
+  // ==== FINE LOGICA ====
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const CHAIN_FEAT = 6; // feat "Cavalletta": a chain of 6 hops in one move
+  const FAST_WIN = 42; // feat "Vento in poppa": win in this many moves or fewer
+  const MOVE_CAP = 150; // a game ends anyway after 150 of your moves
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "1 avversario alle prime armi · puoi annullare la mossa", np: 2, ai: "facile", undo: true },
+    normale:   { label: "NORMALE",   color: "#ffcf6a", desc: "1 avversario attento, che pensa qualche mossa avanti", np: 2, ai: "normale", undo: false },
+    difficile: { label: "DIFFICILE", color: "#ff6a52", desc: "2 avversari esperti: tre giocatori su punte alterne", np: 3, ai: "difficile", undo: false },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "damacinese-difficulty";
+  const bestKey = (id) => `damacinese-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "facile";
+  let diff = DIFFICULTIES[difficulty];
+
+  const PLAYERS = [
+    { name: "Tu", color: "#e8402e", light: "#ffb59a", dark: "#7a120a" },
+    { name: "Blu", color: "#2f78e0", light: "#a8d2ff", dark: "#0c2a6a" },
+    { name: "Verde", color: "#2eaa5e", light: "#a8f0bc", dark: "#0a4a22" },
+  ];
+
+  // ---------- Canvas: landscape or portrait ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, portrait = false;
+  let lay = { cx: 230, cy: 180, d: 21 }, boardCv = null, sprites = [], builtFor = "";
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    lay = portrait ? { cx: 180, cy: 338, d: 24.4 } : { cx: 232, cy: 182, d: 21.4 };
+    const key = W + "x" + H + "@" + pxRatio.toFixed(3);
+    if (key !== builtFor) { builtFor = key; buildBoard(); buildSprites(); }
+  }
+  window.addEventListener("resize", () => syncControls());
+  const cellX = (i) => lay.cx + Logic.cells[i].ux * lay.d;
+  const cellY = (i) => lay.cy + Logic.cells[i].uy * lay.d;
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  // glass on wood: a bright ping with a soft knock under it
+  function clink(n = 0) { tone(1900 + n * 160 + Math.random() * 120, 0.09, "sine", 0.035); tone(2900 + n * 200, 0.05, "sine", 0.015, 0.01); tone(180, 0.06, "triangle", 0.03); }
+
+  // ---------- Drawing helpers: the wooden star and the glass marbles (prerendered) ----------
+  function starPath(c, d, grow) {
+    // the star is two big triangles; grow pushes the edges out by "grow" hole spacings
+    const k = (4 * 0.866 + grow) / (4 * 0.866);
+    const tri = (pts) => { pts.forEach(([x, z], i) => { const px = lay.cx + (x + z / 2) * d * k, py = lay.cy + z * 0.866 * d * k; i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.closePath(); };
+    c.beginPath(); tri([[4, -8], [4, 4], [-8, 4]]); tri([[-4, 8], [-4, -4], [8, -4]]);
+  }
+  function pointTriangle(c, key, grow) {
+    // the triangle around a point's ten holes, pushed out from its centre
+    const ids = Logic.pointCells[key]; let mx = 0, my = 0;
+    ids.forEach((i) => { mx += cellX(i); my += cellY(i); }); mx /= 10; my /= 10;
+    const tip = Logic.tipCell(key), far = ids.map((i) => [i, Math.hypot(cellX(i) - mx, cellY(i) - my)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((a) => a[0]);
+    c.beginPath();
+    far.forEach((i, n) => { const x = cellX(i), y = cellY(i), dx = x - mx, dy = y - my, l = Math.hypot(dx, dy); const px = x + (dx / l) * grow, py = y + (dy / l) * grow; n ? c.lineTo(px, py) : c.moveTo(px, py); });
+    c.closePath(); void tip;
+  }
+  function buildBoard() {
+    boardCv = document.createElement("canvas"); boardCv.width = canvas.width; boardCv.height = canvas.height;
+    const c = boardCv.getContext("2d"); c.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    const d = lay.d;
+    // table: dark warm felt with a vignette
+    const bg = c.createRadialGradient(lay.cx, lay.cy, 20, lay.cx, lay.cy, Math.max(W, H) * 0.8);
+    bg.addColorStop(0, "#5a3c22"); bg.addColorStop(0.55, "#38240f"); bg.addColorStop(1, "#160d06");
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // soft lamp light from above
+    const lamp = c.createRadialGradient(lay.cx - d * 2, lay.cy - d * 4, 10, lay.cx, lay.cy, d * 10);
+    lamp.addColorStop(0, "rgba(255,220,160,0.18)"); lamp.addColorStop(1, "rgba(255,220,160,0)");
+    c.fillStyle = lamp; c.fillRect(0, 0, W, H);
+    // the star (wood, grain, bevel) on its own layer, its tips rounded off by a circle, then laid
+    // on the table with a soft shadow
+    const layer = document.createElement("canvas"); layer.width = canvas.width; layer.height = canvas.height;
+    const s = layer.getContext("2d"); s.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    const R = d * 7.75;
+    s.save(); s.beginPath(); s.arc(lay.cx, lay.cy, R, 0, TAU); s.clip(); s.lineJoin = "round";
+    starPath(s, d, 0.95);
+    const wood = s.createLinearGradient(lay.cx - d * 7, lay.cy - d * 7, lay.cx + d * 7, lay.cy + d * 7);
+    wood.addColorStop(0, "#f6e2b8"); wood.addColorStop(0.5, "#e8c88e"); wood.addColorStop(1, "#d3a868");
+    s.fillStyle = wood; s.fill(); s.lineWidth = d * 0.6; s.strokeStyle = wood; s.stroke();
+    // grain (deterministic, so it doesn't change on resize) only on the wood: source-atop
+    s.globalCompositeOperation = "source-atop";
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let n = 0; n < 46; n++) {
+      const y0 = lay.cy - d * 9 + n * d * 0.4 + rnd() * d * 0.3;
+      s.beginPath();
+      for (let x = lay.cx - d * 9; x <= lay.cx + d * 9; x += 6) {
+        const y = y0 + Math.sin(x * 0.018 + n * 0.7) * d * 0.35 + Math.sin(x * 0.051 + n) * d * 0.08;
+        x === lay.cx - d * 9 ? s.moveTo(x, y) : s.lineTo(x, y);
+      }
+      s.strokeStyle = `rgba(${120 + rnd() * 40 | 0},${70 + rnd() * 20 | 0},30,${0.06 + rnd() * 0.1})`; s.lineWidth = 0.6 + rnd() * 1.6; s.stroke();
+    }
+    [[-3.2, 1.8], [4.1, -1.2]].forEach(([kx, ky]) => {
+      for (let r = 1; r < 6; r++) { s.beginPath(); s.ellipse(lay.cx + kx * d, lay.cy + ky * d, r * d * 0.16, r * d * 0.08, 0.3, 0, TAU); s.strokeStyle = `rgba(110,62,24,${0.16 - r * 0.02})`; s.lineWidth = 1; s.stroke(); }
+    });
+    // bevel: light upper edge, dark lower edge (along the star and along the rounded tips)
+    s.lineWidth = 1.5;
+    s.translate(-0.6, -0.8); starPath(s, d, 1.25); s.strokeStyle = "rgba(255,248,225,0.55)"; s.stroke();
+    s.beginPath(); s.arc(lay.cx, lay.cy, R - 1.2, 0, TAU); s.stroke();
+    s.translate(1.2, 1.6); starPath(s, d, 1.25); s.strokeStyle = "rgba(90,50,18,0.45)"; s.stroke();
+    s.beginPath(); s.arc(lay.cx, lay.cy, R - 1.2, 0, TAU); s.stroke();
+    s.restore();
+    c.save(); c.shadowColor = "rgba(0,0,0,0.6)"; c.shadowBlur = 18 * pxRatio; c.shadowOffsetY = 7 * pxRatio;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(layer, 0, 0); c.restore();
+    // painted target points: each one in the colour of the player who must reach it
+    if (game) game.pl.forEach((p, i) => {
+      c.save(); c.lineJoin = "round"; pointTriangle(c, p.target, d * 0.55);
+      c.globalAlpha = 0.3; c.fillStyle = PLAYERS[i].color; c.fill(); c.lineWidth = d * 0.5; c.strokeStyle = PLAYERS[i].color; c.stroke();
+      c.globalAlpha = 0.55; c.lineWidth = 1.4; c.setLineDash([3, 3]); c.strokeStyle = PLAYERS[i].dark; pointTriangle(c, p.target, d * 0.8); c.stroke();
+      c.restore();
+    });
+    // the holes
+    for (let i = 0; i < Logic.N; i++) {
+      const x = cellX(i), y = cellY(i), r = d * 0.27;
+      c.beginPath(); c.arc(x, y + 0.8, r + 1.3, 0, TAU); c.fillStyle = "rgba(255,245,215,0.55)"; c.fill();
+      const h = c.createRadialGradient(x, y - r * 0.4, r * 0.1, x, y, r);
+      h.addColorStop(0, "#2a1708"); h.addColorStop(0.75, "#4c2e14"); h.addColorStop(1, "#6e4824");
+      c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = h; c.fill();
+    }
+  }
+  function buildSprites() {
+    const r = lay.d * 0.43, size = Math.ceil((r * 2 + 4) * pxRatio);
+    sprites = PLAYERS.map((P) => {
+      const cv = document.createElement("canvas"); cv.width = cv.height = size;
+      const c = cv.getContext("2d"); c.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+      const o = r + 2;
+      const g = c.createRadialGradient(o - r * 0.32, o - r * 0.38, r * 0.05, o, o, r);
+      g.addColorStop(0, P.light); g.addColorStop(0.45, P.color); g.addColorStop(1, P.dark);
+      c.beginPath(); c.arc(o, o, r, 0, TAU); c.fillStyle = g; c.fill();
+      // light passing through the glass, glowing on the opposite side
+      const gl = c.createRadialGradient(o + r * 0.35, o + r * 0.45, 0, o + r * 0.35, o + r * 0.45, r * 0.7);
+      gl.addColorStop(0, "rgba(255,255,230,0.55)"); gl.addColorStop(1, "rgba(255,255,230,0)");
+      c.fillStyle = gl; c.beginPath(); c.arc(o, o, r, 0, TAU); c.fill();
+      // a swirl of colour inside
+      c.save(); c.beginPath(); c.arc(o, o, r * 0.92, 0, TAU); c.clip();
+      c.beginPath(); c.moveTo(o - r * 0.8, o + r * 0.1); c.bezierCurveTo(o - r * 0.2, o - r * 0.5, o + r * 0.2, o + r * 0.6, o + r * 0.85, o - r * 0.1);
+      c.strokeStyle = "rgba(255,255,255,0.22)"; c.lineWidth = r * 0.18; c.stroke(); c.restore();
+      // highlights
+      c.beginPath(); c.ellipse(o - r * 0.36, o - r * 0.42, r * 0.34, r * 0.2, -0.6, 0, TAU); c.fillStyle = "rgba(255,255,255,0.85)"; c.fill();
+      c.beginPath(); c.arc(o + r * 0.18, o - r * 0.55, r * 0.07, 0, TAU); c.fillStyle = "rgba(255,255,255,0.7)"; c.fill();
+      c.beginPath(); c.arc(o, o, r - 0.3, 0, TAU); c.strokeStyle = "rgba(0,0,0,0.28)"; c.lineWidth = 0.8; c.stroke();
+      return { cv, r, o };
+    });
+  }
+  function drawMarble(p, x, y, lift = 0, scale = 1) {
+    const s = sprites[p]; if (!s) return;
+    const sh = 0.35 - lift * 0.012;
+    ctx.beginPath(); ctx.ellipse(x + lay.d * 0.1 + lift * 0.25, y + lay.d * 0.17 + lift * 0.15, s.r * (0.9 + lift * 0.01), s.r * 0.55, 0, 0, TAU);
+    ctx.fillStyle = `rgba(30,14,4,${Math.max(0.12, sh)})`; ctx.fill();
+    const sz = (s.r + 2) * 2 * scale;
+    ctx.drawImage(s.cv, x - sz / 2, y - lift - sz / 2, sz, sz);
+  }
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0;
+  let game = null, board = null, turn = 0, movesBy = [0, 0, 0], selected = -1, dests = new Map(), hover = -1;
+  let anim = null, aiWait = 0, history = [], lastPath = [], particles = [], hint = "", flash = null, bestChain = 0, ended = null;
+  function startGame() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    game = Logic.newGame(diff.np); board = game.board;
+    turn = 0; movesBy = [0, 0, 0]; selected = -1; dests = new Map(); anim = null; aiWait = 0; history = []; lastPath = []; particles = []; flash = null; bestChain = 0; ended = null;
+    buildBoard();
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+    startTurn();
+  }
+  const playerHome = (p) => Logic.homeCount(game, board, p);
+  function startTurn() {
+    selected = -1; dests = new Map();
+    const list = Logic.genMoves(game, board, turn);
+    if (!list.length) { flash = { text: `${PLAYERS[turn].name}: nessuna mossa, passa`, t: 1.6 }; aiWait = 0.9; passPending = true; return; }
+    passPending = false;
+    if (turn === 0) hint = movesBy[0] === 0 ? "Tocca una tua biglia rossa: le buche illuminate sono le mosse possibili." : "";
+    else aiWait = movesBy[0] === 0 && turn === 1 ? 0.35 : 0.42;
+  }
+  let passPending = false;
+  function nextTurn() { turn = (turn + 1) % game.np; startTurn(); }
+
+  function selectMarble(i) {
+    selected = i; dests = new Map();
+    const list = Logic.genMoves(game, board, 0);
+    for (let k = 0; k < list.length; k += 2) if (list[k] === i) dests.set(list[k + 1], Logic.findPath(board, i, list[k + 1]));
+    tone(660, 0.06, "sine", 0.03);
+    if (movesBy[0] === 0) hint = "Ora tocca una buca illuminata. Il numero dice quanti salti fa la biglia.";
+  }
+  function startMove(p, path) {
+    if (p === 0 && diff.undo) history.push({ board: Int8Array.from(board), movesBy: movesBy.slice(), lastPath: lastPath.slice() });
+    const jump = path.length > 2 || !Logic.nb.slice(path[0] * 6, path[0] * 6 + 6).includes(path[1]);
+    board[path[0]] = -1;
+    anim = { p, path, t: 0, hop: jump ? 0.24 : 0.2, jump, landed: 0 };
+    selected = -1; dests = new Map(); hint = "";
+  }
+  function finishMove() {
+    const { p, path, jump } = anim; anim = null;
+    board[path[path.length - 1]] = p; movesBy[p]++; lastPath[p] = path;
+    const hops = jump ? path.length - 1 : 0;
+    if (p === 0) {
+      bestChain = Math.max(bestChain, hops);
+      if (hops >= CHAIN_FEAT) { feat("catena"); flash = { text: `Salto a catena da ${hops} balzi!`, t: 1.8 }; }
+      else if (hops >= 3) flash = { text: `Catena da ${hops} balzi`, t: 1.2 };
+    }
+    if (Logic.hasWon(game, board, p, movesBy[p])) { endGame(p === 0, p); return; }
+    if (movesBy[0] >= MOVE_CAP && p === game.np - 1) { endGame(false, -1); return; }
+    nextTurn();
+  }
+  function undo() {
+    if (!diff.undo || state !== "play" || turn !== 0 || anim || !history.length) return;
+    const h = history.pop(); board.set(h.board); movesBy = h.movesBy; lastPath = h.lastPath;
+    tone(440, 0.08, "sine", 0.03); tone(330, 0.1, "sine", 0.03, 0.06);
+    startTurn(); flash = { text: "Mossa annullata", t: 1 };
+  }
+  function margin() { let m = 0; for (let p = 1; p < game.np; p++) m += 10 - playerHome(p); return m; }
+  function endGame(won, winner) {
+    state = "ending"; ended = { won, winner, t: 0 }; syncControls();
+    if (won) {
+      [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, "triangle", 0.045, i * 0.12));
+      Logic.pointCells[game.pl[0].target].forEach((c) => burst(cellX(c), cellY(c), PLAYERS[0].color, 10));
+    } else [392, 330, 262].forEach((f, i) => tone(f, 0.3, "triangle", 0.04, i * 0.15));
+  }
+  function gameOver(quit) {
+    if (state === "over") return;
+    const won = !quit && ended && ended.won, winner = ended ? ended.winner : -1;
+    state = "over";
+    const home = playerHome(0), moves = movesBy[0], mg = margin();
+    const score = Logic.scoreGame(won, moves, mg, home, difficulty);
+    if (won && difficulty === "difficile") feat("difficile");
+    if (won && moves <= FAST_WIN) feat("lampo");
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    const detail = won
+      ? `<div class="pts"><span>Vittoria</span><b>1.000</b><span>Mosse risparmiate (${moves} su 90)</span><b>${nf(15 * Math.max(0, 90 - moves))}</b><span>Margine: biglie avversarie fuori casa</span><b>${mg} × 30</b><span>Moltiplicatore ${diff.label}</span><b>× ${String(({ facile: 1, normale: 1.5, difficile: 2 })[difficulty]).replace(".", ",")}</b></div>`
+      : `<p class="muted">Biglie portate a casa: ${home} di 10 (25 punti l'una${difficulty !== "facile" ? ", per il moltiplicatore" : ""}).</p>`;
+    const title = won ? "VITTORIA!" : quit ? "PARTITA FINITA" : winner > 0 ? `HA VINTO ${PLAYERS[winner].name.toUpperCase()}` : "TEMPO SCADUTO";
+    menu = () => showOverlay(
+      `<h2${won ? "" : ' class="lose"'}>${title}</h2>
+       <p>${won ? `Hai portato tutte le biglie dall'altra parte in <b>${moves}</b> mosse.` : `Hai giocato ${moves} mosse.`}${bestChain >= 2 ? ` Catena più lunga: ${bestChain} balzi.` : ""}</p>
+       ${detail}
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>DI NUOVO</button>`);
+    menu(); syncControls();
+  }
+  function burst(x, y, color, n) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 30 + Math.random() * 90; particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0.8 + Math.random() * 0.6, max: 1.4, color, s: 1.5 + Math.random() * 2 }); }
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt;
+    for (const q of particles) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 120 * dt; }
+    particles = particles.filter((q) => q.life > 0);
+    if (flash) { flash.t -= dt; if (flash.t <= 0) flash = null; }
+    if (state === "ending") { ended.t += dt; if (ended.t > 1.6) gameOver(false); return; }
+    if (state !== "play") return;
+    if (anim) {
+      anim.t += dt;
+      const hops = anim.path.length - 1, k = Math.floor(anim.t / anim.hop);
+      while (anim.landed < Math.min(k, hops)) { anim.landed++; clink(anim.landed); const c = anim.path[anim.landed]; if (anim.jump) burst(cellX(c), cellY(c), "#fff4c8", 4); }
+      if (anim.t >= hops * anim.hop) finishMove();
+      return;
+    }
+    if (passPending) { aiWait -= dt; if (aiWait <= 0) { passPending = false; nextTurn(); } return; }
+    if (turn !== 0) {
+      aiWait -= dt;
+      if (aiWait <= 0) {
+        const m = Logic.think(game, board, turn, diff.ai, movesBy);
+        if (m) startMove(turn, Logic.findPath(board, m.from, m.to)); else nextTurn();
+      }
+    }
+  }
+
+  // ---------- Drawing ----------
+  function marblePos() {
+    // where the moving marble is now, hopping from hole to hole
+    const { path, t, hop, jump } = anim, hops = path.length - 1;
+    const k = Math.min(hops - 1, Math.floor(t / hop)), f = Math.min(1, (t - k * hop) / hop);
+    const a = path[k], b = path[k + 1], e = f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+    const x = cellX(a) + (cellX(b) - cellX(a)) * (jump ? f : e), y = cellY(a) + (cellY(b) - cellY(a)) * (jump ? f : e);
+    const lift = jump ? Math.sin(Math.PI * f) * lay.d * 0.75 : Math.sin(Math.PI * e) * lay.d * 0.12;
+    return { x, y, lift };
+  }
+  function drawArcPath(path, color, alpha, width) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash([3, 4]); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cellX(path[0]), cellY(path[0]));
+    for (let i = 1; i < path.length; i++) {
+      const ax = cellX(path[i - 1]), ay = cellY(path[i - 1]), bx = cellX(path[i]), by = cellY(path[i]);
+      ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 - lay.d * 0.6, bx, by);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  function roundBox(x, y, w, h, r, fill, stroke) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } }
+  let undoRect = null;
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (boardCv) ctx.drawImage(boardCv, 0, 0);
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    const d = lay.d;
+    if (game) {
+      // last moves, as faint dotted arcs
+      for (let p = 0; p < game.np; p++) if (lastPath[p] && lastPath[p].length > 1 && !(anim && anim.p === p)) drawArcPath(lastPath[p], PLAYERS[p].dark, 0.45, 1.6);
+      // the human's movable marbles glow softly when it's their turn
+      const myTurn = state === "play" && turn === 0 && !anim;
+      if (myTurn && selected < 0 && movesBy[0] < 3) {
+        for (let i = 0; i < Logic.N; i++) if (board[i] === 0) { ctx.beginPath(); ctx.arc(cellX(i), cellY(i), d * 0.52 + Math.sin(clock * 4) * 1.2, 0, TAU); ctx.strokeStyle = "rgba(255,240,180,0.45)"; ctx.lineWidth = 1.5; ctx.stroke(); }
+      }
+      // marbles
+      for (let i = 0; i < Logic.N; i++) if (board[i] >= 0 && i !== selected) drawMarble(board[i], cellX(i), cellY(i));
+      // possible destinations
+      if (selected >= 0) {
+        const hp = hover >= 0 && dests.has(hover) ? dests.get(hover) : null;
+        if (hp) drawArcPath(hp, "#fff2b0", 0.9, 2);
+        for (const [c, path] of dests) {
+          const x = cellX(c), y = cellY(c), pulse = 0.5 + 0.5 * Math.sin(clock * 5 + c);
+          const gl = ctx.createRadialGradient(x, y, 0, x, y, d * 0.55);
+          gl.addColorStop(0, "rgba(255,236,150,0.85)"); gl.addColorStop(0.6, `rgba(255,210,90,${0.35 + pulse * 0.25})`); gl.addColorStop(1, "rgba(255,210,90,0)");
+          ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, d * 0.55, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, d * 0.3, 0, TAU); ctx.strokeStyle = c === hover ? "#fff" : "rgba(255,250,220,0.9)"; ctx.lineWidth = c === hover ? 2.2 : 1.4; ctx.stroke();
+          const hops = path.length > 2 || !Logic.nb.slice(path[0] * 6, path[0] * 6 + 6).includes(c) ? path.length - 1 : 0;
+          if (hops >= 2) { ctx.font = "800 12px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#4a2604"; ctx.fillText(hops, x, y + 0.5); }
+        }
+        const sx = cellX(selected), sy = cellY(selected);
+        ctx.beginPath(); ctx.arc(sx, sy - 3, d * 0.52, 0, TAU); ctx.strokeStyle = "#ffe68a"; ctx.lineWidth = 2; ctx.stroke();
+        drawMarble(0, sx, sy, 3 + Math.sin(clock * 6), 1.06);
+      }
+      if (anim) { const m = marblePos(); drawMarble(anim.p, m.x, m.y, m.lift, 1 + m.lift / (d * 6)); }
+    }
+    for (const q of particles) { ctx.globalAlpha = Math.max(0, q.life / q.max); ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    drawHud();
+  }
+  function drawHud() {
+    ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    ctx.fillStyle = "#ffcf6a"; ctx.font = "italic 900 19px Georgia, serif";
+    ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 4; ctx.fillText("Dama Cinese", 12, 20); ctx.shadowBlur = 0;
+    undoRect = null;
+    if (!game || state === "menu") return;
+    const right = W - (touchMode ? 58 : 12);
+    ctx.textAlign = "right"; ctx.fillStyle = "#f8f1e4"; ctx.font = "800 13px system-ui";
+    ctx.fillText(`Mosse ${movesBy[0]} · ${diff.label}`, right, 20);
+    // players: marble, name, marbles home
+    const thinking = state === "play" && turn !== 0 && !anim && !passPending;
+    const rows = game.np;
+    let px, py, rowH, pw;
+    if (portrait) { pw = (W - 24) / rows; px = 12; py = 44; rowH = 0; }
+    else { px = 452; py = 48; rowH = 46; pw = 176; }
+    for (let p = 0; p < rows; p++) {
+      const x = portrait ? px + p * pw : px, y = portrait ? py : py + p * rowH, w = portrait ? pw - 6 : pw, h = 40;
+      const active = turn === p && (state === "play" || state === "paused");
+      roundBox(x, y, w, h, 9, active ? "rgba(255,226,150,0.2)" : "rgba(0,0,0,0.32)", active ? "rgba(255,226,150,0.7)" : "rgba(255,255,255,0.12)");
+      const s = sprites[p]; if (s) ctx.drawImage(s.cv, x + 6, y + h / 2 - 10, 20, 20);
+      ctx.textAlign = "left"; ctx.fillStyle = "#f8f1e4"; ctx.font = "800 13px system-ui";
+      const label = p === 0 ? "Tu" : PLAYERS[p].name + (thinking && turn === p ? " pensa" + ".".repeat(1 + Math.floor(clock * 3) % 3) : "");
+      ctx.fillText(label, x + 31, y + 13);
+      const home = playerHome(p);
+      ctx.font = "600 12px system-ui"; ctx.fillStyle = "#d6c8b2"; ctx.fillText(`a casa ${home}/10`, x + 31, y + 29);
+      // little progress bar
+      const bw = w - 31 - 8 - (portrait ? 0 : 70);
+      if (!portrait) { roundBox(x + w - 74, y + 25, 66, 6, 3, "rgba(255,255,255,0.12)"); roundBox(x + w - 74, y + 25, 66 * home / 10, 6, 3, PLAYERS[p].color); }
+      void bw;
+    }
+    // hint, flash, undo button
+    const hx = portrait ? 12 : 452, hy = portrait ? 572 : 48 + rows * 46 + 6, hw = portrait ? W - 24 : 176;
+    const msg = flash ? flash.text : hint || (state === "play" && turn === 0 && !anim ? (selected >= 0 ? "Tocca una buca illuminata, o un'altra biglia." : "Tocca a te.") : "");
+    if (msg) {
+      ctx.font = "700 12px system-ui"; ctx.textAlign = "left"; ctx.fillStyle = flash ? "#ffe08a" : "#f8f1e4";
+      wrap(msg, hx, portrait ? hy - 18 : hy + 8, hw, 16, portrait ? 2 : 4);
+    }
+    if (diff.undo && state === "play") {
+      const can = turn === 0 && !anim && history.length > 0;
+      undoRect = portrait ? { x: W / 2 - 70, y: 588, w: 140, h: 42 } : { x: 452, y: 304, w: 176, h: 42 };
+      const u = undoRect;
+      roundBox(u.x, u.y, u.w, u.h, 10, can ? "rgba(255,207,106,0.92)" : "rgba(255,255,255,0.1)", can ? "#a8720a" : "rgba(255,255,255,0.2)");
+      ctx.textAlign = "center"; ctx.font = "800 14px system-ui"; ctx.fillStyle = can ? "#2a1a02" : "rgba(248,241,228,0.45)";
+      ctx.fillText("↶ Annulla mossa", u.x + u.w / 2, u.y + u.h / 2 + 1);
+    }
+    if (!portrait && !diff.undo) {
+      ctx.textAlign = "left"; ctx.font = "600 12px system-ui"; ctx.fillStyle = "rgba(214,200,178,0.75)";
+      wrap("Porta le 10 biglie nella punta del tuo colore: passi di una buca o salti sopra le biglie, anche a catena.", 452, 292, 176, 15, 4);
+    }
+    if (state === "ending") {
+      const t = Math.min(1, ended.t / 0.4);
+      ctx.globalAlpha = t; ctx.textAlign = "center"; ctx.font = "italic 900 30px Georgia, serif";
+      ctx.fillStyle = ended.won ? "#ffcf6a" : "#ff8a70"; ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 8;
+      ctx.fillText(ended.won ? "Vittoria!" : ended.winner > 0 ? `Ha vinto ${PLAYERS[ended.winner].name}` : "Tempo scaduto", lay.cx, lay.cy);
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+  }
+  function wrap(text, x, y, w, lh, maxLines) {
+    const words = text.split(" "); let line = "", n = 0;
+    for (const wd of words) {
+      const t = line ? line + " " + wd : wd;
+      if (ctx.measureText(t).width > w && line) { ctx.fillText(line, x, y + n * lh); n++; line = wd; if (n >= maxLines) return; }
+      else line = t;
+    }
+    if (line) ctx.fillText(line, x, y + n * lh);
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1>DAMA <span>CINESE</span></h1>
+       <div class="marbles"><i style="--m:${PLAYERS[0].color}"></i><i style="--m:${PLAYERS[1].color}"></i><i style="--m:${PLAYERS[2].color}"></i></div>
+       <p>Una gara sulla stella a sei punte: porta le tue 10 biglie rosse nella punta opposta, dipinta del tuo colore, prima degli avversari.</p>
+       <p class="muted help">Ogni mossa sposta una biglia di una buca, oppure la fa saltare sopra una biglia vicina (tua o no) fino alla buca libera subito dopo, e poi ancora, a catena. ${touchMode ? "Tocca una biglia e poi una buca illuminata." : "Clicca una biglia e poi una buca illuminata · P pausa" + (difficulty === "facile" ? " · U annulla" : "") + "."}</p>
+       <p class="muted help">Vinci la gara: 1.000 punti, più 15 per ogni mossa sotto le 90 e 30 per ogni biglia avversaria ancora fuori casa. Se perdi, 25 punti per biglia arrivata.</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>COMINCIA</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">Mosse ${movesBy[0]} · biglie a casa ${playerHome(0)}/10</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); ended = null; gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-start]")) { startGame(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input: mouse and touch ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  function cellAt(pt) {
+    let best = -1, bd = lay.d * 0.72;
+    for (let i = 0; i < Logic.N; i++) { const dd = Math.hypot(cellX(i) - pt.x, cellY(i) - pt.y); if (dd < bd) { bd = dd; best = i; } }
+    return best;
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (state !== "play") return;
+    const pt = toCanvas(e);
+    if (undoRect && pt.x >= undoRect.x && pt.x <= undoRect.x + undoRect.w && pt.y >= undoRect.y && pt.y <= undoRect.y + undoRect.h) { undo(); return; }
+    if (turn !== 0 || anim || passPending) return;
+    const c = cellAt(pt);
+    if (c < 0) { selected = -1; dests = new Map(); return; }
+    if (selected >= 0 && dests.has(c)) { startMove(0, dests.get(c)); return; }
+    if (board[c] === 0) {
+      if (c === selected) { selected = -1; dests = new Map(); return; }
+      selectMarble(c);
+      if (!dests.size) flash = { text: "Questa biglia non può muoversi.", t: 1.2 };
+      return;
+    }
+    selected = -1; dests = new Map();
+  });
+  canvas.addEventListener("pointermove", (e) => { if (state === "play") hover = cellAt(toCanvas(e)); });
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { if (state === "play" || state === "paused") togglePause(); return; }
+    if (e.key === "u" || e.key === "U" || e.key === "Backspace") { e.preventDefault(); undo(); }
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="damacinese-best-" data-kind="score"></script>
+</body>
+</html>

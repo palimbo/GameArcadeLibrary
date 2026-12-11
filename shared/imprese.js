@@ -9,6 +9,16 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "damacinese-best-": [   // dama-cinese
+      { id: "catena", name: "Cavalletta", desc: "fai un salto a catena da 6 balzi in una sola mossa" },
+      { id: "difficile", name: "Re della stella", desc: "vinci una partita a Difficile, contro due avversari" },
+      { id: "lampo", name: "Vento in poppa", desc: "vinci una partita in 42 mosse o meno" },
+    ],
+    "giardinozen-best-": [   // giardino-zen
+      { id: "perfetta", name: "Armonia perfetta", desc: "un visitatore ti dà 100 di armonia a Difficile" },
+      { id: "tutto", name: "Ogni cosa al suo posto", desc: "sblocca tutti gli elementi del giardino" },
+      { id: "cerchi", name: "Cinque cerchi", desc: "solchi in cerchio attorno a 5 pietre nello stesso giardino" },
+    ],
     "paroliere-best-": [   // paroliere-del-borgo
       { id: "otto", name: "Parolona", desc: "componi una parola di almeno 8 lettere" },
       { id: "trenta", name: "Lavagna piena", desc: "trova 30 parole in una partita" },
