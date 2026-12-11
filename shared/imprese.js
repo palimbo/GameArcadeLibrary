@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tabelline-best-": [   // tabelline-in-volo
+      { id: "venti", name: "Venti di fila", desc: "dai 20 risposte giuste di fila in una partita" },
+      { id: "tavola", name: "Tavola tutta verde", desc: "porta al verde tutte le 55 caselle della tua tavola pitagorica" },
+      { id: "divisioni", name: "Maestro delle divisioni", desc: "finisci una partita a Difficile con almeno 10 divisioni giuste e nessuna sbagliata o mancata" },
+    ],
     "guardiano-best-": [   // guardiano-notturno
       { id: "occhio", name: "Occhio di falco", desc: "arriva alle 6:00 senza segnalazioni sbagliate, con almeno 5 stranezze risolte" },
       { id: "veterano", name: "Turno da veterano", desc: "arriva alle 6:00 a Difficile" },
