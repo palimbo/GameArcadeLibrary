@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Il Guardiano Notturno</title>
+<style>
+  :root {
+    --bg: #0b1210;
+    --fg: #e6f4e8;
+    --muted: #a9c4b0;
+    --gold: #9dff9a;
+    --red: #ff6a5a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(ellipse at 50% 40%, #16231d 0%, #0b1210 70%) fixed, var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #22302a, 0 10px 40px rgba(0,0,0,0.7); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(230, 244, 232, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: radial-gradient(ellipse at 50% 30%, rgba(20, 44, 32, 0.95), rgba(6, 12, 10, 0.97));
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(30px, 9vw, 54px); font-weight: 900; letter-spacing: 2px; color: var(--gold);
+    font-family: "Courier New", ui-monospace, monospace;
+    text-shadow: 0 0 6px rgba(120,255,140,0.7), 0 0 24px rgba(80,255,120,0.35), 3px 3px 0 #0a2a16; }
+  #overlay h1 span { color: #fff; display: block; font-size: 0.8em; }
+  #overlay h2 { font-size: clamp(24px, 7vw, 40px); font-weight: 900; letter-spacing: 2px; color: var(--gold);
+    font-family: "Courier New", ui-monospace, monospace; text-shadow: 0 0 10px rgba(120,255,140,0.5); }
+  #overlay h2.lose { color: var(--red); text-shadow: 0 0 10px rgba(255,90,70,0.5); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer; min-height: 42px;
+    border: 2px solid rgba(230,244,232,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #06210f; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #2f8a3a, 0 0 18px rgba(120,255,140,0.35); }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 28px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Il Guardiano Notturno: one night shift (00:00-06:00) watching six cameras of an old village museum.
+// "Oddities" appear in the rooms (something gone, something new, moved, changed, a light, a presence):
+// spot them on the green monitor and report room + kind before too many pile up.
+// Hall conventions: records in "guardiano-best-<difficulty>", difficulty in "guardiano-difficulty",
+// menus in #overlay ([data-start], [data-resume]), "sala:termina" ends the night, feats via "sala:impresa".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  // spawn: seconds between oddities at the start and at the end of the night; move: how far a moved
+  // object goes (room units, the room is 320 wide); maxOpen: open oddities that end the shift
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "stranezze evidenti e rade, giro lento, 5 stranezze per perdere", spawn: [24, 16], first: 14, move: [46, 66], maxOpen: 5, tour: 5, mult: 1, small: false, glitch: false },
+    normale:   { label: "NORMALE",   color: "#ffd25a", desc: "stranezze più fitte, 4 stranezze per perdere", spawn: [18, 12.5], first: 11, move: [26, 38], maxOpen: 4, tour: 4, mult: 1.5, small: true, glitch: false },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "dettagli piccoli e spostamenti minimi, stranezze frequenti, telecamere che saltano", spawn: [14.5, 10], first: 9, move: [14, 22], maxOpen: 5, tour: 3, mult: 2, small: true, glitch: true },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "guardiano-difficulty";
+  const bestKey = (id) => `guardiano-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  const HOUR = 45;            // real seconds for one hour of the shift
+  const NIGHT = 6 * HOUR;
+  const WRONG = 50;           // points lost for a wrong report
+  const TYPES = [
+    { id: "sparito", label: "Sparito" }, { id: "comparso", label: "Comparso" }, { id: "spostato", label: "Spostato" },
+    { id: "cambiato", label: "Cambiato" }, { id: "luce", label: "Luce" }, { id: "presenza", label: "Presenza" },
+  ];
+
+  // ---------- Canvas: landscape or portrait ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, L = null;
+  function layout() {
+    if (W > H) {
+      const M = { x: 14, y: 40, w: 400, h: 250 };
+      const cams = [], px = 428, bw = 98, bh = 46;
+      for (let i = 0; i < 6; i++) cams.push({ x: px + (i % 2) * (bw + 6), y: 96 + Math.floor(i / 2) * (bh + 6), w: bw, h: bh });
+      L = { M, cams, act: { x: px, y: 254, w: 202, h: 44 }, clock: { x: px, y: 40, w: 202, h: 50 }, meter: { x: 14, y: 300, w: 400, h: 50 }, hint: { x: px, y: 318 } };
+    } else {
+      const M = { x: 8, y: 44, w: 344, h: 215 };
+      const cams = [], bw = 112, bh = 54;
+      for (let i = 0; i < 6; i++) cams.push({ x: 8 + (i % 3) * (bw + 4), y: 352 + Math.floor(i / 3) * (bh + 6), w: bw, h: bh });
+      L = { M, cams, act: { x: 8, y: 478, w: 344, h: 52 }, clock: { x: 8, y: 268, w: 344, h: 76 }, meter: null, hint: { x: 180, y: 556 } };
+    }
+  }
+  function resize() {
+    const portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    layout();
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound: monitor hum, clock, distant steps (starts on the first click) ----------
+  let audioCtx = null, master = null, humGain = null, noiseBuf = null;
+  function initAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; return; }
+      master = audioCtx.createGain(); master.gain.value = 0.9; master.connect(audioCtx.destination);
+      noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      humGain = audioCtx.createGain(); humGain.gain.value = 0;
+      const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 220;
+      const o1 = audioCtx.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = 50;
+      const o2 = audioCtx.createOscillator(); o2.type = "sine"; o2.frequency.value = 100;
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.5;
+      o1.connect(lp); o2.connect(g2).connect(lp); lp.connect(humGain).connect(master); o1.start(); o2.start();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function hum(on) { if (humGain) humGain.gain.setTargetAtTime(on ? 0.018 : 0, audioCtx.currentTime, 0.4); }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, pan = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let out = g;
+    if (pan && audioCtx.createStereoPanner) { const p = audioCtx.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
+    o.connect(g); out.connect(master); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function noise(dur, freq, vol, delay = 0, type = "bandpass", q = 1, pan = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let out = g;
+    if (pan && audioCtx.createStereoPanner) { const p = audioCtx.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
+    s.connect(f).connect(g); out.connect(master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.03);
+  }
+  const sfx = {
+    tick: (alt) => noise(0.03, alt ? 2600 : 3400, 0.025, 0, "bandpass", 6),
+    click: () => { noise(0.18, 1800, 0.035, 0, "bandpass", 0.6); tone(1200, 0.03, "square", 0.012); },
+    steps: () => { const pan = rand(-0.8, 0.8), n = 4 + Math.floor(Math.random() * 3), loud = rand(0.03, 0.06);
+      for (let i = 0; i < n; i++) { const v = loud * (0.6 + 0.4 * Math.sin((i / n) * Math.PI)); tone(68, 0.18, "sine", v, i * 0.55, pan); noise(0.09, 320, v * 0.6, i * 0.55, "lowpass", 1, pan); } },
+    chime: () => { tone(392, 2.2, "sine", 0.05); tone(784, 1.6, "sine", 0.018); tone(589, 1.8, "sine", 0.012, 0.02); },
+    good: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.5, "sine", 0.035, i * 0.07)); noise(0.6, 5000, 0.01, 0, "highpass"); },
+    bad: () => { tone(140, 0.32, "square", 0.025); tone(147, 0.32, "square", 0.02); noise(0.4, 900, 0.03); },
+    warn: () => { tone(880, 0.12, "square", 0.02); tone(880, 0.12, "square", 0.02, 0.2); },
+    scare: () => { noise(0.7, 400, 0.05, 0, "bandpass", 0.8); tone(110, 0.9, "sine", 0.04); tone(116, 0.9, "sine", 0.03); tone(233, 0.5, "triangle", 0.015, 0.05); },
+    open: () => tone(660, 0.06, "square", 0.015),
+  };
+
+  // ---------- The museum: rooms drawn by code from a list of objects ----------
+  // Room units: 320 × 200, the floor starts at y 132. An object: kind, x, y (its base), and what can
+  // happen to it: v = number of drawing variants ("cambiato"), lamp ("luce"), extra (hidden: "comparso"),
+  // fixed (never moves), small (a detail: only from Normale up).
+  const O = (k, x, y, o = {}) => ({ k, x, y, v: 1, ...o });
+  const E = (k, x, y, o = {}) => O(k, x, y, { extra: true, ...o });
+  const ROOMS = [
+    { name: "INGRESSO", short: "Ingresso", wall: 74, pattern: "panels", floor: "tiles",
+      objs: [O("door", 34, 132, { v: 2, fixed: true, wall: true }), O("sign", 168, 32, { v: 2, small: true, wall: true }),
+        O("lamp", 108, 54, { lamp: "applique", wall: true }), O("umbrella", 84, 170, { small: true }), O("desk", 176, 174),
+        O("coat", 254, 172, { v: 2 }), O("plant", 298, 180, { v: 2 }), E("bucket", 126, 192), E("chair", 228, 194)],
+      spots: [{ x: 34, y: 131, k: "ombra" }, { x: 300, y: 118, k: "occhi" }] },
+    { name: "SALA DELLE STATUE", short: "Statue", wall: 82, pattern: "stripes", floor: "marble",
+      objs: [O("window", 206, 52, { v: 2, small: true, wall: true }), O("lamp", 120, 12, { lamp: "lampadario", wall: true, fixed: true }),
+        O("statue", 62, 168, { v: 3, style: 0 }), O("statue", 160, 164, { v: 3, style: 1 }), O("statue", 262, 168, { v: 3, style: 2 }),
+        O("bust", 300, 140, { v: 2, small: true }), O("rope", 160, 190, { small: true }), E("cone", 210, 192), E("teddy", 112, 192)],
+      spots: [{ x: 212, y: 136, k: "ombra" }, { x: 18, y: 112, k: "occhi" }] },
+    { name: "ARMERIA", short: "Armeria", wall: 62, pattern: "bricks", floor: "planks",
+      objs: [O("shield", 160, 58, { v: 2, wall: true }), O("banner", 290, 46, { v: 2, small: true, wall: true }), O("lamp", 34, 58, { lamp: "torcia", wall: true }),
+        O("armour", 84, 170, { v: 3, style: 0 }), O("armour", 234, 170, { v: 3, style: 1 }), O("helmet", 160, 176, { v: 2, small: true }),
+        E("broom", 300, 186), E("duck", 196, 194, { small: true })],
+      spots: [{ x: 160, y: 132, k: "ombra" }, { x: 306, y: 112, k: "occhi" }] },
+    { name: "PINACOTECA", short: "Quadri", wall: 78, pattern: "damask", floor: "planks",
+      objs: [O("painting", 64, 60, { v: 3, style: "ritratto" }), O("painting", 166, 56, { v: 2, style: "paesaggio" }), O("painting", 252, 60, { v: 3, style: "dama" }),
+        O("painting", 112, 100, { v: 2, style: "piccolo", small: true }), O("door", 298, 132, { v: 2, fixed: true, wall: true }),
+        O("lamp", 166, 10, { lamp: "lampadario", wall: true, fixed: true }), O("bench", 160, 178), E("easel", 40, 186), E("bucket", 236, 194)],
+      spots: [{ x: 298, y: 131, k: "ombra" }, { x: 20, y: 120, k: "occhi" }] },
+    { name: "SALA DELL'OROLOGIO", short: "Orologio", wall: 70, pattern: "stripes", floor: "tiles",
+      objs: [O("window", 248, 52, { v: 2, small: true, wall: true }), O("lamp", 92, 50, { lamp: "applique", wall: true }),
+        O("clock", 160, 168, { v: 2 }), O("vase", 50, 176, { v: 2, style: "anfora" }), O("vase", 104, 166, { v: 2, style: "piedistallo", small: true }),
+        O("vase", 222, 166, { v: 2, style: "piedistallo" }), O("globe", 286, 176, { v: 2, small: true }), E("chair", 250, 194), E("teddy", 60, 194)],
+      spots: [{ x: 206, y: 134, k: "ombra" }, { x: 16, y: 116, k: "occhi" }] },
+    { name: "SALA DEI FOSSILI", short: "Fossili", wall: 66, pattern: "panels", floor: "marble",
+      objs: [O("lamp", 236, 12, { lamp: "lampadario", wall: true, fixed: true }), O("plaque", 40, 64, { v: 2, small: true, wall: true }),
+        O("dino", 150, 170, { v: 2 }), O("case", 276, 172, { v: 2 }), O("skull", 34, 168, { v: 2, small: true }),
+        E("egg", 84, 194), E("cone", 222, 194)],
+      spots: [{ x: 300, y: 128, k: "ombra" }, { x: 112, y: 104, k: "occhi" }] },
+  ];
+  const HW = { door: 20, sign: 50, lamp: 14, umbrella: 10, desk: 44, coat: 14, plant: 16, bucket: 12, chair: 14, window: 22, statue: 20,
+    bust: 12, rope: 30, cone: 10, teddy: 12, shield: 22, banner: 16, armour: 22, helmet: 18, broom: 10, duck: 9, painting: 30, bench: 44,
+    easel: 18, clock: 18, vase: 16, globe: 14, plaque: 22, dino: 90, case: 26, skull: 12, egg: 10 };
+  const baseState = (o) => ({ hidden: !!o.extra, dx: 0, variant: 0, lit: false });
+  function resetMuseum() {
+    for (const r of ROOMS) {
+      r.pres = null; r.presFade = null;
+      for (const o of r.objs) { o.st = baseState(o); o.anom = null; o.fade = null; }
+      r.order = r.objs.slice().sort((a, b) => (a.wall ? 0 : 1) - (b.wall ? 0 : 1) || a.y - b.y);
+    }
+  }
+
+  // ---------- Drawing helpers: everything in the green of a night camera ----------
+  const G = (l, a = 1) => `rgba(${Math.round(l * 0.42)},${Math.round(l)},${Math.round(l * 0.52)},${a})`;
+  const roomCan = document.createElement("canvas"); roomCan.width = 640; roomCan.height = 400;
+  const rc = roomCan.getContext("2d");
+  function R(x, y, w, h, l) { rc.fillStyle = G(l); rc.fillRect(x, y, w, h); }
+  function C(x, y, r, l) { rc.fillStyle = G(l); rc.beginPath(); rc.arc(x, y, r, 0, TAU); rc.fill(); }
+  function El(x, y, rx, ry, l, rot = 0) { rc.fillStyle = G(l); rc.beginPath(); rc.ellipse(x, y, rx, ry, rot, 0, TAU); rc.fill(); }
+  function P(pts, l) { rc.fillStyle = G(l); rc.beginPath(); for (let i = 0; i < pts.length; i += 2) rc.lineTo(pts[i], pts[i + 1]); rc.closePath(); rc.fill(); }
+  function Ln(pts, l, w = 1) { rc.strokeStyle = G(l); rc.lineWidth = w; rc.lineCap = "round"; rc.beginPath(); for (let i = 0; i < pts.length; i += 2) rc.lineTo(pts[i], pts[i + 1]); rc.stroke(); }
+  function RR(x, y, w, h, r, l) { rc.fillStyle = G(l); rc.beginPath(); rc.roundRect(x, y, w, h, r); rc.fill(); }
+  function shadow(w, a = 0.35) { rc.fillStyle = `rgba(0,0,0,${a})`; rc.beginPath(); rc.ellipse(0, 0, w, w * 0.18, 0, 0, TAU); rc.fill(); }
+  function face(x, y, mood, l = 40, s = 1) { // mood: 0 smile, 1 frown, 2 eyes closed
+    if (mood === 2) { Ln([x - 4 * s, y - 1, x - 1.5 * s, y], l, 1); Ln([x + 1.5 * s, y, x + 4 * s, y - 1], l, 1); }
+    else { C(x - 3 * s, y - 1, 1.2 * s, l); C(x + 3 * s, y - 1, 1.2 * s, l); }
+    rc.strokeStyle = G(l); rc.lineWidth = 1; rc.beginPath();
+    if (mood === 1) { rc.arc(x, y + 6 * s, 3 * s, 1.15 * Math.PI, 1.85 * Math.PI); Ln([x - 5 * s, y - 4.5 * s, x - 1.5 * s, y - 3 * s], l); Ln([x + 5 * s, y - 4.5 * s, x + 1.5 * s, y - 3 * s], l); }
+    else rc.arc(x, y + 2 * s, 3 * s, 0.15 * Math.PI, 0.85 * Math.PI);
+    rc.stroke();
+  }
+
+  const DRAW = {
+    door(v) {
+      R(-20, -74, 40, 74, 34); R(-17, -71, 34, 71, 20);
+      if (v === 1) { R(-17, -71, 34, 71, 4); P([-17, -71, -4, -66, -4, -4, -17, 0], 70); P([-4, -66, 2, -64, 2, -6, -4, -4], 30); C(-7, -34, 1.6, 140); }
+      else { R(-17, -71, 34, 71, 96); R(-13, -66, 26, 28, 84); R(-13, -34, 26, 30, 84); C(11, -36, 2, 160); }
+    },
+    sign(v) { RR(-52, -12, 104, 24, 4, 120); RR(-49, -9, 98, 18, 3, 40); rc.fillStyle = G(200); rc.font = "700 11px Georgia, serif"; rc.textAlign = "center"; rc.textBaseline = "middle"; rc.fillText(v ? "MUSEO CINICO" : "MUSEO CIVICO", 0, 1); },
+    lamp(v, o, st) {
+      const lit = st.lit, bulb = lit ? 250 : 110;
+      if (o.lamp === "applique") { R(-3, -4, 6, 12, 130); P([-10, -4, 10, -4, 6, -16, -6, -16], lit ? 210 : 150); C(0, -6, 3, bulb); }
+      else if (o.lamp === "torcia") { R(-2, -2, 4, 16, 140); P([-6, -2, 6, -2, 3, 6, -3, 6], 130);
+        if (lit) { const f = Math.sin(clock * 17) * 1.5; P([-5, -2, 5, -2, 1 + f, -16, -1, -12], 240); P([-3, -2, 3, -2, 0, -9 - f], 255); } else C(0, -3, 3, 90); }
+      else { Ln([0, -12, 0, 6], 130, 1.5); P([-22, 6, 22, 6, 16, 14, -16, 14], 150); for (const dx of [-16, -6, 6, 16]) { C(dx, 16, 3, bulb); } }
+    },
+    umbrella() { shadow(10); R(-9, -22, 18, 22, 90); R(-9, -22, 18, 3, 120); Ln([-3, -22, -5, -40], 60, 2); rc.strokeStyle = G(60); rc.lineWidth = 2; rc.beginPath(); rc.arc(-8, -40, 3, Math.PI, 0); rc.stroke(); Ln([4, -22, 6, -36], 140, 2); C(6, -37, 2, 140); },
+    desk() { shadow(46); R(-44, -36, 88, 36, 84); R(-46, -40, 92, 6, 130); R(-38, -30, 30, 24, 72); R(8, -30, 30, 24, 72); C(28, -43, 4, 170); R(26, -41, 4, 2, 120); R(-30, -48, 18, 8, 150); },
+    coat(v) { shadow(12); Ln([0, 0, 0, -78], 140, 3); Ln([-10, 0, 10, 0], 140, 3); Ln([0, -74, -9, -80], 140, 2); Ln([0, -74, 9, -80], 140, 2);
+      if (v === 1) { P([-2, -76, 2, -76, 12, -60, 10, -22, -10, -22, -12, -60], 30); El(0, -80, 5, 4, 26); }
+      else { El(-6, -81, 9, 2.5, 170); R(-11, -88, 10, 7, 170); }
+    },
+    plant(v) { shadow(14); P([-11, 0, 11, 0, 14, -22, -14, -22], 110); R(-15, -24, 30, 4, 130);
+      for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.38, len = 28 + (i % 2) * 8, droop = v ? 1.4 : 0;
+        const ex = Math.cos(a) * len * (1 + droop * 0.2), ey = -24 + Math.sin(a) * len * (1 - droop * 0.75) + droop * 10;
+        rc.strokeStyle = G(70 + i * 6); rc.lineWidth = 5; rc.lineCap = "round"; rc.beginPath(); rc.moveTo(0, -24); rc.quadraticCurveTo(ex * 0.4, ey - 10 + droop * 6, ex, ey); rc.stroke(); } },
+    bucket() { shadow(12); P([-10, 0, 10, 0, 12, -18, -12, -18], 120); El(0, -18, 12, 3, 60); rc.strokeStyle = G(140); rc.lineWidth = 1; rc.beginPath(); rc.arc(0, -18, 11, Math.PI, 0); rc.stroke(); Ln([4, -18, 12, -46], 100, 2); },
+    chair() { shadow(14); R(-12, -22, 24, 4, 120); R(-12, -18, 3, 18, 90); R(9, -18, 3, 18, 90); R(-12, -50, 3, 28, 100); R(9, -50, 3, 28, 100); R(-12, -50, 24, 4, 110); R(-12, -40, 24, 3, 100); },
+    window(v) { R(-22, -30, 44, 60, 22); rc.save(); rc.beginPath(); rc.rect(-20, -28, 40, 56); rc.clip();
+      R(-20, -28, 40, 56, 30); C(7, -12, 7, 200); if (v === 1) C(10, -14, 6.2, 30); else { C(5, -14, 1.3, 150); C(9, -10, 1, 150); }
+      C(-12, 10, 0.8, 160); C(-6, -20, 0.8, 160); rc.restore(); Ln([0, -30, 0, 30], 90, 2); Ln([-22, 0, 22, 0], 90, 2); R(-25, 30, 50, 4, 110); },
+    statue(v, o) {
+      shadow(20); R(-18, -24, 36, 24, 96); R(-20, -27, 40, 4, 128); R(-14, -18, 28, 14, 84);
+      rc.save(); rc.translate(0, -27); if (v === 1) rc.scale(-1, 1);
+      const l = 175, sh = 140;
+      P([-11, 0, 11, 0, 8, -36, -8, -36], sh); P([-11, 0, -2, 0, -6, -36, -8, -36], l);
+      R(-7, -48, 14, 14, l); R(-2, -52, 4, 5, sh);
+      if (v === 2) { El(0, -58, 6.5, 7.5, sh); Ln([-6, -60, 6, -60], 110, 1.5); }
+      else { El(0, -58, 6.5, 7.5, l); P([-6, -58, -9, -56, -6, -54], l); C(-2, -60, 1, 60); }
+      if (o.style === 0) { Ln([-7, -46, -14, -34, -8, -26], l, 4); Ln([7, -46, 12, -36, 9, -28], sh, 4); }
+      else if (o.style === 1) { Ln([-7, -46, -16, -52], l, 4); Ln([-16, -64, -16, 2], 120, 2); Ln([7, -46, 10, -30], sh, 4); }
+      else { Ln([7, -46, 12, -56], sh, 4); El(13, -62, 6, 7, 150); R(10, -71, 6, 3, 150); Ln([-7, -46, -10, -30], l, 4); }
+      rc.restore();
+    },
+    bust(v) { shadow(10); R(-6, -40, 12, 40, 110); R(-9, -42, 18, 4, 140); R(-8, -4, 16, 4, 140);
+      P([-11, -42, 11, -42, 7, -52, -7, -52], 160); El(0, -60, 6, 7, 180);
+      if (v === 1) { El(0, -62, 6, 5, 140); } else { P([-6, -60, -9, -58, -6, -56], 180); C(-2, -62, 1, 60); } },
+    rope() { for (const x of [-28, 28]) { El(x, 0, 7, 2, 90); R(x - 2, -22, 4, 22, 150); C(x, -24, 3, 190); }
+      rc.strokeStyle = G(110); rc.lineWidth = 2.5; rc.beginPath(); rc.moveTo(-28, -20); rc.quadraticCurveTo(0, -8, 28, -20); rc.stroke(); },
+    cone() { shadow(10); R(-10, -3, 20, 3, 120); P([-8, -3, 8, -3, 2, -26, -2, -26], 190); R(-6, -14, 12, 4, 90); },
+    teddy() { shadow(11); El(0, -9, 9, 9, 120); C(0, -24, 7, 130); C(-6, -30, 3, 120); C(6, -30, 3, 120); C(-8, -4, 4, 110); C(8, -4, 4, 110); C(-2.5, -25, 1, 30); C(2.5, -25, 1, 30); C(0, -22, 1.5, 50); },
+    shield(v) { P([-22, -26, 22, -26, 20, 6, 0, 28, -20, 6], 110); P([-18, -22, 18, -22, 16, 4, 0, 23, -16, 4], 70);
+      if (v === 1) { C(0, -2, 10, 170); C(4, -5, 9, 70); } else { R(-3, -20, 6, 40, 170); R(-14, -6, 28, 6, 170); } },
+    banner(v) { Ln([-18, -8, 18, -8], 120, 2); P([-14, -8, 14, -8, 14, 34, 0, 26, -14, 34], 60);
+      if (v === 1) { C(0, 8, 6, 170); C(-2, 6, 1.2, 40); C(2, 6, 1.2, 40); } else P([0, 0, 7, 10, 0, 18, -7, 10], 170); },
+    armour(v, o) {
+      shadow(22); rc.save(); if (o.style === 1) rc.scale(-1, 1);
+      R(-12, -40, 9, 38, 120); R(3, -40, 9, 38, 140); R(-14, -4, 12, 4, 100); R(2, -4, 12, 4, 100);
+      P([-16, -78, 16, -78, 13, -44, -13, -44], 160); P([-16, -78, -2, -78, -4, -44, -13, -44], 190); R(-15, -46, 30, 6, 110);
+      El(-19, -76, 7, 5, 170); El(19, -76, 7, 5, 150); R(-23, -74, 7, 26, 140); R(16, -74, 7, 26, 120);
+      RR(-10, -100, 20, 22, 6, 175); R(-10, -92, 20, 3, 60);
+      if (v === 1) { R(-10, -100, 20, 8, 200); C(-4, -89, 1.6, 255); C(4, -89, 1.6, 255); }
+      if (v === 2) { Ln([22, -56, 30, -118], 210, 2.5); R(24, -64, 12, 3, 150); }
+      else { Ln([22, -50, 24, 0], 210, 2.5); R(18, -52, 12, 3, 150); }
+      rc.restore();
+    },
+    helmet(v) { shadow(18); R(-16, -22, 32, 4, 100); R(-14, -18, 3, 18, 80); R(11, -18, 3, 18, 80);
+      rc.save(); rc.translate(0, -22); if (v === 1) rc.scale(-1, 1);
+      RR(-9, -20, 18, 20, 6, 180); R(-9, -12, 18, 2, 60); P([2, -20, 6, -30, 16, -28, 8, -18], 120); rc.restore(); },
+    broom() { Ln([0, 0, 4, -62], 110, 2.5); P([-8, 0, 10, 0, 6, -14, -2, -14], 130); },
+    duck() { El(0, -6, 8, 6, 210); C(5, -14, 4.5, 215); P([9, -15, 14, -13, 9, -12], 150); C(6, -15, 0.9, 30); },
+    painting(v, o) {
+      const s = o.style, big = s !== "piccolo", w = s === "paesaggio" ? 72 : big ? 46 : 26, h = s === "paesaggio" ? 46 : big ? 58 : 20;
+      R(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, 130); R(-w / 2 - 2, -h / 2 - 2, w + 4, h + 4, 95);
+      rc.save(); rc.beginPath(); rc.rect(-w / 2, -h / 2, w, h); rc.clip(); R(-w / 2, -h / 2, w, h, 52);
+      if (s === "ritratto" || s === "dama") {
+        P([-20, 30, 20, 30, 14, 10, -14, 10], s === "dama" ? 100 : 76);
+        if (s === "dama") { C(0, -14, 13, 44); C(0, -26, 7, 44); }
+        El(0, -6, 10, 12, 150);
+        if (s === "ritratto") { R(-10, -20, 20, 6, 50); P([-6, 4, 6, 4, 0, 12], 40); }
+        face(0, -6, v, 30, 1.2);
+      } else if (s === "paesaggio") {
+        P([-36, 23, -36, 4, -16, -6, 4, 6, 20, -4, 36, 4, 36, 23], 92); P([-36, 23, -36, 14, 0, 8, 36, 16, 36, 23], 120);
+        R(10, 4, 10, 8, 150); P([8, 4, 15, -1, 22, 4], 120);
+        if (v === 1) { C(-20, -12, 6, 210); C(-17, -14, 5.4, 52); R(13, 7, 3, 3, 240); } else { C(-20, -12, 6, 210); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; Ln([-20 + Math.cos(a) * 8, -12 + Math.sin(a) * 8, -20 + Math.cos(a) * 11, -12 + Math.sin(a) * 11], 190); } }
+      } else {
+        if (v === 1) { El(-2, 2, 6, 4, 170); P([4, 2, 10, -3, 10, 7], 170); C(-5, 1, 0.8, 40); }
+        else { C(0, 2, 6, 170); Ln([0, -4, 2, -8], 110, 1.5); }
+      }
+      rc.restore();
+    },
+    bench() { shadow(46); R(-44, -16, 88, 6, 130); R(-44, -10, 88, 3, 90); R(-40, -10, 5, 10, 90); R(35, -10, 5, 10, 90); },
+    easel() { shadow(16); Ln([-12, 0, 0, -56], 110, 2.5); Ln([12, 0, 0, -56], 110, 2.5); Ln([0, 0, 0, -50], 80, 2);
+      R(-16, -48, 32, 24, 170); R(-14, -46, 28, 20, 120); C(-4, -38, 4, 200); R(-14, -26, 32, 3, 100); },
+    clock(v) {
+      shadow(18); R(-16, -98, 32, 98, 72); R(-18, -104, 36, 8, 100); R(-17, -4, 34, 4, 100);
+      C(0, -82, 12, 110); C(0, -82, 10, 185);
+      R(-9, -64, 18, 54, 40);
+      const sw = v === 1 ? 0 : Math.sin(clock * 3.2) * 0.35;
+      rc.save(); rc.translate(0, -62); rc.rotate(sw); Ln([0, 0, 0, 36], 150, 1.5); C(0, 38, 4.5, 170); rc.restore();
+      if (v === 1) { C(-4, -85, 1.6, 40); C(4, -85, 1.6, 40); rc.strokeStyle = G(40); rc.lineWidth = 1.2; rc.beginPath(); rc.arc(0, -82, 5, 0.2 * Math.PI, 0.8 * Math.PI); rc.stroke(); }
+      else { const hr = (nightT / HOUR) % 12, mn = ((nightT / HOUR) % 1) * 60;
+        const ah = (hr / 12) * TAU - Math.PI / 2, am = (mn / 60) * TAU - Math.PI / 2;
+        Ln([0, -82, Math.cos(ah) * 5.5, -82 + Math.sin(ah) * 5.5], 40, 1.8); Ln([0, -82, Math.cos(am) * 8, -82 + Math.sin(am) * 8], 40, 1.2); }
+    },
+    vase(v, o) {
+      if (o.style === "anfora") { shadow(16);
+        rc.save(); if (v === 1) { rc.translate(0, -2); rc.rotate(0.5); }
+        El(0, -20, 15, 18, 140); R(-5, -46, 10, 10, 140); R(-7, -48, 14, 3, 170); R(-6, -4, 12, 4, 120);
+        Ln([-5, -42, -14, -36, -12, -28], 120, 2); Ln([5, -42, 14, -36, 12, -28], 120, 2); R(-15, -24, 30, 3, 90); R(-14, -16, 28, 3, 90); rc.restore(); }
+      else { shadow(12); R(-9, -34, 18, 34, 110); R(-12, -36, 24, 4, 140); R(-11, -2, 22, 2, 130);
+        rc.save(); rc.translate(0, -36);
+        if (v === 1) { P([-7, 0, 7, 0, 10, -12, 4, -26, -4, -26, -10, -12], 160); El(0, -26, 4, 1.5, 60); Ln([-8, -8, 8, -16], 90); Ln([-9, -14, 8, -6], 90); }
+        else { P([-7, 0, 7, 0, 10, -12, 4, -26, -4, -26, -10, -12], 160); El(0, -26, 4, 1.5, 60); R(-9, -14, 18, 3, 100); R(-8, -8, 16, 2, 100); }
+        rc.restore(); }
+    },
+    globe(v) { shadow(14); El(0, -2, 10, 3, 90); R(-2, -14, 4, 12, 110);
+      rc.strokeStyle = G(120); rc.lineWidth = 2; rc.beginPath(); rc.arc(0, -30, 15, 0.6, Math.PI * 1.4); rc.stroke();
+      C(0, -30, 12, 120); rc.save(); rc.beginPath(); rc.arc(0, -30, 12, 0, TAU); rc.clip();
+      if (v === 1) { El(-6, -24, 5, 7, 190); El(6, -36, 4, 3, 190); } else { El(4, -34, 6, 5, 190); El(-6, -26, 3, 5, 190); El(5, -22, 2, 2, 190); }
+      rc.restore(); },
+    plaque(v) { RR(-24, -12, 48, 24, 3, 130); RR(-21, -9, 42, 18, 2, 60);
+      if (v === 1) { El(-6, 0, 4, 6, 180, 0.3); El(6, 0, 4, 6, 180, -0.3); } else { El(-7, 2, 4, 6, 180, 0.3); El(7, -2, 4, 6, 180, -0.3); }
+      for (const dx of [-9, -7, -5]) C(dx + (v ? 2 : 0), -5 + (v ? 3 : 0), 0.9, 180); },
+    dino(v) {
+      shadow(80, 0.3); const b = 175, d = 120;
+      for (const [x, k] of [[-30, 1], [30, -1]]) { Ln([x, -74, x - 6 * k, -42, x + 4, -12, x + 6, 0], b, 4); Ln([x + 6, 0, x + 16, 0], b, 3); }
+      R(-34, -4, 70, 4, 90); R(-2, -80, 4, 76, 90);
+      rc.strokeStyle = G(b); rc.lineWidth = 5; rc.lineCap = "round"; rc.beginPath(); rc.moveTo(-92, -42); rc.quadraticCurveTo(-60, -96, 0, -84); rc.quadraticCurveTo(40, -82, 56, -96); rc.stroke();
+      for (let i = 0; i < 8; i++) { const x = -40 + i * 9, y = -86 + Math.abs(i - 4) * 0.8; rc.strokeStyle = G(d + 30); rc.lineWidth = 2; rc.beginPath(); rc.moveTo(x, y); rc.quadraticCurveTo(x + 4, y + 18, x, y + 30); rc.stroke(); }
+      for (let i = 0; i < 9; i++) { const t = i / 8; const x = -92 + t * 40, y = -42 - Math.sin(t * Math.PI * 0.8) * 40; C(x, y, 2.4, b); }
+      rc.save(); rc.translate(56, -96); rc.rotate(v === 1 ? -0.7 : 0.45);
+      P([0, -6, 26, -10, 34, -4, 30, 2, 4, 6], b); C(12, -5, 3, 30);
+      if (v === 1) { P([4, 6, 30, 2, 28, 14, 6, 10], d + 20); for (let i = 0; i < 4; i++) P([10 + i * 5, 2, 12 + i * 5, 6, 14 + i * 5, 2], 230); }
+      else { P([4, 6, 30, 2, 28, 7, 6, 10], d + 20); }
+      rc.restore();
+      Ln([40, -86, 46, -66, 42, -58], b, 2.5); Ln([48, -88, 56, -70, 52, -62], b, 2.5);
+    },
+    case(v) { shadow(28); R(-24, -16, 3, 16, 90); R(21, -16, 3, 16, 90); R(-28, -20, 56, 6, 120);
+      R(-26, -52, 52, 32, 60); rc.strokeStyle = G(170); rc.lineWidth = 1.2; rc.strokeRect(-26, -52, 52, 32);
+      rc.strokeStyle = G(150); rc.lineWidth = 3; rc.beginPath(); for (let a = 0; a < 3.5 * TAU; a += 0.2) { const r = 1 + a * 1.1; rc.lineTo(Math.cos(a) * r, -36 + Math.sin(a) * r * 0.85); } rc.stroke();
+      Ln([-20, -48, -12, -26], 200, 1); Ln([-16, -50, -8, -30], 200, 0.6);
+      if (v === 1) { Ln([8, -52, 4, -42, 14, -36, 8, -26], 230, 1); Ln([4, -42, -6, -40], 230, 1); } },
+    skull(v) { shadow(12); R(-7, -34, 14, 34, 110); R(-10, -36, 20, 3, 140);
+      rc.save(); rc.translate(0, -36); El(0, -12, 11, 9, 190); R(-2, -10, 14, 8, 190); C(-2, -13, 3, 40); C(4, -12, 1.6, 60);
+      if (v === 1) { P([-6, -4, 14, -6, 14, 4, -4, 2], 170); for (let i = 0; i < 4; i++) R(-2 + i * 4, -5, 2, 3, 230); }
+      else { R(-6, -4, 20, 4, 170); for (let i = 0; i < 4; i++) R(-2 + i * 4, -4, 2, 2, 230); }
+      rc.restore(); },
+    egg() { shadow(10); El(0, -11, 8, 11, 210); El(-3, -14, 2, 3, 245); C(3, -6, 1.2, 150); C(-2, -4, 1, 150); },
+  };
+  function drawPresence(p, a) {
+    rc.save(); rc.globalAlpha = a; rc.translate(p.x, p.y);
+    if (p.k === "ombra") {
+      rc.fillStyle = "rgba(0,6,2,0.88)"; rc.beginPath(); rc.ellipse(0, -60, 8, 9, 0, 0, TAU); rc.fill();
+      rc.beginPath(); rc.moveTo(-14, -48); rc.quadraticCurveTo(0, -54, 14, -48); rc.lineTo(10, 0); rc.lineTo(-10, 0); rc.closePath(); rc.fill();
+      const blink = (clock % 4) < 0.12 ? 0.2 : 1; rc.globalAlpha = a * blink; C(-3, -61, 1.4, 240); C(3, -61, 1.4, 240);
+    } else {
+      const blink = (clock % 3.3) < 0.15 ? 0.15 : 1; rc.globalAlpha = a * blink;
+      rc.fillStyle = "rgba(170,255,190,0.25)"; rc.beginPath(); rc.ellipse(0, 0, 14, 6, 0, 0, TAU); rc.fill();
+      C(-5, 0, 2, 250); C(5, 0, 2, 250);
+    }
+    rc.restore();
+  }
+  function drawBg(r) {
+    const g = rc.createLinearGradient(0, 0, 0, 132); g.addColorStop(0, G(r.wall * 0.55)); g.addColorStop(1, G(r.wall)); rc.fillStyle = g; rc.fillRect(0, 0, 320, 132);
+    if (r.pattern === "stripes") for (let x = 8; x < 320; x += 18) R(x, 12, 6, 104, r.wall * 0.86);
+    else if (r.pattern === "panels") { R(0, 86, 320, 3, r.wall * 1.25); for (let x = 6; x < 320; x += 52) { rc.strokeStyle = G(r.wall * 0.7); rc.lineWidth = 1.5; rc.strokeRect(x, 94, 44, 28); } }
+    else if (r.pattern === "bricks") for (let y = 12, row = 0; y < 128; y += 12, row++) for (let x = (row % 2) * -14; x < 320; x += 28) { R(x + 1, y + 1, 26, 10, r.wall * (0.85 + ((x * 7 + y * 3) % 5) * 0.06)); }
+    else if (r.pattern === "damask") for (let y = 22; y < 124; y += 22) for (let x = ((y / 22) % 2) * 14 + 6; x < 320; x += 28) { P([x, y - 5, x + 4, y, x, y + 5, x - 4, y], r.wall * 0.82); }
+    R(0, 0, 320, 10, r.wall * 0.45); R(0, 10, 320, 3, r.wall * 1.3); R(0, 124, 320, 8, r.wall * 0.6); R(0, 124, 320, 1.5, r.wall * 1.2);
+    const f = rc.createLinearGradient(0, 132, 0, 200); f.addColorStop(0, G(40)); f.addColorStop(1, G(70)); rc.fillStyle = f; rc.fillRect(0, 132, 320, 68);
+    rc.strokeStyle = G(r.floor === "marble" ? 90 : 30, 0.7); rc.lineWidth = 1;
+    if (r.floor === "planks") { for (let x = -400; x < 720; x += 26) { rc.beginPath(); rc.moveTo(160 + (x - 160) * 0.35, 132); rc.lineTo(x, 200); rc.stroke(); } }
+    else { for (let y = 132, s = 5; y < 200; y += s, s *= 1.35) { rc.beginPath(); rc.moveTo(0, y); rc.lineTo(320, y); rc.stroke(); }
+      for (let x = -400; x < 720; x += 34) { rc.beginPath(); rc.moveTo(160 + (x - 160) * 0.35, 132); rc.lineTo(x, 200); rc.stroke(); } }
+  }
+  function drawObj(o, st, a, jitter = 0) {
+    if (st.hidden || a <= 0.01) return;
+    rc.save(); rc.globalAlpha = a; rc.translate(o.x + st.dx + jitter, o.y); DRAW[o.k](st.variant, o, st); rc.restore();
+  }
+  function lampGlow(o, st, a) {
+    if (!st.lit || st.hidden || a <= 0.01) return;
+    const x = o.x + st.dx, y = o.y + (o.lamp === "lampadario" ? 16 : -6), r = o.lamp === "lampadario" ? 120 : 95;
+    const flick = o.lamp === "torcia" ? 0.85 + Math.sin(clock * 13) * 0.1 : 1;
+    rc.save(); rc.globalCompositeOperation = "lighter"; rc.globalAlpha = a * flick;
+    const g = rc.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, G(150, 0.55)); g.addColorStop(0.35, G(90, 0.22)); g.addColorStop(1, G(40, 0));
+    rc.fillStyle = g; rc.fillRect(0, 0, 320, 200); rc.restore();
+  }
+  // draws a room in roomCan (its objects with their current state, and the fading-out oddities)
+  function renderRoom(r) {
+    rc.setTransform(2, 0, 0, 2, 0, 0); rc.globalAlpha = 1; rc.globalCompositeOperation = "source-over";
+    drawBg(r);
+    const items = r.order.map((o) => ({ y: o.wall ? -1 : o.y, o }));
+    if (r.pres) items.push({ y: r.pres.y - 0.5, p: r.pres, a: 1 });
+    if (r.presFade) items.push({ y: r.presFade.p.y - 0.5, p: r.presFade.p, a: 1 - r.presFade.t, j: true });
+    items.sort((a, b) => a.y - b.y);
+    for (const it of items) {
+      if (it.p) { drawPresence(it.p, it.a * (it.j ? 0.5 + Math.random() * 0.5 : 1)); continue; }
+      const o = it.o;
+      if (o.fade) { const k = o.fade.t; drawObj(o, o.fade.from, (1 - k) * (0.55 + Math.random() * 0.45), (Math.random() - 0.5) * 3); drawObj(o, o.st, k); }
+      else drawObj(o, o.st, 1);
+    }
+    for (const o of r.objs) if (o.lamp) { if (o.fade) { lampGlow(o, o.fade.from, 1 - o.fade.t); lampGlow(o, o.st, o.fade.t); } else lampGlow(o, o.st, 1); }
+    // sparkles where an oddity is dissolving
+    for (const o of r.objs) if (o.fade) { for (let i = 0; i < 10; i++) C(o.x + o.fade.from.dx + rand(-HW[o.k], HW[o.k]), o.y - rand(0, o.wall ? 0 : 60) + (o.wall ? rand(-25, 25) : 0), rand(0.5, 1.6), 240); }
+    const v = rc.createRadialGradient(160, 96, 60, 160, 100, 210); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.6)"); rc.fillStyle = v; rc.fillRect(0, 0, 320, 200);
+    if (scare && scare.room === r) {
+      const t = scare.t / scare.dur, x = -70 + t * 460;
+      rc.save(); rc.globalAlpha = Math.sin(t * Math.PI) * 0.9; rc.translate(x, 104 + Math.sin(t * 9) * 4); rc.scale(1.6, 1.6);
+      El(0, 0, 26, 33, 205); El(-9, -6, 6, 8, 18); El(9, -6, 6, 8, 18); C(-9, -5, 1.5, 230); C(9, -5, 1.5, 230); El(0, 6, 2, 4, 140);
+      rc.strokeStyle = G(30); rc.lineWidth = 2; rc.beginPath(); rc.arc(0, 12, 9, 0.15 * Math.PI, 0.85 * Math.PI); rc.stroke(); rc.restore();
+    }
+  }
+
+  // noise frames for the grainy monitor
+  const noiseFrames = [];
+  for (let n = 0; n < 5; n++) {
+    const c = document.createElement("canvas"); c.width = 200; c.height = 125; const x = c.getContext("2d"), img = x.createImageData(200, 125);
+    for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = v * 0.5; img.data[i + 1] = v; img.data[i + 2] = v * 0.6; img.data[i + 3] = Math.random() < 0.5 ? Math.random() * 255 : 0; }
+    x.putImageData(img, 0, 0); noiseFrames.push(c);
+  }
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0;
+  let phase = "tour", tourIdx = 0, tourT = 0, nightT = 0, cam = 0, picking = false, switchT = 0, reboot = 0, glitch = 0, glitchT = 0;
+  let anoms = [], spawnT = 0, score = 0, resolved = 0, wrongs = 0, best3 = false, nextId = 1, losing = 0, toast = null;
+  let tickT = 0, stepsT = 0, lastHour = 0, scare = null, scareT = 0, warned = false, hintT = 0, buttons = [];
+  let firstNight = !load("guardiano-visto");
+  function startGame() {
+    initAudio();
+    resetMuseum();
+    phase = "tour"; tourIdx = 0; tourT = 0; nightT = 0; cam = 0; picking = false; switchT = 0.3; reboot = 0; glitch = 0; glitchT = rand(25, 40);
+    anoms = []; spawnT = diff.first; score = 0; resolved = 0; wrongs = 0; best3 = false; losing = 0; toast = null;
+    tickT = 0; stepsT = rand(8, 16); lastHour = 0; scare = null; scareT = rand(40, 70); warned = false; hintT = 0;
+    state = "play"; menu = null; overlay.classList.add("hidden"); hum(true); sfx.click(); syncControls();
+  }
+  function beginNight() { phase = "night"; nightT = 0; cam = 0; switchT = 0.3; sfx.chime(); hintT = firstNight ? 14 : 6; store("guardiano-visto", "1"); firstNight = false; }
+  function gameOver(quit, dawn = false) {
+    if (state === "over") return;
+    state = "over"; picking = false; hum(false);
+    if (dawn) { const bonus = Math.round(400 * diff.mult); score += bonus; [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.6, "sine", 0.04, i * 0.12)); }
+    else if (!quit) [392, 330, 262, 196].forEach((f, i) => tone(f, 0.4, "triangle", 0.04, i * 0.18));
+    if (dawn && wrongs === 0 && resolved >= 5) feat("occhio");
+    if (dawn && difficulty === "difficile") feat("veterano");
+    // a quit night ("Termina partita") still counts its points, like a normal end
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    const title = dawn ? "È L'ALBA!" : quit ? "TURNO FINITO" : "IL MUSEO SI È SVEGLIATO";
+    const text = dawn ? "Le 6:00. Il direttore arriva col cornetto e trova tutto al suo posto. Più o meno."
+      : quit ? "Hai lasciato il posto prima dell'alba. Le statue ringraziano."
+      : "Troppe stranezze lasciate in giro: le statue hanno organizzato una festa e tu non eri invitato.";
+    menu = () => showOverlay(
+      `<h2${dawn ? "" : ' class="lose"'}>${title}</h2>
+       <p>${text}</p>
+       <div class="pts"><span>Stranezze risolte</span><b>${resolved}</b><span>Segnalazioni sbagliate</span><b>${wrongs}</b><span>Ora</span><b>${clockText(true)}</b>${dawn ? `<span>Premio dell'alba</span><b>+${nf(400 * diff.mult)}</b>` : ""}</div>
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>UN'ALTRA NOTTE</button>`);
+    menu(); syncControls();
+  }
+  function clockText(short) {
+    if (phase === "tour") return "23:5" + Math.min(9, 4 + tourIdx);
+    const h = Math.min(6, nightT / HOUR), hh = Math.floor(h), mm = Math.floor((h - hh) * 60), ss = Math.floor(((h - hh) * 60 - mm) * 60);
+    const p = (n) => String(n).padStart(2, "0");
+    return short ? `${p(hh)}:${p(mm)}` : `${p(hh)}:${p(mm)}:${p(ss)}`;
+  }
+  const openCount = () => anoms.length;
+
+  // ---------- Oddities ----------
+  function candidates(r) {
+    const list = [];
+    for (const o of r.objs) {
+      if (o.anom || o.fade || (o.small && !diff.small)) continue;
+      if (o.extra) { list.push({ o, t: "comparso" }); continue; }
+      if (o.lamp) { list.push({ o, t: "luce" }); continue; }
+      if (o.k !== "door" && o.k !== "dino") list.push({ o, t: "sparito" });
+      if (!o.fixed) list.push({ o, t: "spostato" });
+      if (o.v > 1) list.push({ o, t: "cambiato" });
+    }
+    if (!r.pres && !r.presFade) for (const s of r.spots) list.push({ spot: s, t: "presenza" });
+    return list;
+  }
+  function spawn() {
+    const rooms = ROOMS.filter((r, i) => i !== cam || glitch > 0 || reboot > 0);
+    let opts = [];
+    for (const r of rooms) { const n = anoms.filter((a) => a.room === r).length; for (const c of candidates(r)) opts.push({ ...c, r, w: 1 / (1 + n * 1.5) }); }
+    if (!opts.length) return;
+    // choose a kind first, so every kind comes up about as often
+    const kinds = [...new Set(opts.map((c) => c.t))], kind = pick(kinds);
+    opts = opts.filter((c) => c.t === kind);
+    let tot = opts.reduce((s, c) => s + c.w, 0), x = Math.random() * tot, ch = opts[0];
+    for (const c of opts) { x -= c.w; if (x <= 0) { ch = c; break; } }
+    const a = { id: nextId++, room: ch.r, type: ch.t, age: 0, o: ch.o || null };
+    if (ch.t === "presenza") ch.r.pres = { ...ch.spot };
+    else {
+      const o = ch.o, st = o.st;
+      if (ch.t === "sparito") st.hidden = true;
+      else if (ch.t === "comparso") st.hidden = false;
+      else if (ch.t === "luce") st.lit = true;
+      else if (ch.t === "cambiato") st.variant = 1 + Math.floor(Math.random() * (o.v - 1));
+      else if (ch.t === "spostato") {
+        const m = rand(diff.move[0], diff.move[1]) * (o.k === "dino" ? 0.7 : 1), hw = HW[o.k];
+        let s = Math.random() < 0.5 ? -1 : 1; if (o.x + s * m - hw < 4 || o.x + s * m + hw > 316) s = -s;
+        st.dx = s * m;
+      }
+      o.anom = a;
+    }
+    anoms.push(a);
+    if (openCount() === diff.maxOpen - 1 && !warned) { warned = true; sfx.warn(); }
+  }
+  function report(typeId) {
+    picking = false;
+    const r = ROOMS[cam], a = anoms.find((x) => x.room === r && x.type === typeId);
+    if (a) {
+      anoms.splice(anoms.indexOf(a), 1);
+      if (a.type === "presenza") { r.presFade = { p: r.pres, t: 0 }; r.pres = null; }
+      else { const o = a.o; o.fade = { from: { ...o.st }, t: 0 }; o.st = baseState(o); o.anom = null; }
+      const quick = Math.round(100 * Math.max(0, 1 - a.age / 30)), gain = Math.round((100 + quick) * diff.mult);
+      score += gain; resolved++; sfx.good();
+      toast = { text: `Risolto! +${gain}`, sub: a.age <= 6 ? "che prontezza!" : "", good: true, t: 2.2 };
+      if (a.age <= 3) feat("lampo");
+      if (openCount() < diff.maxOpen - 1) warned = false;
+    } else {
+      score = Math.max(0, score - WRONG); wrongs++; reboot = 2.5; sfx.bad();
+      toast = { text: `Niente di strano… −${WRONG}`, sub: "riavvio della telecamera", good: false, t: 2.4 };
+    }
+  }
+  function setCam(i) {
+    if (i === cam || losing) return;
+    cam = i; switchT = 0.22; picking = false; sfx.click();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt;
+    if (toast && (toast.t -= dt) <= 0) toast = null;
+    if (state !== "play") return;
+    switchT = Math.max(0, switchT - dt);
+    for (const r of ROOMS) {
+      for (const o of r.objs) if (o.fade && (o.fade.t += dt / 1.1) >= 1) o.fade = null;
+      if (r.presFade && (r.presFade.t += dt / 1.1) >= 1) r.presFade = null;
+    }
+    if (losing) { if ((losing -= dt) <= 0) gameOver(false); return; }
+    if (phase === "tour") {
+      if ((tourT += dt) >= diff.tour) nextTour();
+      return;
+    }
+    nightT += dt; hintT = Math.max(0, hintT - dt);
+    if (nightT >= NIGHT) { nightT = NIGHT; gameOver(false, true); return; }
+    const hr = Math.floor(nightT / HOUR); if (hr > lastHour) { lastHour = hr; sfx.chime(); }
+    reboot = Math.max(0, reboot - dt);
+    for (const a of anoms) a.age += dt;
+    if ((spawnT -= dt) <= 0) {
+      spawn();
+      const prog = nightT / NIGHT; spawnT = (diff.spawn[0] + (diff.spawn[1] - diff.spawn[0]) * prog) * rand(0.8, 1.2);
+    }
+    if (openCount() >= diff.maxOpen) { losing = 1.6; picking = false; sfx.bad(); noise(1.5, 700, 0.05, 0, "bandpass", 0.4); return; }
+    if (diff.glitch) {
+      if (glitch > 0) glitch -= dt;
+      else if ((glitchT -= dt) <= 0) { glitch = rand(1.4, 2.4); glitchT = rand(22, 38); noise(glitch, 1500, 0.02, 0, "bandpass", 0.3); }
+    }
+    if ((tickT += dt) >= 1) { tickT -= 1; sfx.tick(Math.floor(nightT) % 2); }
+    if ((stepsT -= dt) <= 0) { stepsT = rand(14, 28); sfx.steps(); }
+    if (scare) { if ((scare.t += dt) >= scare.dur) scare = null; }
+    else if ((scareT -= dt) <= 0 && glitch <= 0 && reboot <= 0 && switchT <= 0) { scare = { t: 0, dur: 0.75, room: ROOMS[cam] }; scareT = rand(60, 100); sfx.scare(); }
+  }
+  function nextTour() {
+    tourT = 0;
+    if (tourIdx >= 5) { beginNight(); return; }
+    tourIdx++; cam = tourIdx; switchT = 0.22; sfx.click();
+  }
+
+  // ---------- Drawing ----------
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function text(s, x, y, font, color, align = "left") { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y); }
+  function drawStatic(M, amt) {
+    ctx.fillStyle = "#061008"; ctx.fillRect(M.x, M.y, M.w, M.h);
+    ctx.imageSmoothingEnabled = false; ctx.globalAlpha = amt; ctx.drawImage(pick(noiseFrames), M.x, M.y, M.w, M.h);
+    ctx.globalAlpha = amt * 0.6; ctx.drawImage(pick(noiseFrames), M.x - 20, M.y, M.w + 40, M.h); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
+  }
+  function drawMonitor() {
+    const M = L.M;
+    // bezel
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+    const bg = ctx.createLinearGradient(0, M.y - 8, 0, M.y + M.h + 8); bg.addColorStop(0, "#4a504a"); bg.addColorStop(1, "#262a27");
+    ctx.fillStyle = bg; rr(M.x - 7, M.y - 7, M.w + 14, M.h + 14, 12); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#0a120c"; rr(M.x - 2, M.y - 2, M.w + 4, M.h + 4, 9); ctx.fill();
+    ctx.save(); rr(M.x, M.y, M.w, M.h, 8); ctx.clip();
+    const r = ROOMS[cam], gone = glitch > 0 || reboot > 0 || losing > 0;
+    if (gone) drawStatic(M, 0.9);
+    else {
+      renderRoom(r);
+      const j = Math.random() < 0.04 ? rand(-3, 3) : 0;
+      ctx.drawImage(roomCan, M.x + j, M.y, M.w, M.h);
+      ctx.imageSmoothingEnabled = false; ctx.globalAlpha = diff.glitch ? 0.2 : 0.14; ctx.drawImage(noiseFrames[Math.floor(clock * 24) % noiseFrames.length], M.x, M.y, M.w, M.h);
+      ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
+      if (switchT > 0) { drawStatic(M, Math.min(1, switchT / 0.22)); }
+    }
+    // rolling band, scanlines, glass
+    const by = M.y + ((clock * 40) % (M.h + 60)) - 30;
+    const band = ctx.createLinearGradient(0, by - 18, 0, by + 18); band.addColorStop(0, "rgba(160,255,170,0)"); band.addColorStop(0.5, "rgba(160,255,170,0.06)"); band.addColorStop(1, "rgba(160,255,170,0)");
+    ctx.fillStyle = band; ctx.fillRect(M.x, by - 18, M.w, 36);
+    ctx.fillStyle = "rgba(0,0,0,0.22)"; for (let y = M.y; y < M.y + M.h; y += 3) ctx.fillRect(M.x, y, M.w, 1);
+    const gl = ctx.createLinearGradient(M.x, M.y, M.x + M.w * 0.6, M.y + M.h); gl.addColorStop(0, "rgba(255,255,255,0.07)"); gl.addColorStop(0.5, "rgba(255,255,255,0)"); ctx.fillStyle = gl; ctx.fillRect(M.x, M.y, M.w, M.h);
+    // on-screen text
+    ctx.textBaseline = "middle"; ctx.shadowColor = "rgba(120,255,140,0.8)"; ctx.shadowBlur = 4;
+    const osd = "rgba(200,255,205,0.92)", f = "700 12px ui-monospace, 'Courier New', monospace";
+    const label = `CAM ${cam + 1} ${W > H ? r.name : r.short.toUpperCase()}`;
+    text(label, M.x + 10, M.y + 14, f, osd);
+    if (Math.floor(clock * 1.5) % 2 === 0) { ctx.fillStyle = "#ff4a3a"; ctx.beginPath(); ctx.arc(M.x + M.w - 46, M.y + 14, 4, 0, TAU); ctx.fill(); }
+    text("REC", M.x + M.w - 10, M.y + 14, f, osd, "right");
+    text(phase === "tour" ? `RICOGNIZIONE ${tourIdx + 1}/6` : "11/12", M.x + 10, M.y + M.h - 13, f, osd);
+    text(clockText(false), M.x + M.w - 10, M.y + M.h - 13, f, osd, "right");
+    if (gone) {
+      const msg = losing > 0 ? "ALLARME GENERALE" : reboot > 0 ? "RIAVVIO TELECAMERA…" : "SEGNALE PERSO";
+      ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(M.x, M.y + M.h / 2 - 16, M.w, 32);
+      text(msg, M.x + M.w / 2, M.y + M.h / 2, "800 15px ui-monospace, 'Courier New', monospace", losing > 0 ? "#ff8a7a" : osd, "center");
+    }
+    if (toast) {
+      const a = Math.min(1, toast.t * 2); ctx.globalAlpha = a; ctx.shadowBlur = 0;
+      ctx.fillStyle = toast.good ? "rgba(10,40,18,0.85)" : "rgba(50,12,10,0.85)"; rr(M.x + M.w / 2 - 110, M.y + 30, 220, toast.sub ? 40 : 28, 8); ctx.fill();
+      text(toast.text, M.x + M.w / 2, M.y + 44, "800 14px system-ui, sans-serif", toast.good ? "#b8ffb8" : "#ffb0a0", "center");
+      if (toast.sub) text(toast.sub, M.x + M.w / 2, M.y + 60, "600 12px system-ui, sans-serif", "#d8e8d8", "center");
+      ctx.globalAlpha = 1;
+    }
+    ctx.shadowBlur = 0; ctx.restore();
+    const v = ctx.createRadialGradient(M.x + M.w / 2, M.y + M.h / 2, M.h * 0.4, M.x + M.w / 2, M.y + M.h / 2, M.w * 0.62);
+    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.35)"); ctx.fillStyle = v; ctx.save(); rr(M.x, M.y, M.w, M.h, 8); ctx.clip(); ctx.fillRect(M.x, M.y, M.w, M.h); ctx.restore();
+  }
+  function button(b, label, sub, opts = {}) {
+    const hot = opts.on, col = opts.color || "#9dff9a";
+    const g = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
+    g.addColorStop(0, opts.fill ? opts.fill : hot ? "#24462c" : "#1c2621"); g.addColorStop(1, opts.fill ? opts.fill2 : hot ? "#16301d" : "#121a16");
+    ctx.fillStyle = g; rr(b.x, b.y, b.w, b.h, 9); ctx.fill();
+    ctx.strokeStyle = hot ? col : "rgba(200,240,210,0.18)"; ctx.lineWidth = hot ? 2 : 1; rr(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, 9); ctx.stroke();
+    if (opts.icon) { opts.icon(b.x + 15, b.y + b.h / 2); }
+    const cx = opts.icon ? b.x + 28 : b.x + b.w / 2, al = opts.icon ? "left" : "center";
+    ctx.textBaseline = "middle";
+    if (sub) { text(label, cx, b.y + b.h / 2 - 8, "800 13px system-ui, sans-serif", opts.text || (hot ? col : "#e6f4e8"), al); text(sub, cx, b.y + b.h / 2 + 9, "600 12px system-ui, sans-serif", "#a9c4b0", al); }
+    else text(label, cx, b.y + b.h / 2 + 1, opts.big ? "900 16px system-ui, sans-serif" : "800 13px system-ui, sans-serif", opts.text || (hot ? col : "#e6f4e8"), al);
+    if (opts.act) buttons.push({ ...b, act: opts.act });
+  }
+  const ICONS = {
+    sparito: (x, y) => { ctx.setLineDash([3, 3]); ctx.strokeStyle = "#9dff9a"; ctx.lineWidth = 1.6; ctx.strokeRect(x - 7, y - 7, 14, 14); ctx.setLineDash([]); },
+    comparso: (x, y) => { ctx.fillStyle = "#9dff9a"; ctx.fillRect(x - 7, y - 1.5, 14, 3); ctx.fillRect(x - 1.5, y - 7, 3, 14); },
+    spostato: (x, y) => { ctx.strokeStyle = "#9dff9a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.lineTo(x + 8, y); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x + 8, y); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x - 8, y); ctx.lineTo(x - 4, y + 4); ctx.stroke(); },
+    cambiato: (x, y) => { ctx.strokeStyle = "#9dff9a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 6, 0.3, Math.PI * 1.7); ctx.stroke(); ctx.fillStyle = "#9dff9a"; ctx.beginPath(); ctx.moveTo(x + 7, y - 6); ctx.lineTo(x + 7, y + 1); ctx.lineTo(x + 1, y - 3); ctx.fill(); },
+    luce: (x, y) => { ctx.fillStyle = "#e9ff9a"; ctx.beginPath(); ctx.arc(x, y - 2, 5.5, 0, TAU); ctx.fill(); ctx.fillRect(x - 3, y + 3, 6, 4); },
+    presenza: (x, y) => { ctx.fillStyle = "#0a140c"; ctx.beginPath(); ctx.arc(x, y - 3, 7, Math.PI, 0); ctx.lineTo(x + 7, y + 8); ctx.lineTo(x - 7, y + 8); ctx.fill(); ctx.strokeStyle = "#9dff9a"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = "#c8ffc8"; ctx.fillRect(x - 4, y - 3, 2.5, 2.5); ctx.fillRect(x + 1.5, y - 3, 2.5, 2.5); },
+  };
+  function drawPanel() {
+    const c = L.clock, land = W > H;
+    // clock and unrest meter
+    ctx.textBaseline = "middle"; ctx.shadowColor = "rgba(120,255,140,0.7)"; ctx.shadowBlur = 8;
+    text(clockText(true), c.x + (land ? 0 : 4), c.y + 18, "900 30px ui-monospace, 'Courier New', monospace", "#b8ffb8");
+    ctx.shadowBlur = 0;
+    const ask = `Cosa c'è di strano qui?`;
+    const sub = picking ? ask : phase === "tour" ? "prima del turno" : `turno fino alle 06:00`;
+    text(sub, c.x + (land ? 0 : 4), c.y + 42, picking ? "800 12px system-ui, sans-serif" : "600 12px system-ui, sans-serif", picking ? "#ffd25a" : "#a9c4b0");
+    const mx = land ? L.clock.x : c.x + 194, my = land ? 314 : c.y + 16;
+    text("Inquietudine", mx, my, "700 12px system-ui, sans-serif", "#a9c4b0");
+    const n = openCount(), max = diff.maxOpen;
+    for (let i = 0; i < max; i++) {
+      const x = mx + i * 22, y = my + 22, on = i < n, crit = n >= max - 1;
+      ctx.fillStyle = on ? (crit ? "#ff6a5a" : "#ffd25a") : "#26302a";
+      if (on && crit) { ctx.shadowColor = "#ff6a5a"; ctx.shadowBlur = 8 + Math.sin(clock * 8) * 4; }
+      ctx.beginPath(); ctx.arc(x + 7, y, 7, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+    }
+    text(land ? "aperte" : "stranezze aperte", land ? mx + max * 22 + 4 : mx, land ? my + 22 : my + 44, "600 12px system-ui, sans-serif", "#7f9a88");
+    if (land) { // under the monitor: hints
+      const msg = phase === "tour" ? "Giro di ricognizione: ricorda com'è ogni stanza!" : hintT > 0 ? "Cambia telecamera, cerca le differenze, poi SEGNALA" : `Risolte ${resolved} · Sbagli ${wrongs}`;
+      text(msg, L.meter.x, L.meter.y + 18, "700 13px system-ui, sans-serif", "#d8f0dc");
+      text(touchMode ? "Tocca una telecamera per cambiare stanza" : "Clic o 1–6 telecamere · S segnala · P pausa", L.meter.x, L.meter.y + 38, "600 12px system-ui, sans-serif", "#7f9a88");
+    }
+    // camera buttons or the kinds of oddity
+    if (picking) {
+      TYPES.forEach((t, i) => button(L.cams[i], t.label, null, { icon: ICONS[t.id], act: () => report(t.id) }));
+      button(L.act, "ANNULLA", null, { act: () => { picking = false; sfx.open(); } });
+    } else {
+      ROOMS.forEach((r, i) => button(L.cams[i], `CAM ${i + 1}`, r.short, { on: i === cam, act: () => setCam(i) }));
+      if (phase === "tour") button(L.act, tourIdx >= 5 ? "INIZIA IL TURNO ▸" : "AVANTI ▸", null, { big: true, fill: "#9dff9a", fill2: "#5fc46a", text: "#06210f", act: () => nextTour() });
+      else {
+        const off = glitch > 0 || reboot > 0 || losing > 0;
+        button(L.act, "SEGNALA STRANEZZA", null, { big: true, fill: off ? "#3a3a3a" : "#ffd25a", fill2: off ? "#2a2a2a" : "#c8961e", text: off ? "#888" : "#2a1a02", act: off ? null : () => { picking = true; sfx.open(); } });
+      }
+    }
+    if (!land) {
+      const msg = phase === "tour" ? "Giro di ricognizione: ricorda com'è ogni stanza!" : hintT > 0 ? "Cambia telecamera, cerca le differenze, poi SEGNALA" : `Risolte ${resolved} · Sbagli ${wrongs}`;
+      text(msg, 180, 556, "700 13px system-ui, sans-serif", "#d8f0dc", "center");
+      text(phase === "tour" ? "poi le stanze cominceranno a… cambiare" : "Attenzione: ogni segnalazione sbagliata costa " + WRONG + " punti", 180, 580, "600 12px system-ui, sans-serif", "#7f9a88", "center");
+    }
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#111a16"); bg.addColorStop(1, "#070c0a"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const lamp = ctx.createRadialGradient(W * 0.3, H * 0.4, 10, W * 0.3, H * 0.4, W * 0.7); lamp.addColorStop(0, "rgba(90,200,120,0.09)"); lamp.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = lamp; ctx.fillRect(0, 0, W, H);
+    buttons = [];
+    ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    text("Il Guardiano Notturno", 12, 20, "italic 800 15px Georgia, serif", "#9dff9a");
+    if (state === "play" || state === "paused" || state === "over") {
+      text(`Punti ${nf(score)}`, W - (touchMode ? 62 : 12), 20, "800 13px system-ui, sans-serif", "#e6f4e8", "right");
+    }
+    drawMonitor();
+    if (state !== "menu") drawPanel();
+    else { // behind the title screen: the panel without buttons
+      ROOMS.forEach((r, i) => button(L.cams[i], `CAM ${i + 1}`, r.short, { on: i === cam }));
+    }
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    // iniziali.js finds "Record:" in the menus and adds the initials next to it
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(
+      `<h1>IL GUARDIANO <span>NOTTURNO</span></h1>
+       <p>Turno di notte al Museo Civico, da mezzanotte alle sei. Sei telecamere, un monitor verde e tante cose che di notte… cambiano.</p>
+       <p class="muted help">Prima del turno fai il giro delle sale: ricorda com'è ogni stanza. Poi, quando vedi qualcosa di strano (un oggetto sparito o comparso, spostato o cambiato, una luce accesa, una presenza) premi <b>Segnala</b> e scegli il tipo. Se le stranezze aperte si accumulano, il museo si sveglia.</p>
+       <p class="muted help">${touchMode ? "Tocca le telecamere per cambiare stanza." : "Clic o tasti 1–6 per le telecamere · S per segnalare · P pausa."}</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>COMINCIA IL TURNO</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; picking = false; if (audioCtx) audioCtx.suspend(); showOverlay(`<h2>PAUSA</h2><p class="muted">Le statue restano immobili. Per ora.</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; if (audioCtx) audioCtx.resume(); overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  // "Termina partita" in the pause menu: end the night the usual way
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; if (audioCtx) audioCtx.resume(); overlay.classList.add("hidden"); gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-start]")) { startGame(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input: keyboard, mouse and touch ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (state !== "play") return;
+    const p = toCanvas(e);
+    const b = buttons.find((b) => b.act && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+    if (b) { b.act(); return; }
+    // a tap on the monitor during the tour moves on
+    if (phase === "tour" && p.x >= L.M.x && p.x <= L.M.x + L.M.w && p.y >= L.M.y && p.y <= L.M.y + L.M.h) nextTour();
+  });
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if (state === "play" && picking && e.key === "Escape") { picking = false; return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state !== "play" || losing) return;
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= 6) { if (picking) report(TYPES[n - 1].id); else setCam(n - 1); return; }
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); setCam((cam + (e.key === "ArrowRight" ? 1 : 5)) % 6); return; }
+    if (e.key === "s" || e.key === "S" || e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (phase === "tour") nextTour();
+      else if (!(glitch > 0 || reboot > 0)) { picking = !picking; sfx.open(); }
+    }
+  });
+  // the first real touch switches to touch play (pause button, touch hints)
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000)); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resetMuseum();
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="guardiano-best-" data-kind="score"></script>
+</body>
+</html>

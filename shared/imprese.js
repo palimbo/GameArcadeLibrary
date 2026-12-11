@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "guardiano-best-": [   // guardiano-notturno
+      { id: "occhio", name: "Occhio di falco", desc: "arriva alle 6:00 senza segnalazioni sbagliate, con almeno 5 stranezze risolte" },
+      { id: "veterano", name: "Turno da veterano", desc: "arriva alle 6:00 a Difficile" },
+      { id: "lampo", name: "Lampo", desc: "risolvi una stranezza entro 3 secondi dalla sua comparsa" },
+    ],
     "composit-best-": [   // il-compositore
       { id: "capolavoro", name: "Capolavoro", desc: "consegna un brano con tutte le regole rispettate e bellezza 100" },
       { id: "ovazione", name: "Ovazione", desc: "a Normale o Difficile, rispetta tutte le regole in tutte e 5 le richieste" },
