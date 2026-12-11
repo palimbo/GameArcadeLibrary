@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "goban-best-": [   // go-pietre-e-territori
+      { id: "dieci-catture", name: "Mani svelte", desc: "cattura 10 pietre in una partita" },
+      { id: "vittoria-difficile", name: "Il maestro s'inchina", desc: "vinci una partita a Difficile" },
+      { id: "margine-venti", name: "Territorio sconfinato", desc: "vinci con almeno 20 punti di margine" },
+    ],
     "catena-best-": [   // catena-di-parole
       { id: "catena10", name: "Catena d'oro", desc: "scrivi 10 parole di fila senza perdere un cuore" },
       { id: "parolona", name: "Parolona", desc: "scrivi una parola di almeno 10 lettere" },

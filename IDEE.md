@@ -4,21 +4,21 @@ Le idee proposte e non ancora fatte. Quando un gioco nasce, si sposta nell'elenc
 
 ## Categorie nuove
 
+Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (guidare un tram, fare il fornaio), **Musica** (strumenti da suonare), **Bambini piccoli** (giochi da 3–5 anni senza lettere).
+
+## Altre idee per le categorie nuove
+
 ### 🌱 Relax
-Niente tempo che scade e niente punti persi, solo calma.
-- **Il Giardino Zen**: rastrelli la sabbia, sistemi pietre, muschio e lanterne; il giardino resta salvato e cambia con le stagioni.
-- **Acquario**: pulisci, sfami e decori una vasca; i pesci crescono anche a gioco chiuso e ne arrivano di nuovi.
+- **Il Faro di Notte**: accendi le luci di un porto mentre le barche rientrano.
+- **Puzzle di Nuvole**: ricomponi un cielo al tramonto, pezzo per pezzo, senza tempo.
 
 ### 🔤 Parole
-Una categoria da riempire subito con giochi che ci sono già: *Cinque Lettere*, *Pioggia di Parole*, *Sillabe in Disordine*, *Crucipuzzle*, *Mongolfiera*. Poi giochi nuovi, per esempio:
-- **Il Paroliere del Borgo**: forma parole con le lettere di una griglia prima che finisca la clessidra.
-- **Catena di Parole**: ogni parola comincia con la fine della precedente.
+- **L'Anagramma del Postino**: rimetti in ordine le lettere dei biglietti prima che passi il postino.
+- **Rime Baciate**: completa la filastrocca con la parola che fa rima.
 
 ### ♟️ Giochi da tavolo
-Da riempire con quelli che ci sono già: *Dama*, *Scacchi*, *Reversi*, *Mancala*, *Filetto*, *Tavola Reale*, *Gioco dell'Oca*, *Domino*. Poi:
-- **Il Mulino Grande** o altri classici della tradizione che mancano.
-
-## Altre idee per le categorie appena nate
+- **Nove Buche** o **Morra cinese a carte**, piccoli classici della tradizione.
+- **Corsa delle Pedine**: il gioco di percorso con quattro pedine e il dado, contro tre avversari.
 
 ### 🔎 Gialli e misteri
 - **Il Ladro di Quadri**: confronta due foto della stessa sala del museo e trova cosa è cambiato.
@@ -39,3 +39,8 @@ Da riempire con quelli che ci sono già: *Dama*, *Scacchi*, *Reversi*, *Mancala*
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
 - *Bottega del Mosaico* e *Il Compositore* (Crea e disegna)
+- *Tabelline in Volo* e *L'Italia a Pezzi* (Impara giocando)
+- *La Casa sulla Collina* e *Il Guardiano Notturno* (Brividi)
+- *Il Giardino Zen* e *Bolle e Pinne* (Relax)
+- *Il Paroliere del Borgo* e *Catena di Parole* (Parole)
+- *Dama Cinese* e *Go: Pietre e Territori* (Giochi da tavolo)

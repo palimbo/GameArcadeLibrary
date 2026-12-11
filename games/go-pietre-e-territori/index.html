@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Go: Pietre e Territori</title>
+<style>
+  :root {
+    --bg: #1e1610;
+    --fg: #fbf3e6;
+    --muted: #d9c9b0;
+    --gold: #f2c46a;
+    --red: #ff7a5c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(ellipse at 30% 20%, #4a3422, #160f0a 75%);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; touch-action: none; border-radius: 10px; box-shadow: 0 0 0 2px #5a3e26, 0 12px 44px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 240, 220, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 12px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(28, 19, 12, 0.93);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(44px, 14vw, 72px); font-weight: 900; letter-spacing: 2px; color: var(--gold); line-height: 1;
+    text-shadow: 3px 3px 0 #6a3a14, 0 0 26px rgba(242,196,106,0.35); }
+  #overlay h1 span { display: block; margin-top: 6px; font-size: 0.42em; font-style: italic; letter-spacing: 1px; color: #fff; text-shadow: 2px 2px 0 #6a3a14; }
+  #overlay h2 { font-family: Georgia, serif; font-size: clamp(28px, 8vw, 44px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay p.small { font-size: 13px; }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer; min-height: 42px;
+    border: 2px solid rgba(251,243,230,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay .sizes { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); }
+  #overlay .sizes button { font-size: 13px; padding: 6px 12px; }
+  #overlay .sizes button.on { border-color: var(--gold); color: var(--gold); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a06; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a8742a; }
+  #overlay button.ghost { font-size: 13px; padding: 8px 14px; }
+  #overlay img.fin { width: min(230px, 62vw, 38vh); border-radius: 8px; box-shadow: 0 8px 26px rgba(0,0,0,.5); }
+  #overlay .score { display: grid; grid-template-columns: auto auto; gap: 2px 16px; font-size: 14px; text-align: left; color: var(--muted); }
+  #overlay .score b { color: var(--fg); }
+  @media (max-height: 560px) {
+    #overlay { gap: 7px; }
+    #overlay h1 { font-size: 38px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help { display: none; }
+    #overlay img.fin { width: min(150px, 34vh); }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// BEGIN GoCore: rules of Go (captures, simple ko, no suicide, area scoring) and the MCTS player.
+// It is self-contained: the page runs it on the main thread for the rules and, as text, in a Web Worker for the AI.
+function GoCore() {
+  "use strict";
+  const EMPTY = 0, BLACK = 1, WHITE = 2, EDGE = 3;
+  let seed = ((Date.now() ^ 0x9e3779b9) >>> 0) || 1;
+  function rnd() { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; }
+  function setSeed(s) { seed = (s >>> 0) || 1; }
+  const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+
+  class Board {
+    constructor(n) {
+      this.n = n; const w = this.w = n + 2, S = this.S = w * w;
+      this.c = new Uint8Array(S); this.g = new Int16Array(S); this.nx = new Int16Array(S); this.sz = new Int16Array(S);
+      this.lc = new Int16Array(S); this.ls = new Int32Array(S); this.ls2 = new Int32Array(S);
+      this.emp = new Int16Array(S); this.ep = new Int16Array(S); this.ne = 0;
+      this.d4 = [1, -1, w, -w]; this.dg = [w + 1, w - 1, -w + 1, -w - 1];
+      this.ko = 0; this.cap = [0, 0, 0]; this.last = 0; this.last2 = 0; this.passes = 0; this.toMove = BLACK; this.moves = 0;
+      for (let p = 0; p < S; p++) {
+        const x = p % w, y = (p / w) | 0;
+        if (x === 0 || y === 0 || x === w - 1 || y === w - 1) this.c[p] = EDGE;
+        else { this.ep[p] = this.ne; this.emp[this.ne++] = p; }
+      }
+    }
+    pt(x, y) { return (y + 1) * this.w + x + 1; }
+    xy(p) { return [(p % this.w) - 1, ((p / this.w) | 0) - 1]; }
+    copyFrom(o) {
+      this.c.set(o.c); this.g.set(o.g); this.nx.set(o.nx); this.sz.set(o.sz); this.lc.set(o.lc); this.ls.set(o.ls); this.ls2.set(o.ls2);
+      this.emp.set(o.emp); this.ep.set(o.ep); this.ne = o.ne;
+      this.ko = o.ko; this.cap[1] = o.cap[1]; this.cap[2] = o.cap[2]; this.last = o.last; this.last2 = o.last2;
+      this.passes = o.passes; this.toMove = o.toMove; this.moves = o.moves;
+      return this;
+    }
+    clone() { return new Board(this.n).copyFrom(this); }
+    isAtari(h) { const l = this.lc[h]; return l > 0 && l * this.ls2[h] === this.ls[h] * this.ls[h]; }
+    atariLib(h) { return this.ls[h] / this.lc[h]; }
+    // why a move is not allowed: "" if it is legal
+    whyIllegal(p, col = this.toMove) {
+      if (p === 0) return "";
+      if (this.c[p] !== EMPTY) return "occupato";
+      if (p === this.ko) return "ko";
+      return this.legal(p, col) ? "" : "suicidio";
+    }
+    legal(p, col = this.toMove) {
+      if (p === 0) return true;
+      const c = this.c;
+      if (c[p] !== EMPTY || p === this.ko) return false;
+      for (let i = 0; i < 4; i++) {
+        const q = p + this.d4[i], cq = c[q];
+        if (cq === EMPTY) return true;
+        if (cq === EDGE) continue;
+        const at = this.isAtari(this.g[q]);
+        if (cq === col) { if (!at) return true; } else if (at) return true;
+      }
+      return false;
+    }
+    // a point surrounded by one colour that playouts and the AI never fill
+    isEye(p, col) {
+      const c = this.c;
+      for (let i = 0; i < 4; i++) { const v = c[p + this.d4[i]]; if (v !== col && v !== EDGE) return false; }
+      let bad = 0, edge = 0;
+      for (let i = 0; i < 4; i++) { const v = c[p + this.dg[i]]; if (v === EDGE) edge = 1; else if (v === 3 - col) bad++; }
+      return bad + edge < 2;
+    }
+    // liberties (0, 1 or "2 or more") of the stone played at p; a capture counts as 2
+    libsAfter(p, col) {
+      const c = this.c; let a = -1;
+      for (let i = 0; i < 4; i++) {
+        const q = p + this.d4[i], cq = c[q];
+        if (cq === EMPTY) { if (a < 0) a = q; else if (q !== a) return 2; }
+        else if (cq === 3 - col && this.isAtari(this.g[q])) return 2;
+      }
+      for (let i = 0; i < 4; i++) {
+        const q = p + this.d4[i];
+        if (c[q] !== col) continue;
+        const h = this.g[q]; let s = h;
+        do {
+          for (let j = 0; j < 4; j++) { const r = s + this.d4[j]; if (c[r] === EMPTY && r !== p && r !== a) { if (a < 0) a = r; else return 2; } }
+          s = this.nx[s];
+        } while (s !== h);
+      }
+      return a < 0 ? 0 : 1;
+    }
+    play(p) {
+      const col = this.toMove, opp = 3 - col, c = this.c, g = this.g, lc = this.lc, ls = this.ls, ls2 = this.ls2;
+      this.last2 = this.last; this.last = p; this.moves++; this.toMove = opp;
+      if (p === 0) { this.passes++; this.ko = 0; return 0; }
+      this.passes = 0;
+      const i = this.ep[p], le = this.emp[--this.ne]; this.emp[i] = le; this.ep[le] = i;
+      c[p] = col; g[p] = p; this.nx[p] = p; this.sz[p] = 1; lc[p] = 0; ls[p] = 0; ls2[p] = 0;
+      for (let k = 0; k < 4; k++) {
+        const q = p + this.d4[k], cq = c[q];
+        if (cq === EMPTY) { lc[p]++; ls[p] += q; ls2[p] += q * q; }
+        else if (cq !== EDGE) { const h = g[q]; lc[h]--; ls[h] -= p; ls2[h] -= p * p; }
+      }
+      for (let k = 0; k < 4; k++) { const q = p + this.d4[k]; if (c[q] === col && g[q] !== g[p]) this.merge(g[p], g[q]); }
+      let captured = 0, capPt = 0;
+      for (let k = 0; k < 4; k++) {
+        const q = p + this.d4[k];
+        if (c[q] === opp && lc[g[q]] === 0) { captured += this.remove(g[q]); capPt = q; }
+      }
+      const h = g[p];
+      this.ko = captured === 1 && this.sz[h] === 1 && lc[h] === 1 ? capPt : 0;
+      this.cap[col] += captured;
+      return captured;
+    }
+    merge(a, b) {
+      if (this.sz[a] < this.sz[b]) { const t = a; a = b; b = t; }
+      let s = b; do { this.g[s] = a; s = this.nx[s]; } while (s !== b);
+      const t = this.nx[a]; this.nx[a] = this.nx[b]; this.nx[b] = t;
+      this.sz[a] += this.sz[b]; this.lc[a] += this.lc[b]; this.ls[a] += this.ls[b]; this.ls2[a] += this.ls2[b];
+    }
+    remove(h) {
+      const c = this.c; let s = h, n = 0;
+      do { c[s] = EMPTY; this.ep[s] = this.ne; this.emp[this.ne++] = s; n++; s = this.nx[s]; } while (s !== h);
+      s = h;
+      do {
+        for (let k = 0; k < 4; k++) {
+          const q = s + this.d4[k], cq = c[q];
+          if (cq === BLACK || cq === WHITE) { const hq = this.g[q]; this.lc[hq]++; this.ls[hq] += s; this.ls2[hq] += s * s; }
+        }
+        s = this.nx[s];
+      } while (s !== h);
+      return n;
+    }
+    // builds the board from a list of n*n colours (row by row), without captures
+    setup(cells, toMove = BLACK, ko = 0) {
+      const n = this.n, c = this.c;
+      this.ne = 0;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const p = this.pt(x, y); c[p] = cells[y * n + x]; this.g[p] = 0;
+        if (c[p] === EMPTY) { this.ep[p] = this.ne; this.emp[this.ne++] = p; }
+      }
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const p = this.pt(x, y), col = c[p];
+        if ((col !== BLACK && col !== WHITE) || this.g[p]) continue;
+        // flood the group, linking its stones in a ring
+        const stack = [p], list = []; this.g[p] = p;
+        while (stack.length) {
+          const s = stack.pop(); list.push(s);
+          for (let k = 0; k < 4; k++) { const q = s + this.d4[k]; if (c[q] === col && !this.g[q]) { this.g[q] = p; stack.push(q); } }
+        }
+        let lcount = 0, lsum = 0, lsum2 = 0;
+        for (let i = 0; i < list.length; i++) {
+          const s = list[i]; this.nx[s] = list[(i + 1) % list.length];
+          for (let k = 0; k < 4; k++) { const q = s + this.d4[k]; if (c[q] === EMPTY) { lcount++; lsum += q; lsum2 += q * q; } }
+        }
+        this.sz[p] = list.length; this.lc[p] = lcount; this.ls[p] = lsum; this.ls2[p] = lsum2;
+      }
+      this.toMove = toMove; this.ko = ko; this.passes = 0; this.last = 0; this.last2 = 0;
+      return this;
+    }
+    cells() { const n = this.n, out = new Uint8Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) out[y * n + x] = this.c[this.pt(x, y)]; return out; }
+    group(p) { const out = []; if (this.c[p] !== BLACK && this.c[p] !== WHITE) return out; const h = this.g[p]; let s = h; do { out.push(s); s = this.nx[s]; } while (s !== h); return out; }
+    liberties(p) {
+      const set = new Set();
+      for (const s of this.group(p)) for (let k = 0; k < 4; k++) { const q = s + this.d4[k]; if (this.c[q] === EMPTY) set.add(q); }
+      return [...set];
+    }
+    // quick count at the end of a playout: stones plus empty points touching a single colour; black minus white
+    scoreSimple(own) {
+      const c = this.c, n = this.n; let s = 0;
+      for (let y = 1; y <= n; y++) for (let x = 1; x <= n; x++) {
+        const p = y * this.w + x; let v = c[p];
+        if (v === EMPTY) {
+          let m = 0;
+          for (let k = 0; k < 4; k++) { const q = c[p + this.d4[k]]; if (q === BLACK || q === WHITE) m |= q; }
+          v = m === 3 ? 0 : m;
+        }
+        if (v === BLACK) { s++; if (own) own[p]++; } else if (v === WHITE) { s--; if (own) own[p]--; }
+      }
+      return s;
+    }
+    // area scoring (Chinese): living stones plus empty regions that touch only one colour.
+    // dead: a Uint8Array of points whose stones are taken off before counting
+    areaScore(dead) {
+      const S = this.S, c = new Uint8Array(this.c), owner = new Uint8Array(S);
+      if (dead) for (let p = 0; p < S; p++) if (dead[p] && (c[p] === BLACK || c[p] === WHITE)) c[p] = EMPTY;
+      let black = 0, white = 0, bStones = 0, wStones = 0;
+      const seen = new Uint8Array(S);
+      for (let p = 0; p < S; p++) {
+        if (c[p] === BLACK) { black++; bStones++; owner[p] = BLACK; }
+        else if (c[p] === WHITE) { white++; wStones++; owner[p] = WHITE; }
+      }
+      for (let p = 0; p < S; p++) {
+        if (c[p] !== EMPTY || seen[p]) continue;
+        const region = [], stack = [p]; let touch = 0; seen[p] = 1;
+        while (stack.length) {
+          const s = stack.pop(); region.push(s);
+          for (let k = 0; k < 4; k++) {
+            const q = s + this.d4[k], v = c[q];
+            if (v === EMPTY) { if (!seen[q]) { seen[q] = 1; stack.push(q); } } else if (v === BLACK || v === WHITE) touch |= v;
+          }
+        }
+        if (touch === BLACK || touch === WHITE) {
+          for (const s of region) owner[s] = touch;
+          if (touch === BLACK) black += region.length; else white += region.length;
+        }
+      }
+      return { black, white, bStones, wStones, bTerr: black - bStones, wTerr: white - wStones, owner };
+    }
+  }
+
+  // ---------- 3×3 patterns around the last move (playouts and priors) ----------
+  // X and O are the two colours, x = not X, o = not O, . empty, # edge, ? anything
+  const PAT_SRC = [
+    ["XOX", "...", "???"], ["XO.", "...", "?.?"], ["XO?", "X..", "x.?"], [".O.", "X..", "..."],
+    ["XO?", "O.o", "?o?"], ["XO?", "O.X", "???"], ["?X?", "O.O", "ooo"], ["OX?", "o.O", "???"],
+    ["X.?", "O.?", "##?"], ["OX?", "X.O", "###"], ["?X?", "x.O", "###"], ["?XO", "x.x", "###"], ["?OX", "X.O", "###"],
+  ];
+  const pat3 = new Uint8Array(65536);
+  (function buildPatterns() {
+    // neighbour order: NW N NE W E SW S SE (2 bits each: 0 empty, 1 black, 2 white, 3 edge)
+    const cellsRC = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+    const syms = [];
+    for (let r = 0; r < 4; r++) for (let f = 0; f < 2; f++) syms.push([r, f]);
+    const tr = (y, x, r, f) => { if (f) x = -x; for (let i = 0; i < r; i++) { const t = y; y = x; x = -t; } return [y, x]; };
+    const opts = (ch, swap) => {
+      if (swap) ch = { X: "O", O: "X", x: "o", o: "x" }[ch] || ch;
+      switch (ch) {
+        case ".": return [0]; case "#": return [3]; case "?": return [0, 1, 2, 3];
+        case "X": return [1]; case "O": return [2]; case "x": return [0, 2, 3]; case "o": return [0, 1, 3];
+      }
+      return [0];
+    };
+    for (const src of PAT_SRC) for (const [r, f] of syms) for (const swap of [0, 1]) {
+      const choices = cellsRC.map(([y, x]) => { const [sy, sx] = tr(y, x, r, f); return opts(src[sy + 1][sx + 1], swap); });
+      const rec = (i, code) => {
+        if (i === 8) { pat3[code] = 1; return; }
+        for (const v of choices[i]) rec(i + 1, code | (v << (2 * i)));
+      };
+      rec(0, 0);
+    }
+  })();
+  function patCode(b, p) {
+    const c = b.c, w = b.w;
+    return c[p - w - 1] | (c[p - w] << 2) | (c[p - w + 1] << 4) | (c[p - 1] << 6) | (c[p + 1] << 8) | (c[p + w - 1] << 10) | (c[p + w] << 12) | (c[p + w + 1] << 14);
+  }
+  const matchPat = (b, p) => pat3[patCode(b, p)] === 1;
+
+  // ---------- Playouts ----------
+  function captureMove(b, around) {
+    const col = b.toMove, opp = 3 - col, c = b.c;
+    if (!around) return 0;
+    // capture an enemy group in atari next to the last move
+    for (let k = -1; k < 4; k++) {
+      const q = k < 0 ? around : around + b.d4[k];
+      if (c[q] === opp) { const h = b.g[q]; if (b.isAtari(h)) { const l = b.atariLib(h); if (b.legal(l, col)) return l; } }
+    }
+    // save an own group in atari by extending
+    for (let k = 0; k < 4; k++) {
+      const q = around + b.d4[k];
+      if (c[q] === col) { const h = b.g[q]; if (b.isAtari(h)) { const l = b.atariLib(h); if (b.legal(l, col) && b.libsAfter(l, col) >= 2) return l; } }
+    }
+    return 0;
+  }
+  const NB8 = (w) => [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1];
+  function patternMove(b) {
+    const p0 = b.last; if (!p0) return 0;
+    const col = b.toMove, nb = b.nb8 || (b.nb8 = NB8(b.w)), start = (rnd() * 8) | 0;
+    for (let i = 0; i < 8; i++) {
+      const p = p0 + nb[(start + i) & 7];
+      if (b.c[p] !== EMPTY || !matchPat(b, p)) continue;
+      if (b.legal(p, col) && !b.isEye(p, col) && b.libsAfter(p, col) >= 2) return p;
+    }
+    return 0;
+  }
+  function randomMove(b) {
+    const col = b.toMove, ne = b.ne; if (!ne) return 0;
+    const start = (rnd() * ne) | 0;
+    for (let i = 0; i < ne; i++) {
+      const p = b.emp[(start + i) % ne];
+      if (b.legal(p, col) && !b.isEye(p, col) && b.libsAfter(p, col) >= 2) return p;
+    }
+    return 0;
+  }
+  function playoutMove(b) {
+    let m = 0;
+    if (rnd() < 0.9) { m = captureMove(b, b.last); if (!m && b.last2) m = captureMove(b, b.last2); if (m) return m; }
+    if (rnd() < 0.9) { m = patternMove(b); if (m) return m; }
+    return randomMove(b);
+  }
+  function playout(b, amaf, own) {
+    const max = b.n * b.n * 3;
+    while (b.passes < 2 && b.moves < max) {
+      const p = playoutMove(b);
+      if (p && amaf && !amaf[p]) amaf[p] = b.toMove;
+      b.play(p);
+    }
+    return b.scoreSimple(own);
+  }
+
+  // ---------- Monte Carlo tree search with RAVE and priors ----------
+  const RAVE_EQ = 3000, EXPLORE = 0;
+  function Node(move) { this.move = move; this.n = 0; this.w = 0; this.v = 0; this.an = 0; this.aw = 0; this.ch = null; }
+  function expand(node, b) {
+    const col = b.toMove, opp = 3 - col, c = b.c, ch = [], n = b.n;
+    let stones = 0; for (let i = 0; i < b.S; i++) if (c[i] === BLACK || c[i] === WHITE) stones++;
+    for (let i = 0; i < b.ne; i++) {
+      const p = b.emp[i];
+      if (!b.legal(p, col) || b.isEye(p, col)) continue;
+      const nd = new Node(p); let pn = 10, pw = 5, cap = 0, esc = false;
+      for (let k = 0; k < 4; k++) {
+        const q = p + b.d4[k];
+        if (c[q] === opp && b.isAtari(b.g[q])) cap += b.sz[b.g[q]];
+        else if (c[q] === col && b.isAtari(b.g[q])) esc = true;
+      }
+      const la = b.libsAfter(p, col);
+      if (cap) { pn += 30; pw += 30 + Math.min(cap, 5) * 4; }
+      else if (la <= 1) pn += 15;
+      if (esc && la >= 2) { pn += 15; pw += 15; }
+      if (b.last && matchPat(b, p)) { pn += 10; pw += 10; }
+      const [x, y] = b.xy(p), line = Math.min(x, y, n - 1 - x, n - 1 - y);
+      if (stones < n * 2) {
+        // empty board: avoid the first two lines, like the third and fourth
+        let near = false;
+        for (let dy = -3; dy <= 3 && !near; dy++) for (let dx = -3; dx <= 3; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx >= 0 && yy >= 0 && xx < n && yy < n && Math.abs(dx) + Math.abs(dy) <= 3 && (c[b.pt(xx, yy)] === BLACK || c[b.pt(xx, yy)] === WHITE)) { near = true; break; }
+        }
+        if (!near) { if (line === 0) pn += 15; else if (line === 1) pn += 10; else { pn += 10; pw += 10; } }
+      } else if (line === 0 && !cap && !esc) pn += 4;
+      nd.n = pn; nd.w = pw; ch.push(nd);
+    }
+    if (!ch.length) { const nd = new Node(0); nd.n = 10; nd.w = 5; ch.push(nd); }
+    node.ch = ch;
+  }
+  function select(node) {
+    let best = null, bv = -1;
+    const ch = node.ch, lnN = Math.log(node.v + 1);
+    for (let i = 0; i < ch.length; i++) {
+      const d = ch[i]; let val = d.w / d.n;
+      if (d.an > 0) { const beta = d.an / (d.an + d.n + d.n * d.an / RAVE_EQ); val = beta * (d.aw / d.an) + (1 - beta) * val; }
+      val += EXPLORE * Math.sqrt(lnN / (d.v + 1)) + rnd() * 1e-4;
+      if (val > bv) { bv = val; best = d; }
+    }
+    return best;
+  }
+  function search(rb, komi, opts) {
+    const root = new Node(-1); expand(root, rb);
+    const S = rb.S, b = new Board(rb.n), amaf = new Uint8Array(S), own = new Float32Array(S);
+    const path = [], toMove = [];
+    const t0 = now(), tmax = (opts.time || 1) * 1000, maxSims = opts.playouts || 1e9;
+    let sims = 0; const scoreScale = rb.n * 1.5;
+    while (sims < maxSims) {
+      if ((sims & 15) === 0 && now() - t0 > tmax) break;
+      b.copyFrom(rb); amaf.fill(0);
+      path.length = 0; toMove.length = 0;
+      let node = root; path.push(root); toMove.push(b.toMove);
+      while (node.ch) {
+        if (node.v >= 1 || node === root) {
+          const d = select(node), col = b.toMove;
+          if (d.move > 0 && !amaf[d.move]) amaf[d.move] = col;
+          b.play(d.move); node = d; path.push(d); toMove.push(b.toMove);
+          if (b.passes >= 2) break;
+        } else break;
+      }
+      if (!node.ch && node.v >= 1 && b.passes < 2) {
+        expand(node, b);
+        const d = select(node), col = b.toMove;
+        if (d.move > 0 && !amaf[d.move]) amaf[d.move] = col;
+        b.play(d.move); node = d; path.push(d); toMove.push(b.toMove);
+      }
+      const res = b.passes >= 2 ? b.scoreSimple(own) : playout(b, amaf, own);
+      // mostly the win, a little the margin: a won game still prefers the bigger win
+      const m = res - komi, bw = (m > 0 ? 0.9 : 0) + 0.05 + 0.05 * Math.tanh(m / scoreScale);
+      for (let i = 0; i < path.length; i++) {
+        const nd = path[i];
+        nd.v++;
+        if (i > 0) { nd.n++; nd.w += toMove[i - 1] === BLACK ? bw : 1 - bw; }
+        if (nd.ch) {
+          const col = toMove[i], win = col === BLACK ? bw : 1 - bw;
+          for (let j = 0; j < nd.ch.length; j++) { const d = nd.ch[j]; if (d.move > 0 && amaf[d.move] === col) { d.an++; d.aw += win; } }
+        }
+      }
+      sims++;
+    }
+    return { root, own, sims, ms: now() - t0 };
+  }
+
+  // the AI's move: { move, wr (win rate for the side to move), sims, est (estimated margin for the side to move) }
+  function genmove(rb, komi, opts) {
+    const col = rb.toMove, n = rb.n;
+    const r = search(rb, komi, opts), ch = r.root.ch.slice().sort((a, b) => b.v - a.v);
+    const sims = Math.max(1, r.sims);
+    // the score if the game ended now: stones the playouts give to the other side are dead
+    const dead = deadFromOwn(rb, r.own, sims), sc = rb.areaScore(dead);
+    let settled = true;
+    for (let y = 0; y < n && settled; y++) for (let x = 0; x < n; x++) {
+      const p = rb.pt(x, y), o = r.own[p] / sims;
+      if (Math.abs(o) < 0.7 || sc.owner[p] !== (o > 0 ? BLACK : WHITE)) { settled = false; break; }
+    }
+    const est = (col === BLACK ? 1 : -1) * (sc.black - sc.white - komi);
+    let pick = ch[0];
+    const wr = pick.v ? pick.w / pick.n : 0.5;
+    if (opts.gentle && ch.length > 1) {
+      // the easy AI: picks among the good moves, now and then a weaker one
+      const pool = ch.filter((d) => d.v >= ch[0].v * 0.3).slice(0, 5);
+      if (rnd() < opts.gentle) pick = ch[Math.min(ch.length - 1, 1 + ((rnd() * Math.min(6, ch.length - 1)) | 0))];
+      else { let tot = 0; for (const d of pool) tot += d.v * d.v; let t = rnd() * tot; for (const d of pool) { t -= d.v * d.v; if (t <= 0) { pick = d; break; } } }
+    }
+    const oppPassed = rb.moves > 0 && rb.last === 0;
+    let move = pick.move;
+    if (move === 0) move = 0;
+    else if (oppPassed && (est > 0 || wr < 0.15)) move = 0;
+    else if (settled) move = 0;
+    else if (wr < 0.03 && rb.moves > n * n) move = 0;
+    return { move, wr, sims: r.sims, ms: r.ms, est };
+  }
+
+  function deadFromOwn(rb, own, k) {
+    const S = rb.S, dead = new Uint8Array(S), done = new Uint8Array(S);
+    for (let p = 0; p < S; p++) {
+      const v = rb.c[p];
+      if ((v !== BLACK && v !== WHITE) || done[p]) continue;
+      const grp = rb.group(p); let sum = 0;
+      for (const s of grp) { done[s] = 1; sum += own[s] / k; }
+      const avg = sum / grp.length;
+      if ((v === BLACK && avg < 0) || (v === WHITE && avg > 0)) for (const s of grp) dead[s] = 1;
+    }
+    return dead;
+  }
+  // stones that the playouts give to the other colour: proposed as dead at the end of the game
+  function estimateDead(rb, playouts) {
+    const S = rb.S, own = new Float32Array(S), b = new Board(rb.n);
+    const k = playouts || 600;
+    for (let i = 0; i < k; i++) { b.copyFrom(rb); b.passes = 0; playout(b, null, own); }
+    return { dead: deadFromOwn(rb, own, k), own: Array.from(own, (x) => x / k) };
+  }
+
+  return { EMPTY, BLACK, WHITE, EDGE, Board, genmove, estimateDead, search, playout, setSeed, rnd, matchPat };
+}
+// END GoCore
+
+// The game page: goban, stones, tutorial, menus. Hall conventions as in the template:
+// records "goban-best-<difficulty>", difficulties facile / normale / difficile, menus in #overlay with
+// [data-start] and [data-resume], "sala:termina" ends the game (as a resignation), feats with "sala:impresa".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const nd = (x) => (Math.round(x * 10) / 10).toLocaleString("it-IT");
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const core = GoCore();
+  const { Board, BLACK, WHITE, EMPTY } = core;
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "IA gentile · goban 7×7 o 9×9 · komi 0,5", mult: 1, komi: 0.5, opts: { time: 0.25, playouts: 200, gentle: 0.4 } },
+    normale:   { label: "NORMALE",   color: "#f2c46a", desc: "goban 9×9 · komi 7,5", mult: 2, komi: 7.5, opts: { time: 0.7, playouts: 4000 } },
+    difficile: { label: "DIFFICILE", color: "#ff7a5c", desc: "l'IA al massimo · goban 9×9 · komi 7,5", mult: 3, komi: 7.5, opts: { time: 1.3, playouts: 60000 } },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "goban-difficulty", SIZE_KEY = "goban-size", TUT_KEY = "goban-tutorial";
+  const bestKey = (id) => `goban-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+  let easySize = load(SIZE_KEY) === "9" ? 9 : 7;
+  const boardSize = () => (difficulty === "facile" ? easySize : 9);
+
+  // ---------- AI in a Web Worker (built from the GoCore source) ----------
+  let worker = null, aiSeq = 0;
+  const pendingReq = new Map();
+  try {
+    const src = `${GoCore.toString()}
+const core = GoCore();
+onmessage = (e) => {
+  const m = e.data, b = new core.Board(m.n).setup(m.cells, m.toMove, m.ko);
+  b.last = m.last; b.last2 = m.last2; b.moves = m.moves; b.passes = m.passes;
+  if (m.type === "think") { const r = core.genmove(b, m.komi, m.opts); postMessage({ id: m.id, type: "think", move: r.move, wr: r.wr, sims: r.sims }); }
+  else { const r = core.estimateDead(b, m.playouts); postMessage({ id: m.id, type: "dead", dead: Array.from(r.dead) }); }
+};`;
+    worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    worker.onmessage = (e) => { pendingReq.delete(e.data.id); onAI(e.data); };
+    worker.onerror = () => { worker = null; for (const m of pendingReq.values()) runLocal(m); pendingReq.clear(); };
+  } catch { worker = null; }
+  function boardMsg(b) { return { n: b.n, cells: b.cells(), toMove: b.toMove, ko: b.ko, last: b.last, last2: b.last2, moves: b.moves, passes: b.passes }; }
+  function runLocal(m) {
+    // no worker: think on the page, with a shorter budget
+    setTimeout(() => {
+      const b = new Board(m.n).setup(m.cells, m.toMove, m.ko);
+      b.last = m.last; b.last2 = m.last2; b.moves = m.moves; b.passes = m.passes;
+      if (m.type === "think") { const r = core.genmove(b, m.komi, { ...m.opts, time: Math.min(0.4, m.opts.time) }); onAI({ id: m.id, type: "think", move: r.move }); }
+      else { const r = core.estimateDead(b, 300); onAI({ id: m.id, type: "dead", dead: Array.from(r.dead) }); }
+    }, 30);
+  }
+  function ask(m) { m.id = ++aiSeq; if (worker) { pendingReq.set(m.id, m); worker.postMessage(m); } else runLocal(m); return m.id; }
+
+  // ---------- Canvas: landscape or portrait ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, portrait = false;
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+  }
+  window.addEventListener("resize", () => syncControls());
+  // where things go
+  function boardRect() { return portrait ? { x: 8, y: 40, s: 344 } : { x: 8, y: 8, s: 344 }; }
+  function panelRect() { return portrait ? { x: 8, y: 392, w: 344, h: 240 } : { x: 364, y: 36, w: 268, h: 316 }; }
+  function geom(n, r = boardRect()) { const m = r.s * 0.07; return { x: r.x, y: r.y, s: r.s, n, m, cs: (r.s - 2 * m) / (n - 1), ox: r.x + m, oy: r.y + m }; }
+
+  // ---------- Sound: a wooden "toc" ----------
+  let audioCtx = null, noiseBuf = null;
+  function ensureAudio() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    if (audioCtx && !noiseBuf) {
+      noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.08), audioCtx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    }
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function toc(delay = 0, pitch = 1, vol = 1) {
+    if (!audioCtx || !noiseBuf) return;
+    const t = audioCtx.currentTime + delay;
+    const src = audioCtx.createBufferSource(); src.buffer = noiseBuf; src.playbackRate.value = pitch * (0.95 + Math.random() * 0.1);
+    const bp = audioCtx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1900 * pitch; bp.Q.value = 4;
+    const g = audioCtx.createGain(); g.gain.setValueAtTime(0.5 * vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    src.connect(bp).connect(g).connect(audioCtx.destination); src.start(t);
+    const o = audioCtx.createOscillator(), og = audioCtx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(240 * pitch, t); o.frequency.exponentialRampToValueAtTime(110 * pitch, t + 0.06);
+    og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.16 * vol, t + 0.003); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(og).connect(audioCtx.destination); o.start(t); o.stop(t + 0.12);
+  }
+  const sCapture = (k) => { for (let i = 0; i < Math.min(k, 6); i++) toc(0.12 + i * 0.07, 1.7, 0.35); };
+  const sPass = () => { tone(392, 0.18, "sine", 0.03); tone(330, 0.25, "sine", 0.03, 0.12); };
+  const sNo = () => tone(150, 0.12, "square", 0.025);
+  const sWin = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, "triangle", 0.04, i * 0.12));
+  const sLose = () => [392, 330, 262].forEach((f, i) => tone(f, 0.35, "triangle", 0.035, i * 0.16));
+  const sGood = () => [660, 880].forEach((f, i) => tone(f, 0.22, "triangle", 0.035, i * 0.1));
+
+  // ---------- Graphics: wood, stones (prerendered) ----------
+  function prng(s) { s = (s >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
+  const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  function woodCanvas(wp, hp, seed) {
+    const cv = mk(wp, hp), g = cv.getContext("2d"), r = prng(seed);
+    const base = g.createLinearGradient(0, 0, wp, hp * 0.3);
+    base.addColorStop(0, "#ebc283"); base.addColorStop(0.35, "#dfae68"); base.addColorStop(0.6, "#e8bd78"); base.addColorStop(1, "#d8a35c");
+    g.fillStyle = base; g.fillRect(0, 0, wp, hp);
+    // straight grain (masame): long wavy lines from top to bottom
+    const k = wp / 400;
+    for (let i = 0; i < 90; i++) {
+      const x0 = r() * wp * 1.1 - wp * 0.05, amp = wp * (0.004 + r() * 0.014), f = (0.6 + r() * 2) * TAU / hp, ph = r() * TAU, f2 = f * (2 + r() * 3), ph2 = r() * TAU, slope = (r() - 0.5) * 0.06;
+      g.beginPath();
+      for (let y = -4; y <= hp + 6; y += 5) { const x = x0 + amp * Math.sin(y * f + ph) + amp * 0.35 * Math.sin(y * f2 + ph2) + y * slope; if (y < 0) g.moveTo(x, y); else g.lineTo(x, y); }
+      g.strokeStyle = `rgba(${(118 + r() * 40) | 0},${(60 + r() * 26) | 0},${(18 + r() * 14) | 0},${0.04 + r() * 0.11})`;
+      g.lineWidth = (0.5 + r() * (r() < 0.15 ? 4 : 1.6)) * k; g.stroke();
+    }
+    for (let i = 0; i < wp * 2; i++) { g.fillStyle = `rgba(90,50,15,${0.02 + r() * 0.04})`; g.fillRect(r() * wp, r() * hp, Math.max(1, k * 0.7), (4 + r() * 16) * k); }
+    const sh = g.createRadialGradient(wp * 0.28, hp * 0.22, 0, wp * 0.28, hp * 0.22, wp * 0.9);
+    sh.addColorStop(0, "rgba(255,240,205,0.22)"); sh.addColorStop(0.55, "rgba(255,240,205,0.04)"); sh.addColorStop(1, "rgba(70,35,8,0.22)");
+    g.fillStyle = sh; g.fillRect(0, 0, wp, hp);
+    return cv;
+  }
+  const spriteCache = new Map();
+  function stoneSprite(col, v, rpx) {
+    rpx = Math.max(4, Math.round(rpx));
+    const key = `${col}-${v}-${rpx}`;
+    let s = spriteCache.get(key); if (s) return s;
+    const pad = Math.ceil(rpx * 0.45), S = 2 * (rpx + pad), cv = mk(S, S), g = cv.getContext("2d"), c = S / 2, r = prng(v * 7919 + rpx * 31 + col);
+    const sx = c + rpx * 0.1, sy = c + rpx * 0.17;
+    const sg = g.createRadialGradient(sx, sy, rpx * 0.5, sx, sy, rpx * 1.3);
+    sg.addColorStop(0, "rgba(35,16,0,0.55)"); sg.addColorStop(0.62, "rgba(35,16,0,0.22)"); sg.addColorStop(1, "rgba(35,16,0,0)");
+    g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, rpx * 1.3, 0, TAU); g.fill();
+    g.save(); g.beginPath(); g.arc(c, c, rpx, 0, TAU); g.clip();
+    if (col === BLACK) {
+      const gr = g.createRadialGradient(c - rpx * 0.35, c - rpx * 0.42, rpx * 0.05, c, c, rpx);
+      gr.addColorStop(0, "#71747b"); gr.addColorStop(0.28, "#383a40"); gr.addColorStop(0.72, "#17181b"); gr.addColorStop(1, "#08080a");
+      g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      // slate: fine speckles and faint layers
+      for (let i = 0; i < rpx * 9; i++) { g.fillStyle = `rgba(200,210,225,${0.02 + r() * 0.05})`; g.fillRect(c + (r() * 2 - 1) * rpx, c + (r() * 2 - 1) * rpx, 1, 1); }
+      g.lineWidth = Math.max(0.5, rpx * 0.03);
+      for (let i = 0; i < 4; i++) { g.strokeStyle = `rgba(150,160,175,${0.03 + r() * 0.03})`; g.beginPath(); const yy = c + (r() * 2 - 1) * rpx; g.moveTo(c - rpx, yy); g.quadraticCurveTo(c, yy + (r() - 0.5) * rpx * 0.5, c + rpx, yy + (r() - 0.5) * rpx * 0.3); g.stroke(); }
+      const rim = g.createRadialGradient(c + rpx * 0.4, c + rpx * 0.5, rpx * 0.1, c + rpx * 0.4, c + rpx * 0.5, rpx * 0.85);
+      rim.addColorStop(0, "rgba(120,135,160,0.16)"); rim.addColorStop(1, "rgba(120,135,160,0)");
+      g.fillStyle = rim; g.fillRect(0, 0, S, S);
+      const hl = g.createRadialGradient(c - rpx * 0.38, c - rpx * 0.44, 0, c - rpx * 0.38, c - rpx * 0.44, rpx * 0.5);
+      hl.addColorStop(0, "rgba(255,255,255,0.38)"); hl.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = hl; g.fillRect(0, 0, S, S);
+    } else {
+      const gr = g.createRadialGradient(c - rpx * 0.3, c - rpx * 0.38, rpx * 0.05, c, c, rpx);
+      gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.42, "#f7f3ea"); gr.addColorStop(0.8, "#e3dccd"); gr.addColorStop(1, "#c4baa6");
+      g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      // shell: growth lines around a far centre
+      const ang = v * 1.7 + 0.5, fx = c + Math.cos(ang) * rpx * 2.6, fy = c + Math.sin(ang) * rpx * 2.6;
+      g.lineWidth = Math.max(0.5, rpx * 0.035);
+      for (let R = rpx * 1.6; R < rpx * 3.7; R += rpx * (0.07 + r() * 0.09)) { g.strokeStyle = `rgba(160,140,108,${0.04 + r() * 0.08})`; g.beginPath(); g.arc(fx, fy, R, 0, TAU); g.stroke(); }
+      const hl = g.createRadialGradient(c - rpx * 0.34, c - rpx * 0.42, 0, c - rpx * 0.34, c - rpx * 0.42, rpx * 0.6);
+      hl.addColorStop(0, "rgba(255,255,255,0.75)"); hl.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = hl; g.fillRect(0, 0, S, S);
+    }
+    g.restore();
+    g.beginPath(); g.arc(c, c, rpx - 0.5, 0, TAU); g.lineWidth = 1;
+    g.strokeStyle = col === BLACK ? "rgba(0,0,0,0.65)" : "rgba(110,90,60,0.4)"; g.stroke();
+    s = { cv, S }; spriteCache.set(key, s);
+    if (spriteCache.size > 400) spriteCache.delete(spriteCache.keys().next().value);
+    return s;
+  }
+  function drawStone(g, x, y, r, col, v, scale, alpha = 1, zoom = 1) {
+    const s = stoneSprite(col, v, r * scale), d = (s.S / scale) * zoom;
+    if (alpha !== 1) g.globalAlpha = alpha;
+    g.drawImage(s.cv, x - d / 2, y - d / 2, d, d);
+    if (alpha !== 1) g.globalAlpha = 1;
+  }
+  function hoshi(n) {
+    if (n === 9) return [[2, 2], [6, 2], [2, 6], [6, 6], [4, 4]];
+    if (n === 7) return [[2, 2], [4, 2], [2, 4], [4, 4]];
+    return [];
+  }
+  const woodCache = new Map();
+  function drawBoardBase(g, G, scale) {
+    const { x, y, s, n } = G;
+    g.save();
+    // the board's thickness and shadow
+    g.shadowColor = "rgba(0,0,0,0.55)"; g.shadowBlur = 16 * scale; g.shadowOffsetY = 7 * scale;
+    g.fillStyle = "#8a5a2a"; g.beginPath(); g.roundRect(x, y + 4, s, s, 6); g.fill();
+    g.restore();
+    const side = g.createLinearGradient(0, y + s - 4, 0, y + s + 5);
+    side.addColorStop(0, "#a06a34"); side.addColorStop(1, "#6a4018");
+    g.fillStyle = side; g.beginPath(); g.roundRect(x, y + 4, s, s, 6); g.fill();
+    const key = `${Math.round(s * scale)}`;
+    let wc = woodCache.get(key); if (!wc) { wc = woodCanvas(s * scale, s * scale, 1234); woodCache.set(key, wc); }
+    g.save(); g.beginPath(); g.roundRect(x, y, s, s, 6); g.clip(); g.drawImage(wc, x, y, s, s); g.restore();
+    g.strokeStyle = "rgba(255,236,196,0.45)"; g.lineWidth = 1; g.beginPath(); g.roundRect(x + 0.5, y + 0.5, s - 1, s - 1, 6); g.stroke();
+    // grid
+    const { ox, oy, cs } = G, L = cs * (n - 1);
+    g.strokeStyle = "rgba(48,26,8,0.8)"; g.lineWidth = 1;
+    g.beginPath();
+    for (let i = 0; i < n; i++) { g.moveTo(ox, oy + i * cs); g.lineTo(ox + L, oy + i * cs); g.moveTo(ox + i * cs, oy); g.lineTo(ox + i * cs, oy + L); }
+    g.stroke();
+    g.lineWidth = 1.8; g.strokeRect(ox, oy, L, L);
+    g.fillStyle = "rgba(48,26,8,0.9)";
+    for (const [hx, hy] of hoshi(n)) { g.beginPath(); g.arc(ox + hx * cs, oy + hy * cs, Math.max(2.4, cs * 0.085), 0, TAU); g.fill(); }
+  }
+  // the static layer: room background plus the empty goban
+  let layer = null, layerKey = "";
+  function staticLayer(n) {
+    const key = `${W}x${H}@${pxRatio.toFixed(3)}:${n}`;
+    if (layer && layerKey === key) return layer;
+    layer = mk(W * pxRatio, H * pxRatio); layerKey = key;
+    const g = layer.getContext("2d"); g.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    const bg = g.createRadialGradient(W * 0.3, H * 0.15, 10, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+    bg.addColorStop(0, "#4d3623"); bg.addColorStop(0.6, "#2a1d13"); bg.addColorStop(1, "#150e09");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // tatami weave, very faint
+    g.strokeStyle = "rgba(255,230,180,0.035)"; g.lineWidth = 1;
+    for (let i = 0; i < (portrait ? H : W); i += 6) { g.beginPath(); if (portrait) { g.moveTo(0, i); g.lineTo(W, i); } else { g.moveTo(i, 0); g.lineTo(i, H); } g.stroke(); }
+    drawBoardBase(g, geom(n), pxRatio);
+    return layer;
+  }
+
+  // ---------- State ----------
+  // state: menu | play | paused | over ; mode (while playing): game | tutorial
+  let state = "menu", mode = "game", menu = null, clock = 0, touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  let G = null;           // the current game
+  let tut = null;         // the current tutorial
+  let born = null, anims = [], buttons = [], hover = 0;
+  let demo = null;        // board drawn behind the menus
+
+  function newGame() {
+    const n = boardSize(), b = new Board(n);
+    return { b, n, komi: diff.komi, phase: "human", preview: 0, msg: "", dead: null, aiPending: null, aiStart: 0, req: 0, feat10: false, result: null, lastWr: 0.5 };
+  }
+  function startGame() {
+    ensureAudio();
+    if (!load(TUT_KEY)) { startTutorial(true); return; }
+    mode = "game"; G = newGame(); born = new Float32Array(G.b.S).fill(-9); anims = [];
+    G.msg = touchMode ? "Tocca un incrocio: compare la pietra, tocca ancora (o POSA QUI) per metterla." : "Clicca un incrocio per posare la tua pietra nera. Muovi tu per primo.";
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+  }
+  const curBoard = () => (mode === "tutorial" && tut ? tut.b : G ? G.b : demo);
+
+  // ---------- Moves ----------
+  function playOn(b, p) {
+    const col = b.toMove, before = b.c.slice(), k = b.play(p);
+    if (p) {
+      born[p] = clock; toc();
+      if (k) { for (let q = 0; q < b.S; q++) if (before[q] === 3 - col && b.c[q] === EMPTY) anims.push({ p: q, col: 3 - col, t: clock }); sCapture(k); }
+    } else sPass();
+    return k;
+  }
+  const REASONS = {
+    occupato: "Lì c'è già una pietra.",
+    ko: "Ko! Non puoi riprendere subito la pietra appena catturata: prima gioca altrove.",
+    suicidio: "Suicidio: lì la pietra resterebbe senza libertà (e non cattura nulla). È vietato.",
+  };
+  function humanMove(p) {
+    const b = G.b, why = b.whyIllegal(p);
+    if (why) { G.msg = REASONS[why]; G.preview = 0; sNo(); return; }
+    G.preview = 0;
+    const k = playOn(b, p);
+    G.msg = k ? `Hai catturato ${k === 1 ? "una pietra" : k + " pietre"}!` : "";
+    if (!G.feat10 && b.cap[BLACK] >= 10) { G.feat10 = true; feat("dieci-catture"); }
+    afterMove();
+  }
+  function humanPass() {
+    if (!G || G.phase !== "human") return;
+    G.preview = 0; playOn(G.b, 0);
+    G.msg = "Hai passato.";
+    afterMove();
+  }
+  function afterMove() {
+    const b = G.b;
+    if (b.passes >= 2) { startMarking("Due passi di fila: la partita è finita."); return; }
+    if (b.moves >= b.n * b.n * 3) { startMarking("Limite di mosse raggiunto: si conta."); return; }
+    if (b.toMove === WHITE) {
+      G.phase = "ai"; G.aiStart = clock;
+      G.req = ask({ type: "think", ...boardMsg(b), komi: G.komi, opts: diff.opts });
+    } else G.phase = "human";
+  }
+  function onAI(m) {
+    if (!G || m.id !== G.req) return;
+    if (m.type === "dead") {
+      if (G.phase !== "wait-dead") return;
+      G.dead = new Uint8Array(m.dead); G.phase = "marking";
+      G.msg = "Le pietre con la × sono morte e vanno all'avversario. Tocca un gruppo per correggere, poi premi CONTA.";
+      return;
+    }
+    const wait = Math.max(0, 0.45 - (clock - G.aiStart));
+    setTimeout(() => { if (G && m.id === G.req) { if (state === "paused") G.aiPending = m; else applyAI(m); } }, wait * 1000);
+  }
+  function applyAI(m) {
+    if (!G || G.phase !== "ai") return;
+    G.aiPending = null; G.req = 0;
+    const b = G.b, humanPassed = b.moves > 0 && b.last === 0;
+    if (m.wr !== undefined) G.lastWr = m.wr;
+    if (m.move && b.whyIllegal(m.move)) m.move = 0;
+    const k = playOn(b, m.move);
+    if (!m.move) G.msg = humanPassed ? "Anche il bianco passa." : "Il bianco passa. Se passi anche tu, la partita finisce e si conta.";
+    else if (k) G.msg = `Il bianco ti ha catturato ${k === 1 ? "una pietra" : k + " pietre"}.`;
+    else if (b.ko) G.msg = "Il bianco ha preso un ko: non puoi riprendere subito.";
+    else G.msg = "";
+    afterMove();
+  }
+  function startMarking(why) {
+    G.phase = "wait-dead"; G.preview = 0;
+    G.msg = `${why} Cerco le pietre morte…`;
+    G.req = ask({ type: "dead", ...boardMsg(G.b), playouts: 900 });
+  }
+  function toggleDead(p) {
+    const b = G.b; if (b.c[p] !== BLACK && b.c[p] !== WHITE) return;
+    const v = G.dead[p] ? 0 : 1;
+    // the whole chain lives or dies together
+    for (const s of b.group(p)) G.dead[s] = v;
+    toc(0, 1.4, 0.5);
+  }
+  function finishGame(resigned) {
+    if (!G) return;
+    const b = G.b;
+    if (!G.dead) G.dead = core.estimateDead(b, 200).dead;
+    const sc = b.areaScore(G.dead), white = sc.white + G.komi, margin = sc.black - white;
+    const win = !resigned && margin > 0;
+    const pts = win ? (200 + 10 * Math.floor(margin)) * diff.mult : Math.min(40, 2 * b.cap[BLACK]) * diff.mult;
+    G.result = { sc, white, margin, win, resigned, pts };
+    G.phase = "done"; G.req = 0; G.aiPending = null; state = "over";
+    if (win && difficulty === "difficile") feat("vittoria-difficile");
+    if (win && margin >= 20) feat("margine-venti");
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = pts > prev;
+    if (record) store(bestKey(difficulty), String(pts));
+    if (win) sWin(); else sLose();
+    const img = boardImage();
+    const how = resigned ? "Hai abbandonato la partita."
+      : win ? `Vinci di <b>${nd(margin)}</b> punti.` : `Il bianco vince di <b>${nd(-margin)}</b> punti.`;
+    const formula = win ? `(200 + 10 × ${Math.floor(margin)}) × ${diff.mult}` : `2 × ${b.cap[BLACK]} catture${2 * b.cap[BLACK] > 40 ? " (max 40)" : ""} × ${diff.mult}`;
+    menu = () => showOverlay(
+      `<h2${win ? "" : ' class="lose"'}>${win ? "VITTORIA!" : resigned ? "PARTITA CHIUSA" : "SCONFITTA"}</h2>
+       <img class="fin" src="${img}" alt="La posizione finale con il territorio">
+       ${resigned ? "" : `<div class="score"><span>Nero (tu)</span><b>${sc.bStones} pietre + ${sc.bTerr} territorio = ${sc.black}</b>
+       <span>Bianco</span><b>${sc.wStones} + ${sc.wTerr} + komi ${nd(G.komi)} = ${nd(white)}</b></div>`}
+       <p>${how}</p>
+       <p>Punti: <b>${nf(pts)}</b> · ${diff.label} <span class="muted">· ${formula}</span></p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>NUOVA PARTITA</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Tutorial: five little problems ----------
+  const M = (rows) => rows;
+  const LESSONS = [
+    { title: "Le libertà", map: M([".......", ".......", "...X...", "..XO...", "...X...", ".......", "......."]), libs: [3, 3], target: [[4, 3]],
+      text: "Si gioca sugli incroci, a turno. I punti vuoti accanto a una pietra (sopra, sotto, a destra, a sinistra) sono le sue libertà. Alla pietra bianca ne resta una sola, quella col puntino verde: occupala tu!",
+      ok: "Catturata! Una pietra che resta senza libertà si toglie dal goban.",
+      miss: "Non lì: gioca sull'ultima libertà della pietra bianca, il puntino verde." },
+    { title: "Catturare un gruppo", map: M([".......", ".......", ".......", ".......", "..XX...", ".XOOX..", ".XO.X.."]), libs: [2, 5], target: [[3, 6]],
+      text: "Le pietre dello stesso colore che si toccano in linea formano un gruppo e condividono le libertà. Questo gruppo bianco di tre pietre ne ha una sola: catturalo tutto con una mossa.",
+      ok: "Tre prigionieri in un colpo! Un gruppo vive o muore tutto insieme.",
+      miss: "Cerca l'unica libertà rimasta al gruppo bianco: il puntino verde." },
+    { title: "Atari: salvati", map: M([".......", ".......", ".......", "...O...", "..OX...", "...O...", "......."]), libs: [3, 4], target: [[4, 4]], wrong: "any",
+      text: "Quando a un gruppo resta una sola libertà si dice che è in atari. La tua pietra è in atari: allungala sulla sua libertà prima che il bianco la catturi.",
+      ok: "Ora le tue due pietre hanno tre libertà: sono salve, per adesso.",
+      fail: "Il bianco ha chiuso l'ultima libertà e ha catturato la tua pietra. Riprova: allungati sul puntino verde." },
+    { title: "Due occhi", map: M([".......", ".......", ".......", ".......", "OOOOO..", "XXXXO..", "...XO.."]), target: [[1, 6]], eye: [[0, 6], [2, 6]], reply: [1, 6],
+      text: "Il gruppo nero è circondato. I punti vuoti chiusi dentro un gruppo si chiamano occhi. Con un occhio solo il bianco lo riempie e cattura; con due occhi il gruppo vive per sempre. Gioca nello spazio vuoto in basso e dividilo in due occhi.",
+      ok: "Vivo! Il bianco non può entrare in nessuno dei due occhi: sarebbe un suicidio, e il suicidio è vietato (a meno che catturi).",
+      fail: "Il bianco ha preso il punto chiave: ti resta un occhio solo e il gruppo morirà. Riprova: il punto giusto è quello che lascia due vuoti separati.",
+      miss: "Gioca dentro lo spazio vuoto del gruppo nero, nell'angolo in basso." },
+    { title: "Il ko", map: M([".......", ".......", "..XO...", ".XO.O..", "..XO...", ".......", "......."]), ko: [3, 3], koStone: [2, 3], kind: "ko",
+      text: "Il bianco ha appena catturato una tua pietra nel punto col cerchio. Riprendere subito ripeterebbe la posizione all'infinito: è il ko, ed è vietato. Prova pure, poi gioca prima una mossa altrove.",
+      text2: "Il bianco ha risposto altrove. Adesso il ko si può riprendere: cattura la pietra bianca nel cerchio!",
+      ok: "Ripreso! Ora è il bianco che deve aspettare un turno. Nel ko si gioca altrove una minaccia, poi si torna." },
+  ];
+  const FINAL = { title: "Come finisce", map: M(["..XO...", "..XO...", "...XO..", "...XO..", "..XXO..", "..XO.O.", "..XO..."]) };
+  function boardFromMap(rows, ko) {
+    const n = rows.length, cells = [];
+    for (const r of rows) for (const ch of r) cells.push(ch === "X" ? BLACK : ch === "O" ? WHITE : EMPTY);
+    const b = new Board(n).setup(cells, BLACK, 0);
+    if (ko) b.ko = b.pt(ko[0], ko[1]);
+    return b;
+  }
+  function startTutorial(thenPlay) {
+    ensureAudio();
+    mode = "tutorial"; tut = { i: 0, thenPlay, b: null }; loadLesson(0);
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+  }
+  function loadLesson(i) {
+    tut.i = i; tut.hint = 0; tut.step = 0; anims = [];
+    if (i >= LESSONS.length) {
+      tut.b = boardFromMap(FINAL.map); tut.state = "final";
+      const sc = tut.b.areaScore();
+      tut.msg = `Quando nessuno ha più mosse utili si passa: dopo due passi di fila si conta. Ognuno ha le sue pietre più gli incroci vuoti che circonda (i quadratini). Qui il nero ha ${sc.black} punti e il bianco ${sc.white}. Il bianco, che muove per secondo, riceve anche il komi. Vince chi ha di più!`;
+    } else {
+      const L = LESSONS[i]; tut.b = boardFromMap(L.map, L.ko); tut.state = "try"; tut.msg = L.text;
+    }
+    born = new Float32Array(tut.b.S).fill(-9);
+  }
+  function endTutorial() {
+    store(TUT_KEY, "1");
+    const play = tut && tut.thenPlay; tut = null; mode = "game";
+    if (play) startGame(); else showTitle();
+  }
+  function tutTap(p) {
+    if (tut.state !== "try") return;
+    const L = LESSONS[tut.i], b = tut.b, P = (a) => b.pt(a[0], a[1]);
+    if (L.kind === "ko") {
+      if (tut.step === 0) {
+        if (p === P(L.ko)) { tut.msg = "Vietato! È il ko: non puoi riprendere subito. Gioca prima una mossa da un'altra parte."; tut.hint = p; sNo(); return; }
+        const why = b.whyIllegal(p); if (why) { tut.msg = REASONS[why]; sNo(); return; }
+        playOn(b, p); tut.state = "wait"; tut.hint = 0;
+        setTimeout(() => {
+          if (!tut || tut.state !== "wait") return;
+          // white answers next to the black stone, never in the ko
+          const away = (q) => { const [x, y] = b.xy(q); return Math.abs(x - 3) + Math.abs(y - 3) > 2; };
+          let r = 0;
+          for (const d of b.d4) { const q = p + d; if (b.c[q] === EMPTY && away(q) && b.legal(q)) { r = q; break; } }
+          if (!r) for (let j = 0; j < b.ne; j++) { const q = b.emp[j]; if (away(q) && b.legal(q)) { r = q; break; } }
+          playOn(b, r); tut.step = 1; tut.state = "try"; tut.msg = L.text2; tut.hint = P(L.ko);
+        }, 650);
+        return;
+      }
+      if (p === P(L.ko)) { playOn(b, p); lessonOk(); }
+      else { tut.msg = "Cattura nel punto del ko, quello col cerchio dorato."; tut.hint = P(L.ko); sNo(); }
+      return;
+    }
+    const why = b.whyIllegal(p); if (why) { tut.msg = REASONS[why]; sNo(); return; }
+    if (L.target.some((a) => P(a) === p)) { playOn(b, p); lessonOk(); return; }
+    if (L.wrong === "any" || (L.eye && L.eye.some((a) => P(a) === p))) {
+      playOn(b, p); tut.state = "wait"; tut.hint = 0;
+      setTimeout(() => {
+        if (!tut || tut.state !== "wait") return;
+        playOn(b, L.reply ? P(L.reply) : P(L.target[0])); tut.state = "fail"; tut.msg = L.fail;
+      }, 650);
+      return;
+    }
+    tut.msg = L.miss; tut.hint = P(L.target[0]); sNo();
+  }
+  function lessonOk() { tut.state = "ok"; tut.hint = 0; tut.msg = LESSONS[tut.i].ok; setTimeout(sGood, 150); }
+
+  // ---------- Drawing ----------
+  function wrap(text, maxW) {
+    const words = text.split(" "), lines = []; let line = "";
+    for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function button(x, y, w, h, label, id, primary, enabled = true) {
+    buttons.push({ x, y, w, h, id, enabled });
+    ctx.save();
+    ctx.globalAlpha = enabled ? 1 : 0.4;
+    if (primary) {
+      ctx.fillStyle = "#a8742a"; ctx.beginPath(); ctx.roundRect(x, y + 3, w, h, 10); ctx.fill();
+      const gr = ctx.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, "#ffd889"); gr.addColorStop(1, "#e9b45a");
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill();
+      ctx.fillStyle = "#2a1a06";
+    } else {
+      ctx.fillStyle = "rgba(255,240,215,0.08)"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill();
+      ctx.strokeStyle = "rgba(251,243,230,0.4)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#fbf3e6";
+    }
+    ctx.font = "800 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, x + w / 2, y + h / 2 + 1);
+    ctx.restore();
+  }
+  function card(x, y, w, h, col, name, sub, active, thinking) {
+    ctx.save();
+    ctx.fillStyle = active ? "rgba(255,226,170,0.13)" : "rgba(255,240,215,0.05)";
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill();
+    if (active) { ctx.strokeStyle = "rgba(242,196,106,0.85)"; ctx.lineWidth = 2; ctx.shadowColor = "rgba(242,196,106,0.5)"; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0; }
+    drawStone(ctx, x + 24, y + h / 2, 13, col, 2, pxRatio);
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fbf3e6"; ctx.font = "800 14px system-ui, sans-serif"; ctx.fillText(name, x + 46, y + h / 2 - 9);
+    ctx.fillStyle = "#d9c9b0"; ctx.font = "600 12px system-ui, sans-serif"; ctx.fillText(sub, x + 46, y + h / 2 + 10);
+    if (thinking) {
+      const tw = ctx.measureText(name).width; ctx.font = "800 14px system-ui";
+      for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.35 + 0.65 * Math.max(0, Math.sin(clock * 6 - i * 0.9)); ctx.fillStyle = "#f2c46a"; ctx.beginPath(); ctx.arc(x + 54 + tw + i * 9, y + h / 2 - 9, 2.6, 0, TAU); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  function textBox(x, y, w, h, text, color = "#fbf3e6") {
+    ctx.fillStyle = "rgba(20,12,6,0.35)"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill();
+    ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    let size = 13, lines = wrap(text, w - 20);
+    if (lines.length * 18 > h - 14) { size = 12; ctx.font = "600 12px system-ui, sans-serif"; lines = wrap(text, w - 20); }
+    const lh = size + 4.5;
+    ctx.fillStyle = color;
+    lines.forEach((l, i) => { if (10 + i * lh + lh <= h + 4) ctx.fillText(l, x + 10, y + 9 + i * lh); });
+  }
+  const P2 = (Gm, b, p) => { const [x, y] = b.xy(p); return [Gm.ox + x * Gm.cs, Gm.oy + y * Gm.cs]; };
+  function stoneVariant(p) { return (p * 2654435761 >>> 7) % 5; }
+  // stones, marks and territory on a goban; g may be another canvas (the final picture)
+  function drawStones(g, Gm, b, scale, opts = {}) {
+    const r = Gm.cs * 0.48, owner = opts.owner, dead = opts.dead;
+    // territory squares under the dead stones too
+    if (owner) {
+      for (let p = 0; p < b.S; p++) {
+        const v = b.c[p]; if (v === 3) continue;
+        const o = owner[p]; if (!o || (v !== EMPTY && !(dead && dead[p]))) continue;
+        const [x, y] = P2(Gm, b, p), q = Gm.cs * 0.17;
+        g.fillStyle = o === BLACK ? "rgba(20,20,24,0.88)" : "rgba(250,246,236,0.95)";
+        g.strokeStyle = o === BLACK ? "rgba(0,0,0,0.5)" : "rgba(120,100,70,0.6)"; g.lineWidth = 1;
+        if (!(v !== EMPTY)) { g.beginPath(); g.roundRect(x - q, y - q, q * 2, q * 2, 2); g.fill(); g.stroke(); }
+      }
+    }
+    for (let p = 0; p < b.S; p++) {
+      const v = b.c[p]; if (v !== BLACK && v !== WHITE) continue;
+      const [x, y] = P2(Gm, b, p);
+      let zoom = 1;
+      if (opts.anim && born) { const t = (clock - born[p]) / 0.16; if (t >= 0 && t < 1) zoom = 1 + 0.22 * (1 - t) * (1 - t); }
+      const isDead = dead && dead[p];
+      drawStone(g, x, y, r, v, stoneVariant(p), scale, isDead ? 0.42 : 1, zoom);
+      if (isDead) {
+        const q = Gm.cs * 0.17, o = owner ? owner[p] : 3 - v;
+        g.fillStyle = o === BLACK ? "rgba(20,20,24,0.9)" : "rgba(250,246,236,0.95)";
+        g.strokeStyle = o === BLACK ? "rgba(0,0,0,0.5)" : "rgba(120,100,70,0.7)";
+        g.beginPath(); g.roundRect(x - q, y - q, q * 2, q * 2, 2); g.fill(); g.stroke();
+        g.strokeStyle = "#e0402a"; g.lineWidth = 2; const e = r * 0.42;
+        g.beginPath(); g.moveTo(x - e, y - e); g.lineTo(x + e, y + e); g.moveTo(x + e, y - e); g.lineTo(x - e, y + e); g.stroke();
+      }
+    }
+    if (opts.lastMark && b.last > 0 && (b.c[b.last] === BLACK || b.c[b.last] === WHITE)) {
+      const [x, y] = P2(Gm, b, b.last);
+      g.strokeStyle = b.c[b.last] === BLACK ? "rgba(255,255,255,0.85)" : "rgba(20,20,20,0.75)"; g.lineWidth = 1.8;
+      g.beginPath(); g.arc(x, y, r * 0.36, 0, TAU); g.stroke();
+    }
+  }
+  function boardImage() {
+    const size = 260, sc = 2, cv = mk(size * sc, size * sc), g = cv.getContext("2d");
+    g.setTransform(sc, 0, 0, sc, 0, 0);
+    g.fillStyle = "#2a1d13"; g.fillRect(0, 0, size, size);
+    const Gm = geom(G.b.n, { x: 6, y: 4, s: size - 12 });
+    drawBoardBase(g, Gm, sc);
+    const sco = G.b.areaScore(G.dead);
+    drawStones(g, Gm, G.b, sc, { owner: sco.owner, dead: G.dead });
+    try { return cv.toDataURL("image/png"); } catch { return ""; }
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    buttons = [];
+    const b = curBoard(), n = b ? b.n : 9, Gm = geom(n);
+    ctx.drawImage(staticLayer(n), 0, 0, W, H);
+    // stones
+    if (b) {
+      let owner = null, dead = null;
+      if (mode === "game" && G && (G.phase === "marking" || G.phase === "done")) { dead = G.dead; owner = b.areaScore(dead).owner; }
+      if (mode === "tutorial" && tut && tut.state === "final") owner = b.areaScore().owner;
+      drawStones(ctx, Gm, b, pxRatio, { owner, dead, anim: true, lastMark: !(owner) });
+      // captured stones fade away
+      anims = anims.filter((a) => clock - a.t < 0.5);
+      for (const a of anims) {
+        const t = (clock - a.t) / 0.5, [x, y] = P2(Gm, b, a.p);
+        drawStone(ctx, x, y - 10 * t, Gm.cs * 0.48, a.col, stoneVariant(a.p), pxRatio, 1 - t, 1 - 0.25 * t);
+      }
+    }
+    if (state === "play" || state === "paused") {
+      if (mode === "tutorial") drawTutorial(Gm); else drawGame(Gm);
+    }
+    // title and the line at the top right (leaving room for the pause button when playing by touch)
+    ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    ctx.fillStyle = "#f2c46a"; ctx.font = "italic 900 16px Georgia, serif";
+    const tx = portrait ? 10 : 366;
+    ctx.fillText(portrait ? "Go: Pietre e Territori" : "Pietre e Territori", tx, 20);
+    if ((state === "play" || state === "paused") && b) {
+      ctx.textAlign = "right"; ctx.fillStyle = "#fbf3e6"; ctx.font = "800 12px system-ui";
+      const label = mode === "tutorial" ? (tut.i < LESSONS.length ? `Lezione ${tut.i + 1}/${LESSONS.length}` : "Fine") : `Mossa ${b.moves + 1}`;
+      ctx.fillText(label, W - (touchMode ? 56 : 10), 20);
+    }
+  }
+  function drawGame(Gm) {
+    const b = G.b, pr = panelRect();
+    // hover (mouse) or preview (touch) stone
+    const show = G.phase === "human" ? (G.preview || (!touchMode ? hover : 0)) : 0;
+    if (show && b.c[show] === EMPTY) {
+      const [x, y] = P2(Gm, b, show), ok = !b.whyIllegal(show);
+      drawStone(ctx, x, y, Gm.cs * 0.48, BLACK, 1, pxRatio, ok ? (G.preview ? 0.7 : 0.45) : 0.18);
+      if (G.preview) { ctx.strokeStyle = `rgba(242,196,106,${0.6 + 0.4 * Math.sin(clock * 6)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, Gm.cs * 0.6, 0, TAU); ctx.stroke(); }
+    }
+    // panel
+    const gap = 6, aiThinking = G.phase === "ai";
+    const komiTxt = `komi ${nd(G.komi)}`;
+    let y = pr.y;
+    if (portrait) {
+      const cw = (pr.w - gap) / 2;
+      card(pr.x, y, cw, 50, BLACK, "Tu", `Catture: ${b.cap[BLACK]}`, G.phase === "human", false);
+      card(pr.x + cw + gap, y, cw, 50, WHITE, "IA", `Catture: ${b.cap[WHITE]} · ${komiTxt}`, aiThinking, aiThinking);
+      y += 58;
+    } else {
+      card(pr.x, y, pr.w, 50, BLACK, "Tu · nero", `Catture: ${b.cap[BLACK]}`, G.phase === "human", false);
+      card(pr.x, y + 56, pr.w, 50, WHITE, "IA · bianco", `Catture: ${b.cap[WHITE]} · ${komiTxt}`, aiThinking, aiThinking);
+      y += 112;
+    }
+    const btnY = pr.y + pr.h - 48;
+    let msg = G.msg;
+    if (G.phase === "ai" && !msg) msg = "Il bianco pensa…";
+    if (G.phase === "human" && !msg) msg = b.last === 0 && b.moves > 0 ? "Il bianco ha passato: puoi giocare ancora o passare anche tu." : "Tocca a te.";
+    if (G.phase === "marking") {
+      const sc = b.areaScore(G.dead), wt = sc.white + G.komi;
+      msg = `${G.msg}  Ora: nero ${sc.black}, bianco ${nd(wt)} (con il komi).`;
+    }
+    textBox(pr.x, y, pr.w, btnY - y - 8, msg);
+    const bw = (pr.w - gap) / 2;
+    if (G.phase === "marking") button(pr.x, btnY, pr.w, 44, "CONTA", "count", true);
+    else if (G.phase === "wait-dead") button(pr.x, btnY, pr.w, 44, "UN ATTIMO…", "none", false, false);
+    else if (G.preview && G.phase === "human") { button(pr.x, btnY, bw, 44, "POSA QUI", "place", true); button(pr.x + bw + gap, btnY, bw, 44, "PASSA", "pass", false); }
+    else button(pr.x, btnY, pr.w, 44, "PASSA", "pass", false, G.phase === "human");
+  }
+  function drawTutorial(Gm) {
+    const b = tut.b, pr = panelRect(), L = LESSONS[tut.i];
+    // green dots on the liberties
+    if (L && L.libs && tut.state === "try") {
+      const p0 = b.pt(L.libs[0], L.libs[1]);
+      if (b.c[p0] === BLACK || b.c[p0] === WHITE) for (const q of b.liberties(p0)) {
+        const [x, y] = P2(Gm, b, q), a = 0.65 + 0.35 * Math.sin(clock * 5);
+        ctx.fillStyle = `rgba(90,220,130,${a})`; ctx.shadowColor = "rgba(90,220,130,0.8)"; ctx.shadowBlur = 8;
+        ctx.beginPath(); ctx.arc(x, y, Gm.cs * 0.13, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+      }
+    }
+    if (L && L.kind === "ko" && tut.state !== "ok" && b.c[b.pt(L.ko[0], L.ko[1])] === EMPTY && !tut.hint) {
+      const [x, y] = P2(Gm, b, b.pt(L.ko[0], L.ko[1]));
+      ctx.strokeStyle = "rgba(242,196,106,0.9)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, Gm.cs * 0.3, 0, TAU); ctx.stroke();
+    }
+    if (tut.hint) {
+      const [x, y] = P2(Gm, b, tut.hint);
+      ctx.strokeStyle = `rgba(242,196,106,${0.55 + 0.45 * Math.sin(clock * 7)})`; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y, Gm.cs * (0.36 + 0.04 * Math.sin(clock * 7)), 0, TAU); ctx.stroke();
+    }
+    if (!touchMode && tut.state === "try" && hover && !b.whyIllegal(hover)) { const [x, y] = P2(Gm, b, hover); drawStone(ctx, x, y, Gm.cs * 0.48, BLACK, 1, pxRatio, 0.4); }
+    // panel: lesson title, text, buttons
+    const title = L ? `${tut.i + 1}. ${L.title}` : FINAL.title;
+    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = "#f2c46a"; ctx.font = "italic 900 18px Georgia, serif";
+    ctx.fillText(title, pr.x + 2, pr.y + 12);
+    // progress dots
+    for (let i = 0; i <= LESSONS.length; i++) {
+      ctx.fillStyle = i < tut.i || (i === tut.i && tut.state === "ok") ? "#7ee0a0" : i === tut.i ? "#f2c46a" : "rgba(255,240,215,0.25)";
+      ctx.beginPath(); ctx.arc(pr.x + pr.w - 8 - (LESSONS.length - i) * 13, pr.y + 12, 4, 0, TAU); ctx.fill();
+    }
+    const btnY = pr.y + pr.h - 48, gap = 6, bw = (pr.w - gap) / 2;
+    const color = tut.state === "ok" ? "#bff0c8" : tut.state === "fail" ? "#ffc2b0" : "#fbf3e6";
+    textBox(pr.x, pr.y + 28, pr.w, btnY - pr.y - 36, tut.msg, color);
+    if (tut.state === "final") { button(pr.x, btnY, bw, 44, "RIPETI", "tut-again", false); button(pr.x + bw + gap, btnY, bw, 44, tut.thenPlay ? "GIOCA!" : "FINE", "tut-end", true); }
+    else if (tut.state === "ok") { button(pr.x, btnY, bw, 44, "SALTA", "tut-skip", false); button(pr.x + bw + gap, btnY, bw, 44, "AVANTI ›", "tut-next", true); }
+    else if (tut.state === "fail") { button(pr.x, btnY, bw, 44, "SALTA", "tut-skip", false); button(pr.x + bw + gap, btnY, bw, 44, "RIPROVA", "tut-retry", true); }
+    else button(pr.x, btnY, pr.w, 44, tut.thenPlay ? "SALTA E GIOCA" : "SALTA", "tut-skip", false);
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); shownAt = performance.now(); }
+  let shownAt = 0;
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    const sizes = difficulty === "facile" ? `<div class="sizes">Goban: <button type="button" data-size="7" class="${easySize === 7 ? "on" : ""}">7×7</button><button type="button" data-size="9" class="${easySize === 9 ? "on" : ""}">9×9</button></div>` : "";
+    // iniziali.js finds "Record:" in the menus and adds the initials next to it
+    return `<div class="diff">${buttons}</div>${sizes}<p class="muted small">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (state === "menu") demo = demoBoard(); if (menu) menu(); }
+  function demoBoard() {
+    // a few stones from a classic opening, behind the title
+    const n = boardSize(), b = new Board(n), mv = n === 9 ? [[2, 2], [6, 6], [6, 2], [2, 6], [5, 3], [3, 5]] : [[2, 2], [4, 4], [4, 2], [2, 4]];
+    for (const [x, y] of mv) b.play(b.pt(x, y));
+    return b;
+  }
+  function showTitle() {
+    menu = showTitle; state = "menu"; mode = "game"; G = null; demo = demoBoard(); born = null; anims = [];
+    const first = !load(TUT_KEY);
+    showOverlay(
+      `<h1>Go<span>Pietre e Territori</span></h1>
+       <p>Il gioco da tavolo più antico del mondo. A turno posate pietre nere e bianche sugli incroci del goban: circonda gli spazi vuoti per farli tuoi e cattura le pietre rimaste senza libertà. Vince chi controlla più goban.</p>
+       <p class="muted help">${first ? "La prima volta ti insegno le regole con cinque problemini, poi si gioca. " : ""}${touchMode ? "Tocca un incrocio per vedere la pietra, tocca ancora per posarla." : "Clicca un incrocio per posare la pietra · P pausa."}</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>${first ? "IMPARA E GIOCA" : "GIOCA"}</button>
+       ${first ? "" : '<button type="button" class="ghost" data-tutorial>COME SI GIOCA</button>'}`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") {
+      state = "play"; overlay.classList.add("hidden"); lastT = performance.now();
+      if (G && G.aiPending) applyAI(G.aiPending);
+    }
+    syncControls();
+  }
+  // "Termina partita" in the pause menu: a resignation (or the count, if the game was already over)
+  window.addEventListener("sala:termina", () => {
+    if (state !== "paused") return;
+    overlay.classList.add("hidden");
+    if (mode === "tutorial") { store(TUT_KEY, "1"); tut = null; mode = "game"; showTitle(); return; }
+    if (G && (G.phase === "marking" || G.phase === "wait-dead")) finishGame(false); else finishGame(true);
+  });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    // the click that follows a tap on the canvas (CONTA) must not hit the menu that just appeared
+    if (performance.now() - shownAt < 400) return;
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if ((el = q("[data-size]"))) { easySize = el.dataset.size === "9" ? 9 : 7; store(SIZE_KEY, String(easySize)); demo = demoBoard(); if (menu) menu(); return; }
+    if (q("[data-start]")) { startGame(); return; }
+    if (q("[data-tutorial]")) { startTutorial(false); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input: mouse and touch ----------
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  function pointAt(x, y) {
+    const b = curBoard(); if (!b) return 0;
+    const Gm = geom(b.n), ix = Math.round((x - Gm.ox) / Gm.cs), iy = Math.round((y - Gm.oy) / Gm.cs);
+    if (ix < 0 || iy < 0 || ix >= b.n || iy >= b.n) return 0;
+    const dx = x - (Gm.ox + ix * Gm.cs), dy = y - (Gm.oy + iy * Gm.cs);
+    return dx * dx + dy * dy <= Gm.cs * Gm.cs * 0.36 ? b.pt(ix, iy) : 0;
+  }
+  function pressButton(id) {
+    switch (id) {
+      case "pass": humanPass(); break;
+      case "place": if (G && G.preview) humanMove(G.preview); break;
+      case "count": finishGame(false); break;
+      case "tut-next": loadLesson(tut.i + 1); break;
+      case "tut-retry": loadLesson(tut.i); break;
+      case "tut-skip": endTutorial(); break;
+      case "tut-end": endTutorial(); break;
+      case "tut-again": loadLesson(0); break;
+    }
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (state !== "play") return;
+    const { x, y } = toCanvas(e);
+    for (const bt of buttons) if (bt.enabled && x >= bt.x && x <= bt.x + bt.w && y >= bt.y - 2 && y <= bt.y + bt.h + 4) { pressButton(bt.id); return; }
+    const p = pointAt(x, y);
+    if (mode === "tutorial") { if (p) tutTap(p); return; }
+    if (!G) return;
+    if (G.phase === "marking") { if (p) toggleDead(p); return; }
+    if (G.phase !== "human") return;
+    if (!p) { G.preview = 0; return; }
+    const touch = e.pointerType === "touch" || e.pointerType === "pen";
+    if (touch) {
+      if (G.preview === p) humanMove(p);
+      else if (G.b.c[p] !== EMPTY) { G.preview = 0; }
+      else { G.preview = p; const why = G.b.whyIllegal(p); if (why) { G.msg = REASONS[why]; G.preview = 0; sNo(); } else G.msg = "Tocca ancora lo stesso incrocio (o POSA QUI) per mettere la pietra."; }
+    } else humanMove(p);
+  });
+  canvas.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { const { x, y } = toCanvas(e); hover = pointAt(x, y); } });
+  canvas.addEventListener("pointerleave", () => { hover = 0; });
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+  });
+  // the first real touch switches to touch play (pause button, two-tap placing)
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    clock += dt;
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+  // for tests
+  window.__go = { core, get G() { return G; }, get tut() { return tut; }, get state() { return state; }, humanMove: (x, y) => humanMove(G.b.pt(x, y)), pass: () => humanPass(), finish: () => finishGame(false) };
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="goban-best-" data-kind="score"></script>
+</body>
+</html>

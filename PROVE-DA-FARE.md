@@ -32,7 +32,7 @@ Le novità della versione 1.2 sono state provate solo con partite automatiche: n
 - [ ] Scrivi qui quello che ti viene in mente giocando:
   -
 
-## I quattro giochi nuovi
+## Giochi nuovi: Gialli e Crea
 
 Provati con partite automatiche in orizzontale (mouse) e in verticale (tocco), senza errori. Le soglie dei trofei vengono da simulazioni: dimmi se sono troppo facili o troppo difficili.
 
@@ -58,6 +58,51 @@ Provati con partite automatiche in orizzontale (mouse) e in verticale (tocco), s
 - [ ] I brani suonano bene? Gli strumenti hanno il volume giusto?
 - [ ] Le richieste dei clienti si capiscono? Le spunte aiutano?
 - [ ] Il punteggio di «bellezza» ti sembra giusto per quello che senti?
+
+## Giochi nuovi: Impara, Brividi, Relax, Parole, Tavolo
+
+Provati con partite automatiche in orizzontale (mouse) e in verticale (tocco), senza errori. Soglie dei trofei da simulazioni, con il bronzo abbassato dove serviva.
+
+### Tabelline in Volo (Impara giocando, Telefonino)
+- [ ] Un bambino capisce cosa fare senza spiegazioni? Gli anelli sono troppo veloci?
+- [ ] La tavola pitagorica colorata e l'allenamento su una tabellina servono davvero?
+
+### L'Italia a Pezzi (Impara giocando, Telefonino)
+- [ ] Trascinare le regioni col dito è preciso? Le sagome si riconoscono?
+- [ ] Le curiosità: ne trovi qualcuna sbagliata o noiosa?
+
+### La Casa sulla Collina (Brividi)
+- [ ] Fa un po' di paura senza essere troppo? Al tocco ci si muove bene?
+- [ ] La pila basta o finisce troppo presto?
+
+### Il Guardiano Notturno (Brividi, Telefonino)
+- [ ] Le stranezze a Difficile si vedono o sono impossibili?
+- [ ] Il volto che passa davanti alla telecamera spaventa troppo?
+
+### Il Giardino Zen (Relax, Telefonino)
+- [ ] Rastrellare è rilassante? I cerchi attorno alle pietre vengono quando li vuoi?
+- [ ] Sul telefono va fluido? (al computer di prova era un po' lento)
+
+### Bolle e Pinne (Relax, Telefonino)
+- [ ] Le perline arrivano al ritmo giusto per comprare pesci e decorazioni?
+- [ ] Tornando il giorno dopo, la vasca è nello stato che ti aspetti?
+
+### Il Paroliere del Borgo (Parole, Telefonino)
+- [ ] Il dizionario accetta le parole che ti aspetti? Annota quelle rifiutate a torto (per prudenza mancano per esempio «porco» e «zoccolo»).
+- [ ] Tracciare col dito sui dadi è preciso?
+
+### Catena di Parole (Parole)
+- [ ] La sillabazione ti sembra giusta? Annota i casi strani.
+- [ ] A Difficile 9 secondi per turno sono troppo pochi?
+- [ ] La sfida a due sullo stesso dispositivo funziona bene?
+
+### Dama Cinese (Giochi da tavolo, Telefonino)
+- [ ] Sul telefono le buche sono piccole: riesci a toccare quella giusta?
+- [ ] A Difficile (contro due avversari) si può vincere?
+
+### Go: Pietre e Territori (Giochi da tavolo, Telefonino)
+- [ ] Il tutorial fa capire il Go a chi non lo conosce?
+- [ ] L'avversario risponde in fretta sul telefono? A Facile è battibile?
 
 ## Ancora da decidere
 
