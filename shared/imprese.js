@@ -9,6 +9,26 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "composit-best-": [   // il-compositore
+      { id: "capolavoro", name: "Capolavoro", desc: "consegna un brano con tutte le regole rispettate e bellezza 100" },
+      { id: "ovazione", name: "Ovazione", desc: "a Normale o Difficile, rispetta tutte le regole in tutte e 5 le richieste" },
+      { id: "quaderno", name: "Quaderno pieno di musica", desc: "tieni almeno 5 brani nel quaderno dei brani" },
+    ],
+    "mosaico-best-": [   // bottega-del-mosaico
+      { id: "perfetto", name: "Mano ferma", desc: "consegna un mosaico identico al disegno, tessera per tessera" },
+      { id: "tre-stelle", name: "Giornata d'oro", desc: "chiudi una giornata con tutti gli ordini a tre stelle, a Normale o Difficile" },
+      { id: "galleria", name: "Collezionista", desc: "esponi 10 mosaici nella galleria della bottega" },
+    ],
+    "stanzachiusa-best-": [   // stanza-chiusa
+      { id: "senza-aiuti", name: "Mente lucida", desc: "esci da una stanza senza chiedere aiuti" },
+      { id: "lampo", name: "Mano lesta", desc: "esci da una stanza in meno di 75 secondi" },
+      { id: "evaso", name: "Evaso!", desc: "esci da tutte e quattro le stanze in una sola partita, partendo dalla prima" },
+    ],
+    "glicine-best-": [   // villa-glicine
+      { id: "fiuto", name: "Fiuto da segugio", desc: "risolvi un caso Normale o Difficile con al massimo 3 indizi, senza sbagliare accusa" },
+      { id: "infallibile", name: "Infallibile", desc: "chiudi una serata Normale o Difficile senza accuse sbagliate" },
+      { id: "complice", name: "Smascherati in due", desc: "risolvi un caso a Difficile, dove il ladro ha un complice" },
+    ],
     "panchina-best-": [   // panchina-d-oro
       { id: "scudetto", name: "Campioni!", desc: "Vinci il campionato" },
       { id: "cinquina", name: "Cinquina", desc: "Vinci una partita con almeno cinque gol di scarto" },
