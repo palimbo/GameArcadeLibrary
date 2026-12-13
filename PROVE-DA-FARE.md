@@ -112,7 +112,7 @@ Provati con partite automatiche in orizzontale (mouse) e in verticale (tocco), s
 - [ ] I proiettili nemici si vedono bene su tutte e cinque le nebulose?
 - [ ] L'hangar: i prezzi in cristalli sono giusti, si riesce a comprare qualcosa a ogni settore?
 - [ ] I trofei: il bronzo (30.000, circa la fine del primo settore) è facile? L'impresa «moltiplicatore ×8» si riesce a fare sfiorando i proiettili?
-- [ ] In orizzontale la colonna di gioco è stretta: si gioca bene lo stesso?
+- [ ] In orizzontale la colonna di gioco ora è larga una volta e mezza (540 punti invece di 360): le ondate restano belle e si gioca bene? Prova anche a girare il telefono a metà partita.
 - [ ] Musica e suoni: piacevoli a lungo, e si spengono dal menu?
 
 ## Ancora da decidere

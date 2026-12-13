@@ -134,12 +134,15 @@
 // Oltre la Nebulosa: a vertical-scrolling space shooter in five sectors, each closing with a boss.
 // Sala Giochi conventions: records in "nebu-best-<difficulty>", difficulty in "nebu-difficulty",
 // menus in #overlay ([data-start] / [data-resume]), "sala:termina" ends the game, "sala:impresa" for feats.
-// The play field is always 360×640 world units: full canvas in portrait, a central column in landscape.
+// The play field is 360×640 world units in portrait (full canvas) and 540×640 in landscape (a wide central column).
+// Waves are written for a 360-wide field and stretched sideways (DX) when the field is wider.
 (() => {
   "use strict";
 
   const TAU = Math.PI * 2, PI = Math.PI;
-  const FW = 360, FH = 640;
+  const FD = 360, FW_LAND = 540, FH = 640;
+  let FW = FD, worldReady = false;
+  const DX = () => FW / FD;
   const nf = (n) => Math.floor(n).toLocaleString("it-IT");
   const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
   function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
@@ -176,6 +179,8 @@
     canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
     const cw = Math.round(W * pxRatio), ch = Math.round(H * pxRatio);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    const nfw = portrait ? FD : FW_LAND;
+    if (nfw !== FW) { const old = FW; FW = nfw; if (worldReady) remapWorld(FW / old); }
     fs = H / FH; fox = (W - FW * fs) / 2;
     if (stars.length === 0 || stars.W !== W) makeStars();
   }
@@ -788,6 +793,16 @@
   let state = "menu", menu = null, clock = 0, touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
   let G = null, P = null, boss = null;
   let enemies = [], wrecks = [], lasers = [];
+  // the field changed width mid-game (phone turned): stretch everything that lives in world coordinates
+  function remapWorld(r) {
+    if (P) { P.x *= r; P.dl[0] *= r; P.dr[0] *= r; P.drag = null; P.mouse = null; }
+    for (const pool of [bullets, pshots, parts, gems, texts]) for (const o of pool.a) if (o.on) { o.x *= r; if (o.vx !== undefined) o.vx *= r; }
+    for (const w of wrecks) w.x *= r;
+    for (const e of enemies) if (e.path === "drift" || e.path === "burst") { e.px *= r; e.vx *= r; }
+    for (const l of lasers) l.x *= r;
+    if (boss) { boss.x *= r; boss.tx *= r; }
+  }
+  worldReady = true;
   const keys = {};
   let SPD = 1, DENS = 1, FIRE = 1, LAPM = 1, HPM = 1;
   const HITR = 2.6, GRAZER = 20;
@@ -897,7 +912,7 @@
       else e.y = e.hy + (t - ent - e.hd) * (t - ent - e.hd) * 70;
     },
     dive: (e, t) => {
-      if (t < 1.2) { e.x = e.px; e.y = -30 + 150 * (1 - Math.pow(1 - t / 1.2, 2)); e.tx = P.x; }
+      if (t < 1.2) { e.x = e.px; e.y = -30 + 150 * (1 - Math.pow(1 - t / 1.2, 2)); e.tx = P.x / DX(); }
       else if (t < 1.8) { e.y = 120 - Math.sin((t - 1.2) / 0.6 * PI) * 8; }
       else { const k = t - 1.8; e.x = e.px + (e.tx - e.px) * Math.min(1, k * 0.9); e.y = 120 + k * k * 260 + k * 60; }
     },
@@ -934,7 +949,7 @@
     for (let i = 0; i < n; i++) { const e = newEnemy("mina"); e.path = "drift"; e.px = 40 + ((i * 97) % (FW - 80)); e.py = -30; e.vx = rr(-10, 10); e.vy = rr(45, 70); e.delay = i * 0.7; enemies.push(e); }
   }
   function wreck(v, x) {
-    const d = WRECKS[v], w = { v, x, y: -d.h / 2 - 10, w: d.w, h: d.h };
+    const d = WRECKS[v], w = { v, x: x * DX(), y: -d.h / 2 - 10, w: d.w, h: d.h };
     wrecks.push(w);
     for (const [ox, oy] of d.turrets) { const e = newEnemy("torretta"); e.path = "att"; e.wr = w; e.ox = ox; e.oy = oy; e.aim = PI / 2; enemies.push(e); }
   }
@@ -1340,7 +1355,7 @@
       e.t += dt;
       const lx = e.x, ly = e.y;
       PATHS[e.path](e, e.t);
-      if (e.m && e.path !== "att") e.x = FW - e.x;
+      if (e.path !== "att" && e.path !== "drift" && e.path !== "burst") { if (e.m) e.x = FD - e.x; e.x *= DX(); }
       if (e.flash > 0) e.flash -= dt;
       if (e.lx !== null) {
         const vx = e.x - lx, vy = e.y - ly;
@@ -1982,7 +1997,7 @@
     get state() { return state; }, get phase() { return G ? G.phase : null; }, get sector() { return G ? G.sector : 0; }, get lap() { return G ? G.lap : 1; },
     get score() { return G ? G.score : 0; }, get lives() { return P ? P.lives : 0; }, get bombs() { return P ? P.bombs : 0; }, get mult() { return G ? G.mult : 1; },
     get maxMult() { return G ? G.maxMult : 1; }, get crystals() { return G ? G.crystals : 0; }, get power() { return P ? P.power : 1; }, get bossHp() { return boss ? boss.hp / boss.max : null; },
-    get portrait() { return portrait; }, get touch() { return touchMode; }, get time() { return G ? G.wt : 0; }, get bossTime() { return G ? G.bossT : 0; },
+    get portrait() { return portrait; }, get fw() { return FW; }, get touch() { return touchMode; }, get time() { return G ? G.wt : 0; }, get bossTime() { return G ? G.bossT : 0; },
     ship: () => (P ? { x: P.x, y: P.y, inv: P.inv, alive: P.alive } : null),
     bullets: () => { const out = []; for (const b of bullets.a) if (b.on) out.push([b.x, b.y, b.cs * b.s, b.sn * b.s, b.r]); return out; },
     lasers: () => lasers.map((l) => ({ x: l.x, y: l.y, a: l.a, va: l.va, w: l.w, warn: Math.max(0, l.warn - l.t), active: l.t >= l.warn && l.t < l.warn + l.on, left: l.warn + l.on - l.t })),
