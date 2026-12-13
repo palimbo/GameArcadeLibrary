@@ -44,3 +44,4 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 - *Il Giardino Zen* e *Bolle e Pinne* (Relax)
 - *Il Paroliere del Borgo* e *Catena di Parole* (Parole)
 - *Dama Cinese* e *Go: Pietre e Territori* (Giochi da tavolo)
+- *Oltre la Nebulosa* (Sparatutto)

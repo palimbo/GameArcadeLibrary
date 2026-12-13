@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "nebu-best-": [   // oltre-la-nebulosa
+      { id: "intatto", name: "Ghiaccio intatto", desc: "batti il Custode del Gelo, il primo guardiano, senza essere colpito" },
+      { id: "oltre", name: "Oltre la Nebulosa", desc: "supera tutti e cinque i settori" },
+      { id: "sfioro8", name: "Sul filo", desc: "porta il moltiplicatore di sfioro a ×8" },
+    ],
     "goban-best-": [   // go-pietre-e-territori
       { id: "dieci-catture", name: "Mani svelte", desc: "cattura 10 pietre in una partita" },
       { id: "vittoria-difficile", name: "Il maestro s'inchina", desc: "vinci una partita a Difficile" },

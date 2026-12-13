@@ -104,6 +104,17 @@ Provati con partite automatiche in orizzontale (mouse) e in verticale (tocco), s
 - [ ] Il tutorial fa capire il Go a chi non lo conosce?
 - [ ] L'avversario risponde in fretta sul telefono? A Facile è battibile?
 
+
+## Gioco nuovo: Oltre la Nebulosa (Sparatutto)
+
+- [ ] Sul telefono è fluido anche nei boss più pieni di proiettili?
+- [ ] Col dito: la nave si muove quanto il dito senza saltarci sotto; il pulsante della bomba in basso a sinistra è comodo?
+- [ ] I proiettili nemici si vedono bene su tutte e cinque le nebulose?
+- [ ] L'hangar: i prezzi in cristalli sono giusti, si riesce a comprare qualcosa a ogni settore?
+- [ ] I trofei: il bronzo (30.000, circa la fine del primo settore) è facile? L'impresa «moltiplicatore ×8» si riesce a fare sfiorando i proiettili?
+- [ ] In orizzontale la colonna di gioco è stretta: si gioca bene lo stesso?
+- [ ] Musica e suoni: piacevoli a lungo, e si spengono dal menu?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
