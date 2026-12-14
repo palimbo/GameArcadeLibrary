@@ -25,8 +25,8 @@ I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `
 
 | File | A cosa serve |
 | --- | --- |
-| `vlib.py` | piccola libreria: primitive, Skin, materiali, riduzione dei poligoni, pesi delle ossa, occlusione ambientale, esportazione e anteprime |
-| `astronauta.py` | l'astronauta, la visiera, la lampada e il blaster |
+| `vlib.py` | piccola libreria: primitive, Skin, tubi leggeri lungo una curva, materiali, riduzione dei poligoni, pesi delle ossa, occlusione ambientale, esportazione e anteprime |
+| `astronauta.py` | l'astronauta (tuta con pieghe a ginocchia e gomiti, guanti, tubi, cintura, computer da polso), la visiera, la lampada e il blaster; con `closeup <nome>` fa i primi piani renderizzati |
 | `creature.py` | i nemici e la Madre dello Sciame (con punto debole, sacche e nucleo) |
 | `ossa.json` | la posa di riposo delle ossa di ogni personaggio |
 | `impacchetta.mjs` | comprime i modelli in base64 (posizioni a 16 bit, normali a 8 bit, tavolozza di colori) |
