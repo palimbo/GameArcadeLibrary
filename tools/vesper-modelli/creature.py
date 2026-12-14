@@ -1,0 +1,287 @@
+import sys, json, math
+import os, sys
+QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+OUT = os.path.join(QUI, '..', '..', '.prove', 'vesper-modelli') + os.sep   # intermediate files, not in the repository
+os.makedirs(OUT, exist_ok=True)
+from vlib import *
+from mathutils import Matrix, Vector
+
+D = OUT
+POSE = json.load(open(os.path.join(QUI, 'ossa.json')))
+ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+which = sys.argv[1]
+PREVIEW = 'preview' in sys.argv
+
+def Mx(M): return Matrix([M[0:4], M[4:8], M[8:12], M[12:16]]).transposed()
+def bake(o):
+    """Applies the modifiers (skin radii, subdivision...) so that a later transform scales them too."""
+    if not o.modifiers: return o
+    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    o.modifiers.clear(); old = o.data; o.data = me; bpy.data.meshes.remove(old)
+    return o
+def place(o, M):
+    """Moves an object designed in a bone's own space to where that bone is at rest."""
+    bake(o); o.data.transform(Mx(M))
+    if Mx(M).determinant() < 0: o.data.flip_normals()
+    return o
+def seg_of(M, a=(0, 0, 0), b=(0, 0.3, 0)):
+    m = Mx(M); return [tuple(m @ Vector(a)), tuple(m @ Vector(b))]
+
+def reset2():
+    global chit, chitD, chitL, eye, horn, cry
+    reset()
+    chit = mat('chit', '#5a2a7a', rough=0.35); chitD = mat('chitD', '#2e163e', rough=0.4); chitL = mat('chitL', '#7a3aa0', rough=0.35)
+    eye = mat('eye', '#ffb040', emit=2.2); horn = mat('horn', '#d8c8a0'); cry = mat('cry', '#ff6ad5', emit=0.8)
+reset2()
+
+def bug_leg(name, M, bone, col=None, colK=None, r=(0.055, 0.045, 0.012), knee=(0.36, 0.13, 0), foot=(0.74, -0.38, 0), seg=1):
+    """A two-segment leg in its own space (hip at the origin, reaching out along +x), then placed."""
+    col = col or chitD; colK = colK or chitL
+    o = skin(name, [(0, 0, 0), knee, ((knee[0] + foot[0]) / 2 + 0.03, (knee[1] + foot[1]) / 2, 0), foot],
+             [(0, 1), (1, 2), (2, 3)], [(r[0], r[0]), (r[1], r[1]), (r[1] * 0.75, r[1] * 0.75), (r[2], r[2])], col, subsurf=seg, bone=bone)
+    smooth(o, 180); place(o, M)
+    k = ellipsoid(name + 'k', knee, (r[1] * 1.25, r[1] * 1.25, r[1] * 1.25), colK, seg=6, rings=4, bone=bone); smooth(k, 180); place(k, M)
+    return o
+
+BUDGET = {'swarm': 750, 'armor': 1500, 'spit': 1000, 'nest': 1300, 'fly': 750, 'boss': 4000}
+def finish(name, bones, pairs=(), blend=0.06, ao=0.4, prev=None):
+    rig = {"bones": bones, "pairs": list(pairs), "blend": blend, "ao": ao, "target": BUDGET[name]}
+    if PREVIEW:
+        apply_budget(BUDGET[name])
+        p = prev or {}
+        preview(D + name + '.png', views=p.get('views', ((0.6, 0.35), (2.4, 0.3), (1.57, 0.1))), dist=p.get('dist', 3), target=p.get('target', (0, 0.5, 0)), size=p.get('size', (480, 400)))
+    else:
+        export(D + name + '.json', rig)
+
+# =====================================================================
+if which == 'swarm':
+    reset2(); P = POSE['swarm']
+    Mb, Mh = P[0]['M'], P[1]['M']
+    # body, in its own space (origin at the body joint)
+    th = ellipsoid('thorax', (0, 0.02, 0.12), (0.27, 0.22, 0.3), chit, seg=14, rings=9, bone='body'); smooth(displace(th, 0.03, 0.25, 2), 180)
+    ab = ellipsoid('abd', (0, 0.08, -0.42), (0.36, 0.3, 0.46), chit, seg=16, rings=10, bone='body'); smooth(displace(ab, 0.04, 0.3, 3), 180)
+    for k in range(3):
+        b = torus('band%d' % k, (0, 0.08, -0.25 - k * 0.17), 0.33 - k * 0.04, 0.035, chitD, seg=12, rseg=3, axis='Z', bone='body')
+        xform(b, scale=(1, 0.86, 1), pivot=(0, 0.08, 0)); smooth(b, 180); b["keep"] = True
+    for k in range(3):
+        c = cyl('spk%d' % k, (0, 0.28 + 0.02 * k, -0.1 - k * 0.2), (0, 0.58 - 0.07 * k, -0.28 - k * 0.22), 0.07 - k * 0.012, 0.0, cry, seg=5, bone='body'); smooth(c, 0)
+    for s in (-1, 1):
+        smooth(ellipsoid('vent%d' % s, (0.3 * s, 0.07, -0.42), (0.06, 0.12, 0.2), mat('veg', '#ff7a30', emit=0.9), seg=6, rings=4, bone='body'), 180)["keep"] = True
+    for o in OBJS: place(o, Mb)
+    n0 = len(OBJS)
+    # head, in its own space
+    hd = ellipsoid('head', (0, 0, 0.02), (0.24, 0.2, 0.25), chitD, seg=14, rings=9, bone='head'); smooth(hd, 180)
+    smooth(ellipsoid('brow', (0, 0.1, 0.08), (0.22, 0.07, 0.18), chit, seg=12, rings=6, bone='head'), 180)
+    for s in (-1, 1):
+        smooth(ellipsoid('eye%d' % s, (0.12 * s, 0.06, 0.2), (0.07, 0.07, 0.06), eye, seg=10, rings=6, bone='head'), 180)
+        smooth(ellipsoid('eyeS%d' % s, (0.07 * s, 0.13, 0.22), (0.035, 0.035, 0.03), eye, seg=8, rings=4, bone='head'), 180)
+        mand = skin('mand%d' % s, [(0.09 * s, -0.08, 0.2), (0.12 * s, -0.12, 0.34), (0.04 * s, -0.15, 0.44)], [(0, 1), (1, 2)], [(0.035, 0.035), (0.025, 0.025), (0.004, 0.004)], horn, subsurf=1, bone='head'); smooth(mand, 180)
+        ant = skin('ant%d' % s, [(0.08 * s, 0.15, 0.12), (0.18 * s, 0.34, 0.2), (0.3 * s, 0.42, 0.12)], [(0, 1), (1, 2)], [(0.015, 0.015), (0.01, 0.01), (0.004, 0.004)], chitD, subsurf=1, bone='head'); smooth(ant, 180)
+    for o in OBJS[n0:]: place(o, Mh)
+    legs = []
+    for i in range(6):
+        bug_leg('leg%d' % i, P[2 + i]['M'], 'leg%d' % i); legs.append('leg%d' % i)
+    bones = [{"name": "body", "M": Mb, "seg": seg_of(Mb, (0, 0, 0.2), (0, 0, -0.6))}, {"name": "head", "M": Mh, "seg": seg_of(Mh, (0, 0, 0), (0, 0, 0.3))}]
+    bones += [{"name": n, "M": P[2 + i]['M'], "seg": seg_of(P[2 + i]['M'], (0, 0, 0), (0.7, -0.3, 0))} for i, n in enumerate(legs)]
+    finish('swarm', bones, ao=0.3, prev={'dist': 4.2, 'target': (0, 0.35, -0.1)})
+
+# =====================================================================
+if which == 'armor':
+    reset2(); P = POSE['armor']
+    Mb, Mw, Mh = P[0]['M'], P[1]['M'], P[2]['M']
+    plate = mat('plate', '#6a7e90', rough=0.3); plateD = mat('plateD', '#4a5e70', rough=0.35); under = mat('under', '#2a3442'); slit = mat('slit', '#ffb040', emit=1.2)
+    # domed shell made of overlapping plates (body space; the weak spot sits at (0, 0.62, -0.95))
+    dome = ellipsoid('dome', (0, 0.0, 0), (0.92, 0.72, 1.12), plateD, seg=18, rings=10, bone='body')
+    import bmesh as B
+    bm = B.new(); bm.from_mesh(dome.data); B.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < -0.12], context='VERTS'); bm.to_mesh(dome.data); bm.free()
+    smooth(dome, 50)
+    for k in range(4):
+        z = 0.55 - k * 0.42
+        pl = ellipsoid('plate%d' % k, (0, 0.04 + 0.02 * k, z), (0.97 - 0.04 * abs(k - 1.5), 0.72, 0.3), plate if k % 2 == 0 else plateD, seg=16, rings=8, bone='body')
+        bm = B.new(); bm.from_mesh(pl.data); B.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < -0.05], context='VERTS'); bm.to_mesh(pl.data); bm.free()
+        smooth(pl, 45)
+    # a hole for the weak spot: a dark ring
+    smooth(ellipsoid('hump', (0, 0.3, -0.92), (0.46, 0.3, 0.44), plateD, seg=12, rings=7, bone='body'), 180)
+    smooth(torus('socket', (0, 0.5, -0.94), 0.3, 0.07, under, seg=12, rseg=4, bone='body'), 180)
+    smooth(ellipsoid('belly', (0, -0.14, 0), (0.78, 0.22, 1.0), under, seg=16, rings=8, bone='body'), 180)
+    # the front shield with a glowing slit, and horns
+    smooth(box('shield', (0, 0.05, 0.95), (1.35, 0.8, 0.26), plate, bevel=0.08, seg=2, taper=(0.75, 1.0), bone='body'), 35)
+    smooth(box('slit', (0, 0.32, 1.09), (0.9, 0.1, 0.04), slit, bone='body'), 0)
+    for s in (-1, 1):
+        h = skin('horn%d' % s, [(0.5 * s, 0.35, 1.0), (0.72 * s, 0.75, 1.15), (0.82 * s, 1.05, 1.0)], [(0, 1), (1, 2)], [(0.1, 0.1), (0.06, 0.06), (0.01, 0.01)], horn, subsurf=1, bone='body')
+        smooth(h, 180)
+        for k in range(3):
+            smooth(cyl('stud%d%d' % (s, k), (0.86 * s, 0.05, 0.4 - k * 0.45), (1.02 * s, 0.15, 0.4 - k * 0.45), 0.08, 0.0, horn, seg=6, bone='body'), 0)
+    for o in OBJS: place(o, Mb)
+    n0 = len(OBJS)
+    # head (same space as the swarmling head, drawn bigger)
+    hd = ellipsoid('head', (0, 0, 0.0), (0.26, 0.2, 0.24), chitD, seg=14, rings=8, bone='head'); smooth(hd, 180)
+    for s in (-1, 1):
+        smooth(ellipsoid('eye%d' % s, (0.13 * s, 0.05, 0.18), (0.06, 0.06, 0.05), eye, seg=8, rings=5, bone='head'), 180)
+        m = skin('mand%d' % s, [(0.1 * s, -0.08, 0.17), (0.16 * s, -0.1, 0.32), (0.05 * s, -0.12, 0.42)], [(0, 1), (1, 2)], [(0.04, 0.04), (0.03, 0.03), (0.005, 0.005)], horn, subsurf=1, bone='head'); smooth(m, 180)
+    for o in OBJS[n0:]: place(o, Mh)
+    legs = []
+    for i in range(6):
+        bug_leg('leg%d' % i, P[3 + i]['M'], 'leg%d' % i, col=under, colK=plate, r=(0.06, 0.05, 0.015)); legs.append('leg%d' % i)
+    bones = [{"name": "body", "M": Mb, "seg": seg_of(Mb, (0, 0, 1), (0, 0, -1))}, {"name": "head", "M": Mh, "seg": seg_of(Mh)}]
+    bones += [{"name": n, "M": P[3 + i]['M'], "seg": seg_of(P[3 + i]['M'], (0, 0, 0), (0.7, -0.3, 0))} for i, n in enumerate(legs)]
+    finish('armor', bones, ao=0.5, prev={'dist': 7.5, 'target': (0, 0.7, 0)})
+    # the weak spot: a glowing blister, alone (it pulses)
+    reset2()
+    w = ellipsoid('weak', (0, 0.0, 0), (0.36, 0.26, 0.36), mat('weakC', '#ffd040', emit=1.2), seg=14, rings=8, bone='weak'); smooth(displace(w, 0.05, 0.15, 5), 180)
+    for k in range(5):
+        a = k / 5 * 2 * math.pi
+        smooth(ellipsoid('pus%d' % k, (math.cos(a) * 0.2, 0.17, math.sin(a) * 0.2), (0.07, 0.06, 0.07), mat('weakL', '#fff0a0', emit=1.8), seg=8, rings=4, bone='weak'), 180)
+    if not PREVIEW: export(D + "weak.json", {"bones": [{"name": "weak", "M": ID, "seg": [(0, 0, 0), (0, 1, 0)]}], "ao": 0.1, "target": 260})
+
+# =====================================================================
+if which == 'spit':
+    reset2(); P = POSE['spit']
+    Mb = P[0]['M']
+    sacG = mat('sacG', '#6ac040', rough=0.25); sacD = mat('sacD', '#2a6030'); vein = mat('vein', '#a8f060', emit=0.6); acid = mat('acid', '#c8ff40', emit=1.6)
+    sac = ellipsoid('sac', (0, 0.05, 0), (0.6, 0.66, 0.6), sacG, seg=18, rings=12, bone='body'); smooth(displace(sac, 0.06, 0.35, 6), 180)
+    smooth(ellipsoid('bottom', (0, -0.32, 0), (0.46, 0.3, 0.46), sacD, seg=14, rings=7, bone='body'), 180)
+    for k in range(6):
+        a = k / 6 * 2 * math.pi + 0.3
+        pts = [(math.cos(a) * 0.2, 0.62, math.sin(a) * 0.2), (math.cos(a) * 0.5, 0.35, math.sin(a) * 0.5), (math.cos(a) * 0.6, 0.0, math.sin(a) * 0.6), (math.cos(a) * 0.45, -0.38, math.sin(a) * 0.45)]
+        smooth(skin('vein%d' % k, pts, [(0, 1), (1, 2), (2, 3)], [(0.028, 0.028)] * 4, vein, subsurf=1, bone='body'), 180)
+    # the spout, tilted forward, with acid at its lip
+    sp = cyl('spout', (0, 0.5, 0.25), (0, 0.78, 0.62), 0.17, 0.11, sacD, seg=12, caps=False, bone='body'); smooth(sp, 180)
+    smooth(torus('lip', (0, 0.78, 0.62), 0.11, 0.035, acid, seg=10, rseg=3, bone='body'), 180)
+    xform(OBJS[-1], rot=(math.atan2(0.37, 0.28) - math.pi / 2 + math.pi / 2, 0, 0), pivot=(0, 0.78, 0.62))
+    for s in (-1, 1):
+        smooth(ellipsoid('eye%d' % s, (0.2 * s, 0.24, 0.52), (0.09, 0.09, 0.07), eye, seg=10, rings=6, bone='body'), 180)
+    smooth(ellipsoid('eyeC', (0, 0.36, 0.53), (0.07, 0.07, 0.05), eye, seg=8, rings=5, bone='body'), 180)
+    for o in OBJS: place(o, Mb)
+    legs = []
+    legC = mat('legG', '#2a4a2a', rough=0.4); kneeG = mat('kneeG', '#4a7a3a')
+    for i in range(3):
+        bug_leg('leg%d' % i, P[1 + i]['M'], 'leg%d' % i, col=legC, colK=kneeG, r=(0.05, 0.04, 0.012)); legs.append('leg%d' % i)
+    bones = [{"name": "body", "M": Mb, "seg": seg_of(Mb, (0, -0.4, 0), (0, 0.5, 0))}]
+    bones += [{"name": n, "M": P[1 + i]['M'], "seg": seg_of(P[1 + i]['M'], (0, 0, 0), (0.7, -0.3, 0))} for i, n in enumerate(legs)]
+    finish('spit', bones, ao=0.4, prev={'dist': 6.5, 'target': (0, 0.9, 0)})
+
+# =====================================================================
+if which == 'nest':
+    reset2(); P = POSE['nest']
+    Mb = P[0]['M']
+    rockA = mat('nestA', '#4a2a48'); rockB = mat('nestB', '#2a1a30'); egg = mat('egg', '#ff7a30', emit=1.4); core = mat('core', '#ff5ad0', emit=1.2); vein = mat('nvein', '#8a3a7a')
+    m = ellipsoid('mound', (0, 0.15, 0), (1.7, 1.25, 1.7), rockA, seg=22, rings=12, bone='nest')
+    import bmesh as B
+    bm = B.new(); bm.from_mesh(m.data); B.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < -0.35], context='VERTS'); bm.to_mesh(m.data); bm.free()
+    smooth(displace(m, 0.35, 0.45, 8), 40)
+    smooth(torus('rim', (0, 1.05, 0), 0.62, 0.2, rockB, seg=12, rseg=4, bone='nest'), 180); displace(OBJS[-1], 0.08, 0.2, 9)
+    smooth(ellipsoid('core', (0, 1.1, 0), (0.5, 0.42, 0.5), core, seg=14, rings=8, bone='nest'), 180)
+    for i in range(7):
+        a = i / 7 * 2 * math.pi + 0.2; rr = 1.32 + 0.1 * (i % 2)
+        smooth(ellipsoid('egg%d' % i, (math.cos(a) * rr, 0.25 + (i % 3) * 0.28, math.sin(a) * rr), (0.26, 0.32, 0.26), egg, seg=10, rings=7, bone='nest'), 180)
+        smooth(torus('cup%d' % i, (math.cos(a) * rr, 0.12 + (i % 3) * 0.28, math.sin(a) * rr), 0.22, 0.06, rockB, seg=8, rseg=3, bone='nest'), 180)
+    for i in range(6):
+        a = i / 6 * 2 * math.pi + 0.5
+        p0 = (math.cos(a) * 1.0, 0.4, math.sin(a) * 1.0); p1 = (math.cos(a) * 1.9, 0.25, math.sin(a) * 1.9); p2 = (math.cos(a + 0.25) * 2.4, -0.25, math.sin(a + 0.25) * 2.4)
+        smooth(skin('root%d' % i, [p0, p1, p2], [(0, 1), (1, 2)], [(0.2, 0.2), (0.13, 0.13), (0.03, 0.03)], vein, subsurf=1, bone='nest'), 180)
+        sp = (math.cos(a + 0.5) * 1.1, 1.15, math.sin(a + 0.5) * 1.1)
+        smooth(cyl('spike%d' % i, sp, (sp[0] * 1.35, 2.0 + (i % 2) * 0.3, sp[2] * 1.35), 0.12, 0.0, rockB, seg=5, bone='nest'), 0)
+    for o in OBJS: place(o, Mb)
+    finish('nest', [{"name": "nest", "M": Mb, "seg": seg_of(Mb)}], ao=0.8, prev={'dist': 10, 'target': (0, 0.6, 0)})
+
+# =====================================================================
+if which == 'fly':
+    reset2(); P = POSE['fly']
+    Mb = P[0]['M']
+    skinB = mat('flyB', '#2a5a7a', rough=0.3); skinD = mat('flyD', '#163246'); belly = mat('flyL', '#4a8aa8'); red = mat('flyE', '#ff4a6a', emit=2.2)
+    wingC = mat('wing', '#5ad0ff', emit=0.45, rough=0.2); veinC = mat('wvein', '#2a6a8a', emit=0.2)
+    b = skin('body', [(0, 0, 0.55), (0, 0.02, 0.2), (0, 0.0, -0.25), (0, 0.04, -0.75), (0, 0.1, -1.1)], [(0, 1), (1, 2), (2, 3), (3, 4)],
+             [(0.2, 0.17), (0.3, 0.26), (0.26, 0.22), (0.12, 0.1), (0.02, 0.02)], skinB, subsurf=1, bone='body'); smooth(b, 180)
+    smooth(ellipsoid('belly', (0, -0.13, 0.0), (0.2, 0.12, 0.42), belly, seg=12, rings=6, bone='body'), 180)
+    for s in (-1, 1):
+        smooth(ellipsoid('eye%d' % s, (0.11 * s, 0.07, 0.47), (0.07, 0.07, 0.06), red, seg=10, rings=6, bone='body'), 180)
+        smooth(cyl('fang%d' % s, (0.06 * s, -0.07, 0.5), (0.045 * s, -0.22, 0.6), 0.025, 0.0, horn, seg=5, bone='body'), 0)
+        for k in range(2):
+            smooth(skin('flg%d%d' % (s, k), [(0.12 * s, -0.12, 0.15 - k * 0.3), (0.22 * s, -0.25, 0.1 - k * 0.3), (0.2 * s, -0.36, 0.2 - k * 0.3)], [(0, 1), (1, 2)], [(0.025, 0.025), (0.018, 0.018), (0.005, 0.005)], skinD, subsurf=0, bone='body'), 180)
+    for k in range(4):
+        smooth(cyl('ridge%d' % k, (0, 0.24 - k * 0.03, 0.25 - k * 0.28), (0, 0.42 - k * 0.05, 0.12 - k * 0.3), 0.06, 0.0, skinD, seg=5, bone='body'), 0)
+    for o in OBJS: place(o, Mb)
+    wings = []
+    for i, k in ((1, 'wingL'), (2, 'wingR')):
+        n0 = len(OBJS)
+        # a membrane between bony fingers, in the wing's own space (reaching out along +x)
+        bm = __import__('bmesh').new()
+        out = [(0.05, 0, 0.32), (0.7, 0.06, 0.42), (1.35, 0.05, 0.12), (1.15, 0.03, -0.25), (0.75, 0.0, -0.45), (0.3, 0, -0.35), (0.05, 0, -0.28)]
+        vs = [bm.verts.new(p) for p in out]; c = bm.verts.new((0.45, 0.04, -0.02))
+        for j in range(len(vs) - 1): bm.faces.new((c, vs[j], vs[j + 1]))
+        bm.faces.new((c, vs[-1], vs[0]))
+        w = from_bm('mem' + k, bm, wingC, bone=k); subsurf(w, 2); smooth(w, 180)
+        for a, bb in ((out[0], out[1]), (out[1], out[2]), (out[1], out[3]), (out[1], out[4])):
+            smooth(cyl('bone%s%d' % (k, len(OBJS)), a, bb, 0.03, 0.012, veinC, seg=5, bone=k), 180)
+        for o in OBJS[n0:]: place(o, P[i]['M'])
+        wings.append(k)
+    bones = [{"name": "body", "M": Mb, "seg": seg_of(Mb, (0, 0, 0.5), (0, 0, -1))}]
+    bones += [{"name": n, "M": P[1 + i]['M'], "seg": seg_of(P[1 + i]['M'], (0, 0, 0), (1, 0, 0))} for i, n in enumerate(wings)]
+    finish('fly', bones, ao=0.3, prev={'dist': 6, 'target': (0, 0, -0.2), 'views': ((0.6, 0.6), (2.4, 0.4), (0.0, 1.2))})
+
+# =====================================================================
+if which == 'boss':
+    reset2(); P = POSE['boss']
+    Mt, Ma, Mh = P[0]['M'], P[1]['M'], P[2]['M']
+    bch = mat('bch', '#4a1e5e', rough=0.35); bchD = mat('bchD', '#22102e'); bchL = mat('bchL', '#6e3488', rough=0.3); bplate = mat('bplate', '#7a8ea0', rough=0.3)
+    bcry = mat('bcry', '#ff5ad0', emit=0.9); beye = mat('beye', '#ffb040', emit=2.4); bhorn = mat('bhorn', '#e0d0b0'); bglow = mat('bglow', '#ff7a30', emit=1.0)
+    # abdomen (its own space): a big segmented sack with a row of crystals
+    ab = ellipsoid('abd', (0, 0, 0), (1.6, 1.25, 2.1), bch, seg=22, rings=13, bone='abd'); smooth(displace(ab, 0.12, 0.6, 21), 180)
+    for k in range(5):
+        b = torus('aband%d' % k, (0, 0, 1.2 - k * 0.6), 1.45 - abs(k - 2) * 0.22, 0.09, bchD, seg=16, rseg=4, axis='Z', bone='abd'); xform(b, scale=(1, 0.8, 1), pivot=(0, 0, 0)); smooth(b, 180)
+    for k in range(5):
+        smooth(cyl('acry%d' % k, (0, 0.95 - k * 0.05, -1.2 + k * 0.55), (0, 1.75 - k * 0.08, -1.45 + k * 0.5), 0.2, 0.0, bcry, seg=5, bone='abd'), 0)
+    for s in (-1, 1):
+        for k in range(3):
+            smooth(ellipsoid('spir%d%d' % (s, k), (1.42 * s, -0.1, 0.8 - k * 0.7), (0.08, 0.16, 0.2), bglow, seg=8, rings=4, bone='abd'), 180)
+    smooth(cyl('sting', (0, -0.1, -1.95), (0, -0.55, -2.7), 0.35, 0.0, bchD, seg=8, bone='abd'), 40)
+    n0 = 0
+    for o in OBJS[n0:]: place(o, Ma)
+    n0 = len(OBJS)
+    # thorax with an armoured plate in front
+    th = ellipsoid('tho', (0, 0, 0), (1.2, 1.0, 1.1), bchL, seg=18, rings=10, bone='tho'); smooth(displace(th, 0.08, 0.5, 22), 180)
+    smooth(box('tplate', (0, 0.1, 0.95), (1.55, 1.05, 0.32), bplate, bevel=0.12, seg=2, taper=(0.72, 1), bone='tho'), 35)
+    smooth(box('tslit', (0, 0.35, 1.12), (0.9, 0.08, 0.04), mat('bslit', '#ffb040', emit=1.4), bone='tho'), 0)
+    for s in (-1, 1):
+        smooth(skin('tspine%d' % s, [(0.7 * s, 0.6, 0.2), (1.0 * s, 1.3, 0.0), (1.05 * s, 1.75, -0.3)], [(0, 1), (1, 2)], [(0.18, 0.18), (0.1, 0.1), (0.015, 0.015)], bhorn, subsurf=1, bone='tho'), 180)
+    for o in OBJS[n0:]: place(o, Mt)
+    n0 = len(OBJS)
+    # head: four eyes, mandibles and horns
+    hd = ellipsoid('head', (0, 0, 0), (0.8, 0.62, 0.8), bchD, seg=16, rings=10, bone='head'); smooth(hd, 180)
+    smooth(ellipsoid('crown', (0, 0.3, -0.05), (0.72, 0.35, 0.65), bch, seg=14, rings=7, bone='head'), 180)
+    for i in range(4):
+        smooth(ellipsoid('beye%d' % i, (-0.45 + i * 0.3, 0.18 + (i % 2) * 0.12, 0.64), (0.11, 0.11, 0.09), beye, seg=10, rings=6, bone='head'), 180)
+    for s in (-1, 1):
+        smooth(skin('bmand%d' % s, [(0.35 * s, -0.3, 0.55), (0.55 * s, -0.42, 1.05), (0.15 * s, -0.5, 1.45)], [(0, 1), (1, 2)], [(0.14, 0.14), (0.1, 0.1), (0.015, 0.015)], bhorn, subsurf=1, bone='head'), 180)
+        smooth(skin('bhorn%d' % s, [(0.3 * s, 0.5, 0.0), (0.55 * s, 1.05, -0.3), (0.75 * s, 1.45, -0.85)], [(0, 1), (1, 2)], [(0.13, 0.13), (0.08, 0.08), (0.01, 0.01)], bch, subsurf=1, bone='head'), 180)
+    for o in OBJS[n0:]: place(o, Mh)
+    legs = []
+    for i in range(6):
+        M = P[6 + i]['M']; n0 = len(OBJS)
+        knee = (1.93, 1.05, 0); foot = (3.06, -1.3, 0)
+        o = skin('bleg%d' % i, [(0, 0, 0), (1.0, 0.6, 0), knee, (2.5, -0.1, 0), foot], [(0, 1), (1, 2), (2, 3), (3, 4)], [(0.2, 0.2), (0.16, 0.16), (0.14, 0.14), (0.1, 0.1), (0.02, 0.02)], bchD, subsurf=1, bone='leg%d' % i)
+        smooth(o, 180)
+        smooth(ellipsoid('bknee%d' % i, knee, (0.2, 0.2, 0.2), bchL, seg=10, rings=6, bone='leg%d' % i), 180)
+        smooth(cyl('bspur%d' % i, (1.4, 0.95, 0), (1.55, 1.35, 0), 0.08, 0.0, bhorn, seg=5, bone='leg%d' % i), 0)
+        for oo in OBJS[n0:]: place(oo, M)
+        legs.append('leg%d' % i)
+    bones = [{"name": "tho", "M": Mt, "seg": seg_of(Mt, (0, 0, -1), (0, 0, 1))}, {"name": "abd", "M": Ma, "seg": seg_of(Ma, (0, 0, 1.5), (0, 0, -2))}, {"name": "head", "M": Mh, "seg": seg_of(Mh)}]
+    bones += [{"name": n, "M": P[6 + i]['M'], "seg": seg_of(P[6 + i]['M'], (0, 0, 0), (3, -1.3, 0))} for i, n in enumerate(legs)]
+    finish('boss', bones, ao=1.5, prev={'dist': 26, 'target': (0, 3, 0), 'size': (560, 400)})
+    # the glowing sacs (hit one by one) and the core: separate pieces
+    reset2()
+    s = ellipsoid('sac', (0, 0, 0), (0.6, 0.6, 0.6), mat('bsac', '#ffb030', emit=0.4), seg=14, rings=9, bone='sac'); smooth(displace(s, 0.07, 0.2, 31), 180)
+    for k in range(5):
+        a = k / 5 * 2 * math.pi
+        smooth(skin('sv%d' % k, [(math.cos(a) * 0.3, 0.52, math.sin(a) * 0.3), (math.cos(a) * 0.6, 0.0, math.sin(a) * 0.6), (math.cos(a) * 0.35, -0.5, math.sin(a) * 0.35)], [(0, 1), (1, 2)], [(0.04, 0.04)] * 3, mat('bsacV', '#ff6a20', emit=0.6), subsurf=0, bone='sac'), 180)
+    if not PREVIEW: export(D + "bsac.json", {"bones": [{"name": "sac", "M": ID, "seg": [(0, 0, 0), (0, 1, 0)]}], "ao": 0.1, "target": 320})
+    reset2()
+    cm = mat('bcore', '#ff4a6a', emit=1.4)
+    for k, (h, r) in enumerate(((1.2, 0.45), (-0.8, 0.45))):
+        smooth(cyl('core%d' % k, (0, 0, 0), (0, h, 0), r, 0.0, cm, seg=6, bone='core'), 0)
+    for k in range(4):
+        a = k / 4 * 2 * math.pi + 0.4
+        smooth(cyl('shard%d' % k, (math.cos(a) * 0.3, 0, math.sin(a) * 0.3), (math.cos(a) * 0.65, 0.55, math.sin(a) * 0.65), 0.14, 0.0, cm, seg=5, bone='core'), 0)
+    if not PREVIEW: export(D + 'bcore.json', {"bones": [{"name": "core", "M": ID, "seg": [(0, 0, 0), (0, 1, 0)]}], "ao": 0.1})
