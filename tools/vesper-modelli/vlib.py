@@ -94,6 +94,38 @@ def skin(name, pts, edges, radii, m, subsurf=1, **kw):
     if subsurf: s = o.modifiers.new("ss", "SUBSURF"); s.levels = subsurf; s.render_levels = subsurf
     return o
 
+def tube(name, pts, r, m, sides=6, sub=3, closed=False, **kw):
+    """A light round tube along a smooth curve through pts (Catmull-Rom), r = radius or list of radii."""
+    P = [V(*p) for p in pts]; n = len(P)
+    rs = r if isinstance(r, (list, tuple)) else [r] * n
+    curve, rads = [], []
+    segs = n if closed else n - 1
+    for i in range(segs):
+        p0, p1, p2, p3 = P[(i - 1) % n if closed else max(i - 1, 0)], P[i], P[(i + 1) % n], P[(i + 2) % n if closed else min(i + 2, n - 1)]
+        for k in range(sub):
+            t = k / sub; t2, t3 = t * t, t * t * t
+            curve.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+            rads.append(rs[i] + (rs[(i + 1) % n] - rs[i]) * t)
+    if not closed: curve.append(P[-1]); rads.append(rs[-1])
+    bm = bmesh.new(); rings = []; N = len(curve); prev = None
+    for i, c in enumerate(curve):
+        d = (curve[(i + 1) % N] - curve[i - 1]) if closed else (curve[min(i + 1, N - 1)] - curve[max(i - 1, 0)])
+        d.normalize()
+        if prev is None: prev = d.orthogonal().normalized()
+        u = (prev - d * prev.dot(d)).normalized(); w = d.cross(u); prev = u
+        rings.append([bm.verts.new(c + (u * math.cos(a) + w * math.sin(a)) * rads[i]) for a in (j / sides * 2 * math.pi for j in range(sides))])
+    for i in range(N if closed else N - 1):
+        A, B2 = rings[i], rings[(i + 1) % N]
+        for j in range(sides): bm.faces.new((A[j], A[(j + 1) % sides], B2[(j + 1) % sides], B2[j]))
+    if not closed:
+        for ring, rev in ((rings[0], True), (rings[-1], False)):
+            c = bm.verts.new(sum((v.co for v in ring), V(0, 0, 0)) / sides)
+            for j in range(sides):
+                f = (c, ring[(j + 1) % sides], ring[j]) if rev else (c, ring[j], ring[(j + 1) % sides])
+                bm.faces.new(f)
+    o = from_bm(name, bm, m, **kw); o["keep"] = True
+    return o
+
 def lathe(name, prof, m, seg=12, c=(0, 0, 0), axis='Y', scale=(1, 1), **kw):
     """Surface of revolution: prof = [(r, h), ...] from bottom to top."""
     bm = bmesh.new(); rows = []
