@@ -44,7 +44,7 @@ def bug_leg(name, M, bone, col=None, colK=None, r=(0.055, 0.045, 0.012), knee=(0
     k = ellipsoid(name + 'k', knee, (r[1] * 1.25, r[1] * 1.25, r[1] * 1.25), colK, seg=6, rings=4, bone=bone); smooth(k, 180); place(k, M)
     return o
 
-BUDGET = {'swarm': 750, 'armor': 1500, 'spit': 1000, 'nest': 1300, 'fly': 750, 'boss': 4000}
+BUDGET = {'swarm': 750, 'armor': 1500, 'spit': 1800, 'nest': 1300, 'fly': 750, 'boss': 4000}
 def finish(name, bones, pairs=(), blend=0.06, ao=0.4, prev=None):
     rig = {"bones": bones, "pairs": list(pairs), "blend": blend, "ao": ao, "target": BUDGET[name]}
     if PREVIEW:
@@ -139,25 +139,55 @@ if which == 'armor':
 if which == 'spit':
     reset2(); P = POSE['spit']
     Mb = P[0]['M']
-    sacG = mat('sacG', '#6ac040', rough=0.25); sacD = mat('sacD', '#2a6030'); vein = mat('vein', '#a8f060', emit=0.6); acid = mat('acid', '#c8ff40', emit=1.6)
-    sac = ellipsoid('sac', (0, 0.05, 0), (0.6, 0.66, 0.6), sacG, seg=18, rings=12, bone='body'); smooth(displace(sac, 0.06, 0.35, 6), 180)
-    smooth(ellipsoid('bottom', (0, -0.32, 0), (0.46, 0.3, 0.46), sacD, seg=14, rings=7, bone='body'), 180)
-    for k in range(6):
-        a = k / 6 * 2 * math.pi + 0.3
-        pts = [(math.cos(a) * 0.2, 0.62, math.sin(a) * 0.2), (math.cos(a) * 0.5, 0.35, math.sin(a) * 0.5), (math.cos(a) * 0.6, 0.0, math.sin(a) * 0.6), (math.cos(a) * 0.45, -0.38, math.sin(a) * 0.45)]
-        smooth(skin('vein%d' % k, pts, [(0, 1), (1, 2), (2, 3)], [(0.028, 0.028)] * 4, vein, subsurf=1, bone='body'), 180)
-    # the spout, tilted forward, with acid at its lip
-    sp = cyl('spout', (0, 0.5, 0.25), (0, 0.78, 0.62), 0.17, 0.11, sacD, seg=12, caps=False, bone='body'); smooth(sp, 180)
-    smooth(torus('lip', (0, 0.78, 0.62), 0.11, 0.035, acid, seg=10, rseg=3, bone='body'), 180)
-    xform(OBJS[-1], rot=(math.atan2(0.37, 0.28) - math.pi / 2 + math.pi / 2, 0, 0), pivot=(0, 0.78, 0.62))
+    # body space: origin at the body joint, +z forward, the legs leave from y = -0.25
+    sacG = mat('sacG', '#7ad048', emit=0.15, rough=0.2); sacD = mat('sacD', '#24502c', rough=0.4); shell = mat('shellG', '#2e4a30', rough=0.35)
+    shellL = mat('shellL', '#4a6e3a', rough=0.35); vein = mat('vein', '#b8ff60', emit=0.9); acid = mat('acid', '#d8ff40', emit=1.8)
+    # the acid sac: a swollen abdomen, shiny, behind and above the legs
+    sac = ellipsoid('sac', (0, 0.12, -0.12), (0.56, 0.6, 0.6), sacG, seg=20, rings=14, bone='body'); smooth(displace(sac, 0.04, 0.3, 6), 180)
+    # armoured ribs arching over it: the sac bulges between them
+    for k in range(3):
+        z = 0.12 - k * 0.24; rx = 0.58 - abs(k - 1) * 0.06; ry = 0.62 - abs(k - 1) * 0.06
+        pts = [(math.cos(t) * rx, 0.12 + math.sin(t) * ry, z - 0.12 + math.sin(t) * 0.04) for t in [math.radians(a) for a in (-25, 5, 40, 90, 140, 175, 205)]]
+        smooth(tube('rib%d' % k, pts, [0.025, 0.04, 0.05, 0.055, 0.05, 0.04, 0.025], shellL, sides=6, sub=3, bone='body'), 180)
+    smooth(tube('spine', [(0, 0.78, 0.05), (0, 0.76, -0.25), (0, 0.6, -0.55), (0, 0.3, -0.72)], [0.06, 0.07, 0.06, 0.03], shellL, sides=6, sub=3, bone='body'), 180)
+    # glowing glands seen between the ribs, and veins running down to them
     for s in (-1, 1):
-        smooth(ellipsoid('eye%d' % s, (0.2 * s, 0.24, 0.52), (0.09, 0.09, 0.07), eye, seg=10, rings=6, bone='body'), 180)
-    smooth(ellipsoid('eyeC', (0, 0.36, 0.53), (0.07, 0.07, 0.05), eye, seg=8, rings=5, bone='body'), 180)
+        for k, (z, y) in enumerate(((-0.02, 0.2), (-0.22, 0.32), (-0.42, 0.14))):
+            smooth(ellipsoid('gland%d%d' % (s, k), (s * 0.53, y, z - 0.12), (0.05, 0.09 - k * 0.01, 0.07), vein, seg=8, rings=5, bone='body'), 180)["keep"] = True
+        smooth(tube('veinA%d' % s, [(s * 0.2, 0.7, -0.05), (s * 0.45, 0.5, -0.12), (s * 0.55, 0.2, -0.14), (s * 0.48, -0.15, -0.1)], 0.018, vein, sides=4, sub=3, bone='body'), 180)
+        smooth(tube('veinB%d' % s, [(s * 0.15, 0.68, -0.35), (s * 0.4, 0.45, -0.5), (s * 0.48, 0.15, -0.45), (s * 0.4, -0.18, -0.35)], 0.015, vein, sides=4, sub=3, bone='body'), 180)
+    # underside: a dark belly where the three legs meet
+    smooth(ellipsoid('belly', (0, -0.24, -0.02), (0.44, 0.2, 0.46), sacD, seg=14, rings=7, bone='body'), 180)
+    smooth(ellipsoid('hips', (0, -0.27, 0.0), (0.28, 0.12, 0.28), shell, seg=12, rings=6, bone='body'), 180)
+    # the head, low in front, armoured, three eyes and mandibles
+    hd = ellipsoid('head', (0, -0.08, 0.5), (0.32, 0.26, 0.28), shell, seg=14, rings=9, bone='body'); smooth(displace(hd, 0.02, 0.2, 4), 180)
+    smooth(ellipsoid('brow', (0, 0.04, 0.52), (0.25, 0.09, 0.2), shellL, seg=12, rings=6, bone='body'), 180)
+    for s in (-1, 1):
+        smooth(ellipsoid('eye%d' % s, (0.15 * s, -0.04, 0.66), (0.065, 0.065, 0.05), eye, seg=10, rings=6, bone='body'), 180)
+        smooth(tube('mand%d' % s, [(0.12 * s, -0.2, 0.6), (0.17 * s, -0.26, 0.74), (0.06 * s, -0.3, 0.84)], [0.035, 0.025, 0.005], horn, sides=5, sub=3, bone='body'), 180)
+        smooth(tube('palp%d' % s, [(0.2 * s, -0.12, 0.6), (0.28 * s, -0.24, 0.66), (0.26 * s, -0.38, 0.7)], [0.02, 0.016, 0.008], shellL, sides=4, sub=2, bone='body'), 180)
+    smooth(ellipsoid('eyeC', (0, 0.04, 0.68), (0.055, 0.055, 0.045), eye, seg=8, rings=5, bone='body'), 180)
+    # the spout: a ringed neck rising out of the sac and bending forward over the head
+    neck = [(0, 0.55, -0.02), (0, 0.78, 0.06), (0, 0.9, 0.24), (0, 0.9, 0.46)]
+    smooth(tube('spout', neck, [0.17, 0.15, 0.13, 0.12], sacD, sides=10, sub=4, bone='body'), 180)
+    for k, (y, z, r) in enumerate(((0.74, 0.04, 0.155), (0.86, 0.15, 0.14), (0.91, 0.3, 0.13))):
+        t = torus('ring%d' % k, (0, 0, 0), r, 0.028, shellL, seg=12, rseg=4, axis='Z', bone='body')
+        ang = (0.35, 0.95, 1.4)[k]; xform(t, rot=(-ang + math.pi / 2, 0, 0)); xform(t, loc=(0, y, z)); smooth(t, 180)
+    lip = torus('lip', (0, 0, 0), 0.12, 0.04, acid, seg=12, rseg=4, axis='Z', bone='body'); xform(lip, loc=(0, 0.9, 0.47)); smooth(lip, 180)
+    smooth(ellipsoid('mouth', (0, 0.9, 0.45), (0.09, 0.09, 0.03), acid, seg=10, rings=5, bone='body'), 180)
+    smooth(ellipsoid('drip', (0, 0.8, 0.5), (0.035, 0.07, 0.035), acid, seg=6, rings=4, bone='body'), 180)
     for o in OBJS: place(o, Mb)
+    # legs: thigh up and out, a spiked knee, a thin shin and a claw (leg space: hip at the origin, out along +x)
     legs = []
-    legC = mat('legG', '#2a4a2a', rough=0.4); kneeG = mat('kneeG', '#4a7a3a')
+    legC = mat('legG', '#24402a', rough=0.4); kneeG = mat('kneeG', '#4a6e3a')
     for i in range(3):
-        bug_leg('leg%d' % i, P[1 + i]['M'], 'leg%d' % i, col=legC, colK=kneeG, r=(0.05, 0.04, 0.012)); legs.append('leg%d' % i)
+        n = 'leg%d' % i; M = P[1 + i]['M']; n0 = len(OBJS)
+        smooth(tube(n, [(0, 0, 0), (0.18, 0.18, 0), (0.36, 0.27, 0), (0.55, 0.0, 0), (0.7, -0.32, 0), (0.75, -0.4, 0)], [0.06, 0.05, 0.04, 0.028, 0.016, 0.006], legC, sides=6, sub=3, bone=n), 180)
+        smooth(ellipsoid(n + 'k', (0.36, 0.27, 0), (0.05, 0.05, 0.05), kneeG, seg=8, rings=5, bone=n), 180)
+        smooth(cyl(n + 's', (0.36, 0.3, 0), (0.32, 0.42, 0), 0.025, 0.0, horn, seg=5, bone=n), 0)
+        smooth(tube(n + 'c', [(0.66, -0.26, 0), (0.62, -0.36, 0.03), (0.6, -0.4, 0.06)], [0.014, 0.01, 0.003], horn, sides=4, sub=2, bone=n), 180)
+        for o in OBJS[n0:]: place(o, M)
+        legs.append(n)
     bones = [{"name": "body", "M": Mb, "seg": seg_of(Mb, (0, -0.4, 0), (0, 0.5, 0))}]
     bones += [{"name": n, "M": P[1 + i]['M'], "seg": seg_of(P[1 + i]['M'], (0, 0, 0), (0.7, -0.3, 0))} for i, n in enumerate(legs)]
     finish('spit', bones, ao=0.4, prev={'dist': 6.5, 'target': (0, 0.9, 0)})
