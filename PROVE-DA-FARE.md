@@ -115,6 +115,18 @@ Provati con partite automatiche in orizzontale (mouse) e in verticale (tocco), s
 - [ ] In orizzontale la colonna di gioco ora è larga una volta e mezza (540 punti invece di 360): le ondate restano belle e si gioca bene? Prova anche a girare il telefono a metà partita.
 - [ ] Musica e suoni: piacevoli a lungo, e si spengono dal menu?
 
+
+## Gioco nuovo: Approdo su Vesper (Avventura in 3D)
+
+- [ ] Sul tuo computer e sul telefono è fluido? (È il primo gioco in 3D vero: la grafica si abbassa da sola se il dispositivo fatica.)
+- [ ] Col tocco: le due levette (muovi; mira e spara) e i pulsanti Scatto, Granata e Azione sono comodi, in verticale e in orizzontale?
+- [ ] Col mouse: la mira e la visuale che gira ai bordi sono comode? Prova anche il tasto C (visuale col mouse bloccato).
+- [ ] La telecamera: a volte, vicino a una roccia, un bordo copre la scena per un attimo. Dà fastidio?
+- [ ] Le quattro zone e la Madre dello Sciame: gli obiettivi si capiscono con la bussola e i messaggi di ORA? I piloni, il drone da scortare e le piastre delle Rovine funzionano?
+- [ ] I fari salvano davvero: esci, rientra e scegli «Riprendi».
+- [ ] Quanto dura l'avventura per te, e i trofei (1.500 / 7.000 / 18.000) sono giusti?
+- [ ] I suoni: piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

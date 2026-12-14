@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "vesp-best-": [   // approdo-su-vesper
+      { id: "intatto", name: "Atterraggio pulito", desc: "finisci la Piana dei Cristalli senza subire danni" },
+      { id: "segreti", name: "Occhio da esploratore", desc: "trova tutti i segreti di una zona" },
+      { id: "madre", name: "Fine dello sciame", desc: "sconfiggi la Madre dello Sciame" },
+    ],
     "nebu-best-": [   // oltre-la-nebulosa
       { id: "intatto", name: "Ghiaccio intatto", desc: "batti il Custode del Gelo, il primo guardiano, senza essere colpito" },
       { id: "oltre", name: "Oltre la Nebulosa", desc: "supera tutti e cinque i settori" },

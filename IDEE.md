@@ -45,3 +45,4 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 - *Il Paroliere del Borgo* e *Catena di Parole* (Parole)
 - *Dama Cinese* e *Go: Pietre e Territori* (Giochi da tavolo)
 - *Oltre la Nebulosa* (Sparatutto)
+- *Approdo su Vesper* (Avventura in 3D)
