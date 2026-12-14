@@ -13,6 +13,7 @@ Script per chi lavora sulla raccolta. Si lanciano dalla cartella principale del 
 | `node tools/nuovo-gioco/prova.mjs <id>` | Prova il gioco in un browser vero: al computer (Invio, pausa, «Termina partita»), sul telefono in verticale (tocchi, pulsante di pausa) e dalla Sala Giochi. Le schermate finiscono in `.prove/` |
 | `node tools/nuovo-gioco/integra.mjs <scheda.json>` | Inserisce un gioco finito in Sala Giochi, trofei, imprese e README, e scrive la sua scheda `games/<id>/README.md` |
 | `node tools/nuovo-gioco/rimuovi.mjs <id>` | Toglie un gioco da tutto (cartella compresa) |
+| `tools/vesper-modelli/` | Gli script Blender (Python) che modellano e animano i personaggi di *Approdo su Vesper*, e quelli che li mettono nella pagina: vedi il suo [README](vesper-modelli/README.md) |
 
 ## Come nasce un gioco
 
