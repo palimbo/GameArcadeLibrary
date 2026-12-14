@@ -27,7 +27,7 @@ I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `
 | --- | --- |
 | `vlib.py` | piccola libreria: primitive, Skin, tubi leggeri lungo una curva, materiali, riduzione dei poligoni, pesi delle ossa, occlusione ambientale, esportazione e anteprime |
 | `astronauta.py` | l'astronauta (tuta con pieghe a ginocchia e gomiti, guanti, tubi, cintura, computer da polso), la visiera, la lampada e il blaster; con `closeup <nome>` fa i primi piani renderizzati |
-| `creature.py` | i nemici e la Madre dello Sciame (con punto debole, sacche e nucleo) |
+| `creature.py` | i nemici e la Madre dello Sciame (addome a segmenti, torace corazzato con la bocca del nucleo, sei occhi, mandibole seghettate, antenne, ali ripiegate, zampe con spine; a parte punto debole, sacche e nucleo); con `boss preview closeup <nome>` fa i primi piani della Madre |
 | `ossa.json` | la posa di riposo delle ossa di ogni personaggio |
 | `impacchetta.mjs` | comprime i modelli in base64 (posizioni a 16 bit, normali a 8 bit, tavolozza di colori) |
 | `inserisci.py` | mette i modelli compressi nella pagina del gioco |
