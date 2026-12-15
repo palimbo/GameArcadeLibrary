@@ -422,6 +422,78 @@ def boss_clips():
     ]
 
 # ---------------------------------------------------------------------------------------------
+# The animals of the open planet (models in animali.py). The grazer walks on four two-jointed legs:
+# thigh rx < 0 = forward, shin rx > 0 = knee folded (hoof going back); neck rx > 0 = head down.
+# Its gaits are keyed on every frame from the step pattern below, so every leg keeps its own timing.
+# ---------------------------------------------------------------------------------------------
+GRAZER_HIPS = [(0.3, 1.15, 0.55), (0.3, 1.15, -0.55), (-0.3, 1.15, 0.55), (-0.3, 1.15, -0.55)]
+def grazer_char():
+    B = [('root', None, (0, 0, 0), [], None), ('body', 'root', (0, 1.25, 0), ['ty', 'rx', 'rz'], 'body'),
+         ('neck', 'body', (0, 0.25, 0.75), ['rx', 'ry'], 'neck'), ('tail', 'body', (0, 0.1, -0.8), ['rx', 'ry'], 'tail')]
+    for i, h in enumerate(GRAZER_HIPS):
+        B.append(('thigh%d' % i, 'root', h, ['rx'], 'thigh%d' % i))
+        B.append(('shin%d' % i, 'thigh%d' % i, (0, -0.55, 0), ['rx'], 'shin%d' % i))
+    return Char('grazer', B, {}, {'dist': 7, 'target': (0, 1.2, 0), 'size': (260, 240), 'yaw': 1.2})
+
+def gait(n, phases, swing, lift, stance=0.62, extra=None):
+    """A four-legged gait of n frames: each leg pushes back on the ground for `stance` of the cycle, then folds
+    its knee and swings forward; phases = where each leg (0 RF, 1 RH, 2 LF, 3 LH) starts its stance."""
+    keys = {}
+    for f in range(n):
+        d = keys.setdefault(f, {})
+        for i, ph in enumerate(phases):
+            u = (f / n - ph) % 1.0
+            if u < stance: th = -swing + 2 * swing * (u / stance); sh = 0.08
+            else:
+                v = (u - stance) / (1 - stance); e = v * v * (3 - 2 * v)
+                th = swing - 2 * swing * e; sh = 0.08 + lift * math.sin(math.pi * v)
+            d['thigh%d.rx' % i] = th; d['shin%d.rx' % i] = sh
+        if extra: d.update(extra(f / n))
+    return keys
+
+def grazer_clips():
+    walk = gait(24, (0.75, 0.5, 0.25, 0.0), 0.3, 0.85, extra=lambda t: {
+        'body.ty': -0.02 * math.cos(4 * math.pi * t), 'body.rz': 0.025 * math.sin(2 * math.pi * t),
+        'neck.rx': 0.05 * math.sin(4 * math.pi * t + 0.6), 'tail.ry': 0.15 * math.sin(2 * math.pi * t)})
+    run = gait(12, (0.0, 0.55, 0.1, 0.45), 0.55, 1.25, stance=0.45, extra=lambda t: {
+        'body.ty': 0.06 * math.sin(2 * math.pi * t), 'body.rx': 0.07 * math.sin(2 * math.pi * t + 1.2),
+        'neck.rx': 0.3 + 0.08 * math.sin(2 * math.pi * t + 2.0), 'tail.rx': -0.35, 'tail.ry': 0.1 * math.sin(2 * math.pi * t)})
+    graze = {}
+    for f in range(0, 48, 6):
+        t = f / 48
+        graze[f] = {'neck.rx': 1.08 + 0.07 * math.sin(4 * math.pi * t), 'neck.ry': 0.12 * math.sin(2 * math.pi * t),
+                    'body.ty': -0.03, 'body.rx': 0.04, 'tail.ry': 0.3 * math.sin(2 * math.pi * t)}
+    stand = {('thigh%d.rx' % i): 0.0 for i in range(4)}; stand.update({('shin%d.rx' % i): 0.06 for i in range(4)})
+    idle = {0: {'neck.rx': 0.0, 'neck.ry': 0.0, 'body.ty': 0.0, 'tail.ry': 0.2}, 18: {'neck.rx': -0.1, 'neck.ry': 0.45, 'body.ty': 0.015, 'tail.ry': -0.2},
+            36: {'neck.rx': 0.0, 'neck.ry': 0.0, 'body.ty': 0.0, 'tail.ry': 0.2}, 54: {'neck.rx': -0.08, 'neck.ry': -0.45, 'body.ty': 0.015, 'tail.ry': -0.2}}
+    return [
+        {'name': 'walk', 'fps': 24, 'len': 24, 'loop': True, 'base': {}, 'keys': walk},
+        {'name': 'run', 'fps': 24, 'len': 12, 'loop': True, 'base': {}, 'keys': run},
+        {'name': 'graze', 'fps': 24, 'len': 48, 'loop': True, 'base': stand, 'keys': graze},
+        {'name': 'idle', 'fps': 24, 'len': 72, 'loop': True, 'base': stand, 'keys': idle},
+    ]
+
+# the jelly: the bell rises with each pulse and sinks slowly, the tentacles trail and curl one after the other
+JELLY_TENT = [(math.cos(a) * 0.3, -0.05, math.sin(a) * 0.3) for a in (0.785, 2.356, 3.927, 5.498)]
+def jelly_char():
+    B = [('root', None, (0, 0, 0), [], None), ('bell', 'root', (0, 0, 0), ['ty', 'rx', 'rz'], 'bell')]
+    for i, p in enumerate(JELLY_TENT): B.append(('t%d' % i, 'bell', p, ['rx', 'rz'], 't%d' % i))
+    return Char('jelly', B, {}, {'dist': 5.5, 'target': (0, -0.5, 0), 'size': (220, 300), 'yaw': 0.7})
+
+def jelly_clips():
+    keys = {}
+    for f in range(0, 48, 4):
+        t = f / 48; d = {}
+        d['bell.ty'] = 0.22 * (math.sin(2 * math.pi * t) if t < 0.25 else math.cos(2 * math.pi * (t - 0.25) / 1.5) * 1.0) if t < 1 else 0
+        d['bell.rx'] = 0.05 * math.sin(2 * math.pi * t); d['bell.rz'] = 0.05 * math.cos(2 * math.pi * t)
+        for i, (x, _, z) in enumerate(JELLY_TENT):
+            w = 2 * math.pi * t - i * 0.9; out = -0.12 * math.cos(2 * math.pi * t)   # spread on the pulse, then trail in
+            d['t%d.rx' % i] = 0.14 * math.sin(w) + out * (1 if z > 0 else -1)
+            d['t%d.rz' % i] = 0.14 * math.cos(w) - out * (1 if x > 0 else -1)
+        keys[f] = d
+    return [{'name': 'swim', 'fps': 24, 'len': 48, 'loop': True, 'base': {}, 'keys': keys}]
+
+# ---------------------------------------------------------------------------------------------
 def run_char(ch, clips, rigname, extra=(), prev=None):
     prev = prev or ch.view
     reset()
@@ -455,6 +527,10 @@ if __name__ == '__main__':
         allc['fly'] = run_char(fly_char(), fly_clips(), 'fly')
     if not ONLY or 'boss' in ONLY:
         allc['boss'] = run_char(boss_char(), boss_clips(), 'boss')
+    if not ONLY or 'grazer' in ONLY:
+        allc['grazer'] = run_char(grazer_char(), grazer_clips(), 'grazer')
+    if not ONLY or 'jelly' in ONLY:
+        allc['jelly'] = run_char(jelly_char(), jelly_clips(), 'jelly')
     path = OUT + 'animazioni.json'
     old = json.load(open(path)) if os.path.exists(path) else {}
     old.update(allc); json.dump(old, open(path, 'w'))

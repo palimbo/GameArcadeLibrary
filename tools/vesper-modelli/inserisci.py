@@ -1,7 +1,7 @@
 # Puts the packed models and the animations into the game page, each in its own
 # <script type="text/plain"> block (replaced each time).
-# With `aggiungi` the packed models are added to the ones already in the page (or replace those with the
-# same name), so a new model does not need all the others to be rebuilt.
+# With `aggiungi` the packed models and the animations are added to the ones already in the page (or replace
+# those with the same name), so a new model or character does not need all the others to be rebuilt.
 #   models:     .prove/vesper-modelli/modelli.json     (from impacchetta.mjs)
 #   animations: .prove/vesper-modelli/animazioni.json  (from animazioni.py), if it is there
 import json, re, os, sys
@@ -29,14 +29,21 @@ if os.path.exists(ap):
     def num(v):
         t = ('%.3f' % v).rstrip('0').rstrip('.')
         return '0' if t == '-0' else t
-    out = []
-    for ch, c in an.items():
+    def block(c):
         clips = []
         for name, cl in c['clips'].items():
             flat = ','.join(num(v) for r in cl['rows'] for v in r)
             clips.append('  "%s": [%d, %d, [%s]]' % (name, cl['fps'], 1 if cl['loop'] else 0, flat))
-        out.append('"%s": {"ch": %s, "c": {\n%s\n}}' % (ch, json.dumps(c['ch']), ',\n'.join(clips)))
-    body = '{\n' + ',\n'.join(out) + '\n}'
+        return '{"ch": %s, "c": {\n%s\n}}' % (json.dumps(c['ch']), ',\n'.join(clips))
+    def again(c):   # a character already in the page, written back as it is
+        return '{"ch": %s, "c": {\n%s\n}}' % (json.dumps(c['ch']), ',\n'.join('  "%s": [%d, %d, [%s]]' % (n, v[0], v[1], ','.join(num(x) for x in v[2])) for n, v in c['c'].items()))
+    chars = {}
+    if 'aggiungi' in sys.argv[1:]:
+        m = re.search(r'<script type="text/plain" id="vesper-animazioni">\n(.*?)\n</script>', s, re.S)
+        if m:
+            for ch, c in json.loads(m.group(1)).items(): chars[ch] = again(c)
+    for ch, c in an.items(): chars[ch] = block(c)
+    body = '{\n' + ',\n'.join('"%s": %s' % (ch, b) for ch, b in chars.items()) + '\n}'
     json.loads(body)
     s = put(s, 'Le animazioni, fatte in Blender: canali per fotogramma letti da loadAnims()', 'vesper-animazioni', body)
 

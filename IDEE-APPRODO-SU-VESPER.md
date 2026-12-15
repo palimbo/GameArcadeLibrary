@@ -34,7 +34,7 @@ L'idea: si atterra su Vesper e il pianeta si gira liberamente; le missioni di og
 6. **Punti e record.** I punti continuano a contare come oggi (nemici, cristalli, missioni) più quelli per minerali raccolti e oggetti costruiti, con un record per ogni difficoltà. Mondo e base si salvano da soli.
 7. **Modelli in Blender.** Vene di minerale, raggio minerario, tutti i pezzi della base e i nuovi animali del mondo aperto si fanno in Blender con script in `tools/vesper-modelli/`, come gli altri.
 
-Fatti i punti 1, 3, 4, 5, 6 e 7 (vedi «Fatte»). Restano da fare: i piccoli incarichi di ORA e i nidi da ripulire nel mondo aperto (punto 2), le porte e gli oggetti d'arredo della base, gli aiuti della base nelle missioni (potenziamenti migliori, più granate) e i nuovi animali del mondo aperto.
+Tutti i punti sono fatti (vedi «Fatte»).
 
 Ordine seguito: dopo la grafica, il pianeta aperto con le missioni come siti (B1–B2), poi minerali (B3), poi la base con i primi oggetti (B4), infine attacchi alla base, ossigeno e teletrasporto (B5). Il drone aiutante (punto 2 sopra) si lega bene ai minerali: può segnalare le vene.
 
@@ -47,3 +47,7 @@ Ordine seguito: dopo la grafica, il pianeta aperto con le missioni come siti (B1
 - Pianeta aperto (B1, B2): Vesper intero con cinque biomi, montagne e valli, giorno e notte; le missioni sono luoghi sulla mappa, da fare in ordine.
 - Minerali (B3): ferrite, rame, quarzo, ghiaccio, titanio e ambra, con raggio minerario, vene che si riformano e zaino con capienza; vene modellate in Blender.
 - Base (B4, B5): quattordici oggetti modellati in Blender, posati con un'anteprima su una griglia, con energia, raffineria, estrattore, serra, torretta, radar e teletrasporto; ossigeno fuori dalla base e attacchi dello sciame; impresa *Colono di Vesper*.
+- Incarichi di ORA (porta minerali, ripulisci un nido, ripara un faro guasto, costruisci), nidi che restano puliti, fari guasti sulle creste; impresa *Braccio destro di ORA*.
+- Aiuti della base nelle missioni: serre (salute), deposito (granata), banco di lavoro (potenziamenti scontati), radar (segreti sulla bussola).
+- Porte scorrevoli, branda per dormire fino al mattino, tavolo, casse e piante, modellati in Blender.
+- Animali del pianeta aperto modellati e animati in Blender: brucatori in branco e lanterne del cielo.

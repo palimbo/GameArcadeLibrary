@@ -1,8 +1,8 @@
 # The base of Approdo su Vesper, modelled in Blender: the pieces the player builds on the open planet
 # around the crashed ship (floor, wall, lamp, solar panel, generator, storage, refinery, workbench,
-# extractor, greenhouse, turret, radar, teleporter, flag). Same style as the ship: white panels, orange
+# extractor, greenhouse, turret, radar, teleporter, flag, door, and the furniture: cot, table, crates, plant). Same style as the ship: white panels, orange
 # stripes, cyan lights. Each one is a single piece ("obj" bone); the turret head and the radar dish are
-# separate pieces because the game turns them.
+# separate pieces because the game turns them, and the door's two leaves are separate because they slide.
 # Sizes: most machines stand on a 2 × 2 m square centred on the origin, facing +z.
 # Usage: python3 base.py [names...] [preview]   (no names = all of them)
 import sys, math
@@ -221,3 +221,79 @@ if want('b_flag'):
     smooth(box('emb', (0.55, 2.7, 0.015), (0.3, 0.3, 0.01), hull), 0)
     smooth(lathe('base', [(0.0, 0.0), (0.3, 0.0), (0.25, 0.15), (0.0, 0.15)], dark, seg=8), 30)
     finish('b_flag', 120, ao=0.3, prev={'dist': 4.5, 'target': (0, 1.6, 0)})
+
+# door: a wall piece (same size as the wall) with a 1.1 m opening; the two leaves are b_doorP
+if want('b_door'):
+    reset(); mats()
+    for s in (-1, 1):
+        smooth(box('base%d' % s, (0.775 * s, 0.15, 0), (0.45, 0.5, 0.36), metal, bevel=0.04, seg=1), 35)
+        smooth(box('side%d' % s, (0.775 * s, 1.25, 0), (0.43, 2.0, 0.26), hull, bevel=0.03, seg=1), 35)
+        smooth(box('post%d' % s, (0.92 * s, 1.2, 0), (0.18, 2.4, 0.32), hullD, bevel=0.03, seg=1), 35)
+        smooth(box('jamb%d' % s, (0.56 * s, 1.05, 0), (0.08, 2.1, 0.34), metal, bevel=0.02, seg=1), 35)
+        smooth(box('str%d' % s, (0.775 * s, 1.25, 0.14), (0.3, 0.07, 0.02), stripe), 0)
+    smooth(box('lintel', (0, 2.25, 0), (1.2, 0.3, 0.3), hullD, bevel=0.03, seg=1), 35)
+    smooth(box('sill', (0, 0.03, 0), (1.1, 0.06, 0.36), dark), 0)
+    smooth(box('light', (0, 2.25, 0.16), (0.4, 0.08, 0.02), cyan), 0); smooth(box('light2', (0, 2.25, -0.16), (0.4, 0.08, 0.02), cyan), 0)
+    smooth(box('cap', (0, 2.43, 0), (2.0, 0.08, 0.34), metal, bevel=0.02, seg=1), 35)
+    finish('b_door', 240, ao=0.4, prev={'dist': 5, 'target': (0, 1.2, 0)})
+# one leaf of the door: from x = 0 to 0.56, the game draws it twice (the second turned round) and slides them apart
+if want('b_doorP'):
+    reset(); mats()
+    smooth(box('leaf', (0.28, 1.05, 0), (0.56, 2.06, 0.1), hull, bevel=0.02, seg=1), 35)
+    smooth(box('win', (0.3, 1.5, 0), (0.3, 0.5, 0.12), glass), 0)
+    smooth(box('edge', (0.03, 1.05, 0), (0.06, 2.06, 0.12), stripe), 0)
+    smooth(box('kick', (0.28, 0.2, 0), (0.5, 0.3, 0.12), hullD), 0)
+    finish('b_doorP', 80, ao=0.2, prev={'dist': 3, 'target': (0.3, 1, 0)})
+
+# cot: a folding bed with a mattress, a pillow and a blanket, and a small lamp at the head
+if want('b_bed'):
+    reset(); mats(); cloth = mat('cloth', '#5a7a9a', rough=0.8); pil = mat('pillow', '#e8ecf2', rough=0.8)
+    for sx in (-1, 1):
+        smooth(box('rail%d' % sx, (sx * 0.42, 0.45, 0), (0.07, 0.07, 1.95), metal), 0)
+        for sz in (-1, 1): smooth(box('leg%d%d' % (sx, sz), (sx * 0.4, 0.22, sz * 0.88), (0.06, 0.45, 0.06), metal), 0)
+    smooth(box('mat', (0, 0.55, 0), (0.86, 0.14, 1.9), hullD, bevel=0.05, seg=2), 35)
+    b = box('blanket', (0, 0.64, 0.25), (0.9, 0.08, 1.3), cloth, bevel=0.03, seg=1); smooth(b, 35)
+    smooth(box('bstr', (0, 0.685, -0.25), (0.92, 0.04, 0.12), stripe), 0)
+    smooth(ellipsoid('pil', (0, 0.68, -0.72), (0.32, 0.08, 0.18), pil, seg=8, rings=4), 180)
+    smooth(box('head', (0, 0.75, -0.98), (0.9, 0.5, 0.06), hull, bevel=0.02, seg=1), 35)
+    smooth(ellipsoid('lamp', (0.35, 1.05, -0.98), (0.07, 0.05, 0.07), white, seg=6, rings=3), 180)
+    finish('b_bed', 200, ao=0.4, prev={'dist': 4, 'target': (0, 0.5, 0)})
+
+# table: a round table on a pedestal with two stools
+if want('b_table'):
+    reset(); mats()
+    smooth(cyl('top', (0, 0.76, 0), (0, 0.82, 0), 0.62, 0.62, hull, seg=14), 40)
+    smooth(torus('rim', (0, 0.79, 0), 0.62, 0.035, stripe, seg=14, rseg=3), 180)
+    smooth(cyl('ped', (0, 0.05, 0), (0, 0.76, 0), 0.08, 0.06, metal, seg=8), 40)
+    smooth(lathe('foot', [(0.0, 0.0), (0.4, 0.0), (0.3, 0.08), (0.0, 0.1)], dark, seg=10), 30)
+    smooth(cyl('cup', (0.2, 0.82, 0.15), (0.2, 0.92, 0.15), 0.05, 0.05, stripe, seg=6), 40)
+    smooth(box('pad', (-0.2, 0.83, -0.1), (0.3, 0.02, 0.22), mat('scr', '#7ef0d8', emit=0.9)), 0)
+    for k, a in enumerate((0.6, 0.6 + math.pi)):
+        x, z = math.cos(a) * 0.95, math.sin(a) * 0.95
+        smooth(cyl('seat%d' % k, (x, 0.44, z), (x, 0.5, z), 0.22, 0.22, hullD, seg=10), 40)
+        smooth(cyl('sleg%d' % k, (x, 0, z), (x, 0.44, z), 0.05, 0.05, metal, seg=6), 40)
+    finish('b_table', 260, ao=0.4, prev={'dist': 4.5, 'target': (0, 0.5, 0)})
+
+# crates: two stacked cargo crates and a barrel
+if want('b_crates'):
+    reset(); mats()
+    smooth(box('c1', (-0.2, 0.35, 0), (0.8, 0.7, 0.8), hullD, bevel=0.04, seg=1), 35)
+    smooth(box('c2', (-0.15, 1.0, 0.05), (0.6, 0.6, 0.6), hull, bevel=0.04, seg=1), 35); xform(OBJS[-1], rot=(0, 0.3, 0), pivot=(-0.15, 1.0, 0.05))
+    for k, y in enumerate((0.15, 0.55)): smooth(box('band%d' % k, (-0.2, y, 0), (0.82, 0.06, 0.82), stripe), 0)
+    smooth(cyl('barrel', (0.55, 0, 0.25), (0.55, 0.85, 0.25), 0.26, 0.26, metal, seg=10), 40)
+    for y in (0.2, 0.65): smooth(torus('hoop%.1f' % y, (0.55, y, 0.25), 0.265, 0.025, stripe, seg=10, rseg=3), 180)
+    smooth(box('mark', (-0.15, 1.0, 0.36), (0.25, 0.25, 0.02), mat('cyanM', '#7ef0d8', emit=0.6)), 0); xform(OBJS[-1], rot=(0, 0.3, 0), pivot=(-0.15, 1.0, 0.05))
+    finish('b_crates', 200, ao=0.5, prev={'dist': 4, 'target': (0, 0.6, 0)})
+
+# plant: a pot with a Vesper plant, its bulbs glow
+if want('b_plant'):
+    reset(); mats(); leaf = mat('leafV', '#3aa88a', emit=0.1); bulb = mat('bulbV', '#ff9ae8', emit=1.4)
+    smooth(lathe('pot', [(0.0, 0.0), (0.22, 0.0), (0.3, 0.45), (0.27, 0.47), (0.0, 0.45)], hull, seg=10), 30)
+    smooth(torus('potr', (0, 0.42, 0), 0.29, 0.03, stripe, seg=10, rseg=3), 180)
+    for k in range(5):
+        a = k / 5 * 2 * math.pi; r = 0.12
+        p0 = (math.cos(a) * 0.05, 0.42, math.sin(a) * 0.05); p1 = (math.cos(a) * r * 2, 0.9 + 0.12 * (k % 3), math.sin(a) * r * 2); p2 = (math.cos(a) * r * 3.2, 1.15 + 0.15 * (k % 3), math.sin(a) * r * 3.2)
+        smooth(tube('stem%d' % k, [p0, p1, p2], [0.03, 0.025, 0.015], leaf, sides=4, sub=1), 180)
+        smooth(ellipsoid('bulb%d' % k, p2, (0.07, 0.09, 0.07), bulb, seg=6, rings=3), 180)
+        l = ellipsoid('leaf%d' % k, (math.cos(a + 0.6) * 0.2, 0.55, math.sin(a + 0.6) * 0.2), (0.16, 0.03, 0.07), leaf, seg=6, rings=3); xform(l, rot=(0, -(a + 0.6), 0.4), pivot=(math.cos(a + 0.6) * 0.2, 0.55, math.sin(a + 0.6) * 0.2)); smooth(l, 180)
+    finish('b_plant', 260, ao=0.3, prev={'dist': 3, 'target': (0, 0.6, 0)})
