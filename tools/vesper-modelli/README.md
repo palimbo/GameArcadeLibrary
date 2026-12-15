@@ -21,14 +21,16 @@ python3 tools/vesper-modelli/astronauta.py
 for c in swarm armor spit nest fly boss; do python3 tools/vesper-modelli/creature.py $c; done
 python3 tools/vesper-modelli/oggetti.py
 python3 tools/vesper-modelli/scenario.py
+python3 tools/vesper-modelli/base.py
 node tools/vesper-modelli/impacchetta.mjs astro visor lamp gun swarm armor weak spit nest fly boss bsac bcore \
   ship shipK drone beacon pylon piece0 piece1 piece2 piece3 crate door tablet pedestal brazier \
-  rock0 rock1 rock2 rock3 crys0 crys1 tube shroomS shroomC mush fern bulb stal colB colS colT colX wall block gate tree
+  rock0 rock1 rock2 rock3 crys0 crys1 tube shroomS shroomC mush fern bulb stal colB colS colT colX wall block gate tree vein0 vein1 \
+  b_floor b_wall b_lamp b_solar b_gen b_store b_refin b_bench b_extr b_green b_turret b_turretH b_radar b_radarD b_tele b_flag
 python3 tools/vesper-modelli/animazioni.py
 python3 tools/vesper-modelli/inserisci.py
 ```
 
-I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `preview` dopo il nome (`astronauta.py preview`, `creature.py swarm preview`, `oggetti.py ship preview`, `scenario.py tree preview`, `animazioni.py preview` per i fogli con 8 fotogrammi di ogni clip) si ottengono invece le anteprime renderizzate con Cycles nella stessa cartella. `inserisci.py` sostituisce i blocchi `<script type="text/plain" id="vesper-modelli">` e `id="vesper-animazioni"` nella pagina del gioco.
+I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `preview` dopo il nome (`astronauta.py preview`, `creature.py swarm preview`, `oggetti.py ship preview`, `scenario.py tree preview`, `animazioni.py preview` per i fogli con 8 fotogrammi di ogni clip) si ottengono invece le anteprime renderizzate con Cycles nella stessa cartella. `inserisci.py` sostituisce i blocchi `<script type="text/plain" id="vesper-modelli">` e `id="vesper-animazioni"` nella pagina del gioco; con `inserisci.py aggiungi` i modelli impacchettati si aggiungono a quelli già nella pagina (o sostituiscono quelli con lo stesso nome), così per un modello nuovo basta impacchettare solo quello.
 
 | File | A cosa serve |
 | --- | --- |
@@ -36,7 +38,8 @@ I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `
 | `astronauta.py` | l'astronauta (tuta con pieghe a ginocchia e gomiti, guanti, tubi, cintura, computer da polso), la visiera, la lampada e il blaster; con `closeup <nome>` fa i primi piani renderizzati |
 | `creature.py` | i nemici (il volante è una libellula cacciatrice: occhi composti, mandibole, torace a piastre con sei zampe raccolte, addome a segmenti con strisce luminose e pungiglione, due paia di ali venate) e la Madre dello Sciame (addome a segmenti, torace corazzato con la bocca del nucleo, sei occhi, mandibole seghettate, antenne, ali ripiegate, zampe con spine; a parte punto debole, sacche e nucleo); con `boss preview closeup <nome>` fa i primi piani della Madre e con `armor preview closeup <nome>` quelli del corazzato (piastre embricate come un onisco, scudo frontale curvo con crepe luminose, corna ricurve, gobba di carne con vene intorno al punto debole) |
 | `oggetti.py` | navetta (intera e precipitata), drone, faro, pilone, i quattro pezzi della navetta, cassa e oggetti delle rovine |
-| `scenario.py` | rocce, cristalli, piante, funghi, punte di ghiaccio, colonne, mura, portale e alberi |
+| `scenario.py` | rocce, cristalli, piante, funghi, punte di ghiaccio, colonne, mura, portale, alberi e le due vene di minerale del pianeta aperto (la parte colorata prende il colore del minerale nel gioco) |
+| `base.py` | i pezzi della base: pavimento, muro, lampione, pannello solare, generatore, deposito, raffineria, banco di lavoro, estrattore, serra, torretta (con la testa a parte, che ruota), radar (con il piatto a parte), teletrasporto e bandiera; con `preview` le anteprime `base_*.png` |
 | `animazioni.py` | lo scheletro in Blender e le clip animate di astronauta, creature e Madre dello Sciame |
 | `ossa.json` | la posa di riposo delle ossa di ogni personaggio |
 | `impacchetta.mjs` | comprime i modelli in base64 (posizioni a 16 bit, normali a 8 bit, tavolozza di colori) |

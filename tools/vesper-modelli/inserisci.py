@@ -1,8 +1,10 @@
 # Puts the packed models and the animations into the game page, each in its own
 # <script type="text/plain"> block (replaced each time).
+# With `aggiungi` the packed models are added to the ones already in the page (or replace those with the
+# same name), so a new model does not need all the others to be rebuilt.
 #   models:     .prove/vesper-modelli/modelli.json     (from impacchetta.mjs)
 #   animations: .prove/vesper-modelli/animazioni.json  (from animazioni.py), if it is there
-import json, re, os
+import json, re, os, sys
 QUI = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(QUI, '..', '..', 'games', 'approdo-su-vesper', 'index.html')
 PROVE = os.path.join(QUI, '..', '..', '.prove', 'vesper-modelli')
@@ -15,6 +17,9 @@ def put(s, comment, bid, body):
     i = s.index('<script>\n'); return s[:i] + block + s[i:]
 
 data = json.load(open(os.path.join(PROVE, 'modelli.json')))
+if 'aggiungi' in sys.argv[1:]:
+    m = re.search(r'<script type="text/plain" id="vesper-modelli">\n(.*?)\n</script>', s, re.S)
+    old = json.loads(m.group(1)); old.update(data); data = old
 body = "{\n" + ",\n".join('"%s": "%s"' % (k, v) for k, v in data.items()) + "\n}"
 s = put(s, 'I personaggi, modellati in Blender: dati compressi letti da loadRigs()', 'vesper-modelli', body)
 

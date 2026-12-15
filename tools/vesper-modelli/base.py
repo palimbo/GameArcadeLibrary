@@ -1,0 +1,223 @@
+# The base of Approdo su Vesper, modelled in Blender: the pieces the player builds on the open planet
+# around the crashed ship (floor, wall, lamp, solar panel, generator, storage, refinery, workbench,
+# extractor, greenhouse, turret, radar, teleporter, flag). Same style as the ship: white panels, orange
+# stripes, cyan lights. Each one is a single piece ("obj" bone); the turret head and the radar dish are
+# separate pieces because the game turns them.
+# Sizes: most machines stand on a 2 × 2 m square centred on the origin, facing +z.
+# Usage: python3 base.py [names...] [preview]   (no names = all of them)
+import sys, math
+import os
+QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+OUT = os.path.join(QUI, '..', '..', '.prove', 'vesper-modelli') + os.sep   # intermediate files, not in the repository
+os.makedirs(OUT, exist_ok=True)
+from vlib import *
+
+D = OUT
+ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+PREVIEW = 'preview' in sys.argv
+ARGS = [a for a in sys.argv[1:] if a != 'preview']
+def want(n): return not ARGS or n in ARGS
+def keep(o): o["keep"] = True; return o
+
+def finish(name, target, ao=0.4, prev=None):
+    for o in OBJS: o["bone"] = "obj"
+    if PREVIEW:
+        apply_budget(target); p = prev or {}
+        preview(D + 'base_' + name + '.png', views=p.get('views', ((0.6, 0.35), (2.6, 0.3))), dist=p.get('dist', 5), target=p.get('target', (0, 0.8, 0)), size=p.get('size', (420, 340)))
+    else:
+        export(D + name + '.json', {"bones": [{"name": "obj", "M": ID, "seg": [(0, 0, 0), (0, 1, 0)]}], "ao": ao, "target": target})
+
+def mats():
+    global hull, hullD, stripe, glass, dark, metal, cyan, amber, green, white
+    hull = mat('hull', '#d8dee8', rough=0.4); hullD = mat('hullD', '#9aa4b4', rough=0.4); stripe = mat('stripe', '#ff8a3a', rough=0.45)
+    glass = mat('glass', '#3a6a8a', emit=0.2, rough=0.1); dark = mat('dark', '#3a4250'); metal = mat('metal', '#5a6676', rough=0.35)
+    cyan = mat('cyan', '#7ef0d8', emit=1.3); amber = mat('amber', '#ffb040', emit=1.0); green = mat('leaf', '#4ac07a', emit=0.15)
+    white = mat('lampW', '#fff4d8', emit=2.2)
+
+def feet(w, d, m, h=0.18):
+    """Four small feet at the corners of a w × d machine."""
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            smooth(box('foot%d%d' % (sx, sz), (sx * (w / 2 - 0.12), h / 2 - 0.1, sz * (d / 2 - 0.12)), (0.22, h + 0.2, 0.22), m, bevel=0.03, seg=1), 35)
+
+# =====================================================================
+# floor tile: a 2 × 2 slab, top at y = 0.12, a skirt down to -0.6 to cover the slopes; white = the panel colour
+if want('b_floor'):
+    reset(); mats()
+    smooth(box('slab', (0, -0.24, 0), (2.0, 0.72, 2.0), hullD, bevel=0.04, seg=1), 35)
+    for k in range(2):   # four plates with a groove between them
+        for j in range(2):
+            smooth(box('plate%d%d' % (k, j), (-0.5 + k, 0.13, -0.5 + j), (0.94, 0.04, 0.94), hull, bevel=0.02, seg=1), 35)
+    smooth(box('strip', (0, 0.155, 0.97), (1.6, 0.02, 0.05), stripe), 0)
+    finish('b_floor', 160, ao=0.3, prev={'dist': 4, 'target': (0, 0, 0)})
+
+# wall: 2 m wide along x, 2.4 m high, 0.25 thick, with a window and a stripe
+if want('b_wall'):
+    reset(); mats()
+    smooth(box('base', (0, 0.15, 0), (2.0, 0.5, 0.36), metal, bevel=0.04, seg=1), 35)
+    smooth(box('lower', (0, 0.9, 0), (1.96, 1.1, 0.26), hull, bevel=0.03, seg=1), 35)
+    smooth(box('upper', (0, 2.05, 0), (1.96, 0.7, 0.26), hull, bevel=0.03, seg=1), 35)
+    for s in (-1, 1): smooth(box('post%d' % s, (0.92 * s, 1.2, 0), (0.18, 2.4, 0.32), hullD, bevel=0.03, seg=1), 35)
+    smooth(box('win', (0, 1.6, 0), (1.3, 0.34, 0.2), glass), 0)
+    smooth(box('str', (0, 1.25, 0.14), (1.6, 0.07, 0.02), stripe), 0); smooth(box('str2', (0, 1.25, -0.14), (1.6, 0.07, 0.02), stripe), 0)
+    smooth(box('cap', (0, 2.43, 0), (2.0, 0.08, 0.34), metal, bevel=0.02, seg=1), 35)
+    finish('b_wall', 220, ao=0.4, prev={'dist': 5, 'target': (0, 1.2, 0)})
+
+# lamp post: 3 m, a warm lamp under a hood
+if want('b_lamp'):
+    reset(); mats()
+    smooth(lathe('base', [(0.0, 0.0), (0.4, 0.0), (0.42, 0.1), (0.25, 0.25), (0.0, 0.25)], dark, seg=8), 30)
+    smooth(cyl('pole', (0, 0.2, 0), (0, 3.0, 0), 0.08, 0.06, hullD, seg=8), 40)
+    smooth(box('arm', (0.25, 2.95, 0), (0.6, 0.08, 0.1), metal, bevel=0.02, seg=1), 35)
+    smooth(lathe('hood', [(0.0, 0.18), (0.24, 0.12), (0.3, 0.0), (0.26, -0.02)], hull, seg=10, c=(0.5, 2.82, 0)), 30)
+    smooth(ellipsoid('bulb', (0.5, 2.8, 0), (0.17, 0.09, 0.17), white, seg=8, rings=4), 180)
+    smooth(box('band', (0, 1.2, 0), (0.18, 0.12, 0.18), stripe), 0)
+    finish('b_lamp', 200, ao=0.3, prev={'dist': 5, 'target': (0, 1.5, 0)})
+
+# solar panel: two tilted panels on a frame
+if want('b_solar'):
+    reset(); mats(); cell = mat('cell', '#1e3a7a', emit=0.12, rough=0.15)
+    smooth(box('post', (0, 0.6, 0), (0.18, 1.2, 0.18), metal, bevel=0.03, seg=1), 35)
+    smooth(box('foot', (0, 0.06, 0), (0.9, 0.12, 0.9), dark, bevel=0.03, seg=1), 35)
+    for s in (-1, 1):
+        p = box('panel%d' % s, (0.55 * s, 0, 0), (1.0, 0.06, 1.6), hullD, bevel=0.02, seg=1); smooth(p, 35)
+        c = box('cells%d' % s, (0.55 * s, 0.035, 0), (0.92, 0.02, 1.5), cell); smooth(c, 0)
+        for o in (p, c): xform(o, rot=(-0.45, 0, 0)); xform(o, loc=(0, 1.3, 0))
+    smooth(box('hinge', (0, 1.3, 0), (0.3, 0.12, 0.3), stripe, bevel=0.02, seg=1), 35)
+    finish('b_solar', 220, ao=0.4, prev={'dist': 4.5, 'target': (0, 1, 0)})
+
+# generator: a drum with fins and a glowing core window
+if want('b_gen'):
+    reset(); mats()
+    feet(1.6, 1.6, dark)
+    smooth(box('body', (0, 0.75, 0), (1.5, 1.1, 1.5), hull, bevel=0.08, seg=2), 35)
+    smooth(cyl('drum', (0, 1.3, 0), (0, 1.95, 0), 0.55, 0.45, hullD, seg=12), 40)
+    for k in range(6):
+        a = k / 6 * 2 * math.pi
+        smooth(box('fin%d' % k, (math.cos(a) * 0.55, 1.6, math.sin(a) * 0.55), (0.06, 0.5, 0.22), metal), 0); xform(OBJS[-1], rot=(0, -a, 0), pivot=(math.cos(a) * 0.55, 1.6, math.sin(a) * 0.55))
+    smooth(cyl('core', (0, 1.9, 0), (0, 2.05, 0), 0.3, 0.25, cyan, seg=10), 40)
+    smooth(box('win', (0, 0.85, 0.76), (0.8, 0.35, 0.04), amber), 0)
+    smooth(box('str', (0, 0.4, 0.76), (1.3, 0.08, 0.03), stripe), 0)
+    finish('b_gen', 340, ao=0.5, prev={'dist': 5, 'target': (0, 1, 0)})
+
+# storage: a container with ribs and a door
+if want('b_store'):
+    reset(); mats()
+    smooth(box('box', (0, 0.75, 0), (1.9, 1.4, 1.5), hullD, bevel=0.05, seg=1), 35)
+    for k in range(5): smooth(box('rib%d' % k, (-0.8 + k * 0.4, 0.75, 0), (0.08, 1.42, 1.56), hull), 0)
+    smooth(box('door', (0, 0.7, 0.77), (0.8, 1.1, 0.04), metal, bevel=0.02, seg=1), 35)
+    smooth(box('handle', (0.25, 0.75, 0.8), (0.05, 0.3, 0.04), stripe), 0)
+    smooth(box('lid', (0, 1.5, 0), (2.0, 0.1, 1.6), metal, bevel=0.02, seg=1), 35)
+    smooth(box('lamp', (0.7, 1.35, 0.78), (0.12, 0.08, 0.03), cyan), 0)
+    finish('b_store', 220, ao=0.5, prev={'dist': 5, 'target': (0, 0.8, 0)})
+
+# refinery: a furnace with a chimney and a hopper
+if want('b_refin'):
+    reset(); mats()
+    feet(1.8, 1.6, dark)
+    smooth(box('body', (0, 0.7, 0), (1.7, 1.0, 1.5), hull, bevel=0.06, seg=2), 35)
+    smooth(box('hopper', (-0.4, 1.45, 0), (0.8, 0.5, 0.9), hullD, bevel=0.03, seg=1, taper=(1.3, 1.3)), 35)
+    smooth(cyl('chim', (0.5, 1.1, -0.3), (0.5, 2.6, -0.3), 0.18, 0.15, metal, seg=8), 40)
+    smooth(torus('ring', (0.5, 2.3, -0.3), 0.18, 0.04, stripe, seg=10, rseg=4), 180)
+    smooth(box('mouth', (0.3, 0.65, 0.76), (0.6, 0.35, 0.04), mat('fire', '#ff6a20', emit=1.6)), 0)
+    smooth(box('str', (-0.45, 0.65, 0.76), (0.4, 0.08, 0.03), stripe), 0)
+    finish('b_refin', 320, ao=0.5, prev={'dist': 5.5, 'target': (0, 1.1, 0)})
+
+# workbench: a table with tools and a screen
+if want('b_bench'):
+    reset(); mats(); scr = mat('scr', '#7ef0d8', emit=0.9)
+    smooth(box('top', (0, 0.95, 0), (1.9, 0.1, 0.9), hullD, bevel=0.02, seg=1), 35)
+    for sx in (-1, 1):
+        for sz in (-1, 1): smooth(box('leg%d%d' % (sx, sz), (sx * 0.85, 0.45, sz * 0.38), (0.08, 0.9, 0.08), metal), 0)
+    smooth(box('shelf', (0, 0.3, 0), (1.8, 0.05, 0.8), dark), 0)
+    smooth(box('board', (0, 1.55, -0.42), (1.8, 1.1, 0.06), hull, bevel=0.02, seg=1), 35)
+    smooth(box('screen', (0.45, 1.6, -0.38), (0.6, 0.4, 0.02), scr), 0)
+    smooth(box('vise', (-0.6, 1.06, 0.1), (0.25, 0.14, 0.2), stripe, bevel=0.02, seg=1), 35)
+    smooth(cyl('tool', (-0.1, 1.02, 0.15), (0.3, 1.02, 0.05), 0.03, 0.03, metal, seg=5), 40)
+    smooth(box('crate', (0.6, 0.45, 0.1), (0.4, 0.25, 0.4), stripe, bevel=0.02, seg=1), 35)
+    finish('b_bench', 260, ao=0.5, prev={'dist': 4.5, 'target': (0, 1, 0)})
+
+# extractor: a drilling tower on three legs, the drill bit going down into the ground
+if want('b_extr'):
+    reset(); mats()
+    for k in range(3):
+        a = k / 3 * 2 * math.pi + 0.3
+        smooth(tube('leg%d' % k, [(math.cos(a) * 0.25, 2.2, math.sin(a) * 0.25), (math.cos(a) * 0.8, 1.0, math.sin(a) * 0.8), (math.cos(a) * 1.0, 0.0, math.sin(a) * 1.0)], [0.08, 0.07, 0.06], metal, sides=5, sub=1), 180)
+        smooth(cyl('pad%d' % k, (math.cos(a) * 1.0, 0, math.sin(a) * 1.0), (math.cos(a) * 1.0, 0.08, math.sin(a) * 1.0), 0.16, 0.14, dark, seg=6), 40)
+    smooth(box('head', (0, 2.3, 0), (0.7, 0.6, 0.7), hull, bevel=0.05, seg=1), 35)
+    smooth(box('str', (0, 2.3, 0.36), (0.5, 0.1, 0.02), stripe), 0)
+    smooth(cyl('shaft', (0, 2.0, 0), (0, 0.4, 0), 0.12, 0.12, hullD, seg=8), 40)
+    smooth(cyl('bit', (0, 0.45, 0), (0, -0.4, 0), 0.22, 0.02, metal, seg=8), 40)
+    smooth(box('tank', (0, 1.2, 0), (0.45, 0.6, 0.45), stripe, bevel=0.04, seg=1), 35)
+    smooth(ellipsoid('lamp', (0, 2.66, 0), (0.1, 0.08, 0.1), cyan, seg=6, rings=3), 180)
+    finish('b_extr', 300, ao=0.4, prev={'dist': 5.5, 'target': (0, 1.2, 0)})
+
+# greenhouse: a glass dome on a ring, plants inside
+if want('b_green'):
+    reset(); mats(); dome = mat('dome', '#9ae8ff', emit=0.25, rough=0.05)
+    smooth(lathe('ring', [(1.3, 0.0), (1.35, 0.3), (1.2, 0.35), (1.2, 0.0)], hull, seg=14), 30)
+    smooth(lathe('dome', [(1.2, 0.33), (1.15, 0.8), (0.95, 1.3), (0.55, 1.68), (0.0, 1.8)], dome, seg=14), 180)
+    for k in range(4):
+        a = k / 4 * 2 * math.pi + 0.4
+        keep(torus('rib%d' % k, (0, 0, 0), 1.2, 0.03, hullD, seg=12, rseg=3, axis='X')); xform(OBJS[-1], scale=(1, 1.5, 1)); xform(OBJS[-1], rot=(0, a, 0)); xform(OBJS[-1], loc=(0, 0.3, 0))
+    for k in range(5):
+        a = k / 5 * 2 * math.pi; r = 0.55 if k else 0.0
+        smooth(cyl('stem%d' % k, (math.cos(a) * r, 0.3, math.sin(a) * r), (math.cos(a) * r, 0.75 + 0.1 * k, math.sin(a) * r), 0.04, 0.03, green, seg=4), 40)
+        smooth(ellipsoid('leafs%d' % k, (math.cos(a) * r, 0.8 + 0.1 * k, math.sin(a) * r), (0.25, 0.16, 0.25), green, seg=6, rings=3), 180)
+    smooth(box('door', (0, 0.5, 1.22), (0.6, 0.9, 0.08), stripe, bevel=0.02, seg=1), 35)
+    finish('b_green', 520, ao=0.3, prev={'dist': 5.5, 'target': (0, 0.9, 0)})
+
+# turret: the base (fixed) and the head (turned by the game), barrels along +z, pivot at y = 1.1
+if want('b_turret'):
+    reset(); mats()
+    smooth(lathe('base', [(0.0, 0.0), (0.75, 0.0), (0.78, 0.15), (0.5, 0.5), (0.35, 0.9), (0.38, 1.05), (0.0, 1.05)], hullD, seg=10), 30)
+    smooth(torus('ring', (0, 0.18, 0), 0.72, 0.05, stripe, seg=12, rseg=3), 180)
+    finish('b_turret', 160, ao=0.4, prev={'dist': 4, 'target': (0, 0.6, 0)})
+if want('b_turretH'):
+    reset(); mats()
+    smooth(box('head', (0, 0.15, -0.05), (0.75, 0.42, 0.85), hull, bevel=0.07, seg=2), 35)
+    for s in (-1, 1):
+        smooth(cyl('barrel%d' % s, (0.18 * s, 0.15, 0.3), (0.18 * s, 0.15, 1.05), 0.07, 0.06, metal, seg=8), 40)
+        smooth(cyl('tip%d' % s, (0.18 * s, 0.15, 1.0), (0.18 * s, 0.15, 1.1), 0.08, 0.08, dark, seg=8), 40)
+    smooth(box('eye', (0, 0.25, 0.38), (0.3, 0.1, 0.04), cyan), 0)
+    smooth(box('str', (0, 0.37, -0.05), (0.5, 0.03, 0.7), stripe), 0)
+    finish('b_turretH', 200, ao=0.3, prev={'dist': 3, 'target': (0, 0.2, 0)})
+
+# radar: a mast (fixed) and the dish (turned by the game), dish pivot at y = 2.3
+if want('b_radar'):
+    reset(); mats()
+    feet(1.2, 1.2, dark)
+    smooth(box('cab', (0, 0.55, 0), (1.1, 0.8, 1.1), hull, bevel=0.05, seg=1), 35)
+    smooth(cyl('mast', (0, 0.9, 0), (0, 2.3, 0), 0.1, 0.08, hullD, seg=8), 40)
+    smooth(box('lamp', (0, 0.6, 0.56), (0.5, 0.12, 0.03), cyan), 0)
+    finish('b_radar', 160, ao=0.4, prev={'dist': 5, 'target': (0, 1.2, 0)})
+if want('b_radarD'):
+    reset(); mats()
+    d = lathe('dish', [(0.0, 0.0), (0.4, 0.05), (0.75, 0.2), (0.85, 0.3)], hull, seg=12); xform(d, rot=(math.pi / 2 - 0.35, 0, 0)); smooth(d, 180)
+    smooth(cyl('feed', (0, 0, 0), (0, 0.25, 0.5), 0.03, 0.02, metal, seg=5), 40)
+    smooth(ellipsoid('horn', (0, 0.27, 0.52), (0.06, 0.06, 0.06), amber, seg=6, rings=3), 180)
+    finish('b_radarD', 140, ao=0.2, prev={'dist': 3, 'target': (0, 0.1, 0)})
+
+# teleporter: a round pad with three arches and a glowing ring
+if want('b_tele'):
+    reset(); mats()
+    smooth(lathe('pad', [(0.0, 0.25), (1.2, 0.25), (1.35, 0.1), (1.35, 0.0), (0.0, 0.0)], hullD, seg=16), 30)
+    keep(torus('glow', (0, 0.27, 0), 0.9, 0.06, cyan, seg=16, rseg=3)); smooth(OBJS[-1], 180)
+    smooth(cyl('core', (0, 0.25, 0), (0, 0.3, 0), 0.5, 0.5, mat('coreC', '#bff8ff', emit=0.8), seg=12), 40)
+    for k in range(3):
+        a = k / 3 * 2 * math.pi
+        smooth(tube('arch%d' % k, [(math.cos(a) * 1.25, 0.2, math.sin(a) * 1.25), (math.cos(a) * 1.25, 1.6, math.sin(a) * 1.25), (math.cos(a) * 0.9, 2.4, math.sin(a) * 0.9), (math.cos(a) * 0.5, 2.6, math.sin(a) * 0.5)], [0.1, 0.09, 0.08, 0.06], hull, sides=5, sub=2), 180)
+        smooth(ellipsoid('tipL%d' % k, (math.cos(a) * 0.45, 2.6, math.sin(a) * 0.45), (0.08, 0.08, 0.08), cyan, seg=6, rings=3), 180)
+    finish('b_tele', 420, ao=0.4, prev={'dist': 6, 'target': (0, 1.2, 0)})
+
+# flag: a pole with an orange banner and the ship's emblem
+if want('b_flag'):
+    reset(); mats()
+    smooth(cyl('pole', (0, 0, 0), (0, 3.2, 0), 0.05, 0.04, hullD, seg=6), 40)
+    smooth(ellipsoid('knob', (0, 3.22, 0), (0.07, 0.07, 0.07), amber, seg=6, rings=3), 180)
+    f = box('banner', (0.55, 2.7, 0), (1.0, 0.65, 0.02), stripe); smooth(f, 0)
+    for v in f.data.vertices: v.co.z += 0.08 * math.sin(v.co.x * 5)
+    smooth(box('emb', (0.55, 2.7, 0.015), (0.3, 0.3, 0.01), hull), 0)
+    smooth(lathe('base', [(0.0, 0.0), (0.3, 0.0), (0.25, 0.15), (0.0, 0.15)], dark, seg=8), 30)
+    finish('b_flag', 120, ao=0.3, prev={'dist': 4.5, 'target': (0, 1.6, 0)})
