@@ -52,7 +52,7 @@ def bug_leg(name, M, bone, col=None, colK=None, r=(0.055, 0.045, 0.012), knee=(0
     for o in OBJS[n0:]: place(o, M)
     return OBJS[n0]
 
-BUDGET = {'swarm': 1200, 'armor': 2400, 'spit': 1800, 'nest': 1800, 'fly': 1200, 'boss': 7000}
+BUDGET = {'swarm': 1200, 'armor': 2400, 'spit': 1800, 'nest': 1800, 'fly': 2400, 'boss': 7000}
 def finish(name, bones, pairs=(), blend=0.06, ao=0.4, prev=None):
     rig = {"bones": bones, "pairs": list(pairs), "blend": blend, "ao": ao, "target": BUDGET[name]}
     if PREVIEW:
@@ -276,42 +276,64 @@ if which == 'nest':
 
 # =====================================================================
 if which == 'fly':
+    # a dragonfly-like hunter: a big-eyed head with hooked mandibles, a stocky plated thorax with tucked legs,
+    # a long segmented abdomen with glowing stripes ending in a sting, two pairs of long veined wings
     reset2(); P = POSE['fly']
     Mb = P[0]['M']
-    skinB = mat('flyB', '#2a5a7a', rough=0.3); skinD = mat('flyD', '#163246'); belly = mat('flyL', '#4a8aa8'); red = mat('flyE', '#ff4a6a', emit=2.2)
-    wingC = mat('wing', '#5ad0ff', emit=0.45, rough=0.2); veinC = mat('wvein', '#2a6a8a', emit=0.2)
-    b = skin('body', [(0, 0, 0.55), (0, 0.02, 0.2), (0, 0.0, -0.25), (0, 0.04, -0.75), (0, 0.1, -1.1)], [(0, 1), (1, 2), (2, 3), (3, 4)],
-             [(0.2, 0.17), (0.3, 0.26), (0.26, 0.22), (0.12, 0.1), (0.02, 0.02)], skinB, subsurf=1, bone='body'); smooth(b, 180)
-    smooth(ellipsoid('belly', (0, -0.13, 0.0), (0.2, 0.12, 0.42), belly, seg=12, rings=6, bone='body'), 180)
+    skinB = mat('flyB', '#2a5a7a', rough=0.3); skinD = mat('flyD', '#163246'); belly = mat('flyL', '#4a8aa8', rough=0.35)
+    red = mat('flyE', '#ff4a6a', emit=2.2); glow = mat('flyG', '#5ae0ff', emit=1.1)
+    wingC = mat('wing', '#5ad0ff', emit=0.45, rough=0.2); veinC = mat('wvein', '#2a6a8a', emit=0.2); spotC = mat('wspot', '#ff4a6a', emit=0.9)
+    # head: two big compound eyes, a face plate, curved mandibles, short antennae
+    smooth(ellipsoid('head', (0, 0.03, 0.5), (0.17, 0.15, 0.15), skinB, seg=12, rings=7, bone='body'), 180)
+    smooth(ellipsoid('face', (0, -0.04, 0.62), (0.09, 0.08, 0.06), belly, seg=8, rings=5, bone='body'), 180)
     for s in (-1, 1):
-        smooth(ellipsoid('eye%d' % s, (0.11 * s, 0.07, 0.47), (0.07, 0.07, 0.06), red, seg=10, rings=6, bone='body'), 180)
-        smooth(cyl('fang%d' % s, (0.06 * s, -0.07, 0.5), (0.045 * s, -0.22, 0.6), 0.025, 0.0, horn, seg=5, bone='body'), 0)
-        for k in range(2):
-            smooth(skin('flg%d%d' % (s, k), [(0.12 * s, -0.12, 0.15 - k * 0.3), (0.22 * s, -0.25, 0.1 - k * 0.3), (0.2 * s, -0.36, 0.2 - k * 0.3)], [(0, 1), (1, 2)], [(0.025, 0.025), (0.018, 0.018), (0.005, 0.005)], skinD, subsurf=0, bone='body'), 180)
-    smooth(tube('tail', [(0, 0.08, -1.0), (0, 0.0, -1.3), (0, -0.2, -1.5), (0, -0.4, -1.55)], [0.05, 0.04, 0.025, 0.004], red, sides=5, sub=3, bone='body'), 180)
+        smooth(ellipsoid('eye%d' % s, (0.12 * s, 0.08, 0.54), (0.1, 0.11, 0.1), red, seg=8, rings=6, bone='body'), 0)   # faceted
+        smooth(tube('mand%d' % s, [(0.06 * s, -0.08, 0.62), (0.1 * s, -0.12, 0.72), (0.04 * s, -0.15, 0.8)], [0.03, 0.022, 0.004], horn, sides=4, sub=2, bone='body'), 180)
+        smooth(tube('ant%d' % s, [(0.05 * s, 0.14, 0.6), (0.12 * s, 0.3, 0.72), (0.2 * s, 0.36, 0.84)], [0.014, 0.01, 0.004], skinD, sides=4, sub=2, bone='body'), 180)
+    # thorax: a stocky body with overlapping back plates and a pale belly
+    smooth(ellipsoid('thorax', (0, 0.02, 0.12), (0.22, 0.21, 0.3), skinB, seg=12, rings=7, bone='body'), 180)
+    smooth(ellipsoid('tbelly', (0, -0.1, 0.12), (0.17, 0.12, 0.25), belly, seg=10, rings=5, bone='body'), 180)
     for k in range(3):
-        smooth(torus('fband%d' % k, (0, 0.03, -0.35 - k * 0.22), 0.24 - k * 0.05, 0.025, skinD, seg=10, rseg=3, axis='Z', bone='body'), 180)
+        smooth(ellipsoid('plate%d' % k, (0, 0.18 - k * 0.01, 0.3 - k * 0.17), (0.17 - k * 0.01, 0.06, 0.12), skinD, seg=8, rings=4, bone='body'), 180)
+    smooth(cyl('neck', (0, 0.02, 0.4), (0, 0.03, 0.34), 0.09, 0.12, skinD, seg=8, bone='body'), 180)
+    # six thin legs tucked under the thorax, ready to grab
+    for s in (-1, 1):
+        for k in range(3):
+            z = 0.28 - k * 0.15
+            smooth(tube('fleg%d%d' % (s, k), [(0.1 * s, -0.12, z), (0.22 * s, -0.2, z + 0.05), (0.2 * s, -0.34, z + 0.14 - k * 0.04), (0.12 * s, -0.4, z + 0.22 - k * 0.04)],
+                        [0.025, 0.02, 0.012, 0.003], skinD, sides=4, sub=2, bone='body'), 180)
+    # abdomen: six overlapping segments that taper backwards, each with a glowing stripe underneath
+    segs = [(-0.24, 0.15, 0.13, 0.17), (-0.46, 0.13, 0.115, 0.16), (-0.66, 0.11, 0.1, 0.15), (-0.85, 0.09, 0.085, 0.14), (-1.02, 0.07, 0.068, 0.12), (-1.17, 0.05, 0.05, 0.1)]
+    for k, (z, rx, ry, rz) in enumerate(segs):
+        y = 0.03 + k * 0.012
+        smooth(ellipsoid('abd%d' % k, (0, y, z), (rx, ry, rz), skinB if k % 2 == 0 else skinD, seg=8, rings=5, bone='body'), 180)
+        smooth(ellipsoid('stripe%d' % k, (0, y - ry * 0.75, z), (rx * 0.55, ry * 0.3, rz * 0.55), glow, seg=5, rings=3, bone='body'), 180)
+    # the sting, curling down and forward
+    smooth(tube('sting', [(0, 0.1, -1.26), (0, 0.06, -1.42), (0, -0.08, -1.52), (0, -0.24, -1.48)], [0.04, 0.03, 0.018, 0.003], red, sides=5, sub=2, bone='body'), 180)
+    # a few spines along the back
     for k in range(4):
-        smooth(cyl('ridge%d' % k, (0, 0.24 - k * 0.03, 0.25 - k * 0.28), (0, 0.42 - k * 0.05, 0.12 - k * 0.3), 0.06, 0.0, skinD, seg=5, bone='body'), 0)
+        z = 0.2 - k * 0.32
+        smooth(cyl('ridge%d' % k, (0, 0.2 - k * 0.04, z), (0, 0.32 - k * 0.05, z - 0.1), 0.035, 0.0, horn, seg=4, bone='body'), 0)
     for o in OBJS: place(o, Mb)
     wings = []
+    def membrane(name, out, c, bone, off=0.0):
+        bm = __import__('bmesh').new()
+        vs = [bm.verts.new((x, y + off, z)) for (x, y, z) in out]; cv = bm.verts.new((c[0], c[1] + off, c[2]))
+        for j in range(len(vs)): bm.faces.new((cv, vs[j], vs[(j + 1) % len(vs)]))
+        w = from_bm(name, bm, wingC, bone=bone); subsurf(w, 1); smooth(w, 180); return w
     for i, k in ((1, 'wingL'), (2, 'wingR')):
         n0 = len(OBJS)
-        # a membrane between bony fingers, in the wing's own space (reaching out along +x)
-        bm = __import__('bmesh').new()
-        out = [(0.05, 0, 0.32), (0.7, 0.06, 0.42), (1.35, 0.05, 0.12), (1.15, 0.03, -0.25), (0.75, 0.0, -0.45), (0.3, 0, -0.35), (0.05, 0, -0.28)]
-        vs = [bm.verts.new(p) for p in out]; c = bm.verts.new((0.45, 0.04, -0.02))
-        for j in range(len(vs) - 1): bm.faces.new((c, vs[j], vs[j + 1]))
-        bm.faces.new((c, vs[-1], vs[0]))
-        w = from_bm('mem' + k, bm, wingC, bone=k); subsurf(w, 2); smooth(w, 180)
-        bm = __import__('bmesh').new()
-        out2 = [(0.05, -0.02, -0.2), (0.55, -0.02, -0.38), (0.95, -0.03, -0.62), (0.6, -0.03, -0.78), (0.2, -0.02, -0.55)]
-        vs = [bm.verts.new(p) for p in out2]; c = bm.verts.new((0.4, -0.01, -0.45))
-        for j in range(len(vs)): bm.faces.new((c, vs[j], vs[(j + 1) % len(vs)]))
-        w2 = from_bm('hind' + k, bm, wingC, bone=k); subsurf(w2, 2); smooth(w2, 180)
-        smooth(cyl('hbone' + k, out2[0], out2[2], 0.022, 0.008, veinC, seg=5, bone=k), 180)
-        for a, bb in ((out[0], out[1]), (out[1], out[2]), (out[1], out[3]), (out[1], out[4])):
-            smooth(cyl('bone%s%d' % (k, len(OBJS)), a, bb, 0.03, 0.012, veinC, seg=5, bone=k), 180)
+        # wings in the wing's own space, reaching out along +x: a long fore wing and a broader hind wing,
+        # each with a stiff leading edge, a few veins and a red spot near the tip
+        fore = [(0.04, 0.0, 0.18), (0.45, 0.04, 0.26), (0.95, 0.05, 0.24), (1.4, 0.04, 0.14), (1.55, 0.03, 0.04), (1.45, 0.02, -0.06), (1.0, 0.01, -0.06), (0.5, 0.0, -0.02), (0.06, 0.0, 0.04)]
+        hind = [(0.04, -0.02, -0.06), (0.5, -0.02, -0.12), (1.0, -0.02, -0.16), (1.35, -0.03, -0.26), (1.3, -0.03, -0.38), (0.9, -0.03, -0.42), (0.45, -0.02, -0.4), (0.12, -0.02, -0.24)]
+        membrane('mem' + k, fore, (0.75, 0.025, 0.09), k)
+        membrane('hind' + k, hind, (0.7, -0.025, -0.26), k)
+        smooth(tube('edge' + k, [(0.04, 0.0, 0.18), (0.45, 0.045, 0.26), (0.95, 0.055, 0.24), (1.4, 0.045, 0.14), (1.55, 0.035, 0.04)], [0.032, 0.024, 0.018, 0.012, 0.006], veinC, sides=4, sub=2, bone=k), 180)
+        smooth(tube('hedge' + k, [(0.04, -0.02, -0.06), (0.5, -0.02, -0.12), (1.0, -0.025, -0.16), (1.35, -0.03, -0.26)], [0.026, 0.02, 0.014, 0.006], veinC, sides=4, sub=2, bone=k), 180)
+        for a0, a1 in (((0.1, 0.01, 0.1), (1.2, 0.03, 0.02)), ((0.5, 0.03, 0.2), (0.9, 0.02, -0.04)), ((0.1, -0.02, -0.12), (1.05, -0.03, -0.32)), ((0.55, -0.02, -0.14), (0.6, -0.03, -0.38))):
+            smooth(cyl('vein%s%d' % (k, len(OBJS)), a0, a1, 0.012, 0.006, veinC, seg=4, bone=k), 180)
+        smooth(ellipsoid('spot' + k, (1.32, 0.05, 0.17), (0.09, 0.012, 0.035), spotC, seg=6, rings=3, bone=k), 180)
         for o in OBJS[n0:]: place(o, P[i]['M'])
         wings.append(k)
     bones = [{"name": "body", "M": Mb, "seg": seg_of(Mb, (0, 0, 0.5), (0, 0, -1))}]
