@@ -2,6 +2,8 @@
 
 Le idee proposte e non ancora fatte. Quando un gioco nasce, si sposta nell'elenco «Fatti» in fondo.
 
+Le idee per far crescere un gioco già fatto hanno un file a parte: [Approdo su Vesper](IDEE-APPRODO-SU-VESPER.md).
+
 ## Categorie nuove
 
 Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (guidare un tram, fare il fornaio), **Musica** (strumenti da suonare), **Bambini piccoli** (giochi da 3–5 anni senza lettere).
