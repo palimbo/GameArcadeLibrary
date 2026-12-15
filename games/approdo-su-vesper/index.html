@@ -1034,24 +1034,65 @@ void main() {
       piece: null,
       steps: [{ t: "boss", obj: "Sconfiggi la Madre dello Sciame", say: ["La navetta è pronta. Avvio i motori... aspetta. Qualcosa di grosso si muove sotto la sabbia.", "È la Madre dello Sciame! Colpisci le sacche luminose: il resto è corazza."] }],
     },
+    {
+      // the open planet: five biomes around the wreck, the missions are places on the map;
+      // crystals, beacons, secrets and swarms are placed by owGenerate() when the zone is built
+      name: "Vesper", open: true, half: 180, chunks: 12, seed: 131, wallH: 13, terrace: true, par: 0,
+      pal: {
+        skyTop: "#3f5aa8", fog: "#f0b088", fogSun: "#ffe2b0", fogDen: 0.0095, sunDir: [-0.5, 0.42, 0.62], sunCol: "#ffd8a8", sunK: 1.1,
+        skyAmb: "#8a90c8", skyAmbK: 0.7, gndAmb: "#b07058", gndAmbK: 0.48, sun2: [0.62, 0.16, -0.75],
+        planet: [0.25, 0.26, -1, 0.3], plCol: "#3a7ab0", plCol2: "#a8f0f0", stars: 0,
+        g1: "#d9a184", g2: "#c88a78", top: "#e8b898", r1: "#b0705c", r2: "#8a5a58", far: "#a86a68",
+        dust: [1, 0.86, 0.7], torch: 0, rip: 0.6, clouds: 0.45, storms: false,
+        fx: { rays: 0.45, bloom: 0.6, thr: 1.0, sat: 1.08, con: 1.06, vig: 0.26, tint: [1.02, 1, 0.97] },
+      },
+      rooms: [], halls: [],
+      start: [4, 14, Math.PI], ship: [0, 0, 0.5, true], beacons: [], crystals: [], rares: [], crate: null, groups: [], piece: null,
+      sites: [{ z: 1, x: -112, zz: 38 }, { z: 2, x: 18, zz: -124 }, { z: 3, x: 110, zz: 72 }, { z: 4, x: 112, zz: -98 }],
+      steps: [{ t: "site", obj: "", say: [] }],
+    },
   ];
+  const OWI = ZONES.length - 1; // the open planet
+  // the biomes of the open planet: each borrows the look (rocks, plants, colours) of a mission zone
+  const BIO = [{ z: 0, x: 0, zz: 0, r: 100 }, { z: 1, x: -112, zz: 38, r: 72 }, { z: 2, x: 18, zz: -124, r: 72 }, { z: 3, x: 110, zz: 72, r: 72 }, { z: 4, x: 112, zz: -98, r: 64 }];
+  const BW = [0, 0, 0, 0, 0];
+  function bioW(x, z, out = BW) {
+    let t = 0;
+    for (let k = 0; k < 5; k++) {
+      const b = BIO[k], d = Math.hypot(x - b.x, z - b.zz) / b.r, j = 0.75 + 0.5 * fbm(x * 0.025, z * 0.025, 300 + k * 17);
+      out[k] = Math.exp(-d * d * 2.2) * j + (k === 0 ? 0.04 : 0); t += out[k];
+    }
+    for (let k = 0; k < 5; k++) out[k] /= t;
+    return out;
+  }
+  function bioAt(x, z) { bioW(x, z); let bk = 0; for (let k = 1; k < 5; k++) if (BW[k] > BW[bk]) bk = k; return bk; }
 
   // =====================================================================
   // 6. Building a zone: terrain from noise, cliffs, decoration in a few buffers
   // =====================================================================
-  const HALF = 72, CELL = 2, NG = 72, NV = NG + 1, WN = 145;
-  const WG = new Float32Array(WN * WN), HG = new Float32Array(NV * NV), CG = new Float32Array(NV * NV);
+  // the grids follow the size of the zone: 144 m for the missions, 360 m for the open planet
+  const CELL = 2;
+  let HALF = 72, NG = 72, NV = NG + 1, WN = 145;
+  let WG = new Float32Array(WN * WN), HG = new Float32Array(NV * NV), CG = new Float32Array(NV * NV);
   let Z = ZONES[0], ZI = 0, PAL = null;
   const cols = []; // colliders: { x, z, r, h, on }
-  const CH = 6, CSZ = (HALF * 2) / CH; // 6×6 chunks
+  let CH = 6, CSZ = (HALF * 2) / CH; // 6×6 chunks (12×12 on the open planet)
   const chunks = []; let farMesh = null, ceilOn = false;
   const chunkB = []; for (let i = 0; i < CH * CH; i++) chunkB.push(new MB());
+  function sizeGrids(half, ch) {
+    if (half === HALF && ch === CH) return;
+    HALF = half; NG = half; NV = NG + 1; WN = half * 2 + 1; CH = ch; CSZ = (HALF * 2) / CH;
+    WG = new Float32Array(WN * WN); HG = new Float32Array(NV * NV); CG = new Float32Array(NV * NV);
+    while (chunkB.length < CH * CH) chunkB.push(new MB());
+    chunkB.length = CH * CH;
+  }
 
   function segDist(px, pz, x1, z1, x2, z2) {
     const dx = x2 - x1, dz = z2 - z1, l2 = dx * dx + dz * dz; let t = l2 ? ((px - x1) * dx + (pz - z1) * dz) / l2 : 0; t = clamp(t, 0, 1);
     return Math.hypot(px - x1 - dx * t, pz - z1 - dz * t);
   }
   function walkRaw(x, z) {
+    if (Z.open) return openWalk(x, z);
     let best = -99;
     for (const r of Z.rooms) best = Math.max(best, r[2] - Math.hypot(x - r[0], z - r[1]));
     for (const h of Z.halls) best = Math.max(best, h[4] / 2 - segDist(x, z, h[0], h[1], h[2], h[3]));
@@ -1065,15 +1106,25 @@ void main() {
   const walkAt = (x, z) => gridAt(WG, WN, 1, x, z);
   const heightAt = (x, z) => gridAt(HG, NV, CELL, x, z);
   const ceilAt = (x, z) => (ceilOn ? gridAt(CG, NV, CELL, x, z) : 999);
+  // the open planet: mountains where a slow noise is high, valleys that always lead from the wreck to the missions
+  function openWalk(x, z) {
+    let w = (0.6 - fbm(x * 0.017, z * 0.017, Z.seed + 1)) * 75;
+    for (const s of Z.sites) w = Math.max(w, 8 - segDist(x, z, 0, 0, s.x, s.zz) * 0.9, 18 - Math.hypot(x - s.x, z - s.zz));
+    w = Math.max(w, 26 - Math.hypot(x, z));
+    w = Math.min(w, HALF - 16 - Math.max(Math.abs(x), Math.abs(z)));
+    return clamp(w, -30, 12) + (fbm(x * 0.13, z * 0.13, Z.seed + 3) - 0.5) * 2.2;
+  }
   function heightRaw(x, z, w) {
     let h = (fbm(x * 0.045, z * 0.045, Z.seed) - 0.5) * 2.2;
+    if (Z.open) h += (fbm(x * 0.011, z * 0.011, Z.seed + 7) - 0.5) * 9;
     const t = smooth(0, 7, -w);
     if (t > 0) {
       const hw = Z.wallH * (0.55 + 0.75 * fbm(x * 0.07, z * 0.07, Z.seed + 5));
       h += t * hw;
+      if (Z.open) h += Math.max(0, -w - 7) * 0.9 * (0.6 + 0.8 * fbm(x * 0.05, z * 0.05, Z.seed + 11)); // peaks
       if (Z.terrace) h = lerp(h, Math.round(h / 2.2) * 2.2, 0.8 * t);
     }
-    const e = Math.max(Math.abs(x), Math.abs(z)) - 62; if (e > 0) h += e * 1.6;
+    const e = Math.max(Math.abs(x), Math.abs(z)) - (HALF - 10); if (e > 0) h += e * 1.6;
     return h;
   }
   // can a body of radius r stand here?
@@ -1109,10 +1160,12 @@ void main() {
     const b = chunkOf(x, z); b.at(x, heightAt(x, z) + dy, z, yaw, s, sy, s); b.base.set(b.m); b.sway = 0; fn(b); b.sway = 0;
     if (colR) addCol(x, z, colR * s, colH);
   }
+  const SCAT = { k: 1, tries: 30, reg: null }; // on the open planet: more of everything, each biome in its own region
   function scatter(n, minW, maxW, fn, tries = 30) {
+    n = Math.round(n * SCAT.k); tries = Math.max(tries, SCAT.tries);
     for (let i = 0; i < n; i++) for (let k = 0; k < tries; k++) {
       const x = rr(-HALF + 4, HALF - 4), z = rr(-HALF + 4, HALF - 4), w = walkAt(x, z);
-      if (w >= minW && w <= maxW) { fn(x, z, w); break; }
+      if (w >= minW && w <= maxW && (!SCAT.reg || SCAT.reg(x, z))) { fn(x, z, w); break; }
     }
   }
   // keep decorations away from the key places of the zone
@@ -1129,8 +1182,8 @@ void main() {
   }
 
   // zone-specific scenery
-  function decorate() {
-    const p = PAL, z = ZI;
+  function decorate(z = ZI) {
+    const p = PAL;
     const crysA = hex(z === 2 ? "#7ad8ff" : z === 4 ? "#ff5a5a" : "#4ff0e0"), crysB = hex(z === 2 ? "#c8f0ff" : z === 4 ? "#ffa040" : "#ff6ad5");
     const rockA = hex(p.r1), rockB = hex(p.r2);
     // the scenery pieces are modelled in Blender (see tools/vesper-modelli/scenario.py): here they are only placed and coloured
@@ -1152,7 +1205,7 @@ void main() {
       scatter(60, 0.5, 9, (x, zz) => { if (!clear(x, zz, 1)) return; const n = 3 + ((R() * 4) | 0); for (let i = 0; i < n; i++) put(x + rr(-0.5, 0.5), zz + rr(-0.5, 0.5), 0, 1, (b) => { b.sway = 0.35; const h = rr(0.5, 1.4); b.m = mRZ(mRX(b.m, rr(-0.3, 0.3)), rr(-0.3, 0.3)); mS(b.m, 0.8 + 0.2 * h, h, 0.8 + 0.2 * h); b.model(RG.tube); }); });
       scatter(150, 0.3, 12, (x, zz) => { put(x, zz, rr(0, TAU), rr(0.6, 1.2), (b) => { b.sway = 0.9; const c = mixc(hex("#e8986a"), hex("#ffc070"), R()); b.tri(-0.25, 0, 0, 0.25, 0, 0, rr(-0.1, 0.1), rr(0.3, 0.6), 0.05, c); b.tri(0, 0, -0.25, 0, 0, 0.25, 0.05, rr(0.3, 0.55), rr(-0.1, 0.1), c); }); });
       // natural arches over the paths
-      for (const a of [[-10, 8, 0.9], [6, -38, 0.2], [-12, -14, 2.2]]) {
+      for (const a of Z.open ? [] : [[-10, 8, 0.9], [6, -38, 0.2], [-12, -14, 2.2]]) {
         const [ax, az, yaw] = a, c = Math.cos(yaw), s = Math.sin(yaw);
         for (const sd of [-1, 1]) put(ax + c * 5 * sd, az - s * 5 * sd, 0, 1, (b) => { rock(b, 77 + sd, rockA, rockB, 3.5, 1.3); }, 1.2, 5, 1);
         put(ax, az, yaw, 1, (b) => { b.at(ax, heightAt(ax, az) + 6.2, az, yaw, 6.5, 1.1, 1.6, 0, 0); rock(b, 98, rockB, rockA, 1, 1, 0.62); });
@@ -1175,8 +1228,8 @@ void main() {
     if (z === 2) {
       // ice cave: stalagmites, ice crystals, frozen pools; stalactites hang from the ceiling
       scatter(70, -5, 1.5, (x, zz) => { if (!clear(x, zz, 1.5)) return; const s = rr(0.6, 1.6); put(x, zz, rr(0, TAU), s, (b) => { const c = mixc(rockA, hex("#9ec8e0"), 0.4); mS(b.m, 1, rr(2, 4.5), 1); b.model(RG.stal, c, mixc(c, hex("#e0f8ff"), 0.5)); }, 0.6, 4); });
-      scatter(110, -8, 0, (x, zz) => { const c = ceilAt(x, zz); const b = chunkOf(x, zz); b.at(x, c + 0.3, zz, rr(0, TAU), rr(0.6, 1.8), rr(0.8, 2.2), rr(0.6, 1.8), Math.PI); const ic = mixc(rockB, hex("#bfe4ff"), 0.35); mS(b.m, 0.86, rr(2, 4), 0.86); b.model(RG.stal, ic, mixc(ic, hex("#e0f8ff"), 0.5)); });
-      scatter(260, -4, 8, (x, zz) => { const c = ceilAt(x, zz); const b = chunkOf(x, zz); b.at(x, c + 0.2, zz, rr(0, TAU), rr(0.3, 0.8), rr(0.6, 1.6), rr(0.3, 0.8), Math.PI); b.prism(0.5, 0, rr(1.5, 3), 5, R() < 0.25 ? hex("#9adcff") : mixc(rockB, hex("#9ec8e0"), 0.3), R() < 0.25 ? 0.6 : 0); });
+      if (ceilOn) scatter(110, -8, 0, (x, zz) => { const c = ceilAt(x, zz); const b = chunkOf(x, zz); b.at(x, c + 0.3, zz, rr(0, TAU), rr(0.6, 1.8), rr(0.8, 2.2), rr(0.6, 1.8), Math.PI); const ic = mixc(rockB, hex("#bfe4ff"), 0.35); mS(b.m, 0.86, rr(2, 4), 0.86); b.model(RG.stal, ic, mixc(ic, hex("#e0f8ff"), 0.5)); });
+      if (ceilOn) scatter(260, -4, 8, (x, zz) => { const c = ceilAt(x, zz); const b = chunkOf(x, zz); b.at(x, c + 0.2, zz, rr(0, TAU), rr(0.3, 0.8), rr(0.6, 1.6), rr(0.3, 0.8), Math.PI); b.prism(0.5, 0, rr(1.5, 3), 5, R() < 0.25 ? hex("#9adcff") : mixc(rockB, hex("#9ec8e0"), 0.3), R() < 0.25 ? 0.6 : 0); });
       scatter(12, 2, 8, (x, zz) => { if (!clear(x, zz, 3)) return; put(x, zz, rr(0, TAU), rr(1.5, 3), (b) => b.prism(1, 1, 0.06, 7, hex("#c8f0ff"), 0.25, 0.02)); });
     }
     if (z === 3) {
@@ -1186,13 +1239,14 @@ void main() {
         const y = heightAt(x, zz), yw = rr(0, 1); b.model(RG.colB);
         b.at(x, y + 0.5, zz, yw, 1, h, 1); b.model(RG.colS); b.at(x, y + 0.5 + h, zz, yw); b.model(broken ? RG.colX : RG.colT);
       }, 0.8, h + 1);
-      for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + 0.26, x = Math.cos(a) * 15.5, zz = 18 + Math.sin(a) * 15.5; if (Math.abs(x) < 5 && (zz > 28 || zz < 8)) continue; pillar(x, zz, i % 3 === 1 ? rr(1.5, 3) : 6, i % 3 === 1); }
-      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) pillar(s * 5.4, 46 - i * 6, i === 2 ? 2.5 : 5.5, i === 2);
-      for (let i = 0; i < 3; i++) for (const s of [-1, 1]) pillar(s * 4.6, -10 - i * 7, 6, false);
+      if (Z.open) scatter(30, 0.5, 12, (x, zz) => { if (clear(x, zz, 2)) { const br = R() < 0.55; pillar(x, zz, br ? rr(1.5, 3.5) : rr(4.5, 6.5), br); } });
+      if (!Z.open) for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + 0.26, x = Math.cos(a) * 15.5, zz = 18 + Math.sin(a) * 15.5; if (Math.abs(x) < 5 && (zz > 28 || zz < 8)) continue; pillar(x, zz, i % 3 === 1 ? rr(1.5, 3) : 6, i % 3 === 1); }
+      if (!Z.open) for (let i = 0; i < 4; i++) for (const s of [-1, 1]) pillar(s * 5.4, 46 - i * 6, i === 2 ? 2.5 : 5.5, i === 2);
+      if (!Z.open) for (let i = 0; i < 3; i++) for (const s of [-1, 1]) pillar(s * 4.6, -10 - i * 7, 6, false);
       // sanctuary walls
-      for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU, x = Math.cos(a) * 14.5, zz = -38 + Math.sin(a) * 14.5; if (zz > -28 && Math.abs(x) < 6) continue; put(x, zz, -a, 1, (b) => { mS(b.m, 1, rr(3, 6) / 1.5, 1); b.model(RG.wall); }, 1.6, 5); }
+      if (!Z.open) for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU, x = Math.cos(a) * 14.5, zz = -38 + Math.sin(a) * 14.5; if (zz > -28 && Math.abs(x) < 6) continue; put(x, zz, -a, 1, (b) => { mS(b.m, 1, rr(3, 6) / 1.5, 1); b.model(RG.wall); }, 1.6, 5); }
       // the arch at the entrance
-      put(0, 33, 0, 1, (b) => b.model(RG.gate));
+      if (!Z.open) put(0, 33, 0, 1, (b) => b.model(RG.gate));
       scatter(30, -6, -0.8, (x, zz) => put(x, zz, rr(0, TAU), rr(1, 1.8), (b) => { b.sway = 0.05; const c = mixc(hex("#2a8a7a"), hex("#4ab08a"), R()); b.model(RG.tree, c, mixc(c, hex("#1a5a50"), 0.4)); }));
       scatter(60, -1, 4, (x, zz) => { if (!clear(x, zz, 1)) return; put(x, zz, rr(0, TAU), rr(1, 2.4), (b) => b.model(RG.block, R() < 0.5 ? stone : stoneD, hex("#8a7050"))); });
       scatter(220, 0.3, 14, (x, zz) => put(x, zz, rr(0, TAU), rr(0.6, 1.3), (b) => { b.sway = 0.9; const c = mixc(hex("#4a9a6a"), hex("#a0b050"), R()); b.tri(-0.25, 0, 0, 0.25, 0, 0, rr(-0.1, 0.1), rr(0.3, 0.6), 0.05, c); b.tri(0, 0, -0.25, 0, 0, 0.25, 0.05, rr(0.3, 0.55), rr(-0.1, 0.1), c); }));
@@ -1207,7 +1261,7 @@ void main() {
     const b = mb.reset(), c = hex(PAL.far), c2 = mixc(c, [0, 0, 0], 0.3);
     if (Z.cave) return mesh(() => {});
     for (let i = 0; i < 34; i++) {
-      const a = (i / 34) * TAU + rr(-0.05, 0.05), d = rr(95, 140), x = Math.cos(a) * d, z = Math.sin(a) * d, s = rr(8, 22);
+      const a = (i / 34) * TAU + rr(-0.05, 0.05), d = rr(HALF + 23, HALF + 68) * (Z.open ? 1.05 : 1), x = Math.cos(a) * d, z = Math.sin(a) * d, s = rr(8, 22) * (Z.open ? 1.8 : 1);
       b.at(x, -2, z, rr(0, TAU), s, s * rr(0.8, 2.2), s);
       if (ZI === 1) { b.prism(0.12, 0.08, 1, 6, c2); b.at(x, -2 + s * 2, z, 0, s * 0.9, s * 0.5, s * 0.9); b.sphere(1, 0.6, 1, 8, 3, mixc(c, hex("#3a1a5a"), 0.4), 0.3, 0, i, 0, null, true); }
       else if (ZI === 4) b.prism(1, 0.12, 1.4, 6, c2, 0, 0, rr(0, 1), c);
@@ -1218,11 +1272,19 @@ void main() {
 
   function buildTerrain() {
     const p = PAL, g1 = hex(p.g1), g2 = hex(p.g2), top = hex(p.top), r1 = hex(p.r1), r2 = hex(p.r2);
-    const tcol = (x, y, z, ny) => {
+    const tcolP = (x, y, z, ny, g1, g2, top, r1, r2, low) => {
       const g = fbm(x * 0.09, z * 0.09, Z.seed + 33);
-      if (ny > 0.8 && y < 2.2) return mixc(g1, g2, smooth(0.35, 0.65, g));
+      if (ny > 0.8 && y < low) return mixc(g1, g2, smooth(0.35, 0.65, g));
       if (ny > 0.82) return mixc(top, g1, g * 0.5);
       return mixc(r1, r2, (Math.sin(y * 1.25 + g * 3) + 1) / 2);
+    };
+    const BP = BIO.map((b) => { const q = ZONES[b.z].pal; return [hex(q.g1), hex(q.g2), hex(q.top), hex(q.r1), hex(q.r2)]; });
+    const tcol = (x, y, z, ny) => {
+      if (!Z.open) return tcolP(x, y, z, ny, g1, g2, top, r1, r2, 2.2);
+      // on the open planet the ground is a blend of the biomes; the plains lie at many heights, so the "low ground" follows the walk map
+      const w = bioW(x, z), c = [0, 0, 0], low = walkAt(x, z) > 0 ? 999 : -999;
+      for (let k = 0; k < 5; k++) { if (w[k] < 0.02) continue; const b = BP[k], q = tcolP(x, y, z, ny, b[0], b[1], b[2], b[3], b[4], low); c[0] += q[0] * w[k]; c[1] += q[1] * w[k]; c[2] += q[2] * w[k]; }
+      return c;
     };
     const V = (i, j) => [i * CELL - HALF, HG[j * NV + i], j * CELL - HALF];
     // per grid point: a smooth normal and how open to the sky it is (hollows and the foot of the cliffs get darker)
@@ -1274,8 +1336,35 @@ void main() {
     }
   }
 
+  function owGenerate() {
+    const spot = (k, minW, far0, tries = 400) => {
+      for (let t = 0; t < tries; t++) {
+        const b = BIO[k], a = R() * TAU, d = Math.sqrt(R()) * b.r * 0.95, x = b.x + Math.cos(a) * d, z = b.zz + Math.sin(a) * d;
+        if (Math.abs(x) > HALF - 20 || Math.abs(z) > HALF - 20) continue;
+        if (walkAt(x, z) < minW || Math.hypot(x, z) < far0 || bioAt(x, z) !== k) continue;
+        if (Z.sites.some((s) => Math.hypot(x - s.x, z - s.zz) < 12)) continue;
+        return [x, z];
+      }
+      return null;
+    };
+    Z.beacons = [[7, 9]]; for (const s of Z.sites) Z.beacons.push([s.x + 7, s.zz + 7]);
+    Z.crystals = []; Z.rares = []; Z.groups = [];
+    for (let k = 0; k < 5; k++) {
+      for (let i = 0; i < (k === 0 ? 16 : 9); i++) { const q = spot(k, 2, 12); if (q) Z.crystals.push([q[0], q[1], 1 + ((R() * 3) | 0)]); }
+      for (let i = 0; i < 2; i++) { const q = spot(k, 0.6, 30); if (q && walkAt(q[0], q[1]) < 3) Z.rares.push(q); else if (q) Z.rares.push(q); }
+      const src = ZONES[BIO[k].z].groups.filter((g) => g.t);
+      for (let i = 0; i < (k === 0 ? 5 : 6); i++) {
+        const q = spot(k, 4, 38); if (!q || !src.length) continue;
+        const g = src[(R() * src.length) | 0], gr = { id: `w${k}.${i}`, x: q[0], z: q[1], trig: 13, t: g.t };
+        if (R() < 0.3) { const a = R() * TAU; gr.nest = [q[0] + Math.cos(a) * 6, q[1] + Math.sin(a) * 6]; }
+        Z.groups.push(gr);
+      }
+    }
+  }
+  let AZ = 0; // the zone whose look is around the player: the biome on the open planet
   function buildZone(i) {
     ZI = i; Z = ZONES[i]; R = mulberry(Z.seed * 97 + 5);
+    sizeGrids(Z.half || 72, Z.chunks || 6); AZ = Z.open ? 0 : ZI;
     const P = Z.pal; PAL = P;
     ceilOn = !!Z.cave; cols.length = 0;
     for (let j = 0; j < WN; j++) for (let k = 0; k < WN; k++) WG[j * WN + k] = walkRaw(k - HALF, j - HALF);
@@ -1283,8 +1372,10 @@ void main() {
       const x = k * CELL - HALF, z = j * CELL - HALF, w = walkAt(x, z), h = heightRaw(x, z, w); HG[j * NV + k] = h;
       if (ceilOn) CG[j * NV + k] = Math.max(h + 0.5 - smooth(-4, 2, w) * 99, 8.4 + 3.6 * fbm(x * 0.06, z * 0.06, Z.seed + 9) + smooth(2, 10, w) * 1.5 - smooth(0, -6, w) * 5);
     }
+    if (Z.open) owGenerate();
     // keep the key places clear of scenery
     keep = [[Z.start[0], Z.start[1], 5]];
+    if (Z.sites) for (const s of Z.sites) keep.push([s.x, s.zz, 9]);
     for (const b of Z.beacons) keep.push([b[0], b[1], 3.5]);
     for (const c of Z.crystals) keep.push([c[0], c[1], 3]);
     for (const r of Z.rares) keep.push([r[0], r[1], 3]);
@@ -1298,7 +1389,14 @@ void main() {
     if (Z.ship) keep.push([Z.ship[0], Z.ship[1], 7]);
     for (const b of chunkB) b.reset();
     buildTerrain();
-    decorate();
+    if (Z.open) {
+      // each biome is decorated like the mission zone it comes from, only inside its own region
+      for (let k = 0; k < 5; k++) {
+        PAL = ZONES[BIO[k].z].pal; SCAT.k = k === 0 ? 2.2 : 1.5; SCAT.tries = 140; SCAT.reg = (x, z) => bioAt(x, z) === k;
+        decorate(BIO[k].z);
+      }
+      PAL = P; SCAT.k = 1; SCAT.tries = 30; SCAT.reg = null;
+    } else decorate();
     if (Z.ship) shipInto(chunkOf(Z.ship[0], Z.ship[1]), Z.ship[0], Z.ship[1], Z.ship[2], Z.ship[3]);
     // static props of the objectives
     for (const b of Z.beacons) addCol(b[0], b[1], 0.6, 3);
@@ -1502,7 +1600,8 @@ void main() {
     stepI = sv && typeof sv.st === "number" ? sv.st : 0;
     // the player
     let sx = Z.start[0], sz = Z.start[1], syaw = Z.start[2];
-    if (lastBeacon >= 0 && beacons[lastBeacon]) { sx = beacons[lastBeacon].x - 1.5; sz = beacons[lastBeacon].z + 2; }
+    if (Z.open && sv && sv.from !== undefined) { const st = Z.sites.find((q) => q.z === sv.from); if (st) { sx = st.x + 3; sz = st.zz + 9; syaw = Math.atan2(-st.x, -st.zz); } }
+    if (lastBeacon >= 0 && beacons[lastBeacon] && !(sv && sv.from !== undefined)) { sx = beacons[lastBeacon].x - 1.5; sz = beacons[lastBeacon].z + 2; }
     Object.assign(P, { x: sx, z: sz, y: heightAt(sx, sz), vx: 0, vz: 0, vy: 0, yaw: syaw, hp: maxHp(), sh: shMax(), heat: 0, over: false, fireT: 0, gren: grenMax(), charge: 0, charging: false, dodgeT: 0, dodgeCd: 0, inv: 1, hurtT: 0, dead: false, deadT: 0, recoil: 0, airT: 0, airW: 0, landT: 9, dodgeA: 9 });
     cam.yaw = syaw; cam.snap = true; cam.pitch = 0.2;
     if (Z.boss) { boss.intro = 0; }
@@ -1513,15 +1612,33 @@ void main() {
     for (const p of PK) if (!p.on) { Object.assign(p, { on: true, kind, x, z, y: y !== undefined ? y : heightAt(x, z), vy: y !== undefined ? 4 : 0, id, val, t: Math.random() * 6, mag: false }); return p; }
     return null;
   }
+  // the open planet keeps its own state (what was found there, its beacons, the time of day, the missions done) while a mission is on
+  let OW = { done: [], day: 0.2, got: [], fl: null, b: -1 };
+  function owKeep() { if (!Z.open) return; OW.got = [...collected]; OW.fl = { bc: beacons.map((b) => (b.on ? 1 : 0)) }; OW.b = lastBeacon; }
   function zoneSave(extra) {
     const fl = { bc: beacons.map((b) => (b.on ? 1 : 0)), py: pylons.map((p) => (p.on ? 1 : 0)), pads: pads.map((p) => (p.lit ? 1 : 0)), door: door ? door.open : false, dr: drone ? drone.wp : 0 };
-    const s = { z: ZI, up, cr: cur, sc: score, lv: lives, b: lastBeacon, st: stepI, got: [...collected], gc: [...cleared], fl, hurt: zoneHurt, t: zoneT, d: difficulty, ...extra };
+    owKeep();
+    const s = { z: ZI, up, cr: cur, sc: score, lv: lives, b: lastBeacon, st: stepI, got: [...collected], gc: Z.open ? [] : [...cleared], fl, hurt: zoneHurt, t: zoneT, d: difficulty, ow: OW, ...extra };
     store(SAVE_KEY, JSON.stringify(s));
   }
 
+  // ---------- the missions as places on the open planet ----------
+  // they are played in order (ORA's story goes that way); the open planet is free to roam in between
+  function nextSite() { for (const s of ZONES[OWI].sites) if (!OW.done.includes(s.z)) return s; return null; }
+  function enterSite(st) {
+    owKeep();
+    startZone(st.z, null); titleT = 0; zoneSave({});
+  }
+  const OW_SAY = [
+    ["Lo stabilizzatore è a bordo. Ora Vesper è tutto da esplorare: il prossimo segnale viene dalla Giungla dei Funghi, a ovest.", "I fari salvano il viaggio anche qui fuori. E di notte accendo la torcia del casco."],
+    ["Cella di fusione recuperata. Il segnale dell'antenna arriva dai ghiacciai, a sud.", "Se vuoi, prima gira un po': ci sono cristalli e segreti dappertutto."],
+    ["Antenna a posto. L'ultimo pezzo è nelle Rovine Antiche, a est."],
+    ["Tutti e quattro i pezzi! Ho portato la navetta al Cratere, a sud-est: raggiungila e ripartiamo."],
+  ];
   // ---------- objectives ----------
   function stepEnter() {
     const s = Z.steps[stepI]; if (!s) return;
+    if (s.t === "site") { const n = OW.done.filter((d) => d >= 0 && d < 4).length; if (n > 0 && !seen["ow" + n]) { seen["ow" + n] = 1; for (const m of OW_SAY[Math.min(n, 4) - 1]) say(m); } return; }
     for (const m of s.say) say(m);
     if (s.t === "kill" && groups[s.g]) activateGroup(s.g);
     if (s.t === "boss") boss.intro = 0.01;
@@ -1531,7 +1648,8 @@ void main() {
   function objTarget(o) {
     const s = Z.steps[stepI]; o.on = false; if (!s) return o;
     o.on = true; o.label = s.obj;
-    if (s.t === "beacon") { o.x = beacons[s.b].x; o.z = beacons[s.b].z; }
+    if (s.t === "site") { const st = nextSite(); if (!st) { o.on = false; return o; } o.x = st.x; o.z = st.zz; o.label = "Raggiungi: " + ZONES[st.z].name; }
+    else if (s.t === "beacon") { o.x = beacons[s.b].x; o.z = beacons[s.b].z; }
     else if (s.t === "kill") { const g = groups[s.g]; o.x = g.def.x; o.z = g.def.z; let best = 1e9; for (const e of EN) if (e.on && !e.dead && e.group === s.g) { const d = Math.hypot(e.x - P.x, e.z - P.z); if (d < best) { best = d; o.x = e.x; o.z = e.z; } } }
     else if (s.t === "reach") { o.x = s.x; o.z = s.z; }
     else if (s.t === "pylons") { let best = 1e9, n = 0; for (const p of pylons) { if (p.on) { n++; continue; } const d = Math.hypot(p.x - P.x, p.z - P.z) - (p.charging ? 100 : 0); if (d < best) { best = d; o.x = p.x; o.z = p.z; } } o.label = `Attiva i piloni (${n}/3)`; if (n === 3 && piece) { o.x = piece.x; o.z = piece.z; } }
@@ -1996,6 +2114,7 @@ void main() {
     if (crate && !crate.open) test(crate.x, crate.z, "crate", crate);
     if (piece && piece.on && Z.steps[stepI] && Z.steps[stepI].t === "pick") test(piece.x, piece.z, "piece", piece);
     if (tablet) test(tablet.x, tablet.z, "tablet", tablet);
+    if (Z.open) for (const st of Z.sites) { const d = Math.hypot(P.x - st.x, P.z - st.zz); if (d < 5 && d < bd + 2.2) { bd = d - 2.2; best = { kind: "site", o: st }; } }
     return best;
   }
   function actLabel(a) {
@@ -2005,6 +2124,7 @@ void main() {
     if (a.kind === "crate") return "Apri la cassa";
     if (a.kind === "piece") return "Prendi " + PIECES[ZI];
     if (a.kind === "tablet") return "Leggi l'iscrizione";
+    if (a.kind === "site") { const nx = nextSite(); return OW.done.includes(a.o.z) ? "Missione già compiuta" : nx === a.o ? "Entra: " + ZONES[a.o.z].name : "Prima: " + (nx ? ZONES[nx.z].name : ""); }
     return "";
   }
   function interact() {
@@ -2032,6 +2152,11 @@ void main() {
       piece.on = false; SND.piece(); burst(piece.x, heightAt(piece.x, piece.z) + 1.2, piece.z, 50, 5, 1.2, 0.5, [0.5, 1, 0.9], 1, -1);
       addScore(500, piece.x, heightAt(piece.x, piece.z) + 2, piece.z);
       zoneComplete();
+    } else if (a.kind === "site") {
+      const st = a.o;
+      if (OW.done.includes(st.z)) say("Qui hai già finito: il pezzo è a bordo.", true);
+      else if (nextSite() !== st) say(`Prima serve il segnale della ${ZONES[nextSite().z].name}: segui la bussola.`, true);
+      else enterSite(st);
     } else if (a.kind === "tablet") {
       say("«Ogni pedana sveglia la sua luce, e anche le due vicine.» Le luci vanno in cerchio, come le pedane.", true);
       say("Pensaci così: salire su una pedana cambia tre luci. Prova a partire da quelle spente.");
@@ -2139,7 +2264,7 @@ void main() {
       }
     }
   }
-  const crysCol = () => (ZI === 2 ? [0.5, 0.85, 1] : ZI === 4 ? [1, 0.4, 0.4] : [0.35, 1, 0.9]);
+  const crysCol = () => (AZ === 2 ? [0.5, 0.85, 1] : AZ === 4 ? [1, 0.4, 0.4] : [0.35, 1, 0.9]);
 
   function updateZoneObjects(dt) {
     for (const b of beacons) { b.t += dt; if (b.on) light(b.x, heightAt(b.x, b.z) + 3, b.z, 9, 0.4, 1.2, 1.3); else light(b.x, heightAt(b.x, b.z) + 3, b.z, 4, 1.0, 0.35, 0.25); }
@@ -2192,16 +2317,17 @@ void main() {
       emit(x, y, z, 7 + fr(0, 4), fr(-0.3, 0.4), 5 + fr(0, 3), 1.4, fr(0.4, 1.1), c[0] * 0.9, c[1] * 0.8, c[2] * 0.7, 0.35 * storm.k, 0, 0);
     }
     // ambient particles around the camera: dust, spores, snow, pollen, embers
-    const n = ZI === 1 ? 3 : 2;
+    if (Z.open && state === "play") OW.day += dt / DAY;
+    const n = AZ === 1 ? 3 : 2;
     for (let i = 0; i < n; i++) {
-      const x = cam.x + fr(-22, 22), z = cam.z + fr(-22, 22), y = heightAt(x, z) + fr(0.2, ZI === 2 ? 7 : 5), c = PAL.dust;
-      if (ZI === 1) emit(x, y, z, fr(-0.2, 0.2), fr(0.1, 0.4), fr(-0.2, 0.2), 5, 0.22, 0.5, 1, 0.8, 0.9, 1, 0);
-      else if (ZI === 2) emit(x, y + 2, z, fr(-0.2, 0.2), -fr(0.3, 0.7), fr(-0.2, 0.2), 6, 0.14, 0.8, 0.9, 1, 0.9, 1, 0);
-      else if (ZI === 4) emit(x, y, z, fr(-0.4, 0.4), fr(0.5, 1.2), fr(-0.4, 0.4), 4, 0.18, 1, 0.5, 0.2, 1, 1, 0);
+      const x = cam.x + fr(-22, 22), z = cam.z + fr(-22, 22), y = heightAt(x, z) + fr(0.2, AZ === 2 ? 7 : 5), c = PAL.dust;
+      if (AZ === 1) emit(x, y, z, fr(-0.2, 0.2), fr(0.1, 0.4), fr(-0.2, 0.2), 5, 0.22, 0.5, 1, 0.8, 0.9, 1, 0);
+      else if (AZ === 2) emit(x, y + (Z.open ? 0 : 2), z, fr(-0.2, 0.2), -fr(0.3, 0.7), fr(-0.2, 0.2), 6, 0.14, 0.8, 0.9, 1, 0.9, 1, 0);
+      else if (AZ === 4) emit(x, y, z, fr(-0.4, 0.4), fr(0.5, 1.2), fr(-0.4, 0.4), 4, 0.18, 1, 0.5, 0.2, 1, 1, 0);
       else emit(x, y, z, fr(0.2, 0.6), fr(-0.05, 0.1), fr(-0.2, 0.2), 6, 0.16, c[0], c[1], c[2], 0.5, 0, 0);
     }
     if (ZI === 4 && Z.ship) { const s = Z.ship; emit(s[0] + fr(-1, 1), heightAt(s[0], s[1]) + 1.5, s[1] - 4.5, fr(-0.4, 0.4), fr(0.5, 1), fr(-1.5, -0.5), 0.9, 0.5, 0.4, 0.9, 1, 1, 1, 0); }
-    if (ZI === 0 && Z.ship && Math.random() < 0.4) { const s = Z.ship; emit(s[0] - 2 + fr(-1, 1), heightAt(s[0], s[1]) + 1.5, s[1] - 2, fr(-0.3, 0.3), fr(1.5, 2.5), fr(-0.3, 0.3), 3, 1.6, 0.3, 0.27, 0.27, 0.5, 0, -0.3); }
+    if ((ZI === 0 || Z.open) && Z.ship && Math.random() < 0.4) { const s = Z.ship; emit(s[0] - 2 + fr(-1, 1), heightAt(s[0], s[1]) + 1.5, s[1] - 2, fr(-0.3, 0.3), fr(1.5, 2.5), fr(-0.3, 0.3), 3, 1.6, 0.3, 0.27, 0.27, 0.5, 0, -0.3); }
   }
 
   // =====================================================================
@@ -2501,8 +2627,31 @@ void main() {
     quad(q.fin, null);
     gl.activeTexture(gl.TEXTURE0); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
   }
+  // the sky of the open planet: the colours of the biome around the player, the sun crossing the sky, then the night
+  const OWP = [ZONES[0].pal,
+    { skyTop: "#2a2a70", fog: "#7a5aa8", fogSun: "#d09ae0", fogDen: 0.013, sunCol: "#e8c0ff", sunK: 0.85, skyAmb: "#8a7ad0", skyAmbK: 0.62, gndAmb: "#2a6a60", gndAmbK: 0.5, dust: [0.5, 1, 0.8] },
+    { skyTop: "#3a6ac0", fog: "#c0d8ec", fogSun: "#fff0d8", fogDen: 0.012, sunCol: "#fff0e0", sunK: 1.0, skyAmb: "#9ab8e0", skyAmbK: 0.72, gndAmb: "#6a88a8", gndAmbK: 0.5, dust: [0.85, 0.92, 1] },
+    ZONES[3].pal, ZONES[4].pal];
+  const OWN = ZONES[1].pal, OWC = {};
+  const DAY = 360; // seconds for a whole day
+  function owSky() {
+    const w = bioW(P.x, P.z); let bk = 0; for (let k = 1; k < 5; k++) if (w[k] > w[bk]) bk = k; AZ = BIO[bk].z;
+    const t = ((OW.day % 1) + 1) % 1, dayK = smooth(0.0, 0.06, t) * (1 - smooth(0.62, 0.7, t)), nk = 1 - dayK; // day from 0 to 0.66, then night
+    const mixP = (key, k) => { let c = [0, 0, 0]; for (let i = 0; i < 5; i++) { if (w[i] < 0.01) continue; const q = hex(OWP[i][key], OWP[i][key + "K"] || 1); c[0] += q[0] * w[i]; c[1] += q[1] * w[i]; c[2] += q[2] * w[i]; } const n = hex(OWN[key], OWN[key + "K"] || 1); return [lerp(c[0], n[0], k), lerp(c[1], n[1], k), lerp(c[2], n[2], k)]; };
+    C3.skyTop = mixP("skyTop", nk); C3.fog = mixP("fog", nk); C3.fogSun = mixP("fogSun", nk); C3.skyAmb = mixP("skyAmb", nk); C3.gndAmb = mixP("gndAmb", nk);
+    let sk = 0; for (let i = 0; i < 5; i++) sk += OWP[i].sunK * w[i];
+    const sc = mixP("sunCol", nk), sunK = lerp(sk, OWN.sunK, nk); C3.sun = [sc[0] * sunK, sc[1] * sunK, sc[2] * sunK];
+    // the sun rises in the east and sets in the west; at night the light comes from the moon-planet
+    const a = clamp(t / 0.66, 0, 1) * Math.PI, sd = [Math.cos(a) * 0.8, 0.12 + Math.sin(a) * 0.85, 0.45], md = [0.3, 0.75, 0.4];
+    const dx = lerp(sd[0], md[0], nk), dy = lerp(sd[1], md[1], nk), dz = lerp(sd[2], md[2], nk), l = Math.hypot(dx, dy, dz); C3.sunDir = [dx / l, dy / l, dz / l];
+    let fd = 0; for (let i = 0; i < 5; i++) fd += OWP[i].fogDen * w[i];
+    PAL.fogDen = lerp(fd * 0.85, OWN.fogDen * 0.9, nk); PAL.sunK = sunK; PAL.stars = nk; PAL.torch = nk > 0.5 ? 0.75 : 0;
+    PAL.dust = OWP[bk].dust || ZONES[BIO[bk].z].pal.dust; PAL.storms = bk === 0 && dayK > 0.9;
+    const f0 = ZONES[BIO[bk].z].pal.fx, f1 = OWN.fx; for (const k2 of ["bloom", "thr", "sat", "con", "vig"]) OWC[k2] = lerp(f0[k2], f1[k2], nk); OWC.tint = f0.tint; OWC.rays = (f0.rays || 0.3) * dayK; PAL.fx = OWC;
+  }
   function render() {
     if (!gl || glLost) return;
+    if (Z.open) owSky();
     animDt = clamp(clock - animClock, 0, 0.05); animClock = clock;
     const post = FX.on && fxSize();
     shadowPass();
@@ -2696,6 +2845,11 @@ void main() {
       const y = heightAt(b.x, b.z); draw(ME.beacon, at(b.x, y, b.z));
       draw(ME.lampTop, at(b.x, y + Math.sin(t * 2) * 0.05, b.z, t * 0.8), b.on ? 0.5 : 1, b.on ? 1 : 0.35, b.on ? 1 : 0.3, 1, b.on ? 1.2 : 0.6);
     }
+    if (Z.open) for (const st of Z.sites) {
+      const y = heightAt(st.x, st.zz), done = OW.done.includes(st.z), nx = nextSite() === st;
+      for (let k = 0; k < 4; k++) { const a = (k / 4) * TAU + 0.785; draw(ME.pylon, at(st.x + Math.cos(a) * 3.2, y, st.zz + Math.sin(a) * 3.2, -a)); }
+      const m = at(st.x, y + 0.05, st.zz); mS(m, 3, 1, 3); draw(ME.disc, m, nx ? 1 : 0.5, nx ? 0.75 : 0.6, nx ? 0.3 : 0.6, 1, nx ? 0.9 + Math.sin(t * 3) * 0.3 : done ? 0.3 : 0.1);
+    }
     for (const p of pylons) {
       const y = heightAt(p.x, p.z), k = p.on ? 1 : p.charge; draw(ME.pylon, at(p.x, y, p.z));
       draw(ME.pyGlow, at(p.x, y, p.z), lerp(0.6, 0.35, k), lerp(0.35, 1, k), lerp(0.9, 0.95, k), 1, 0.2 + k * 1.2 + (p.charging ? Math.sin(t * 10) * 0.3 : 0));
@@ -2758,6 +2912,7 @@ void main() {
     const t = clock;
     for (const b of beacons) if (b.on) { const m = at(b.x, heightAt(b.x, b.z) + 2.9, b.z, t * 0.3); draw(ME.beam, m, 0.25, 0.8, 0.9, 0.22 + Math.sin(t * 3) * 0.04, 0, 0, 2); }
     for (const p of pylons) if (p.on) { const m = at(p.x, heightAt(p.x, p.z) + 5, p.z); mS(m, 0.7, 1, 0.7); draw(ME.beam, m, 0.3, 0.9, 0.8, 0.3, 0, 0, 2); }
+    if (Z.open) for (const st of Z.sites) { const done = OW.done.includes(st.z), nx = nextSite() === st; const m = at(st.x, heightAt(st.x, st.zz), st.zz, t * 0.2); mS(m, 2.2, 6, 2.2); draw(ME.beam, m, done ? 0.4 : 1, done ? 0.9 : 0.7, done ? 0.6 : 0.3, nx ? 0.32 + Math.sin(t * 2) * 0.06 : 0.12, 0, 0, 2); }
     if (piece && piece.on) { const m = at(piece.x, heightAt(piece.x, piece.z), piece.z); mS(m, 1.4, 1, 1.4); draw(ME.beam, m, 1, 0.75, 0.35, 0.16 + Math.sin(t * 4) * 0.04, 0, 0, 2); }
     if (barrier && barrier.fade > 0.02) {
       const by = heightAt(barrier.x, barrier.z) - 0.3;
@@ -2860,6 +3015,11 @@ void main() {
         hc.font = "700 12px system-ui, sans-serif"; textS(`${Math.round(d)} m`, x, y + 16 + b, "#ffe0a0");
       }
     }
+    if (Z.open && state === "play") for (const st of Z.sites) {
+      const d = Math.hypot(st.x - P.x, st.zz - P.z); if (d > 70 || !project(st.x, heightAt(st.x, st.zz) + 6, st.zz)) continue;
+      hc.globalAlpha = clamp((70 - d) / 20, 0, 1); hc.font = "800 12px system-ui, sans-serif"; hc.textAlign = "center";
+      textS(ZONES[st.z].name + (OW.done.includes(st.z) ? " ✓" : ""), SP[0], SP[1], nextSite() === st ? "#ffd27a" : "#cfe3ff"); hc.globalAlpha = 1;
+    }
     // --- top left: health, shield, heat, grenades
     let x = 10, y = 12;
     hc.textAlign = "left"; hc.font = "800 12px system-ui, sans-serif";
@@ -2952,7 +3112,7 @@ void main() {
     // --- zone title, death
     if (titleT < 4.5) {
       const a = clamp(Math.min(titleT * 2, (4.5 - titleT) * 1.5), 0, 1); hc.globalAlpha = a; hc.textAlign = "center";
-      hc.font = "800 13px system-ui, sans-serif"; textS(Z.boss ? "SCONTRO FINALE" : `ZONA ${ZI + 1} DI 4`, W / 2, H * 0.36, "#ffb35a");
+      hc.font = "800 13px system-ui, sans-serif"; textS(Z.boss ? "SCONTRO FINALE" : Z.open ? "ESPLORAZIONE LIBERA" : `ZONA ${ZI + 1} DI 4`, W / 2, H * 0.36, "#ffb35a");
       hc.font = `900 ${portrait ? 26 : 30}px system-ui, sans-serif`; textS(Z.name.toUpperCase(), W / 2, H * 0.36 + 26, "#ffffff");
       hc.globalAlpha = 1;
     }
@@ -3027,7 +3187,8 @@ void main() {
     const tb = Math.max(0, Math.round((Z.par - zoneT) * 2)), hb = Math.round((P.hp / maxHp()) * 300);
     addScore(tb); addScore(hb);
     tally = { kills: zoneKills, cr: zoneCr, sec: secrets, secT: secretsTot, time: zoneT, tb: Math.round(tb * diff.mul), hb: Math.round(hb * diff.mul), add: score - before };
-    store(SAVE_KEY, JSON.stringify({ z: ZI + 1, up, cr: cur, sc: score, lv: lives, b: -1, st: 0, d: difficulty }));
+    if (!OW.done.includes(ZI)) OW.done.push(ZI);
+    store(SAVE_KEY, JSON.stringify({ z: OWI, up, cr: cur, sc: score, lv: lives, b: OW.b, st: 0, d: difficulty, ow: OW, got: OW.got, fl: OW.fl, from: ZI }));
     state = "tally"; keysUp(); if (document.pointerLockElement) document.exitPointerLock();
     menu = showTally; setTimeout(() => { if (state === "tally") showTally(); }, 900);
     syncControls();
@@ -3036,14 +3197,14 @@ void main() {
   function showTally() {
     const t = tally;
     showOverlay(`<h3>ZONA ${ZI + 1} COMPLETATA</h3><h2>${Z.name.toUpperCase()}</h2>
-      <p>Hai recuperato ${PIECES[ZI]}. ${ZI < 3 ? "ORA: «Un pezzo in più. Avanti così.»" : "ORA: «Tutti e quattro! Torniamo alla navetta.»"}</p>
+      <p>Hai recuperato ${PIECES[ZI]}. ${ZI < 3 ? "ORA: «Un pezzo in più. Torniamo fuori, su Vesper.»" : "ORA: «Tutti e quattro! Torniamo alla navetta.»"}</p>
       <div class="tally"><span>Nemici sconfitti</span><b>${t.kills}</b><span>Cristalli raccolti</span><b>◆ ${t.cr}</b><span>Segreti</span><b>${t.sec} / ${t.secT}</b>
       <span>Tempo</span><b>${mmss(t.time)}</b><span>Bonus tempo</span><b>+${nf(t.tb)}</b><span>Bonus salute</span><b>+${nf(t.hb)}</b><span>Punti totali</span><b>${nf(score)}</b></div>
       <button class="start" data-next>PROSEGUI</button>`, true);
   }
   function nextZone() {
     if (state !== "tally") return;
-    startZone(ZI + 1, null); titleT = 0; zoneSave({});
+    startZone(OWI, { got: OW.got, fl: OW.fl, b: OW.b, st: 0, from: ZI }); titleT = 0; zoneSave({});
     state = "play"; menu = null; overlay.classList.add("hidden"); lastT = performance.now(); syncControls();
   }
   function saveRecord() {
@@ -3057,7 +3218,7 @@ void main() {
     // a quit game ("Termina partita") still counts its score, like a normal game over
     const final = score, record = saveRecord();
     // the next game can start again from this zone, with the upgrades (points from zero)
-    store(SAVE_KEY, JSON.stringify({ z: ZI, up, cr: cur, sc: 0, lv: DIFFICULTIES[difficulty].lives, b: -1, st: 0, d: difficulty, fresh: true }));
+    owKeep(); store(SAVE_KEY, JSON.stringify({ z: ZI, up, cr: cur, sc: 0, lv: DIFFICULTIES[difficulty].lives, b: -1, st: 0, d: difficulty, fresh: true, ow: OW }));
     menu = () => showOverlay(
       `<h2 class="lose">${quit ? "PARTITA FINITA" : "SEGNALE PERSO"}</h2>
        <p>${quit ? "Hai chiuso la missione." : "Le riserve sono finite."} Eri arrivato a: <b>${Z.name}</b>.</p>
@@ -3109,10 +3270,13 @@ void main() {
     seen = {}; ending = 0; kills = 0;
     if (mode === "resume" && sv) {
       up = Object.assign({ dmg: 0, rate: 0, hp: 0, gren: 0, sh: 0 }, sv.up || {}); cur = sv.cr || 0; score = sv.sc || 0; lives = sv.lv || diff.lives;
+      // saves from before the open planet: the missions before the saved one count as done
+      OW = Object.assign({ done: [], day: 0.2, got: [], fl: null, b: -1 }, sv.ow || { done: [0, 1, 2, 3].filter((k) => k < sv.z && sv.z < OWI) });
       startZone(sv.z, sv.fresh || sv.st === 0 && sv.b === -1 && !sv.got ? null : sv);
       if (sv.fresh) zoneSave({});
     } else {
       up = { dmg: 0, rate: 0, hp: 0, gren: 0, sh: 0 }; cur = 0; score = 0; lives = diff.lives;
+      OW = { done: [], day: 0.2, got: [], fl: null, b: -1 };
       startZone(0, null); zoneSave({});
     }
     titleT = 0; state = "play"; menu = null; overlay.classList.add("hidden"); keysUp(); lastT = performance.now(); syncControls();
@@ -3284,6 +3448,10 @@ void main() {
       view() { return { yaw: cam.yaw, pitch: cam.pitch, zoom: ORB.zoom, x: P.x, z: P.z, shots: BO.filter((b) => b.on).length }; },
       complete() { zoneComplete(); },
       storm(on) { storm.on = on; storm.t = 30; if (on) storm.k = 1; },
+      day(t) { OW.day = t; },
+      place(x, z, yaw, pitch, zoom) { P.x = x; P.z = z; P.y = heightAt(x, z); P.yaw = yaw || 0; cam.yaw = yaw || 0; cam.snap = true; cam.lock = pitch !== undefined && pitch !== null; if (cam.lock) cam.pitch = pitch; camZoom = zoom || 1; },
+      map() { const n = 120, o = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i / n - 0.5) * 2 * HALF, z = (j / n - 0.5) * 2 * HALF; o.push([walkAt(x, z), heightAt(x, z), bioAt(x, z)]); } return o; },
+      ow(done) { OW.done = done || []; startZone(OWI, null); titleT = 9; },
       next() { nextZone(); },
     };
   }
