@@ -20,11 +20,7 @@ Le idee per far crescere [Approdo su Vesper](games/approdo-su-vesper/), nell'ord
 
 Il motore è WebGL scritto a mano.
 
-I primi tre passi (ombre vere, bagliore e colore, terreno più ricco) sono fatti: vedi «Fatte». Restano:
-
-1. **Vita nell'ambiente.** Erba aliena, felci e funghi che ondeggiano col vento, cristalli che pulsano, spore e polvere che vagano, raggi di luce fra le colonne delle Rovine, ghiaccio lucido che riflette la torcia, lava che ribolle nel Cratere.
-2. **Cielo vivo.** Nuvole lente, ciclo giorno e notte (serve soprattutto al pianeta aperto), tempeste di sabbia ogni tanto.
-3. **Dettagli d'azione.** Impronte sulla sabbia, segni bruciati dove esplode la granata, lampo bianco sulle creature colpite, una luce di contorno sui personaggi per staccarli dal fondo.
+Tutti i passi proposti sono fatti (vedi «Fatte»), tranne il ciclo giorno e notte, che arriva col pianeta aperto.
 
 ### B. Vesper aperto: esplorazione, minerali e base
 
@@ -45,3 +41,4 @@ Ordine proposto: dopo la grafica, il pianeta aperto con le missioni come siti (B
 - Astronauta, creature, oggetti e scenografia modellati in Blender (pull request 5, 6, 7 e 8).
 - Animazioni vere fatte in Blender: camminata, corsa, scatto, salto, atterraggio, colpo e morte dell'astronauta, andature e attacchi delle creature e della Madre ([`tools/vesper-modelli/animazioni.py`](tools/vesper-modelli/animazioni.py)).
 - Grafica, primi passi: ombre vere del sole, bagliore con alone, alte luci morbide e colore per zona, terreno con grana, sassolini, strati nella roccia, increspature nella sabbia e ombre nelle conche (solo con WebGL2; senza, il gioco si vede come prima).
+- Grafica, secondi passi: piante e funghi che ondeggiano col vento, luci della scena che respirano, ghiaccio lucido sotto la torcia, crepe di lava nel Cratere, raggi di sole, nuvole, tempeste di sabbia sulla Piana, impronte nella sabbia, bruciature delle granate, luce di contorno sui personaggi.
