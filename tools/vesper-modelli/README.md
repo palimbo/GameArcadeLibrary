@@ -34,7 +34,7 @@ I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `
 | --- | --- |
 | `vlib.py` | piccola libreria: primitive, Skin, tubi leggeri lungo una curva, materiali, riduzione dei poligoni, pesi delle ossa, occlusione ambientale, esportazione e anteprime |
 | `astronauta.py` | l'astronauta (tuta con pieghe a ginocchia e gomiti, guanti, tubi, cintura, computer da polso), la visiera, la lampada e il blaster; con `closeup <nome>` fa i primi piani renderizzati |
-| `creature.py` | i nemici e la Madre dello Sciame (addome a segmenti, torace corazzato con la bocca del nucleo, sei occhi, mandibole seghettate, antenne, ali ripiegate, zampe con spine; a parte punto debole, sacche e nucleo); con `boss preview closeup <nome>` fa i primi piani della Madre |
+| `creature.py` | i nemici e la Madre dello Sciame (addome a segmenti, torace corazzato con la bocca del nucleo, sei occhi, mandibole seghettate, antenne, ali ripiegate, zampe con spine; a parte punto debole, sacche e nucleo); con `boss preview closeup <nome>` fa i primi piani della Madre e con `armor preview closeup <nome>` quelli del corazzato (piastre embricate come un onisco, scudo frontale curvo con crepe luminose, corna ricurve, gobba di carne con vene intorno al punto debole) |
 | `oggetti.py` | navetta (intera e precipitata), drone, faro, pilone, i quattro pezzi della navetta, cassa e oggetti delle rovine |
 | `scenario.py` | rocce, cristalli, piante, funghi, punte di ghiaccio, colonne, mura, portale e alberi |
 | `animazioni.py` | lo scheletro in Blender e le clip animate di astronauta, creature e Madre dello Sciame |
