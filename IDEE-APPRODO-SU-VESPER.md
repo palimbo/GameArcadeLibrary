@@ -18,14 +18,13 @@ Le idee per far crescere [Approdo su Vesper](games/approdo-su-vesper/), nell'ord
 
 ### A. Grafica
 
-Oggi il motore (WebGL scritto a mano) ha luce del sole, nebbia, quattro luci puntiformi, la torcia del casco e ombre a macchia sotto i personaggi; il terreno è a facce piatte con un colore per vertice. I passi, dal più utile:
+Il motore è WebGL scritto a mano.
 
-1. **Ombre vere del sole.** Una mappa d'ombra attorno all'astronauta: rocce, colonne, funghi e creature proiettano ombre nette sul terreno e fra loro. Sui telefonini più deboli restano le ombre a macchia.
-2. **Bagliore e colore da cinema.** Il disegno passa da un'immagine intermedia: cristalli, funghi, colpi del blaster e fari brillano con un alone (bloom), poi tone mapping e una correzione di colore per zona, con una leggera vignettatura.
-3. **Terreno più ricco.** Pendii morbidi dove la roccia incontra la piana, venature e strati nella roccia, sabbia con piccole dune e sassolini disegnati nello shader, colore che cambia con la pendenza e con l'altezza; ombre di contatto (occlusione ambientale) cotte in Blender sui modelli e calcolate sul terreno.
-4. **Vita nell'ambiente.** Erba aliena, felci e funghi che ondeggiano col vento, cristalli che pulsano, spore e polvere che vagano, raggi di luce fra le colonne delle Rovine, ghiaccio lucido che riflette la torcia, lava che ribolle nel Cratere.
-5. **Cielo vivo.** Nuvole lente, ciclo giorno e notte (serve soprattutto al pianeta aperto), tempeste di sabbia ogni tanto.
-6. **Dettagli d'azione.** Impronte sulla sabbia, segni bruciati dove esplode la granata, lampo bianco sulle creature colpite, una luce di contorno sui personaggi per staccarli dal fondo.
+I primi tre passi (ombre vere, bagliore e colore, terreno più ricco) sono fatti: vedi «Fatte». Restano:
+
+1. **Vita nell'ambiente.** Erba aliena, felci e funghi che ondeggiano col vento, cristalli che pulsano, spore e polvere che vagano, raggi di luce fra le colonne delle Rovine, ghiaccio lucido che riflette la torcia, lava che ribolle nel Cratere.
+2. **Cielo vivo.** Nuvole lente, ciclo giorno e notte (serve soprattutto al pianeta aperto), tempeste di sabbia ogni tanto.
+3. **Dettagli d'azione.** Impronte sulla sabbia, segni bruciati dove esplode la granata, lampo bianco sulle creature colpite, una luce di contorno sui personaggi per staccarli dal fondo.
 
 ### B. Vesper aperto: esplorazione, minerali e base
 
@@ -39,9 +38,10 @@ L'idea: si atterra su Vesper e il pianeta si gira liberamente; le missioni di og
 6. **Punti e record.** I punti continuano a contare come oggi (nemici, cristalli, missioni) più quelli per minerali raccolti e oggetti costruiti, con un record per ogni difficoltà. Mondo e base si salvano da soli.
 7. **Modelli in Blender.** Vene di minerale, raggio minerario, tutti i pezzi della base e i nuovi animali del mondo aperto si fanno in Blender con script in `tools/vesper-modelli/`, come gli altri.
 
-Ordine proposto: prima la grafica (A1–A3, si vede subito anche nelle missioni di oggi), poi il pianeta aperto con le missioni come siti (B1–B2), poi minerali (B3), poi la base con i primi oggetti (B4), infine attacchi alla base, ossigeno e teletrasporto (B5). Il drone aiutante (punto 2 sopra) si lega bene ai minerali: può segnalare le vene.
+Ordine proposto: dopo la grafica, il pianeta aperto con le missioni come siti (B1–B2), poi minerali (B3), poi la base con i primi oggetti (B4), infine attacchi alla base, ossigeno e teletrasporto (B5). Il drone aiutante (punto 2 sopra) si lega bene ai minerali: può segnalare le vene.
 
 ## Fatte
 
 - Astronauta, creature, oggetti e scenografia modellati in Blender (pull request 5, 6, 7 e 8).
 - Animazioni vere fatte in Blender: camminata, corsa, scatto, salto, atterraggio, colpo e morte dell'astronauta, andature e attacchi delle creature e della Madre ([`tools/vesper-modelli/animazioni.py`](tools/vesper-modelli/animazioni.py)).
+- Grafica, primi passi: ombre vere del sole, bagliore con alone, alte luci morbide e colore per zona, terreno con grana, sassolini, strati nella roccia, increspature nella sabbia e ombre nelle conche (solo con WebGL2; senza, il gioco si vede come prima).
