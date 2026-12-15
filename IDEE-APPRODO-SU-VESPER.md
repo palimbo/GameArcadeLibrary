@@ -5,14 +5,13 @@ Le idee per far crescere [Approdo su Vesper](games/approdo-su-vesper/), nell'ord
 ## In ordine
 
 1. **Lotta con la Madre dello Sciame.** Oggi la lotta ha due tempi (prima le sacche luminose, poi il nucleo che si apre dopo gli schianti): diventa una sfida in più fasi attorno al nuovo cuore di cristallo, con attacchi diversi a ogni fase e un'arena che cambia.
-2. **Il drone come aiutante.** Il drone minatore delle Grotte di Ghiaccio accompagna l'astronauta anche nelle altre zone: scansiona i dintorni, indica i pezzi della navetta e i segreti, e nei momenti difficili difende l'astronauta.
-3. **Riparare la navetta.** I quattro pezzi recuperati si vedono montati sulla navetta, che a ogni zona torna un po' più intera; alla fine una scena di decollo.
-4. **Rovine con enigmi.** Oltre alle pedane e alle quattro luci di oggi, iscrizioni da decifrare, bracieri da accendere in un certo ordine e un portale che si apre solo con la soluzione giusta.
-5. **Suoni e musica.** Passi diversi per ogni terreno, versi per ogni creatura e un tema musicale per ogni zona.
+2. **Riparare la navetta.** I quattro pezzi recuperati si vedono montati sulla navetta, che a ogni zona torna un po' più intera; alla fine una scena di decollo.
+3. **Rovine con enigmi.** Oltre alle pedane e alle quattro luci di oggi, iscrizioni da decifrare, bracieri da accendere in un certo ordine e un portale che si apre solo con la soluzione giusta.
+4. **Suoni e musica.** Passi diversi per ogni terreno, versi per ogni creatura e un tema musicale per ogni zona.
 
 ## Senza priorità
 
-- **Ossigeno e risorse.** Una barra di ossigeno che scende piano e si ricarica ai fari o con le casse, per dare un po' di tensione all'esplorazione.
+- Per ora niente: le idee senza priorità sono state fatte.
 
 ## Proposte nuove (dicembre 2026)
 
@@ -36,7 +35,7 @@ L'idea: si atterra su Vesper e il pianeta si gira liberamente; le missioni di og
 
 Tutti i punti sono fatti (vedi «Fatte»).
 
-Ordine seguito: dopo la grafica, il pianeta aperto con le missioni come siti (B1–B2), poi minerali (B3), poi la base con i primi oggetti (B4), infine attacchi alla base, ossigeno e teletrasporto (B5). Il drone aiutante (punto 2 sopra) si lega bene ai minerali: può segnalare le vene.
+Ordine seguito: dopo la grafica, il pianeta aperto con le missioni come siti (B1–B2), poi minerali (B3), poi la base con i primi oggetti (B4), infine attacchi alla base, ossigeno e teletrasporto (B5). 
 
 ## Fatte
 
@@ -51,3 +50,5 @@ Ordine seguito: dopo la grafica, il pianeta aperto con le missioni come siti (B1
 - Aiuti della base nelle missioni: serre (salute), deposito (granata), banco di lavoro (potenziamenti scontati), radar (segreti sulla bussola).
 - Porte scorrevoli, branda per dormire fino al mattino, tavolo, casse e piante, modellati in Blender.
 - Animali del pianeta aperto modellati e animati in Blender: brucatori in branco e lanterne del cielo.
+- Ossigeno: fatto col pianeta aperto (cala fuori, si ricarica a navetta, fari accesi e serre).
+- Il drone come aiutante: dopo le Grotte di Ghiaccio segue l'astronauta ovunque, scansiona i dintorni (segreti, pezzi, vene che servono) e spara allo sciame quando l'astronauta è nei guai.

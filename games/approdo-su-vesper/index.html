@@ -2034,6 +2034,7 @@ void main() {
     if (lastBeacon >= 0 && beacons[lastBeacon] && !(sv && sv.from !== undefined)) { sx = beacons[lastBeacon].x - 1.5; sz = beacons[lastBeacon].z + 2; }
     Object.assign(P, { x: sx, z: sz, y: heightAt(sx, sz), vx: 0, vz: 0, vy: 0, yaw: syaw, hp: maxHp(), sh: shMax(), heat: 0, over: false, fireT: 0, gren: grenMax(), charge: 0, charging: false, dodgeT: 0, dodgeCd: 0, inv: 1, hurtT: 0, dead: false, deadT: 0, recoil: 0, airT: 0, airW: 0, landT: 9, dodgeA: 9 });
     cam.yaw = syaw; cam.snap = true; cam.pitch = 0.2;
+    startBuddy();
     if (Z.boss) { boss.intro = 0; }
     if (!(sv && sv.st > 0)) { stepEnter(); }
     else { const s = Z.steps[stepI]; if (s && s.t === "kill" && groups[s.g] && !groups[s.g].cleared) activateGroup(s.g); say(`Riprendiamo: ${Z.name}.`); }
@@ -2350,6 +2351,66 @@ void main() {
     Object.assign(s, { on: true, x, y, z, vx: dx / T, vz: dz / T, vy: (ty - y + 0.5 * 16 * T * T) / T, life: 3, big });
   }
 
+  // ---------- the helper drone: once the ice caves are done, the drone follows the astronaut everywhere ----------
+  // it flies behind the right shoulder, scans the area now and then (secrets, pieces of the ship, the veins you need)
+  // and shoots the swarm when you are in trouble: low on health or with creatures close around you
+  const BUD = { on: false, x: 0, y: 0, z: 0, yaw: 0, shot: 0, flash: 0, tx: 0, ty: 0, tz: 0, scanT: 6, ring: 0, rx: 0, rz: 0, pings: [] };
+  const budOK = () => OW.done.includes(2) || (ZI === 2 && !!drone && drone.st === "done");
+  function startBuddy() {
+    BUD.on = budOK(); BUD.pings = []; BUD.scanT = 6; BUD.ring = 0; BUD.flash = 0;
+    BUD.x = P.x - Math.sin(P.yaw) * 1.5; BUD.z = P.z - Math.cos(P.yaw) * 1.5; BUD.y = P.y + 2.3; BUD.yaw = P.yaw;
+  }
+  function buddyScan() {
+    const found = [];
+    const add = (x, z, label, col, alive) => { if (Math.hypot(x - P.x, z - P.z) < 55 && !BUD.pings.some((q) => Math.hypot(q.x - x, q.z - z) < 2)) found.push({ x, z, label, col, alive, t: 40 }); };
+    for (const q of PK) if (q.on && q.kind === "rare") add(q.x, q.z, "un cristallo raro", "#e888ff", () => q.on && q.kind === "rare");
+    if (crate && !crate.open) add(crate.x, crate.z, "una cassa di potenziamenti", "#ffd27a", () => crate && !crate.open);
+    if (piece && piece.on) add(piece.x, piece.z, "il pezzo della navetta", "#7ef0d8", () => piece && piece.on);
+    if (Z.open) {
+      const want = OW.task && OW.task.k === "porta" && (OW.inv[OW.task.m] || 0) < OW.task.n ? OW.task.m : "ti";
+      let best = null, bd = 55; for (const v of veins) { if (v.hp <= 0 || MIN[v.m].id !== want) continue; const d = Math.hypot(v.x - P.x, v.z - P.z); if (d < bd) { bd = d; best = v; } }
+      if (best) add(best.x, best.z, "una vena di " + MIN[best.m].name, MIN[best.m].col, () => best.hp > 0);
+    }
+    BUD.ring = 0.01; BUD.rx = P.x; BUD.rz = P.z; tone(1200, 0.25, "sine", 0.02);
+    if (!found.length) return;
+    BUD.pings.push(...found); if (BUD.pings.length > 5) BUD.pings.splice(0, BUD.pings.length - 5);
+    say(`Il drone ha trovato ${found.map((q) => q.label).join(", ")}: te l'ho segnato sulla bussola.`);
+  }
+  function updateBuddy(dt) {
+    if (!BUD.on) {
+      if (!budOK()) return;
+      BUD.on = true; if (drone) { BUD.x = drone.x; BUD.y = drone.y; BUD.z = drone.z; }
+      sayOnce("buddy", "Il drone ha finito qui, ma non lo lascio indietro: d'ora in poi ti segue ovunque. Ogni tanto scansiona i dintorni, e se sei nei guai ti copre.");
+    }
+    if (P.dead) return;
+    const a = P.yaw - 2.5, fx = P.x + Math.sin(a) * 1.7, fz = P.z + Math.cos(a) * 1.7;
+    if (Math.hypot(BUD.x - P.x, BUD.z - P.z) > 30) { BUD.x = fx; BUD.z = fz; BUD.y = P.y + 2.3; }
+    BUD.x = damp(BUD.x, fx, 2.5, dt); BUD.z = damp(BUD.z, fz, 2.5, dt);
+    BUD.y = damp(BUD.y, Math.max(heightAt(BUD.x, BUD.z) + 1.2, P.y + 2.2) + Math.sin(clock * 2.1) * 0.12, 3, dt);
+    BUD.shot -= dt; BUD.flash -= dt;
+    let tgt = null, bd = 15, near = 0;
+    for (const e of EN) {
+      if (!e.on || e.dead || e.st === "rise") continue;
+      const d = Math.hypot(e.x - P.x, e.z - P.z); if (d < 10) near++;
+      if (d < bd) { bd = d; tgt = e; }
+    }
+    const trouble = P.hp < maxHp() * 0.5 || near >= 2;
+    let face = P.yaw;
+    if (tgt && trouble) {
+      face = Math.atan2(tgt.x - BUD.x, tgt.z - BUD.z);
+      if (BUD.shot <= 0) {
+        BUD.shot = 0.6; BUD.flash = 0.08; BUD.tx = tgt.x; BUD.ty = tgt.y + 0.5; BUD.tz = tgt.z;
+        const dx = tgt.x - BUD.x, dz = tgt.z - BUD.z, l = Math.hypot(dx, dz) || 1;
+        SPK[0] = BUD.tx; SPK[1] = BUD.ty; SPK[2] = BUD.tz; hurtEnemy(tgt, 7 * (1 + 0.15 * up.dmg) * (tgt.type === "armor" ? 0.4 : 1), (dx / l) * 0.4, (dz / l) * 0.4, SPK);
+        tone(fr(900, 1000), 0.05, "square", 0.012);
+        sayOnce("budFight", "Il drone ti copre le spalle!");
+      }
+    }
+    BUD.yaw += angDiff(BUD.yaw, face) * Math.min(1, dt * 5);
+    BUD.scanT -= dt; if (BUD.scanT <= 0) { BUD.scanT = 15; buddyScan(); }
+    if (BUD.ring > 0) { BUD.ring += dt / 1.4; if (BUD.ring >= 1) BUD.ring = 0; }
+    for (let i = BUD.pings.length - 1; i >= 0; i--) { const q = BUD.pings[i]; q.t -= dt; if (q.t <= 0 || !q.alive() || Math.hypot(q.x - P.x, q.z - P.z) < 2.5) BUD.pings.splice(i, 1); }
+  }
   // ---------- the drone of the ice caves ----------
   function hurtDrone(d) {
     if (!drone || drone.st === "down" || drone.st === "done") return;
@@ -2803,7 +2864,7 @@ void main() {
       if (p.on || p.charging) light(p.x, heightAt(p.x, p.z) + 4.5, p.z, 10, 0.3, 1.3 * Math.max(p.charge, 0.3), 1.1 * Math.max(p.charge, 0.3));
     }
     if (barrier) { barrier.fade = damp(barrier.fade, barrier.on ? 1 : 0, 2, dt); if (barrier.fade > 0.05) light(barrier.x, heightAt(barrier.x, barrier.z) + 2, barrier.z + 1, 8, 0.8 * barrier.fade, 0.4 * barrier.fade, 1.4 * barrier.fade); }
-    updateDrone(dt);
+    updateDrone(dt); updateBuddy(dt);
     for (const w of ice) if (w.on || w.melt < 1) light(w.x, heightAt(w.x, w.z) + 2, w.z, 6, 0.2, 0.6, 1.0);
     if (pads.length) {
       for (let i = 0; i < pads.length; i++) {
@@ -3395,7 +3456,8 @@ void main() {
       else if (p.kind === "gnd") draw(ME.gren, at(p.x, p.y + bob + 0.3, p.z, p.t * 2, 1.6), 1, 1, 1, 1, 0.4);
     }
     if (piece && piece.on) { const y = heightAt(piece.x, piece.z); const m = at(piece.x, y + 1.3 + Math.sin(t * 2) * 0.15, piece.z, t * 1.2); mRX(m, Math.sin(t) * 0.4); draw(ME['piece' + Math.min(ZI, 3)], m); }
-    if (drone) {
+    if (BUD.on) { const m = at(BUD.x, BUD.y, BUD.z, BUD.yaw); mS(m, 0.52, 0.52, 0.52); mRX(m, 0.08 + Math.sin(t * 2.1) * 0.05); draw(ME.drone, m, 1, 1, 1, 1, 0.15 + (BUD.flash > 0 ? 0.6 : 0)); }
+    if (drone && !(drone.st === "done" && BUD.on)) {
       const d = drone, m = at(d.x, d.y, d.z, d.yaw); if (d.st === "down") mRZ(m, 0.6); else if (d.st === "move") mRX(m, 0.15);
       draw(ME.drone, m, d.hitT > 0 ? 2 : 1, d.st === "down" ? 0.5 : 1, d.st === "down" ? 0.5 : 1, 1, d.st === "down" ? 0 : 0.1);
     }
@@ -3435,7 +3497,8 @@ void main() {
     const air = P.y - heightAt(P.x, P.z);
     shadowAt(P.x, P.z, 0.75 - Math.min(0.3, air * 0.2), P.dead ? 0.6 : 1);
     for (const e of EN) if (e.on && !e.dead) shadowAt(e.x, e.z, e.T.r * (e.type === "nest" ? 1.1 : 1.3), e.type === "fly" ? 0.6 : 1);
-    if (drone) shadowAt(drone.x, drone.z, 0.7, 0.8);
+    if (drone && !(drone.st === "done" && BUD.on)) shadowAt(drone.x, drone.z, 0.7, 0.8);
+    if (BUD.on) shadowAt(BUD.x, BUD.z, 0.45, 0.5);
     if (boss.on) shadowAt(boss.x, boss.z, 5.5, 1);
     for (const g of GR) if (g.on) shadowAt(g.x, g.z, 0.3, 0.8);
   }
@@ -3457,6 +3520,12 @@ void main() {
     if (boss.on && boss.st === "slamT") { const k = boss.t / (1.1 / (boss.phase === 3 ? 1.35 : 1)), m = at(boss.tx, heightAt(boss.tx, boss.tz) + 0.12, boss.tz); mS(m, 1 + k * 8, 1, 1 + k * 8); draw(ME.ring, m, 1, 0.2, 0.15, 0.5 + Math.sin(t * 20) * 0.3, 0, 0, 2); }
     if (drone && drone.st === "cut") { const w = ice[drone.cut], dx = w.x - drone.x, dz = w.z - drone.z, d = Math.hypot(dx, dz), m = at(drone.x, drone.y, drone.z, Math.atan2(dx, dz)); mS(m, 0.06, 0.06, d); mT(m, 0, 0, 0.5); draw(ME.wall, m, 0.6, 1, 1, 1, 0, 0, 2); }
     if (placing && state === "play" && !SHP) { const m = at(GH.x, GH.y + 0.02, GH.z, (placeR * Math.PI) / 2); draw(ME[placing.m], m, GH.ok ? 0.3 : 1, GH.ok ? 1 : 0.25, GH.ok ? 0.6 : 0.2, 0.55 + Math.sin(t * 6) * 0.1, 0, 0, 2); if (placing.id === "door") { const a = (placeR * Math.PI) / 2; draw(ME.b_doorP, at(GH.x, GH.y + 0.02, GH.z, a), GH.ok ? 0.3 : 1, GH.ok ? 1 : 0.25, GH.ok ? 0.6 : 0.2, 0.55, 0, 0, 2); draw(ME.b_doorP, at(GH.x, GH.y + 0.02, GH.z, a + Math.PI), GH.ok ? 0.3 : 1, GH.ok ? 1 : 0.25, GH.ok ? 0.6 : 0.2, 0.55, 0, 0, 2); } }
+    if (BUD.on && BUD.flash > 0) {
+      const dx = BUD.tx - BUD.x, dy = BUD.ty - BUD.y, dz = BUD.tz - BUD.z, dd = Math.hypot(dx, dy, dz) || 1;
+      const m = at(BUD.x, BUD.y, BUD.z, Math.atan2(dx, dz)); mRX(m, -Math.asin(clamp(dy / dd, -1, 1))); mS(m, 0.04, 0.04, dd); mT(m, 0, 0, 0.5); draw(ME.wall, m, 0.4, 1, 1, 1, 0, 0, 2);
+    }
+    if (BUD.on && BUD.ring > 0 && !SHP) { const k = BUD.ring, m = at(BUD.rx, heightAt(BUD.rx, BUD.rz) + 0.3, BUD.rz); mS(m, 2 + k * 50, 1, 2 + k * 50); draw(ME.ring, m, 0.3, 0.9, 1, (1 - k) * 0.7, 0, 0, 2); }
+    if (BUD.on && !SHP) for (const q of BUD.pings) { const c = hex(q.col), m = at(q.x, heightAt(q.x, q.z) + 0.2, q.z, t * 0.3); mS(m, 0.6, 0.35, 0.6); draw(ME.beam, m, c[0], c[1], c[2], 0.3 + Math.sin(t * 4) * 0.08, 0, 0, 2); }
     for (const b of built) if (b.flash > 0) {
       const y = baseY(b.d, b.x, b.z) + 1.2, sx = b.x + Math.sin(b.yaw) * 1, sz = b.z + Math.cos(b.yaw) * 1, dx = b.tx - sx, dy = b.ty - y, dz = b.tz - sz, dd = Math.hypot(dx, dy, dz) || 1;
       const m = at(sx, y, sz, Math.atan2(dx, dz)); mRX(m, -Math.asin(clamp(dy / dd, -1, 1))); mS(m, 0.05, 0.05, dd); mT(m, 0, 0, 0.5); draw(ME.wall, m, 1, 0.5, 0.3, 1, 0, 0, 2);
@@ -3619,6 +3688,11 @@ void main() {
       hc.font = "800 12px system-ui, sans-serif"; textS(objStr, cxm, cy0 + 19, "#ffe0a0");
     }
     let yy = cy0 + 34;
+    if (BUD.on && BUD.pings.length) {
+      hc.save(); hc.beginPath(); hc.rect(cxm - cw / 2 + 4, cy0 - 9, cw - 8, 18); hc.clip();
+      for (const q of BUD.pings) { const rel = angDiff(cam.yaw, Math.atan2(q.x - P.x, q.z - P.z)); if (Math.abs(rel) > 1.3) continue; hc.fillStyle = q.col; hc.save(); hc.translate(cxm - rel * pxPerRad, cy0 - 3); hc.rotate(Math.PI / 4); hc.fillRect(-3, -3, 6, 6); hc.restore(); }
+      hc.restore();
+    }
     if (Z.open && OW.task && state === "play") {
       if (TOBJ.on) {
         const rel = angDiff(cam.yaw, Math.atan2(TOBJ.x - P.x, TOBJ.z - P.z)), sx2 = cxm - clamp(rel, -1.25, 1.25) * pxPerRad;
@@ -4044,6 +4118,9 @@ void main() {
       built() { return built.map((b) => ({ t: b.d.id, x: b.x, z: b.z, on: b.on })); },
       energy() { return Object.assign({}, energy); },
       o2() { return P.o2; },
+      buddy() { return { on: BUD.on, x: BUD.x, y: BUD.y, z: BUD.z, pings: BUD.pings.map((q) => q.label) }; },
+      scan() { buddyScan(); },
+      done(d) { OW.done = d; },
       animal(i, o) { Object.assign(ANI[i], o); },
       animals() { return ANI.map((a) => ({ k: a.k, x: a.x, z: a.z, y: a.y, st: a.st, clip: a.clip })); },
       doors() { return built.filter((b) => b.d.id === "door").map((b) => b.open); },
