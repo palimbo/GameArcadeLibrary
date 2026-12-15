@@ -275,3 +275,35 @@ if want('tree'):   # alien tree: a bent trunk 3 high and a layered crown at 3.6 
             a = math.atan2(v.co.z, v.co.x); v.co.y -= 0.18 * (math.hypot(v.co.x, v.co.z) / r) ** 2; v.co.x *= 1 + 0.1 * math.sin(a * 5 + j); v.co.z *= 1 + 0.1 * math.sin(a * 5 + j)
         smooth(o, 0)
     finish('tree', 500, ao=0.6, prev={'dist': 9, 'target': (0, 2.6, 0)})
+
+# =====================================================================
+# mineral veins of the open planet: a boulder (white = the biome's rock) with ore breaking out of it
+# (magenta = the mineral's colour, chosen by the game, a little glowing); two shapes, radius about 1.1
+for k in range(2):
+    n = 'vein%d' % k
+    if not want(n): continue
+    reset(); A, B = tints(0.0, 0.35)
+    rnd = random.Random(40 + k)
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1)
+    for v in bm.verts:
+        c = v.co.copy()
+        c *= 1 + 0.14 * noise.noise(c * 1.2 + Vector((k * 5.3, 1.0, 0))) + 0.05 * noise.noise(c * 3.0)
+        c.x *= 1.15; c.z *= 0.95; c.y *= 0.75
+        if c.y < -0.35: c.y = -0.35 + (c.y + 0.35) * 0.3
+        v.co = Vector((c.x, c.y + 0.3, c.z))
+    o = from_bm(n, bm, A); smooth(o, 0)
+    # the ore: faceted nuggets and short crystals sunk into the rock, more on top and on one side
+    for j in range(9 if k == 0 else 7):
+        a = rnd.uniform(0, 2 * math.pi) if j > 2 else 0.5 + j * 0.7; up = rnd.uniform(0.15, 0.85)
+        d = Vector((math.cos(a) * (1 - up * 0.6), up, math.sin(a) * (1 - up * 0.6))).normalized()
+        base = Vector((d.x * 1.0, 0.2 + d.y * 0.62, d.z * 0.9))
+        if k == 0 or j % 2:   # crystals
+            h = rnd.uniform(0.35, 0.7); r = rnd.uniform(0.09, 0.16)
+            s = shard('ore%d' % j, (0, 0, 0), h, r, 0, rnd.uniform(0, 3), B, seg=5)
+            tilt = math.acos(max(-1, min(1, d.y))); yaw = math.atan2(d.x, d.z)
+            xform(s, rot=(tilt * 0.8, 0, 0)); xform(s, rot=(0, yaw, 0)); xform(s, loc=tuple(base * 0.92))
+        else:                 # nuggets
+            bm2 = bmesh.new(); bmesh.ops.create_icosphere(bm2, subdivisions=1, radius=rnd.uniform(0.16, 0.26))
+            for v in bm2.verts: v.co *= 1 + 0.25 * noise.noise(v.co * 4 + Vector((j, k, 0)))
+            g = from_bm('nug%d' % j, bm2, B); smooth(g, 0); xform(g, loc=tuple(base * 0.97))
+    finish(n, 700, ao=0.5, prev={'dist': 4.2, 'target': (0, 0.5, 0)})
