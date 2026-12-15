@@ -44,7 +44,7 @@ def bug_leg(name, M, bone, col=None, colK=None, r=(0.055, 0.045, 0.012), knee=(0
     k = ellipsoid(name + 'k', knee, (r[1] * 1.25, r[1] * 1.25, r[1] * 1.25), colK, seg=6, rings=4, bone=bone); smooth(k, 180); place(k, M)
     return o
 
-BUDGET = {'swarm': 750, 'armor': 1500, 'spit': 1000, 'nest': 1300, 'fly': 750, 'boss': 7000}
+BUDGET = {'swarm': 750, 'armor': 2300, 'spit': 1000, 'nest': 1300, 'fly': 750, 'boss': 7000}
 def finish(name, bones, pairs=(), blend=0.06, ao=0.4, prev=None):
     rig = {"bones": bones, "pairs": list(pairs), "blend": blend, "ao": ao, "target": BUDGET[name]}
     if PREVIEW:
@@ -90,42 +90,77 @@ if which == 'swarm':
 if which == 'armor':
     reset2(); P = POSE['armor']
     Mb, Mw, Mh = P[0]['M'], P[1]['M'], P[2]['M']
-    plate = mat('plate', '#6a7e90', rough=0.3); plateD = mat('plateD', '#4a5e70', rough=0.35); under = mat('under', '#2a3442'); slit = mat('slit', '#ffb040', emit=1.2)
-    # domed shell made of overlapping plates (body space; the weak spot sits at (0, 0.62, -0.95))
-    dome = ellipsoid('dome', (0, 0.0, 0), (0.92, 0.72, 1.12), plateD, seg=18, rings=10, bone='body')
     import bmesh as B
-    bm = B.new(); bm.from_mesh(dome.data); B.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < -0.12], context='VERTS'); bm.to_mesh(dome.data); bm.free()
-    smooth(dome, 50)
-    for k in range(4):
-        z = 0.55 - k * 0.42
-        pl = ellipsoid('plate%d' % k, (0, 0.04 + 0.02 * k, z), (0.97 - 0.04 * abs(k - 1.5), 0.72, 0.3), plate if k % 2 == 0 else plateD, seg=16, rings=8, bone='body')
-        bm = B.new(); bm.from_mesh(pl.data); B.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < -0.05], context='VERTS'); bm.to_mesh(pl.data); bm.free()
-        smooth(pl, 45)
-    # a hole for the weak spot: a dark ring
-    smooth(ellipsoid('hump', (0, 0.3, -0.92), (0.46, 0.3, 0.44), plateD, seg=12, rings=7, bone='body'), 180)
-    smooth(torus('socket', (0, 0.5, -0.94), 0.3, 0.07, under, seg=12, rseg=4, bone='body'), 180)
-    smooth(ellipsoid('belly', (0, -0.14, 0), (0.78, 0.22, 1.0), under, seg=16, rings=8, bone='body'), 180)
-    # the front shield with a glowing slit, and horns
-    smooth(box('shield', (0, 0.05, 0.95), (1.35, 0.8, 0.26), plate, bevel=0.08, seg=2, taper=(0.75, 1.0), bone='body'), 35)
-    smooth(box('slit', (0, 0.32, 1.09), (0.9, 0.1, 0.04), slit, bone='body'), 0)
-    for s in (-1, 1):
-        h = skin('horn%d' % s, [(0.5 * s, 0.35, 1.0), (0.72 * s, 0.75, 1.15), (0.82 * s, 1.05, 1.0)], [(0, 1), (1, 2)], [(0.1, 0.1), (0.06, 0.06), (0.01, 0.01)], horn, subsurf=1, bone='body')
-        smooth(h, 180)
-        for k in range(3):
-            smooth(cyl('stud%d%d' % (s, k), (0.86 * s, 0.05, 0.4 - k * 0.45), (1.02 * s, 0.15, 0.4 - k * 0.45), 0.08, 0.0, horn, seg=6, bone='body'), 0)
+    def keep(o): o["keep"] = True; return o
+    def onE(c, r, u, v, off=0.0, rx=0.0, piv=None):
+        """A point on an ellipsoid's surface (u = angle from +z around y, v = elevation), optionally turned about x like its mesh."""
+        p = Vector((c[0] + r[0] * math.cos(v) * math.sin(u) * (1 + off), c[1] + r[1] * math.sin(v) * (1 + off), c[2] + r[2] * math.cos(v) * math.cos(u) * (1 + off)))
+        if rx:
+            q = Vector(piv); p = Matrix.Rotation(rx, 3, 'X') @ (p - q) + q
+        return tuple(p)
+    def cut(o, y):
+        bm = B.new(); bm.from_mesh(o.data); B.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < y], context='VERTS'); bm.to_mesh(o.data); bm.free(); return o
+    plate = mat('plate', '#5f7688', rough=0.3); plateD = mat('plateD', '#3e5163', rough=0.35); plateL = mat('plateL', '#8aa2b2', rough=0.25)
+    under = mat('under', '#262e3c'); flesh = mat('flesh', '#7a3448', rough=0.5); vein = mat('vein', '#ffb040', emit=1.1)
+    # body space; the weak spot sits at (0, 0.62, -0.95) on the fleshy hump at the back
+    smooth(displace(cut(ellipsoid('dome', (0, 0.0, 0.05), (0.9, 0.68, 1.1), plateD, seg=12, rings=7, bone='body'), -0.12), 0.05, 0.35, 11), 180)
+    # overlapping back plates like a woodlouse: each one tilted, its back edge lifted over the next one
+    for k in range(5):
+        z = 0.62 - k * 0.36; w = 0.98 - 0.05 * abs(k - 1.6)
+        pl = ellipsoid('tg%d' % k, (0, 0.06 + 0.015 * k, z), (w, 0.7 - 0.03 * k, 0.27), plate if k % 2 == 0 else plateD, seg=10, rings=5, bone='body')
+        cut(pl, -0.06); xform(pl, rot=(-0.2, 0, 0), pivot=(0, 0, z + 0.2)); displace(pl, 0.035, 0.28, 20 + k); smooth(pl, 180)
+        # a thorn on each side of every plate
+        for sd in (-1, 1):
+            smooth(tube('thn%d%d' % (k, sd), [(0.88 * sd, 0.08, z - 0.05), (1.12 * sd, 0.18, z - 0.34)], [0.07, 0.006], mat('horn', '#d8c8a0'), sides=4, sub=1, bone='body'), 180)
+    # the fleshy hump that holds the weak spot, ringed by a swollen lip, with glowing veins down the plates
+    smooth(displace(ellipsoid('hump', (0, 0.32, -0.92), (0.5, 0.32, 0.46), flesh, seg=10, rings=6, bone='body'), 0.05, 0.2, 7), 180)
+    keep(smooth(displace(torus('lip', (0, 0.5, -0.94), 0.32, 0.08, flesh, seg=10, rseg=4, bone='body'), 0.04, 0.12, 8), 180))
+    HC, HR = (0, 0.32, -0.92), (0.5, 0.32, 0.46)
+    for k in range(5):
+        u0 = math.pi * (0.25 + k / 4 * 1.5)
+        smooth(tube('vn%d' % k, [onE(HC, HR, u0, 0.95, 0.02), onE(HC, HR, u0 + 0.12, 0.6, 0.03), onE(HC, HR, u0 + 0.05, 0.25, 0.03), onE(HC, HR, u0 - 0.1, -0.05, 0.02)], [0.03, 0.026, 0.02, 0.006], vein, sides=4, sub=1, bone='body'), 180)
+    smooth(displace(ellipsoid('belly', (0, -0.14, 0.05), (0.8, 0.22, 1.02), under, seg=10, rings=5, bone='body'), 0.03, 0.3, 4), 180)
+    # the front: a curved horned shield (no flat box), with glowing cracks across it
+    SC, SR, SX = (0, 0.14, 0.84), (0.96, 0.6, 0.34), 0.3
+    sh = ellipsoid('shield', SC, SR, plate, seg=12, rings=7, bone='body')
+    cut(sh, -0.1); xform(sh, rot=(SX, 0, 0), pivot=SC); displace(sh, 0.05, 0.25, 3); smooth(sh, 180)
+    S = lambda u, v, off=0.03: onE(SC, SR, u, v, off, SX, SC)
+    smooth(tube('rim', [S(-1.35 + 2.7 * t / 6, -0.05, 0.05) for t in range(7)], 0.055, plateL, sides=4, sub=1, bone='body'), 180)
+    for sd in (-1, 1):
+        smooth(tube('crk%d' % sd, [S(0.04 * sd, 0.72), S(0.3 * sd, 0.5), S(0.5 * sd, 0.42), S(0.75 * sd, 0.2), S(0.95 * sd, 0.12)], [0.04, 0.036, 0.03, 0.02, 0.006], vein, sides=4, sub=1, bone='body'), 180)
+        smooth(tube('crb%d' % sd, [S(0.3 * sd, 0.5), S(0.36 * sd, 0.28), S(0.3 * sd, 0.1)], [0.028, 0.02, 0.005], vein, sides=4, sub=1, bone='body'), 180)
+        smooth(tube('horn%d' % sd, [(0.48 * sd, 0.5, 1.0), (0.72 * sd, 0.86, 1.12), (0.98 * sd, 1.08, 0.96), (1.12 * sd, 1.12, 0.7)], [0.13, 0.09, 0.05, 0.008], mat('horn', '#d8c8a0'), sides=5, sub=2, bone='body'), 180)
+    smooth(tube('hornC', [(0, 0.66, 1.04), (0, 0.98, 1.24), (0, 1.12, 1.1)], [0.1, 0.055, 0.008], mat('horn', '#d8c8a0'), sides=4, sub=2, bone='body'), 180)
     for o in OBJS: place(o, Mb)
     n0 = len(OBJS)
-    # head (same space as the swarmling head, drawn bigger)
-    hd = ellipsoid('head', (0, 0, 0.0), (0.26, 0.2, 0.24), chitD, seg=14, rings=8, bone='head'); smooth(hd, 180)
-    for s in (-1, 1):
-        smooth(ellipsoid('eye%d' % s, (0.13 * s, 0.05, 0.18), (0.06, 0.06, 0.05), eye, seg=8, rings=5, bone='head'), 180)
-        m = skin('mand%d' % s, [(0.1 * s, -0.08, 0.17), (0.16 * s, -0.1, 0.32), (0.05 * s, -0.12, 0.42)], [(0, 1), (1, 2)], [(0.04, 0.04), (0.03, 0.03), (0.005, 0.005)], horn, subsurf=1, bone='head'); smooth(m, 180)
+    # head (same space as the swarmling head, drawn bigger): brow ridge, four eyes, curved mandibles and palps
+    smooth(displace(ellipsoid('head', (0, 0, 0.0), (0.26, 0.2, 0.24), chitD, seg=10, rings=6, bone='head'), 0.02, 0.15, 9), 180)
+    keep(smooth(ellipsoid('hbrow', (0, 0.1, 0.07), (0.24, 0.07, 0.16), chit, seg=7, rings=4, bone='head'), 180))
+    for sd in (-1, 1):
+        keep(smooth(ellipsoid('eye%d' % sd, (0.13 * sd, 0.05, 0.18), (0.065, 0.06, 0.05), eye, seg=6, rings=4, bone='head'), 180))
+        keep(smooth(ellipsoid('eyeS%d' % sd, (0.07 * sd, 0.12, 0.2), (0.03, 0.03, 0.025), eye, seg=6, rings=3, bone='head'), 180))
+        smooth(tube('mand%d' % sd, [(0.1 * sd, -0.08, 0.15), (0.18 * sd, -0.1, 0.3), (0.13 * sd, -0.12, 0.42), (0.02 * sd, -0.12, 0.46)], [0.045, 0.035, 0.022, 0.004], mat('horn', '#d8c8a0'), sides=4, sub=1, bone='head'), 180)
+        smooth(tube('palp%d' % sd, [(0.06 * sd, -0.13, 0.16), (0.1 * sd, -0.22, 0.26), (0.08 * sd, -0.27, 0.34)], [0.02, 0.015, 0.008], chit, sides=4, sub=1, bone='head'), 180)
     for o in OBJS[n0:]: place(o, Mh)
     legs = []
     for i in range(6):
-        bug_leg('leg%d' % i, P[3 + i]['M'], 'leg%d' % i, col=under, colK=plate, r=(0.06, 0.05, 0.015)); legs.append('leg%d' % i)
+        n1 = len(OBJS); bn = 'leg%d' % i; knee = (0.36, 0.15, 0); foot = (0.74, -0.38, 0)
+        smooth(tube('lf%d' % i, [(0, 0, 0), (0.18, 0.1, 0), knee], [0.065, 0.06, 0.045], under, sides=4, sub=1, bone=bn), 180)
+        smooth(tube('lt%d' % i, [knee, (0.55, -0.02, 0), (0.67, -0.24, 0), foot], [0.045, 0.04, 0.028, 0.01], under, sides=4, sub=1, bone=bn), 180)
+        keep(smooth(ellipsoid('lp%d' % i, (0.17, 0.12, 0), (0.15, 0.06, 0.075), plate, seg=6, rings=3, bone=bn), 180)); xform(OBJS[-1], rot=(0, 0, 0.4), pivot=(0.17, 0.12, 0))
+        keep(smooth(ellipsoid('lk%d' % i, knee, (0.06, 0.06, 0.06), plateL, seg=5, rings=3, bone=bn), 180))
+        smooth(cyl('ls%d' % i, (0.5, 0.06, 0), (0.56, 0.16, 0), 0.025, 0.0, mat('horn', '#d8c8a0'), seg=4, bone=bn), 0)
+        for oo in OBJS[n1:]: place(oo, P[3 + i]['M'])
+        legs.append(bn)
     bones = [{"name": "body", "M": Mb, "seg": seg_of(Mb, (0, 0, 1), (0, 0, -1))}, {"name": "head", "M": Mh, "seg": seg_of(Mh)}]
     bones += [{"name": n, "M": P[3 + i]['M'], "seg": seg_of(P[3 + i]['M'], (0, 0, 0), (0.7, -0.3, 0))} for i, n in enumerate(legs)]
+    if 'closeup' in sys.argv:
+        # the armoured one as the game shows it, with its weak spot on the back (a separate piece in the game)
+        tag = sys.argv[sys.argv.index('closeup') + 1]
+        apply_budget(BUDGET['armor'])
+        wp = ellipsoid('weakP', (0, 0, 0), (0.36, 0.26, 0.36), mat('weakP', '#ffd040', emit=1.2), seg=14, rings=8); smooth(wp, 180); place(wp, Mw)
+        preview(D + 'armor_%s.png' % tag, views=((0.6, 0.3), (1.57, 0.08), (2.6, 0.45), (-0.4, 0.2)), dist=7.5, target=(0, 0.8, 0), size=(640, 460))
+        sys.exit()
     finish('armor', bones, ao=0.5, prev={'dist': 7.5, 'target': (0, 0.7, 0)})
     # the weak spot: a glowing blister, alone (it pulses)
     reset2()
