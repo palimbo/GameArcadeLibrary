@@ -14,13 +14,13 @@ Le idee per far crescere [Approdo su Vesper](games/approdo-su-vesper/), nell'ord
 
 - **Ossigeno e risorse.** Una barra di ossigeno che scende piano e si ricarica ai fari o con le casse, per dare un po' di tensione all'esplorazione.
 
-## Proposte nuove (dicembre 2026), da scegliere
+## Proposte nuove (dicembre 2026)
 
 ### A. Grafica
 
 Il motore è WebGL scritto a mano.
 
-Tutti i passi proposti sono fatti (vedi «Fatte»), tranne il ciclo giorno e notte, che arriva col pianeta aperto.
+Tutti i passi proposti sono fatti (vedi «Fatte»), compreso il ciclo giorno e notte del pianeta aperto.
 
 ### B. Vesper aperto: esplorazione, minerali e base
 
@@ -34,7 +34,9 @@ L'idea: si atterra su Vesper e il pianeta si gira liberamente; le missioni di og
 6. **Punti e record.** I punti continuano a contare come oggi (nemici, cristalli, missioni) più quelli per minerali raccolti e oggetti costruiti, con un record per ogni difficoltà. Mondo e base si salvano da soli.
 7. **Modelli in Blender.** Vene di minerale, raggio minerario, tutti i pezzi della base e i nuovi animali del mondo aperto si fanno in Blender con script in `tools/vesper-modelli/`, come gli altri.
 
-Ordine proposto: dopo la grafica, il pianeta aperto con le missioni come siti (B1–B2), poi minerali (B3), poi la base con i primi oggetti (B4), infine attacchi alla base, ossigeno e teletrasporto (B5). Il drone aiutante (punto 2 sopra) si lega bene ai minerali: può segnalare le vene.
+Fatti i punti 1, 3, 4, 5, 6 e 7 (vedi «Fatte»). Restano da fare: i piccoli incarichi di ORA e i nidi da ripulire nel mondo aperto (punto 2), le porte e gli oggetti d'arredo della base, gli aiuti della base nelle missioni (potenziamenti migliori, più granate) e i nuovi animali del mondo aperto.
+
+Ordine seguito: dopo la grafica, il pianeta aperto con le missioni come siti (B1–B2), poi minerali (B3), poi la base con i primi oggetti (B4), infine attacchi alla base, ossigeno e teletrasporto (B5). Il drone aiutante (punto 2 sopra) si lega bene ai minerali: può segnalare le vene.
 
 ## Fatte
 
@@ -42,3 +44,6 @@ Ordine proposto: dopo la grafica, il pianeta aperto con le missioni come siti (B
 - Animazioni vere fatte in Blender: camminata, corsa, scatto, salto, atterraggio, colpo e morte dell'astronauta, andature e attacchi delle creature e della Madre ([`tools/vesper-modelli/animazioni.py`](tools/vesper-modelli/animazioni.py)).
 - Grafica, primi passi: ombre vere del sole, bagliore con alone, alte luci morbide e colore per zona, terreno con grana, sassolini, strati nella roccia, increspature nella sabbia e ombre nelle conche (solo con WebGL2; senza, il gioco si vede come prima).
 - Grafica, secondi passi: piante e funghi che ondeggiano col vento, luci della scena che respirano, ghiaccio lucido sotto la torcia, crepe di lava nel Cratere, raggi di sole, nuvole, tempeste di sabbia sulla Piana, impronte nella sabbia, bruciature delle granate, luce di contorno sui personaggi.
+- Pianeta aperto (B1, B2): Vesper intero con cinque biomi, montagne e valli, giorno e notte; le missioni sono luoghi sulla mappa, da fare in ordine.
+- Minerali (B3): ferrite, rame, quarzo, ghiaccio, titanio e ambra, con raggio minerario, vene che si riformano e zaino con capienza; vene modellate in Blender.
+- Base (B4, B5): quattordici oggetti modellati in Blender, posati con un'anteprima su una griglia, con energia, raffineria, estrattore, serra, torretta, radar e teletrasporto; ossigeno fuori dalla base e attacchi dello sciame; impresa *Colono di Vesper*.
