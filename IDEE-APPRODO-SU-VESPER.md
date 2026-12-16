@@ -4,10 +4,9 @@ Le idee per far crescere [Approdo su Vesper](games/approdo-su-vesper/), nell'ord
 
 ## In ordine
 
-1. **Lotta con la Madre dello Sciame.** Oggi la lotta ha due tempi (prima le sacche luminose, poi il nucleo che si apre dopo gli schianti): diventa una sfida in più fasi attorno al nuovo cuore di cristallo, con attacchi diversi a ogni fase e un'arena che cambia.
-2. **Riparare la navetta.** I quattro pezzi recuperati si vedono montati sulla navetta, che a ogni zona torna un po' più intera; alla fine una scena di decollo.
-3. **Rovine con enigmi.** Oltre alle pedane e alle quattro luci di oggi, iscrizioni da decifrare, bracieri da accendere in un certo ordine e un portale che si apre solo con la soluzione giusta.
-4. **Suoni e musica.** Passi diversi per ogni terreno, versi per ogni creatura e un tema musicale per ogni zona.
+1. **Riparare la navetta.** I quattro pezzi recuperati si vedono montati sulla navetta, che a ogni zona torna un po' più intera; alla fine una scena di decollo.
+2. **Rovine con enigmi.** Oltre alle pedane e alle quattro luci di oggi, iscrizioni da decifrare, bracieri da accendere in un certo ordine e un portale che si apre solo con la soluzione giusta.
+3. **Suoni e musica.** Passi diversi per ogni terreno, versi per ogni creatura e un tema musicale per ogni zona.
 
 ## Senza priorità
 
@@ -52,3 +51,4 @@ Ordine seguito: dopo la grafica, il pianeta aperto con le missioni come siti (B1
 - Animali del pianeta aperto modellati e animati in Blender: brucatori in branco e lanterne del cielo.
 - Ossigeno: fatto col pianeta aperto (cala fuori, si ricarica a navetta, fari accesi e serre).
 - Il drone come aiutante: dopo le Grotte di Ghiaccio segue l'astronauta ovunque, scansiona i dintorni (segreti, pezzi, vene che servono) e spara allo sciame quando l'astronauta è nei guai.
+- Lotta con la Madre dello Sciame in quattro fasi: sacche luminose; cuore di cristallo con pilastri di cristallo che spuntano nell'arena (se ci carica contro resta stordita a lungo); sotto la sabbia, con la Madre che scava e sbuca sotto l'astronauta e la lava che si risveglia ed erutta; la furia, con il cuore incrinato sempre scoperto e la girandola di schegge. Barra della Madre con le fasi segnate.
