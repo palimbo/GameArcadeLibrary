@@ -60,6 +60,22 @@
   #touch .b-mine { right: calc(118px + env(safe-area-inset-right, 0px)); bottom: calc(214px + env(safe-area-inset-bottom, 0px)); width: 52px; height: 52px; font-size: 10px; display: none; }
   #touch .b-build { right: calc(48px + env(safe-area-inset-right, 0px)); bottom: calc(240px + env(safe-area-inset-bottom, 0px)); width: 52px; height: 52px; font-size: 10px; display: none; }
   #touch.ow .b-mine, #touch.ow .b-build { display: flex; }
+  #touch #mapBtn { position: absolute; display: none; border-radius: 50%; pointer-events: auto; touch-action: none; background: transparent; border: 0; padding: 0; cursor: pointer; }
+  /* the big map: the map on one side, the filters on the other (one above the other when the screen is tall) */
+  #overlay .mapbox { display: flex; gap: 18px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+  #overlay .mapcol { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #overlay .mapside { max-width: 330px; }
+  #overlay #bigMap { border-radius: 10px; touch-action: none; cursor: crosshair; box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+  #overlay .mfs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  #overlay button.mf { font: 700 12px system-ui, sans-serif; letter-spacing: 0.3px; min-height: 32px; padding: 5px 10px; border-radius: 999px; border-width: 1.5px; opacity: 0.55; display: inline-flex; align-items: center; gap: 6px; }
+  #overlay button.mf i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--c); }
+  #overlay button.mf.on { opacity: 1; border-color: var(--c); background: rgba(255,255,255,0.08); }
+  #overlay button.mf.on i { background: var(--c); }
+  #overlay button.mlink { font: 700 12px system-ui, sans-serif; min-height: 28px; padding: 3px 10px; letter-spacing: 0.5px; color: var(--muted); }
+  #overlay .mapnote { font-size: 13px; }
+  #overlay .mapnote button.mlink { min-height: 24px; padding: 1px 8px; }
+  #overlay .mapkeys { font-size: 12px; }
+  @media (max-height: 560px) { #overlay .mapbox { padding-top: 30px; } #overlay .mapside h3 { font-size: 12px; } #overlay button.mf { min-height: 28px; padding: 3px 8px; font-size: 11px; } #overlay .mapbox { gap: 12px; } }
   #touch.small .stick, #touch.small .astick { width: 112px; height: 112px; }
   #touch.small .knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
   #overlay {
@@ -126,6 +142,7 @@
 <body>
 <div id="wrap"><div id="stage"><canvas id="game"></canvas><canvas id="hud"></canvas></div></div>
 <div id="touch">
+  <button id="mapBtn" type="button" aria-label="Apri la mappa"></button>
   <div class="stick" data-stick="move"><div class="ring"></div><div class="knob"></div><div class="lbl">MUOVI</div></div>
   <div class="astick" data-stick="aim"><div class="ring"></div><div class="knob"></div><div class="lbl">MIRA E SPARA</div></div>
   <button class="tb b-dodge" type="button" data-btn="dodge">SCATTO</button>
@@ -1986,7 +2003,8 @@ void main() {
   // 10. Zone setup
   // =====================================================================
   function startZone(i, sv) {
-    buildZone(i);
+    if (MAP.fog) mapSave();
+    buildZone(i); mapBuild();
     storm.on = false; storm.k = 0; storm.t = rr(70, 120);
     zoneT = sv && sv.t ? sv.t : 0; zoneHurt = !!(sv && sv.hurt); zoneKills = 0; zoneCr = 0; msgQ.length = 0; msgCur = ""; msgT = 0; msgDur = 0;
     for (const e of EN) e.on = false; for (const b of BO) b.on = false; for (const b of ES) b.on = false; for (const g of GR) g.on = false;
@@ -2995,7 +3013,7 @@ void main() {
       if (p.on || p.charging) light(p.x, heightAt(p.x, p.z) + 4.5, p.z, 10, 0.3, 1.3 * Math.max(p.charge, 0.3), 1.1 * Math.max(p.charge, 0.3));
     }
     if (barrier) { barrier.fade = damp(barrier.fade, barrier.on ? 1 : 0, 2, dt); if (barrier.fade > 0.05) light(barrier.x, heightAt(barrier.x, barrier.z) + 2, barrier.z + 1, 8, 0.8 * barrier.fade, 0.4 * barrier.fade, 1.4 * barrier.fade); }
-    updateDrone(dt); updateBuddy(dt);
+    updateDrone(dt); updateBuddy(dt); mapReveal(dt);
     for (const w of ice) if (w.on || w.melt < 1) light(w.x, heightAt(w.x, w.z) + 2, w.z, 6, 0.2, 0.6, 1.0);
     if (pads.length) {
       for (let i = 0; i < pads.length; i++) {
@@ -3735,6 +3753,233 @@ void main() {
     if (cur2) lines.push(cur2); return lines;
   }
   let wrapCache = { s: "", w: 0, lines: [] };
+  // ---------- the map: a minimap in the corner, and a big one (M, or a tap on the minimap) with the filters ----------
+  // the minimap turns with the view like the compass ("up" is where you look); the big one has north up.
+  // The ground is drawn once per zone from the walk grid, and shows only where you have been (the explored part is kept per zone);
+  // crystals, crates and pieces appear once seen up close, or found by the drone or the radar.
+  const MAP_KEY = "vesp-mappa", MAP_FKEY = "vesp-mappa-filtri", FOG_CELL = 3, FOG_R = 26;
+  const MAP_F = [
+    { id: "mini", name: "Minimappa", grp: 0, col: "#7ef0d8" },
+    { id: "turn", name: "Gira con la visuale", grp: 0, col: "#7ef0d8" },
+    { id: "ground", name: "Terreno", grp: 0, col: "#d9a184" },
+    { id: "fog", name: "Solo zone esplorate", grp: 0, col: "#8a90c8" },
+    { id: "enemy", name: "Nemici", grp: 1, col: "#ff4a4a" },
+    { id: "mother", name: "Madre", grp: 1, col: "#ff3a6a" },
+    { id: "drone", name: "Drone", grp: 1, col: "#7ad8ff" },
+    { id: "cry", name: "Cristalli", grp: 1, col: "#e888ff" },
+    { id: "crate", name: "Casse", grp: 1, col: "#ffd27a" },
+    { id: "piece", name: "Pezzi della navetta", grp: 1, col: "#7ef0d8" },
+    { id: "obj", name: "Obiettivi", grp: 1, col: "#ffc85a" },
+    { id: "beacon", name: "Fari", grp: 1, col: "#7ad8ff" },
+    { id: "place", name: "Navetta e missioni", grp: 1, col: "#e8eef8" },
+    { id: "vein", name: "Vene (col radar)", grp: 1, col: "#c0c8d8" },
+    { id: "pin", name: "Segnaposto", grp: 1, col: "#b6ff6a" },
+  ];
+  const MAP = { img: null, vis: null, fog: null, fogC: null, fogN: 0, dirty: false, saveT: 0, seen: new Set(), range: 45, pin: null, pos: null, f: {}, open: false, from: "" };
+  function mapFilters() {
+    let o = {}; try { o = JSON.parse(load(MAP_FKEY)) || {}; } catch { o = {}; }
+    for (const f of MAP_F) MAP.f[f.id] = o[f.id] !== undefined ? !!o[f.id] : true;
+  }
+  mapFilters();
+  const MP = [0, 0];
+  function hexRGB(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function mapBuild() {
+    const n = WN, c = document.createElement("canvas"); c.width = c.height = n;
+    const g = c.getContext("2d"), im = g.createImageData(n, n), d = im.data;
+    const bio = Z.open ? ZONES.map((q) => [hexRGB(q.pal.g1), hexRGB(q.pal.r2)]) : null, own = [hexRGB(Z.pal.g1), hexRGB(Z.pal.r2)];
+    let pc = own, bk = -1;
+    for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
+      const x = k - HALF, z = j - HALF, w = WG[j * n + k], o = (j * n + k) * 4;
+      if (bio && (k % 3 === 0 || bk < 0)) { const b = bioAt(x, z); if (b !== bk) { bk = b; pc = bio[BIO[b].z]; } }
+      if (w > 1.2) { const l = 0.8 + clamp(heightAt(x, z) * 0.03, -0.2, 0.2); const f = pc[0]; d[o] = Math.min(255, f[0] * l + 40); d[o + 1] = Math.min(255, f[1] * l + 40); d[o + 2] = Math.min(255, f[2] * l + 40); d[o + 3] = 200; }
+      else if (w > 0) { d[o] = 245; d[o + 1] = 240; d[o + 2] = 225; d[o + 3] = 230; }
+      else { d[o] = pc[1][0] * 0.35; d[o + 1] = pc[1][1] * 0.35; d[o + 2] = pc[1][2] * 0.4 + 10; d[o + 3] = 215; }
+      if (bio && k % 3 === 0) bk = -1;
+    }
+    g.putImageData(im, 0, 0); MAP.img = c; MAP.seen.clear(); MAP.pin = null;
+    // the explored part: one cell every 3 m, kept per zone
+    const fn = Math.ceil(n / FOG_CELL); MAP.fogN = fn; MAP.fog = new Uint8Array(fn * fn);
+    try { const s = load(`${MAP_KEY}-${ZI}`); if (s) { const b = atob(s); if (b.length === fn * fn) for (let i = 0; i < b.length; i++) MAP.fog[i] = b.charCodeAt(i); } } catch { /* a broken save: start again */ }
+    MAP.fogC = document.createElement("canvas"); MAP.fogC.width = MAP.fogC.height = fn;
+    MAP.vis = document.createElement("canvas"); MAP.vis.width = MAP.vis.height = n;
+    const fg = MAP.fogC.getContext("2d"); fg.fillStyle = "#fff";
+    for (let i = 0; i < fn * fn; i++) if (MAP.fog[i]) fg.fillRect(i % fn, (i / fn) | 0, 1, 1);
+    MAP.dirty = true; MAP.saveT = 0;
+  }
+  function mapSave() {
+    if (!MAP.fog) return; let s = "";
+    for (let i = 0; i < MAP.fog.length; i += 4096) s += String.fromCharCode.apply(null, MAP.fog.subarray(i, i + 4096));
+    store(`${MAP_KEY}-${ZI}`, btoa(s)); MAP.saveT = 0;
+  }
+  window.addEventListener("pagehide", () => { if (MAP.fog) mapSave(); });
+  function mapForget() { for (let i = 0; i < ZONES.length; i++) unstore(`${MAP_KEY}-${i}`); }
+  // what you have been near: the cells within FOG_R of the astronaut
+  function mapReveal(dt) {
+    if (!MAP.fog) return;
+    const fn = MAP.fogN, cr = Math.ceil(FOG_R / FOG_CELL), gx = Math.floor((P.x + HALF) / FOG_CELL), gz = Math.floor((P.z + HALF) / FOG_CELL);
+    const fg = MAP.fogC.getContext("2d"); let any = false; fg.fillStyle = "#fff";
+    for (let j = gz - cr; j <= gz + cr; j++) for (let i = gx - cr; i <= gx + cr; i++) {
+      if (i < 0 || j < 0 || i >= fn || j >= fn || MAP.fog[j * fn + i]) continue;
+      const dx = (i + 0.5) * FOG_CELL - HALF - P.x, dz = (j + 0.5) * FOG_CELL - HALF - P.z;
+      if (dx * dx + dz * dz > FOG_R * FOG_R) continue;
+      MAP.fog[j * fn + i] = 1; fg.fillRect(i, j, 1, 1); any = true;
+    }
+    if (any) { MAP.dirty = true; MAP.saveT = MAP.saveT || 0.001; }
+    if (MAP.pin && Math.hypot(MAP.pin.x - P.x, MAP.pin.z - P.z) < 3.5) { MAP.pin = null; tone(1100, 0.12, "sine", 0.03); } // reached: the pin goes away
+    if (MAP.saveT > 0) { MAP.saveT += dt; if (MAP.saveT > 5) mapSave(); }
+  }
+  // the ground as it should look now: only the explored part, with soft edges
+  function mapGround() {
+    if (!MAP.f.fog) return MAP.img;
+    if (MAP.dirty) {
+      const g = MAP.vis.getContext("2d"), n = WN;
+      g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, n, n); g.drawImage(MAP.img, 0, 0);
+      g.globalCompositeOperation = "destination-in"; g.imageSmoothingEnabled = true; g.drawImage(MAP.fogC, 0, 0, MAP.fogN * FOG_CELL, MAP.fogN * FOG_CELL);
+      g.globalCompositeOperation = "source-over"; MAP.dirty = false;
+    }
+    return MAP.vis;
+  }
+  function mapSee() {
+    const r2 = 24 * 24, near = (x, z) => (x - P.x) * (x - P.x) + (z - P.z) * (z - P.z) < r2;
+    for (const q of PK) if (q.on && (q.kind === "rare" || q.kind === "cry") && near(q.x, q.z)) MAP.seen.add(q);
+    if (crate && near(crate.x, crate.z)) MAP.seen.add(crate);
+    if (piece && near(piece.x, piece.z)) MAP.seen.add(piece);
+  }
+  // draws the map on g around (ox, oz): o.R set → a round minimap of radius R, things far away kept on the rim;
+  // o.side set → the whole zone in a square of that side. s = pixels per metre, yaw = the direction at the top
+  function mapDraw(g, o) {
+    const F = MAP.f, s = o.s, co = Math.cos(o.yaw), si = Math.sin(o.yaw), cx = o.cx, cy = o.cy, R = o.R || 1e9;
+    const pt = (x, z) => { const dx = x - o.ox, dz = z - o.oz; MP[0] = cx - s * (dx * co - dz * si); MP[1] = cy - s * (dx * si + dz * co); return Math.hypot(MP[0] - cx, MP[1] - cy); };
+    const edge = (x, z, m) => { const d = pt(x, z); if (o.R && d > R - m) { const k = (R - m) / d; MP[0] = cx + (MP[0] - cx) * k; MP[1] = cy + (MP[1] - cy) * k; return true; } return false; };
+    const near = (x, z) => Math.hypot(x - P.x, z - P.z) < MAP.range; // the swarm shows only around you, on the big map too
+    const dot = (r, col) => { g.fillStyle = col; g.beginPath(); g.arc(MP[0], MP[1], r, 0, TAU); g.fill(); };
+    const dia = (r, col) => { g.save(); g.translate(MP[0], MP[1]); g.rotate(Math.PI / 4); g.fillStyle = col; g.fillRect(-r, -r, r * 2, r * 2); g.strokeStyle = "rgba(0,0,0,0.6)"; g.lineWidth = 1; g.strokeRect(-r, -r, r * 2, r * 2); g.restore(); };
+    const k = o.k || 1; // symbols a little bigger on the big map
+    g.save();
+    g.beginPath(); if (o.R) g.arc(cx, cy, R, 0, TAU); else g.rect(cx - o.side / 2, cy - o.side / 2, o.side, o.side);
+    g.fillStyle = o.R ? "rgba(8,12,24,0.72)" : "rgba(8,12,24,0.92)"; g.fill(); g.clip();
+    if (F.ground && MAP.img) { g.save(); g.transform(-s * co, -s * si, s * si, -s * co, cx, cy); g.translate(-o.ox - HALF - 0.5, -o.oz - HALF - 0.5); g.imageSmoothingEnabled = !o.R; g.drawImage(mapGround(), 0, 0); g.restore(); }
+    else if (!F.ground && F.fog && MAP.fog) { // no ground: the explored part as a faint shape
+      g.save(); g.transform(-s * co, -s * si, s * si, -s * co, cx, cy); g.translate(-o.ox - HALF, -o.oz - HALF); g.globalAlpha = 0.18; g.imageSmoothingEnabled = true; g.drawImage(MAP.fogC, 0, 0, MAP.fogN * FOG_CELL, MAP.fogN * FOG_CELL); g.restore();
+    }
+    // the ship, the missions on the open planet, the beacons
+    if (F.place && Z.ship && pt(Z.ship[0], Z.ship[1]) < R + 4) { g.fillStyle = "#e8eef8"; g.strokeStyle = "rgba(0,0,0,0.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(MP[0], MP[1] - 4 * k); g.lineTo(MP[0] + 3.5 * k, MP[1] + 3 * k); g.lineTo(MP[0] - 3.5 * k, MP[1] + 3 * k); g.closePath(); g.fill(); g.stroke(); }
+    if (F.place && Z.open) for (const st of Z.sites) {
+      const done = OW.done.includes(st.z); if (pt(st.x, st.zz) > R + 6) continue;
+      g.strokeStyle = done ? "#7ee08a" : nextSite() === st ? "#ffd27a" : "#cfe3ff"; g.lineWidth = 1.5; g.beginPath(); g.arc(MP[0], MP[1], 4 * k, 0, TAU); g.stroke();
+      if (!o.R) { g.font = "800 11px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = g.strokeStyle; g.fillText(ZONES[st.z].name, MP[0], MP[1] + 7 * k); }
+    }
+    if (F.beacon) for (const b of beacons) if (pt(b.x, b.z) < R + 4) { g.fillStyle = b.on ? "rgba(122,216,255,0.45)" : "#7ad8ff"; g.fillRect(MP[0] - 2 * k, MP[1] - 2 * k, 4 * k, 4 * k); }
+    if (F.vein && Z.open && built.some((b) => b.d.id === "radar" && b.on)) for (const v of veins) { if (v.hp > 0 && near(v.x, v.z) && pt(v.x, v.z) < R) { g.fillStyle = MIN[v.m].col; g.fillRect(MP[0] - 1.5 * k, MP[1] - 1.5 * k, 3 * k, 3 * k); } }
+    // crystals, crates, pieces of the ship: once seen, or found by the drone or the radar
+    const radar = !Z.open && baseN("radar");
+    if (F.cry) for (const q of PK) {
+      if (!q.on || (q.kind !== "rare" && q.kind !== "cry")) continue;
+      if (!MAP.seen.has(q) && !(q.kind === "rare" && radar)) continue;
+      if (pt(q.x, q.z) < R) { if (q.kind === "rare") dia(2.5 * k, "#e888ff"); else dot(1.8 * k, "#7ef0d8"); }
+    }
+    if (F.crate && crate && !crate.open && (MAP.seen.has(crate) || radar) && pt(crate.x, crate.z) < R) { const h = 3 * k; g.fillStyle = "#ffd27a"; g.strokeStyle = "rgba(0,0,0,0.6)"; g.lineWidth = 1; g.fillRect(MP[0] - h, MP[1] - h, h * 2, h * 2); g.strokeRect(MP[0] - h, MP[1] - h, h * 2, h * 2); }
+    if (F.piece && piece && piece.on && MAP.seen.has(piece) && pt(piece.x, piece.z) < R) dia(3.5 * k, "#7ef0d8");
+    if (BUD.on) for (const q of BUD.pings) {
+      const c = q.col === "#e888ff" ? F.cry : q.col === "#ffd27a" ? F.crate : q.col === "#7ef0d8" ? F.piece : F.vein;
+      if (c) { edge(q.x, q.z, 4); dia(3 * k, q.col); }
+    }
+    // the swarm: red dots
+    if (F.enemy) for (const e of EN) { if (!e.on || e.dead || e.st === "rise" || !near(e.x, e.z)) continue; if (pt(e.x, e.z) < R) dot((e.type === "nest" ? 3.4 : e.type === "armor" ? 2.6 : 2) * k, "#ff4a4a"); }
+    // the drones
+    if (F.drone && BUD.on && pt(BUD.x, BUD.z) < R) dot(2.2 * k, "#7ad8ff");
+    if (F.drone && drone && !(drone.st === "done" && BUD.on) && pt(drone.x, drone.z) < R) dot(2.6 * k, drone.st === "down" ? "#ffb35a" : "#7ad8ff");
+    // your pin, the task (cyan) and the objective (gold), on the rim when far
+    if (F.pin && MAP.pin) { edge(MAP.pin.x, MAP.pin.z, 5); const x = MP[0], y = MP[1]; g.strokeStyle = "rgba(0,0,0,0.7)"; g.lineWidth = 1; g.fillStyle = "#b6ff6a"; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3.5 * k, y - 6 * k); g.arc(x, y - 7 * k, 3.6 * k, Math.PI * 0.83, Math.PI * 0.17); g.closePath(); g.fill(); g.stroke(); }
+    if (F.obj && Z.open && OW.task && TOBJ.on) { edge(TOBJ.x, TOBJ.z, 4); dia(2.6 * k, "#7ae8ff"); }
+    if (F.obj && OBJ.on) { edge(OBJ.x, OBJ.z, 5); dia(3.4 * k, "#ffc85a"); }
+    // the Mother: a big red dot that throbs, kept on the rim when far
+    if (F.mother && boss.on && !boss.dead) { edge(boss.x, boss.z, 6); dot((4.5 + Math.sin(clock * 6) * 0.8) * k, "#ff3a6a"); g.strokeStyle = "#ffc8e4"; g.lineWidth = 1.2; g.stroke(); }
+    g.restore();
+    // rim, north, and you
+    g.strokeStyle = "rgba(126,240,216,0.55)"; g.lineWidth = 1.5; g.beginPath();
+    if (o.R) g.arc(cx, cy, R, 0, TAU); else g.rect(cx - o.side / 2, cy - o.side / 2, o.side, o.side); g.stroke();
+    if (o.R) {
+      const rn = angDiff(o.yaw, Math.PI), nx = cx - Math.sin(rn) * R, ny = cy - Math.cos(rn) * R;
+      g.beginPath(); g.arc(nx, ny, 6, 0, TAU); g.fillStyle = "rgba(10,12,24,0.85)"; g.fill();
+      g.font = "900 9px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffb35a"; g.fillText("N", nx, ny + 0.5);
+    }
+    pt(P.x, P.z);
+    g.save(); g.translate(MP[0], MP[1]); g.scale(k, k); g.rotate(-angDiff(o.yaw, P.yaw));
+    g.beginPath(); g.moveTo(0, -5.5); g.lineTo(4, 4); g.lineTo(0, 2); g.lineTo(-4, 4); g.closePath();
+    g.fillStyle = "#ffffff"; g.fill(); g.strokeStyle = "rgba(0,0,0,0.75)"; g.lineWidth = 1; g.stroke(); g.restore();
+  }
+  // the minimap, from drawHud; with touch, a see-through button over it opens the big map
+  const mapBtn = document.getElementById("mapBtn");
+  window.addEventListener("resize", () => { MAP.btnK = ""; });
+  function drawMinimap(cx, cy, R) {
+    MAP.pos = MAP.f.mini ? { cx, cy, R } : null;
+    const bk = MAP.f.mini && touchMode ? `${cx},${cy},${R},${W}` : "off";
+    if (bk !== MAP.btnK) {
+      MAP.btnK = bk; mapBtn.style.display = bk === "off" ? "none" : "block";
+      if (bk !== "off") { const r = stage.getBoundingClientRect(), k = r.width / W; Object.assign(mapBtn.style, { left: r.left + (cx - R) * k + "px", top: r.top + (cy - R) * k + "px", width: 2 * R * k + "px", height: 2 * R * k + "px" }); }
+    }
+    if (!MAP.f.mini) return;
+    mapSee();
+    mapDraw(hc, { cx, cy, R, s: R / MAP.range, yaw: MAP.f.turn ? cam.yaw : Math.PI, ox: P.x, oz: P.z });
+  }
+  // ---------- the big map: the whole zone, the filters, and a pin where you tap ----------
+  function openMap(from) {
+    if (state !== "play" && state !== "paused") return;
+    MAP.from = from || (state === "paused" ? "pause" : "play");
+    if (state === "play") { state = "paused"; keysUp(); if (document.pointerLockElement) { lockQuiet = true; document.exitPointerLock(); } }
+    mapSee(); MAP.open = true; menu = mapMenu; mapMenu(); syncControls();
+  }
+  function closeMap() {
+    MAP.open = false; menu = null;
+    if (MAP.from === "pause") { showPause(); syncControls(); return; }
+    state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); syncControls();
+  }
+  function mapMenu() {
+    const chip = (f) => `<button type="button" class="mf${MAP.f[f.id] ? " on" : ""}" data-mf="${f.id}" style="--c:${f.col}" aria-pressed="${MAP.f[f.id]}"><i></i>${f.name}</button>`;
+    const pinTxt = MAP.pin ? `Segnaposto a ${Math.round(Math.hypot(MAP.pin.x - P.x, MAP.pin.z - P.z))} m · <button type="button" class="mlink" data-unpin>toglilo</button>` : (touchMode ? "Tocca" : "Clicca") + " la mappa per mettere un segnaposto";
+    showOverlay(`<div class="mapbox">
+      <div class="mapcol"><h3>MAPPA · ${Z.name.toUpperCase()}</h3><canvas id="bigMap"></canvas><p class="muted mapnote">${pinTxt}</p></div>
+      <div class="mapcol mapside">
+        <h3>MAPPA</h3><div class="mfs">${MAP_F.filter((f) => f.grp === 0).map(chip).join("")}</div>
+        <h3>COSA MOSTRA</h3><div class="mfs">${MAP_F.filter((f) => f.grp === 1).map(chip).join("")}</div>
+        <div class="row"><button type="button" class="mlink" data-mfall="1">tutto</button><button type="button" class="mlink" data-mfall="0">niente</button></div>
+        <button class="start" type="button" data-mapclose>${MAP.from === "pause" ? "INDIETRO" : "CONTINUA"}</button>
+        <p class="muted mapkeys">${touchMode ? "" : "M apre e chiude la mappa"}</p>
+      </div></div>`);
+    const c = overlay.querySelector("#bigMap");
+    const land = window.innerWidth > window.innerHeight;
+    const side = Math.max(160, Math.floor(Math.min(land ? window.innerHeight - 110 : window.innerWidth - 40, land ? window.innerWidth * 0.55 : window.innerHeight * 0.5, 620)));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.style.width = side + "px"; c.style.height = side + "px"; c.width = Math.round(side * dpr); c.height = Math.round(side * dpr);
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const s = (side - 8) / (HALF * 2);
+    MAP.big = { side, s };
+    mapDraw(g, { cx: side / 2, cy: side / 2, side, s, yaw: Math.PI, ox: 0, oz: 0, k: Math.max(1.3, Math.min(2, side / 260)) });
+    g.font = "900 12px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = "#ffb35a"; g.fillText("N", side / 2, 6);
+  }
+  function mapWire() { // called once the menus are set up
+  overlay.addEventListener("click", (e) => {
+    if (e.target.closest("[data-map]") && state === "paused") { openMap("pause"); return; }
+    if (!MAP.open) return;
+    const q = (sel) => e.target.closest(sel); let el;
+    if ((el = q("[data-mf]"))) { MAP.f[el.dataset.mf] = !MAP.f[el.dataset.mf]; store(MAP_FKEY, JSON.stringify(MAP.f)); MAP.dirty = true; mapMenu(); return; }
+    if ((el = q("[data-mfall]"))) { for (const f of MAP_F) if (f.grp === 1) MAP.f[f.id] = el.dataset.mfall === "1"; store(MAP_FKEY, JSON.stringify(MAP.f)); mapMenu(); return; }
+    if (q("[data-unpin]")) { MAP.pin = null; mapMenu(); return; }
+    if (q("[data-mapclose]")) { closeMap(); return; }
+  });
+  overlay.addEventListener("pointerdown", (e) => {
+    if (!MAP.open || e.target.id !== "bigMap") return;
+    const r = e.target.getBoundingClientRect(), b = MAP.big;
+    const x = ((e.clientX - r.left) / r.width) * b.side - b.side / 2, y = ((e.clientY - r.top) / r.height) * b.side - b.side / 2;
+    // north up: +x to the right, +z down (the same turn as the minimap facing north)
+    const wx = x / b.s, wz = y / b.s;
+    if (MAP.pin && Math.hypot(wx - MAP.pin.x, wz - MAP.pin.z) * b.s < 14) MAP.pin = null;
+    else { MAP.pin = { x: clamp(wx, -HALF, HALF), z: clamp(wz, -HALF, HALF) }; MAP.f.pin = true; tone(900, 0.08, "sine", 0.02); }
+    mapMenu();
+  });
+  mapBtn.addEventListener("click", () => openMap());
+  }
   function drawHud() {
     hc.setTransform(hudScale, 0, 0, hudScale, 0, 0);
     hc.clearRect(0, 0, W, H);
@@ -3777,6 +4022,8 @@ void main() {
     y += 20;
     for (let i = 0; i < grenMax(); i++) { hc.beginPath(); hc.arc(x + 6 + i * 15, y + 2, 5, 0, TAU); hc.fillStyle = i < P.gren ? "#ffb040" : "rgba(255,255,255,0.18)"; hc.fill(); }
     if (P.dodgeCd > 0) bar(x + grenMax() * 15 + 6, y, 30, 4, 1 - P.dodgeCd / 0.7, "#7ef0d8");
+    // --- the minimap: under the bars; in portrait low on the left, above the stick
+    { const R = portrait ? 36 : 40; drawMinimap(12 + R, portrait ? H - (T ? 168 : 14) - R : y + 14 + R, R); hc.textAlign = "left"; hc.textBaseline = "middle"; }
     // --- top right: score, crystals, reserves
     hc.textAlign = "right";
     if (score !== lastScore) { lastScore = score; scoreStr = nf(score); }
@@ -3807,6 +4054,7 @@ void main() {
       else { hc.fillStyle = "rgba(255,255,255,0.35)"; hc.fillRect(sx2 - 0.5, cy0 - 3, 1, 6); }
     }
     for (const b of beacons) if (!b.on) { const rel = angDiff(cam.yaw, Math.atan2(b.x - P.x, b.z - P.z)), sx2 = cxm - rel * pxPerRad; if (Math.abs(rel) < 1.4) { hc.fillStyle = "#7ad8ff"; hc.fillRect(sx2 - 2, cy0 + 4, 4, 4); } }
+    if (MAP.pin && MAP.f.pin) { const rel = angDiff(cam.yaw, Math.atan2(MAP.pin.x - P.x, MAP.pin.z - P.z)), sx2 = cxm - rel * pxPerRad; if (Math.abs(rel) < 1.4) { hc.fillStyle = "#b6ff6a"; hc.beginPath(); hc.arc(sx2, cy0 + 5, 3, 0, TAU); hc.fill(); } }
     hc.restore(); hc.textAlign = "center";
     if (OBJ.on) {
       const rel = angDiff(cam.yaw, Math.atan2(OBJ.x - P.x, OBJ.z - P.z)), sx2 = cxm - clamp(rel, -1.25, 1.25) * pxPerRad;
@@ -3915,6 +4163,7 @@ void main() {
   // =====================================================================
   const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn"), touchEl = document.getElementById("touch");
   const actBtn = touchEl.querySelector("[data-btn=act]");
+  mapWire();
   function showOverlay(html, see = false) { overlay.innerHTML = html; overlay.classList.remove("hidden"); overlay.classList.toggle("see", see); }
   function difficultyHTML() {
     const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
@@ -3923,8 +4172,8 @@ void main() {
   }
   function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
   const controlsHTML = () => touchMode
-    ? `<div class="menuList help"><span><b>levetta sinistra</b> cammina</span><span><b>levetta destra</b> mira e spara</span><span><b>SCATTO</b> schiva</span><span><b>GRANATA</b> tieni e lascia</span><span><b>AZIONE</b> fari, piloni, pezzi</span><span><b>RAGGIO</b> estrae i minerali (su Vesper)</span><span><b>BASE</b> costruisci (su Vesper)</span><span><b>trascina altrove</b> gira la visuale</span></div>`
-    : `<div class="menuList help"><span><b>W A S D</b> muoviti</span><span><b>mouse</b> mira</span><span><b>tasto destro</b> trascina: gira la visuale (anche ai bordi)</span><span><b>rotellina</b> avvicina e allontana</span><span><b>clic</b> spara</span><span><b>Spazio</b> scatto</span><span><b>Q</b> granata (tieni)</span><span><b>E</b> interagisci</span><span><b>F</b> raggio minerario (su Vesper)</span><span><b>B</b> costruisci la base (su Vesper)</span><span><b>C</b> visuale col mouse bloccato</span><span><b>P</b> pausa</span></div>`;
+    ? `<div class="menuList help"><span><b>levetta sinistra</b> cammina</span><span><b>levetta destra</b> mira e spara</span><span><b>SCATTO</b> schiva</span><span><b>GRANATA</b> tieni e lascia</span><span><b>AZIONE</b> fari, piloni, pezzi</span><span><b>RAGGIO</b> estrae i minerali (su Vesper)</span><span><b>BASE</b> costruisci (su Vesper)</span><span><b>trascina altrove</b> gira la visuale</span><span><b>tocca la minimappa</b> mappa grande e filtri</span></div>`
+    : `<div class="menuList help"><span><b>W A S D</b> muoviti</span><span><b>mouse</b> mira</span><span><b>tasto destro</b> trascina: gira la visuale (anche ai bordi)</span><span><b>rotellina</b> avvicina e allontana</span><span><b>clic</b> spara</span><span><b>Spazio</b> scatto</span><span><b>Q</b> granata (tieni)</span><span><b>E</b> interagisci</span><span><b>M</b> mappa e filtri</span><span><b>F</b> raggio minerario (su Vesper)</span><span><b>B</b> costruisci la base (su Vesper)</span><span><b>C</b> visuale col mouse bloccato</span><span><b>P</b> pausa</span></div>`;
   function showTitle() {
     menu = showTitle; state = "menu";
     const sv = readSave();
@@ -3941,10 +4190,11 @@ void main() {
     syncControls();
   }
   function showPause() {
-    showOverlay(`<h2>PAUSA</h2><p class="muted">${Z.name} · ${OBJ.label || ""}</p>${controlsHTML()}<button class="start" data-resume>CONTINUA</button>`);
+    showOverlay(`<h2>PAUSA</h2><p class="muted">${Z.name} · ${OBJ.label || ""}</p>${controlsHTML()}<div class="row"><button class="alt" type="button" data-map>MAPPA</button><button class="start" data-resume>CONTINUA</button></div>`);
   }
   function togglePause() {
-    if (state === "play") { state = "paused"; keysUp(); showPause(); if (document.pointerLockElement) document.exitPointerLock(); }
+    if (MAP.open) { closeMap(); return; }
+    if (state === "play") { state = "paused"; keysUp(); mapSave(); showPause(); if (document.pointerLockElement) document.exitPointerLock(); }
     else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
     else if (state === "shop") closeShop();
     syncControls();
@@ -4071,6 +4321,7 @@ void main() {
     } else {
       up = { dmg: 0, rate: 0, hp: 0, gren: 0, sh: 0 }; cur = 0; score = 0; lives = diff.lives;
       OW = { done: [], day: 0.2, got: [], fl: null, b: -1 };
+      MAP.fog = null; mapForget();
       startZone(0, null); zoneSave({});
     }
     titleT = 0; state = "play"; menu = null; overlay.classList.add("hidden"); keysUp(); lastT = performance.now(); syncControls();
@@ -4087,6 +4338,7 @@ void main() {
     if ((state === "menu" || state === "over" || state === "end") && e.key === "Enter") { const sv = readSave(); startGame(sv && state !== "end" ? "resume" : "new"); return; }
     if (state === "tally" && e.key === "Enter") { nextZone(); return; }
     if ((k === "p" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if (k === "m" && !e.repeat && (state === "play" || MAP.open)) { if (MAP.open) closeMap(); else openMap(); return; }
     if (state !== "play") return;
     if (k === " " && !e.repeat) IN.dodge = true;
     if (k === "e" && !e.repeat) IN.act = true;
