@@ -24,12 +24,14 @@ python3 tools/vesper-modelli/scenario.py
 python3 tools/vesper-modelli/base.py
 python3 tools/vesper-modelli/animali.py grazer; python3 tools/vesper-modelli/animali.py jelly
 python3 tools/vesper-modelli/nerea.py
+python3 tools/vesper-modelli/storm.py
 node tools/vesper-modelli/impacchetta.mjs astro visor lamp gun swarm armor weak spit nest fly boss bsac bcore \
   ship shipK drone beacon pylon piece0 piece1 piece2 piece3 crate door tablet pedestal brazier \
   rock0 rock1 rock2 rock3 crys0 crys1 tube shroomS shroomC mush fern bulb stal colB colS colT colX wall block gate tree vein0 vein1 \
   b_floor b_wall b_lamp b_solar b_gen b_store b_refin b_bench b_extr b_green b_turret b_turretH b_radar b_radarD b_tele b_flag \
   b_door b_doorP b_bed b_table b_crates b_plant grazer jelly \
-  crab eelH eelS levH levS levG levC kelp coral0 coral1 palm shellB shellL
+  crab eelH eelS levH levS levG levC kelp coral0 coral1 palm shellB shellL \
+  beetle spark rod rodC shelter spire coilT plate puff nemC
 python3 tools/vesper-modelli/animazioni.py
 python3 tools/vesper-modelli/inserisci.py
 ```
@@ -46,6 +48,7 @@ I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `
 | `base.py` | i pezzi della base: pavimento, muro, lampione, pannello solare, generatore, deposito, raffineria, banco di lavoro, estrattore, serra, torretta (con la testa a parte, che ruota), radar (con il piatto a parte), teletrasporto, bandiera, porta (con le due ante a parte, che scorrono), branda, tavolo, casse e pianta; con `preview` le anteprime `base_*.png` |
 | `animali.py` | gli animali del pianeta aperto, con lo scheletro: il brucatore (quattro zampe a due articolazioni, collo e coda) e la lanterna del cielo (campana e quattro tentacoli); le loro clip (camminata, corsa, pascolo, riposo; nuoto) sono in `animazioni.py` |
 | `nerea.py` | il pianeta Nerea: granchio corazzato (scheletro dello sciamino, chele sulla testa), anguilla (testa e segmento), Leviatano delle Maree (testa, segmento del collo, branchie, perla del nucleo), alghe, coralli, palma e conchiglia gigante (valva e coperchio) |
+| `storm.py` | il pianeta Brontea: scarabeo voltaico (scheletro dello sciamino, bobine di rame sul dorso), scintilla, parafulmine (con la bobina a parte, che si accende), tettoia, guglia di metallo, albero-antenna, lastra di metallo, sbuffo di nuvola e nucleo del Nembo |
 | `animazioni.py` | lo scheletro in Blender e le clip animate di astronauta, creature e Madre dello Sciame |
 | `ossa.json` | la posa di riposo delle ossa di ogni personaggio |
 | `impacchetta.mjs` | comprime i modelli in base64 (posizioni a 16 bit, normali a 8 bit, tavolozza di colori) |
