@@ -1,6 +1,7 @@
 # The base of Approdo su Vesper, modelled in Blender: the pieces the player builds on the open planet
 # around the crashed ship (floor, wall, lamp, solar panel, generator, storage, refinery, workbench,
-# extractor, greenhouse, turret, radar, teleporter, flag, door, and the furniture: cot, table, crates, plant). Same style as the ship: white panels, orange
+# extractor, greenhouse, turret, radar, teleporter, flag, door, and the furniture: cot, table, crates, plant; then battery,
+# stable, ship workshop, frost and laser turrets, shock trap, the garage and its rover with the wheels apart). Same style as the ship: white panels, orange
 # stripes, cyan lights. Each one is a single piece ("obj" bone); the turret head and the radar dish are
 # separate pieces because the game turns them, and the door's two leaves are separate because they slide.
 # Sizes: most machines stand on a 2 × 2 m square centred on the origin, facing +z.
@@ -297,3 +298,168 @@ if want('b_plant'):
         smooth(ellipsoid('bulb%d' % k, p2, (0.07, 0.09, 0.07), bulb, seg=6, rings=3), 180)
         l = ellipsoid('leaf%d' % k, (math.cos(a + 0.6) * 0.2, 0.55, math.sin(a + 0.6) * 0.2), (0.16, 0.03, 0.07), leaf, seg=6, rings=3); xform(l, rot=(0, -(a + 0.6), 0.4), pivot=(math.cos(a + 0.6) * 0.2, 0.55, math.sin(a + 0.6) * 0.2)); smooth(l, 180)
     finish('b_plant', 260, ao=0.3, prev={'dist': 3, 'target': (0, 0.6, 0)})
+
+# battery: a rack of three big cells; the charge gauge is b_battL, a bar 1 m high that the game scales to the charge
+if want('b_batt'):
+    reset(); mats()
+    feet(1.5, 1.0, dark)
+    smooth(box('plinth', (0, 0.2, 0), (1.5, 0.2, 1.0), metal, bevel=0.03, seg=1), 35)
+    for k in range(3):
+        x = -0.45 + k * 0.45
+        smooth(cyl('cell%d' % k, (x, 0.3, 0), (x, 1.45, 0), 0.19, 0.19, hull, seg=10), 40)
+        smooth(cyl('capT%d' % k, (x, 1.45, 0), (x, 1.55, 0), 0.15, 0.12, metal, seg=10), 40)
+        smooth(torus('band%d' % k, (x, 0.85, 0), 0.195, 0.025, stripe, seg=10, rseg=3), 180)
+    smooth(box('frame', (0, 1.6, 0), (1.5, 0.08, 0.5), hullD, bevel=0.02, seg=1), 35)
+    for s in (-1, 1): smooth(box('side%d' % s, (0.72 * s, 0.95, 0), (0.06, 1.3, 0.5), hullD), 0)
+    smooth(box('gauge', (0, 0.95, 0.46), (0.3, 1.2, 0.06), dark, bevel=0.02, seg=1), 35)
+    smooth(tube('cable', [(-0.45, 1.55, 0), (0, 1.75, 0), (0.45, 1.55, 0)], [0.03, 0.03, 0.03], dark, sides=4, sub=2), 180)
+    finish('b_batt', 300, ao=0.5, prev={'dist': 4, 'target': (0, 0.9, 0)})
+if want('b_battL'):
+    reset(); mats()
+    smooth(box('bar', (0, 0.5, 0), (0.16, 1.0, 0.03), cyan), 0)
+    finish('b_battL', 12, ao=0.0, prev={'dist': 2, 'target': (0, 0.5, 0)})
+
+# stable: a roof on four posts over a hay trough, a low fence at the back and a water bucket; the grazers live around it
+if want('b_pen'):
+    reset(); mats(); hay = mat('hay', '#d8b860', rough=0.9); wood = mat('wood', '#8a6a4a', rough=0.8)
+    for sx in (-1, 1):
+        for sz in (-1, 1): smooth(box('post%d%d' % (sx, sz), (sx * 1.05, 1.15, sz * 0.75), (0.12, 2.3 if sz < 0 else 2.0, 0.12), hullD), 0)
+    r = box('roof', (0, 2.3, -0.1), (2.5, 0.08, 1.9), hull, bevel=0.03, seg=1); xform(r, rot=(-0.16, 0, 0), pivot=(0, 2.3, -0.1)); smooth(r, 35)
+    smooth(box('rstr', (0, 2.18, 0.85), (2.5, 0.08, 0.04), stripe), 0)
+    for y in (0.35, 0.75): smooth(box('rail%.2f' % y, (0, y, -0.75), (2.1, 0.08, 0.06), wood), 0)
+    for s in (-1, 1): smooth(box('srail%d' % s, (s * 1.05, 0.55, -0.3), (0.06, 0.08, 0.9), wood), 0)
+    smooth(box('trough', (0, 0.3, -0.35), (1.5, 0.3, 0.45), metal, bevel=0.03, seg=1, taper=(1.15, 1.15)), 35)
+    smooth(ellipsoid('hayT', (0, 0.5, -0.35), (0.68, 0.12, 0.18), hay, seg=8, rings=4), 180)
+    smooth(box('bale', (0.75, 0.25, 0.45), (0.55, 0.45, 0.4), hay, bevel=0.05, seg=1), 35); xform(OBJS[-1], rot=(0, 0.3, 0), pivot=(0.75, 0.25, 0.45))
+    smooth(box('baleB', (0.75, 0.25, 0.45), (0.57, 0.05, 0.42), wood), 0); xform(OBJS[-1], rot=(0, 0.3, 0), pivot=(0.75, 0.25, 0.45))
+    smooth(cyl('bucket', (-0.75, 0, 0.35), (-0.75, 0.4, 0.35), 0.2, 0.24, stripe, seg=10), 40)
+    smooth(cyl('water', (-0.75, 0.36, 0.35), (-0.75, 0.37, 0.35), 0.22, 0.22, mat('water', '#7ad8ff', emit=0.4), seg=10), 40)
+    smooth(ellipsoid('lamp', (0, 2.2, 0.6), (0.1, 0.06, 0.1), white, seg=6, rings=3), 180)
+    finish('b_pen', 320, ao=0.5, prev={'dist': 5, 'target': (0, 1.0, 0)})
+
+# ship workshop: a gantry crane with a hook, a cradle for the parts and a tool cabinet
+if want('b_shop'):
+    reset(); mats()
+    for s in (-1, 1):
+        smooth(tube('legA%d' % s, [(s * 1.3, 0, -0.5), (s * 1.3, 2.9, 0)], [0.08, 0.07], hullD, sides=5, sub=1), 180)
+        smooth(tube('legB%d' % s, [(s * 1.3, 0, 0.5), (s * 1.3, 2.9, 0)], [0.08, 0.07], hullD, sides=5, sub=1), 180)
+        smooth(box('foot%d' % s, (s * 1.3, 0.05, 0), (0.3, 0.1, 1.3), dark, bevel=0.02, seg=1), 35)
+    smooth(box('beam', (0, 3.0, 0), (2.9, 0.22, 0.26), stripe, bevel=0.03, seg=1), 35)
+    smooth(box('trolley', (0.3, 2.8, 0), (0.35, 0.2, 0.34), metal, bevel=0.02, seg=1), 35)
+    smooth(cyl('chain', (0.3, 2.7, 0), (0.3, 1.7, 0), 0.025, 0.025, dark, seg=4), 40)
+    smooth(torus('hook', (0.3, 1.6, 0), 0.1, 0.03, metal, seg=8, rseg=3, axis='Z'), 180)
+    smooth(box('cradle', (0, 0.35, 0), (1.4, 0.2, 0.8), metal, bevel=0.03, seg=1), 35)
+    for s in (-1, 1): smooth(box('arm%d' % s, (s * 0.55, 0.6, 0), (0.12, 0.35, 0.7), hullD, bevel=0.02, seg=1), 35)
+    smooth(box('cab', (-0.9, 0.6, -0.85), (0.6, 1.2, 0.4), hull, bevel=0.03, seg=1), 35)
+    for k in range(3): smooth(box('drawer%d' % k, (-0.9, 0.3 + k * 0.33, -0.64), (0.5, 0.25, 0.03), hullD), 0)
+    smooth(box('scr', (-0.9, 1.3, -0.66), (0.4, 0.22, 0.02), mat('scr', '#7ef0d8', emit=0.9)), 0)
+    smooth(ellipsoid('warn', (0, 3.15, 0), (0.09, 0.06, 0.09), amber, seg=6, rings=3), 180)
+    finish('b_shop', 380, ao=0.5, prev={'dist': 6, 'target': (0, 1.4, 0)})
+
+# frost turret: the base (fixed) and the head (turned by the game) with a wide nozzle, pivot at y = 1.05
+if want('b_frost'):
+    reset(); mats(); ice = mat('ice', '#9ae0ff', emit=0.5, rough=0.1)
+    smooth(lathe('base', [(0.0, 0.0), (0.8, 0.0), (0.8, 0.12), (0.45, 0.45), (0.38, 0.9), (0.42, 1.05), (0.0, 1.05)], hull, seg=10), 30)
+    for k in range(4):
+        a = k / 4 * 2 * math.pi + 0.4
+        smooth(box('tank%d' % k, (math.cos(a) * 0.55, 0.35, math.sin(a) * 0.55), (0.22, 0.5, 0.22), ice, bevel=0.05, seg=1), 35)
+    smooth(torus('ring', (0, 0.15, 0), 0.76, 0.05, ice, seg=12, rseg=3), 180)
+    finish('b_frost', 200, ao=0.4, prev={'dist': 4, 'target': (0, 0.6, 0)})
+if want('b_frostH'):
+    reset(); mats(); ice = mat('ice', '#9ae0ff', emit=0.8, rough=0.1)
+    smooth(ellipsoid('head', (0, 0.18, -0.05), (0.42, 0.3, 0.5), hull, seg=10, rings=6), 180)
+    smooth(cyl('neck', (0, 0.18, 0.3), (0, 0.18, 0.7), 0.13, 0.11, hullD, seg=8), 40)
+    smooth(cyl('nozzle', (0, 0.18, 0.7), (0, 0.18, 1.0), 0.11, 0.24, metal, seg=10, caps=False), 40)
+    smooth(cyl('mouth', (0, 0.18, 0.96), (0, 0.18, 0.98), 0.21, 0.21, ice, seg=10), 40)
+    for k in range(3): smooth(torus('fin%d' % k, (0, 0.18, 0.38 + k * 0.1), 0.15, 0.025, ice, seg=8, rseg=3, axis='Z'), 180)
+    smooth(box('str', (0, 0.47, -0.05), (0.3, 0.03, 0.6), stripe), 0)
+    finish('b_frostH', 220, ao=0.3, prev={'dist': 3, 'target': (0, 0.2, 0.3)})
+
+# laser turret: a three-legged pedestal and a long single barrel with a red lens, pivot at y = 1.2
+if want('b_laser'):
+    reset(); mats()
+    for k in range(3):
+        a = k / 3 * 2 * math.pi
+        smooth(tube('leg%d' % k, [(math.cos(a) * 0.85, 0, math.sin(a) * 0.85), (math.cos(a) * 0.5, 0.6, math.sin(a) * 0.5), (0, 1.0, 0)], [0.07, 0.07, 0.08], hullD, sides=5, sub=1), 180)
+        smooth(cyl('pad%d' % k, (math.cos(a) * 0.85, 0, math.sin(a) * 0.85), (math.cos(a) * 0.85, 0.08, math.sin(a) * 0.85), 0.14, 0.12, dark, seg=6), 40)
+    smooth(cyl('col', (0, 0.6, 0), (0, 1.2, 0), 0.2, 0.18, hull, seg=10), 40)
+    smooth(torus('ring', (0, 1.0, 0), 0.21, 0.04, stripe, seg=10, rseg=3), 180)
+    finish('b_laser', 200, ao=0.4, prev={'dist': 4, 'target': (0, 0.7, 0)})
+if want('b_laserH'):
+    reset(); mats(); red = mat('lens', '#ff3a4a', emit=2.0, rough=0.1)
+    smooth(box('body', (0, 0.15, -0.1), (0.5, 0.4, 0.8), hull, bevel=0.08, seg=2), 35)
+    smooth(cyl('barrel', (0, 0.17, 0.25), (0, 0.17, 1.35), 0.1, 0.08, hullD, seg=10), 40)
+    for k in range(3): smooth(torus('coil%d' % k, (0, 0.17, 0.5 + k * 0.25), 0.12, 0.035, stripe, seg=10, rseg=3, axis='Z'), 180)
+    smooth(cyl('lensH', (0, 0.17, 1.3), (0, 0.17, 1.42), 0.13, 0.13, dark, seg=10), 40)
+    smooth(cyl('lens', (0, 0.17, 1.42), (0, 0.17, 1.44), 0.09, 0.09, red, seg=10), 40)
+    smooth(box('fin', (0, 0.4, -0.25), (0.06, 0.2, 0.4), metal), 0)
+    finish('b_laserH', 220, ao=0.3, prev={'dist': 3.2, 'target': (0, 0.2, 0.5)})
+
+# shock trap: a low octagonal plate with four coils at the corners and a grid that glows when it is armed
+if want('b_trap'):
+    reset(); mats()
+    smooth(lathe('plate', [(0.0, 0.12), (0.95, 0.12), (1.05, 0.05), (1.05, -0.3), (0.0, -0.3)], hullD, seg=8), 30)
+    keep(torus('grid1', (0, 0.13, 0), 0.7, 0.03, cyan, seg=8, rseg=3)); smooth(OBJS[-1], 180)
+    keep(torus('grid2', (0, 0.13, 0), 0.38, 0.03, cyan, seg=8, rseg=3)); smooth(OBJS[-1], 180)
+    for k in range(4):
+        a = k / 4 * 2 * math.pi + math.pi / 4
+        smooth(box('spoke%d' % k, (math.cos(a) * 0.52, 0.13, math.sin(a) * 0.52), (0.04, 0.02, 0.36), cyan), 0); xform(OBJS[-1], rot=(0, -a + math.pi / 2, 0), pivot=(math.cos(a) * 0.52, 0.13, math.sin(a) * 0.52))
+        x, z = math.cos(a) * 0.85, math.sin(a) * 0.85
+        smooth(cyl('coil%d' % k, (x, 0.1, z), (x, 0.45, z), 0.09, 0.07, metal, seg=6), 40)
+        for y in (0.2, 0.32): smooth(torus('w%d%.2f' % (k, y), (x, y, z), 0.095, 0.025, stripe, seg=6, rseg=3), 180)
+        smooth(ellipsoid('tip%d' % k, (x, 0.5, z), (0.06, 0.06, 0.06), cyan, seg=6, rings=3), 180)
+    finish('b_trap', 260, ao=0.3, prev={'dist': 3.5, 'target': (0, 0.2, 0)})
+
+# garage: a shelter open at the front (+z), 3.6 wide and 4 deep, with a charging post; the rover parks inside
+if want('b_garage'):
+    reset(); mats()
+    smooth(box('slab', (0, -0.15, 0), (3.6, 0.4, 4.0), hullD, bevel=0.03, seg=1), 35)
+    smooth(box('back', (0, 1.4, -1.85), (3.6, 2.8, 0.25), hull, bevel=0.03, seg=1), 35)
+    for s in (-1, 1):
+        smooth(box('side%d' % s, (1.68 * s, 1.4, -0.4), (0.22, 2.8, 2.9), hull, bevel=0.03, seg=1), 35)
+        smooth(box('post%d' % s, (1.68 * s, 1.4, 1.85), (0.26, 2.8, 0.26), hullD, bevel=0.03, seg=1), 35)
+        smooth(box('sstr%d' % s, (1.8 * s, 1.5, -0.4), (0.02, 0.12, 2.7), stripe), 0)
+        smooth(box('swin%d' % s, (1.68 * s, 1.9, -0.4), (0.26, 0.4, 1.6), glass), 0)
+    smooth(box('roof', (0, 2.9, 0), (3.9, 0.2, 4.2), hull, bevel=0.04, seg=1), 35)
+    smooth(box('rstr', (0, 2.9, 2.1), (3.9, 0.12, 0.04), stripe), 0)
+    smooth(box('sign', (0, 2.55, 1.9), (1.4, 0.35, 0.06), dark), 0)
+    smooth(box('signL', (0, 2.55, 1.94), (1.1, 0.12, 0.02), cyan), 0)
+    smooth(box('charger', (-1.2, 0.7, -1.5), (0.5, 1.4, 0.4), metal, bevel=0.04, seg=1), 35)
+    smooth(box('chL', (-1.2, 1.1, -1.29), (0.25, 0.25, 0.02), cyan), 0)
+    smooth(tube('cable', [(-1.2, 0.5, -1.3), (-0.9, 0.1, -0.9), (-0.6, 0.1, -0.6)], [0.04, 0.04, 0.04], dark, sides=4, sub=2), 180)
+    smooth(box('rack', (1.25, 1.3, -1.6), (0.7, 0.08, 0.3), metal), 0)
+    smooth(box('tools', (1.25, 1.5, -1.62), (0.6, 0.3, 0.06), stripe), 0)
+    for s in (-1, 1): smooth(ellipsoid('lamp%d' % s, (1.2 * s, 2.75, 1.7), (0.12, 0.05, 0.12), white, seg=6, rings=3), 180)
+    finish('b_garage', 340, ao=0.6, prev={'dist': 9, 'target': (0, 1.4, 0), 'views': ((0.5, 0.3), (2.8, 0.3))})
+
+# rover: a six-wheeled buggy with a glass cab at the front (+z); the wheels (b_wheel) are drawn by the game, which turns them
+if want('b_rover'):
+    reset(); mats(); light2 = mat('head', '#fff8e0', emit=2.5)
+    smooth(box('chassis', (0, 0.7, 0), (1.7, 0.35, 3.4), metal, bevel=0.05, seg=1), 35)
+    smooth(box('body', (0, 1.0, -0.2), (1.8, 0.4, 3.2), hull, bevel=0.08, seg=2), 35)
+    for s in (-1, 1):
+        smooth(box('fender%d' % s, (0.95 * s, 1.05, 0), (0.3, 0.12, 3.5), hullD, bevel=0.03, seg=1), 35)
+        smooth(box('str%d' % s, (0.92 * s, 0.95, -0.2), (0.04, 0.1, 3.0), stripe), 0)
+        smooth(ellipsoid('hl%d' % s, (0.55 * s, 1.05, 1.42), (0.14, 0.1, 0.06), light2, seg=8, rings=4), 180)
+    smooth(ellipsoid('cab', (0, 1.25, 0.55), (0.8, 0.7, 0.95), glass, seg=12, rings=6), 180)
+    keep(torus('cabF', (0, 0, 0), 0.82, 0.05, hullD, seg=14, rseg=3, axis='X')); xform(OBJS[-1], scale=(1, 0.86, 1.18)); xform(OBJS[-1], loc=(0, 1.25, 0.55)); smooth(OBJS[-1], 180)
+    smooth(box('bed', (0, 1.3, -1.1), (1.6, 0.25, 1.2), hullD, bevel=0.03, seg=1), 35)
+    smooth(box('crate', (0.3, 1.6, -1.1), (0.55, 0.4, 0.55), stripe, bevel=0.03, seg=1), 35)
+    smooth(cyl('tank', (-0.45, 1.65, -1.5), (-0.45, 1.65, -0.7), 0.2, 0.2, hull, seg=8), 40)
+    smooth(cyl('ant', (-0.6, 1.4, -1.6), (-0.65, 2.6, -1.7), 0.025, 0.015, metal, seg=5), 180)
+    smooth(ellipsoid('antL', (-0.65, 2.62, -1.7), (0.05, 0.05, 0.05), amber, seg=6, rings=3), 180)
+    smooth(box('bump', (0, 0.75, 1.75), (1.6, 0.22, 0.15), dark, bevel=0.03, seg=1), 35)
+    smooth(box('bumpR', (0, 0.75, -1.75), (1.6, 0.22, 0.15), dark, bevel=0.03, seg=1), 35)
+    for z in (-1.2, 0, 1.2):
+        for s in (-1, 1): smooth(box('axle%d%.1f' % (s, z), (0.8 * s, 0.5, z), (0.4, 0.1, 0.12), dark), 0)
+    finish('b_rover', 520, ao=0.5, prev={'dist': 6.5, 'target': (0, 0.9, 0)})
+if want('b_wheel'):
+    reset(); mats(); tire = mat('tire', '#2a2e36', rough=0.9)
+    smooth(cyl('tire', (-0.17, 0, 0), (0.17, 0, 0), 0.45, 0.45, tire, seg=12), 40)
+    for k in range(10):
+        a = k / 10 * 2 * math.pi
+        t = box('tread%d' % k, (0, math.cos(a) * 0.45, math.sin(a) * 0.45), (0.36, 0.07, 0.1), tire); xform(t, rot=(-a, 0, 0), pivot=(0, math.cos(a) * 0.45, math.sin(a) * 0.45)); smooth(t, 0)
+    for s in (-1, 1):
+        smooth(cyl('hub%d' % s, (0.17 * s, 0, 0), (0.2 * s, 0, 0), 0.25, 0.22, hull, seg=10), 40)
+        smooth(cyl('cap%d' % s, (0.2 * s, 0, 0), (0.22 * s, 0, 0), 0.08, 0.08, stripe, seg=8), 40)
+    finish('b_wheel', 220, ao=0.3, prev={'dist': 2, 'target': (0, 0, 0)})
