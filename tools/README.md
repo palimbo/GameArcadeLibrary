@@ -9,6 +9,7 @@ Script per chi lavora sulla raccolta. Si lanciano dalla cartella principale del 
 | `node tools/foto-sala.mjs` | Rifà `hall.png`, lo screenshot della Sala Giochi in cima al README |
 | `node tools/artefatto.mjs` | Prepara in `.artefatto/` la copia della Sala Giochi da pubblicare come artefatto (vedi `CLAUDE.md`) |
 | `node tools/app-isola.mjs` | Rifà la versione installabile (app per telefono, funziona offline) di *L'Isola dei Gatti* in `app/isola-dei-gatti/`, dal gioco della sala: va lanciato dopo ogni modifica al gioco (`verifica.mjs` se ne accorge) |
+| `node tools/app-vesper.mjs` | Rifà la versione installabile di *Approdo su Vesper* in `app/approdo-su-vesper/`, sempre dal gioco com'è adesso (le icone solo se mancano, o con `--icone`). Su GitHub la rifà da sola il workflow `.github/workflows/app-vesper.yml` a ogni modifica del gioco sul ramo principale; `verifica.mjs` se ne accorge se è rimasta indietro |
 | `node tools/nuovo-gioco/crea.mjs <id> <prefisso> "<Titolo>" [sfondo] [colore] [ombra]` | Crea `games/<id>/index.html` dal modello |
 | `node tools/nuovo-gioco/prova.mjs <id>` | Prova il gioco in un browser vero: al computer (Invio, pausa, «Termina partita»), sul telefono in verticale (tocchi, pulsante di pausa) e dalla Sala Giochi. Le schermate finiscono in `.prove/` |
 | `node tools/nuovo-gioco/integra.mjs <scheda.json>` | Inserisce un gioco finito in Sala Giochi, trofei, imprese e README, e scrive la sua scheda `games/<id>/README.md` |

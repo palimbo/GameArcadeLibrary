@@ -60,11 +60,12 @@ const keys = new Set(games.map((g) => g.key));
 for (const k of Object.keys(trophies)) if (!keys.has(k)) bad(`shared/trofei.js: "${k}" non è la chiave di nessun gioco`);
 for (const k of Object.keys(feats)) if (!keys.has(k)) bad(`shared/imprese.js: "${k}" non è la chiave di nessun gioco`);
 
-// the installable copy of L'Isola dei Gatti (app/) must come from the current game
-if (fs.existsSync(at('app', 'isola-dei-gatti', 'index.html'))) {
+// the installable copies of the games (app/) must come from the current game
+for (const [id, tool] of [['isola-dei-gatti', 'app-isola'], ['approdo-su-vesper', 'app-vesper']]) {
+  if (!fs.existsSync(at('app', id, 'index.html'))) continue;
   const { createHash } = await import('crypto');
-  const h = createHash('sha1').update(read('games', 'isola-dei-gatti', 'index.html')).digest('hex').slice(0, 12);
-  if (!read('app', 'isola-dei-gatti', 'index.html').includes(`(${h})`)) bad('app/isola-dei-gatti: la versione da installare non è aggiornata (node tools/app-isola.mjs)');
+  const h = createHash('sha1').update(read('games', id, 'index.html')).digest('hex').slice(0, 12);
+  if (!read('app', id, 'index.html').includes(`(${h})`)) bad(`app/${id}: la versione da installare non è aggiornata (node tools/${tool}.mjs)`);
 }
 const c = syncCounts(html, readme, games, feats);
 if (c.html !== html) bad('index.html: il numero dei giochi non torna');
