@@ -42,7 +42,7 @@ L'utente li vuole tutti e tre, in questo ordine. Ognuno è un mondo nuovo con am
 
 1. **Nerea, il pianeta delle maree** (pull request 17). Isole su un mare luminoso: la marea sale e scende e copre i banchi di sabbia fra le isole; conchiglie giganti che si aprono solo con la bassa marea; granchi corazzati, anguille che saltano fuori dall'acqua e meduse elettriche; un leviatano delle maree come boss.
 2. **Brontea, il pianeta delle tempeste** (pull request 17). Altopiani di metallo sotto fulmini continui: i punti dove sta per cadere un fulmine si illuminano, ci sono ripari da raggiungere e parafulmini da accendere; creature elettriche; un boss fatto di nuvole.
-3. **Il pianeta palude tossica.** Paludi di spore e gas velenosi: la maschera si consuma e va ricaricata; piante carnivore, rospi che sputano; un boss che vive nel fango.
+3. **Limora, il pianeta delle paludi** (in lavorazione). Paludi di spore e gas velenosi: la maschera si consuma e va ricaricata; piante carnivore, rospi che sputano; un boss che vive nel fango.
 
 ## Fatte
 
