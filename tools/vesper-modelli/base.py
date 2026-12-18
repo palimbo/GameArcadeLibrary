@@ -3,7 +3,8 @@
 # extractor, greenhouse, turret, radar, teleporter, flag, door, and the furniture: cot, table, crates, plant; then battery,
 # stable, ship workshop, frost and laser turrets, shock trap, the garage and its rover with the wheels apart;
 # and the pieces of the camps on the other planets: stilt hut and tide pump (Nerea), camp lightning rod (Brontea),
-# air filter and gas still (Limora), wind anchor and wind turbine with its rotor apart (Zefira)). Same style as the ship: white panels, orange
+# air filter and gas still (Limora), wind anchor and wind turbine with its rotor apart (Zefira); and for the base
+# that grows: the upper floor (a 2 x 2 slab on four posts, walkable on top), the stairs and the badge of level II). Same style as the ship: white panels, orange
 # stripes, cyan lights. Each one is a single piece ("obj" bone); the turret head and the radar dish are
 # separate pieces because the game turns them, and the door's two leaves are separate because they slide.
 # Sizes: most machines stand on a 2 × 2 m square centred on the origin, facing +z.
@@ -572,3 +573,37 @@ if want('b_windR'):
         b = box('blade%d' % k, (0, 0.85, 0), (0.18, 1.6, 0.03), hull, bevel=0.01, seg=1, taper=(0.5, 1))
         xform(b, rot=(0, 0.25, 0), pivot=(0, 0.85, 0)); xform(b, rot=(0, 0, a)); smooth(b, 35)
     finish('b_windR', 80, ao=0.1, prev={'dist': 4, 'target': (0, 0, 0)})
+
+# ---------- the base that grows ----------
+# upper floor: a 2 x 2 slab whose top is at y = 2.65 (just above the walls), on four slim posts, with a stripe on the edge
+if want('b_roof'):
+    reset(); mats()
+    smooth(box('slab', (0, 2.52, 0), (2.0, 0.26, 2.0), hullD, bevel=0.03, seg=1), 35)
+    for k in range(2):
+        for j in range(2): smooth(box('plate%d%d' % (k, j), (-0.5 + k, 2.655, -0.5 + j), (0.94, 0.03, 0.94), hull, bevel=0.01, seg=1), 35)
+    for s in (-1, 1): smooth(box('edge%d' % s, (0, 2.45, 1.0 * s), (2.0, 0.08, 0.04), stripe), 0)
+    for sx in (-1, 1):
+        for sz in (-1, 1): smooth(box('post%d%d' % (sx, sz), (sx * 0.92, 1.2, sz * 0.92), (0.1, 2.4, 0.1), metal), 0)
+    finish('b_roof', 160, ao=0.3, prev={'dist': 5, 'target': (0, 1.5, 0)})
+
+# stairs: a 2 m wide flight that climbs from the front edge (z = +1, ground) to the back edge (z = -1, y = 2.65), with a rail
+if want('b_stairs'):
+    reset(); mats()
+    n = 9
+    for k in range(n):
+        z = 1.0 - (k + 0.5) * 2.0 / n; y = (k + 1) * 2.65 / n
+        smooth(box('step%d' % k, (0, y - 0.06, z), (1.8, 0.12, 2.0 / n + 0.02), hull if k % 2 else hullD, bevel=0.01, seg=1), 35)
+    for s in (-1, 1):
+        st = box('string%d' % s, (0.92 * s, 1.3, 0), (0.08, 0.22, 3.3), metal); xform(st, rot=(0.92, 0, 0), pivot=(0.92 * s, 1.3, 0)); smooth(st, 0)
+        rl = box('rail%d' % s, (0.95 * s, 2.25, 0), (0.05, 0.05, 3.3), stripe); xform(rl, rot=(0.92, 0, 0), pivot=(0.95 * s, 2.25, 0)); smooth(rl, 0)
+        for z in (0.8, -0.1, -0.95): smooth(box('rp%d%.1f' % (s, z), (0.95 * s, 1.0 + (1 - z) * 1.32 * 0.5, z), (0.05, 0.9, 0.05), metal), 0)
+    smooth(box('back', (0, 1.3, -0.95), (1.8, 2.6, 0.08), hullD), 0)
+    finish('b_stairs', 200, ao=0.4, prev={'dist': 6, 'target': (0, 1.3, 0), 'views': ((0.8, 0.3), (2.4, 0.3))})
+
+# the badge of a machine at level II: two gold chevrons
+if want('b_lvl'):
+    reset(); mats(); gold = mat('gold', '#ffd060', emit=1.2, rough=0.3)
+    for k in range(2):
+        for s in (-1, 1):
+            c = box('chev%d%d' % (k, s), (0.11 * s, 0.1 + k * 0.17, 0), (0.26, 0.07, 0.05), gold); xform(c, rot=(0, 0, -0.6 * s), pivot=(0.11 * s, 0.1 + k * 0.17, 0)); smooth(c, 0)
+    finish('b_lvl', 60, ao=0.0, prev={'dist': 1.5, 'target': (0, 0.2, 0)})

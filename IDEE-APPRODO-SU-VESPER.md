@@ -56,8 +56,8 @@ L'utente ha scelto questo ordine (dicembre 2026).
 
 1. **Nuove costruzioni su Vesper** (fatte, vedi «Fatte»). Batteria che tiene l'energia per la notte, stalla dove vivono i brucatori, officina che monta sulla navetta i pezzi recuperati, torretta a gelo, torretta laser, trappola elettrica; poi garage con un piccolo rover per girare il pianeta.
 2. **Un accampamento su ogni pianeta** (fatto per Nerea, Brontea, Limora e Zefira, vedi «Fatte»; i pianeti nuovi avranno il loro quando arriveranno). Su Nerea, Brontea, Limora e Zefira si posa un campo con costruzioni adatte al posto: palafitte che restano asciutte con l'alta marea su Nerea, parafulmini che danno energia su Brontea, filtri dell'aria che ricaricano la maschera su Limora, ancore che tengono ferma la base al vento su Zefira. Ogni pianeta nuovo (dune, cristallo) avrà il suo.
-3. **Una base che cresce** (la prossima). Livelli per ogni oggetto (torretta II, generatore II), un secondo piano con scale e tetti, e un punteggio di comodità della base che dà dei bonus.
-4. **Più arredo.** Trofei dei boss da appendere, tappeti, lampade, quadri dei pianeti e un'antenna per parlare con ORA.
+3. **Una base che cresce** (fatta, vedi «Fatte»). Livelli per ogni oggetto (torretta II, generatore II), un secondo piano con scale e tetti, e un punteggio di comodità della base che dà dei bonus.
+4. **Più arredo** (la prossima). Trofei dei boss da appendere, tappeti, lampade, quadri dei pianeti e un'antenna per parlare con ORA.
 
 ## Fatte
 
@@ -76,4 +76,5 @@ L'utente ha scelto questo ordine (dicembre 2026).
 - Il drone come aiutante: dopo le Grotte di Ghiaccio segue l'astronauta ovunque, scansiona i dintorni (segreti, pezzi, vene che servono) e spara allo sciame quando l'astronauta è nei guai.
 - Nuove costruzioni su Vesper (D1): batteria, stalla con i brucatori, trappola elettrica, torretta a gelo, torretta laser, officina della navetta (monta i pezzi recuperati) e garage con il rover a sei ruote, tutti modellati in Blender.
 - Accampamento su ogni pianeta (D2): nella prima zona di Nerea, Brontea, Limora e Zefira si costruisce un campo coi cristalli, con i pezzi base di Vesper e due costruzioni per pianeta (pompa delle maree e palafitta; parafulmine del campo e tettoia; distillatore di gas e filtro dell'aria; turbina del vento e ancora del vento), modellate in Blender.
+- Una base che cresce (D3): livello II per torrette, generatori, pannelli, batterie, estrattore, raffineria, serra, deposito, trappola e per le macchine dei campi; solaio con la scala, dove si posano torrette (vedono più lontano), lampioni e arredo; comodità della casa, con tre gradini (salute massima, ossigeno che dura di più, salute che torna vicino all'arredo). Modelli del solaio, della scala e del distintivo in Blender.
 - Lotta con la Madre dello Sciame in quattro fasi: sacche luminose; cuore di cristallo con pilastri di cristallo che spuntano nell'arena (se ci carica contro resta stordita a lungo); sotto la sabbia, con la Madre che scava e sbuca sotto l'astronauta e la lava che si risveglia ed erutta; la furia, con il cuore incrinato sempre scoperto e la girandola di schegge. Barra della Madre con le fasi segnate.
