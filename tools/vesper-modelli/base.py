@@ -1,7 +1,9 @@
 # The base of Approdo su Vesper, modelled in Blender: the pieces the player builds on the open planet
 # around the crashed ship (floor, wall, lamp, solar panel, generator, storage, refinery, workbench,
 # extractor, greenhouse, turret, radar, teleporter, flag, door, and the furniture: cot, table, crates, plant; then battery,
-# stable, ship workshop, frost and laser turrets, shock trap, the garage and its rover with the wheels apart). Same style as the ship: white panels, orange
+# stable, ship workshop, frost and laser turrets, shock trap, the garage and its rover with the wheels apart;
+# and the pieces of the camps on the other planets: stilt hut and tide pump (Nerea), camp lightning rod (Brontea),
+# air filter and gas still (Limora), wind anchor and wind turbine with its rotor apart (Zefira)). Same style as the ship: white panels, orange
 # stripes, cyan lights. Each one is a single piece ("obj" bone); the turret head and the radar dish are
 # separate pieces because the game turns them, and the door's two leaves are separate because they slide.
 # Sizes: most machines stand on a 2 × 2 m square centred on the origin, facing +z.
@@ -463,3 +465,110 @@ if want('b_wheel'):
         smooth(cyl('hub%d' % s, (0.17 * s, 0, 0), (0.2 * s, 0, 0), 0.25, 0.22, hull, seg=10), 40)
         smooth(cyl('cap%d' % s, (0.2 * s, 0, 0), (0.22 * s, 0, 0), 0.08, 0.08, stripe, seg=8), 40)
     finish('b_wheel', 220, ao=0.3, prev={'dist': 2, 'target': (0, 0, 0)})
+
+# ---------- the camps on the other planets ----------
+# stilt hut (Nerea): a 2.8 m deck whose top is at y = 1.6, on stilts long enough to reach the sea floor, a roof on four posts
+if want('b_stilt'):
+    reset(); mats(); wood = mat('wood', '#8a6a4a', rough=0.8)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            smooth(cyl('stilt%d%d' % (sx, sz), (sx * 1.25, -1.6, sz * 1.25), (sx * 1.25, 1.5, sz * 1.25), 0.11, 0.1, hullD, seg=6), 40)
+            smooth(box('rpost%d%d' % (sx, sz), (sx * 1.3, 2.75, sz * 1.3), (0.1, 2.3, 0.1), hullD), 0)
+    smooth(box('brace', (0, 0.2, 0), (2.6, 0.08, 0.08), metal), 0); smooth(box('brace2', (0, 0.2, 0), (0.08, 0.08, 2.6), metal), 0)
+    smooth(box('deck', (0, 1.5, 0), (2.9, 0.2, 2.9), hull, bevel=0.03, seg=1), 35)
+    for k in range(4): smooth(box('plank%d' % k, (-1.05 + k * 0.7, 1.61, 0), (0.62, 0.02, 2.8), wood), 0)
+    for s in (-1, 1):
+        smooth(box('railS%d' % s, (1.38 * s, 2.15, 0), (0.06, 0.06, 2.8), metal), 0)
+    smooth(box('railB', (0, 2.15, -1.38), (2.8, 0.06, 0.06), metal), 0)
+    r = box('roof', (0, 3.9, 0), (3.3, 0.12, 3.3), stripe, bevel=0.03, seg=1); xform(r, rot=(0.12, 0, 0), pivot=(0, 3.9, 0)); smooth(r, 35)
+    for k in range(5): smooth(box('step%d' % k, (0, 1.4 - k * 0.32, 1.6 + k * 0.18), (0.8, 0.06, 0.22), wood), 0)
+    for s in (-1, 1): smooth(box('lad%d' % s, (0.42 * s, 0.75, 1.95), (0.06, 1.7, 0.06), metal), 0); xform(OBJS[-1], rot=(0.5, 0, 0), pivot=(0.42 * s, 0.75, 1.95))
+    smooth(ellipsoid('lamp', (0, 3.75, 0), (0.12, 0.06, 0.12), white, seg=6, rings=3), 180)
+    finish('b_stilt', 360, ao=0.5, prev={'dist': 8, 'target': (0, 1.5, 0)})
+
+# tide pump (Nerea): a drum with a float on a rocker arm that the tide moves, and a glowing gauge
+if want('b_tide'):
+    reset(); mats(); sea = mat('sea', '#7ef0ff', emit=0.9)
+    feet(1.4, 1.4, dark)
+    smooth(cyl('drum', (0, 0.1, 0), (0, 1.2, 0), 0.6, 0.6, hull, seg=12), 40)
+    smooth(torus('band', (0, 0.7, 0), 0.61, 0.04, stripe, seg=12, rseg=3), 180)
+    smooth(cyl('mast', (0, 1.2, 0), (0, 2.2, 0), 0.12, 0.1, hullD, seg=8), 40)
+    smooth(box('arm', (0.55, 2.25, 0), (1.5, 0.1, 0.12), metal, bevel=0.02, seg=1), 35); xform(OBJS[-1], rot=(0, 0, -0.25), pivot=(0, 2.25, 0))
+    smooth(cyl('rod', (1.2, 2.05, 0), (1.2, 0.5, 0), 0.04, 0.04, metal, seg=5), 40)
+    smooth(ellipsoid('float', (1.2, 0.4, 0), (0.28, 0.2, 0.28), stripe, seg=8, rings=4), 180)
+    smooth(box('gauge', (0, 0.75, 0.6), (0.35, 0.5, 0.04), sea), 0)
+    smooth(cyl('pipe', (-0.6, 0.4, 0), (-1.1, 0.1, 0), 0.08, 0.08, dark, seg=6), 40)
+    finish('b_tide', 260, ao=0.4, prev={'dist': 5, 'target': (0.3, 1.0, 0)})
+
+# camp lightning rod (Brontea): a 6 m mast with copper rings and a ball at the top
+if want('b_brod'):
+    reset(); mats(); cop = mat('copper', '#c87a40', rough=0.35); ball = mat('ball', '#bfe0ff', emit=0.6, rough=0.1)
+    for k in range(3):
+        a = k / 3 * 2 * math.pi
+        smooth(tube('leg%d' % k, [(math.cos(a) * 0.7, 0, math.sin(a) * 0.7), (0, 1.6, 0)], [0.06, 0.05], hullD, sides=5, sub=1), 180)
+    smooth(cyl('base', (0, 0, 0), (0, 0.3, 0), 0.4, 0.35, dark, seg=8), 40)
+    smooth(cyl('mast', (0, 0.3, 0), (0, 5.8, 0), 0.09, 0.05, metal, seg=8), 40)
+    for k in range(4): smooth(torus('ring%d' % k, (0, 3.0 + k * 0.6, 0), 0.16 - k * 0.02, 0.04, cop, seg=10, rseg=3), 180)
+    smooth(ellipsoid('ball', (0, 5.9, 0), (0.22, 0.22, 0.22), ball, seg=10, rings=6), 180)
+    smooth(box('str', (0, 1.0, 0), (0.24, 0.12, 0.24), stripe), 0)
+    finish('b_brod', 220, ao=0.3, prev={'dist': 8, 'target': (0, 2.8, 0)})
+
+# air filter (Limora): a cabinet with a big fan grille and three glowing filter cans
+if want('b_filter'):
+    reset(); mats(); fl = mat('filt', '#b8f060', emit=1.0)
+    feet(1.4, 1.0, dark)
+    smooth(box('body', (0, 0.85, 0), (1.3, 1.4, 0.9), hull, bevel=0.06, seg=2), 35)
+    smooth(cyl('grille', (0, 1.05, 0.44), (0, 1.05, 0.5), 0.45, 0.45, dark, seg=12), 40)
+    for k in range(4): smooth(box('blade%d' % k, (0, 1.05, 0.5), (0.8, 0.12, 0.03), metal), 0); xform(OBJS[-1], rot=(0, 0, k * math.pi / 4), pivot=(0, 1.05, 0.5))
+    for k in range(3): smooth(cyl('can%d' % k, (-0.4 + k * 0.4, 1.55, -0.1), (-0.4 + k * 0.4, 2.0, -0.1), 0.13, 0.13, fl, seg=8), 40)
+    smooth(box('str', (0, 0.3, 0.46), (1.1, 0.08, 0.02), stripe), 0)
+    smooth(tube('hose', [(0.65, 1.2, 0), (1.0, 0.9, 0.2), (1.1, 0.3, 0.5)], [0.06, 0.06, 0.06], dark, sides=5, sub=2), 180)
+    smooth(ellipsoid('mask', (1.1, 0.25, 0.55), (0.16, 0.12, 0.12), hullD, seg=8, rings=4), 180)
+    finish('b_filter', 300, ao=0.5, prev={'dist': 5, 'target': (0, 1.0, 0)})
+
+# gas still (Limora): a tank with a dome, a coiled pipe and a small blue flame
+if want('b_still'):
+    reset(); mats(); flame = mat('flame', '#8ad8ff', emit=2.0); gas = mat('gas', '#b8e060', emit=0.5, rough=0.1)
+    feet(1.5, 1.5, dark)
+    smooth(cyl('tank', (0, 0.15, 0), (0, 1.4, 0), 0.65, 0.65, hullD, seg=12), 40)
+    smooth(ellipsoid('dome', (0, 1.4, 0), (0.65, 0.45, 0.65), gas, seg=12, rings=6), 180)
+    smooth(torus('band', (0, 0.9, 0), 0.66, 0.04, stripe, seg=12, rseg=3), 180)
+    pts = [(0.65 + 0.25 * math.cos(t * 0.8), 0.3 + t * 0.09, 0.25 * math.sin(t * 0.8)) for t in range(12)]
+    smooth(tube('coil', pts, [0.04] * len(pts), metal, sides=4, sub=1), 180)
+    smooth(cyl('burner', (-0.75, 0, 0.3), (-0.75, 0.25, 0.3), 0.15, 0.12, dark, seg=8), 40)
+    smooth(ellipsoid('flame', (-0.75, 0.38, 0.3), (0.08, 0.15, 0.08), flame, seg=6, rings=3), 180)
+    smooth(cyl('chim', (0.2, 1.7, -0.2), (0.2, 2.4, -0.2), 0.08, 0.06, metal, seg=6), 40)
+    finish('b_still', 300, ao=0.4, prev={'dist': 5, 'target': (0, 1.0, 0)})
+
+# wind anchor (Zefira): a heavy block pinned to the rock by four chained stakes, with a glowing ring
+if want('b_wanchor'):
+    reset(); mats(); rune = mat('rune', '#9af4ff', emit=1.4)
+    smooth(box('block', (0, 0.55, 0), (1.1, 1.0, 1.1), hullD, bevel=0.12, seg=2, taper=(0.8, 0.8)), 35)
+    smooth(torus('ring', (0, 1.2, 0), 0.45, 0.06, rune, seg=12, rseg=3), 180)
+    smooth(cyl('post', (0, 1.0, 0), (0, 2.0, 0), 0.12, 0.08, metal, seg=8), 40)
+    smooth(ellipsoid('top', (0, 2.05, 0), (0.15, 0.15, 0.15), rune, seg=8, rings=4), 180)
+    for k in range(4):
+        a = k / 4 * 2 * math.pi + math.pi / 4; x, z = math.cos(a) * 1.4, math.sin(a) * 1.4
+        smooth(cyl('stake%d' % k, (x, -0.4, z), (x, 0.35, z), 0.08, 0.06, dark, seg=6), 40)
+        smooth(tube('chain%d' % k, [(x, 0.3, z), (x * 0.7, 0.45, z * 0.7), (x * 0.4, 0.8, z * 0.4)], [0.035, 0.035, 0.035], metal, sides=4, sub=1), 180)
+    smooth(box('str', (0, 0.55, 0.56), (0.7, 0.1, 0.02), stripe), 0)
+    finish('b_wanchor', 260, ao=0.4, prev={'dist': 5, 'target': (0, 0.8, 0)})
+
+# wind turbine (Zefira): a slim tower with a nacelle; the rotor (b_windR) turns round the z axis at y = 4.2, z = 0.55
+if want('b_wind'):
+    reset(); mats()
+    smooth(cyl('foot', (0, 0, 0), (0, 0.3, 0), 0.55, 0.5, dark, seg=10), 40)
+    smooth(cyl('tower', (0, 0.3, 0), (0, 4.1, 0), 0.22, 0.12, hull, seg=10), 40)
+    smooth(torus('band', (0, 1.0, 0), 0.21, 0.04, stripe, seg=10, rseg=3), 180)
+    smooth(ellipsoid('nacelle', (0, 4.2, 0), (0.25, 0.25, 0.55), hullD, seg=10, rings=6), 180)
+    smooth(box('tail', (0, 4.35, -0.7), (0.04, 0.4, 0.4), stripe), 0)
+    smooth(box('lamp', (0, 4.47, 0), (0.08, 0.05, 0.08), amber), 0)
+    finish('b_wind', 200, ao=0.3, prev={'dist': 7, 'target': (0, 2.5, 0)})
+if want('b_windR'):
+    reset(); mats()
+    smooth(ellipsoid('hub', (0, 0, 0.05), (0.14, 0.14, 0.2), stripe, seg=8, rings=4), 180)
+    for k in range(3):
+        a = k / 3 * 2 * math.pi
+        b = box('blade%d' % k, (0, 0.85, 0), (0.18, 1.6, 0.03), hull, bevel=0.01, seg=1, taper=(0.5, 1))
+        xform(b, rot=(0, 0.25, 0), pivot=(0, 0.85, 0)); xform(b, rot=(0, 0, a)); smooth(b, 35)
+    finish('b_windR', 80, ao=0.1, prev={'dist': 4, 'target': (0, 0, 0)})
