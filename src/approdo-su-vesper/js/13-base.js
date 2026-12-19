@@ -38,6 +38,12 @@
     { id: "table", camp: true, name: "Tavolo", m: "b_table", cost: { fe: 3 }, r: 0.9, deco: true, desc: "arredo: un tavolo con due sgabelli" },
     { id: "crates", camp: true, name: "Casse", m: "b_crates", cost: { fe: 2 }, r: 0.75, deco: true, desc: "arredo: casse e un barile" },
     { id: "plant", name: "Pianta di Vesper", m: "b_plant", cost: { qz: 1, ic: 1 }, r: 0.35, deco: true, desc: "arredo: i suoi bulbi brillano di notte" },
+    // more furniture: "under" means it lies on the floor, and other furniture goes on top of it
+    { id: "rug", camp: true, name: "Tappeto", m: "b_rug", cost: { ic: 1, qz: 1 }, r: 1.0, flat: true, under: true, deco: true, desc: "arredo: ci si cammina sopra, e sopra ci va altro arredo" },
+    { id: "flamp", camp: true, name: "Lampada", m: "b_flamp", cost: { cu: 1, qz: 1 }, r: 0.3, deco: true, desc: "arredo: di sera fa una luce calda, anche dentro casa" },
+    { id: "paint", camp: true, name: "Quadro dei pianeti", m: "b_paint", cost: { fe: 1, cu: 1, ic: 1 }, r: 0.5, deco: true, desc: "arredo: dipinge i pianeti che hai visto, e a ogni pianeta nuovo se ne aggiunge uno" },
+    { id: "troph", camp: true, name: "Bacheca dei trofei", m: "b_troph", cost: { fe: 4, qz: 2 }, r: 0.85, deco: true, one: true, desc: "arredo: un trofeo per ogni missione compiuta, evento superato e boss sconfitto; ogni trofeo vale 1 di comodità" },
+    { id: "ant", name: "Antenna di ORA", m: "b_ant", cost: { fe: 3, cu: 3, qz: 1 }, r: 0.7, use: 1, one: true, desc: "avvicinati per parlare con ORA: consigli sulla base e sul viaggio, e una volta al giorno un rapporto dall'orbita che segna sulla mappa una vena di titanio o d'ambra (1 energia)" },
   ];
   const BI = {}; BLD.forEach((d) => (BI[d.id] = d));
   // the camps: the first zone of each planet after Vesper, near the ship
@@ -87,17 +93,65 @@
   // standing on the upper floor?
   const upstairs = () => P.y > heightAt(P.x, P.z) + 1.6 && roofTop(P.x, P.z) !== null;
   // what can go up there: the small machines and the furniture
-  const UPOK = { turret: 1, frost: 1, laser: 1, lamp: 1, flag: 1, plant: 1, table: 1, crates: 1, solar: 1, batt: 1, radar: 1, bed: 1, trap: 1 };
+  const UPOK = { turret: 1, frost: 1, laser: 1, lamp: 1, flag: 1, plant: 1, table: 1, crates: 1, solar: 1, batt: 1, radar: 1, bed: 1, trap: 1, rug: 1, flamp: 1, paint: 1 };
   // comfort: the furniture of Vesper's base (any planet: it is how well you rest at home)
-  const CMF = [{ n: 8, name: "accogliente", give: "+15 di salute massima" }, { n: 16, name: "una casa", give: "l'ossigeno su Vesper dura un quarto in più" }, { n: 26, name: "casa dolce casa", give: "vicino all'arredo la salute torna da sola" }];
-  let cmfArr = null, cmfN = 0;
+  const CMF = [{ n: 8, name: "accogliente", give: "+15 di salute massima" }, { n: 16, name: "una casa", give: "l'ossigeno su Vesper dura un quarto in più" }, { n: 26, name: "casa dolce casa", give: "vicino all'arredo la salute torna da sola" }, { n: 40, name: "una dimora da maestro", give: "ogni mattina, dopo una notte nella branda, ORA ti lascia 5 cristalli ◆" }];
+  let cmfArr = null, cmfN = 0, cmfTro = -1;
   function comfort() {
-    const list = OW.base || []; if (list === cmfArr) return cmfN; cmfArr = list;
+    const list = OW.base || [], nt = trophies().length; if (list === cmfArr && nt === cmfTro) return cmfN; cmfArr = list; cmfTro = nt;
     const n = {}; for (const o of list) n[o.t] = (n[o.t] || 0) + 1;
-    let c = 0; for (const id of ["door", "flag", "bed", "table", "crates", "plant"]) if (n[id]) c += 2 + Math.min(4, n[id]);
-    c += Math.min(4, n.lamp || 0) + 2 * Math.min(2, n.green || 0) + Math.floor(Math.min(8, n.roof || 0) / 2) + (n.stairs ? 1 : 0);
+    let c = 0; for (const id of ["door", "flag", "bed", "table", "crates", "plant", "rug", "flamp", "paint", "troph"]) if (n[id]) c += 2 + Math.min(4, n[id]);
+    c += Math.min(4, n.lamp || 0) + 2 * Math.min(2, n.green || 0) + Math.floor(Math.min(8, n.roof || 0) / 2) + (n.stairs ? 1 : 0) + (n.ant ? 2 : 0);
+    if (n.troph) c += Math.min(TRO_MAX, nt); // each trophy in the case
     return (cmfN = c);
   }
+  // ---------- the trophies: the missions of Vesper, the events of the open planet, the bosses of the planets left behind ----------
+  // the missions come from OW.done, the rest is kept in OW.tro; the case shows up to TRO_MAX of them
+  const TRO_MAX = 8;
+  const TRO_EV = { meteore: "la pioggia di meteoriti", carovana: "la carovana salvata", capsula: "la capsula di ORA" };
+  const BOSSN = ["la Madre dello Sciame", "il Leviatano", "il Nembo", "il Gorgo"];
+  const PLCOL = [[1, 0.72, 0.5], [0.5, 0.94, 1], [0.72, 0.66, 1], [0.72, 0.88, 0.38], [0.6, 0.85, 1]];
+  function trophies() {
+    const o = [];
+    for (let q = 0; q <= 3; q++) if (OW.done.includes(q)) o.push({ id: "m" + q, name: ZONES[q].name, k: "piece", q });
+    for (const id of OW.tro || []) {
+      if (TRO_EV[id]) o.push({ id, name: TRO_EV[id], k: "ev" });
+      else if (/^boss\d$/.test(id)) { const i = +id[4]; o.push({ id, name: BOSSN[i] || "un boss", k: "boss", q: i }); }
+    }
+    return o;
+  }
+  function addTrophy(id) {
+    OW.tro = OW.tro || []; if (OW.tro.includes(id)) return;
+    OW.tro.push(id); const t = trophies().find((q) => q.id === id);
+    if (t && Z.open) { SND.rare(); say(`Un trofeo nuovo per la bacheca: ${t.name}.${built.some((b) => b.d.id === "troph") ? "" : " Costruisci la bacheca dei trofei per metterlo in mostra."}`); zoneSave({}); }
+  }
+  // ---------- ORA's antenna: talk to ORA for a tip; once a day a report from orbit pins a rare vein on the map ----------
+  function oraTips() {
+    const o = [];
+    if (EV.k) o.push(EV.k === "meteore" ? "Sta piovendo dal cielo: guarda i cerchi rossi a terra e spostati in fretta." : EV.k === "carovana" ? "La carovana è in cammino: resta vicino ai brucatori e tieni lontano lo sciame." : "La capsula è giù: segui il segno arancione sulla bussola.");
+    const nx = nextSite(); if (nx && nx.z <= 3) o.push(`Il prossimo segnale viene da ${ZONES[nx.z].name}, a ${siteDir(nx.z)}.`);
+    if (built.some((b) => b.d.use && !b.on)) o.push("Alcune macchine sono spente: l'energia non basta. Un generatore o qualche pannello in più le riaccende.");
+    const e = era() + 1, miss = ERE[e] ? eraNeeds(e).filter((q) => !q.ok) : [];
+    if (miss.length) o.push(`Per l'era ${ERE[e].name} manca ancora: ${miss.map((q) => q.txt).join(", ")}.`);
+    else if (ERE[e]) o.push(`La base è pronta per l'era ${ERE[e].name}: dal menu BASE si paga ${costStr(ERE[e].cost)}.`);
+    const ck = cmfTier(); if (CMF[ck]) o.push(`La casa ha comodità ${comfort()}. A ${CMF[ck].n}: ${CMF[ck].give}. Conta l'arredo di tipi diversi.`);
+    const got = OW.tro || [], ev = Object.keys(TRO_EV).filter((k) => !got.includes(k));
+    if (ev.length) o.push(`Nella bacheca manca il trofeo per ${TRO_EV[ev[0]]}: ${{ meteore: "resisti fino alla fine a una pioggia di meteoriti, di notte", carovana: "porta a destinazione almeno quattro brucatori della carovana", capsula: "apri una capsula di rifornimento" }[ev[0]]}.`);
+    if (!o.length) o.push("Qui va tutto bene. Riposati, ogni tanto: la branda ti aspetta.");
+    return o;
+  }
+  function oraTalk(b) {
+    if (!b.on) { say("L'antenna è spenta: non c'è energia per lei. Aggiungi un generatore o un pannello.", true); return; }
+    const day = Math.floor(OW.day); let rep = "";
+    if (OW.antDay !== day) {
+      let best = null, bd = 1e9; for (const v of veins) { if (v.hp <= 0 || (v.m !== MI.ti && v.m !== MI.am)) continue; const d = Math.hypot(v.x - P.x, v.z - P.z); if (d > 8 && d < bd) { bd = d; best = v; } }
+      if (best) { OW.antDay = day; MAP.pin = { x: best.x, z: best.z }; rep = `Rapporto dall'orbita: c'è una vena di ${MIN[best.m].name} a ${Math.round(bd)} metri, verso ${dirName(best.x - P.x, best.z - P.z)}. L'ho segnata sulla mappa. `; }
+    }
+    const tips = oraTips(); OW.oraK = ((OW.oraK || 0) + 1) % tips.length;
+    SND.beacon(); b.talk = 1.2; say(rep + tips[OW.oraK], true);
+  }
+  // the planets seen so far, for the picture: Vesper, then one more for each planet reached
+  const planetsSeen = () => Math.max(1, PLANETS.indexOf(planetOf(ZI)) + 1);
   const cmfTier = () => { const c = comfort(); let k = 0; for (const t of CMF) if (c >= t.n) k++; return k; };
   // ---------- the eras of the base: from the first shelter to a master base (OW.era, 0 to 4) ----------
   // maxL: the highest level of the machines in that era; need: what the base must have to move on; cost: to move on
@@ -105,8 +159,8 @@
     { name: "Primordiale", maxL: 2 },
     { name: "Avamposto", maxL: 3, need: { mach: 8, cmf: 8, miss: 2 }, cost: { cr: 10, fe: 10, cu: 6 }, give: "le macchine arrivano al livello III" },
     { name: "Colonia", maxL: 4, need: { mach: 14, lvl: [4, 2], cmf: 16, miss: 3 }, cost: { cr: 25, ti: 4, am: 4 }, give: "le macchine arrivano al livello IV" },
-    { name: "Città", maxL: 5, need: { mach: 20, lvl: [6, 3], cmf: 26, miss: 5 }, cost: { cr: 50, ti: 8, am: 8 }, give: "le macchine arrivano al livello V" },
-    { name: "Maestra", maxL: 5, need: { mach: 26, lvl: [8, 4], cmf: 32, camps: 2 }, cost: { cr: 100, ti: 12, am: 12 }, give: "+15 di salute massima e lo zaino tiene 20 in più di ogni minerale" },
+    { name: "Città", maxL: 5, need: { mach: 20, lvl: [6, 3], cmf: 26, miss: 4 }, cost: { cr: 50, ti: 8, am: 8 }, give: "le macchine arrivano al livello V" },
+    { name: "Maestra", maxL: 5, need: { mach: 26, lvl: [8, 4], cmf: 32, tro: 6 }, cost: { cr: 100, ti: 12, am: 12 }, give: "+15 di salute massima e lo zaino tiene 20 in più di ogni minerale" },
   ];
   const era = () => Math.min(ERE.length - 1, OW.era || 0);
   const maxLv = () => ERE[era()].maxL;
@@ -121,7 +175,7 @@
     if (n.lvl) { const k = mach.filter((b) => b.l >= n.lvl[1]).length; out.push({ txt: `${n.lvl[0]} macchine al livello ${ROMAN[n.lvl[1] - 1]} o più (${k})`, ok: k >= n.lvl[0] }); }
     if (n.cmf) out.push({ txt: `comodità ${n.cmf} (${comfort()})`, ok: comfort() >= n.cmf });
     if (n.miss) { const k = OW.done.filter((q) => q >= 0 && q <= 4).length; out.push({ txt: `${n.miss} missioni di Vesper compiute (${k})`, ok: k >= n.miss }); }
-    if (n.camps) { const k = Object.values(OW.camps || {}).filter((l) => l.length >= 5).length; out.push({ txt: `un campo di almeno 5 pezzi su ${n.camps} altri pianeti (${k})`, ok: k >= n.camps }); }
+    if (n.tro) { const k = built.some((b) => b.d.id === "troph") ? Math.min(TRO_MAX, trophies().length) : 0; out.push({ txt: `${n.tro} trofei nella bacheca (${k})`, ok: k >= n.tro }); }
     return out;
   }
   function advanceEra() {
@@ -188,7 +242,7 @@
     const near = nearestBuilt(4), upg = near && nextLv(near) ? near : null, uc = upg && lvCost(upg.d, upg.l + 1), upOk = upg && upg.l + 1 <= maxLv();
     const en = era() + 1, E = ERE[en], need = Z.open && E ? eraNeeds(en) : [], eraOk = need.length && need.every((q) => q.ok) && has(E.cost);
     const eraBox = Z.open ? `<p class="muted">Era della base: <b>${ERE[era()].name}</b> (macchine fino al livello ${ROMAN[maxLv() - 1]})${E ? ` · per l'era ${E.name}: ${need.map((q) => (q.ok ? "✓ " : "✗ ") + q.txt).join(", ")}; costa ${costStr(E.cost)}` : " · l'ultima era"}</p>${E ? `<div class="upgs"><button type="button" class="upg" style="grid-column: 1 / -1" data-era ${eraOk ? "" : "disabled"}>AVANZA ALL'ERA ${E.name.toUpperCase()}<span>${E.give} · ${costStr(E.cost)}</span></button></div>` : ""}` : "";
-    const ck = cmfTier(), cnext = CMF[ck], cmf = Z.open ? `<p class="muted">Comodità della casa: <b>${comfort()}</b>${ck ? ` · ${CMF[ck - 1].name}: ${CMF.slice(0, ck).map((t) => t.give).join(", ")}` : ""}${cnext ? ` · a ${cnext.n}: ${cnext.give} (arredo di tipi diversi, lampioni, serre, solai)` : ""}</p>` : "";
+    const ck = cmfTier(), cnext = CMF[ck], cmf = Z.open ? `<p class="muted">Comodità della casa: <b>${comfort()}</b>${ck ? ` · ${CMF[ck - 1].name}: ${CMF.slice(0, ck).map((t) => t.give).join(", ")}` : ""}${cnext ? ` · a ${cnext.n}: ${cnext.give} (arredo di tipi diversi, lampioni, serre, solai, trofei in bacheca)` : ""}</p>` : "";
     showOverlay(`<h2>${Z.open ? "BASE" : "CAMPO SU " + campZ().toUpperCase()}</h2><p class="muted">${Z.open ? `Nello zaino: ${inv} (al massimo ${cap()} per tipo)` : `Qui si costruisce coi ${inv}`}</p><p class="muted">Energia: ${energy.make} prodotta${energy.bat ? `, ${energy.bat} dalle batterie` : ""}, ${energy.use} usata${OWDAY < 0.5 ? " · di notte i pannelli non vanno" : ""}${batts().length ? ` · batterie cariche al ${Math.round(100 * batts().reduce((a, b) => a + b.ch, 0) / batts().length)}%` : ""}</p>${cmf}
       ${eraBox}${rovMenu()}${upg ? `<div class="upgs"><button type="button" class="upg" style="grid-column: 1 / -1" data-upgrade ${upOk && has(uc) ? "" : "disabled"}>MIGLIORA ${upg.d.name.toUpperCase()} · LIVELLO ${ROMAN[upg.l]}<span>${upOk ? nextLv(upg).txt : "serve l'era " + ERE[eraFor(upg.l + 1)].name} · ${costStr(uc)}</span></button></div>` : ""}
       <div class="upgs">${items}</div>
@@ -234,7 +288,7 @@
       if (!has(costOf(d))) no(Z.open ? "mancano minerali" : "mancano cristalli");
       else if (!UPOK[d.id]) no("lassù vanno solo torrette, macchine piccole e arredo");
       else if (top === null || Math.abs(top - P.y) > 0.5) no("serve il solaio sotto");
-      else if (built.some((b) => b.u !== undefined && Math.hypot(b.x - x, b.z - z) < (b.d.r || 0.3) + (d.r || 0.3) - 0.05)) no("qui c'è già qualcosa");
+      else if (built.some((b) => b.u !== undefined && !b.d.under === !d.under && Math.hypot(b.x - x, b.z - z) < (b.d.r || 0.3) + (d.r || 0.3) - 0.05)) no("qui c'è già qualcosa");
       else if (!d.flat && Math.hypot(P.x - x, P.z - z) < (d.r || 0.3) + 0.6) no("ti stai sopra");
       return;
     }
@@ -243,7 +297,7 @@
     else if (Math.hypot(x - Z.ship[0], z - Z.ship[1]) < 6.5) no("troppo vicino alla navetta");
     else if (!Z.open && Math.hypot(x - Z.ship[0], z - Z.ship[1]) > 40) no("il campo va vicino alla navetta");
     else if ((Z.sites || []).some((st) => Math.hypot(x - st.x, z - st.zz) < 8) || beacons.some((b) => Math.hypot(x - b.x, z - b.z) < 2.2)) no("qui c'è già qualcosa");
-    else if (d.id === "floor" || d.id === "roof" ? built.some((b) => b.d === d && Math.abs(b.x - x) < 1.5 && Math.abs(b.z - z) < 1.5) : built.some((b) => b.d.id !== "floor" && b.d.id !== "roof" && b.u === undefined && Math.hypot(b.x - x, b.z - z) < (b.d.r || 0.3) + (d.r || 0.3) - 0.05)) no("qui c'è già qualcosa");
+    else if (d.id === "floor" || d.id === "roof" ? built.some((b) => b.d === d && Math.abs(b.x - x) < 1.5 && Math.abs(b.z - z) < 1.5) : built.some((b) => b.d.id !== "floor" && b.d.id !== "roof" && b.u === undefined && !b.d.under === !d.under && Math.hypot(b.x - x, b.z - z) < (b.d.r || 0.3) + (d.r || 0.3) - 0.05)) no("qui c'è già qualcosa");
     else if (d.id === "stairs" && roofTop(x, z) !== null) no("la scala va accanto al solaio, non sotto");
     else if (d.id !== "floor" && !d.flat && Math.hypot(P.x - x, P.z - z) < (d.r || 0.3) + 0.6) no("ti stai sopra");
     else if (d.vein && !veins.some((v) => v.hp > 0 && Math.hypot(v.x - x, v.z - z) < 4.5)) no("serve una vena qui accanto");
@@ -298,6 +352,7 @@
         for (const c of b.leaf) c.on = b.open < 0.5;
       }
       if (d.id === "plant" && night) light(b.x, y + 1.2, b.z, 4, 1.0, 0.45, 0.9);
+      if (d.id === "flamp" && night) light(b.x, y + 1.5, b.z, 6, 1.5, 1.05, 0.6);
       if (d.id === "lamp" && night) light(b.x + Math.sin(b.r * Math.PI / 2) * 0.5, y + 2.8, b.z + Math.cos(b.r * Math.PI / 2) * 0.5, 11, 1.5, 1.25, 0.8);
       if (!b.on && d.use) continue;
       if (d.id === "refin" && b.t > S.every) {

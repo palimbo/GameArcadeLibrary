@@ -56,7 +56,7 @@
         if (R() < 0.6) addPickup("met", m.x, m.z, null, R() < 0.6 ? MI.ti : MI.am);
       }
       EV.meteors = EV.meteors.filter((m) => m.t < 3.5);
-      if (EV.t > 38) endEvent("La pioggia di meteoriti è finita. Se trovi dei frammenti luminosi a terra, raccoglili.");
+      if (EV.t > 38) { endEvent("La pioggia di meteoriti è finita. Se trovi dei frammenti luminosi a terra, raccoglili."); addTrophy("meteore"); }
     } else if (EV.k === "carovana") {
       const alive = EV.herd.filter((g) => g.hp > 0);
       if (!alive.length) { endEvent("La carovana non ce l'ha fatta: lo sciame l'ha dispersa."); return; }
@@ -76,7 +76,7 @@
       if (arrived >= Math.ceil(alive.length * 0.7) || EV.t > 150) {
         const n = EV.t > 150 ? Math.floor(alive.length / 2) : alive.length, cr = n * 6;
         cur += cr; if (n) { evMin(["fe", "cu", "qz", "ic"][(R() * 4) | 0], n * 2); addScore(80 * n); SND.piece(); }
-        endEvent(n ? `La carovana è arrivata: ${n} brucatori su 7. Ti lasciano ${cr} cristalli ◆ e un po' di minerali scavati lungo la strada.` : "La carovana si è dispersa.");
+        endEvent(n ? `La carovana è arrivata: ${n} brucatori su 7. Ti lasciano ${cr} cristalli ◆ e un po' di minerali scavati lungo la strada.` : "La carovana si è dispersa."); if (n >= 4) addTrophy("carovana");
       }
     } else if (EV.k === "capsula") {
       EOBJ.on = !EV.open; EOBJ.x = EV.x; EOBJ.z = EV.z;
@@ -97,7 +97,7 @@
     EV.open = true; EV.openT = EV.t; const a = evMin("ti", 2), b = evMin(["cu", "qz", "ic"][(R() * 3) | 0], 5); cur += 15;
     P.gren = grenMax(); P.hp = maxHp(); SND.piece(); addScore(300, EV.x, heightAt(EV.x, EV.z) + 2, EV.z);
     burst(EV.x, heightAt(EV.x, EV.z) + 1.2, EV.z, 40, 4, 1, 0.4, [1, 0.85, 0.4], 1, -1);
-    say(`Capsula aperta: 15 cristalli ◆, ${a ? a + " titanio, " : ""}${b} minerali, granate e salute al massimo.`, true); zoneSave({});
+    say(`Capsula aperta: 15 cristalli ◆, ${a ? a + " titanio, " : ""}${b} minerali, granate e salute al massimo.`, true); zoneSave({}); addTrophy("capsula");
   }
   function drawEvents(t) {
     if (!Z.open || !EV.k) return;

@@ -139,6 +139,7 @@
     state = "end"; keysUp(); if (document.pointerLockElement) document.exitPointerLock();
     const record = saveRecord();
     const pl = planetOf(ZI), next = PLANETS[PLANETS.indexOf(pl) + 1];
+    { const id = "boss" + PLANETS.indexOf(pl); OW.tro = OW.tro || []; if (!OW.tro.includes(id)) OW.tro.push(id); } // a trophy for the case
     if (!next) {
       unstore(SAVE_KEY);
       menu = () => showOverlay(

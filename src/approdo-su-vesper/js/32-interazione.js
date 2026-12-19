@@ -10,7 +10,7 @@
     for (const r of rods) if (!r.full && !r.on && r.cool <= 0) test(r.x, r.z, "rod", r);
     for (const q of anchors) if (!q.on && !(q.wall && q.wall.on)) test(q.x, q.z, "anchor", q);
     for (const q of shells) if (!q.open) { const d = Math.hypot(P.x - q.x, P.z - q.z) - 1.2; if (d < bd) { bd = d; best = { kind: "shell", o: q }; } }
-    if (Z.open) for (const b of built) if (b.d.id === "tele") test(b.x, b.z, "tele", b); else if (b.d.id === "bed") test(b.x, b.z, "bed", b);
+    if (Z.open) for (const b of built) if (b.d.id === "tele") test(b.x, b.z, "tele", b); else if (b.d.id === "bed") test(b.x, b.z, "bed", b); else if (b.d.id === "ant") test(b.x, b.z, "ant", b);
     if (Z.open) for (const st of Z.sites) { const d = Math.hypot(P.x - st.x, P.z - st.zz); if (d < 5 && d < bd + 2.2) { bd = d - 2.2; best = { kind: "site", o: st }; } }
     if (Z.open && EV.k === "capsula" && EV.landed && !EV.open) test(EV.x, EV.z, "capsule", EV);
     if (Z.open && ROV.here) { if (ROV.on) return { kind: "roverOut", o: ROV }; const d = Math.hypot(P.x - ROV.x, P.z - ROV.z) - 1.2; if (d < bd) { bd = d; best = { kind: "rover", o: ROV }; } }
@@ -30,6 +30,7 @@
     if (a.kind === "rover") return "Sali sul rover";
     if (a.kind === "capsule") return capsuleGuard() ? "Capsula: prima via lo sciame" : "Apri la capsula";
     if (a.kind === "roverOut") return "Scendi dal rover";
+    if (a.kind === "ant") return a.o.on ? "Parla con ORA" : "Antenna spenta: serve energia";
     if (a.kind === "bed") return OWDAY < 0.5 ? "Dormi fino al mattino" : "Branda (si dorme di notte)";
     if (a.kind === "site") { const nx = nextSite(); return OW.done.includes(a.o.z) ? "Missione già compiuta" : nx === a.o ? "Entra: " + ZONES[a.o.z].name : "Prima: " + (nx ? ZONES[nx.z].name : ""); }
     return "";
@@ -68,12 +69,14 @@
     } else if (a.kind === "rover") { enterRover();
     } else if (a.kind === "roverOut") { leaveRover();
     } else if (a.kind === "tele") { openTele(a.o);
+    } else if (a.kind === "ant") { oraTalk(a.o);
     } else if (a.kind === "bed") {
       if (OWDAY >= 0.5) { say("È giorno: non hai sonno. Torna qui quando fa buio.", true); return; }
       if (EN.some((e) => e.on && !e.dead && e.type !== "nest" && Math.hypot(e.x - P.x, e.z - P.z) < 18)) { say("Non si dorme con lo sciame qui intorno!", true); return; }
       OW.day = Math.floor(OW.day) + 1.07; P.hp = maxHp(); P.o2 = 100; P.gren = grenMax();
       for (const e of EN) if (e.on && !e.dead && e.type !== "nest" && Math.hypot(e.x - P.x, e.z - P.z) > 20) e.on = false;
-      say("Buongiorno! Hai dormito fino all'alba: salute e ossigeno al massimo, viaggio salvato.", true); zoneSave({});
+      const gift = cmfTier() >= 4 ? 5 : 0; cur += gift;
+      say(`Buongiorno! Hai dormito fino all'alba: salute e ossigeno al massimo, viaggio salvato.${gift ? " Sul tavolo ORA ti ha lasciato 5 cristalli ◆." : ""}`, true); zoneSave({});
     } else if (a.kind === "site") {
       const st = a.o;
       if (OW.done.includes(st.z)) say("Qui hai già finito: il pezzo è a bordo.", true);
