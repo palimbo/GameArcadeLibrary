@@ -48,6 +48,8 @@
   const costOf = (d) => { if (Z.open || d.cost.cr) return d.cost; let n = 0; for (const k in d.cost) n += d.cost[k]; return { cr: Math.max(1, Math.ceil(n * 0.6)) }; };
   const haveOf = (k) => (k === "cr" ? cur : OW.inv[k] || 0);
   function pay(cost, k2 = 1) { for (const k in cost) { const n = k2 < 0 ? -Math.floor(cost[k] / 2) : cost[k]; if (k === "cr") cur -= n; else OW.inv[k] = Math.min(k2 < 0 ? cap() + 20 : 1e9, (OW.inv[k] || 0) - n); } }
+  // how much it is day on the open planet (0 night, 1 day): day from 0 to 0.66 of OW.day, then night
+  const dayAt = (d) => { const t = ((d % 1) + 1) % 1; return smooth(0.0, 0.06, t) * (1 - smooth(0.62, 0.7, t)); };
   let baseSaveT = 10, built = [], placing = null, placeR = 0, placeReq = false, prevFire = false, energy = { make: 0, use: 0 }, OWDAY = 1, raidT = 200;
   const GH = { x: 0, z: 0, ok: false, why: "", y: 0 };
   const cap = () => CAP + built.reduce((a, b) => a + (b.d.id === "store" ? (lv2(b) ? 40 : 20) : 0), 0);
@@ -219,6 +221,7 @@
   function updateBase(dt) {
     prevFire = IN.fire;
     if (!baseZ()) return;
+    if (Z.open) OWDAY = dayAt(OW.day); // here too, not only when drawing, so the base works the same without frames
     let make = 0, use = 0, need = 0, bat = 0;
     for (const b of built) if (b.d.en && (!b.d.day || !Z.open || OWDAY > 0.5)) make += enOf(b);
     for (const b of built) if (b.d.use) need += b.d.use;

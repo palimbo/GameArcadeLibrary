@@ -125,7 +125,7 @@
   const DAY = 360; // seconds for a whole day
   function owSky() {
     const w = bioW(P.x, P.z); let bk = 0; for (let k = 1; k < 5; k++) if (w[k] > w[bk]) bk = k; AZ = BIO[bk].z;
-    const t = ((OW.day % 1) + 1) % 1, dayK = smooth(0.0, 0.06, t) * (1 - smooth(0.62, 0.7, t)), nk = 1 - dayK; // day from 0 to 0.66, then night
+    const t = ((OW.day % 1) + 1) % 1, dayK = dayAt(OW.day), nk = 1 - dayK; // day from 0 to 0.66, then night
     OWDAY = dayK;
     const mixP = (key, k) => { let c = [0, 0, 0]; for (let i = 0; i < 5; i++) { if (w[i] < 0.01) continue; const q = hex(OWP[i][key], OWP[i][key + "K"] || 1); c[0] += q[0] * w[i]; c[1] += q[1] * w[i]; c[2] += q[2] * w[i]; } const n = hex(OWN[key], OWN[key + "K"] || 1); return [lerp(c[0], n[0], k), lerp(c[1], n[1], k), lerp(c[2], n[2], k)]; };
     C3.skyTop = mixP("skyTop", nk); C3.fog = mixP("fog", nk); C3.fogSun = mixP("fogSun", nk); C3.skyAmb = mixP("skyAmb", nk); C3.gndAmb = mixP("gndAmb", nk);
