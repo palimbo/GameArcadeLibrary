@@ -59,6 +59,13 @@ L'utente ha scelto questo ordine (dicembre 2026).
 3. **Una base che cresce** (fatta, vedi «Fatte»). Livelli per ogni oggetto (torretta II, generatore II), un secondo piano con scale e tetti, e un punteggio di comodità della base che dà dei bonus.
 4. **Più arredo** (la prossima). Trofei dei boss da appendere, tappeti, lampade, quadri dei pianeti e un'antenna per parlare con ORA.
 
+### E. Le ere e i veicoli (proposte di dicembre 2026, ordine da scegliere)
+
+1. **Le ere della base.** Cinque ere: Primordiale, Avamposto, Colonia, Città, Maestra. Si sale con dei requisiti (comodità, macchine, missioni fatte); ogni era alza il livello massimo delle macchine (fino al V), sblocca pezzi nuovi e cambia l'aspetto della base (dal metallo grezzo alle cupole luminose). Gli attacchi dello sciame crescono con l'era. Gli effetti delle macchine vanno in una tabella per livello.
+2. **Il rover che migliora.** Al garage: motore, gomme da terreno, corazza, faro, torretta montata e il NOS, una barra che si ricarica guidando e dà una spinta forte (traversate e sciame investito). Le migliorie si legano alle ere.
+3. **Il codice.** Il gioco in file separati sotto `src/`, uniti da uno script nell'unico `index.html`; le prove nel browser (scala, rover, campi, miglioramenti) salvate in uno script da lanciare prima di ogni pull request.
+4. **Altro per il gioco.** Un diario della base che dice cosa si sblocca dopo; costi bilanciati con partite simulate; eventi sul pianeta aperto (pioggia di meteoriti, carovane di brucatori).
+
 ## Fatte
 
 - Astronauta, creature, oggetti e scenografia modellati in Blender (pull request 5, 6, 7 e 8).
