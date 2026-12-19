@@ -32,7 +32,7 @@ node tools/vesper-modelli/impacchetta.mjs astro visor lamp gun swarm armor weak 
   rock0 rock1 rock2 rock3 crys0 crys1 tube shroomS shroomC mush fern bulb stal colB colS colT colX wall block gate tree vein0 vein1 \
   b_floor b_wall b_lamp b_solar b_gen b_store b_refin b_bench b_extr b_green b_turret b_turretH b_radar b_radarD b_tele b_flag \
   b_door b_doorP b_bed b_table b_crates b_plant b_batt b_battL b_pen b_shop b_frost b_frostH b_laser b_laserH b_trap \
-  b_garage b_rover b_wheel b_stilt b_tide b_brod b_filter b_still b_wanchor b_wind b_windR b_roof b_stairs b_lvl grazer jelly \
+  b_garage b_rover b_wheel b_stilt b_tide b_brod b_filter b_still b_wanchor b_wind b_windR b_roof b_stairs b_lvl b_eraS b_eraT grazer jelly \
   crab eelH eelS levH levS levG levC kelp coral0 coral1 palm shellB shellL \
   beetle spark rod rodC shelter spire coilT plate puff nemC \
   plantH plantS toad bulb pod deadT reeds lily spore log gorH gorJ gorS \

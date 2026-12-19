@@ -185,6 +185,7 @@
     if ((el = q("[data-build]"))) { chooseBuild(el.dataset.build); return; }
     if (q("[data-dismantle]")) { dismantle(); return; }
     if (q("[data-upgrade]")) { upgrade(); return; }
+    if (q("[data-era]")) { advanceEra(); return; }
     if ((el = q("[data-tp]"))) { teleport(+el.dataset.tp); return; }
     if (q("[data-next]")) { nextZone(); return; }
     if (q("[data-worlds]")) { showWorlds(); return; }

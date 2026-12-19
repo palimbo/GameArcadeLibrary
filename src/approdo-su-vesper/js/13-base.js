@@ -52,28 +52,29 @@
   const dayAt = (d) => { const t = ((d % 1) + 1) % 1; return smooth(0.0, 0.06, t) * (1 - smooth(0.62, 0.7, t)); };
   let baseSaveT = 10, built = [], placing = null, placeR = 0, placeReq = false, prevFire = false, energy = { make: 0, use: 0 }, OWDAY = 1, raidT = 200;
   const GH = { x: 0, z: 0, ok: false, why: "", y: 0 };
-  const cap = () => CAP + built.reduce((a, b) => a + (b.d.id === "store" ? lvOf(b).cap : 0), 0);
+  const cap = () => CAP + (era() >= 4 ? 20 : 0) + built.reduce((a, b) => a + (b.d.id === "store" ? lvOf(b).cap : 0), 0);
   const has = (cost) => Object.keys(cost).every((k) => haveOf(k) >= cost[k]);
   const costStr = (cost) => Object.keys(cost).map((k) => (k === "cr" ? `${cost[k]} ◆` : `${cost[k]} ${MIN[MI[k]].name}`)).join(", ");
   // ---------- the base that grows: the levels of the machines, the upper floor, the comfort ----------
   // the levels of the machines: one entry per level (I, II, ...), with the numbers updateBase, cap and the energy use;
   // "txt" says what that level adds, for the menu. A machine without an entry has no levels.
-  const EN3 = [{ en: 3 }, { en: 5, txt: "+5 energia invece di +3" }];
+  const EN3 = [{ en: 3 }, { en: 5, txt: "+5 energia invece di +3" }, { en: 6, txt: "+6 energia" }, { en: 7, txt: "+7 energia" }, { en: 9, txt: "+9 energia" }];
   const MLV = {
-    turret: [{ range: 17, cd: 0.55, dmg: 12 }, { range: 17, cd: 0.38, dmg: 17, txt: "spara più spesso e fa più male" }],
-    frost: [{ range: 11, slow: 0.4, dmg: 4 }, { range: 15, slow: 0.25, dmg: 6, txt: "rallenta di più, e fino a 15 metri" }],
-    laser: [{ range: 24, dmg: 2.6 }, { range: 30, dmg: 3.9, txt: "brucia la metà in più, e arriva a 30 metri" }],
-    trap: [{ cd: 5, dmg: 22 }, { cd: 3, dmg: 35, txt: "scossa più forte, si ricarica in 3 secondi" }],
-    gen: [{ en: 4 }, { en: 7, txt: "+7 energia invece di +4" }],
-    solar: [{ en: 2 }, { en: 3, txt: "+3 energia invece di +2" }],
-    batt: [{ out: 3 }, { out: 5, txt: "ne dà fino a 5 invece di 3" }],
-    extr: [{ every: 20 }, { every: 12, txt: "estrae ogni 12 secondi invece di 20" }],
-    refin: [{ every: 15 }, { every: 10, txt: "un cristallo ogni 10 secondi invece di 15" }],
-    green: [{ hp: 5, o2: 30 }, { hp: 10, o2: 60, txt: "ricarica ossigeno e salute il doppio più in fretta" }],
-    store: [{ cap: 20 }, { cap: 40, txt: "40 in più invece di 20" }],
+    turret: [{ range: 17, cd: 0.55, dmg: 12 }, { range: 17, cd: 0.38, dmg: 17, txt: "spara più spesso e fa più male" }, { range: 19, cd: 0.3, dmg: 22, txt: "colpi più fitti, e fino a 19 metri" }, { range: 21, cd: 0.25, dmg: 28, txt: "colpi più forti, e fino a 21 metri" }, { range: 23, cd: 0.2, dmg: 36, txt: "la torretta migliore: fino a 23 metri" }],
+    frost: [{ range: 11, slow: 0.4, dmg: 4 }, { range: 15, slow: 0.25, dmg: 6, txt: "rallenta di più, e fino a 15 metri" }, { range: 17, slow: 0.2, dmg: 8, txt: "gela fino a 17 metri" }, { range: 19, slow: 0.15, dmg: 10, txt: "gela fino a 19 metri, quasi li ferma" }, { range: 21, slow: 0.1, dmg: 13, txt: "gela fino a 21 metri" }],
+    laser: [{ range: 24, dmg: 2.6 }, { range: 30, dmg: 3.9, txt: "brucia la metà in più, e arriva a 30 metri" }, { range: 33, dmg: 5.2, txt: "brucia di più, e arriva a 33 metri" }, { range: 36, dmg: 6.5, txt: "brucia di più, e arriva a 36 metri" }, { range: 40, dmg: 8.5, txt: "il raggio più forte, fino a 40 metri" }],
+    trap: [{ cd: 5, dmg: 22 }, { cd: 3, dmg: 35, txt: "scossa più forte, si ricarica in 3 secondi" }, { cd: 2.5, dmg: 50, txt: "scossa più forte, si ricarica in 2,5 secondi" }, { cd: 2, dmg: 65, txt: "scossa più forte, si ricarica in 2 secondi" }, { cd: 1.5, dmg: 85, txt: "la scossa più forte, ogni secondo e mezzo" }],
+    gen: [{ en: 4 }, { en: 7, txt: "+7 energia invece di +4" }, { en: 9, txt: "+9 energia" }, { en: 11, txt: "+11 energia" }, { en: 14, txt: "+14 energia" }],
+    solar: [{ en: 2 }, { en: 3, txt: "+3 energia invece di +2" }, { en: 4, txt: "+4 energia di giorno" }, { en: 5, txt: "+5 energia di giorno" }, { en: 6, txt: "+6 energia di giorno" }],
+    batt: [{ out: 3 }, { out: 5, txt: "ne dà fino a 5 invece di 3" }, { out: 6, txt: "ne dà fino a 6" }, { out: 7, txt: "ne dà fino a 7" }, { out: 8, txt: "ne dà fino a 8" }],
+    extr: [{ every: 20 }, { every: 12, txt: "estrae ogni 12 secondi invece di 20" }, { every: 9, txt: "estrae ogni 9 secondi" }, { every: 7, txt: "estrae ogni 7 secondi" }, { every: 5, txt: "estrae ogni 5 secondi" }],
+    refin: [{ every: 15 }, { every: 10, txt: "un cristallo ogni 10 secondi invece di 15" }, { every: 8, txt: "un cristallo ogni 8 secondi" }, { every: 6, txt: "un cristallo ogni 6 secondi" }, { every: 4.5, txt: "un cristallo ogni 4 secondi e mezzo" }],
+    green: [{ hp: 5, o2: 30 }, { hp: 10, o2: 60, txt: "ricarica ossigeno e salute il doppio più in fretta" }, { hp: 14, o2: 80, txt: "ricarica ancora più in fretta" }, { hp: 18, o2: 100, txt: "ricarica ancora più in fretta" }, { hp: 24, o2: 120, txt: "la serra migliore: ricarica in un attimo" }],
+    store: [{ cap: 20 }, { cap: 40, txt: "40 in più invece di 20" }, { cap: 60, txt: "60 in più" }, { cap: 80, txt: "80 in più" }, { cap: 100, txt: "100 in più" }],
     tide: EN3, brod: EN3, still: EN3, wind: EN3,
   };
   const ROMAN = ["I", "II", "III", "IV", "V"], NOLV = {};
+  const LVCOL = [[1.25, 0.95, 0.4], [0.5, 1.2, 1.25], [1.2, 0.55, 1.2], [1.4, 1.35, 1.2]]; // the badge of levels II, III, IV, V
   const lvOf = (b) => { const l = MLV[b.d.id]; return l ? l[Math.min(b.l, l.length) - 1] : NOLV; }; // the numbers of b's level
   const nextLv = (b) => (MLV[b.d.id] && MLV[b.d.id][b.l]) || null; // the next level, if there is one
   const enOf = (b) => (lvOf(b).en !== undefined ? lvOf(b).en : b.d.en);
@@ -98,6 +99,42 @@
     return (cmfN = c);
   }
   const cmfTier = () => { const c = comfort(); let k = 0; for (const t of CMF) if (c >= t.n) k++; return k; };
+  // ---------- the eras of the base: from the first shelter to a master base (OW.era, 0 to 4) ----------
+  // maxL: the highest level of the machines in that era; need: what the base must have to move on; cost: to move on
+  const ERE = [
+    { name: "Primordiale", maxL: 2 },
+    { name: "Avamposto", maxL: 3, need: { mach: 8, cmf: 8, miss: 2 }, cost: { cr: 10, fe: 10, cu: 6 }, give: "le macchine arrivano al livello III" },
+    { name: "Colonia", maxL: 4, need: { mach: 14, lvl: [4, 2], cmf: 16, miss: 3 }, cost: { cr: 25, ti: 4, am: 4 }, give: "le macchine arrivano al livello IV" },
+    { name: "Città", maxL: 5, need: { mach: 20, lvl: [6, 3], cmf: 26, miss: 5 }, cost: { cr: 50, ti: 8, am: 8 }, give: "le macchine arrivano al livello V" },
+    { name: "Maestra", maxL: 5, need: { mach: 26, lvl: [8, 4], cmf: 32, camps: 2 }, cost: { cr: 100, ti: 12, am: 12 }, give: "+15 di salute massima e lo zaino tiene 20 in più di ogni minerale" },
+  ];
+  const era = () => Math.min(ERE.length - 1, OW.era || 0);
+  const maxLv = () => ERE[era()].maxL;
+  const eraFor = (l) => ERE.findIndex((e) => e.maxL >= l); // the first era that allows level l
+  // the machines of the base (no floors, walls, stairs, doors or furniture)
+  const isMachine = (b) => !b.d.deco && !["floor", "wall", "roof", "stairs"].includes(b.d.id);
+  // what the next era asks, each with ok
+  function eraNeeds(e) {
+    const n = ERE[e] && ERE[e].need; if (!n) return [];
+    const out = [], mach = built.filter(isMachine);
+    if (n.mach) out.push({ txt: `${n.mach} macchine (ne hai ${mach.length})`, ok: mach.length >= n.mach });
+    if (n.lvl) { const k = mach.filter((b) => b.l >= n.lvl[1]).length; out.push({ txt: `${n.lvl[0]} macchine al livello ${ROMAN[n.lvl[1] - 1]} o più (${k})`, ok: k >= n.lvl[0] }); }
+    if (n.cmf) out.push({ txt: `comodità ${n.cmf} (${comfort()})`, ok: comfort() >= n.cmf });
+    if (n.miss) { const k = OW.done.filter((q) => q >= 0 && q <= 4).length; out.push({ txt: `${n.miss} missioni di Vesper compiute (${k})`, ok: k >= n.miss }); }
+    if (n.camps) { const k = Object.values(OW.camps || {}).filter((l) => l.length >= 5).length; out.push({ txt: `un campo di almeno 5 pezzi su ${n.camps} altri pianeti (${k})`, ok: k >= n.camps }); }
+    return out;
+  }
+  function advanceEra() {
+    const e = era() + 1, E = ERE[e]; if (!Z.open || !E || !eraNeeds(e).every((q) => q.ok) || !has(E.cost)) return;
+    pay(E.cost); OW.era = e; SND.rare(); addScore(200 * e);
+    const t = eraTower(); if (t) { burst(t.x, t.y + 1.4 * (e + 1), t.z, 60, 6, 1.4, 0.6, [1, 0.85, 0.4], 1, 6); light(t.x, t.y + 3, t.z, 20, 2, 1.6, 0.8); }
+    say(`La base entra nell'era ${E.name}: ${E.give}. La torre della base cresce di un piano.`); saveBase(); zoneSave({}); buildMenu();
+  }
+  // the tower of the base, beside the ship on Vesper: one segment per era
+  function eraTower() { if (!Z.open || !Z.ship) return null; const [sx, sz, yaw] = Z.ship, c = Math.cos(yaw), s2 = Math.sin(yaw), x = sx + c * -4.6 + s2 * 2.4, z = sz - s2 * -4.6 + c * 2.4; return { x, z, y: heightAt(x, z) - 0.1 }; }
+  function startEraTower() { const t = eraTower(); if (t) addCol(t.x, t.z, 0.75, 8); } // the collisions start again with each zone
+  // how the pieces of the base look in each era: a tint, and a glow from the Città on
+  const ERA_LOOK = [[1, 1, 1, 0], [1, 1.01, 1.04, 0], [1.02, 1.04, 1.08, 0.03], [1.05, 1.05, 1.1, 0.07], [1.1, 1.07, 1.0, 0.12]];
   const floorAt = (x, z) => built.some((b) => b.d.id === "floor" && Math.abs(b.x - x) <= 1.05 && Math.abs(b.z - z) <= 1.05);
   const baseY = (d, x, z) => heightAt(x, z) + (d.id !== "floor" && floorAt(x, z) ? 0.12 : 0);
   function addBuilt(o) {
@@ -127,9 +164,10 @@
   function startBase() {
     for (const b of built) for (const c of b.cols) c.on = false;
     built = []; placing = null; ROV.on = false; ROV.here = false;
-    if (!baseZ()) return;
+    if (!baseZ()) { startEraTower(); return; }
     for (const o of baseList()) addBuilt(o);
     if (Z.open) startRover();
+    startEraTower();
   }
   // Vesper's base, or the camp of this planet
   function baseList() { if (Z.open) return (OW.base = OW.base || []); OW.camps = OW.camps || {}; return (OW.camps[ZI] = OW.camps[ZI] || []); }
@@ -147,17 +185,19 @@
       return `<button type="button" class="upg" data-build="${d.id}" ${can ? "" : "disabled"}>${d.name.toUpperCase()}<span>${lock ? "serve il banco di lavoro" : twice ? "l'hai già costruita" : (!Z.open && d.descC) || d.desc} · ${costStr(c)}</span></button>`;
     }).join("");
     const inv = Z.open ? MIN.map((m) => `${m.name} <b>${OW.inv[m.id] || 0}</b>`).join(" · ") : `cristalli <b>◆ ${cur}</b>`;
-    const near = nearestBuilt(4), upg = near && nextLv(near) ? near : null, uc = upg && lvCost(upg.d, upg.l + 1);
+    const near = nearestBuilt(4), upg = near && nextLv(near) ? near : null, uc = upg && lvCost(upg.d, upg.l + 1), upOk = upg && upg.l + 1 <= maxLv();
+    const en = era() + 1, E = ERE[en], need = Z.open && E ? eraNeeds(en) : [], eraOk = need.length && need.every((q) => q.ok) && has(E.cost);
+    const eraBox = Z.open ? `<p class="muted">Era della base: <b>${ERE[era()].name}</b> (macchine fino al livello ${ROMAN[maxLv() - 1]})${E ? ` · per l'era ${E.name}: ${need.map((q) => (q.ok ? "✓ " : "✗ ") + q.txt).join(", ")}; costa ${costStr(E.cost)}` : " · l'ultima era"}</p>${E ? `<div class="upgs"><button type="button" class="upg" style="grid-column: 1 / -1" data-era ${eraOk ? "" : "disabled"}>AVANZA ALL'ERA ${E.name.toUpperCase()}<span>${E.give} · ${costStr(E.cost)}</span></button></div>` : ""}` : "";
     const ck = cmfTier(), cnext = CMF[ck], cmf = Z.open ? `<p class="muted">Comodità della casa: <b>${comfort()}</b>${ck ? ` · ${CMF[ck - 1].name}: ${CMF.slice(0, ck).map((t) => t.give).join(", ")}` : ""}${cnext ? ` · a ${cnext.n}: ${cnext.give} (arredo di tipi diversi, lampioni, serre, solai)` : ""}</p>` : "";
     showOverlay(`<h2>${Z.open ? "BASE" : "CAMPO SU " + campZ().toUpperCase()}</h2><p class="muted">${Z.open ? `Nello zaino: ${inv} (al massimo ${cap()} per tipo)` : `Qui si costruisce coi ${inv}`}</p><p class="muted">Energia: ${energy.make} prodotta${energy.bat ? `, ${energy.bat} dalle batterie` : ""}, ${energy.use} usata${OWDAY < 0.5 ? " · di notte i pannelli non vanno" : ""}${batts().length ? ` · batterie cariche al ${Math.round(100 * batts().reduce((a, b) => a + b.ch, 0) / batts().length)}%` : ""}</p>${cmf}
-      ${upg ? `<div class="upgs"><button type="button" class="upg" style="grid-column: 1 / -1" data-upgrade ${has(uc) ? "" : "disabled"}>MIGLIORA ${upg.d.name.toUpperCase()} · LIVELLO ${ROMAN[upg.l]}<span>${nextLv(upg).txt} · ${costStr(uc)}</span></button></div>` : ""}
+      ${eraBox}${upg ? `<div class="upgs"><button type="button" class="upg" style="grid-column: 1 / -1" data-upgrade ${upOk && has(uc) ? "" : "disabled"}>MIGLIORA ${upg.d.name.toUpperCase()} · LIVELLO ${ROMAN[upg.l]}<span>${upOk ? nextLv(upg).txt : "serve l'era " + ERE[eraFor(upg.l + 1)].name} · ${costStr(uc)}</span></button></div>` : ""}
       <div class="upgs">${items}</div>
       <div class="row">${near ? `<button class="alt" type="button" data-dismantle>SMONTA ${near.d.name.toUpperCase()} (metà dei minerali indietro)</button>` : ""}<button class="start" data-close>TORNA ALL'AVVENTURA</button></div>`, true);
   }
   const batts = () => built.filter((b) => b.d.id === "batt");
   function nearestBuilt(r) { let best = null, bd = r; for (const b of built) { const d = Math.hypot(b.x - P.x, b.z - P.z) + Math.abs((b.top !== undefined ? b.top : yOf(b)) - P.y) * 0.6; if (d < bd) { bd = d; best = b; } } return best; }
   function upgrade() {
-    const b = nearestBuilt(4), n = b && nextLv(b); if (!n) return; const c = lvCost(b.d, b.l + 1); if (!has(c)) return;
+    const b = nearestBuilt(4), n = b && nextLv(b); if (!n || b.l + 1 > maxLv()) return; const c = lvCost(b.d, b.l + 1); if (!has(c)) return;
     pay(c); b.l++; SND.rare(); burst(b.x, yOf(b) + 1.2, b.z, 26, 3.5, 0.8, 0.4, [1, 0.85, 0.4], 1, 3); addScore(40, b.x, yOf(b) + 2.5, b.z);
     say(`${b.d.name} al livello ${ROMAN[b.l - 1]}: ${n.txt}.`); saveBase(); zoneSave({}); buildMenu();
   }
@@ -341,7 +381,7 @@
         raidT = rr(160, 230);
         for (let t = 0; t < 40; t++) {
           const a = R() * TAU, x = Math.cos(a) * 34, z = Math.sin(a) * 34; if (walkAt(x, z) < 3) continue;
-          const id = "raid" + Math.floor(clock), g = { id, x, z, t: machines >= 8 ? { swarm: 4, spit: 1, armor: 1 } : { swarm: 4, spit: 1 } };
+          const id = "raid" + Math.floor(clock), e = era(), g = { id, x, z, t: { swarm: 4 + e, spit: 1 + (e >> 1), armor: (machines >= 8 ? 1 : 0) + Math.max(0, e - 1) } };
           groups[id] = { def: g, active: false, alive: 0, cleared: false }; activateGroup(id);
           say("Lo sciame attacca la base! Arriva da " + dirName(x, z) + ".", true);
           break;
