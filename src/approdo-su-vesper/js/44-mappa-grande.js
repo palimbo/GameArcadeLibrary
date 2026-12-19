@@ -101,6 +101,7 @@
       hc.fillStyle = "#fff"; hc.font = "800 8px system-ui, sans-serif"; hc.fillText(`MAREA ${up ? "▲" : "▼"} ${tk > 0.66 ? "ALTA" : tk < 0.33 ? "BASSA" : ""}`, x + 4, y + 5);
     }
     if (Z.open) { y += 14; bar(x, y, hw, 6, P.o2 / 100, P.o2 < 25 ? (Math.sin(clock * 10) > 0 ? "#ff5a4a" : "#7ad8ff") : "#7ad8ff"); hc.fillStyle = "#fff"; hc.font = "800 8px system-ui, sans-serif"; hc.fillText("OSSIGENO", x + 4, y + 5); }
+    if (ROV.on && rovS("nos")) { y += 14; const k = ROV.nos / rovS("nos").tank; bar(x, y, hw, 6, k, ROV.boost > 0 ? "#ffffff" : "#9ad8ff"); hc.fillStyle = "#fff"; hc.font = "800 8px system-ui, sans-serif"; hc.fillText("NOS", x + 4, y + 5); }
     y += 20;
     for (let i = 0; i < grenMax(); i++) { hc.beginPath(); hc.arc(x + 6 + i * 15, y + 2, 5, 0, TAU); hc.fillStyle = i < P.gren ? "#ffb040" : "rgba(255,255,255,0.18)"; hc.fill(); }
     if (P.dodgeCd > 0) bar(x + grenMax() * 15 + 6, y, 30, 4, 1 - P.dodgeCd / 0.7, "#7ef0d8");
