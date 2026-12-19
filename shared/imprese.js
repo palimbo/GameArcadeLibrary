@@ -9,6 +9,46 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "vetraio-best-": [   // il-vetraio
+      { id: "due-ore", name: "Il sole gira", desc: "con la stessa vetrata, accontenta due richieste di luce a ore diverse della giornata" },
+      { id: "mescolanza", name: "Alchimista del colore", desc: "crea una luce viola o verde sovrapponendo due vetri" },
+      { id: "galleria", name: "Mostra in bottega", desc: "metti 5 vetrate nella galleria" },
+    ],
+    "bandv-best-": [   // bandiere-al-vento
+      { id: "serie15", name: "Mano sicura", desc: "indovina 15 bandiere di fila" },
+      { id: "giro", name: "Giro del mondo", desc: "completa il Giro completo, tutte e cinque le tappe" },
+      { id: "album100", name: "Collezionista", desc: "metti 100 bandiere nell'album" },
+    ],
+    "oremin-best-": [   // ore-e-minuti
+      { id: "serie", name: "Dieci di fila", desc: "rispondi giusto a 10 domande di fila" },
+      { id: "lancette", name: "Mani da orologiaio", desc: "metti 5 ore trascinando le lancette senza sbagliarne nessuna" },
+      { id: "tempo", name: "Il tempo vola", desc: "supera la tappa «Quanto tempo passa?»" },
+    ],
+    "pastic-best-": [   // il-pasticcere
+      { id: "tre-stelle", name: "Capolavoro", desc: "fai una torta da tre stelle piene" },
+      { id: "vetrina", name: "Vetrina piena", desc: "metti 5 torte in vetrina" },
+      { id: "candeline", name: "Tanti auguri", desc: "consegna una torta di compleanno con il numero giusto di candeline, soffiate" },
+    ],
+    "ladroq-best-": [   // ladro-di-quadri
+      { id: "senza-aiuti", name: "Fiuto da segugio", desc: "risolvi un caso intero senza usare aiuti" },
+      { id: "falso-lampo", name: "Occhio da falsario", desc: "smaschera un falso trovando tutti i dettagli sbagliati in meno di 60 secondi, senza aiuti" },
+      { id: "rondine", name: "La Rondine in gabbia", desc: "smaschera il ladro gentiluomo nell'ultimo caso" },
+    ],
+    "farnot-best-": [   // faro-di-notte
+      { id: "serie", name: "Rotta tranquilla", desc: "ormeggia 10 barche di fila senza farne aspettare nessuna" },
+      { id: "nebbia", name: "Luci nella nebbia", desc: "finisci una notte con la nebbia (a Normale o Difficile)" },
+      { id: "osteria", name: "L'osteria è accesa", desc: "fai crescere il villaggio fino all'osteria del porto" },
+    ],
+    "cifra-best-": [   // messaggi-cifrati
+      { id: "lampo", name: "Colpo di disco", desc: "decifra il biglietto di Cesare in meno di 30 secondi" },
+      { id: "occhio", name: "Occhio di lince", desc: "finisci il capitolo dei simboli senza suggerimenti" },
+      { id: "storia", name: "Talpa smascherata", desc: "completa tutti e sette i capitoli della storia" },
+    ],
+    "tremez-best-": [   // treno-di-mezzanotte
+      { id: "senza-aiuti", name: "Occhio di civetta", desc: "arriva all'alba senza usare nessun aiuto" },
+      { id: "tutti-i-segreti", name: "Tasche piene", desc: "trova tutti e 7 gli oggetti segreti in un solo viaggio" },
+      { id: "anticipo", name: "In perfetto orario", desc: "raggiungi la locomotiva con almeno 20 minuti di anticipo a Difficile" },
+    ],
     "vesp-best-": [   // approdo-su-vesper
       { id: "intatto", name: "Atterraggio pulito", desc: "finisci la Piana dei Cristalli senza subire danni" },
       { id: "segreti", name: "Occhio da esploratore", desc: "trova tutti i segreti di una zona" },

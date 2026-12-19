@@ -1,0 +1,15 @@
+# Il Vetraio
+
+Il maestro vetraio di un borgo restaura e crea le vetrate di chiese, palazzi e case. La luce che attraversa il vetro e i colori che proietta nella stanza sono il cuore del gioco.
+
+- **Come si gioca:** ogni commissione è una finestra (ogiva, rosone, bifora, lunetta o finestra di casa) con un disegno a linee di piombo: fiore, sole, stella, rombi, rondine, barca. Si sceglie una lastra dalla tavolozza (rubino, arancio, ambra, smeraldo, azzurro, cobalto, ametista, rosa opalino, chiaro martellato, opale latte: lisce, martellate, a bolle, venate, opalescenti) e si toccano i vetri, anche trascinando. Il sole si sposta lungo la giornata e la luce passa dalla vetrata: macchie colorate sul pavimento, raggi nel pulviscolo, oggetti che si tingono. Il committente chiede per esempio «a mezzogiorno l'altare in luce blu» o «al tramonto il gatto in luce arancione»: un cerchio sulla vetrata segna il vetro che illumina l'oggetto all'ora chiesta. La luce del sole cambia colore: bianca a mezzogiorno, calda all'alba e al tramonto, e il vetro chiaro al tramonto fa una luce arancione.
+- **Strumenti:** *Doppio* posa una seconda lastra sopra la prima, con una mescolanza sottrattiva (rosso + blu = viola, giallo + blu = verde); *Piombo* traccia una nuova linea che divide un vetro in due, agganciata ai bordi del vetro e agli angoli di 15°; *Specchio* colora insieme i vetri simmetrici; *Annulla*; il pulsante con l'occhio mostra la stanza a tutto schermo.
+- **Difficoltà:** Facile 3 commissioni, disegni semplici e un obiettivo alla volta (due nell'ultima), i cerchi sulla vetrata sempre visibili; Normale 4 commissioni con due o tre obiettivi, mescolanze e un vetro conteso; Difficile 5 commissioni, obiettivi a ore diverse che cadono sullo stesso vetro (da dividere con il piombo), doppie vetrate e tavolozza di 6 lastre. A Normale e Difficile il cerchio compare solo con il sole all'ora giusta.
+- **Punti:** 100 per ogni richiesta di luce accontentata, la bellezza (0–100: armonia dei colori, contrasto fra vetri vicini, simmetria o equilibrio, chiari e scuri, varietà delle lastre) con il giudizio del committente in una frase, fino a 40 per la cura (pochi ritocchi) e 60 per la vetrata perfetta. Record separati per ogni difficoltà
+- **Bottega libera e galleria:** senza commissioni, si sceglie la finestra e il disegno, si compone liberamente e si guarda la vetrata cambiare dall'alba al tramonto; le vetrate più belle (anche quelle delle commissioni) vanno nella galleria, salvata nel browser, e si possono riaprire.
+- **Imprese:** *Il sole gira* (due richieste a ore diverse con la stessa vetrata), *Alchimista del colore* (una luce viola o verde per mescolanza), *Mostra in bottega* (5 vetrate in galleria)
+- **Comandi:** tocco o mouse; da tastiera 1–0 per le lastre, D doppio vetro, L piombo, S specchio, Z annulla, ← → il sole, Invio consegna, P o Esc pausa, M musica
+
+Per giocare apri [`index.html`](index.html) nel browser, oppure scegli il gioco dalla Sala Giochi (`index.html` nella cartella principale).
+
+[← Tutti i giochi](../../README.md)

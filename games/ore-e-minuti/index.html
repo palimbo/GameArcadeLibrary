@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Ore e Minuti</title>
+<style>
+  :root {
+    --bg: #2a1810;
+    --fg: #fff6e6;
+    --muted: #ecd8b8;
+    --gold: #ffcf5a;
+    --red: #ff7a5c;
+    --green: #7ee0a0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(ellipse at 30% 10%, #4a2c18, var(--bg) 70%);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 10px; box-shadow: 0 0 0 2px #1c0f08, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg); min-width: 42px; min-height: 38px;
+    background: rgba(40, 20, 8, 0.65); border: 1px solid rgba(255, 230, 190, 0.4);
+    border-radius: 10px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto; touch-action: pan-y;
+    background: linear-gradient(180deg, rgba(48, 26, 12, 0.82), rgba(30, 16, 8, 0.92));
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.45);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.75); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font: italic 900 clamp(36px, 11vw, 60px)/1.02 Georgia, "Times New Roman", serif; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #8a3a1a, 0 0 24px rgba(255,207,90,0.35); }
+  #overlay h1 span { color: #fff6e6; }
+  #overlay h2 { font: 900 clamp(26px, 7vw, 40px) Georgia, serif; letter-spacing: 1px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(14px, 3.6vw, 17px); line-height: 1.5; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .diff, #overlay .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1px; color: var(--fg); min-height: 44px;
+    background: rgba(255,255,255,0.05); cursor: pointer;
+    border: 2px solid rgba(255,240,210,0.32); border-radius: 12px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #3a2000; background: var(--gold); padding: 11px 34px; box-shadow: 0 4px 0 #a8740a; font-size: 18px; }
+  #overlay button.alt { border-color: #e0b070; color: #ffe2b0; }
+  #overlay .stats { display: grid; grid-template-columns: auto auto; gap: 4px 18px; font-size: 15px; color: var(--muted); text-align: left; }
+  #overlay .stats b { color: var(--fg); }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 34px; }
+    #overlay p { font-size: 14px; line-height: 1.35; }
+    #overlay .help { display: none; }
+    #overlay button.start { padding: 8px 28px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Ore e Minuti: learn to read a clock with hands in the shop of Tobia, a mouse watchmaker.
+// Seven stages (full hours, half hours, quarters, five minutes, the exact minute, the afternoon
+// on a 24-hour clock, how much time passes), each introduced by a short animated lesson.
+// Questions: read the clock, drag the hands, match analog and digital, little problems of the day.
+(() => {
+  "use strict";
+
+  // ==== REGOLE ==== (pure rules and Italian wording, also used by the bot that sets the trophy thresholds)
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "tappe 1–4 · tre risposte · nessuna fretta · lancette colorate", stages: 4, opts: 3, timer: 0,   snap: 5, hard: false, help: true },
+    normale:   { label: "NORMALE",   color: "#ffcf5a", desc: "tappe 1–6 · quattro risposte · la candela premia chi è svelto", stages: 6, opts: 4, timer: 1,   snap: 5, hard: false, help: false },
+    difficile: { label: "DIFFICILE", color: "#ff7a5c", desc: "7 tappe · numeri romani o solo tacche · candela corta · lancette al minuto", stages: 7, opts: 4, timer: 0.6, snap: 1, hard: true, help: false },
+  };
+  const STAGES = [
+    { name: "Le ore piene",             clock: "sveglia" },
+    { name: "Le mezz'ore",              clock: "taschino" },
+    { name: "I quarti d'ora",           clock: "cucu" },
+    { name: "Cinque minuti alla volta", clock: "pendolo" },
+    { name: "Il minuto esatto",         clock: "salotto" },
+    { name: "Le ore del pomeriggio",    clock: "stazione" },
+    { name: "Quanto tempo passa?",      clock: "campanile" },
+  ];
+  const RULES = { perStage: 6, lives: 3, base: 100, stageStep: 20, speedMax: 60, streakStep: 10, streakCap: 10, lifeBonus: 100, finishBonus: 500,
+    limit: { scelta: 20, trascina: 30, durata: 30 } };
+  const KIND = { leggi: "scelta", abbina: "scelta", abbinaB: "scelta", p24: "scelta", p24frase: "scelta",
+    trascina: "trascina", trascina24: "trascina", fra: "trascina", problema: "durata", problema24: "durata", orologi: "durata", treno: "durata" };
+  const isDrag = (type) => KIND[type] === "trascina";
+  const limitFor = (type, D) => (D.timer ? RULES.limit[KIND[type]] * D.timer : 0);
+  // the candle: full bonus if you answer in the first quarter of the time, nothing when it burns out (never a penalty)
+  const speedFrac = (sec, limit) => (limit ? Math.max(0, Math.min(1, (limit - sec) / (limit * 0.75))) : 0);
+  const pointsFor = (st, frac, streak) => RULES.base + RULES.stageStep * (st - 1) + Math.round(RULES.speedMax * frac)
+    + RULES.streakStep * Math.min(RULES.streakCap, Math.max(0, streak - 1));
+  const mod = (a, n) => ((a % n) + n) % n;
+  const ri = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
+  const pick = (rng, a) => a[Math.floor(rng() * a.length)];
+  function pickW(rng, items) {
+    let tot = 0; for (const it of items) tot += it[1];
+    let r = rng() * tot;
+    for (const it of items) { r -= it[1]; if (r <= 0) return it; }
+    return items[items.length - 1];
+  }
+  function shuffle(rng, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function stagePlan(rng, st, diffId) {
+    let p;
+    if (st <= 5) p = diffId === "facile" ? ["leggi", "leggi", "abbina", "abbina", "trascina", "problema"] : ["leggi", "leggi", "abbina", "trascina", "trascina", "problema"];
+    else if (st === 6) p = ["p24", "p24", "p24frase", "trascina24", "trascina24", "problema24"];
+    else p = ["orologi", "orologi", "treno", "treno", "fra", "fra"];
+    return shuffle(rng, p);
+  }
+
+  // ---- how Italians say the time ----
+  const NUM = ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "undici", "dodici",
+    "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove", "venti"];
+  function numero(n) {
+    if (n <= 20) return NUM[n];
+    const dec = ["", "", "venti", "trenta", "quaranta", "cinquanta"][Math.floor(n / 10)], u = n % 10;
+    if (!u) return dec;
+    return (u === 1 || u === 8 ? dec.slice(0, -1) : dec) + (u === 3 ? "tré" : NUM[u]);
+  }
+  function oraParola(h, is24) {
+    if (is24) { if (mod(h, 24) === 12) return "mezzogiorno"; if (mod(h, 24) === 0) return "mezzanotte"; }
+    else if (mod(h, 12) === 0) return "mezzogiorno";
+    const k = mod(h, 12);
+    return k === 1 ? "l'una" : "le " + NUM[k];
+  }
+  function periodo(t) { const h = Math.floor(mod(t, 1440) / 60); return h < 5 ? "di notte" : h < 12 ? "di mattina" : h < 18 ? "del pomeriggio" : "di sera"; }
+  function frase(t, is24) {
+    t = mod(Math.round(t), is24 ? 1440 : 720);
+    const h = Math.floor(t / 60), m = t % 60;
+    let s;
+    if (m === 0) s = oraParola(h, is24);
+    else if (m === 15) s = oraParola(h, is24) + " e un quarto";
+    else if (m === 30) s = oraParola(h, is24) + " e mezza";
+    else if (m === 45) s = oraParola(h + 1, is24) + " meno un quarto";
+    else if (m > 30 && (m % 5 === 0 || m >= 57)) s = oraParola(h + 1, is24) + " meno " + (m === 59 ? "un minuto" : numero(60 - m));
+    else s = oraParola(h, is24) + " e " + (m === 1 ? "un minuto" : numero(m));
+    if (is24 && !/mezzo(giorno|tte)|mezzanotte/.test(s)) s += " " + periodo(t);
+    return s;
+  }
+  const verbo = (s) => (s.startsWith("le ") ? "sono" : "è");
+  const prep = (s, p) => (s.startsWith("l") ? p + "l" + s : p + " " + s); // alle tre, all'una, a mezzogiorno
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  function dig(t, is24) {
+    t = mod(Math.round(t), is24 ? 1440 : 720);
+    const h = Math.floor(t / 60), m = t % 60;
+    return (is24 ? String(h).padStart(2, "0") : String(h || 12)) + ":" + String(m).padStart(2, "0");
+  }
+  function durata(d) {
+    const h = Math.floor(d / 60), m = d % 60;
+    return (h ? (h === 1 ? "1 ora" : h + " ore") : "") + (h && m ? " e " : "") + (m ? m + (m === 1 ? " minuto" : " minuti") : "");
+  }
+  function durWord(d) {
+    const W = { 15: "un quarto d'ora", 30: "mezz'ora", 45: "tre quarti d'ora", 60: "un'ora", 90: "un'ora e mezza", 120: "due ore", 180: "tre ore" };
+    if (W[d]) return W[d];
+    if (d < 60) return d + " minuti";
+    if (d < 120) return "un'ora e " + (d - 60) + " minuti";
+    return durata(d);
+  }
+  const il = (n) => (n === 1 || n === 8 || n === 11 ? "l'" : "il ") + n;    // il 3, l'1, l'8, l'11
+  const sul = (n) => (n === 1 || n === 8 || n === 11 ? "sull'" : "sul ") + n;
+  const h12 = (t) => Math.floor(mod(t, 720) / 60) || 12;
+  const nx12 = (t) => (h12(t) % 12) + 1;
+  function lunga(m) {
+    if (m === 0) return "sul 12";
+    if (m % 5 === 0) return sul(m / 5);
+    const b = Math.floor(m / 5), e = m % 5;
+    return (e === 1 ? "una tacca" : e + " tacche") + " dopo " + il(b || 12);
+  }
+  // one or two lines from Tobia after a wrong answer: where the hands are and why
+  function spiega(t) {
+    t = mod(t, 720); const m = t % 60, h = h12(t), n = nx12(t), f = frase(t);
+    if (m === 0) return `La lancetta lunga è sul 12: è l'ora piena. La corta è ${sul(h)}: ${f}.`;
+    if (m === 30) return `La lunga è sul 6: mezz'ora. La corta è a metà fra ${il(h)} e ${il(n)}: ${f}.`;
+    if (m === 15) return `La lunga sul 3 vuol dire «e un quarto». La corta ha appena passato ${il(h)}: ${f}.`;
+    if (m === 45) return `La lunga sul 9 vuol dire «meno un quarto». La corta è quasi ${sul(n)}: ${f}.`;
+    if (m % 5 === 0) return m < 30
+      ? `La lunga è ${sul(m / 5)}: ${m / 5} × 5 = ${m} minuti. La corta ha appena passato ${il(h)}: ${f}.`
+      : `La lunga è ${sul(m / 5)}: mancano ${60 - m} minuti all'ora dopo. La corta è quasi ${sul(n)}: ${f}.`;
+    const b = Math.floor(m / 5), e = m % 5;
+    return `La lunga è ${lunga(m)}: ${b * 5} + ${e} = ${m} minuti. La corta è fra ${il(h)} e ${il(n)}: ${f}.`;
+  }
+  function spiegaDig(t) {
+    t = mod(t, 720); const m = t % 60, h = h12(t), n = nx12(t);
+    const c = m < 30 ? `La corta indica ${il(h)}` : `La corta è fra ${il(h)} e ${il(n)}, quindi ${h === 1 ? "è ancora l'una" : "sono ancora le " + h}`;
+    return `${c}; la lunga ${lunga(m)} vuol dire ${m || "zero"} minuti: ${dig(t)}.`;
+  }
+  function spiega24(t) {
+    t = mod(t, 1440); const h = Math.floor(t / 60), k = h - 12;
+    return `Dopo mezzogiorno si conta oltre il 12: ${k} + 12 = ${h}. Quindi le ${dig(t, true)} sono ${frase(t, true)}.`;
+  }
+  function spiegaP24(t) {
+    t = mod(t, 1440); const h = Math.floor(t / 60), k = h - 12, m = t % 60;
+    const per = h < 18 ? "è pomeriggio" : "è sera";
+    return `La corta ${m < 30 ? "indica " + il(k) : "è fra " + il(k) + " e " + il(k + 1)} e ${per}: ${k} + 12 = ${h}, quindi ${dig(t, true)}.`;
+  }
+  function spiegaDur(t1, t2, is24) {
+    const D = (x) => dig(x, is24), d = t2 - t1, h = Math.floor(d / 60), m = d % 60, pas = (x) => (x === 1 ? "passa" : "passano");
+    if (h > 0 && m === 0) return `Dalle ${D(t1)} alle ${D(t2)} ${pas(h)} ${durata(d)} esatt${h > 1 ? "e" : "a"}.`;
+    if (h > 0) return `Dalle ${D(t1)} alle ${D(t1 + h * 60)} ${pas(h)} ${durata(h * 60)}, poi fino alle ${D(t2)} altri ${m} minuti: ${durata(d)}.`;
+    const toFull = 60 - mod(t1, 60);
+    if (toFull >= d) return `Dalle ${D(t1)} alle ${D(t2)} la lunga fa ${d / 5 === Math.floor(d / 5) ? d / 5 + " numeri" : d + " tacche"}: ${durata(d)}.`;
+    return `Dalle ${D(t1)} alle ${D(t1 + toFull)} passano ${toFull} minuti, poi altri ${d - toFull} fino alle ${D(t2)}: ${durata(d)}.`;
+  }
+
+  // ---- times for each stage ----
+  function tempoTappa(rng, st) {
+    const h = ri(rng, 0, 11);
+    let m;
+    if (st === 1) m = 0;
+    else if (st === 2) m = rng() < 0.7 ? 30 : 0;
+    else if (st === 3) m = rng() < 0.7 ? pick(rng, [15, 45]) : pick(rng, [0, 30]);
+    else if (st === 4) m = rng() < 0.8 ? pick(rng, [5, 10, 20, 25, 35, 40, 50, 55]) : pick(rng, [0, 15, 30, 45]);
+    else { do m = ri(rng, 1, 59); while (m % 5 === 0 && rng() < 0.85); }
+    return h * 60 + m;
+  }
+  const GRAN = [60, 60, 30, 15, 5, 1, 5, 5];
+  function tempoGran(rng, gran) { return ri(rng, 0, 11) * 60 + gran * ri(rng, 0, 60 / gran - 1); }
+  function tempo24(rng, D) {
+    const h = ri(rng, 13, 22);
+    const m = D.hard ? ri(rng, 0, 59) : (rng() < 0.3 ? pick(rng, [0, 15, 30, 45]) : 5 * ri(rng, 0, 11));
+    return h * 60 + m;
+  }
+  function fresh(gen, rec) { let t = gen(); for (let i = 0; i < 12 && rec.includes(t); i++) t = gen(); return t; }
+
+  // ---- wrong answers that a child would really give ----
+  function candAnalog(t, st) {
+    const h = Math.floor(t / 60), m = t % 60, c = [], g = GRAN[st];
+    const add = (x, w, any) => { x = mod(x, 720); if (any || (x % 60) % g === 0) c.push([x, w]); };
+    add(t + 60, 2.2); add(t - 60, 2.2);                                 // the short hand read one hour off
+    if (m && m !== 30) add(h * 60 + (60 - m), 2);                        // «e» and «meno» swapped
+    if (m % 5 === 0) add(((m / 5) % 12) * 60 + mod(Math.round((h + m / 60) * 5), 60), 1); // the two hands swapped
+    if (st >= 4 && m % 5 === 0 && m >= 10) add(h * 60 + m / 5, 1.4, true); // the number read as minutes (sul 4 → e quattro)
+    if (st === 1) add(t + 360, 0.6);
+    if (st === 2) { add(t + 30, 2); add(t - 30, 1.5); }
+    if (st === 3) { add(t + 15, 1.5); add(t - 15, 1.5); add(t + 30, 1); }
+    if (st === 4) { add(t + 5, 1.2); add(t - 5, 1.2); add(t + 10, 1); add(t - 10, 1); }
+    if (st >= 5) { add(t + 1, 1.5); add(t - 1, 1.5); add(t + 5, 1.3); add(t - 5, 1.3); add(t + 10, 0.6); }
+    return c;
+  }
+  function cand24(t) {
+    const h = Math.floor(t / 60), m = t % 60, c = [];
+    const add = (x, w) => c.push([mod(x, 1440), w]);
+    add(t - 720, 3); add(t + 60, 1.8); add(t - 60, 1.8); add((h - 10) * 60 + m, 1.6); add(t + 120, 0.6);
+    if (m && m !== 30) add(h * 60 + 60 - m, 1.2);
+    if (m % 5 === 0 && m >= 10) add(h * 60 + m / 5, 1);
+    add(t + 5, 0.5); add(t - 5, 0.5);
+    return c;
+  }
+  function candDur(t1, t2) {
+    const d = t2 - t1, c = [];
+    const add = (x, w) => { if (x > 0 && x <= 600) c.push([x, w]); };
+    const h1 = Math.floor(t1 / 60), m1 = t1 % 60, h2 = Math.floor(t2 / 60), m2 = t2 % 60;
+    add(d + 60, 2); add(d - 60, 2);
+    add((h2 - h1) * 60 + Math.abs(m2 - m1), 2.5);                     // minutes subtracted the wrong way round
+    if (m2 < m1) add((h2 - h1 - 1) * 60 + (m2 - m1 + 100), 2);         // as if an hour had 100 minutes
+    add(d + 10, 1.2); add(d - 10, 1.2); add(d + 15, 0.8); add(d - 5, 0.8); add(d + 5, 0.8);
+    return c;
+  }
+  function scegli(rng, correct, cands, n, labelOf, fill) {
+    const out = [{ v: correct, ok: true }], seen = new Set([labelOf(correct)]);
+    const pool = cands.slice();
+    while (out.length < n && pool.length) {
+      const e = pickW(rng, pool); pool.splice(pool.indexOf(e), 1);
+      const L = labelOf(e[0]); if (seen.has(L)) continue;
+      seen.add(L); out.push({ v: e[0], ok: false });
+    }
+    for (let guard = 0; out.length < n && guard < 300; guard++) { const v = fill(rng); const L = labelOf(v); if (!seen.has(L)) { seen.add(L); out.push({ v, ok: false }); } }
+    return shuffle(rng, out);
+  }
+
+  // ---- the questions ----
+  const EVENTI = ["Il cartone animato comincia", "La merenda è", "La festa comincia", "Il nonno arriva", "La torta è pronta",
+    "La lezione di musica comincia", "Il pulmino passa", "La partita comincia"];
+  const PROBLEMI = [
+    (a, d) => `Il cartone animato comincia ${a} e dura ${d}. A che ora finisce?`,
+    (a, d) => `La torta va in forno ${a} e cuoce per ${d}. A che ora è pronta?`,
+    (a, d) => `Sofia esce di casa ${a} e arriva dai nonni dopo ${d}. A che ora arriva?`,
+    (a, d) => `La partita comincia ${a} e dura ${d}. A che ora finisce?`,
+    (a, d) => `Marco comincia i compiti ${a} e ci mette ${d}. A che ora finisce?`,
+    (a, d) => `La gita in barca parte ${a} e dura ${d}. A che ora si torna?`,
+  ];
+  const MEZZI = ["Il treno", "La corriera", "Il traghetto"];
+  const BUILD = {
+    leggi(rng, st, D, rec) {
+      const t = fresh(() => tempoTappa(rng, st), rec);
+      const o = scegli(rng, t, candAnalog(t, st), D.opts, (v) => frase(v), (r) => tempoTappa(r, st));
+      return { type: "leggi", show: { kind: "analog", t }, text: pick(rng, ["Che ore sono?", "Che ore segna questo orologio?", "Leggi l'orologio: che ore sono?"]),
+        options: o.map((x) => ({ label: frase(x.v), t: x.v, ok: x.ok })), answer: t, explain: spiega(t), say: frase(t) };
+    },
+    abbina(rng, st, D, rec) {
+      const t = fresh(() => tempoTappa(rng, st), rec);
+      const o = scegli(rng, t, candAnalog(t, st), D.opts, (v) => dig(v), (r) => tempoTappa(r, st));
+      if (rng() < 0.5) return { type: "abbina", show: { kind: "analog", t }, text: "Quale orologio digitale segna la stessa ora?",
+        options: o.map((x) => ({ label: dig(x.v), t: x.v, ok: x.ok, digital: true })), answer: t, explain: spiegaDig(t), say: dig(t) };
+      return { type: "abbinaB", show: { kind: "digital", t }, text: "Quale orologio a lancette segna quest'ora?",
+        options: o.map((x) => ({ t: x.v, ok: x.ok, mini: true })), answer: t, explain: spiegaDig(t), say: frase(t) };
+    },
+    trascina(rng, st, D, rec) {
+      const t = fresh(() => tempoTappa(rng, st), rec), f = frase(t);
+      const text = rng() < 0.45 ? `${pick(rng, EVENTI)} ${prep(f, "a")}: metti le lancette!` : `Metti le lancette: ${verbo(f)} ${f}.`;
+      const start = mod(Math.floor(t / 60) * 60 + 60 * ri(rng, 2, 10), 720);
+      return { type: "trascina", show: { kind: "drag" }, text, answer: t, start, explain: spiega(t), say: f };
+    },
+    problema(rng, st, D, rec) {
+      const deltas = [[60, 120, 180], [60, 120, 180], [30, 60, 90], [15, 30, 45], [5, 10, 20, 25, 35, 40], [5, 10, 15, 20, 30]][st];
+      const t1 = st >= 5 ? ri(rng, 0, 719) : tempoGran(rng, GRAN[st]), dd = pick(rng, deltas), t2 = mod(t1 + dd, 720);
+      const f1 = frase(t1), f2 = frase(t2);
+      const o = scegli(rng, t2, [...candAnalog(t2, st), [t1, 1.2], [mod(t1 - dd, 720), 0.8]], D.opts, (v) => frase(v), (r) => tempoGran(r, GRAN[st]));
+      return { type: "problema", show: { kind: "analog", t: t1, label: "Inizio" }, text: pick(rng, PROBLEMI)(prep(f1, "a"), durWord(dd)),
+        options: o.map((x) => ({ label: frase(x.v), t: x.v, ok: x.ok })), answer: t2, from: t1,
+        explain: `${cap(prep(f1, "da"))}, ${durWord(dd)} dopo, ${verbo(f2)} ${f2}: guarda come gira la lancetta lunga.`, say: f2 };
+    },
+    p24(rng, st, D, rec) {
+      const t = fresh(() => tempo24(rng, D), rec);
+      const o = scegli(rng, t, cand24(t), D.opts, (v) => dig(v, true), (r) => tempo24(r, D));
+      const sera = t >= 18 * 60;
+      return { type: "p24", show: { kind: "analog", t: mod(t, 720), sky: sera ? "sera" : "pomeriggio" },
+        text: `È ${sera ? "sera" : "pomeriggio"}. Quale orologio digitale segna quest'ora?`,
+        options: o.map((x) => ({ label: dig(x.v, true), t: x.v, ok: x.ok, digital: true })), answer: t, explain: spiegaP24(t), say: dig(t, true) };
+    },
+    p24frase(rng, st, D, rec) {
+      const t = fresh(() => tempo24(rng, D), rec);
+      const o = scegli(rng, t, cand24(t), D.opts, (v) => frase(v, true), (r) => tempo24(r, D));
+      return { type: "p24frase", show: { kind: "digital", t, is24: true }, text: "Come si dice quest'ora?",
+        options: o.map((x) => ({ label: frase(x.v, true), t: x.v, ok: x.ok })), answer: t, explain: spiega24(t), say: frase(t, true) };
+    },
+    trascina24(rng, st, D, rec) {
+      const t = fresh(() => tempo24(rng, D), rec);
+      return { type: "trascina24", show: { kind: "drag" }, text: `L'orologio digitale segna ${dig(t, true)}: metti le lancette!`, digital: dig(t, true),
+        answer: mod(t, 720), start: mod(Math.floor(t / 60) * 60 + 60 * ri(rng, 2, 10), 720), explain: spiega24(t), say: frase(t, true) };
+    },
+    problema24(rng, st, D, rec) {
+      const t1 = ri(rng, 13, 19) * 60 + 5 * ri(rng, 0, 11), dd = pick(rng, [30, 45, 60, 90, 120]), t2 = t1 + dd;
+      const o = scegli(rng, t2, [...cand24(t2), [t1, 1], [t2 - 720, 2]], D.opts, (v) => dig(v, true), (r) => tempo24(r, D));
+      const what = pick(rng, [["Il film", "comincia", "finisce"], ["Lo spettacolo dei burattini", "comincia", "finisce"], ["La festa in piazza", "comincia", "finisce"]]);
+      return { type: "problema24", show: { kind: "digital", t: t1, is24: true, label: "Inizio" },
+        text: `${what[0]} ${what[1]} alle ${dig(t1, true)} e dura ${durWord(dd)}. A che ora ${what[2]}?`,
+        options: o.map((x) => ({ label: dig(x.v, true), t: x.v, ok: x.ok, digital: true })), answer: t2, explain: spiegaDur(t1, t2, true), say: dig(t2, true) };
+    },
+    orologi(rng, st, D, rec) {
+      const t1 = tempoGran(rng, 5), d = 5 * ri(rng, 5, 40), t2 = t1 + d;
+      const o = scegli(rng, d, candDur(t1, t2), D.opts, durata, (r) => 5 * ri(r, 4, 44));
+      return { type: "orologi", show: { kind: "due", t1, t2 }, text: "Quanto tempo passa dal primo orologio al secondo?",
+        options: o.map((x) => ({ label: durata(x.v), ok: x.ok })), answer: d, explain: spiegaDur(t1, t2, false), say: durata(d) };
+    },
+    treno(rng, st, D, rec) {
+      const t1 = ri(rng, 6, 19) * 60 + 5 * ri(rng, 0, 11), d = 5 * ri(rng, 5, 43), t2 = t1 + d, mezzo = pick(rng, MEZZI);
+      const o = scegli(rng, d, candDur(t1, t2), D.opts, durata, (r) => 5 * ri(r, 4, 44));
+      return { type: "treno", show: { kind: "treno", t1, t2, mezzo }, text: `${mezzo} parte alle ${dig(t1, true)} e arriva alle ${dig(t2, true)}. Quanto dura il viaggio?`,
+        options: o.map((x) => ({ label: durata(x.v), ok: x.ok })), answer: d, explain: spiegaDur(t1, t2, true), say: durata(d) };
+    },
+    fra(rng, st, D, rec) {
+      const t1 = D.hard ? ri(rng, 0, 719) : tempoGran(rng, 5), dd = 5 * ri(rng, 3, 23), t2 = mod(t1 + dd, 720), f1 = frase(t1), f2 = frase(t2);
+      return { type: "fra", show: { kind: "drag" }, text: `${cap(verbo(f1))} ${f1}. Fra ${durWord(dd)} che ore saranno? Sposta le lancette.`,
+        answer: t2, start: t1, from: t1, explain: `${cap(prep(f1, "da"))} aggiungi ${durWord(dd)}: ${verbo(f2)} ${f2}.`, say: f2 };
+    },
+  };
+  function makeQuestion(rng, st, diffId, type, rec) { return BUILD[type](rng, st, DIFFICULTIES[diffId], rec); }
+  // ==== FINE REGOLE ====
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "oremin-difficulty", SHOP_KEY = "oremin-vetrina", MUSIC_KEY = "oremin-musica";
+  const bestKey = (id) => `oremin-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "facile";
+  let diff = DIFFICULTIES[difficulty];
+  let shop = parseInt(load(SHOP_KEY), 10) || 0;     // bit n-1 set: the clock of stage n is in the shop window
+  let musicOn = load(MUSIC_KEY) !== "0";
+  const shopCount = () => STAGES.filter((s, i) => shop & (1 << i)).length;
+
+  // ---------- Canvas: landscape or portrait ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, portrait = false;
+  function resize() {
+    portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    bgCache = null;
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, slide = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function bell(f, dur = 2.2, vol = 0.05, delay = 0) { [1, 2, 2.76, 4.07, 5.4].forEach((k, i) => tone(f * k, dur / (1 + i * 0.7), "sine", vol / (1 + i * 1.3), delay)); }
+  function cucu(delay = 0, vol = 0.05) { tone(784, 0.24, "sine", vol, delay, 0.97); tone(784, 0.2, "triangle", vol * 0.3, delay); tone(622, 0.36, "sine", vol, delay + 0.3, 0.97); tone(622, 0.3, "triangle", vol * 0.3, delay + 0.3); }
+  const sndTick = (hi) => tone(hi ? 2600 : 2100, 0.025, "sine", 0.012);
+  const sndClick = () => tone(1800, 0.03, "square", 0.008);
+  const sndRight = (st) => { const b = 523 * Math.pow(1.059, Math.min(12, st)); tone(b, 0.14, "triangle", 0.05); tone(b * 1.26, 0.14, "triangle", 0.045, 0.08); tone(b * 1.5, 0.26, "triangle", 0.045, 0.16); bell(b * 2, 0.8, 0.02, 0.16); };
+  const sndWrong = () => { tone(330, 0.22, "triangle", 0.04, 0, 0.8); tone(262, 0.34, "triangle", 0.04, 0.16, 0.85); };
+  const sndFanfare = () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, "triangle", 0.045, i * 0.11)); bell(1047, 1.6, 0.03, 0.45); };
+  const RING = {
+    sveglia: () => { for (let i = 0; i < 14; i++) tone(i % 2 ? 1568 : 1760, 0.06, "square", 0.014, i * 0.065); },
+    taschino: () => [1319, 1568, 1976, 1760, 2093].forEach((f, i) => bell(f, 0.9, 0.018, i * 0.16)),
+    cucu: () => { cucu(0); cucu(0.8); },
+    pendolo: () => { for (let i = 0; i < 3; i++) bell(196, 2.4, 0.05, i * 0.9); },
+    salotto: () => [659, 831, 740, 494].forEach((f, i) => bell(f, 1.6, 0.035, i * 0.5)),
+    stazione: () => [784, 659, 523].forEach((f, i) => { tone(f, 0.9, "sine", 0.05, i * 0.4); tone(f * 2, 0.5, "sine", 0.012, i * 0.4); }),
+    campanile: () => { bell(147, 3.2, 0.07, 0); bell(110, 3.4, 0.07, 1.1); bell(147, 3.2, 0.06, 2.2); },
+  };
+  // a quiet music box waltz and the tic-tac of the shop (both off with the music)
+  const MELODY = [[76, 79, 84], [83, 79, 76], [77, 81, 84], [83, 81, 77], [76, 79, 84], [86, 84, 79], [81, 77, 74], [72, 0, 0],
+    [74, 77, 81], [79, 76, 72], [77, 74, 71], [72, 76, 79], [81, 79, 77], [76, 74, 72], [74, 71, 67], [72, 0, 0]];
+  const BASS = [48, 55, 53, 55, 48, 52, 53, 48, 50, 48, 43, 48, 53, 48, 43, 48];
+  const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  let musicT = 0, musicStep = 0, tickT = 0;
+  function musicUpdate(dt) {
+    if (!audioCtx || !musicOn || state === "paused") return;
+    musicT += dt;
+    const beat = 0.4;
+    while (musicT >= beat) {
+      musicT -= beat;
+      const bar = Math.floor(musicStep / 3) % MELODY.length, b = musicStep % 3, n = MELODY[bar][b];
+      if (n) { tone(midi(n), 0.6, "triangle", 0.011); tone(midi(n + 12), 0.25, "sine", 0.004); }
+      if (b === 0) tone(midi(BASS[bar]), 1.1, "sine", 0.016);
+      musicStep++;
+    }
+  }
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0;
+  let phase = "intro", phaseT = 0, stage = 1, qi = 0, plan = [], q = null, qT = 0, recent = [];
+  let score = 0, lives = 3, streak = 0, bestStreak = 0, nRight = 0, nAsked = 0, dragOk = 0, dragBad = 0, stagesDone = 0;
+  let fb = null, anim = null, drag = null, styleN = 0, numerals = "arabic", unlocked = null, won = false, featDone = {};
+  let particles = [], floats = [], mouseMood = "idle", moodT = 0, hover = -1, vetSel = -1, vetT = 0;
+  const rng = Math.random;
+
+  function startGame() {
+    initAudio();
+    score = 0; streak = 0; bestStreak = 0; nRight = 0; nAsked = 0; dragOk = 0; dragBad = 0; stagesDone = 0; won = false; featDone = {};
+    particles = []; floats = []; recent = []; styleN = Math.floor(Math.random() * STYLES.length);
+    state = "play"; menu = null; overlay.classList.add("hidden");
+    beginStage(1);
+    syncControls();
+  }
+  function beginStage(n) {
+    stage = n; qi = 0; lives = RULES.lives; plan = stagePlan(rng, n, difficulty); q = null;
+    phase = "intro"; phaseT = 0; anim = null; fb = null; mouseMood = "happy"; moodT = 1.2;
+    tone(660, 0.12, "triangle", 0.03); tone(880, 0.18, "triangle", 0.03, 0.1);
+  }
+  function nextQuestion() {
+    q = makeQuestion(rng, stage, difficulty, plan[qi], recent);
+    recent.push(q.answer); if (recent.length > 5) recent.shift();
+    styleN = (styleN + 1 + Math.floor(rng() * 2)) % STYLES.length;
+    numerals = diff.hard ? (rng() < 0.5 ? "roman" : "none") : "arabic";
+    q.limit = limitFor(q.type, diff);
+    if (isDrag(q.type)) drag = { t: q.start, hand: null, last: 0, shown: q.start };
+    else drag = null;
+    phase = "ask"; phaseT = 0; qT = 0; fb = null; anim = null; hover = -1; mouseMood = "idle";
+  }
+  const snapT = (t) => Math.round(t / snapOf()) * snapOf();
+  const snapOf = () => (diff.snap === 1 || stage === 5 || (q && q.type === "fra" && diff.hard) ? 1 : diff.snap);
+  function answer(choice) {
+    if (state !== "play" || phase !== "ask") return;
+    let ok, chosenT = null;
+    if (choice === "drag") { chosenT = mod(snapT(drag.t), 720); ok = chosenT === mod(q.answer, 720); }
+    else { const o = q.options[choice]; if (!o) return; ok = o.ok; chosenT = o.t; }
+    nAsked++;
+    const L = lay();
+    fb = { ok, choice, chosenT, pts: 0, speed: 0, streakB: 0, lodi: pick(rng, ["Bravo!", "Esatto!", "Perfetto!", "Proprio così!", "Giusto!"]) };
+    if (ok) {
+      streak++; bestStreak = Math.max(bestStreak, streak); nRight++;
+      const frac = speedFrac(qT, q.limit);
+      fb.pts = pointsFor(stage, frac, streak); fb.speed = Math.round(RULES.speedMax * frac); fb.streakB = RULES.streakStep * Math.min(RULES.streakCap, Math.max(0, streak - 1));
+      score += fb.pts;
+      if (choice === "drag") dragOk++;
+      sndRight(streak); mouseMood = "happy"; moodT = 1.4;
+      const c = L.clock;
+      burst(c.x, c.y - c.r * 0.2, 26, ["#ffcf5a", "#fff3c0", "#7ee0a0", "#ff9a7a", "#8fd3ff"]);
+      floats.push({ x: c.x, y: c.y - c.r * 0.5, text: "+" + fb.pts, t: 0, c: "#fff1a8" });
+      if (streak >= 10 && !featDone.serie) { featDone.serie = 1; feat("serie"); }
+      if (dragOk >= 5 && dragBad === 0 && !featDone.lancette) { featDone.lancette = 1; feat("lancette"); }
+      if (q.from != null && q.type === "problema") anim = { from: q.from, to: q.from + mod(q.answer - q.from, 720), t: 0, dur: 1.6 };
+    } else {
+      streak = 0; lives--;
+      if (choice === "drag") dragBad++;
+      sndWrong(); mouseMood = "think"; moodT = 99;
+      if (choice === "drag" || ["leggi", "abbina", "p24"].includes(q.type)) {
+        const to = q.type === "p24" ? mod(q.answer, 720) : mod(q.answer, 720);
+        let from = q.type === "p24" ? mod(chosenT, 720) : (choice === "drag" ? snapT(drag.t) : chosenT);
+        let dlt = mod(to - from, 720); if (dlt > 360) dlt -= 720;
+        anim = { from, to: from + dlt, t: 0, dur: 1.5 };
+      } else if (q.from != null && q.type === "problema") anim = { from: q.from, to: q.from + mod(q.answer - q.from, 720), t: 0, dur: 1.8 };
+      if (q.type === "fra") anim = { from: q.from, to: q.from + mod(q.answer - q.from, 720), t: 0, dur: 2 };
+    }
+    if (drag) drag.hand = null;
+    phase = "fb"; phaseT = 0;
+  }
+  function advance() {
+    if (state !== "play") return;
+    if (phase === "intro") { nextQuestion(); return; }
+    if (phase === "fb") {
+      if (!fb.ok && phaseT < 0.6) return;
+      if (lives <= 0) { gameOver(false); return; }
+      qi++;
+      if (qi >= RULES.perStage) { clearStage(); return; }
+      nextQuestion(); return;
+    }
+    if (phase === "clear") {
+      if (phaseT < 0.5) return;
+      if (stage >= diff.stages) { won = true; gameOver(false); return; }
+      beginStage(stage + 1);
+    }
+  }
+  function clearStage() {
+    stagesDone++;
+    const bonus = lives * RULES.lifeBonus + (stage >= diff.stages ? RULES.finishBonus : 0);
+    score += bonus;
+    const bit = 1 << (stage - 1), isNew = !(shop & bit);
+    shop |= bit; store(SHOP_KEY, String(shop));
+    unlocked = { type: STAGES[stage - 1].clock, isNew, bonus, livesLeft: lives };
+    if (stage === 7 && !featDone.tempo) { featDone.tempo = 1; feat("tempo"); }
+    phase = "clear"; phaseT = 0; q = null; drag = null; anim = null; mouseMood = "happy"; moodT = 2.5;
+    sndFanfare(); setTimeout(() => { if (state === "play" && phase === "clear") RING[unlocked.type](); }, 700);
+    burst(W / 2, H * 0.35, 60, ["#ffcf5a", "#fff3c0", "#7ee0a0", "#ff9a7a", "#8fd3ff", "#d8a0ff"]);
+  }
+  function gameOver(quit) {
+    if (state === "over") return;
+    state = "over"; q = null; drag = null;
+    if (!quit && !won) [523, 440, 349].forEach((f, i) => tone(f, 0.3, "triangle", 0.04, i * 0.15));
+    if (won) sndFanfare();
+    // a quit game ("Termina partita") still counts its score, like a normal game over
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev;
+    if (record && score > 0) store(bestKey(difficulty), String(score));
+    const title = won ? "BOTTEGA COMPLETA!" : quit ? "PARTITA FINITA" : "CUCÙ FINITI!";
+    const msg = won ? `Hai superato tutte le ${diff.stages} tappe: Tobia ti nomina orologiaio onorario!`
+      : quit ? "Torna quando vuoi: gli orologi ti aspettano." : `Nella tappa ${stage} hai perso i tre cucù. Le spiegazioni di Tobia ti aiutano a riprovare!`;
+    menu = () => showOverlay(
+      `<h2${won ? "" : ' class="lose"'}>${title}</h2>
+       <p>${msg}</p>
+       <div class="stats"><span>Risposte giuste</span><b>${nRight} su ${nAsked}</b><span>Serie migliore</span><b>${bestStreak}</b><span>Tappe superate</span><b>${stagesDone} su ${diff.stages}</b></div>
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label}</p>
+       ${record && score > 0 ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <div class="row"><button class="start" data-start>DI NUOVO</button><button class="alt" data-vetrina>VETRINA ${shopCount()}/7</button></div>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; phaseT += dt; moodT -= dt; vetT += dt;
+    if (moodT <= 0 && mouseMood !== "think") mouseMood = "idle";
+    musicUpdate(dt);
+    for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.vx *= 0.99; p.life -= dt; p.rot += p.vr * dt; }
+    particles = particles.filter((p) => p.life > 0);
+    for (const f of floats) f.t += dt;
+    floats = floats.filter((f) => f.t < 1.3);
+    if (anim) anim.t = Math.min(anim.dur, anim.t + dt);
+    if (state !== "play") return;
+    if (phase === "ask") {
+      qT += dt;
+      if (musicOn && audioCtx) { tickT += dt; if (tickT >= 1) { tickT -= 1; sndTick(Math.floor(qT) % 2 === 0); } }
+    }
+    if (phase === "fb" && fb.ok && phaseT > 1.7) advance();
+  }
+
+  // ---------- Layout (shared by drawing and hit tests) ----------
+  function lay() {
+    const P = portrait, L = { P };
+    const type = q ? q.type : null, dragQ = type && isDrag(type) && phase !== "intro";
+    if (!P) {
+      L.clock = dragQ ? { x: 192, y: 206, r: 122 } : { x: 188, y: 208, r: 116 };
+      L.box = { x: 366, y: 48, w: 264, h: 92 };
+      L.area = { x: 366, y: 148, w: 264, h: 204 };
+      L.mascot = { x: 30, y: 344, s: 0.66 };
+      L.candle = { x: 338, y: 346, h: 104 };
+    } else {
+      L.clock = dragQ ? { x: 180, y: 272, r: 124 } : { x: 180, y: 258, r: 110 };
+      L.box = { x: 12, y: 48, w: 336, h: 88 };
+      L.area = dragQ ? { x: 12, y: 420, w: 336, h: 208 } : { x: 12, y: 398, w: 336, h: 230 };
+      L.mascot = { x: 32, y: 386, s: 0.56 };
+      L.candle = { x: 336, y: 380, h: 100 };
+    }
+    L.opts = [];
+    const a = L.area;
+    if (q && q.options) {
+      const n = q.options.length;
+      if (q.options[0].mini) {
+        const cols = 2, rows = Math.ceil(n / cols), gap = 8, cw = (a.w - gap) / 2, ch = Math.min(112, (a.h - gap * (rows - 1)) / rows);
+        for (let i = 0; i < n; i++) {
+          const r = Math.floor(i / cols), c = i % cols, last = i === n - 1 && n % 2 === 1;
+          L.opts.push({ x: last ? a.x + (a.w - cw) / 2 : a.x + c * (cw + gap), y: a.y + r * (ch + gap), w: cw, h: ch });
+        }
+      } else {
+        const gap = 8, rh = Math.min(54, (a.h - gap * (n - 1)) / n);
+        for (let i = 0; i < n; i++) L.opts.push({ x: a.x, y: a.y + i * (rh + gap), w: a.w, h: rh });
+      }
+    }
+    L.btn = { x: a.x + a.w - 150, y: a.y + a.h - 50, w: 150, h: 48 };       // Avanti / Via! / Fatto
+    if (dragQ && phase === "ask") L.btn = { x: a.x + (a.w - 190) / 2, y: a.y + a.h - (P ? 64 : 56), w: 190, h: 52 };
+    return L;
+  }
+
+  // ---------- Drawing helpers ----------
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function wrap(text, maxW) {
+    const words = text.split(" "), lines = []; let cur = "";
+    for (const w of words) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  // fit a paragraph in a box, shrinking the font down to `min` px
+  function fitText(text, x, y, w, h, opts = {}) {
+    const max = opts.max || 17, min = opts.min || 13, weight = opts.weight || 700, family = opts.family || "system-ui, sans-serif";
+    let size = max, lines;
+    for (; size >= min; size--) { ctx.font = `${weight} ${size}px ${family}`; lines = wrap(text, w); if (lines.length * size * 1.25 <= h) break; }
+    size = Math.max(min, size); ctx.font = `${weight} ${size}px ${family}`; lines = wrap(text, w);
+    const lh = size * 1.25, total = lines.length * lh;
+    let yy = opts.top ? y + lh / 2 : y + (h - total) / 2 + lh / 2;
+    ctx.textBaseline = "middle";
+    for (const ln of lines) { ctx.fillText(ln, opts.align === "center" ? x + w / 2 : x, yy); yy += lh; }
+    return size;
+  }
+  function burst(x, y, n, cols) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, v = 80 + Math.random() * 220;
+      particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 0.9 + Math.random() * 0.8, c: cols[i % cols.length], s: 3 + Math.random() * 4, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 12, star: Math.random() < 0.4 });
+    }
+  }
+  function starPath(x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * TAU / 10, k = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } ctx.closePath(); }
+  function gear(x, y, r, teeth, ang, col) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = col;
+    ctx.beginPath();
+    for (let i = 0; i < teeth; i++) {
+      const a0 = (i / teeth) * TAU, a1 = a0 + TAU / teeth * 0.25, a2 = a0 + TAU / teeth * 0.5, a3 = a0 + TAU / teeth * 0.75;
+      ctx.lineTo(Math.cos(a0) * r * 0.84, Math.sin(a0) * r * 0.84); ctx.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+      ctx.lineTo(Math.cos(a2) * r, Math.sin(a2) * r); ctx.lineTo(Math.cos(a3) * r * 0.84, Math.sin(a3) * r * 0.84);
+    }
+    ctx.closePath();
+    ctx.moveTo(r * 0.62, 0); ctx.arc(0, 0, r * 0.62, 0, TAU, true);
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.2, 0, TAU); ctx.fill();
+    for (let i = 0; i < 5; i++) { ctx.save(); ctx.rotate(i * TAU / 5); ctx.fillRect(-r * 0.06, 0, r * 0.12, r * 0.66); ctx.restore(); }
+    ctx.restore();
+  }
+
+  // ---------- The shop (background, cached) ----------
+  let bgCache = null;
+  function drawBg() {
+    if (!bgCache || bgCache.w !== W) {
+      const c = document.createElement("canvas"); c.width = Math.round(W * pxRatio); c.height = Math.round(H * pxRatio);
+      const g = c.getContext("2d"); g.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+      let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#6a3e22"); gr.addColorStop(1, "#3a2012");
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      // wood planks with grain
+      for (let x = 0; x < W; x += 46) {
+        g.fillStyle = "rgba(0,0,0,0.16)"; g.fillRect(x, 0, 2, H);
+        g.fillStyle = "rgba(255,220,170,0.05)"; g.fillRect(x + 2, 0, 1, H);
+        g.strokeStyle = "rgba(30,12,4,0.13)"; g.lineWidth = 1;
+        for (let k = 0; k < 4; k++) { g.beginPath(); const ox = x + 8 + k * 9; g.moveTo(ox, 0); for (let y = 0; y <= H; y += 20) g.lineTo(ox + Math.sin(y * 0.03 + x + k) * 2.5, y); g.stroke(); }
+      }
+      // the shop window: warm light from the top left
+      const wx = W * 0.12, wy = -10;
+      gr = g.createRadialGradient(wx, wy, 10, wx, wy, Math.max(W, H) * 0.85);
+      gr.addColorStop(0, "rgba(255,226,160,0.42)"); gr.addColorStop(0.5, "rgba(255,190,110,0.12)"); gr.addColorStop(1, "rgba(255,180,100,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.fillStyle = "rgba(255,236,190,0.06)";
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(wx - 40 + i * 70, 0); g.lineTo(wx + 10 + i * 70, 0); g.lineTo(wx + 170 + i * 150, H); g.lineTo(wx + 90 + i * 150, H); g.closePath(); g.fill(); }
+      // workbench at the bottom
+      const by = H - 22;
+      gr = g.createLinearGradient(0, by, 0, H); gr.addColorStop(0, "#9a6436"); gr.addColorStop(1, "#5a3218");
+      g.fillStyle = gr; g.fillRect(0, by, W, 22);
+      g.fillStyle = "rgba(255,230,180,0.35)"; g.fillRect(0, by, W, 2);
+      g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(0, by - 4, W, 4);
+      // vignette
+      gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+      gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,0.45)");
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      bgCache = { c, w: W };
+    }
+    ctx.drawImage(bgCache.c, 0, 0, W, H);
+    // gears turning softly
+    const a = clock * 0.35, col = "rgba(230,180,90,0.16)";
+    if (!portrait) { gear(612, 84, 40, 14, a, col); gear(560, 52, 24, 9, -a * 1.55 + 0.2, col); gear(22, 112, 30, 11, -a * 0.9, col); }
+    else { gear(338, 156, 36, 13, a, col); gear(16, 610, 40, 14, -a, col); gear(66, 636, 24, 9, a * 1.6, col); }
+  }
+
+  // ---------- Tobia, the mouse watchmaker ----------
+  function drawMouse(x, y, s, mood, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const hop = mood === "happy" ? -Math.abs(Math.sin(t * 8)) * 14 : 0;
+    ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.ellipse(0, 2, 28 + hop * 0.6, 6, 0, 0, TAU); ctx.fill();
+    ctx.translate(0, hop);
+    // tail
+    ctx.strokeStyle = "#d8a898"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-16, -14); ctx.bezierCurveTo(-44, -10, -40, -44 + Math.sin(t * 2.4) * 6, -56, -40 + Math.sin(t * 2.4) * 8); ctx.stroke();
+    // feet
+    ctx.fillStyle = "#e8b0a0"; ctx.beginPath(); ctx.ellipse(-10, -3, 9, 4.5, 0, 0, TAU); ctx.ellipse(12, -3, 9, 4.5, 0, 0, TAU); ctx.fill();
+    // body
+    let g = ctx.createRadialGradient(-6, -40, 4, 0, -30, 32); g.addColorStop(0, "#c2ad98"); g.addColorStop(1, "#7a6656");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -30, 23, 28, 0, 0, TAU); ctx.fill();
+    // apron with a pocket and a tiny screwdriver
+    ctx.fillStyle = "#3f7a5a"; rr(-15, -46, 30, 38, 8); ctx.fill();
+    ctx.fillStyle = "#336a4c"; rr(-9, -26, 18, 12, 3); ctx.fill();
+    ctx.fillStyle = "#e9c46a"; ctx.fillRect(3, -34, 3, 10); ctx.fillStyle = "#c8402e"; ctx.fillRect(2, -38, 5, 5);
+    ctx.strokeStyle = "#2f5a42"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-12, -46); ctx.lineTo(-8, -56); ctx.moveTo(12, -46); ctx.lineTo(8, -56); ctx.stroke();
+    // arms
+    ctx.strokeStyle = "#8f7a68"; ctx.lineWidth = 6.5; ctx.lineCap = "round";
+    ctx.beginPath();
+    if (mood === "happy") { const w = Math.sin(t * 12) * 5; ctx.moveTo(-18, -44); ctx.lineTo(-32, -66 + w); ctx.moveTo(18, -44); ctx.lineTo(32, -66 - w); }
+    else if (mood === "think") { ctx.moveTo(-18, -42); ctx.lineTo(-26, -24); ctx.moveTo(18, -44); ctx.quadraticCurveTo(30, -50, 24, -58); }
+    else { ctx.moveTo(-18, -42); ctx.lineTo(-27, -22); ctx.moveTo(18, -42); ctx.lineTo(30, -30 + Math.sin(t * 1.5) * 2); }
+    ctx.stroke();
+    ctx.fillStyle = "#e8b0a0";
+    const hands = mood === "happy" ? [[-32, -66], [32, -66]] : mood === "think" ? [[-26, -24], [24, -58]] : [[-27, -22], [30, -30]];
+    for (const [hx, hy] of hands) { ctx.beginPath(); ctx.arc(hx, hy, 4.2, 0, TAU); ctx.fill(); }
+    // head and ears
+    const ht = mood === "think" ? 0.12 : Math.sin(t * 1.3) * 0.04;
+    ctx.translate(4, -70); ctx.rotate(ht);
+    for (const [ex, ey] of [[-15, -18], [17, -20]]) {
+      ctx.fillStyle = "#9c8674"; ctx.beginPath(); ctx.arc(ex, ey, 13, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#f0b4a8"; ctx.beginPath(); ctx.arc(ex, ey, 8, 0, TAU); ctx.fill();
+    }
+    g = ctx.createRadialGradient(-6, -8, 3, 0, 0, 24); g.addColorStop(0, "#cdb8a2"); g.addColorStop(1, "#8a7462");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(17, 4, 12, 9, 0.15, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#2a1a14"; ctx.beginPath(); ctx.arc(29, 3, 3.8, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(255,140,140,0.35)"; ctx.beginPath(); ctx.arc(6, 8, 5, 0, TAU); ctx.fill();
+    // eye (blinks)
+    const blink = (t % 4) < 0.12;
+    ctx.fillStyle = "#1a100c";
+    if (blink) ctx.fillRect(-6, -5, 8, 2); else { ctx.beginPath(); ctx.arc(-2, -4, 3.4, 0, TAU); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-1, -5.4, 1.2, 0, TAU); ctx.fill(); }
+    // the watchmaker's loupe on the other eye
+    ctx.strokeStyle = "#6a4a1a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(4, -10); ctx.quadraticCurveTo(-8, -20, -18, -6); ctx.stroke();
+    ctx.fillStyle = "rgba(190,230,255,0.45)"; ctx.beginPath(); ctx.arc(10, -5, 7, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#e9b84a"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#1a100c"; ctx.beginPath(); ctx.arc(10, -4, 2.8, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.beginPath(); ctx.arc(7.5, -7.5, 1.8, 0, TAU); ctx.fill();
+    // eyebrows when thinking, mouth
+    ctx.strokeStyle = "#4a3428"; ctx.lineWidth = 1.6; ctx.beginPath();
+    if (mood === "think") { ctx.moveTo(-6, -11); ctx.lineTo(1, -9); }
+    if (mood === "happy") { ctx.moveTo(14, 10); ctx.quadraticCurveTo(20, 17, 25, 9); } else { ctx.moveTo(16, 11); ctx.quadraticCurveTo(20, 13, 24, 10); }
+    ctx.stroke();
+    // whiskers
+    ctx.strokeStyle = "rgba(60,40,30,0.55)"; ctx.lineWidth = 0.9; ctx.beginPath();
+    for (const k of [-1, 0, 1]) { ctx.moveTo(24, 5); ctx.lineTo(40, 2 + k * 5); }
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawBird(x, y, s, alive) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    if (!alive) ctx.globalAlpha = 0.3;
+    ctx.fillStyle = alive ? "#9a5a2a" : "#6a5a4a"; ctx.beginPath(); ctx.ellipse(0, 1, 8, 6, -0.2, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(5, -4, 4.6, 0, TAU); ctx.fill();
+    ctx.fillStyle = alive ? "#e8b04a" : "#8a7a6a"; ctx.beginPath(); ctx.moveTo(9, -5); ctx.lineTo(14, -3.5); ctx.lineTo(9, -2); ctx.fill();
+    ctx.fillStyle = alive ? "#6a3a1a" : "#5a4a3a"; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-13, -4); ctx.lineTo(-11, 3); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(6, -5, 1.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(6.3, -5, 0.8, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- Clocks ----------
+  const STYLES = [
+    { id: "carta",     bezel: ["#f2d27a", "#a8741e"], dial: ["#fffaf0", "#efdfbc"], num: "#3a2a1a", deco: "parete" },
+    { id: "sveglia",   bezel: ["#ff8a78", "#a8281e"], dial: ["#fffdf4", "#f0e6cc"], num: "#2a2a2a", deco: "sveglia" },
+    { id: "legno",     bezel: ["#b98450", "#5e3519"], dial: ["#fbf1dc", "#e8d2a6"], num: "#4a2a12", deco: "cucu" },
+    { id: "smalto",    bezel: ["#f6f6f6", "#8e98a4"], dial: ["#ffffff", "#e4ecf4"], num: "#1d3a6e", deco: "none" },
+    { id: "taschino",  bezel: ["#ffe28a", "#b07a12"], dial: ["#fffaf0", "#f1e4c4"], num: "#2a1a0a", deco: "taschino" },
+    { id: "pendolo",   bezel: ["#9a6438", "#3e2214"], dial: ["#f6ecd2", "#dcc79a"], num: "#2a1a0a", deco: "pendolo" },
+    { id: "campanile", bezel: ["#d6cdbd", "#7a7064"], dial: ["#fdf6e4", "#e2d4b0"], num: "#1a1a1a", deco: "campanile" },
+  ];
+  const ROMAN = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  function drawDeco(x, y, r, st) {
+    const d = st.deco;
+    ctx.save();
+    if (d === "sveglia") {
+      for (const sx of [-1, 1]) {
+        ctx.save(); ctx.translate(x + sx * r * 0.66, y - r * 0.86); ctx.rotate(sx * 0.6);
+        const g = ctx.createLinearGradient(-r * 0.3, 0, r * 0.3, 0); g.addColorStop(0, "#ffe7a0"); g.addColorStop(1, "#b88a2a");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 0.3, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#8a6418"; ctx.fillRect(-r * 0.04, -r * 0.4, r * 0.08, r * 0.12); ctx.restore();
+      }
+      ctx.strokeStyle = "#8a6418"; ctx.lineWidth = r * 0.05; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x - r * 0.48, y + r * 0.82); ctx.lineTo(x - r * 0.62, y + r * 1.08); ctx.moveTo(x + r * 0.48, y + r * 0.82); ctx.lineTo(x + r * 0.62, y + r * 1.08); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y - r * 1.12); ctx.lineTo(x, y - r * 1.28); ctx.stroke();
+    } else if (d === "cucu") {
+      const g = ctx.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, "#6a3a1a"); g.addColorStop(0.5, "#9a6034"); g.addColorStop(1, "#5a3014");
+      ctx.fillStyle = g; rr(x - r * 1.12, y - r * 0.9, r * 2.24, r * 2.12, r * 0.08); ctx.fill();
+      ctx.fillStyle = "#4a2810"; ctx.beginPath(); ctx.moveTo(x - r * 1.4, y - r * 0.72); ctx.lineTo(x, y - r * 1.5); ctx.lineTo(x + r * 1.4, y - r * 0.72); ctx.lineTo(x + r * 1.2, y - r * 0.6); ctx.lineTo(x, y - r * 1.28); ctx.lineTo(x - r * 1.2, y - r * 0.6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#3f7a3a";
+      for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(x + sx * (r * 0.95 - i * r * 0.1), y + r * 1.02 - i * r * 0.12, r * 0.16, r * 0.07, sx * (0.5 + i * 0.3), 0, TAU); ctx.fill(); }
+      ctx.fillStyle = "#2a1408"; rr(x - r * 0.18, y - r * 1.18, r * 0.36, r * 0.3, r * 0.04); ctx.fill();
+    } else if (d === "taschino") {
+      ctx.fillStyle = "#c8962a"; rr(x - r * 0.12, y - r * 1.24, r * 0.24, r * 0.16, r * 0.04); ctx.fill();
+      ctx.strokeStyle = "#e8b84a"; ctx.lineWidth = r * 0.06; ctx.beginPath(); ctx.arc(x, y - r * 1.36, r * 0.14, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = "rgba(232,184,74,0.8)"; ctx.lineWidth = r * 0.03; ctx.setLineDash([r * 0.05, r * 0.03]);
+      ctx.beginPath(); ctx.moveTo(x + r * 0.1, y - r * 1.44); ctx.bezierCurveTo(x + r * 0.9, y - r * 1.9, x + r * 1.5, y - r * 0.6, x + r * 1.35, y + r * 0.2); ctx.stroke(); ctx.setLineDash([]);
+    } else if (d === "pendolo") {
+      const g = ctx.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, "#4a2812"); g.addColorStop(0.5, "#7a4824"); g.addColorStop(1, "#3e200e");
+      ctx.fillStyle = g; rr(x - r * 1.18, y - r * 1.25, r * 2.36, r * 2.7, r * 0.22); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; rr(x - r * 0.5, y + r * 1.0, r, r * 0.42, r * 0.08); ctx.fill();
+      const sw = Math.sin(clock * 3.1) * 0.35;
+      ctx.save(); ctx.translate(x, y + r * 0.6); ctx.rotate(sw);
+      ctx.fillStyle = "#c8962a"; ctx.fillRect(-1.5, 0, 3, r * 0.62);
+      const bg2 = ctx.createRadialGradient(-r * 0.05, r * 0.68, 1, 0, r * 0.7, r * 0.16); bg2.addColorStop(0, "#fff0b0"); bg2.addColorStop(1, "#b07a12");
+      ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(0, r * 0.72, r * 0.13, 0, TAU); ctx.fill(); ctx.restore();
+    } else if (d === "campanile") {
+      ctx.fillStyle = "#b8ad9a"; ctx.fillRect(x - r * 1.25, y - r * 1.3, r * 2.5, r * 2.55);
+      ctx.strokeStyle = "rgba(90,80,64,0.45)"; ctx.lineWidth = 1;
+      for (let yy = -1.3; yy < 1.2; yy += 0.28) { ctx.beginPath(); ctx.moveTo(x - r * 1.25, y + r * yy); ctx.lineTo(x + r * 1.25, y + r * yy); ctx.stroke();
+        for (let xx = -1.25 + ((Math.round(yy / 0.28) % 2) ? 0.3 : 0); xx < 1.25; xx += 0.6) { ctx.beginPath(); ctx.moveTo(x + r * xx, y + r * yy); ctx.lineTo(x + r * xx, y + r * (yy + 0.28)); ctx.stroke(); } }
+    } else if (d === "parete") {
+      ctx.strokeStyle = "rgba(40,20,8,0.6)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - r * 0.5, y - r * 0.9); ctx.lineTo(x, y - r * 1.32); ctx.lineTo(x + r * 0.5, y - r * 0.9); ctx.stroke();
+      ctx.fillStyle = "#c8962a"; ctx.beginPath(); ctx.arc(x, y - r * 1.32, 3, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function hand(x, y, ang, len, w, color, sh) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.shadowColor = "rgba(0,0,0,0.38)"; ctx.shadowBlur = sh * 1.2; ctx.shadowOffsetX = sh * 0.8; ctx.shadowOffsetY = sh;
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(-w * 0.5, len * 0.16); ctx.lineTo(-w * 0.6, -len * 0.5); ctx.lineTo(0, -len); ctx.lineTo(w * 0.6, -len * 0.5); ctx.lineTo(w * 0.5, len * 0.16); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // o: { style, numerals, colored, labels, deco, wedge: [fromMin, toMin], glow }
+  function drawClock(x, y, r, t, o = {}) {
+    const st = o.style || STYLES[0], num = o.numerals || "arabic";
+    if (o.deco) drawDeco(x, y, r, st);
+    ctx.save();
+    // drop shadow and bezel
+    ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = r * 0.14; ctx.shadowOffsetY = r * 0.06;
+    let g = ctx.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(0, st.bezel[0]); g.addColorStop(1, st.bezel[1]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.12, 0, TAU); ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = r * 0.02; ctx.beginPath(); ctx.arc(x, y, r * 1.09, Math.PI * 0.9, Math.PI * 1.6); ctx.stroke();
+    ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = r * 0.025; ctx.beginPath(); ctx.arc(x, y, r * 1.015, 0, TAU); ctx.stroke();
+    // dial
+    g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r); g.addColorStop(0, st.dial[0]); g.addColorStop(1, st.dial[1]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    if (o.glow) { ctx.strokeStyle = o.glow; ctx.lineWidth = r * 0.08; ctx.beginPath(); ctx.arc(x, y, r * 1.12, 0, TAU); ctx.stroke(); }
+    if (o.wedge) {
+      const [w0, w1] = o.wedge, a0 = (w0 / 60) * TAU - Math.PI / 2, a1 = (w1 / 60) * TAU - Math.PI / 2;
+      ctx.fillStyle = o.wedgeCol || "rgba(255,170,60,0.32)"; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.9, a0, a1); ctx.closePath(); ctx.fill();
+    }
+    // ticks
+    ctx.strokeStyle = st.num;
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * TAU, big = i % 5 === 0, quarter = i % 15 === 0;
+      const r0 = r * (num === "none" ? (quarter ? 0.72 : big ? 0.8 : 0.9) : big ? 0.86 : 0.91);
+      ctx.lineWidth = num === "none" ? (quarter ? r * 0.06 : big ? r * 0.035 : r * 0.012) : big ? r * 0.025 : r * 0.01;
+      ctx.beginPath(); ctx.moveTo(x + Math.sin(a) * r0, y - Math.cos(a) * r0); ctx.lineTo(x + Math.sin(a) * r * 0.96, y - Math.cos(a) * r * 0.96); ctx.stroke();
+    }
+    // numerals
+    if (num !== "none") {
+      ctx.fillStyle = st.num; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = num === "roman" ? `600 ${Math.max(7, r * 0.15)}px Georgia, serif` : `700 ${Math.max(8, r * 0.21)}px Georgia, serif`;
+      const rn = num === "roman" ? 0.72 : 0.7;
+      for (let i = 1; i <= 12; i++) {
+        const a = (i / 12) * TAU;
+        ctx.fillText(num === "roman" ? ROMAN[i % 12] : String(i), x + Math.sin(a) * r * rn, y - Math.cos(a) * r * rn + r * 0.01);
+      }
+    }
+    // little minute labels outside the dial (helper on Easy, from the five-minute stage)
+    if (o.labels) {
+      ctx.fillStyle = "#ffe9b0"; ctx.font = `800 ${Math.max(9, r * 0.1)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let i = 1; i < 12; i++) { const a = (i / 12) * TAU; ctx.fillText(String(i * 5), x + Math.sin(a) * r * 1.24, y - Math.cos(a) * r * 1.24); }
+    }
+    // hands
+    const mAng = (mod(t, 60) / 60) * TAU, hAng = (mod(t, 720) / 720) * TAU, sh = Math.max(1, r * 0.03);
+    const hc = o.colored ? "#2d58b0" : "#2a1d12", mc = o.colored ? "#cf3f2c" : "#2a1d12";
+    hand(x, y, hAng, r * 0.52, Math.max(3, r * 0.085), hc, sh);
+    hand(x, y, mAng, r * 0.84, Math.max(2, r * 0.05), mc, sh);
+    g = ctx.createRadialGradient(x - r * 0.02, y - r * 0.02, 1, x, y, r * 0.07); g.addColorStop(0, "#fff0b0"); g.addColorStop(1, "#a8741e");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, Math.max(2.5, r * 0.06), 0, TAU); ctx.fill();
+    // glass reflection
+    g = ctx.createLinearGradient(x - r, y - r, x, y); g.addColorStop(0, "rgba(255,255,255,0.32)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 0.98, Math.PI * 0.95, Math.PI * 1.75); ctx.arc(x + r * 0.12, y + r * 0.12, r * 0.9, Math.PI * 1.75, Math.PI * 0.95, true); ctx.fill();
+    ctx.restore();
+  }
+  function drawDigital(x, y, w, h, text, sub) {
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+    let g = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2); g.addColorStop(0, "#a86c3c"); g.addColorStop(1, "#5a3218");
+    ctx.fillStyle = g; rr(x - w / 2, y - h / 2, w, h, h * 0.2); ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#1a1410"; rr(x - w / 2 + 10, y - h / 2 + 10, w - 20, h - 20, h * 0.12); ctx.fill();
+    g = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2); g.addColorStop(0, "rgba(255,200,120,0.08)"); g.addColorStop(1, "rgba(255,200,120,0)");
+    ctx.fillStyle = g; ctx.fill();
+    ctx.font = `800 ${h * 0.5}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(255,170,60,0.12)"; ctx.fillText(text.replace(/\d/g, "8"), x, y + 2);
+    ctx.shadowColor = "#ffae3a"; ctx.shadowBlur = 12; ctx.fillStyle = "#ffcf6a"; ctx.fillText(text, x, y + 2);
+    ctx.shadowColor = "transparent";
+    if (sub) { ctx.font = "800 12px system-ui, sans-serif"; ctx.fillStyle = "#ffe2b0"; ctx.fillText(sub, x, y - h / 2 - 10); }
+    ctx.restore();
+  }
+  function drawCandle(x, yb, hMax, frac) {
+    ctx.save();
+    const hh = Math.max(4, hMax * frac), top = yb - 10 - hh;
+    if (frac > 0) {
+      const gl = ctx.createRadialGradient(x, top - 10, 2, x, top - 10, 46); gl.addColorStop(0, "rgba(255,200,90,0.35)"); gl.addColorStop(1, "rgba(255,200,90,0)");
+      ctx.fillStyle = gl; ctx.fillRect(x - 50, top - 60, 100, 100);
+    }
+    let g = ctx.createLinearGradient(x - 8, 0, x + 8, 0); g.addColorStop(0, "#f0e2c8"); g.addColorStop(0.5, "#fff8ea"); g.addColorStop(1, "#d8c4a0");
+    ctx.fillStyle = g; rr(x - 7, top, 14, hh + 4, 3); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.ellipse(x - 2, top + 2, 4, 2, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top - 4); ctx.stroke();
+    if (frac > 0) {
+      const fl = 1 + Math.sin(clock * 23) * 0.08 + Math.sin(clock * 7) * 0.06;
+      g = ctx.createRadialGradient(x, top - 8, 1, x, top - 9, 9 * fl); g.addColorStop(0, "#fffbe0"); g.addColorStop(0.45, "#ffcf4a"); g.addColorStop(1, "rgba(255,110,30,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x + Math.sin(clock * 9) * 0.8, top - 9, 4.5, 9 * fl, 0, 0, TAU); ctx.fill();
+    } else {
+      ctx.strokeStyle = "rgba(220,220,220,0.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, top - 4);
+      for (let i = 1; i < 6; i++) ctx.lineTo(x + Math.sin(clock * 2 + i) * 4, top - 4 - i * 6); ctx.stroke();
+    }
+    g = ctx.createLinearGradient(0, yb - 10, 0, yb); g.addColorStop(0, "#ffe08a"); g.addColorStop(1, "#a8741e");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, yb - 4, 17, 6, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- The showcase clocks (one for each stage) ----------
+  const SHOWCASE = {
+    sveglia: "la sveglia", taschino: "l'orologio da taschino", cucu: "l'orologio a cucù", pendolo: "la pendola",
+    salotto: "l'orologio da salotto", stazione: "l'orologio della stazione", campanile: "il campanile della piazza",
+  };
+  const SHOW_NAME = { sveglia: "Sveglia", taschino: "Da taschino", cucu: "A cucù", pendolo: "Pendola", salotto: "Da salotto", stazione: "Della stazione", campanile: "Campanile" };
+  // draws the clock standing on (x, y); s = 1 is about 110 px tall; ring = seconds since it started ringing
+  function drawShowcase(type, x, y, s, ring, locked) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const shake = ring > 0 && ring < 2 ? Math.sin(ring * 50) * 2.5 * (1 - ring / 2) : 0;
+    if (locked) { ctx.globalAlpha = 0.9; }
+    const sil = (c) => (locked ? "#2a170c" : c);
+    const face = (fx, fy, fr, st) => {
+      if (locked) { ctx.fillStyle = "#3a2416"; ctx.beginPath(); ctx.arc(fx, fy, fr * 1.1, 0, TAU); ctx.fill(); ctx.fillStyle = "#c8a070"; ctx.font = `900 ${fr}px Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("?", fx, fy + 1); }
+      else drawClock(fx, fy, fr, (clock * 60 * 0.5 + fx * 7) % 720 + 600 * 0, { style: st, numerals: fr > 16 ? "arabic" : "none" });
+    };
+    ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(0, 0, 34, 6, 0, 0, TAU); ctx.fill();
+    if (type === "sveglia") {
+      ctx.translate(shake, 0);
+      ctx.strokeStyle = sil("#8a6418"); ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-18, -14); ctx.lineTo(-26, 0); ctx.moveTo(18, -14); ctx.lineTo(26, 0); ctx.stroke();
+      for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * 22, -70); ctx.rotate(sx * 0.5 + (ring > 0 && ring < 2 ? Math.sin(ring * 60) * 0.15 : 0)); ctx.fillStyle = sil("#e8c060"); ctx.beginPath(); ctx.arc(0, 0, 12, Math.PI, 0); ctx.fill(); ctx.restore(); }
+      ctx.fillStyle = sil("#c8382a"); ctx.beginPath(); ctx.arc(0, -44, 34, 0, TAU); ctx.fill();
+      face(0, -44, 27, STYLES[1]);
+    } else if (type === "taschino") {
+      const sw = ring > 0 && ring < 3 ? Math.sin(ring * 6) * 0.25 * (1 - ring / 3) : Math.sin(clock * 1.2) * 0.04;
+      ctx.strokeStyle = sil("#e8b84a"); ctx.lineWidth = 2; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.moveTo(-34, -96); ctx.quadraticCurveTo(-10, -110, 0, -96); ctx.stroke(); ctx.setLineDash([]);
+      ctx.save(); ctx.translate(0, -96); ctx.rotate(sw);
+      ctx.strokeStyle = sil("#e8b84a"); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 4, 5, 0, TAU); ctx.stroke();
+      ctx.fillStyle = sil("#c8962a"); ctx.fillRect(-4, 8, 8, 7);
+      ctx.fillStyle = sil("#e0aa38"); ctx.beginPath(); ctx.arc(0, 46, 32, 0, TAU); ctx.fill();
+      face(0, 46, 26, STYLES[4]); ctx.restore();
+      ctx.fillStyle = sil("#5a3218"); rr(-30, -6, 60, 6, 2); ctx.fill();
+    } else if (type === "cucu") {
+      ctx.fillStyle = sil("#8a5530"); rr(-30, -86, 60, 66, 4); ctx.fill();
+      ctx.fillStyle = sil("#4a2810"); ctx.beginPath(); ctx.moveTo(-40, -82); ctx.lineTo(0, -112); ctx.lineTo(40, -82); ctx.lineTo(34, -78); ctx.lineTo(0, -104); ctx.lineTo(-34, -78); ctx.fill();
+      ctx.fillStyle = sil("#2a1408"); rr(-8, -100, 16, 13, 2); ctx.fill();
+      const pop = ring > 0 && ring < 1.8 ? Math.min(1, Math.sin(Math.min(Math.PI, ring * 2.2)) * 1.4) : 0;
+      if (pop > 0 && !locked) { ctx.save(); ctx.translate(0, -94 - pop * 0); drawBird(pop * 14, 0, 0.9, true); ctx.restore(); ctx.fillStyle = "#6a3a1a"; ctx.fillRect(-8, -100, 4, 13); }
+      face(0, -56, 20, STYLES[2]);
+      const sw = Math.sin(clock * 3) * 0.3;
+      ctx.save(); ctx.translate(0, -22); ctx.rotate(sw); ctx.fillStyle = sil("#c8962a"); ctx.fillRect(-1, 0, 2, 16); ctx.beginPath(); ctx.arc(0, 17, 5, 0, TAU); ctx.fill(); ctx.restore();
+      ctx.fillStyle = sil("#6a4020"); ctx.fillRect(-14, -20, 4, 12); ctx.fillRect(10, -20, 4, 16);
+      ctx.beginPath(); ctx.ellipse(-12, -6, 4, 7, 0, 0, TAU); ctx.ellipse(12, -2, 4, 7, 0, 0, TAU); ctx.fill();
+    } else if (type === "pendolo") {
+      let g = ctx.createLinearGradient(-20, 0, 20, 0); g.addColorStop(0, "#4a2812"); g.addColorStop(0.5, "#8a5430"); g.addColorStop(1, "#3e200e");
+      ctx.fillStyle = locked ? sil() : g; rr(-18, -96, 36, 96, 4); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-22, -96); ctx.quadraticCurveTo(0, -120, 22, -96); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = sil("rgba(0,0,0,0.4)"); rr(-11, -60, 22, 52, 3); ctx.fill();
+      const sw = Math.sin(clock * 3.1 + (ring > 0 ? ring * 2 : 0)) * (ring > 0 && ring < 3 ? 0.45 : 0.28);
+      ctx.save(); ctx.translate(0, -60); ctx.rotate(sw); ctx.fillStyle = sil("#c8962a"); ctx.fillRect(-1, 0, 2, 38); ctx.beginPath(); ctx.arc(0, 40, 6, 0, TAU); ctx.fill(); ctx.restore();
+      face(0, -82, 15, STYLES[5]);
+    } else if (type === "salotto") {
+      ctx.translate(0, ring > 0 && ring < 2 ? -Math.abs(Math.sin(ring * 9)) * 3 : 0);
+      let g = ctx.createLinearGradient(-36, 0, 36, 0); g.addColorStop(0, "#5a3014"); g.addColorStop(0.5, "#9a6034"); g.addColorStop(1, "#4a2610");
+      ctx.fillStyle = locked ? sil() : g; ctx.beginPath(); ctx.moveTo(-36, -6); ctx.lineTo(-36, -54); ctx.quadraticCurveTo(-36, -92, 0, -92); ctx.quadraticCurveTo(36, -92, 36, -54); ctx.lineTo(36, -6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = sil("#e8b84a"); rr(-40, -8, 80, 8, 3); ctx.fill(); ctx.beginPath(); ctx.arc(0, -96, 6, Math.PI, 0); ctx.lineWidth = 3; ctx.strokeStyle = sil("#e8b84a"); ctx.stroke();
+      face(0, -54, 24, STYLES[3]);
+    } else if (type === "stazione") {
+      ctx.fillStyle = sil("#3a3a40"); ctx.fillRect(-3, -40, 6, 40); rr(-16, -4, 32, 6, 2); ctx.fill();
+      ctx.fillRect(-26, -112, 52, 5);
+      const sw = ring > 0 && ring < 2 ? Math.sin(ring * 14) * 0.06 : 0;
+      ctx.save(); ctx.translate(0, -107); ctx.rotate(sw);
+      ctx.fillStyle = sil("#22252c"); ctx.beginPath(); ctx.arc(0, 34, 33, 0, TAU); ctx.fill();
+      face(0, 34, 27, STYLES[3]); ctx.restore();
+      if (!locked) { ctx.fillStyle = "#1a1410"; rr(-22, -36, 44, 16, 3); ctx.fill(); ctx.fillStyle = "#ffcf6a"; ctx.font = "800 11px ui-monospace, Menlo, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("15:00", 0, -27.5); }
+    } else if (type === "campanile") {
+      ctx.fillStyle = sil("#b8ad9a"); ctx.fillRect(-22, -100, 44, 100);
+      ctx.fillStyle = sil("#8a3a2a"); ctx.beginPath(); ctx.moveTo(-26, -128); ctx.lineTo(0, -150); ctx.lineTo(26, -128); ctx.fill();
+      ctx.fillStyle = sil("#d6cdbd"); ctx.fillRect(-26, -130, 52, 4); ctx.fillRect(-24, -102, 48, 4);
+      ctx.fillStyle = sil("#2a2018"); rr(-12, -126, 24, 22, [12, 12, 0, 0]); ctx.fill();
+      const sw = ring > 0 && ring < 3.5 ? Math.sin(ring * 4.5) * 0.5 * (1 - ring / 3.5) : 0;
+      ctx.save(); ctx.translate(0, -124); ctx.rotate(sw); ctx.fillStyle = sil("#e0aa38"); ctx.beginPath(); ctx.moveTo(-8, 16); ctx.quadraticCurveTo(-8, 2, 0, 2); ctx.quadraticCurveTo(8, 2, 8, 16); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.fillStyle = sil("#5a4a3a"); rr(-8, -24, 16, 24, [8, 8, 0, 0]); ctx.fill();
+      face(0, -62, 16, STYLES[6]);
+    }
+    ctx.restore();
+  }
+
+  // ---------- Panels and buttons ----------
+  function panel(x, y, w, h, kind) {
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    if (kind === "ok") { g.addColorStop(0, "#f0ffe8"); g.addColorStop(1, "#cdeec0"); }
+    else if (kind === "ko") { g.addColorStop(0, "#fff4e4"); g.addColorStop(1, "#f6dcc0"); }
+    else { g.addColorStop(0, "#fffaf0"); g.addColorStop(1, "#f2e2c0"); }
+    ctx.fillStyle = g; rr(x, y, w, h, 12); ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = kind === "ok" ? "#5aa860" : kind === "ko" ? "#d08a50" : "#c8962a"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+  }
+  function button(b, label, opts = {}) {
+    ctx.save();
+    const press = opts.hot ? 0 : 3;
+    ctx.fillStyle = opts.dark || "#a8740a"; rr(b.x, b.y + 3, b.w, b.h, 12); ctx.fill();
+    const g = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, opts.c1 || "#ffe08a"); g.addColorStop(1, opts.c2 || "#ffc23a");
+    ctx.fillStyle = g; rr(b.x, b.y + 3 - press, b.w, b.h, 12); ctx.fill();
+    ctx.fillStyle = opts.fg || "#3a2000"; ctx.font = `900 ${opts.size || 19}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 3 - press);
+    ctx.restore();
+  }
+  function bubble(x, y, w, h, text, tail, kind) {
+    panel(x, y, w, h, kind);
+    if (tail) { ctx.fillStyle = kind === "ok" ? "#d6f2ca" : kind === "ko" ? "#f8e2c8" : "#f6e8c8"; ctx.beginPath(); ctx.moveTo(tail[0], tail[1]); ctx.lineTo(tail[2], tail[3]); ctx.lineTo(tail[4], tail[5]); ctx.fill(); }
+    ctx.fillStyle = "#3a2410"; ctx.textAlign = "left";
+    fitText(text, x + 12, y + 6, w - 24, h - 12, { max: 16, min: 12, weight: 650 });
+  }
+
+  // ---------- The play screen ----------
+  function clockOpts(extra) {
+    return Object.assign({ style: STYLES[styleN], numerals, colored: !diff.hard, labels: diff.help && stage >= 4 && stage <= 5, deco: true }, extra);
+  }
+  function curT(base) { if (anim) { const k = anim.t / anim.dur, e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return anim.from + (anim.to - anim.from) * e; } return base; }
+  function drawShown(L) {
+    const c = L.clock, s = q.show;
+    if (s.kind === "analog") {
+      drawClock(c.x, c.y, c.r, curT(s.t), clockOpts());
+      if (s.label && phase === "ask") tag(c.x, c.y + c.r * 1.12 + 2, s.label);
+      if (s.sky) sky(c.x + c.r * 0.95, c.y - c.r * 0.95, s.sky);
+    } else if (s.kind === "digital") {
+      const w = Math.min(c.r * 2.3, 270), h = 112;
+      drawDigital(c.x, c.y, w, h, dig(s.t, s.is24), s.is24 ? "24 ORE" : null);
+      if (s.label) tag(c.x, c.y + h / 2 + 14, s.label);
+      if (s.is24) sky(c.x + w / 2 - 6, c.y - h / 2 - 6, s.t >= 18 * 60 ? "sera" : "pomeriggio");
+    } else if (s.kind === "drag") {
+      const t = anim ? curT(0) : snapT(drag.t);
+      const ok = phase === "fb" && fb.ok;
+      drawClock(c.x, c.y, c.r, t, clockOpts({ glow: ok ? "rgba(126,224,160,0.8)" : null }));
+      if (phase === "ask") {
+        // grip dots at the hand tips
+        const mA = (mod(t, 60) / 60) * TAU, hA = (mod(t, 720) / 720) * TAU;
+        for (const [a, len, col] of [[mA, 0.84, diff.hard ? "#2a1d12" : "#cf3f2c"], [hA, 0.52, diff.hard ? "#2a1d12" : "#2d58b0"]]) {
+          const px = c.x + Math.sin(a) * c.r * len, py = c.y - Math.cos(a) * c.r * len;
+          ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.arc(px, py, 11 + Math.sin(clock * 4) * 1.5, 0, TAU); ctx.fill();
+          ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
+        }
+      }
+      if (q.digital) drawDigital(c.x, c.y + c.r * 0.42, 96, 40, q.digital);
+    } else if (s.kind === "due") {
+      const r = portrait ? 70 : 74, x1 = portrait ? 94 : c.x - 88, x2 = portrait ? 266 : c.x + 88, y = c.y;
+      drawClock(x1, y, r, s.t1, clockOpts({ deco: false, style: STYLES[(styleN) % STYLES.length] }));
+      drawClock(x2, y, r, s.t2, clockOpts({ deco: false, style: STYLES[(styleN + 2) % STYLES.length] }));
+      tag(x1, y - r - 22, "Prima"); tag(x2, y - r - 22, "Dopo");
+      ctx.fillStyle = "#ffe2b0"; ctx.font = "900 26px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("➜", (x1 + x2) / 2, y + r + 20);
+    } else if (s.kind === "treno") drawTrain(c, s);
+  }
+  function tag(x, y, text) {
+    ctx.save(); ctx.font = "800 13px system-ui, sans-serif"; const w = ctx.measureText(text).width + 18;
+    ctx.fillStyle = "rgba(40,20,8,0.75)"; rr(x - w / 2, y - 11, w, 22, 11); ctx.fill();
+    ctx.fillStyle = "#ffe2b0"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, y + 1); ctx.restore();
+  }
+  function sky(x, y, kind) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = kind === "sera" ? "#2a3a6a" : "#7ac0f0"; ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#fff6e6"; ctx.lineWidth = 2; ctx.stroke();
+    if (kind === "sera") { ctx.fillStyle = "#fff2b0"; ctx.beginPath(); ctx.arc(-2, 0, 10, 0, TAU); ctx.fill(); ctx.fillStyle = "#2a3a6a"; ctx.beginPath(); ctx.arc(3, -3, 9, 0, TAU); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(8, 6, 2, 2); ctx.fillRect(-10, -10, 2, 2); }
+    else { ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.arc(0, 0, 8, 0, TAU); ctx.fill(); ctx.strokeStyle = "#ffd84a"; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + clock * 0.5; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 11, Math.sin(a) * 11); ctx.lineTo(Math.cos(a) * 15, Math.sin(a) * 15); ctx.stroke(); } }
+    ctx.restore();
+  }
+  function drawTrain(c, s) {
+    const w = portrait ? 330 : 300, x0 = c.x - w / 2, y = c.y;
+    ctx.save();
+    // departure and arrival boards
+    drawDigital(x0 + w * 0.24, y - 60, w * 0.42, 62, dig(s.t1, true), "PARTENZA");
+    drawDigital(x0 + w * 0.76, y - 60, w * 0.42, 62, dig(s.t2, true), "ARRIVO");
+    // the track and a small train going from left to right
+    if (s.mezzo === "Il treno") {
+      ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y + 62); ctx.lineTo(x0 + w, y + 62); ctx.stroke();
+      for (let i = 0; i < 16; i++) { ctx.fillStyle = "#5a3a22"; ctx.fillRect(x0 + i * w / 16 + 2, y + 62, 10, 5); }
+    } else if (s.mezzo === "La corriera") { ctx.fillStyle = "#4a4048"; ctx.fillRect(x0, y + 64, w, 8); ctx.fillStyle = "#e8e0c8"; for (let i = 0; i < 10; i++) ctx.fillRect(x0 + i * w / 10 + 4, y + 67, 14, 2); }
+    const k = (clock * 0.12) % 1, tx = x0 + 20 + k * (w - 120);
+    if (s.mezzo === "Il traghetto") {
+      // water instead of the track, and a little ferry
+      ctx.fillStyle = "#2d6aa0"; ctx.fillRect(x0, y + 52, w, 16);
+      ctx.strokeStyle = "#8fd3ff"; ctx.lineWidth = 2; ctx.beginPath();
+      for (let xx = 0; xx <= w; xx += 4) ctx.lineTo(x0 + xx, y + 52 + Math.sin(xx * 0.12 + clock * 3) * 2); ctx.stroke();
+      const by2 = y + 50 + Math.sin(clock * 2) * 1.5;
+      ctx.fillStyle = "#c8402e"; ctx.beginPath(); ctx.moveTo(tx, by2 - 12); ctx.lineTo(tx + 100, by2 - 12); ctx.lineTo(tx + 88, by2 + 4); ctx.lineTo(tx + 10, by2 + 4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff6e6"; rr(tx + 18, by2 - 30, 60, 18, 3); ctx.fill();
+      ctx.fillStyle = "#2d58b0"; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(tx + 28 + i * 13, by2 - 21, 3.5, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = "#2a1a10"; ctx.fillRect(tx + 62, by2 - 42, 8, 12);
+    } else if (s.mezzo === "La corriera") {
+      ctx.fillStyle = "#3f8a5a"; rr(tx, y + 22, 100, 34, 8); ctx.fill();
+      ctx.fillStyle = "#fff6e6"; for (let i = 0; i < 5; i++) { rr(tx + 8 + i * 17, y + 28, 13, 12, 2); ctx.fill(); }
+      ctx.fillStyle = "#ffd84a"; ctx.fillRect(tx + 96, y + 44, 4, 5);
+      ctx.fillStyle = "#2a1a10"; for (const wx of [20, 80]) { ctx.beginPath(); ctx.arc(tx + wx, y + 57, 7, 0, TAU); ctx.fill(); }
+    } else {
+      ctx.fillStyle = "#c8402e"; rr(tx, y + 24, 56, 32, 6); ctx.fill(); rr(tx + 58, y + 30, 40, 26, 5); ctx.fill();
+      ctx.fillStyle = "#fff6e6"; for (let i = 0; i < 3; i++) { rr(tx + 6 + i * 17, y + 30, 12, 10, 2); ctx.fill(); }
+      rr(tx + 64, y + 35, 12, 9, 2); ctx.fill(); rr(tx + 80, y + 35, 12, 9, 2); ctx.fill();
+      ctx.fillStyle = "#2a1a10"; for (const wx of [10, 44, 68, 88]) { ctx.beginPath(); ctx.arc(tx + wx, y + 58, 5, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = "rgba(255,255,255,0.4)"; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(tx - 8 - i * 10, y + 22 - i * 6, 5 + i * 2, 0, TAU); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  function drawOptions(L) {
+    const showFb = phase === "fb";
+    q.options.forEach((o, i) => {
+      const b = L.opts[i];
+      if (!b) return;
+      let kind = null;
+      if (showFb) { if (o.ok) kind = "ok"; else if (fb.choice === i) kind = "ko"; else return; }
+      ctx.save();
+      if (showFb) ctx.globalAlpha = 1;
+      const hot = hover === i && !showFb;
+      ctx.translate(0, hot ? -2 : 0);
+      panel(b.x, b.y, b.w, b.h, kind);
+      if (hot) { ctx.strokeStyle = "#ff9a3a"; ctx.lineWidth = 3; rr(b.x, b.y, b.w, b.h, 12); ctx.stroke(); }
+      if (!touchMode && !showFb) { ctx.fillStyle = "rgba(120,80,30,0.55)"; ctx.font = "800 11px system-ui"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(String(i + 1), b.x + 7, b.y + 5); }
+      if (o.mini) {
+        const r = Math.min(b.w, b.h) * 0.38;
+        drawClock(b.x + b.w / 2, b.y + b.h / 2, r, o.t, { style: STYLES[(styleN + i + 1) % STYLES.length], numerals: diff.hard ? numerals : "arabic", colored: !diff.hard });
+      } else {
+        ctx.fillStyle = kind === "ko" ? "#8a3a1a" : "#3a2410"; ctx.textAlign = "center";
+        if (o.digital) { ctx.font = `800 ${Math.min(26, b.h * 0.55)}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`; ctx.textBaseline = "middle"; ctx.fillText(o.label, b.x + b.w / 2, b.y + b.h / 2 + 1); }
+        else fitText(o.label, b.x + 16, b.y + 3, b.w - 32, b.h - 6, { max: 17, min: 13, weight: 750, align: "center" });
+      }
+      if (kind) { ctx.font = "900 20px system-ui"; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillStyle = kind === "ok" ? "#2f8a3a" : "#c0502a"; ctx.fillText(kind === "ok" ? "✓" : "✗", b.x + b.w - 10, b.y + b.h / 2); }
+      ctx.restore();
+    });
+  }
+  function drawHud() {
+    const P = portrait, D = diff, right = W - (touchMode ? 58 : 10);
+    ctx.save();
+    const g = ctx.createLinearGradient(0, 0, 0, 42); g.addColorStop(0, "rgba(30,14,6,0.85)"); g.addColorStop(1, "rgba(30,14,6,0.55)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 42);
+    ctx.fillStyle = "rgba(232,184,74,0.5)"; ctx.fillRect(0, 42, W, 1.5);
+    ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    ctx.fillStyle = "#ffcf5a"; ctx.font = "900 14px Georgia, serif";
+    const label = `Tappa ${stage}/${D.stages}`;
+    ctx.fillText(label, 10, 14);
+    const lw = ctx.measureText(label).width;
+    ctx.fillStyle = "#ffe9c8"; ctx.font = "700 12px system-ui, sans-serif";
+    ctx.fillText(STAGES[stage - 1].name, 10, 31);
+    // progress dots
+    for (let i = 0; i < RULES.perStage; i++) {
+      const dx = 10 + lw + 12 + i * 12, done = i < qi || (i === qi && phase === "fb" && fb && fb.ok) || phase === "clear";
+      ctx.fillStyle = done ? "#ffcf5a" : i === qi && phase !== "intro" ? "#fff6e6" : "rgba(255,240,210,0.25)";
+      ctx.beginPath(); ctx.arc(dx, 14, i === qi && phase === "ask" ? 4.5 : 3.5, 0, TAU); ctx.fill();
+    }
+    ctx.textAlign = "right"; ctx.fillStyle = "#fff6e6"; ctx.font = "900 16px system-ui, sans-serif";
+    ctx.fillText(nf(score), right, 13);
+    const sw = ctx.measureText(nf(score)).width;
+    ctx.fillStyle = "#ecd8b8"; ctx.font = "700 11px system-ui"; ctx.fillText("punti", right - sw - 5, 14);
+    for (let i = 0; i < RULES.lives; i++) drawBird(right - 10 - i * 24, 31, 0.95, i < lives);
+    if (streak >= 3 && !P) { ctx.fillStyle = "#ffcf5a"; ctx.font = "800 12px system-ui"; ctx.fillText(`serie ${streak}`, right - 82, 31); }
+    ctx.restore();
+  }
+  function drawPlay() {
+    const L = lay(), c = L.clock;
+    if (phase === "intro") { drawIntro(L); return; }
+    if (phase === "clear") { drawClear(L); return; }
+    drawShown(L);
+    // the question
+    panel(L.box.x, L.box.y, L.box.w, L.box.h);
+    ctx.fillStyle = "#3a2410"; ctx.textAlign = "left";
+    fitText(q.text, L.box.x + 14, L.box.y + 6, L.box.w - 28, L.box.h - 12, { max: 18, min: 15, weight: 800 });
+    // candle (Normal and Hard only)
+    if (q.limit && phase === "ask") drawCandle(L.candle.x, L.candle.y, L.candle.h, Math.max(0, 1 - qT / q.limit));
+    if (phase === "ask") {
+      if (q.options) drawOptions(L);
+      else {
+        const a = L.area;
+        ctx.fillStyle = "#ffe9c8"; ctx.textAlign = "center";
+        const hint = diff.hard ? "Trascina le lancette. Lunga: minuti · Corta: ore" : "Trascina le lancette! La lunga rossa segna i minuti, la corta blu le ore.";
+        fitText(hint, a.x + 8, a.y + 2, a.w - 16, L.btn.y - a.y - 8, { max: 16, min: 13, weight: 700, align: "center" });
+        button(L.btn, "FATTO ✓", { hot: drag && drag.hand });
+      }
+    } else if (phase === "fb") drawFeedback(L);
+    drawMouse(L.mascot.x, L.mascot.y, L.mascot.s, mouseMood, clock);
+  }
+  function drawFeedback(L) {
+    const a = L.area;
+    let y = a.y;
+    ctx.save();
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    if (fb.ok) {
+      ctx.fillStyle = "#7ee0a0"; ctx.font = "900 24px Georgia, serif"; ctx.fillText(fb.lodi, a.x + 4, y + 14);
+      ctx.fillStyle = "#fff1a8"; ctx.font = "900 20px system-ui"; ctx.textAlign = "right"; ctx.fillText("+" + fb.pts, a.x + a.w - 4, y + 14);
+      const parts = [];
+      if (fb.speed) parts.push(`candela +${fb.speed}`);
+      if (fb.streakB) parts.push(`serie di ${streak} +${fb.streakB}`);
+      if (parts.length) { ctx.font = "700 13px system-ui"; ctx.fillStyle = "#ffe2b0"; ctx.fillText(parts.join(" · "), a.x + a.w - 4, y + 36); }
+      y += 50;
+      const say = ["orologi", "treno"].includes(q.type) ? `Esatto: ${q.say}.` : q.type === "abbina" || q.type === "p24" || q.type === "problema24" ? `Esatto: ${q.say}.` : `${cap(verbo(q.say))} ${q.say}.`;
+      bubble(a.x, y, a.w, Math.min(70, a.y + a.h - y - 6), say, null, "ok");
+    } else {
+      ctx.fillStyle = "#ffb08a"; ctx.font = "900 22px Georgia, serif"; ctx.fillText(lives > 0 ? "Quasi…" : "Cucù finiti!", a.x + 4, y + 13);
+      y += 30;
+      const bh = a.y + a.h - y - 56;
+      let text = q.explain, bx = a.x;
+      if (q.options && q.options[0].mini) {
+        // the right clock beside Tobia's explanation
+        const okI = q.options.findIndex((o) => o.ok), side = Math.min(bh, portrait ? 110 : 92), rects = [];
+        rects[okI] = { x: a.x, y, w: side, h: bh };
+        const keep = L.opts; L.opts = rects; drawOptions(L); L.opts = keep;
+        bx = a.x + side + 8;
+      } else if (q.options) {
+        const okI = q.options.findIndex((o) => o.ok), rects = [];
+        rects[okI] = { x: a.x, y, w: a.w, h: 40 };
+        const keep = L.opts; L.opts = rects; drawOptions(L); L.opts = keep;
+        y += 48;
+      } else text = `Hai messo ${frase(fb.chosenT)}. ${q.explain}`;
+      bubble(bx, y, a.x + a.w - bx, a.y + a.h - y - 56, text, null, "ko");
+      button(L.btn, lives > 0 ? "AVANTI ▸" : "FINE ▸", { size: 18 });
+    }
+    ctx.restore();
+  }
+  // ---- the lesson at the start of each stage ----
+  const LESSONS = [
+    "La lancetta corta segna le ore. Quando la lunga è dritta sul 12, è l'ora piena: le tre, l'una, mezzogiorno.",
+    "Quando la lunga arriva sul 6 è passata mezz'ora: le due e mezza. Intanto la corta è a metà strada.",
+    "Lunga sul 3: «e un quarto». Lunga sul 9: «meno un quarto», cioè manca un quarto d'ora all'ora dopo.",
+    "Ogni numero vale 5 minuti: lunga sul 4 = 20 minuti. Dopo il 6 si conta quanto manca: lunga sul 10 = «meno dieci».",
+    "Fra un numero e l'altro ci sono 5 tacche: ogni tacca è un minuto. Parti dal numero prima e conta le tacche!",
+    "Dopo mezzogiorno le ore continuano: l'una diventa 13, le tre del pomeriggio sono le 15:00.",
+    "Per sapere quanto tempo passa, conta prima le ore intere e poi i minuti che restano.",
+  ];
+  function lessonTime(st, k) {
+    // returns [t, phrase, extra] for the lesson animation, k = seconds since the lesson started
+    const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    if (st === 1) { const i = Math.floor(k / 1.3) % 12, f = Math.min(1, (k % 1.3) / 0.5); const t = (i + ease(f)) * 60; return [t, frase(Math.round(t / 60) * 60)]; }
+    if (st === 2) { const cyc = k % 4, h = 2 + Math.floor(k / 4) % 4, f = cyc < 1 ? 0 : cyc < 2.4 ? ease((cyc - 1) / 1.4) : 1; const t = h * 60 + 30 * f; return [t, frase(f >= 1 ? h * 60 + 30 : h * 60)]; }
+    if (st === 3) { const step = Math.floor(k / 1.8) % 5, f = Math.min(1, (k % 1.8) / 0.7), t = 4 * 60 + 15 * (step === 0 ? 0 : step - 1 + ease(f)); return [t, frase(Math.round(t / 15) * 15), [0, mod(t, 60) || (step === 4 && f >= 1 ? 60 : 0)]]; }
+    if (st === 4) { const step = Math.floor(k / 1.1) % 12, f = Math.min(1, (k % 1.1) / 0.35), t = 3 * 60 + 5 * (step + ease(f)); return [t, `${frase(Math.round(t / 5) * 5)}  (${dig(Math.round(t / 5) * 5)})`]; }
+    if (st === 5) { const step = Math.floor(k / 0.8) % 12, t = 3 * 60 + 35 + step; return [t, `${lunga(t % 60)}: ${frase(t)}`]; }
+    if (st === 6) { const pm = Math.floor(k / 2.2) % 2 === 1; return [3 * 60, pm ? "le tre del pomeriggio = 15:00" : "le tre di mattina = 03:00", pm]; }
+    const f = Math.min(1, (k % 5) / 3.2), t = 10 * 60 + 15 + 85 * ease(f);
+    return [t, `dalle 10:15 alle ${dig(Math.round(t))}: ${durata(Math.round(t) - 615) || "0 minuti"}`];
+  }
+  function drawIntro(L) {
+    const c = L.clock, k = phaseT, [t, ph, extra] = lessonTime(stage, k);
+    const opts = { style: STYLES[(stage * 2) % STYLES.length], numerals: diff.hard && stage > 2 ? "roman" : "arabic", colored: !diff.hard, labels: stage === 4, deco: true };
+    if (stage === 3 && extra) opts.wedge = extra;
+    if (stage === 7) { const e = t - 615; opts.wedge = e < 60 ? [15, 15 + e] : [15, 15 + e - 60]; opts.wedgeCol = e < 60 ? "rgba(126,224,160,0.35)" : "rgba(255,170,60,0.4)"; }
+    if (stage === 6) {
+      drawClock(c.x - (portrait ? 0 : 20), c.y - (portrait ? 18 : 0), c.r * 0.86, t, Object.assign(opts, { deco: false }));
+      drawDigital(portrait ? c.x : c.x + c.r * 0.95, portrait ? c.y + c.r * 0.98 : c.y + c.r * 0.55, 116, 50, extra ? "15:00" : "03:00");
+      sky(portrait ? c.x + c.r * 0.8 : c.x + c.r * 0.6, c.y - c.r * 0.8, extra ? "pomeriggio" : "sera");
+    } else drawClock(c.x, c.y, c.r, t, opts);
+    panel(L.box.x, L.box.y, L.box.w, L.box.h);
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#a8641a"; ctx.font = "800 13px system-ui"; ctx.fillText(`TAPPA ${stage} DI ${diff.stages}`, L.box.x + 14, L.box.y + 20);
+    ctx.fillStyle = "#3a2410"; ctx.font = `900 ${portrait ? 23 : 22}px Georgia, serif`; ctx.fillText(STAGES[stage - 1].name, L.box.x + 14, L.box.y + 50);
+    ctx.fillStyle = "#7a5020"; ctx.font = "700 12px system-ui"; ctx.fillText(`${RULES.perStage} domande · 3 cucù`, L.box.x + 14, L.box.y + 74);
+    const a = L.area;
+    tagWide(a.x, a.y, a.w, ph);
+    bubble(a.x, a.y + 40, a.w, L.btn.y - a.y - 48, LESSONS[stage - 1], null);
+    button(L.btn, "VIA! ▸", { size: 20 });
+    drawMouse(L.mascot.x, L.mascot.y, L.mascot.s, k < 1.2 ? "happy" : "idle", clock);
+  }
+  function tagWide(x, y, w, text) {
+    ctx.save(); ctx.fillStyle = "rgba(40,20,8,0.8)"; rr(x, y, w, 32, 16); ctx.fill();
+    ctx.strokeStyle = "rgba(255,207,90,0.6)"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#ffcf5a"; ctx.textAlign = "center";
+    fitText(text, x + 10, y + 2, w - 20, 28, { max: 16, min: 11, weight: 800, align: "center" });
+    ctx.restore();
+  }
+  function drawClear(L) {
+    const c = L.clock, u = unlocked;
+    // spotlight on the new clock
+    const g = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.r * 1.5); g.addColorStop(0, "rgba(255,220,140,0.45)"); g.addColorStop(1, "rgba(255,220,140,0)");
+    ctx.fillStyle = g; ctx.fillRect(c.x - c.r * 1.6, c.y - c.r * 1.6, c.r * 3.2, c.r * 3.2);
+    ctx.save(); ctx.translate(c.x, c.y + c.r * 0.95); ctx.rotate(0);
+    ctx.fillStyle = "#7a4824"; rr(-c.r * 0.9, 0, c.r * 1.8, 12, 4); ctx.fill(); ctx.restore();
+    drawShowcase(u.type, c.x, c.y + c.r * 0.95, c.r / (portrait ? 58 : 66), Math.max(0, phaseT - 0.7), false);
+    panel(L.box.x, L.box.y, L.box.w, L.box.h, "ok");
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#2f7a3a"; ctx.font = "900 24px Georgia, serif"; ctx.fillText("Tappa superata!", L.box.x + 14, L.box.y + 30);
+    ctx.fillStyle = "#3a2410"; ctx.font = "700 14px system-ui";
+    ctx.fillText(`${u.livesLeft} cucù rimasti: +${u.bonus} punti`, L.box.x + 14, L.box.y + 62);
+    const a = L.area;
+    bubble(a.x, a.y, a.w, Math.min(96, L.btn.y - a.y - 10), u.isNew ? `Nuovo orologio in vetrina: ${SHOWCASE[u.type]}! Apri la vetrina dal menu e tocca gli orologi per sentirli suonare.` : `${cap(SHOWCASE[u.type])} è già nella tua vetrina. Senti come suona!`, null, "ok");
+    button(L.btn, stage >= diff.stages ? "FINE ▸" : "AVANTI ▸", { size: 18 });
+    drawMouse(L.mascot.x, L.mascot.y, L.mascot.s, "happy", clock);
+  }
+
+  // ---------- The shop window (vetrina) ----------
+  function vetLayout() {
+    const out = [];
+    if (!portrait) {
+      const rows = [[0, 1, 2, 3], [4, 5, 6]], ys = [192, 342];
+      rows.forEach((row, ri2) => row.forEach((n, i) => out.push({ n, x: W / 2 + (i - (row.length - 1) / 2) * 140, y: ys[ri2], s: 0.78 })));
+    } else {
+      const rows = [[0, 1], [2, 3], [4, 5], [6]], ys = [222, 360, 498, 628];
+      rows.forEach((row, ri2) => row.forEach((n, i) => out.push({ n, x: W / 2 + (i - (row.length - 1) / 2) * 160, y: ys[ri2], s: n === 6 ? 0.68 : 0.8 })));
+    }
+    return out;
+  }
+  const backBtn = () => (portrait ? { x: 8, y: 8, w: 96, h: 44 } : { x: 10, y: 8, w: 110, h: 44 });
+  function drawVetrina() {
+    ctx.save();
+    // cabinet with glass
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(60,30,12,0.75)"); g.addColorStop(1, "rgba(30,14,6,0.85)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffcf5a"; ctx.font = `italic 900 ${portrait ? 21 : 26}px Georgia, serif`; ctx.fillText("La vetrina di Tobia", W / 2 + (portrait ? 50 : 0), portrait ? 30 : 26);
+    ctx.fillStyle = "#ecd8b8"; ctx.font = "700 13px system-ui";
+    ctx.fillText(`${shopCount()} orologi su 7 · tocca un orologio per farlo suonare`, W / 2, portrait ? 70 : 52);
+    const shelves = portrait ? [222, 360, 498, 628] : [192, 342];
+    for (const sy of shelves) {
+      const sg = ctx.createLinearGradient(0, sy, 0, sy + 14); sg.addColorStop(0, "#b07a48"); sg.addColorStop(1, "#5a3218");
+      ctx.fillStyle = sg; ctx.fillRect(16, sy, W - 32, 12);
+      ctx.fillStyle = "rgba(255,230,180,0.4)"; ctx.fillRect(16, sy, W - 32, 1.5);
+    }
+    for (const v of vetLayout()) {
+      const type = STAGES[v.n].clock, open = !!(shop & (1 << v.n));
+      const ring = vetSel === v.n ? vetT : 0;
+      drawShowcase(type, v.x, v.y, v.s, ring, !open);
+      ctx.fillStyle = open ? "#fff6e6" : "#a88a6a"; ctx.font = "700 12px system-ui"; ctx.textAlign = "center";
+      const lbl = open ? SHOW_NAME[type] : `Tappa ${v.n + 1}`;
+      if (type === "campanile") { ctx.textAlign = "left"; ctx.fillText(lbl, v.x + 34, v.y - 70 * v.s); }
+      else ctx.fillText(lbl, v.x, v.y - 126 * v.s - 4);
+    }
+    // glass reflections
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.beginPath(); ctx.moveTo(W * 0.1, 0); ctx.lineTo(W * 0.22, 0); ctx.lineTo(W * 0.05, H); ctx.lineTo(0, H); ctx.lineTo(0, H * 0.7); ctx.closePath(); ctx.fill();
+    button(backBtn(), "← Indietro", { size: 14, c1: "#f6e2c0", c2: "#e0c090", dark: "#8a6030" });
+    ctx.restore();
+  }
+  function openVetrina() { initAudio(); state = "vetrina"; vetSel = -1; overlay.classList.add("hidden"); syncControls(); }
+  function closeVetrina() { state = "menu"; if (menuBack) menuBack(); else showTitle(); }
+  let menuBack = null;
+
+  // ---------- The menu scene (the shop with its big clock showing the real time) ----------
+  function drawMenuScene() {
+    const now = new Date(), t = (now.getHours() % 12) * 60 + now.getMinutes() + now.getSeconds() / 60;
+    const P = portrait;
+    // shop sign
+    ctx.save();
+    const sx = P ? W / 2 : 190, sy = P ? 70 : 46;
+    ctx.fillStyle = "#3a2010"; rr(sx - 112, sy - 22, 224, 44, 8); ctx.fill();
+    ctx.strokeStyle = "#e8b84a"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = "#ffcf5a"; ctx.font = "italic 900 22px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("Orologeria Tobia", sx, sy + 1);
+    ctx.restore();
+    const c = P ? { x: 180, y: 250, r: 118 } : { x: 190, y: 206, r: 112 };
+    drawClock(c.x, c.y, c.r, t, { style: STYLES[5], numerals: "arabic", colored: true, deco: true });
+    drawMouse(P ? 300 : 352, P ? 420 : 340, P ? 0.85 : 0.9, "idle", clock);
+    // shelves with the clocks already won
+    const spots = P ? [[60, 520], [140, 520], [220, 520], [300, 520], [80, 630], [180, 630], [280, 630]] : [[460, 160], [530, 160], [600, 160], [460, 330], [530, 330], [600, 330], [420, 330]];
+    const sh = P ? [520, 630] : [160, 330];
+    for (const y of sh) { const x0 = P ? 16 : 420, x1 = P ? W - 16 : W - 10; ctx.fillStyle = "#7a4824"; ctx.fillRect(x0 - 10, y, x1 - x0 + 10, 10); ctx.fillStyle = "rgba(255,230,180,0.35)"; ctx.fillRect(x0 - 10, y, x1 - x0 + 10, 1.5); }
+    STAGES.forEach((s, i) => { const [x, y] = spots[i]; drawShowcase(s.clock, x, y, P ? 0.6 : 0.62, 0, !(shop & (1 << i))); });
+  }
+
+  // ---------- Main draw ----------
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    drawBg();
+    if (state === "vetrina") drawVetrina();
+    else if (state === "menu" || state === "over" || !q && phase !== "intro" && phase !== "clear") drawMenuScene();
+    else { drawPlay(); drawHud(); }
+    for (const p of particles) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, p.life * 1.5); ctx.fillStyle = p.c; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      if (p.star) { starPath(0, 0, p.s * 1.3); ctx.fill(); } else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      ctx.restore();
+    }
+    for (const f of floats) {
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t / 1.3); ctx.fillStyle = f.c; ctx.font = "900 26px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.strokeStyle = "rgba(60,30,10,0.8)"; ctx.lineWidth = 4; ctx.strokeText(f.text, f.x, f.y - f.t * 40); ctx.fillText(f.text, f.x, f.y - f.t * 40); ctx.restore();
+    }
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    // iniziali.js finds "Record:" in the menus and adds the initials next to it
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; menuBack = showTitle; state = "menu";
+    showOverlay(
+      `<h1>ORE <span>E MINUTI</span></h1>
+       <p>Nella bottega di Tobia, il topolino orologiaio, ogni orologio ha qualcosa da insegnare. Leggi le lancette, spostale col dito, abbina l'orologio digitale e risolvi i problemi della giornata.</p>
+       <p class="muted help">Sette tappe, dalle ore piene a «quanto tempo passa». Ogni tappa ha 6 domande e 3 cucù: superala e un orologio nuovo entra nella vetrina. ${touchMode ? "Tocca la risposta o trascina le lancette." : "Clicca o premi 1–4 · trascina le lancette col mouse · P pausa."}</p>
+       ${difficultyHTML()}
+       <div class="row"><button class="start" data-start>COMINCIA</button><button class="alt" data-vetrina>VETRINA ${shopCount()}/7</button></div>
+       <button class="alt" data-music>MUSICA: ${musicOn ? "SÌ" : "NO"}</button>`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") {
+      state = "paused";
+      showOverlay(`<h2>PAUSA</h2><button class="start" data-resume>CONTINUA</button><button class="alt" data-music>MUSICA: ${musicOn ? "SÌ" : "NO"}</button>`);
+    } else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  // "Termina partita" in the pause menu: end the game the usual way
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const qq = (s) => e.target.closest(s); let el;
+    if ((el = qq("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (qq("[data-start]")) { startGame(); return; }
+    if (qq("[data-resume]")) { togglePause(); return; }
+    if (qq("[data-vetrina]")) { menuBack = menu; openVetrina(); return; }
+    if ((el = qq("[data-music]"))) { initAudio(); musicOn = !musicOn; store(MUSIC_KEY, musicOn ? "1" : "0"); el.textContent = `MUSICA: ${musicOn ? "SÌ" : "NO"}`; return; }
+  });
+
+  // ---------- Input: mouse, touch and keyboard ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  const inside = (p, b) => b && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+  const angleOf = (p, c) => mod(Math.atan2(p.x - c.x, -(p.y - c.y)), TAU);
+  function grab(p) {
+    const L = lay(), c = L.clock, dx = p.x - c.x, dy = p.y - c.y, dist = Math.hypot(dx, dy);
+    if (dist > c.r * 1.35) return false;
+    const a = angleOf(p, c), t = snapT(drag.t);
+    const mA = (mod(t, 60) / 60) * TAU, hA = (mod(t, 720) / 720) * TAU;
+    const dA = (x) => Math.abs(mod(x - a + Math.PI, TAU) - Math.PI);
+    let handSel;
+    if (dist < c.r * 0.3) handSel = dA(hA) < dA(mA) ? "ora" : "min";
+    else if (dA(hA) < 0.5 && (dA(hA) < dA(mA) || dist < c.r * 0.58)) handSel = "ora";
+    else handSel = "min";
+    drag.hand = handSel;
+    if (handSel === "min") { drag.last = (a / TAU) * 60; moveMinute(drag.last); }
+    else moveHour(a);
+    return true;
+  }
+  function moveMinute(pos) {
+    const cur = mod(drag.t, 60);
+    let d = pos - cur; d = mod(d + 30, 60) - 30;
+    const before = snapT(drag.t);
+    drag.t += d;
+    if (snapT(drag.t) !== before) sndClick();
+  }
+  function moveHour(a) {
+    const before = snapT(drag.t), m = mod(before, 60), hh = (a / TAU) * 12;
+    const h = mod(Math.round(hh - m / 60), 12);
+    drag.t = h * 60 + m;
+    if (snapT(drag.t) !== before) sndClick();
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); initAudio();
+    const p = toCanvas(e);
+    if (state === "vetrina") {
+      if (inside(p, backBtn())) { closeVetrina(); return; }
+      for (const v of vetLayout()) {
+        if (Math.abs(p.x - v.x) < 60 && p.y < v.y + 10 && p.y > v.y - 150 * v.s) {
+          if (shop & (1 << v.n)) { vetSel = v.n; vetT = 0; RING[STAGES[v.n].clock](); }
+          else { tone(220, 0.15, "triangle", 0.03); }
+          return;
+        }
+      }
+      return;
+    }
+    if (state !== "play") return;
+    const L = lay();
+    if (phase === "intro" || phase === "clear") { if (inside(p, L.btn) || phase === "intro" && phaseT > 0.4 && !inside(p, L.box)) advance(); return; }
+    if (phase === "fb") { if (fb.ok || inside(p, L.btn)) advance(); return; }
+    if (phase !== "ask") return;
+    if (drag) {
+      if (inside(p, L.btn)) { answer("drag"); return; }
+      if (grab(p)) { try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } }
+      return;
+    }
+    L.opts.forEach((b, i) => { if (inside(p, b)) answer(i); });
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const p = toCanvas(e);
+    if (state === "play" && phase === "ask" && drag && drag.hand) {
+      const c = lay().clock, a = angleOf(p, c);
+      if (drag.hand === "min") moveMinute((a / TAU) * 60); else moveHour(a);
+      return;
+    }
+    if (state === "play" && phase === "ask" && q && q.options && e.pointerType === "mouse") { const L = lay(); hover = L.opts.findIndex((b) => inside(p, b)); }
+  });
+  const release = () => { if (drag && drag.hand) { drag.t = snapT(drag.t); drag.hand = null; } };
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(); return; }
+    if (state === "vetrina" && (e.key === "Escape" || e.key === "Backspace")) { closeVetrina(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if ((e.key === "m" || e.key === "M") && !e.repeat) { initAudio(); musicOn = !musicOn; store(MUSIC_KEY, musicOn ? "1" : "0"); return; }
+    if (state !== "play") return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (phase === "ask" && drag) answer("drag"); else advance();
+      return;
+    }
+    if (phase === "ask" && q && q.options && /^[1-4]$/.test(e.key)) { answer(+e.key - 1); return; }
+    if (phase === "ask" && drag && e.key.startsWith("Arrow")) {
+      e.preventDefault();
+      const s = snapOf();
+      if (e.key === "ArrowRight") drag.t = snapT(drag.t) + s; else if (e.key === "ArrowLeft") drag.t = snapT(drag.t) - s;
+      else if (e.key === "ArrowUp") drag.t = snapT(drag.t) + 60; else drag.t = snapT(drag.t) - 60;
+      sndClick();
+    }
+  });
+  // the first real touch switches to touch play (pause button, touch hints)
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu && state !== "play") menu(); } }, true);
+
+  // test hook (read-only): what is on the screen, used by the automated play tests
+  window.__oremin = () => ({ state, phase, stage, qi, lives, score, streak, W, H, q: q && { type: q.type, answer: q.answer, start: q.start, options: q.options && q.options.map((o) => ({ ok: o.ok, label: o.label })) }, L: state === "play" ? lay() : null, dragT: drag ? snapT(drag.t) : null, vet: state === "vetrina" ? vetLayout() : null });
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="oremin-best-" data-kind="score"></script>
+</body>
+</html>

@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Messaggi Cifrati</title>
+<style>
+  :root {
+    --bg: #1d1710;
+    --fg: #f1e6c8;
+    --muted: #cbbd98;
+    --gold: #d9a93a;
+    --red: #c23b2e;
+    --olive: #6b7340;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #3a2c1c, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(241, 230, 200, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: radial-gradient(ellipse at 30% 20%, rgba(60,44,20,0.72), rgba(16,12,8,0.9) 70%);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay .stamp { display: inline-block; font: 900 13px "Courier New", Courier, monospace; letter-spacing: 4px; color: var(--red);
+    border: 3px double var(--red); border-radius: 4px; padding: 3px 10px; transform: rotate(-6deg); opacity: 0.9; }
+  #overlay h1 { font-family: "Courier New", Courier, monospace; font-size: clamp(30px, 9vw, 54px); font-weight: 900; letter-spacing: 3px; color: var(--fg);
+    text-shadow: 2px 2px 0 #6b2a1c, 0 0 24px rgba(217,169,58,0.3); line-height: 1.05; }
+  #overlay h1 span { color: var(--gold); }
+  #overlay h2 { font-family: "Courier New", Courier, monospace; font-size: clamp(26px, 7vw, 40px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: #e0604a; }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: rgba(0,0,0,0.2); cursor: pointer; min-height: 42px;
+    border: 2px solid rgba(241,230,200,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: #d8483a; color: #fbf1d8; background: #b3302a; padding: 11px 30px; box-shadow: 0 4px 0 #64190f; }
+  #overlay button.cont { border-color: var(--gold); color: var(--gold); }
+  #overlay .rows { display: flex; flex-direction: column; gap: 4px; font: 600 13px "Courier New", monospace; color: var(--muted); }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Messaggi Cifrati: a 1960s cipher office. Seven chapters, seven ciphers (mirror writing, Caesar,
+// symbol substitution, Polybius square, columnar transposition, Vigenère, and a mixed finale with
+// invisible ink, a turning grille and an acrostic). The player writes the plain letters under the
+// cipher with the on-screen keyboard or the real one; tools on the desk help to read each cipher.
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function unstore(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const pick = (a) => a[rnd(a.length)];
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const norm = (s) => s.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const isL = (c) => c >= "A" && c <= "Z";
+  const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const MONO = '"Courier New", Courier, ui-monospace, monospace';
+  const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  const C = { ink: "#26221b", pencil: "#23407e", given: "#56602a", hint: "#8a4f12", red: "#b3302a", olive: "#5b6236", oliveD: "#353a1d", ocra: "#c9962e", cream: "#f1e6c8", brass: "#c9a24c" };
+  const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#a8c070", desc: "più lettere date, ogni lettera si controlla subito", given: [2, 3, 6, 4, 4, 4, 2], immediate: true, nospace: false, long: false, mult: 1, rate: 1, err: 10, par: 1 },
+    normale:   { label: "NORMALE",   color: "#e0b040", desc: "le lettere si controllano quando la parola è completa", given: [1, 1, 4, 2, 2, 2, 1], immediate: false, nospace: false, long: false, mult: 1.5, rate: 1.5, err: 20, par: 1.15 },
+    difficile: { label: "DIFFICILE", color: "#e0604a", desc: "poche lettere date, messaggi più lunghi e senza spazi, il tempo pesa di più", given: [0, 0, 2, 0, 0, 0, 0], immediate: false, nospace: true, long: true, mult: 2, rate: 2.5, err: 30, par: 1.4 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "cifra-difficulty", SAVE_KEY = "cifra-partita";
+  const bestKey = (id) => `cifra-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+  const HINT_COST = 120, BONUS = 150;
+
+  // ---------- The story ----------
+  const SUSPECTS = [
+    { sur: "MORO", full: "Livia Moro", role: "l'archivista", kind: 0 },
+    { sur: "TESTA", full: "Bruno Testa", role: "l'autista della direttrice", kind: 1 },
+    { sur: "GALLO", full: "Ettore Gallo", role: "il radiotecnico", kind: 2 },
+  ];
+  const CODENAMES = ["VOLPE", "CORVO", "FALCO", "LINCE", "MERLO", "TASSO", "RICCIO"];
+  const PKEYS = ["SPIA", "OMBRA", "CODICE", "SEGRETO", "NOTTE", "MERIDIANA"];
+  const TKEYS = { facile: ["LUPO", "NAVE", "FARO", "RAME"], normale: ["LAMPO", "TRENO", "CIELO", "FUNGO"], difficile: ["FIGURA", "CORSIA", "VOLARE", "PIANTE"] };
+  const TAILS = ["BRUCIATE QUESTO BIGLIETTO.", "NON USATE IL TELEFONO.", "ASPETTATE NUOVI ORDINI.", "SIATE PUNTUALI.", "NESSUNO DEVE SAPERLO."];
+  const BINARI = ["TRE", "CINQUE", "SETTE", "NOVE", "UNDICI"];
+  const INK_TAILS = ["ULTIMA CARROZZA", "PRIMA CARROZZA", "VAGONE LETTO", "SALA D'ASPETTO"];
+  const GRILLE = ["La valigetta è nel deposito bagagli", "La chiave è nella cassetta otto", "Porta il denaro sotto l'orologio", "Sali sul treno per Ginevra e aspetta", "Il passaporto falso è nella valigetta"];
+  const ACRO = {
+    M: ["Mi manca la tua torta di mele.", "Molti saluti anche allo zio.", "Mercoledì ha piovuto tutto il dì."],
+    O: ["Oggi in ufficio è stata dura.", "Ogni sera passeggio sul lungomare.", "Ora ti lascio, si è fatto tardi."],
+    R: ["Ricordi la gita al lago?", "Ripenso spesso alle estati in campagna."],
+    T: ["Ti scrivo da un caffè in centro.", "Tutti in famiglia stanno bene.", "Tra poco arriva l'autunno."],
+    E: ["Ecco le notizie della settimana.", "Eppure qui fa ancora caldo."],
+    S: ["Spero che il raffreddore sia passato.", "Saluta la vicina del piano di sotto."],
+    A: ["Abbraccia forte i cugini.", "A presto, con tanto affetto."],
+    G: ["Giovedì vado al cinema con un'amica.", "Grazie per il pacco di dolci."],
+    L: ["La città è piena di turisti.", "Le giornate si accorciano.", "Lo zio dice che il raccolto è buono."],
+  };
+  const FREQ_IT = [["E", 11.8], ["A", 11.7], ["I", 11.3], ["O", 9.8], ["N", 6.9], ["L", 6.5], ["R", 6.4], ["T", 5.6], ["S", 5.0], ["C", 4.5], ["D", 3.7], ["P", 3.1], ["U", 3.0], ["M", 2.5], ["V", 2.1], ["G", 1.6], ["H", 1.5], ["F", 1.0], ["B", 0.9], ["Q", 0.5], ["Z", 0.5]];
+
+  const CH = [
+    { title: "Il biglietto del tram", short: "Specchio", tool: "specchio",
+      intro: "Ottobre 1963, Ufficio Cifra dell'Agenzia Meridiana: è il tuo primo giorno. Un corriere ha perso un biglietto sul tram numero 8, scritto tutto al contrario.",
+      name: "Scrittura al contrario",
+      how: { facile: "Ogni parola è scritta dall'ultima lettera alla prima.", normale: "Ogni parola è scritta dall'ultima lettera alla prima, e le lettere sono girate come in uno specchio.", difficile: "Tutto il messaggio è scritto dalla fine all'inizio, senza spazi, con le lettere girate come in uno specchio." },
+      ex: "CIAO MAMMA  →  OAIC AMMAM",
+      use: { x: "Tocca una parola del biglietto: lo specchietto la riflette. Poi scrivi le lettere nelle caselle, con la tastiera qui sotto o con quella del computer.", difficile: "Lo specchietto riflette il punto del biglietto da cui viene la lettera che stai scrivendo. Scrivi le lettere nelle caselle, con la tastiera qui sotto o con quella del computer." },
+      msgs: ["La valigetta grigia parte stanotte.", "Il corriere aspetta al caffè della piazza.", "Nessuno deve sapere della valigetta.", "Domani la valigetta cambia padrone.", "Qualcuno in agenzia lavora per noi.", "Il pacco è pronto, manca solo il segnale."],
+      epi: "Una valigetta grigia, un corriere, un complice dentro l'agenzia. La direttrice Ferri chiude la porta del suo ufficio: «Da adesso il caso è tuo. Non parlarne con nessuno.»" },
+    { title: "La cassaforte vuota", short: "Cesare", tool: "disco",
+      intro: "La mattina dopo la cassaforte del terzo piano è aperta e la valigetta grigia non c'è più. Nel cestino della sala radio c'è un foglio pieno di lettere senza senso.",
+      name: "Cifrario di Cesare",
+      how: "Ogni lettera è spostata in avanti nell'alfabeto dello stesso numero di posti, sempre quello. Dopo la Z si ricomincia dalla A.",
+      ex: "spostamento 3:  CASA  →  FDVD",
+      use: "Gira il disco interno trascinandolo (o con ◀ ▶) finché le parole tornano: la lettera cifrata è sull'anello interno, quella chiara sull'anello esterno. Le lettere uguali si scrivono da sole.",
+      msgs: ["La cassaforte è stata aperta con la chiave giusta.", "La valigetta è al sicuro nel nostro rifugio.", "Chi ha aperto la cassaforte conosceva il codice.", "Il piano è riuscito, la valigetta è nostra.", "Nessuno ha visto uscire la valigetta grigia."],
+      epi: "Chi ha aperto la cassaforte conosceva la combinazione: è qualcuno di casa. Solo tre persone salgono al terzo piano senza permesso.", photos: true },
+    { title: "Il tovagliolo del bar", short: "Simboli", tool: "freq",
+      intro: "Al bar sotto l'agenzia il cameriere ti porta un tovagliolo dimenticato su un tavolino, coperto di strani simboli. È un messaggio: ogni simbolo è sempre la stessa lettera.",
+      name: "Sostituzione con simboli",
+      how: "A ogni lettera corrisponde sempre lo stesso simbolo. Si parte dalle lettere già note, poi si contano i simboli: in italiano le lettere più usate sono E, A, I e O.",
+      ex: "in «LA CASA ALTA» la A compare cinque volte: il suo simbolo è il più frequente.",
+      use: "L'istogramma mette in fila i simboli dal più usato al meno usato, accanto alle lettere più comuni in italiano. Tocca una barra per andare a quel simbolo. Le lettere uguali si scrivono da sole.",
+      msgs: ["Il corriere ha lasciato la città in treno. Nella valigetta ci sono i piani della nuova radio segreta.", "La valigetta deve restare chiusa fino a nuovo ordine. Chi la apre senza permesso non torna a casa.", "Questa sera non usate il telefono dell'ufficio. Qualcuno ascolta le nostre conversazioni da settimane.", "Il nostro amico in agenzia ha fatto un ottimo lavoro. Presto riceverà la seconda parte del compenso.", "Le fotografie dei documenti sono pronte. Le consegneremo insieme alla valigetta, come deciso."],
+      epi: "Qualcuno dentro l'agenzia viene pagato, e la sala radio è ascoltata. D'ora in poi i messaggi passeranno solo a mano, su carta." },
+    { title: "La cartolina di frontiera", short: "Scacchiera", tool: "polibio",
+      intro: "Alla frontiera hanno fermato il corriere. In tasca aveva una cartolina con file di numeri a coppie e, sul retro, una scacchiera di lettere.",
+      name: "Scacchiera di Polibio",
+      how: "L'alfabeto è scritto in una griglia di 5 righe e 5 colonne, a partire da una parola chiave. Ogni lettera diventa due numeri: prima la riga, poi la colonna. I e J stanno nella stessa casella.",
+      ex: "se la A è alla riga 1, colonna 3, si scrive 13.",
+      use: "Tocca una coppia di numeri: la scacchiera illumina la riga e la colonna. Puoi anche toccare la lettera nella scacchiera per scriverla. Le coppie uguali si scrivono da sole.",
+      msgs: ["Il nostro uomo in agenzia si firma {K}.", "La talpa si fa chiamare {K}.", "{K} ha preso la valigetta dalla cassaforte.", "D'ora in poi i biglietti saranno firmati {K}.", "Fidatevi solo di chi si presenta come {K}."],
+      epi: "La talpa ha un nome in codice: {K}. Lo annoti sul taccuino. Qualcosa ti dice che lo rivedrai presto." },
+    { title: "Le colonne", short: "Colonne", tool: "colonne",
+      intro: { x: "Un biglietto infilato sotto la porta dell'ufficio: le lettere sono quelle giuste, ma tutte rimescolate. Sulla busta, a matita, una sola parola: {T}.", difficile: "Un biglietto infilato sotto la porta dell'ufficio: le lettere sono quelle giuste, ma tutte rimescolate. Sulla busta c'era una parola a matita, ma la pioggia l'ha cancellata." },
+      name: "Trasposizione a colonne",
+      how: "Il messaggio si scrive a righe sotto una parola chiave, una lettera per colonna. Poi si copiano le colonne una dopo l'altra, in ordine alfabetico delle lettere della chiave.",
+      ex: "chiave RAME: si copia prima la colonna A, poi la E, la M e la R.",
+      use: { x: "Trascina le colonne (o tocca due colonne per scambiarle) finché sopra si legge la chiave: allora le righe dicono il messaggio, da sinistra a destra.", difficile: "Trascina le colonne (o tocca due colonne per scambiarle) finché le righe, lette da sinistra a destra, hanno senso." },
+      msgs: ["L'incontro sarà alla stazione centrale.", "Il corriere arriva col treno di mezzanotte.", "La valigetta viaggia nel vagone letto.", "Lo scambio avverrà sotto il grande orologio.", "Cercate l'uomo col cappello grigio."],
+      epi: "La stazione centrale, a mezzanotte. Manca solo il giorno. E la talpa continua a scrivere, con una chiave tutta sua." },
+    { title: "Il nome in codice", short: "Vigenère", tool: "vigenere",
+      intro: "Un biglietto della talpa, fermato all'ufficio postale. Questa volta ogni lettera è spostata di una quantità diversa: la chiave è il suo nome in codice.",
+      name: "Cifrario di Vigenère",
+      how: "È come tanti Cesare in fila. Sotto il messaggio si ripete la chiave: ogni lettera della chiave dice di quanto spostare la lettera sopra (A = 0, B = 1, C = 2…).",
+      ex: "chiave BI:  CASA  →  DITI   (C+1, A+8, S+1, A+8)",
+      use: "Tocca CHIAVE e scrivi il nome in codice (lo trovi nel taccuino). Poi la tabella illumina la riga della lettera di chiave: trova lì la lettera cifrata e leggi in alto quella chiara.",
+      msgs: ["La consegna è fissata per domani sera al binario.", "Aspettatemi in stazione con il resto del denaro.", "Domani sera lascio l'agenzia e non torno più.", "Porterò la valigetta alla stazione domani sera.", "La direttrice non sospetta nulla, domani si parte."],
+      epi: "Domani sera, alla stazione. Ma la talpa sa di essere seguita: l'ultimo messaggio arriverà nascosto in tre modi diversi." },
+    { title: "Mezzanotte alla stazione", short: "Finale", tool: "",
+      intro: "Nella cassetta della posta della talpa ci sono tre fogli dall'aria innocente: un foglio bianco, una griglia di lettere e una lettera alla zia. Ognuno nasconde un pezzo dell'appuntamento.",
+      stages: [
+        { name: "Inchiostro simpatico", tool: "inchiostro", how: "Il messaggio è scritto con il succo di limone: resta invisibile finché il foglio non si scalda.", ex: "vicino alla lampada le lettere diventano marroni.", use: "Strofina il foglio col dito o col mouse per scaldarlo, oppure tieni premuto SCALDA. Poi scrivi quello che appare." },
+        { name: "Griglia forata", tool: "griglia", how: "Sulla griglia di lettere si appoggia un cartoncino con nove fori: si leggono le lettere nei fori, riga per riga. Poi si gira il cartoncino di un quarto di giro e si continua, per quattro volte.", ex: "il segno ▲ indica il lato in alto: si comincia da lì.", use: "Tocca la griglia o RUOTA per girare il cartoncino. Accanto trovi le lettere dei fori, in ordine." },
+        { name: "Messaggio nelle iniziali", tool: "acrostico", how: "Una lettera qualunque, ma le prime lettere delle righe, lette dall'alto in basso, formano una parola.", ex: "Mare calmo. / Andiamo. / Resto qui. / Esco.  →  MARE", use: "Tocca le righe della lettera per evidenziare le iniziali." },
+      ],
+      epi: "Binario {N}, mezzanotte meno un minuto. Sotto il grande orologio aspetta {FULL}, {ROLE}, con la valigetta grigia in mano. Quando vede arrivare la direttrice Ferri capisce che è finita. Il caso della talpa {K} è chiuso, e sul rapporto c'è il tuo nome." },
+  ];
+  const byDiff = (v) => (typeof v === "string" ? v : (v[difficulty] ?? v.x));
+  function fill(s) {
+    if (!G) return s;
+    const sp = SUSPECTS[G.culprit];
+    return s.replace(/\{K\}/g, G.codename).replace(/\{T\}/g, G.tkey).replace(/\{N\}/g, G.binario.toLowerCase()).replace(/\{FULL\}/g, sp.full).replace(/\{ROLE\}/g, sp.role);
+  }
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+
+  // ---------- Canvas: landscape or portrait ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, L = {}, wood = null;
+  function resize() {
+    const portrait = window.innerHeight > window.innerWidth * 1.05;
+    W = portrait ? 360 : 640; H = portrait ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    const cw = Math.round(W * pxRatio), ch = Math.round(H * pxRatio);
+    if (canvas.width !== cw || canvas.height !== ch || !wood) { canvas.width = cw; canvas.height = ch; buildWood(); }
+    computeLayout(); layoutPuzzle(); layoutCard();
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound ----------
+  let audioCtx = null, master = null, noiseBuf = null;
+  function initAudio() {
+    if (!audioCtx) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        master = audioCtx.createGain(); master.gain.value = 0.8; master.connect(audioCtx.destination);
+        noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.6), audioCtx.sampleRate);
+        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      } catch { audioCtx = null; }
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, slide = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(dur, vol, freq, ftype = "bandpass", q = 1, delay = 0) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    s.buffer = noiseBuf; f.type = ftype; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 0.2); s.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    key: () => { noise(0.035, 0.12, 2400, "highpass", 0.7); tone(150, 0.03, "square", 0.012); },
+    ding: () => tone(1760, 0.22, "sine", 0.02),
+    wrong: () => { tone(140, 0.16, "square", 0.022); tone(110, 0.2, "square", 0.016, 0.05); },
+    stamp: () => { noise(0.2, 0.4, 420, "lowpass", 0.8); tone(95, 0.22, "sine", 0.13, 0, 45); },
+    paper: () => { noise(0.4, 0.07, 1300, "bandpass", 0.6); noise(0.25, 0.05, 3000, "bandpass", 0.8, 0.15); },
+    click: () => noise(0.014, 0.14, 3600, "bandpass", 2),
+    chime: () => { tone(988, 0.3, "sine", 0.03); tone(1319, 0.45, "sine", 0.03, 0.12); },
+    bell: () => { tone(2093, 0.7, "sine", 0.03); tone(2637, 0.5, "sine", 0.012, 0.01); },
+  };
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0;
+  let G = null, puz = null, phase = "", phaseT = 0, chS = null, stage = 0, card = null, toast = null;
+  let hits = [], drag = null;
+  const tool = () => (puz ? puz.tool : "");
+
+  function newGame() {
+    const sur = SUSPECTS[rnd(3)].sur;
+    const culprit = SUSPECTS.findIndex((s) => s.sur === sur);
+    const used = {};
+    const acro = [...sur].map((ch) => { const opts = ACRO[ch].filter((l) => !used[l]); const l = pick(opts); used[l] = 1; return l; });
+    G = {
+      diff: difficulty, ci: 0, score: 0, log: [], codename: pick(CODENAMES), culprit, binario: pick(BINARI),
+      tkey: pick(TKEYS[difficulty]), acro, grille: pick(GRILLE), msgs: [],
+    };
+    G.ink = `Binario ${G.binario.toLowerCase()}, ${pick(INK_TAILS).toLowerCase()}`;
+    for (let i = 0; i < 6; i++) {
+      let m = pick(CH[i].msgs).replace(/\{K\}/g, cap(G.codename));
+      if (diff.long) m += " " + cap(pick(TAILS));
+      G.msgs.push(m);
+    }
+  }
+  function startGame(resume) {
+    initAudio();
+    if (resume) {
+      try { G = JSON.parse(load(SAVE_KEY)); } catch { G = null; }
+      if (!G || !DIFFICULTIES[G.diff]) { unstore(SAVE_KEY); newGame(); }
+      else { difficulty = G.diff; diff = DIFFICULTIES[difficulty]; }
+    } else newGame();
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+    startChapter();
+  }
+  function startChapter() {
+    puz = null; stage = 0; phase = "intro"; chS = { t: 0, err: 0, hints: 0, n: 0, texts: [] };
+    const ch = CH[G.ci];
+    const blocks = [
+      { t: "kicker", s: `CAPITOLO ${G.ci + 1} DI 7` },
+      { t: "h", s: ch.title },
+      { t: "p", s: fill(byDiff(ch.intro)) },
+      ...schedaBlocks(),
+    ];
+    showCard(blocks, [{ label: "APRI LA BUSTA", primary: true, fn: openEnvelope }]);
+    sfx.paper();
+  }
+  function scheda() { const ch = CH[G.ci]; return ch.stages ? ch.stages[stage] : ch; }
+  function schedaBlocks() {
+    const s = scheda();
+    return [
+      { t: "sub", s: `SCHEDA · ${s.name.toUpperCase()}` },
+      { t: "p", s: byDiff(s.how) },
+      { t: "ex", s: "Esempio: " + s.ex },
+      { t: "p", s: byDiff(s.use) },
+    ];
+  }
+  function openEnvelope() { card = null; buildPuzzle(); phase = "arrive"; phaseT = 0; sfx.paper(); }
+  function saveGame() { store(SAVE_KEY, JSON.stringify(G)); }
+
+  // ---------- Puzzles ----------
+  function makePuzzle(text, o) {
+    const t = norm(text);
+    const P = { cells: [], words: [], kind: o.kind, mono: !!o.mono, mir: !!o.mir, sel: 0, scroll: 0, noteLines: [], plain: text, tool: o.tool };
+    let raw;
+    if (o.nospace) { const ls = [...t].filter(isL); raw = []; for (let i = 0; i < ls.length; i += 5) raw.push(ls.slice(i, i + 5)); }
+    else raw = t.split(/\s+/).filter(Boolean).map((w) => [...w]);
+    let li = 0;
+    for (const w of raw) {
+      const items = [], letters = w.filter(isL); let k = 0;
+      for (const ch of w) {
+        if (isL(ch)) {
+          const c = { a: ch, val: "", lock: false, given: false, hinted: false, w: 0, li, k, wl: letters, flash: 0, flashL: "" };
+          c.g = o.glyph ? o.glyph(ch, c) : ""; c.grp = o.mono ? String(c.g) : null;
+          P.cells.push(c); items.push({ c: P.cells.length - 1 }); li++; k++;
+        } else items.push({ p: ch });
+      }
+      if (items.some((it) => it.c != null)) P.words.push({ items, cells: items.filter((it) => it.c != null).map((it) => it.c) });
+      else if (P.words.length) P.words[P.words.length - 1].items.push(...items);
+    }
+    P.words.forEach((w, wi) => w.cells.forEach((ci) => { P.cells[ci].w = wi; }));
+    return P;
+  }
+  function giveLetters(P, n) {
+    if (!n) return;
+    if (P.mono) {
+      const groups = shuffle([...new Set(P.cells.map((c) => c.grp))]).slice(0, n);
+      for (const c of P.cells) if (groups.includes(c.grp)) { c.val = c.a; c.lock = c.given = true; }
+    } else {
+      for (const i of shuffle(P.cells.map((c, i) => i)).slice(0, n)) { const c = P.cells[i]; c.val = c.a; c.lock = c.given = true; }
+    }
+  }
+  function keyedSquare(kw) {
+    const al = "ABCDEFGHIKLMNOPQRSTUVWXYZ"; let s = "";
+    for (const c of norm(kw).replace(/J/g, "I") + al) if (al.includes(c) && !s.includes(c)) s += c;
+    return s;
+  }
+  const holesAt = (base, r) => base.map((p) => { let q = p; for (let k = 0; k < r; k++) q = [q[1], 5 - q[0]]; return q; });
+  function makeGrille(msg) {
+    const ls = [...norm(msg)].filter(isL), base = [];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { let p = [i, j]; const t = rnd(4); for (let k = 0; k < t; k++) p = [p[1], 5 - p[0]]; base.push(p); }
+    const grid = new Array(36).fill("A"); let q = 0;
+    for (let r = 0; r < 4; r++) {
+      const hs = holesAt(base, r).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      for (const [y, x] of hs) grid[y * 6 + x] = q < ls.length ? ls[q++] : ABC[rnd(26)];
+    }
+    return { grid, base };
+  }
+  function buildPuzzle() {
+    const ci = G.ci, d = diff, giv = d.given[ci];
+    let P;
+    if (ci === 0) {
+      const text = G.msgs[0];
+      if (d.nospace) {
+        const ls = [...norm(text)].filter(isL);
+        P = makePuzzle(text, { nospace: true, kind: "txt", mir: true, glyph: (Lt, c) => ls[ls.length - 1 - c.li] }); P.mode = "all";
+      } else { P = makePuzzle(text, { kind: "txt", mir: difficulty === "normale", glyph: (Lt, c) => c.wl[c.wl.length - 1 - c.k] }); P.mode = "word"; }
+      P.tool = "specchio";
+    } else if (ci === 1) {
+      const s = 3 + rnd(20);
+      P = makePuzzle(G.msgs[1], { nospace: d.nospace, kind: "txt", mono: true, glyph: (Lt) => ABC[(ABC.indexOf(Lt) + s) % 26] });
+      P.tool = "disco"; P.shift = s; let r; do r = rnd(26); while (r === s); P.rot = r; P.rotT = r;
+    } else if (ci === 2) {
+      const ids = shuffle([...Array(30).keys()]).slice(0, 26);
+      P = makePuzzle(G.msgs[2], { nospace: d.nospace, kind: "sym", mono: true, glyph: (Lt) => ids[ABC.indexOf(Lt)] });
+      P.tool = "freq";
+      const cnt = {}; for (const c of P.cells) cnt[c.grp] = (cnt[c.grp] || 0) + 1;
+      P.freq = Object.keys(cnt).map((g) => ({ g, n: cnt[g], sym: +g })).sort((a, b) => b.n - a.n);
+    } else if (ci === 3) {
+      const sq = keyedSquare(pick(PKEYS));
+      P = makePuzzle(G.msgs[3], { nospace: d.nospace, kind: "num", mono: true, glyph: (Lt) => { const i = sq.indexOf(Lt === "J" ? "I" : Lt); return `${Math.floor(i / 5) + 1}${i % 5 + 1}`; } });
+      P.tool = "polibio"; P.sq = sq;
+    } else if (ci === 4) {
+      const key = G.tkey, n = key.length, text = G.msgs[4];
+      const ls = [...norm(text)].filter(isL), rows = Math.ceil(ls.length / n);
+      const order = [...Array(n).keys()].sort((a, b) => (key[a] < key[b] ? -1 : 1));
+      const chunks = order.map((col) => { const a = []; for (let r = 0; r < rows; r++) { const i = r * n + col; a.push({ ch: i < ls.length ? ls[i] : "X", pad: i >= ls.length }); } return a; });
+      let disp = [...Array(n).keys()];
+      if (disp.every((k, c) => order[k] === c)) disp = [1, 0, ...disp.slice(2)];
+      const flat = chunks.flat().map((x) => x.ch).join("");
+      let cipher;
+      if (d.nospace) { cipher = flat.match(/.{1,5}/g).join(" "); }
+      else cipher = chunks.map((a) => a.map((x) => x.ch).join("")).join(" ");
+      P = makePuzzle(text, { nospace: d.nospace, kind: "none" });
+      P.noteLines = [{ s: cipher, wrap: true }];
+      P.tool = "colonne"; P.tc = { key, n, rows, len: ls.length, order, chunks, disp, sel: -1, drag: null, ok: false };
+    } else if (ci === 5) {
+      const key = G.codename;
+      P = makePuzzle(G.msgs[5], { nospace: d.nospace, kind: "txt", glyph: (Lt, c) => ABC[(ABC.indexOf(Lt) + ABC.indexOf(key[c.li % key.length])) % 26] });
+      P.tool = "vigenere"; P.vk = { key, val: "", ok: false, focus: false, flash: 0 };
+    } else {
+      if (stage === 0) {
+        P = makePuzzle(G.ink, { kind: "none" }); P.tool = "inchiostro";
+        P.ink = { cols: 28, rows: 8, heat: new Array(224).fill(0), hold: false, auto: 0, rubT: 0 };
+      } else if (stage === 1) {
+        const gr = makeGrille(G.grille);
+        P = makePuzzle(G.grille, { nospace: d.nospace, kind: "none" }); P.tool = "griglia";
+        P.gr = { grid: gr.grid, base: gr.base, turns: 0, anim: 0 };
+      } else {
+        const sp = SUSPECTS[G.culprit];
+        P = makePuzzle(cap(sp.sur), { kind: "none" }); P.tool = "acrostico";
+        P.noteLines = G.acro.map((s) => ({ s, tap: true })); P.ac = { hl: [] };
+      }
+    }
+    giveLetters(P, ci === 6 && stage === 2 ? Math.min(1, giv) : giv);
+    P.sel = firstFree(P);
+    puz = P; chS.n += P.cells.length;
+    computeLayout(); layoutPuzzle();
+  }
+  function firstFree(P) { const i = P.cells.findIndex((c) => !c.lock); return i < 0 ? 0 : i; }
+  function nextFree(P, i, dir = 1) {
+    const n = P.cells.length;
+    for (let s = 1; s <= n; s++) { const j = (((i + dir * s) % n) + n) % n; const c = P.cells[j]; if (!c.lock && !c.val) return j; }
+    for (let s = 1; s <= n; s++) { const j = (((i + dir * s) % n) + n) % n; if (!P.cells[j].lock) return j; }
+    return i;
+  }
+  const groupOf = (c) => (puz.mono ? puz.cells.filter((x) => x.grp === c.grp && !x.lock) : [c]);
+  function lockGroup(c, hinted) {
+    for (const x of puz.mono ? puz.cells.filter((y) => y.grp === c.grp) : [c]) { if (!x.lock && hinted) x.hinted = true; x.val = x.a; x.lock = true; }
+  }
+
+  // ---------- Typing ----------
+  function typeLetter(Lt) {
+    if (state !== "play" || phase !== "solve" || card) return;
+    const P = puz;
+    if (P.vk && P.vk.focus && !P.vk.ok) { typeKey(Lt); return; }
+    let i = P.sel;
+    if (P.cells[i].lock) { i = nextFree(P, i); if (P.cells[i].lock) return; P.sel = i; }
+    const c = P.cells[i], targets = groupOf(c);
+    if (P.mono) for (const x of P.cells) if (!x.lock && x.grp !== c.grp && x.val === Lt) x.val = "";
+    for (const x of targets) x.val = Lt;
+    sfx.key();
+    if (diff.immediate) {
+      if (Lt === c.a) { lockGroup(c); sfx.ding(); }
+      else { chS.err++; for (const x of targets) { x.flash = 0.6; x.flashL = Lt; x.val = ""; } sfx.wrong(); }
+    } else {
+      const ws = new Set(targets.map((x) => x.w)), wrong = new Set(); let okAny = false;
+      for (const wi of ws) {
+        const w = P.words[wi];
+        if (!w.cells.every((ci) => P.cells[ci].val)) continue;
+        for (const ci of w.cells) { const x = P.cells[ci]; if (x.lock) continue; if (x.val === x.a) { lockGroup(x); okAny = true; } else wrong.add(P.mono ? x.grp : ci); }
+      }
+      for (const k of wrong) for (const x of P.mono ? P.cells.filter((y) => y.grp === k && !y.lock) : [P.cells[k]]) { x.flash = 0.6; x.flashL = x.val; x.val = ""; }
+      if (wrong.size) { chS.err += wrong.size; sfx.wrong(); } else if (okAny) sfx.ding();
+    }
+    P.sel = c.lock || c.val ? nextFree(P, i) : i;
+    ensureVisible(); checkSolved();
+  }
+  function backspace() {
+    if (state !== "play" || phase !== "solve" || card) return;
+    const P = puz;
+    if (P.vk && P.vk.focus && !P.vk.ok) { P.vk.val = P.vk.val.slice(0, -1); sfx.key(); return; }
+    let c = P.cells[P.sel];
+    if (c.lock || !c.val) {
+      const n = P.cells.length;
+      for (let s = 1; s <= n; s++) { const k = (P.sel - s + n) % n; if (!P.cells[k].lock) { P.sel = k; break; } }
+      c = P.cells[P.sel];
+    }
+    if (!c.lock && c.val) for (const x of groupOf(c)) x.val = "";
+    sfx.key(); ensureVisible();
+  }
+  function moveSel(d) {
+    const P = puz, n = P.cells.length;
+    P.sel = (P.sel + d + n) % n; if (P.vk) P.vk.focus = false; ensureVisible();
+  }
+  function typeKey(Lt) {
+    const v = puz.vk; if (v.val.length >= v.key.length) return;
+    v.val += Lt; sfx.key();
+    if (v.val.length === v.key.length) checkKey();
+  }
+  function checkKey() {
+    const v = puz.vk;
+    if (v.val === v.key) { v.ok = true; v.focus = false; sfx.chime(); showToast("La chiave è giusta: la tabella si apre"); }
+    else { v.flash = 0.7; sfx.wrong(); showToast("Questa chiave non torna"); setTimeout(() => { if (puz && puz.vk === v && !v.ok) v.val = ""; }, 500); }
+  }
+  function hint() {
+    if (state !== "play" || phase !== "solve" || card) return;
+    const P = puz;
+    if (P.vk && P.vk.focus && !P.vk.ok) {
+      let k = 0; while (k < P.vk.val.length && P.vk.val[k] === P.vk.key[k]) k++;
+      P.vk.val = P.vk.key.slice(0, k + 1); chS.hints++; sfx.bell();
+      if (P.vk.val.length === P.vk.key.length) checkKey();
+      return;
+    }
+    let i = P.sel; if (P.cells[i].lock) i = P.cells.findIndex((c) => !c.lock);
+    if (i < 0) return;
+    lockGroup(P.cells[i], true); chS.hints++; sfx.bell();
+    P.sel = nextFree(P, i); ensureVisible(); checkSolved();
+  }
+  function checkSolved() {
+    if (!puz.cells.every((c) => c.lock)) return;
+    phase = "stamp"; phaseT = 0;
+    chS.texts.push(puz.plain);
+  }
+  function afterStamp() {
+    if (G.ci === 6 && stage < 2) {
+      stage++; puz = null; phase = "intro";
+      showCard([{ t: "kicker", s: `CAPITOLO 7 · PARTE ${stage + 1} DI 3` }, { t: "h", s: CH[6].title }, ...schedaBlocks()], [{ label: "AVANTI", primary: true, fn: openEnvelope }]);
+      return;
+    }
+    finishChapter();
+  }
+  function chapterPoints(n, t, err, hints) {
+    const d = diff, par = 8 + n * 1.1 * d.par, base = 300 + 8 * n;
+    const raw = base - Math.max(0, t - par) * d.rate - err * d.err - hints * HINT_COST;
+    const pts = Math.max(60, Math.round(raw)), bonus = hints ? 0 : BONUS;
+    return { pts: Math.round(pts * d.mult), bonus: Math.round(bonus * d.mult) };
+  }
+  function finishChapter() {
+    const ci = G.ci, sc = chapterPoints(chS.n, chS.t, chS.err, chS.hints);
+    G.score += sc.pts + sc.bonus;
+    const text = chS.texts.join(" · ");
+    G.log.push({ ci, text });
+    if (ci === 1 && chS.t < 30) feat("lampo");
+    if (ci === 2 && chS.hints === 0) feat("occhio");
+    if (ci === 6) feat("storia");
+    const ch = CH[ci];
+    const blocks = [
+      { t: "kicker", s: `CAPITOLO ${ci + 1} DI 7 · DECIFRATO` },
+      { t: "msg", s: ci === 6 ? `«${G.ink}» · «${G.grille}» · «${cap(SUSPECTS[G.culprit].sur)}»` : `«${text}»` },
+      { t: "p", s: fill(ch.epi) },
+    ];
+    if (ch.photos) blocks.push({ t: "photos" });
+    blocks.push({ t: "pts", s: `Tempo ${fmtT(chS.t)} · errori ${chS.err} · aiuti ${chS.hints}  →  +${nf(sc.pts)} punti${sc.bonus ? ` · +${nf(sc.bonus)} senza aiuti` : ""} · totale ${nf(G.score)}` });
+    const last = ci === 6;
+    showCard(blocks, [{ label: last ? "CHIUDI IL FASCICOLO" : "AVANTI", primary: true, fn: () => {
+      card = null; G.ci++;
+      if (G.ci >= 7) { gameOver(false, true); return; }
+      saveGame(); startChapter();
+    } }], { stamp: "DECIFRATO" });
+    phase = "epilogue"; puz = null;
+  }
+  function showToast(s) { toast = { s, t: 2.2 }; }
+
+  // ---------- Game over ----------
+  function gameOver(quit, complete) {
+    if (state === "over") return;
+    state = "over"; card = null; phase = ""; puz = null;
+    unstore(SAVE_KEY);
+    if (complete) sfx.bell();
+    const score = G ? G.score : 0, done = G ? G.log.length : 0;
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    menu = () => showOverlay(
+      `<div class="stamp">${complete ? "CASO RISOLTO" : "ARCHIVIATO"}</div>
+       <h2${quit ? ' class="lose"' : ""}>${complete ? "CASO CHIUSO" : "FASCICOLO CHIUSO"}</h2>
+       <p>${complete ? `La talpa era ${SUSPECTS[G.culprit].full}.` : ""} Biglietti decifrati: ${done} di 7.</p>
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <button class="start" data-start>NUOVA INDAGINE</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Layout ----------
+  const TOOLH_P = { specchio: 92, disco: 196, freq: 142, polibio: 160, colonne: 178, vigenere: 172, inchiostro: 176, griglia: 196, acrostico: 70 };
+  function computeLayout() {
+    const t = tool();
+    L = {};
+    if (W < H) {
+      L.top = { x: 0, y: 0, w: W, h: 34 };
+      const kbh = 3 * 44 + 2 * 2;
+      L.kb = { x: 2, y: H - 4 - kbh, w: W - 4, h: kbh };
+      L.act = { x: 4, y: L.kb.y - 40, w: W - 8, h: 36 };
+      const top = 38, bot = L.act.y - 4, th = t === "colonne" ? Math.min(240, 80 + puz.tc.rows * 16) : TOOLH_P[t] || 120;
+      L.note = { x: 6, y: top, w: W - 12, h: bot - top - th - 4 };
+      L.tool = { x: 6, y: L.note.y + L.note.h + 4, w: W - 12, h: th };
+      if (t === "vigenere") { L.toolKey = { x: L.tool.x, y: L.tool.y, w: L.tool.w, h: 62 }; L.toolTab = { x: L.tool.x, y: L.tool.y + 64, w: L.tool.w, h: L.tool.h - 64 }; }
+    } else {
+      L.top = { x: 0, y: 0, w: W, h: 28 };
+      L.kb = { x: 4, y: H - 4 - 72, w: W - 8, h: 72 };
+      const top = 31, bot = L.kb.y - 4;
+      L.note = { x: 6, y: top, w: 388, h: bot - top };
+      L.tool = { x: 400, y: top, w: W - 6 - 400, h: bot - top - 34 };
+      L.act = { x: 400, y: L.tool.y + L.tool.h + 4, w: L.tool.w, h: 30 };
+      if (t === "vigenere") {
+        const th = 112;
+        L.toolTab = { x: 6, y: bot - th, w: 388, h: th }; L.note.h -= th + 4;
+        L.toolKey = { x: L.tool.x, y: L.tool.y, w: L.tool.w, h: L.tool.h };
+      }
+    }
+  }
+  function wrapText(s, maxW) {
+    const words = s.split(" "), lines = []; let cur = "";
+    for (const w of words) {
+      const t = cur ? cur + " " + w : w;
+      if (ctx.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  const KIND = { txt: { gh: 21, ah: 22, gap: 8, cws: [19, 18, 17, 16, 15, 14] }, sym: { gh: 20, ah: 22, gap: 6, cws: [19, 18, 17, 16, 15, 14] }, num: { gh: 18, ah: 22, gap: 9, cws: [25, 24, 23, 22, 21] }, none: { gh: 0, ah: 26, gap: 7, cws: [20, 19, 18, 17, 16] } };
+  function layoutPuzzle() {
+    const P = puz; if (!P || !L.note) return;
+    const R = L.note, ix = R.x + 12, iw = R.w - 24, top = R.y + 25, bottom = R.y + R.h - 6;
+    ctx.font = `bold 15px ${MONO}`;
+    let y = top; P.nl = [];
+    P.noteLines.forEach((ln, i) => {
+      const lines = ln.wrap ? wrapText(ln.s, iw) : [ln.s];
+      for (const s of lines) { P.nl.push({ s, x: ix, y, src: i, tap: !!ln.tap }); y += ln.tap ? 24 : 20; }
+    });
+    if (P.noteLines.length) y += 10;
+    const K = KIND[P.kind];
+    let best = null;
+    for (const cw of K.cws) {
+      const space = Math.round(cw * (P.kind === "none" ? 0.8 : 0.7)), pos = [], ppos = [];
+      let x = 0, yy = y;
+      for (const w of P.words) {
+        const ww = w.items.length * cw;
+        if (x > 0 && x + ww > iw) { x = 0; yy += K.gh + K.ah + K.gap; }
+        w.items.forEach((it, k) => { const px = ix + x + k * cw; if (it.c != null) pos[it.c] = { x: px, y: yy }; else ppos.push({ x: px, y: yy, ch: it.p }); });
+        x += ww + space;
+      }
+      const end = yy + K.gh + K.ah;
+      best = { cw, pos, ppos, end };
+      if (end <= bottom) break;
+    }
+    P.cw = best.cw; P.pos = best.pos; P.ppos = best.ppos; P.gh = K.gh; P.ah = K.ah;
+    P.maxScroll = Math.max(0, best.end - bottom);
+    P.scroll = Math.min(P.scroll, P.maxScroll);
+    ensureVisible();
+  }
+  function ensureVisible() {
+    const P = puz; if (!P || !P.pos || !P.pos[P.sel]) return;
+    const R = L.note, p = P.pos[P.sel], top = R.y + 25, bottom = R.y + R.h - 6;
+    if (p.y - P.scroll < top) P.scroll = Math.max(0, p.y - top - 4);
+    if (p.y + P.gh + P.ah - P.scroll > bottom) P.scroll = Math.min(P.maxScroll, p.y + P.gh + P.ah - bottom + 4);
+  }
+
+  // ---------- Cards (on the desk, drawn on the canvas) ----------
+  const BLOCK = {
+    kicker: { fs: 13, w: "800", f: SANS, lh: 1.3, mt: 0, col: "#6b7340" },
+    h: { fs: 21, w: "bold", f: MONO, lh: 1.15, mt: 4, col: C.ink },
+    p: { fs: 14, w: "500", f: SANS, lh: 1.42, mt: 8, col: "#3a3328" },
+    sub: { fs: 13, w: "800", f: SANS, lh: 1.3, mt: 12, col: C.red },
+    ex: { fs: 14, w: "bold", f: MONO, lh: 1.35, mt: 8, col: C.ink, box: 1 },
+    msg: { fs: 15, w: "bold", f: MONO, lh: 1.35, mt: 10, col: C.ink, box: 1 },
+    pts: { fs: 13, w: "700", f: SANS, lh: 1.4, mt: 10, col: "#6a4a20" },
+  };
+  function showCard(blocks, buttons, opts = {}) { card = { blocks, buttons, opts, scroll: 0, t: 0 }; layoutCard(); }
+  function layoutCard() {
+    if (!card) return;
+    const portrait = W < H;
+    const cw = portrait ? W - 20 : Math.min(540, W - 60);
+    const maxH = portrait ? H - 50 : H - 16, inner = cw - 32;
+    let res = null;
+    for (const sc of [1, 0.93, 0.86]) {
+      let h = 20; const out = [];
+      for (const b of card.blocks) {
+        if (b.t === "photos") { out.push({ b, y: h + 8, h: 96 }); h += 104; continue; }
+        const st = BLOCK[b.t], fs = Math.max(12, Math.round(st.fs * sc));
+        ctx.font = `${st.w} ${fs}px ${st.f}`;
+        const lines = wrapText(b.s, inner - (st.box ? 18 : 0)), lh = Math.round(fs * st.lh);
+        const bh = lines.length * lh + (st.box ? 14 : 0);
+        out.push({ b, st, y: h + st.mt, lines, fs, lh, font: ctx.font, h: bh });
+        h += st.mt + bh;
+      }
+      h += 16 + 44 + 14;
+      res = { out, h };
+      if (h <= maxH) break;
+    }
+    card.lay = res.out; card.contentH = res.h; card.w = cw; card.h = Math.min(res.h, maxH);
+    card.x = (W - cw) / 2; card.y = Math.max(portrait ? 38 : 8, (H - card.h) / 2);
+    card.maxScroll = Math.max(0, res.h - card.h); card.scroll = Math.min(card.scroll, card.maxScroll);
+  }
+  function cardPrimary() { if (!card) return; const b = card.buttons.find((x) => x.primary) || card.buttons[0]; if (b) { sfx.click(); b.fn(); } }
+
+  // ---------- Drawing helpers ----------
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function shade(hex, a) {
+    const n = parseInt(hex.slice(1), 16); let r = (n >> 16) + a, g = ((n >> 8) & 255) + a, b = (n & 255) + a;
+    r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+    return `rgb(${r},${g},${b})`;
+  }
+  const inside = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+  function buildWood() {
+    wood = document.createElement("canvas"); wood.width = Math.round(W * pxRatio); wood.height = Math.round(H * pxRatio);
+    const g = wood.getContext("2d"); g.scale(pxRatio, pxRatio);
+    const plank = W < H ? 74 : 64, cols = ["#5c3b22", "#664127", "#553620", "#6b452a"];
+    for (let y = 0, i = 0; y < H; y += plank, i++) {
+      const base = cols[i % 4], gr = g.createLinearGradient(0, y, 0, y + plank);
+      gr.addColorStop(0, shade(base, 12)); gr.addColorStop(1, shade(base, -14));
+      g.fillStyle = gr; g.fillRect(0, y, W, plank);
+      g.lineWidth = 1;
+      for (let k = 0; k < 10; k++) {
+        const yy = y + 3 + (k * plank) / 10, ph = Math.random() * 10, amp = 0.8 + Math.random() * 2.4;
+        g.strokeStyle = `rgba(30,14,4,${0.08 + Math.random() * 0.14})`;
+        g.beginPath(); for (let x = -4; x <= W + 8; x += 8) g.lineTo(x, yy + Math.sin(x / 47 + ph) * amp + Math.sin(x / 13 + ph * 2) * 0.5); g.stroke();
+      }
+      if (Math.random() < 0.7) {
+        const kx = Math.random() * W, ky = y + plank * (0.3 + Math.random() * 0.4);
+        g.strokeStyle = "rgba(30,14,4,0.22)";
+        for (let r = 2; r < 14; r += 3) { g.beginPath(); g.ellipse(kx, ky, r * 2.4, r * 0.7, 0, 0, TAU); g.stroke(); }
+      }
+      g.fillStyle = "rgba(0,0,0,0.4)"; g.fillRect(0, y + plank - 1.5, W, 1.5);
+      g.fillStyle = "rgba(255,220,170,0.07)"; g.fillRect(0, y, W, 1);
+    }
+  }
+  let flick = 1;
+  function drawDesk() {
+    ctx.drawImage(wood, 0, 0, W, H);
+    const lx = 30, ly = 26;
+    const lg = ctx.createRadialGradient(lx + 60, ly + 60, 10, lx + 60, ly + 60, Math.max(W, H) * 0.95);
+    lg.addColorStop(0, `rgba(255,214,140,${0.34 * flick})`); lg.addColorStop(0.45, `rgba(255,190,110,${0.12 * flick})`); lg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+    const vg = ctx.createRadialGradient(W * 0.4, H * 0.4, Math.min(W, H) * 0.3, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(10,5,0,0.55)");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  }
+  function drawLamp(x, y, s = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.strokeStyle = "#2a2a1e"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-60, -60); ctx.lineTo(-14, -26); ctx.stroke();
+    ctx.strokeStyle = "#8a7a4a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-60, -61); ctx.lineTo(-14, -27); ctx.stroke();
+    ctx.rotate(-0.55);
+    const glow = ctx.createRadialGradient(0, 6, 2, 0, 10, 46);
+    glow.addColorStop(0, `rgba(255,240,190,${0.9 * flick})`); glow.addColorStop(1, "rgba(255,200,120,0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 8, 46, 0, TAU); ctx.fill();
+    const sg = ctx.createLinearGradient(-30, 0, 30, 0);
+    sg.addColorStop(0, "#2f3a1c"); sg.addColorStop(0.45, "#6f7d3c"); sg.addColorStop(1, "#27301a");
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(-12, -30); ctx.lineTo(12, -30); ctx.lineTo(32, 0); ctx.lineTo(-32, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.beginPath(); ctx.moveTo(-6, -29); ctx.lineTo(-1, -29); ctx.lineTo(-10, -1); ctx.lineTo(-17, -1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = C.brass; ctx.beginPath(); ctx.ellipse(0, -30, 12, 3, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = `rgba(255,236,170,${0.95 * flick})`; ctx.beginPath(); ctx.ellipse(0, 0, 32, 6, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#8f7a34"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+  }
+  function paper(r, seed, tint) {
+    const rs = (k) => { const v = Math.sin(seed * 91.7 + k * 12.9) * 43758.5; return v - Math.floor(v); };
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+    const g = ctx.createLinearGradient(r.x, r.y, r.x + r.w * 0.6, r.y + r.h);
+    g.addColorStop(0, tint ? tint[0] : "#f4e8c6"); g.addColorStop(1, tint ? tint[1] : "#e2cf9e");
+    ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+    const fx = r.x + r.w * (0.45 + rs(1) * 0.1);
+    let fg = ctx.createLinearGradient(fx - 10, 0, fx + 10, 0);
+    fg.addColorStop(0, "rgba(120,90,40,0)"); fg.addColorStop(0.5, "rgba(120,90,40,0.14)"); fg.addColorStop(0.55, "rgba(255,255,240,0.25)"); fg.addColorStop(1, "rgba(255,255,240,0)");
+    ctx.fillStyle = fg; ctx.fillRect(fx - 10, r.y, 20, r.h);
+    const fy = r.y + r.h * (0.48 + rs(2) * 0.08);
+    fg = ctx.createLinearGradient(0, fy - 8, 0, fy + 8);
+    fg.addColorStop(0, "rgba(120,90,40,0)"); fg.addColorStop(0.5, "rgba(120,90,40,0.12)"); fg.addColorStop(0.56, "rgba(255,255,240,0.22)"); fg.addColorStop(1, "rgba(255,255,240,0)");
+    ctx.fillStyle = fg; ctx.fillRect(r.x, fy - 8, r.w, 16);
+    const cx = r.x + r.w * (0.15 + rs(3) * 0.7), cy = r.y + r.h * (0.2 + rs(4) * 0.6), cr = 16 + rs(5) * 14;
+    ctx.strokeStyle = "rgba(130,80,30,0.13)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, cr, 0.3, TAU - 0.6); ctx.stroke();
+    ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx + 1, cy, cr - 3, 0, TAU); ctx.stroke();
+    for (let k = 0; k < 5; k++) {
+      const sx = r.x + rs(10 + k) * r.w, sy = r.y + rs(20 + k) * r.h, sr = 4 + rs(30 + k) * 12;
+      const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr); sg.addColorStop(0, "rgba(150,100,40,0.10)"); sg.addColorStop(1, "rgba(150,100,40,0)");
+      ctx.fillStyle = sg; ctx.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+    }
+    const eg = ctx.createRadialGradient(r.x + r.w / 2, r.y + r.h / 2, Math.min(r.w, r.h) * 0.35, r.x + r.w / 2, r.y + r.h / 2, Math.max(r.w, r.h) * 0.75);
+    eg.addColorStop(0, "rgba(120,80,30,0)"); eg.addColorStop(1, "rgba(120,80,30,0.22)");
+    ctx.fillStyle = eg; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.restore();
+  }
+  function stampText(x, y, s, size, rot, alpha, col = C.red) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha;
+    ctx.font = `900 ${size}px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const w = ctx.measureText(s).width + size * 0.9, h = size * 1.6;
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, size * 0.12);
+    rr(-w / 2, -h / 2, w, h, size * 0.2); ctx.stroke();
+    rr(-w / 2 + size * 0.22, -h / 2 + size * 0.22, w - size * 0.44, h - size * 0.44, size * 0.12); ctx.lineWidth = Math.max(1, size * 0.05); ctx.stroke();
+    ctx.fillStyle = col; ctx.fillText(s, 0, 1);
+    ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = alpha * 0.35;
+    for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.arc(Math.sin(i * 7.3) * w * 0.45, Math.cos(i * 3.1) * h * 0.4, 0.8 + (i % 3) * 0.6, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  function symPath(b, cx, cy, s) {
+    ctx.beginPath();
+    switch (b) {
+      case 0: ctx.arc(cx, cy, s, 0, TAU); break;
+      case 1: ctx.rect(cx - s * 0.85, cy - s * 0.85, s * 1.7, s * 1.7); break;
+      case 2: ctx.moveTo(cx, cy - s); ctx.lineTo(cx + s, cy + s * 0.8); ctx.lineTo(cx - s, cy + s * 0.8); ctx.closePath(); break;
+      case 3: ctx.moveTo(cx, cy - s * 1.05); ctx.lineTo(cx + s, cy); ctx.lineTo(cx, cy + s * 1.05); ctx.lineTo(cx - s, cy); ctx.closePath(); break;
+      case 4: ctx.moveTo(cx - s, cy - s * 0.8); ctx.lineTo(cx + s, cy - s * 0.8); ctx.lineTo(cx, cy + s); ctx.closePath(); break;
+      default: ctx.arc(cx, cy - s * 0.35, s, 0, Math.PI); ctx.closePath(); break;
+    }
+  }
+  function drawSym(id, cx, cy, s, col) {
+    const b = Math.floor(id / 5), m = id % 5;
+    ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.7; ctx.lineJoin = "round";
+    symPath(b, cx, cy, s);
+    if (m === 4) ctx.fill(); else ctx.stroke();
+    const oy = b === 2 ? s * 0.2 : b === 4 ? -s * 0.2 : b === 5 ? s * 0.05 : 0;
+    if (m === 1) { ctx.beginPath(); ctx.arc(cx, cy + oy, 1.8, 0, TAU); ctx.fill(); }
+    if (m === 2) { ctx.beginPath(); ctx.moveTo(cx - s * 0.5, cy + oy); ctx.lineTo(cx + s * 0.5, cy + oy); ctx.stroke(); }
+    if (m === 3) { ctx.beginPath(); ctx.moveTo(cx, cy + oy - s * 0.5); ctx.lineTo(cx, cy + oy + s * 0.5); ctx.stroke(); }
+    ctx.restore();
+  }
+  function drawPhoto(x, y, w, h, kind, rot) {
+    ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot);
+    ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = "#f3efe4"; ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.shadowColor = "transparent";
+    const iw = w - 8, ih = h - 18, ix = -iw / 2, iy = -h / 2 + 4;
+    const g = ctx.createLinearGradient(0, iy, 0, iy + ih); g.addColorStop(0, "#9a9a94"); g.addColorStop(1, "#5c5c58");
+    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);
+    ctx.save(); ctx.beginPath(); ctx.rect(ix, iy, iw, ih); ctx.clip();
+    ctx.fillStyle = "#1e1e1c";
+    const hx = 0, hy = iy + ih * 0.42, hr = iw * 0.2;
+    ctx.beginPath(); ctx.ellipse(hx, iy + ih + 4, iw * 0.42, ih * 0.38, 0, 0, TAU); ctx.fill();
+    ctx.fillRect(-hr * 0.45, hy, hr * 0.9, ih * 0.3);
+    ctx.beginPath(); ctx.ellipse(hx, hy, hr * 0.85, hr, 0, 0, TAU); ctx.fill();
+    if (kind === 0) { ctx.beginPath(); ctx.arc(hx + hr * 0.2, hy - hr * 1.0, hr * 0.5, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(hx, hy - hr * 0.3, hr * 1.05, hr * 0.8, 0, Math.PI, TAU); ctx.fill(); }
+    if (kind === 1) { ctx.beginPath(); ctx.ellipse(hx + hr * 0.25, hy - hr * 0.6, hr * 1.25, hr * 0.42, 0, Math.PI, TAU); ctx.fill(); ctx.fillRect(hx - hr * 0.9, hy - hr * 0.68, hr * 2.3, hr * 0.2); }
+    if (kind === 2) { ctx.strokeStyle = "#bdbdb4"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(hx - hr * 0.38, hy - hr * 0.05, hr * 0.28, 0, TAU); ctx.arc(hx + hr * 0.38 + hr * 0.28, hy - hr * 0.05, hr * 0.28, Math.PI, Math.PI * 3); ctx.stroke(); ctx.beginPath(); ctx.moveTo(hx - hr * 0.1, hy - hr * 0.05); ctx.lineTo(hx + hr * 0.1, hy - hr * 0.05); ctx.stroke(); }
+    ctx.restore();
+    ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(ix, iy, iw * 0.4, ih);
+    ctx.restore();
+  }
+  function drawEnvelope(cx, cy, w, h, rot = 0) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+    const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, "#d9b070"); g.addColorStop(1, "#bf9150");
+    ctx.fillStyle = g; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.shadowColor = "transparent";
+    ctx.strokeStyle = "rgba(90,60,20,0.45)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(0, h * 0.08); ctx.lineTo(w / 2, -h / 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-w / 2, h / 2); ctx.lineTo(-w * 0.1, -h * 0.02); ctx.moveTo(w / 2, h / 2); ctx.lineTo(w * 0.1, -h * 0.02); ctx.stroke();
+    ctx.fillStyle = "#8e2018"; ctx.beginPath(); ctx.arc(0, h * 0.06, Math.min(w, h) * 0.09, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.beginPath(); ctx.arc(-2, h * 0.04, Math.min(w, h) * 0.04, 0, TAU); ctx.fill();
+    stampText(w * 0.26, h * 0.3, "RISERVATO", Math.max(8, w * 0.045), -0.12, 0.75);
+    ctx.restore();
+  }
+  function drawDisc(cx, cy, r, rot, hlInner) {
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    let g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.4, r * 0.1, cx, cy, r);
+    g.addColorStop(0, "#f0d48a"); g.addColorStop(0.6, "#c9a24c"); g.addColorStop(1, "#7d5c22");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = "rgba(80,55,15,0.7)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, TAU); ctx.stroke();
+    const fs = Math.max(12, Math.round(r * 0.135));
+    ctx.font = `bold ${fs}px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let k = 0; k < 26; k++) {
+      const a = -Math.PI / 2 + (k * TAU) / 26;
+      ctx.save(); ctx.translate(cx + Math.cos(a) * r * 0.87, cy + Math.sin(a) * r * 0.87); ctx.rotate(a + Math.PI / 2);
+      ctx.fillStyle = "#3a2a0c"; ctx.fillText(ABC[k], 0, 0); ctx.restore();
+      ctx.strokeStyle = "rgba(80,55,15,0.5)"; ctx.lineWidth = 1;
+      const b = a + Math.PI / 26; ctx.beginPath(); ctx.moveTo(cx + Math.cos(b) * r * 0.76, cy + Math.sin(b) * r * 0.76); ctx.lineTo(cx + Math.cos(b) * r * 0.97, cy + Math.sin(b) * r * 0.97); ctx.stroke();
+    }
+    const ri = r * 0.74;
+    ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 6;
+    g = ctx.createRadialGradient(cx + r * 0.2, cy - r * 0.3, r * 0.05, cx, cy, ri);
+    g.addColorStop(0, "#e9b77a"); g.addColorStop(0.7, "#b07a3e"); g.addColorStop(1, "#6e4419");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, ri, 0, TAU); ctx.fill(); ctx.shadowColor = "transparent";
+    for (let j = 0; j < 26; j++) {
+      const a = -Math.PI / 2 + ((j - rot) * TAU) / 26, x = cx + Math.cos(a) * r * 0.62, y = cy + Math.sin(a) * r * 0.62;
+      if (hlInner === j) {
+        ctx.strokeStyle = "rgba(255,240,180,0.9)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.5); ctx.lineTo(cx + Math.cos(a) * r * 0.99, cy + Math.sin(a) * r * 0.99); ctx.stroke();
+        ctx.fillStyle = "#fff2c2"; ctx.beginPath(); ctx.arc(x, y, fs * 0.72, 0, TAU); ctx.fill();
+      }
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2);
+      ctx.fillStyle = hlInner === j ? C.red : "#2c1806"; ctx.fillText(ABC[j], 0, 0); ctx.restore();
+    }
+    g = ctx.createRadialGradient(cx - r * 0.08, cy - r * 0.1, 1, cx, cy, r * 0.3);
+    g.addColorStop(0, "#fbe7a8"); g.addColorStop(1, "#8a6424");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 0.3, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "rgba(60,40,10,0.6)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "#4a3410"; ctx.font = `bold ${Math.max(9, Math.round(r * 0.1))}px ${SANS}`;
+    ctx.fillText("CIFRA", cx, cy - r * 0.07); ctx.font = `bold ${Math.max(8, Math.round(r * 0.08))}px ${SANS}`; ctx.fillText("MERIDIANA", cx, cy + r * 0.09);
+    ctx.restore();
+  }
+  function drawTypewriter(cx, by, w) {
+    const h = w * 0.42;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = "#f3e8c8"; ctx.save(); ctx.translate(cx, by - h * 0.95); ctx.rotate(-0.02); ctx.fillRect(-w * 0.28, -h * 0.75, w * 0.56, h * 0.8); ctx.restore();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "rgba(40,36,28,0.7)";
+    for (let i = 0; i < 4; i++) ctx.fillRect(cx - w * 0.22, by - h * 1.55 + i * h * 0.12, w * (0.3 + ((i * 37) % 13) / 60), 2);
+    ctx.fillStyle = "#1f1d18"; rr(cx - w * 0.46, by - h * 1.02, w * 0.92, h * 0.16, h * 0.08); ctx.fill();
+    ctx.fillStyle = "#c9c2b0"; ctx.fillRect(cx - w * 0.5, by - h * 0.97, w * 0.05, h * 0.06); ctx.fillRect(cx + w * 0.45, by - h * 0.97, w * 0.05, h * 0.06);
+    ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    const g = ctx.createLinearGradient(0, by - h * 0.86, 0, by); g.addColorStop(0, "#7d8a48"); g.addColorStop(1, "#3c4422");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - w * 0.4, by - h * 0.86); ctx.lineTo(cx + w * 0.4, by - h * 0.86); ctx.lineTo(cx + w * 0.5, by); ctx.lineTo(cx - w * 0.5, by); ctx.closePath(); ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#2a2e18"; ctx.beginPath(); ctx.moveTo(cx - w * 0.3, by - h * 0.82); ctx.lineTo(cx + w * 0.3, by - h * 0.82); ctx.lineTo(cx + w * 0.26, by - h * 0.62); ctx.lineTo(cx - w * 0.26, by - h * 0.62); ctx.closePath(); ctx.fill();
+    for (let row = 0; row < 3; row++) {
+      const n = 10 - row, y = by - h * (0.5 - row * 0.14), span = w * (0.72 - row * 0.04);
+      for (let i = 0; i < n; i++) {
+        const x = cx - span / 2 + (i + 0.5) * (span / n);
+        ctx.fillStyle = "#1a1a14"; ctx.beginPath(); ctx.arc(x, y + 1.5, h * 0.055, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#efe6cc"; ctx.beginPath(); ctx.arc(x, y, h * 0.048, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.fillStyle = "#1a1a14"; rr(cx - w * 0.2, by - h * 0.1, w * 0.4, h * 0.06, 3); ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- The note with the cipher ----------
+  function drawNote(off) {
+    const R = L.note, P = puz;
+    ctx.save(); ctx.translate(0, off);
+    paper(R, G.ci * 7 + stage + 1);
+    ctx.font = `bold 11px ${MONO}`; ctx.fillStyle = "rgba(42,38,32,0.6)"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(`BIGLIETTO N. ${String(G.ci + 1).padStart(2, "0")}${G.ci === 6 ? "/" + (stage + 1) : ""} · ${CH[G.ci].short.toUpperCase()}`, R.x + 10, R.y + 12);
+    stampText(R.x + R.w - 52, R.y + 13, "RISERVATO", 9, -0.08, 0.7);
+    ctx.save(); ctx.beginPath(); ctx.rect(R.x + 2, R.y + 22, R.w - 4, R.h - 26); ctx.clip();
+    ctx.translate(0, -P.scroll);
+    ctx.font = `bold 15px ${MONO}`; ctx.fillStyle = C.ink; ctx.textBaseline = "middle";
+    for (const ln of P.nl) {
+      if (ln.tap) {
+        const on = P.ac && P.ac.hl.includes(ln.src);
+        if (on) { ctx.fillStyle = "rgba(250,220,60,0.75)"; ctx.fillRect(ln.x - 2, ln.y - 1, 13, 20); }
+        ctx.fillStyle = "rgba(90,70,40,0.12)"; ctx.fillRect(ln.x - 4, ln.y + 19, R.w - 16, 1);
+        ctx.fillStyle = C.ink; ctx.fillText(ln.s, ln.x, ln.y + 9);
+      } else ctx.fillText(ln.s, ln.x, ln.y + 9);
+    }
+    const sel = P.cells[P.sel], cw = P.cw, gh = P.gh, ah = P.ah;
+    const src = mirrorSource();
+    for (let i = 0; i < P.cells.length; i++) {
+      const c = P.cells[i], p = P.pos[i]; if (!p) continue;
+      const x = p.x, y = p.y;
+      if (src && src.has(i)) { ctx.fillStyle = "rgba(150,170,180,0.3)"; ctx.fillRect(x, y - 1, cw, gh + 2); }
+      if (i === P.sel && !(P.vk && P.vk.focus)) { ctx.fillStyle = "rgba(201,150,46,0.42)"; rr(x + 1, y - 2, cw - 2, gh + ah + 3, 3); ctx.fill(); }
+      else if (P.mono && sel && c.grp === sel.grp) { ctx.fillStyle = "rgba(201,150,46,0.17)"; rr(x + 1, y - 2, cw - 2, gh + ah + 3, 3); ctx.fill(); }
+      const gx = x + cw / 2, gy = y + gh / 2 + 1;
+      if (P.kind === "txt") {
+        ctx.font = `bold 17px ${MONO}`; ctx.fillStyle = C.ink; ctx.textAlign = "center";
+        if (P.mir) { ctx.save(); ctx.translate(gx, gy); ctx.scale(-1, 1); ctx.fillText(c.g, 0, 0); ctx.restore(); } else ctx.fillText(c.g, gx, gy);
+      } else if (P.kind === "sym") drawSym(c.g, gx, gy, 6.6, C.ink);
+      else if (P.kind === "num") { ctx.font = `bold 14px ${MONO}`; ctx.fillStyle = C.ink; ctx.textAlign = "center"; ctx.fillText(c.g, gx, gy); }
+      const ay = y + gh + ah / 2 + 1;
+      ctx.strokeStyle = c.lock ? "rgba(70,80,40,0.8)" : "rgba(42,38,32,0.45)"; ctx.lineWidth = c.lock ? 1.6 : 1;
+      if (P.kind === "none" && !c.lock) { ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(x + 2, y + gh + 1, cw - 4, ah - 3); }
+      ctx.beginPath(); ctx.moveTo(x + 2.5, y + gh + ah - 1.5); ctx.lineTo(x + cw - 2.5, y + gh + ah - 1.5); ctx.stroke();
+      ctx.font = `bold 17px ${MONO}`; ctx.textAlign = "center";
+      if (c.flash > 0) { ctx.fillStyle = C.red; ctx.fillText(c.flashL, gx + Math.sin(c.flash * 40) * 2.5, ay); }
+      else if (c.val) { ctx.fillStyle = c.given ? C.given : c.hinted ? C.hint : c.lock ? C.ink : C.pencil; ctx.fillText(c.val, gx, ay); }
+    }
+    ctx.font = `bold 17px ${MONO}`; ctx.fillStyle = "rgba(42,38,32,0.7)"; ctx.textAlign = "center";
+    for (const p of P.ppos) {
+      if (P.kind !== "none") ctx.fillText(p.ch, p.x + cw / 2, p.y + gh / 2 + 1);
+      ctx.fillText(p.ch, p.x + cw / 2, p.y + gh + ah / 2 + 1);
+    }
+    ctx.restore();
+    if (P.maxScroll > 0) {
+      const th = R.h - 30, bh = Math.max(24, th * (th / (th + P.maxScroll))), by = R.y + 24 + (th - bh) * (P.scroll / P.maxScroll);
+      ctx.fillStyle = "rgba(60,40,20,0.35)"; rr(R.x + R.w - 6, by, 3, bh, 1.5); ctx.fill();
+    }
+    if (phase === "stamp") {
+      const t = phaseT / 0.32, s = t < 1 ? 2.4 - 1.4 * ease(t) : 1, a = Math.min(1, t * 1.4);
+      stampText(R.x + R.w / 2, R.y + R.h / 2, "DECIFRATO", 26 * s, -0.16, 0.85 * a);
+    }
+    ctx.restore();
+    hits.push({ x: R.x, y: R.y + off, w: R.w, h: R.h, kind: "note", down: noteDown, move: noteMove, up: noteUp });
+  }
+  function mirrorSource() {
+    const P = puz; if (P.tool !== "specchio") return null;
+    const s = new Set(), c = P.cells[P.sel];
+    if (P.mode === "word") for (const ci of P.words[c.w].cells) s.add(ci);
+    else { const m = P.cells.length - 1 - P.sel; for (let k = m - 5; k <= m + 5; k++) if (k >= 0 && k < P.cells.length) s.add(k); }
+    return s;
+  }
+  let noteDrag = null;
+  function noteDown(p) { noteDrag = { y0: p.y, s0: puz ? puz.scroll : 0, moved: false }; }
+  function noteMove(p) {
+    if (!noteDrag || !puz) return;
+    const dy = p.y - noteDrag.y0;
+    if (Math.abs(dy) > 7) noteDrag.moved = true;
+    if (noteDrag.moved && puz.maxScroll > 0) puz.scroll = Math.max(0, Math.min(puz.maxScroll, noteDrag.s0 - dy));
+  }
+  function noteUp(p) {
+    const P = puz; if (!noteDrag || !P) return;
+    const moved = noteDrag.moved; noteDrag = null; if (moved || phase !== "solve") return;
+    const y = p.y + P.scroll;
+    for (let i = 0; i < P.cells.length; i++) {
+      const q = P.pos[i];
+      if (q && p.x >= q.x && p.x < q.x + P.cw && y >= q.y - 3 && y <= q.y + P.gh + P.ah + 3) { P.sel = i; if (P.vk) P.vk.focus = false; sfx.click(); return; }
+    }
+    if (P.ac) for (const ln of P.nl) if (ln.tap && y >= ln.y - 2 && y <= ln.y + 22) {
+      const k = P.ac.hl.indexOf(ln.src); if (k >= 0) P.ac.hl.splice(k, 1); else P.ac.hl.push(ln.src);
+      sfx.paper(); return;
+    }
+  }
+
+  // ---------- Tools ----------
+  function toolBoard(R) {
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    const g = ctx.createLinearGradient(R.x, R.y, R.x, R.y + R.h); g.addColorStop(0, "#4d5530"); g.addColorStop(1, "#353b1f");
+    ctx.fillStyle = g; rr(R.x, R.y, R.w, R.h, 8); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = "rgba(240,225,180,0.12)"; ctx.lineWidth = 1; rr(R.x + 3, R.y + 3, R.w - 6, R.h - 6, 6); ctx.stroke();
+  }
+  function btn(x, y, w, h, label, fn, style = "ocra", hold) {
+    const pressed = drag && drag.h && drag.h.btnId === label;
+    ctx.save();
+    const oy = pressed ? 2 : 0;
+    ctx.fillStyle = "rgba(0,0,0,0.45)"; rr(x, y + 2, w, h, 7); ctx.fill();
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    if (style === "ocra") { g.addColorStop(0, "#e0b257"); g.addColorStop(1, "#b08128"); }
+    else if (style === "red") { g.addColorStop(0, "#cf4a3a"); g.addColorStop(1, "#9a2a20"); }
+    else { g.addColorStop(0, "#efe3c0"); g.addColorStop(1, "#d4c394"); }
+    ctx.fillStyle = g; rr(x, y + oy, w, h, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = style === "red" ? "#fbf1d8" : "#2b220f"; ctx.font = `800 ${h < 32 ? 12 : 13}px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, x + w / 2, y + h / 2 + oy + 1);
+    ctx.restore();
+    const hit = { x, y, w, h, btnId: label, down: hold ? () => hold(true) : () => {}, up: (p) => { if (hold) hold(false); else if (inside(p, { x: x - 6, y: y - 6, w: w + 12, h: h + 12 })) { sfx.click(); fn(); } } };
+    hits.push(hit);
+  }
+  function label(s, x, y, size = 12, col = "rgba(241,230,200,0.85)", align = "left", font = SANS, weight = 700) {
+    ctx.font = `${weight} ${size}px ${font}`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(s, x, y);
+  }
+
+  function drawTool() {
+    const P = puz, t = P.tool;
+    if (t === "vigenere") { toolBoard(L.toolKey); if (L.toolTab !== L.toolKey) toolBoard(L.toolTab); toolVig(); return; }
+    toolBoard(L.tool);
+    const R = { x: L.tool.x + 6, y: L.tool.y + 6, w: L.tool.w - 12, h: L.tool.h - 12 };
+    if (t === "specchio") toolMirror(R);
+    else if (t === "disco") toolDisc(R);
+    else if (t === "freq") toolFreq(R);
+    else if (t === "polibio") toolPoly(R);
+    else if (t === "colonne") toolCols(R);
+    else if (t === "inchiostro") toolInk(R);
+    else if (t === "griglia") toolGrille(R);
+    else if (t === "acrostico") toolAcro(R);
+  }
+  function toolMirror(R) {
+    const P = puz, c = P.cells[P.sel];
+    const cx = R.x + R.w / 2 - 14, cy = R.y + R.h / 2, rx = Math.min(R.w / 2 - 40, 150), ry = R.h / 2 - 4;
+    ctx.save();
+    ctx.strokeStyle = "#5a3d18"; ctx.lineWidth = 12; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx + rx + 4, cy + 4); ctx.lineTo(cx + rx + 34, cy + 16); ctx.stroke();
+    ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 8;
+    ctx.fillStyle = "#b88a3a"; ctx.beginPath(); ctx.ellipse(cx, cy, rx + 6, ry + 4, 0, 0, TAU); ctx.fill();
+    ctx.shadowColor = "transparent";
+    const g = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry); g.addColorStop(0, "#e7eef0"); g.addColorStop(0.5, "#aab6bc"); g.addColorStop(1, "#d6e0e4");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.moveTo(cx - rx * 0.6, cy - ry); ctx.lineTo(cx - rx * 0.35, cy - ry); ctx.lineTo(cx - rx * 0.75, cy + ry); ctx.lineTo(cx - rx, cy + ry); ctx.fill();
+    let ids;
+    if (P.mode === "word") ids = P.words[c.w].cells;
+    else { const m = P.cells.length - 1 - P.sel; ids = []; for (let k = m - 5; k <= m + 5; k++) if (k >= 0 && k < P.cells.length) ids.push(k); }
+    const fs = ids.length > 11 ? 16 : 19, cw2 = fs * 0.68;
+    ctx.translate(cx, cy); ctx.scale(-1, 1);
+    ctx.font = `bold ${fs}px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ids.forEach((ci, k) => {
+      const x = (k - (ids.length - 1) / 2) * cw2;
+      const center = P.mode === "all" && ci === P.cells.length - 1 - P.sel;
+      ctx.fillStyle = center ? C.red : "#2a2f33";
+      ctx.save(); ctx.translate(x, 0); if (P.mir) ctx.scale(-1, 1); ctx.fillText(P.cells[ci].g, 0, 0); ctx.restore();
+      if (center) { ctx.fillRect(x - cw2 / 2 + 1, fs * 0.62, cw2 - 2, 2); }
+    });
+    ctx.restore();
+    label("SPECCHIETTO", R.x + 4, R.y + 6, 11, "rgba(241,230,200,0.55)");
+  }
+  function toolDisc(R) {
+    const P = puz, c = P.cells[P.sel];
+    const r = Math.min(R.w / 2 - 6, R.h / 2 - 2), cx = R.x + R.w / 2, cy = R.y + R.h / 2;
+    drawDisc(cx, cy, r, P.rot, ABC.indexOf(c.g));
+    hits.push({ x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, down: (p) => { P.drag = { a0: Math.atan2(p.y - cy, p.x - cx), r0: P.rot, last: Math.round(P.rot) }; },
+      move: (p) => { if (!P.drag) return; let da = Math.atan2(p.y - cy, p.x - cx) - P.drag.a0; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; P.drag.a0 += da; P.drag.r0 -= (da * 26) / TAU; P.rot = P.drag.r0; const n = Math.round(P.rot); if (n !== P.drag.last) { P.drag.last = n; sfx.click(); } },
+      up: () => { if (P.drag) { P.rotT = Math.round(P.rot); P.drag = null; } } });
+    const bs = 38;
+    btn(R.x, R.y + R.h - bs, bs, bs, "◀", () => { P.rotT = Math.round(P.rotT) + 1; sfx.click(); }, "cream");
+    btn(R.x + R.w - bs, R.y + R.h - bs, bs, bs, "▶", () => { P.rotT = Math.round(P.rotT) - 1; sfx.click(); }, "cream");
+  }
+  function toolFreq(R) {
+    const P = puz, sel = P.cells[P.sel];
+    ctx.fillStyle = "#d9a948"; ctx.fillRect(R.x + 2, R.y + 3, 8, 9);
+    label("nel messaggio", R.x + 14, R.y + 8, 12, "rgba(241,230,200,0.9)");
+    ctx.fillStyle = "rgba(241,230,200,0.3)"; ctx.fillRect(R.x + R.w - 82, R.y + 3, 8, 9);
+    label("in italiano", R.x + R.w - 2, R.y + 8, 12, "rgba(241,230,200,0.6)", "right");
+    const n = Math.min(P.freq.length, Math.floor(R.w / 24)), bw = R.w / n;
+    const y0 = R.y + 18, yb = R.y + R.h - 44, total = P.cells.length;
+    const maxP = Math.max(14, (P.freq[0].n / total) * 100);
+    for (let i = 0; i < n; i++) {
+      const f = P.freq[i], x = R.x + i * bw, pct = (f.n / total) * 100, ref = FREQ_IT[i];
+      if (sel && f.g === sel.grp) { ctx.fillStyle = "rgba(201,150,46,0.35)"; rr(x + 1, y0 - 2, bw - 2, R.y + R.h - y0 + 2, 4); ctx.fill(); }
+      const h1 = ((yb - y0) * pct) / maxP, h2 = ((yb - y0) * ref[1]) / maxP;
+      ctx.fillStyle = "rgba(241,230,200,0.22)"; ctx.fillRect(x + bw * 0.56, yb - h2, bw * 0.26, h2);
+      const g = ctx.createLinearGradient(0, yb - h1, 0, yb); g.addColorStop(0, "#e7c068"); g.addColorStop(1, "#b5832a");
+      ctx.fillStyle = g; ctx.fillRect(x + bw * 0.16, yb - h1, bw * 0.38, h1);
+      ctx.fillStyle = "#efe3c2"; rr(x + 2, yb + 2, bw - 4, 19, 3); ctx.fill();
+      drawSym(f.sym, x + bw / 2, yb + 11.5, 5.8, C.ink);
+      const cell = P.cells.find((c) => c.grp === f.g);
+      label(cell && cell.val ? cell.val : "·", x + bw / 2, yb + 30, 14, cell && cell.lock ? "#fff3cf" : "#9fc0ff", "center", MONO, 800);
+      label(ref[0], x + bw / 2, yb + 43, 12, "rgba(241,230,200,0.5)", "center", MONO, 700);
+      hits.push({ x, y: y0, w: bw, h: R.y + R.h - y0, down: () => {}, up: () => {
+        const k = P.cells.findIndex((c) => c.grp === f.g && !c.lock); const j = k >= 0 ? k : P.cells.findIndex((c) => c.grp === f.g);
+        if (j >= 0) { P.sel = j; ensureVisible(); sfx.click(); }
+      } });
+    }
+  }
+  function toolPoly(R) {
+    const P = puz, sel = P.cells[P.sel];
+    const s = Math.min(R.h, R.w), cs = s / 6, ox = R.x + (R.w - s) / 2, oy = R.y + (R.h - s) / 2;
+    const sr = sel ? +sel.g[0] : 0, sc = sel ? +sel.g[1] : 0;
+    ctx.fillStyle = "#efe3c2"; rr(ox + cs, oy + cs, cs * 5, cs * 5, 4); ctx.fill();
+    if (sr) { ctx.fillStyle = "rgba(201,150,46,0.45)"; ctx.fillRect(ox + cs, oy + cs * sr, cs * 5, cs); ctx.fillRect(ox + cs * sc, oy + cs, cs, cs * 5); }
+    ctx.strokeStyle = "rgba(60,50,30,0.35)"; ctx.lineWidth = 1;
+    for (let i = 1; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(ox + cs * i, oy + cs); ctx.lineTo(ox + cs * i, oy + cs * 6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(ox + cs, oy + cs * i); ctx.lineTo(ox + cs * 6, oy + cs * i); ctx.stroke(); }
+    for (let i = 1; i <= 5; i++) {
+      label(String(i), ox + cs * i + cs / 2, oy + cs / 2, 15, i === sc ? "#ffd77a" : "rgba(241,230,200,0.85)", "center", MONO, 800);
+      label(String(i), ox + cs / 2, oy + cs * i + cs / 2, 15, i === sr ? "#ffd77a" : "rgba(241,230,200,0.85)", "center", MONO, 800);
+    }
+    for (let k = 0; k < 25; k++) {
+      const r = Math.floor(k / 5) + 1, c = (k % 5) + 1, x = ox + cs * c, y = oy + cs * r;
+      const ch = P.sq[k], isSel = r === sr && c === sc;
+      label(ch === "I" ? "I/J" : ch, x + cs / 2, y + cs / 2 + 1, ch === "I" ? 12 : 15, isSel ? C.red : C.ink, "center", MONO, 800);
+      hits.push({ x, y, w: cs, h: cs, down: () => {}, up: () => typeLetter(ch) });
+    }
+  }
+  function toolCols(R) {
+    const P = puz, T = P.tc, D = difficulty === "difficile";
+    label(D ? "CHIAVE: illeggibile" : `CHIAVE: ${[...T.key].join(" ")}`, R.x + 2, R.y + 8, 13, "#f1e6c8", "left", MONO, 800);
+    const cw = Math.min(40, (R.w - 8) / T.n), rh = Math.min(18, (R.h - 62) / T.rows);
+    const gw = cw * T.n, ox = R.x + (R.w - gw) / 2, oy = R.y + 20, hh = 24;
+    const selIdx = puz.cells[puz.sel] ? puz.cells[puz.sel].li : -1;
+    const drawCol = (pos, k, dx, lifted) => {
+      const x = ox + pos * cw + dx, ch = T.chunks[k];
+      ctx.save();
+      if (lifted) { ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
+      ctx.fillStyle = T.sel === pos ? "#f7dc93" : "#efe3c2"; rr(x + 2, oy, cw - 4, hh + rh * T.rows + 6, 4); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#c9962e"; rr(x + 2, oy, cw - 4, hh, 4); ctx.fill();
+      const head = D ? String(k + 1) : T.key[T.order[k]];
+      label(head, x + cw / 2, oy + (difficulty === "facile" ? 9 : hh / 2), 15, "#2b220f", "center", MONO, 900);
+      if (difficulty === "facile") label(String(k + 1), x + cw / 2, oy + 19, 9, "#4a3a18", "center", SANS, 800);
+      ch.forEach((q, r) => {
+        const y = oy + hh + 3 + r * rh + rh / 2;
+        if (T.ok && selIdx >= 0 && r === Math.floor(selIdx / T.n) && T.order[k] === selIdx % T.n) { ctx.fillStyle = "rgba(201,150,46,0.5)"; ctx.fillRect(x + 3, y - rh / 2, cw - 6, rh); }
+        label(q.ch, x + cw / 2, y + 1, Math.min(15, Math.max(13, rh)), q.pad ? "rgba(42,38,32,0.3)" : C.ink, "center", MONO, 800);
+      });
+    };
+    if (T.ok) { ctx.fillStyle = "rgba(160,200,110,0.18)"; ctx.fillRect(ox, oy + hh + 2, gw, rh * T.rows + 4); }
+    T.disp.forEach((k, pos) => { if (!T.drag || T.drag.pos !== pos) drawCol(pos, k, 0, false); });
+    if (T.drag) drawCol(T.drag.pos, T.disp[T.drag.pos], T.drag.dx, true);
+    if (T.ok) label("✓ Righe in ordine: leggile qui", R.x + R.w / 2, R.y + R.h - 6, 12, "#bfe08a", "center");
+    else label(D ? "Riordina finché le righe hanno senso" : "Riordina finché sopra leggi la chiave", R.x + R.w / 2, R.y + R.h - 6, 12, "rgba(241,230,200,0.65)", "center");
+    T.disp.forEach((k, pos) => {
+      hits.push({ x: ox + pos * cw, y: oy, w: cw, h: hh + rh * T.rows + 6,
+        down: (p) => { T.drag = { pos, x0: p.x, dx: 0 }; },
+        move: (p) => { if (T.drag) T.drag.dx = p.x - T.drag.x0; },
+        up: () => {
+          const d = T.drag; T.drag = null; if (!d) return;
+          if (Math.abs(d.dx) < 6) {
+            if (T.sel < 0) { T.sel = pos; sfx.click(); }
+            else if (T.sel === pos) T.sel = -1;
+            else { const a = T.disp[T.sel]; T.disp[T.sel] = T.disp[pos]; T.disp[pos] = a; T.sel = -1; afterCols(); }
+          } else {
+            const to = Math.max(0, Math.min(T.n - 1, Math.round(pos + d.dx / cw)));
+            if (to !== pos) { const [k2] = T.disp.splice(pos, 1); T.disp.splice(to, 0, k2); T.sel = -1; afterCols(); }
+          }
+        } });
+    });
+  }
+  function afterCols() {
+    const T = puz.tc; sfx.paper();
+    const ok = T.disp.every((k, c) => T.order[k] === c);
+    if (ok && !T.ok) { sfx.chime(); showToast("Le righe tornano: leggile da sinistra a destra"); }
+    T.ok = ok;
+  }
+  function toolVig() {
+    const P = puz, V = P.vk, K = L.toolKey, Tb = L.toolTab, sel = P.cells[P.sel];
+    const portrait = W < H;
+    const n = V.key.length, bw = 30, bh = portrait ? 30 : 34;
+    const ky = K.y + (portrait ? 6 : 34);
+    label("CHIAVE", K.x + 10, portrait ? ky + bh / 2 : K.y + 16, 13, "#f1e6c8", "left", MONO, 800);
+    const sx = portrait ? K.x + 80 : K.x + 10;
+    for (let i = 0; i < n; i++) {
+      const x = sx + i * (bw + 4);
+      ctx.fillStyle = V.ok ? "#d9e8b8" : V.focus ? "#f7dc93" : "#efe3c2"; rr(x, ky, bw, bh, 4); ctx.fill();
+      if (V.flash > 0) { ctx.strokeStyle = C.red; ctx.lineWidth = 2; ctx.stroke(); }
+      if (V.focus && i === V.val.length) { ctx.fillStyle = C.ocra; ctx.fillRect(x + 6, ky + bh - 6, bw - 12, 2); }
+      label(V.val[i] || "", x + bw / 2, ky + bh / 2 + 1, 18, V.ok ? "#2f4a12" : C.pencil, "center", MONO, 800);
+    }
+    hits.push({ x: sx - 4, y: ky - 4, w: n * (bw + 4) + 8, h: bh + 8, down: () => {}, up: () => { if (!V.ok) { V.focus = true; sfx.click(); } } });
+    const kl = V.ok && sel ? V.key[sel.li % n] : "";
+    const msg = V.ok ? `Lettera di chiave qui: ${kl}` : V.focus ? "Scrivi il nome in codice della talpa" : "Tocca le caselle per scrivere la chiave";
+    const mcol = V.ok ? "#ffd77a" : "rgba(241,230,200,0.75)";
+    if (portrait) label(msg, K.x + 10, ky + bh + 13, 12, mcol);
+    else { ctx.font = `700 12px ${SANS}`; wrapText(msg, K.w - 20).forEach((s, i) => label(s, K.x + 10, ky + bh + 16 + i * 16, 12, mcol)); }
+    if (!portrait && V.ok) {
+      label("Cerca la lettera cifrata", K.x + 10, ky + bh + 52, 12, "rgba(241,230,200,0.6)");
+      label("nella riga illuminata e", K.x + 10, ky + bh + 68, 12, "rgba(241,230,200,0.6)");
+      label("leggi in alto la chiara.", K.x + 10, ky + bh + 84, 12, "rgba(241,230,200,0.6)");
+    }
+    const rows = [...new Set(V.key)];
+    const cw = (Tb.w - 12) / 27, ox = Tb.x + 6;
+    const rh = Math.min(16, (Tb.h - 8) / (rows.length + 1)), oy = Tb.y + 4 + (Tb.h - 8 - rh * (rows.length + 1)) / 2;
+    const fs = Math.min(13, Math.floor(cw * 0.98));
+    ctx.fillStyle = "#efe3c2"; rr(ox, oy, cw * 27, rh * (rows.length + 1), 3); ctx.fill();
+    ctx.fillStyle = "rgba(201,150,46,0.35)"; ctx.fillRect(ox, oy, cw * 27, rh);
+    for (let j = 0; j < 26; j++) label(ABC[j], ox + cw * (j + 1.5), oy + rh / 2 + 1, fs, "#5b4a1a", "center", MONO, 800);
+    if (!V.ok) {
+      label("La tabella si apre con la chiave giusta", Tb.x + Tb.w / 2, oy + rh * (rows.length + 1) / 2 + rh / 2, 12, "rgba(42,38,32,0.6)", "center");
+      return;
+    }
+    rows.forEach((kc, i) => {
+      const y = oy + rh * (i + 1), on = kc === kl;
+      if (on) { ctx.fillStyle = "rgba(201,150,46,0.55)"; ctx.fillRect(ox, y, cw * 27, rh); }
+      label(kc, ox + cw / 2, y + rh / 2 + 1, fs, C.red, "center", MONO, 900);
+      const s = ABC.indexOf(kc);
+      for (let j = 0; j < 26; j++) label(ABC[(j + s) % 26], ox + cw * (j + 1.5), y + rh / 2 + 1, fs, on ? C.ink : "rgba(42,38,32,0.7)", "center", MONO, 700);
+    });
+  }
+  function toolInk(R) {
+    const P = puz, I = P.ink;
+    const pr = { x: R.x + 2, y: R.y + 2, w: R.w - 4, h: R.h - 48 };
+    paper(pr, 77, ["#fbf6e6", "#ece2c4"]);
+    ctx.font = `bold 21px ${MONO}`;
+    const lines = wrapText(norm(G.ink), pr.w - 24), lh = 28, ty = pr.y + (pr.h - lines.length * lh) / 2 + lh / 2;
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    lines.forEach((s, li) => {
+      const lw = ctx.measureText(s).width, x0 = pr.x + (pr.w - lw) / 2, cwid = lw / s.length;
+      for (let k = 0; k < s.length; k++) {
+        const x = x0 + k * cwid, y = ty + li * lh;
+        const hx = Math.floor(((x + cwid / 2 - pr.x) / pr.w) * I.cols), hy = Math.floor(((y - pr.y) / pr.h) * I.rows);
+        const h = I.heat[Math.max(0, Math.min(I.rows - 1, hy)) * I.cols + Math.max(0, Math.min(I.cols - 1, hx))];
+        const a = Math.max(0, Math.min(1, (h - 0.15) / 0.6));
+        if (a > 0) { ctx.fillStyle = `rgba(122,70,22,${a * 0.95})`; ctx.fillText(s[k], x, y); }
+      }
+    });
+    for (let j = 0; j < I.rows; j++) for (let i = 0; i < I.cols; i++) {
+      const h = I.heat[j * I.cols + i]; if (h < 0.05) continue;
+      ctx.fillStyle = `rgba(190,120,40,${Math.min(0.08, h * 0.08)})`; ctx.fillRect(pr.x + (i * pr.w) / I.cols, pr.y + (j * pr.h) / I.rows, pr.w / I.cols + 0.5, pr.h / I.rows + 0.5);
+    }
+    if (I.glow) {
+      const g = ctx.createRadialGradient(I.glow.x, I.glow.y, 2, I.glow.x, I.glow.y, 34);
+      g.addColorStop(0, "rgba(255,200,110,0.45)"); g.addColorStop(1, "rgba(255,200,110,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(I.glow.x, I.glow.y, 34, 0, TAU); ctx.fill();
+    }
+    const rub = (p) => {
+      I.glow = p;
+      const gx = ((p.x - pr.x) / pr.w) * I.cols, gy = ((p.y - pr.y) / pr.h) * I.rows;
+      for (let j = 0; j < I.rows; j++) for (let i = 0; i < I.cols; i++) {
+        const d = Math.hypot(i + 0.5 - gx, (j + 0.5 - gy) * 1.6);
+        if (d < 2.2) I.heat[j * I.cols + i] = Math.min(1, I.heat[j * I.cols + i] + 0.16 * (1 - d / 2.2));
+      }
+      if (clock - I.rubT > 0.18) { I.rubT = clock; noise(0.12, 0.025, 2200, "bandpass", 0.7); }
+    };
+    hits.push({ x: pr.x, y: pr.y, w: pr.w, h: pr.h, down: rub, move: rub, up: () => { I.glow = null; } });
+    btn(R.x + R.w - 120, R.y + R.h - 40, 120, 38, I.hold ? "SCALDO…" : "SCALDA", () => {}, "red", (on) => { I.hold = on; if (!on) I.auto = 0.4; });
+    ctx.font = `700 12px ${SANS}`;
+    const tl = wrapText("Strofina il foglio per scaldarlo", R.w - 132);
+    tl.forEach((s, i) => label(s, R.x + 4, R.y + R.h - 21 + (i - (tl.length - 1) / 2) * 15, 12, "rgba(241,230,200,0.75)"));
+  }
+  function toolGrille(R) {
+    const P = puz, Gr = P.gr;
+    const s = Math.min(R.h - 4, R.w - 100), cs = s / 6, gx = R.x + 2, gy = R.y + (R.h - s) / 2;
+    ctx.fillStyle = "#efe3c2"; rr(gx, gy, s, s, 4); ctx.fill();
+    for (let k = 0; k < 36; k++) label(Gr.grid[k], gx + (k % 6) * cs + cs / 2, gy + Math.floor(k / 6) * cs + cs / 2 + 1, Math.min(17, cs * 0.62), C.ink, "center", MONO, 800);
+    const cx = gx + s / 2, cy = gy + s / 2;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate((Gr.anim * Math.PI) / 2);
+    ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+    ctx.beginPath(); ctx.rect(-s / 2 - 3, -s / 2 - 3, s + 6, s + 6);
+    for (const [r, c] of Gr.base) ctx.rect(-s / 2 + c * cs + cs * 0.12, -s / 2 + r * cs + cs * 0.12, cs * 0.76, cs * 0.76);
+    const g = ctx.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2); g.addColorStop(0, "#9a7a48"); g.addColorStop(1, "#6e5230");
+    ctx.fillStyle = g; ctx.fill("evenodd");
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#f1e6c8"; ctx.beginPath(); ctx.moveTo(0, -s / 2 + 1); ctx.lineTo(6, -s / 2 + 9); ctx.lineTo(-6, -s / 2 + 9); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    const turn = Gr.turns % 4;
+    hits.push({ x: gx, y: gy, w: s, h: s, down: () => {}, up: () => rotateGrille() });
+    const rx = gx + s + 10, rw = R.x + R.w - rx;
+    btn(rx, R.y + 2, rw, 38, "RUOTA ↻", rotateGrille, "ocra");
+    label(`giro ${turn + 1} di 4`, rx + rw / 2, R.y + 54, 12, "rgba(241,230,200,0.85)", "center");
+    const vis = holesAt(Gr.base, turn).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const bs = Math.min(24, (rw - 8) / 3), bx = rx + (rw - bs * 3) / 2;
+    vis.forEach(([r, c], i) => {
+      const x = bx + (i % 3) * bs, y = R.y + 68 + Math.floor(i / 3) * (bs + 2);
+      ctx.fillStyle = "#efe3c2"; rr(x + 1, y, bs - 2, bs, 3); ctx.fill();
+      label(Gr.grid[r * 6 + c], x + bs / 2, y + bs / 2 + 1, 14, C.ink, "center", MONO, 800);
+    });
+  }
+  function rotateGrille() { const Gr = puz.gr; Gr.turns++; sfx.paper(); sfx.click(); }
+  function toolAcro(R) {
+    const P = puz;
+    ctx.save(); ctx.translate(R.x + 26, R.y + R.h / 2); ctx.rotate(-0.5);
+    ctx.fillStyle = "#e8d23a"; rr(-8, -26, 16, 44, 4); ctx.fill(); ctx.fillStyle = "#3b3b30"; rr(-8, 10, 16, 10, 2); ctx.fill();
+    ctx.fillStyle = "#f6e66a"; ctx.beginPath(); ctx.moveTo(-6, -26); ctx.lineTo(6, -26); ctx.lineTo(3, -36); ctx.lineTo(-3, -36); ctx.fill();
+    ctx.restore();
+    label("Iniziali evidenziate:", R.x + 54, R.y + 14, 12, "rgba(241,230,200,0.8)");
+    const n = P.noteLines.length, bs = 26;
+    for (let i = 0; i < n; i++) {
+      const x = R.x + 54 + i * (bs + 4), y = R.y + 26;
+      const on = P.ac.hl.includes(i);
+      ctx.fillStyle = on ? "#f6e66a" : "#efe3c2"; rr(x, y, bs, bs, 3); ctx.fill();
+      label(on ? P.noteLines[i].s[0].toUpperCase() : "·", x + bs / 2, y + bs / 2 + 1, 15, C.ink, "center", MONO, 800);
+    }
+  }
+
+  // ---------- Keyboard and buttons ----------
+  const keyAnim = {};
+  function pressKey(ch) {
+    keyAnim[ch] = 0.12;
+    if (ch === "<") backspace(); else if (ch === "?") hint(); else typeLetter(ch);
+  }
+  function drawKeyboard() {
+    const k = L.kb, portrait = W < H;
+    const rows = portrait ? ["ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ<"] : ["ABCDEFGHIJKLM<", "NOPQRSTUVWXYZ?"];
+    const gap = portrait ? 2 : 3, kh = (k.h - gap * (rows.length - 1)) / rows.length;
+    const used = new Set();
+    if (puz && puz.mono) for (const c of puz.cells) if (c.lock) used.add(c.a);
+    rows.forEach((row, ri) => {
+      const n = row.length, kw = (k.w - gap * (n - 1)) / n;
+      [...row].forEach((ch, i) => {
+        const x = k.x + i * (kw + gap), y = k.y + ri * (kh + gap), pr = keyAnim[ch] > 0 ? 2 : 0;
+        ctx.fillStyle = "#15130e"; rr(x, y + 2, kw, kh - 1, 6); ctx.fill();
+        const g = ctx.createLinearGradient(0, y, 0, y + kh);
+        if (ch === "<" || ch === "?") { g.addColorStop(0, "#c99a3e"); g.addColorStop(1, "#8e6620"); }
+        else { g.addColorStop(0, "#4a5230"); g.addColorStop(1, "#2c3119"); }
+        ctx.fillStyle = g; rr(x, y + pr, kw, kh - 3, 6); ctx.fill();
+        ctx.strokeStyle = "rgba(255,240,200,0.18)"; ctx.lineWidth = 1; rr(x + 0.5, y + pr + 0.5, kw - 1, kh - 4, 5.5); ctx.stroke();
+        const lab = ch === "<" ? "⌫" : ch === "?" ? "AIUTO" : ch;
+        const col = ch === "<" || ch === "?" ? "#2b1e08" : used.has(ch) ? "rgba(241,230,200,0.35)" : "#f1e6c8";
+        label(lab, x + kw / 2, y + pr + (kh - 3) / 2 + 1, ch === "?" ? 11 : portrait ? 18 : 16, col, "center", ch === "?" ? SANS : MONO, 800);
+        hits.push({ x, y, w: kw, h: kh, down: () => pressKey(ch) });
+      });
+    });
+  }
+  function drawActions() {
+    const a = L.act, portrait = W < H;
+    const items = [];
+    if (portrait) items.push([`AIUTO −${HINT_COST * diff.mult}`, hint, "red"]);
+    items.push(["TACCUINO", showNotebook, "cream"], ["SCHEDA", showScheda, "cream"]);
+    const gap = 6, w = (a.w - gap * (items.length - 1)) / items.length;
+    items.forEach(([s, fn, st], i) => btn(a.x + i * (w + gap), a.y, w, a.h, s, fn, st));
+  }
+  function showScheda() {
+    showCard([{ t: "kicker", s: `CAPITOLO ${G.ci + 1} DI 7${G.ci === 6 ? ` · PARTE ${stage + 1} DI 3` : ""}` }, { t: "h", s: CH[G.ci].title }, ...schedaBlocks()], [{ label: "TORNA AL BIGLIETTO", primary: true, fn: () => { card = null; } }]);
+  }
+  function showNotebook() {
+    const blocks = [{ t: "kicker", s: "TACCUINO DELL'UFFICIO CIFRA" }, { t: "h", s: "Appunti sul caso" }];
+    if (!G.log.length) blocks.push({ t: "p", s: "Ancora niente: decifra il primo biglietto." });
+    for (const e of G.log) blocks.push({ t: "ex", s: `${e.ci + 1}. ${e.text}` });
+    const clues = [];
+    if (G.log.some((e) => e.ci >= 1)) clues.push("Sospettati: Livia Moro (archivista), Bruno Testa (autista), Ettore Gallo (radiotecnico).");
+    if (G.log.some((e) => e.ci >= 3)) clues.push(`Nome in codice della talpa: ${G.codename}.`);
+    if (G.ci >= 4 && difficulty !== "difficile") clues.push(`Parola sulla busta delle colonne: ${G.tkey}.`);
+    if (clues.length) blocks.push({ t: "sub", s: "INDIZI" }, ...clues.map((s) => ({ t: "p", s })));
+    showCard(blocks, [{ label: "CHIUDI", primary: true, fn: () => { card = null; } }]);
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt;
+    flick = 1 + Math.sin(clock * 9.1) * 0.012 + Math.sin(clock * 23.7) * 0.01 + (Math.sin(clock * 0.7) > 0.995 ? -0.08 : 0);
+    for (const k in keyAnim) keyAnim[k] -= dt;
+    if (toast) { toast.t -= dt; if (toast.t <= 0) toast = null; }
+    if (state !== "play") return;
+    if (card) { card.t += dt; return; }
+    phaseT += dt;
+    if (phase === "arrive" && phaseT > 0.95) { phase = "solve"; phaseT = 0; }
+    if (phase === "stamp") {
+      if (phaseT > 0.25 && !chS.stamped) { chS.stamped = true; sfx.stamp(); }
+      if (phaseT > 1.5) { chS.stamped = false; afterStamp(); }
+    }
+    if (phase === "solve") chS.t += dt;
+    const P = puz; if (!P) return;
+    for (const c of P.cells) if (c.flash > 0) c.flash -= dt;
+    if (P.tool === "disco" && !P.drag) P.rot += (P.rotT - P.rot) * Math.min(1, dt * 12);
+    if (P.vk && P.vk.flash > 0) P.vk.flash -= dt;
+    if (P.ink) {
+      if (P.ink.hold || P.ink.auto > 0) { P.ink.auto -= dt; for (let i = 0; i < P.ink.heat.length; i++) P.ink.heat[i] = Math.min(1, P.ink.heat[i] + dt * 0.45); }
+    }
+    if (P.gr) P.gr.anim += (P.gr.turns - P.gr.anim) * Math.min(1, dt * 12);
+  }
+
+  // ---------- Drawing ----------
+  function drawTop() {
+    const r = L.top;
+    const g = ctx.createLinearGradient(0, 0, 0, r.h); g.addColorStop(0, "rgba(18,12,6,0.75)"); g.addColorStop(1, "rgba(18,12,6,0.45)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, r.h);
+    if (!G) return;
+    const portrait = W < H, lx = portrait ? 60 : 74;
+    label(`${G.ci + 1}/7 ${portrait ? "" : "· "}${CH[G.ci].short}${G.ci === 6 ? ` ${stage + 1}/3` : ""}`, lx, r.h / 2, portrait ? 12 : 13, "#f1e6c8", "left", MONO, 800);
+    label(`${fmtT(chS ? chS.t : 0)} · ${nf(G.score)}${portrait ? "" : " pt"}`, W - (touchMode ? 58 : 10), r.h / 2, portrait ? 12 : 13, "#e6c36a", "right", MONO, 800);
+  }
+  function drawCard() {
+    const c = card;
+    hits.push({ x: 0, y: 0, w: W, h: H, down: () => {} });
+    ctx.fillStyle = "rgba(10,6,2,0.45)"; ctx.fillRect(0, 0, W, H);
+    const a = Math.min(1, c.t / 0.25), oy = (1 - ease(a)) * 30;
+    const R = { x: c.x, y: c.y + oy, w: c.w, h: c.h };
+    paper(R, 3);
+    ctx.fillStyle = "#9c9c9c"; rr(R.x + R.w * 0.7, R.y - 7, 12, 30, 6); ctx.fill();
+    ctx.strokeStyle = "#6a6a6a"; ctx.lineWidth = 1.5; rr(R.x + R.w * 0.7 + 3, R.y - 4, 6, 22, 3); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y + 4, R.w, R.h - 70); ctx.clip(); ctx.translate(0, -c.scroll);
+    for (const it of c.lay) {
+      const y = R.y + it.y;
+      if (it.b.t === "photos") {
+        const pw = 70, ph = 82, gap = (R.w - 32 - pw * 3) / 2;
+        SUSPECTS.forEach((sp, i) => {
+          const x = R.x + 16 + i * (pw + gap);
+          drawPhoto(x, y, pw, ph, sp.kind, (i - 1) * 0.05);
+          label(sp.full, x + pw / 2, y + ph - 7, 10, "#333", "center", MONO, 800);
+        });
+        continue;
+      }
+      const st = it.st;
+      if (st.box) {
+        ctx.fillStyle = it.b.t === "msg" ? "rgba(255,250,230,0.7)" : "rgba(90,70,30,0.08)"; ctx.fillRect(R.x + 14, y, R.w - 28, it.h);
+        ctx.strokeStyle = "rgba(90,70,30,0.25)"; ctx.lineWidth = 1; ctx.strokeRect(R.x + 14.5, y + 0.5, R.w - 29, it.h - 1);
+      }
+      ctx.font = it.font; ctx.fillStyle = st.col; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      it.lines.forEach((s, i) => ctx.fillText(s, R.x + 16 + (st.box ? 9 : 0), y + (st.box ? 7 : 0) + i * it.lh + (it.lh - it.fs) / 2));
+    }
+    ctx.restore();
+    if (c.maxScroll > 0) {
+      label(c.scroll < c.maxScroll ? "▼ scorri" : "▲", R.x + R.w - 14, R.y + R.h - 66, 11, "rgba(60,40,20,0.6)", "right");
+      hits.push({ x: R.x, y: R.y, w: R.w, h: R.h - 66, down: (p) => { c.drag = { y0: p.y, s0: c.scroll }; }, move: (p) => { if (c.drag) c.scroll = Math.max(0, Math.min(c.maxScroll, c.drag.s0 - (p.y - c.drag.y0))); }, up: () => { c.drag = null; } });
+    }
+    if (c.opts.stamp) stampText(R.x + R.w - 80, R.y + 30, c.opts.stamp, 15, -0.14, Math.min(0.85, c.t * 3));
+    const bw = Math.min(260, R.w - 40), bx = R.x + (R.w - bw) / 2, by = R.y + R.h - 58;
+    c.buttons.forEach((b, i) => btn(bx + i * (bw + 8), by, bw, 44, b.label, b.fn, b.primary ? "red" : "cream"));
+  }
+  function drawWaiting() {
+    const cx = W / 2, cy = W < H ? H * 0.42 : H * 0.55;
+    drawEnvelope(cx, cy, Math.min(300, W * 0.7), Math.min(170, W * 0.4), -0.05);
+  }
+  function drawTitleScene() {
+    const portrait = W < H;
+    if (portrait) {
+      drawPhoto(36, 120, 74, 90, 1, -0.12); drawPhoto(250, 100, 74, 90, 0, 0.1);
+      drawEnvelope(180, 300, 230, 130, 0.06);
+      drawDisc(268, 430, 68, clock * 0.15, -1);
+      drawTypewriter(150, 640, 300);
+    } else {
+      drawPhoto(70, 70, 70, 86, 2, -0.1); drawPhoto(150, 60, 70, 86, 1, 0.08);
+      drawEnvelope(170, 220, 210, 120, -0.08);
+      drawDisc(540, 130, 80, clock * 0.15, -1);
+      drawTypewriter(380, 372, 290);
+      stampText(560, 290, "RISERVATO", 14, -0.2, 0.7);
+    }
+    drawLamp(30, 26, portrait ? 0.9 : 1);
+  }
+  function draw() {
+    hits = [];
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+    drawDesk();
+    if (state === "menu" || state === "over") { drawTitleScene(); return; }
+    if (puz && (phase === "arrive" || phase === "solve" || phase === "stamp")) {
+      const at = phase === "arrive" ? phaseT / 0.95 : 1;
+      const off = (1 - ease(Math.max(0, (at - 0.25) / 0.75))) * (H - L.note.y + 20);
+      if (at < 1) {
+        const ey = L.note.y + L.note.h * 0.55 + (at < 0.35 ? (1 - ease(at / 0.35)) * H * 0.6 : ease((at - 0.35) / 0.65) * H * 0.9);
+        drawEnvelope(L.note.x + L.note.w / 2, ey, L.note.w * 0.95, Math.min(150, L.note.h * 0.6), 0.03);
+      }
+      drawNote(off);
+      ctx.save(); ctx.globalAlpha = Math.min(1, at * 1.5);
+      drawTool(); drawActions(); drawKeyboard();
+      ctx.restore();
+      if (toast) {
+        const tw = Math.min(L.note.w - 20, 330), tx = L.note.x + (L.note.w - tw) / 2, ty = L.note.y + L.note.h - 44;
+        ctx.globalAlpha = Math.min(1, toast.t * 2);
+        ctx.fillStyle = "rgba(30,24,14,0.9)"; rr(tx, ty, tw, 32, 8); ctx.fill();
+        ctx.font = `700 13px ${SANS}`; const lines = wrapText(toast.s, tw - 16);
+        label(lines[0], tx + tw / 2, ty + 16, 13, "#f6dc8a", "center");
+        ctx.globalAlpha = 1;
+      }
+    } else if (state === "play" || state === "paused") drawWaiting();
+    drawTop();
+    drawLamp(W < H ? 24 : 30, W < H ? 22 : 24, W < H ? 0.62 : 0.72);
+    if (card) drawCard();
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join("");
+    const best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function savedGame() { try { const s = JSON.parse(load(SAVE_KEY)); return s && DIFFICULTIES[s.diff] && s.ci >= 1 && s.ci < 7 ? s : null; } catch { return null; } }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    const sv = savedGame();
+    showOverlay(
+      `<div class="stamp">RISERVATO</div>
+       <h1>MESSAGGI <span>CIFRATI</span></h1>
+       <p>Ufficio Cifra, 1963. Arrivano biglietti intercettati: decifrali uno dopo l'altro e scopri chi, dentro l'agenzia, ha rubato la valigetta grigia.</p>
+       <p class="muted help">Sette capitoli e sette cifrari sempre più furbi, dal disco di Cesare alla griglia forata. Scrivi le lettere sotto il testo cifrato, ${touchMode ? "con la tastiera sullo schermo" : "con la tastiera (o quella sullo schermo) · Esc pausa"}.</p>
+       ${difficultyHTML()}
+       <button class="start" data-start>NUOVA INDAGINE</button>
+       ${sv ? `<button class="cont" data-continua>RIPRENDI · CAPITOLO ${sv.ci + 1} · ${DIFFICULTIES[sv.diff].label}</button>` : ""}`);
+    syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">Capitolo ${G.ci + 1} di 7 · ${nf(G.score)} punti</p><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-start]")) { startGame(false); return; }
+    if (q("[data-continua]")) { startGame(true); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Input ----------
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); initAudio();
+    if (state !== "play") return;
+    const p = toCanvas(e);
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const h = hits[i];
+      if (inside(p, h)) {
+        if (h.down) h.down(p, e);
+        if (h.move || h.up) { drag = { h, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } }
+        return;
+      }
+    }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const p = toCanvas(e);
+    if (drag && drag.id === e.pointerId) { if (drag.h.move) drag.h.move(p); return; }
+    let cur = "default";
+    for (let i = hits.length - 1; i >= 0; i--) if (inside(p, hits[i])) { if (hits[i].kind !== "note" && (hits[i].up || hits[i].down)) cur = "pointer"; break; }
+    canvas.style.cursor = cur;
+  });
+  const endDrag = (e) => { if (drag && drag.id === e.pointerId) { const d = drag; drag = null; if (d.h.up) d.h.up(toCanvas(e)); } };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("wheel", (e) => {
+    if (state !== "play") return;
+    if (card && card.maxScroll > 0) { card.scroll = Math.max(0, Math.min(card.maxScroll, card.scroll + e.deltaY * 0.5)); e.preventDefault(); return; }
+    if (puz && puz.maxScroll > 0) { puz.scroll = Math.max(0, Math.min(puz.maxScroll, puz.scroll + e.deltaY * 0.5)); e.preventDefault(); }
+  }, { passive: false });
+  window.addEventListener("keydown", (e) => {
+    initAudio();
+    if ((state === "menu" || state === "over") && e.key === "Enter") { startGame(false); return; }
+    if (e.key === "Escape" && !e.repeat) { togglePause(); return; }
+    if (state !== "play") return;
+    if (card) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cardPrimary(); }
+      else if ((e.key === "p" || e.key === "P") && !e.repeat) togglePause();
+      return;
+    }
+    if (phase !== "solve") { if ((e.key === "p" || e.key === "P") && !e.repeat) togglePause(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); keyAnim[k.toUpperCase()] = 0.12; typeLetter(k.toUpperCase()); }
+    else if (k === "Backspace" || k === "Delete") { e.preventDefault(); keyAnim["<"] = 0.12; backspace(); }
+    else if (k === "ArrowRight") { e.preventDefault(); moveSel(1); }
+    else if (k === "ArrowLeft") { e.preventDefault(); moveSel(-1); }
+    else if (k === "ArrowDown" || k === "Tab") { e.preventDefault(); if (puz) { puz.sel = nextFree(puz, puz.sel); ensureVisible(); } }
+    else if (k === "ArrowUp") { e.preventDefault(); if (puz) { puz.sel = nextFree(puz, puz.sel, -1); ensureVisible(); } }
+    else if (k === "?") { e.preventDefault(); hint(); }
+    else if (k === " " && puz && puz.tool === "griglia") { e.preventDefault(); rotateGrille(); }
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="cifra-best-" data-kind="score"></script>
+</body>
+</html>
