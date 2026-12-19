@@ -1,0 +1,132 @@
+  // =====================================================================
+  // 22. Loop
+  // =====================================================================
+  let lastT = performance.now(), fAvg = 16, slowT = 0, FIN = false, NOADAPT = false;
+  const STATS = { n: 0, js: 0, jsMax: 0, upd: 0, rnd: 0, gap: 0 };
+  function frame(now) {
+    const raw = Math.max(0, now - lastT), dt = Math.min(0.05, raw / 1000); lastT = now;
+    const t0 = performance.now();
+    if (state === "play") update(dt);
+    else { clock += dt; if (state === "menu") { cam.yaw += dt * 0.12; menuCam(dt); } }
+    titleT += dt;
+    const t1 = performance.now();
+    if (gl && PAL) { render(); if (FIN) gl.finish(); }
+    drawHud();
+    const t2 = performance.now();
+    if (state === "play") {
+      STATS.n++; STATS.js += t2 - t0; STATS.jsMax = Math.max(STATS.jsMax, t2 - t0); STATS.upd += t1 - t0; STATS.rnd += t2 - t1; STATS.gap += raw;
+      // weak devices: lower the 3D resolution a step when frames come slowly for a while
+      fAvg = fAvg * 0.95 + raw * 0.05;
+      // first the multisampling goes, then (after a step of resolution) the sun shadows, then more resolution
+      const canStep = FX.msaa > 1 || (FX.sh && resK < 0.8) || resK > 0.55;
+      if (fAvg > 26 && canStep && !NOADAPT) {
+        slowT += dt;
+        if (slowT > 2) { slowT = 0; fAvg = 16; if (FX.msaa > 1) { FX.msaa = 0; FX.w = 0; } else if (FX.sh && resK < 0.8) FX.sh = false; else { resK *= 0.85; resize(); } }
+      } else slowT = 0;
+    }
+    requestAnimationFrame(frame);
+  }
+  // the title screen: the astronaut next to the wreck, the camera turning slowly
+  function menuCam(dt) {
+    if (!gl) return;
+    P.dead = false; P.spd = 0; AIM.on = false; nLI = 0;
+    updateZoneObjects(dt); updateParticles(dt);
+    const s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
+    mLookAt(VM, P.x - s * 7, P.y + 2.6, P.z - c * 7, P.x, P.y + 1.3, P.z);
+    mPersp(PMx, portrait ? 1.2 : 0.95, W / H, 0.1, 400); mMul(VP, PMx, VM); mInvert(IVP, VP);
+    cam.x = P.x - s * 7; cam.y = P.y + 2.6; cam.z = P.z - c * 7; cam.tx = P.x; cam.tz = P.z;
+  }
+
+  // a hook for the automatic tests (only with #prova in the address)
+  if (/prova/.test(location.hash)) {
+    window.VESPER = {
+      get s() { return { bc: beacons.map((q) => q.on), dcd: P.dodgeCd, py: P.y, cy: cam.yaw, pads: pads.map((q) => q.lit), charging: pylons.some((q) => q.charging), state, zone: ZI, step: stepI, score, cur, lives, hp: P.hp, x: P.x, z: P.z, yaw: P.yaw, dead: P.dead, t: zoneT, obj: { ...OBJ }, secrets, kills, hurt: zoneHurt, up: { ...up }, heat: P.heat, over: P.over, msg: msgCur, act: hint, gren: P.gren, boss: boss.on ? { yaw: boss.yaw, st: boss.st, open: boss.open, phase: boss.phase, core: boss.core, sacs: boss.sacs.map((q) => q.hp), x: boss.x, z: boss.z, dead: boss.dead } : null, drone: drone ? { st: drone.st, wp: drone.wp, hp: drone.hp } : null }; },
+      enemies() { return EN.filter((e) => e.on && !e.dead).map((e) => ({ type: e.type, x: e.x, z: e.z, y: e.y, hp: e.hp, st: e.st, group: e.group })); },
+      shots() { return ES.filter((q) => q.on).map((q) => ({ x: q.x, z: q.z, y: q.y, vx: q.vx, vz: q.vz })).concat(boss.on && (boss.st === "slamT" || boss.st === "emergeT") ? [{ x: boss.tx, z: boss.tz, y: 0, slam: true }] : []).concat(ARENA.vents.filter((v) => v.on).map((v) => ({ x: v.x, z: v.z, y: 0, slam: true }))).concat(SW.filter((q) => q.on).map((q) => ({ x: q.x, z: q.z, r: q.r, wave: true }))); },
+      pickups() { return PK.filter((p) => p.on).map((p) => ({ kind: p.kind, x: p.x, z: p.z, id: p.id })); },
+      walk: (x, z) => walkAt(x, z),
+      proj(x, y, z) { if (!project(x, y, z)) return null; const r = stage.getBoundingClientRect(); return [r.left + SP[0] / W * r.width, r.top + SP[1] / H * r.height]; },
+      actNow() { return P.dead ? "" : actLabel(nearestAct()); },
+      set bot(f) { BOT = f; }, get bot() { return BOT; },
+      sim(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n && state === "play"; i++) { update(1 / 60); } },
+      go(z, opt = {}) { startGame("new"); startZone(z, null); titleT = 9; if (opt.step) { stepI = opt.step; } if (opt.x !== undefined) { P.x = opt.x; P.z = opt.z; P.y = heightAt(P.x, P.z); cam.snap = true; } if (opt.yaw !== undefined) { P.yaw = opt.yaw; cam.yaw = opt.yaw; } },
+      boss(ph = 1) { if (Z.boss) { startBoss(); boss.st = "walk"; boss.y = heightAt(boss.x, boss.z); if (ph >= 2) { for (const s of boss.sacs) { s.on = false; s.hp = 0; } bossPhase(2); } if (ph >= 3) { boss.core = boss.coreMax * PH3 - 1; bossPhase(3); } if (ph >= 4) { boss.core = boss.coreMax * PH4 - 1; bossPhase(4); } boss.st = "walk"; } },
+      bs() { return { phase: boss.phase, st: boss.st, core: boss.core, coreMax: boss.coreMax, open: boss.open, under: boss.under, x: boss.x, z: boss.z, dead: boss.dead, pil: ARENA.pil.filter((p) => p.on).map((p) => ({ x: p.x, z: p.z, up: p.up })), vents: ARENA.vents.filter((v) => v.on).length, lava: ARENA.lava, shards: ES.filter((q) => q.on && q.flat).length }; },
+      bset(o) { Object.assign(boss, o); },
+      spawn(type, x, z) { const e = spawnEnemy(type, x, z, null); if (e) { e.st = "chase"; e.rise = 1; } },
+      cam(yaw, lock) { cam.yaw = yaw; if (lock !== undefined) cam.lockYaw = lock; cam.snap = true; },
+      say(s) { say(s, true); },
+      mouse(nx, ny) { mouseNX = nx; mouseNY = ny; mouseIn = true; },
+      stats() { const n = STATS.n || 1; return { frames: STATS.n, jsAvg: STATS.js / n, jsMax: STATS.jsMax, updAvg: STATS.upd / n, rndAvg: STATS.rnd / n, gapAvg: STATS.gap / n, glW: canvas.width, glH: canvas.height }; },
+      finish(on) { FIN = on; },
+      fullRes() { resK = 1; NOADAPT = true; resize(); },
+      pitch(p) { cam.lock = p !== null; if (p !== null) cam.pitch = p; },
+      resetStats() { STATS.n = 0; STATS.js = 0; STATS.jsMax = 0; STATS.upd = 0; STATS.rnd = 0; STATS.gap = 0; },
+      give(o) { Object.assign(up, o.up || {}); if (o.cur !== undefined) cur = o.cur; if (o.hp !== undefined) P.hp = o.hp; if (o.inv) P.inv = o.inv; },
+      setLives(n) { lives = n; },
+      touch(on) { touchMode = on; },
+      zoom(k) { camZoom = k; cam.snap = true; },
+      see(on) { seeThrough = on; },
+      view() { return { yaw: cam.yaw, pitch: cam.pitch, zoom: ORB.zoom, x: P.x, z: P.z, shots: BO.filter((b) => b.on).length }; },
+      complete() { zoneComplete(); },
+      storm(on) { storm.on = on; storm.t = 30; if (on) storm.k = 1; },
+      day(t) { OW.day = t; },
+      veins() { return veins.map((v) => ({ x: v.x, z: v.z, m: MIN[v.m].id, hp: v.hp })); },
+      msg() { return [msgCur, ...msgQ].filter(Boolean).join(" | "); },
+      drain(i, day) { const v = veins[i]; v.hp = 0; v.col.on = false; OW.mined[v.id] = day; },
+      inv() { return Object.assign({}, OW.inv); },
+      mining(on) { mining = on; },
+      give2(inv) { OW.inv = Object.assign(OW.inv || {}, inv); },
+      build(t, x, z, r, o) { addBuilt(Object.assign({ t, x, z, r: r || 0 }, o || {})); saveBase(); },
+      built() { return built.map((b) => ({ t: b.d.id, x: b.x, z: b.z, on: b.on, l: b.l, u: b.u })); },
+      upgrade() { upgrade(); },
+      comfort() { return { n: comfort(), tier: cmfTier(), maxHp: maxHp() }; },
+      ghost(id, r) { placing = BI[id]; placeR = r || 0; ghostAt(); placing = null; return Object.assign({}, GH); },
+      energy() { return Object.assign({}, energy); },
+      o2() { return P.o2; },
+      buddy() { return { on: BUD.on, x: BUD.x, y: BUD.y, z: BUD.z, pings: BUD.pings.map((q) => q.label) }; },
+      scan() { buddyScan(); },
+      done(d) { OW.done = d; },
+      animal(i, o) { Object.assign(ANI[i], o); },
+      animals() { return ANI.map((a) => ({ k: a.k, x: a.x, z: a.z, y: a.y, st: a.st, clip: a.clip })); },
+      doors() { return built.filter((b) => b.d.id === "door").map((b) => b.open); },
+      task() { return OW.task ? Object.assign({ label: taskLabel() }, OW.task) : null; },
+      newTask() { OW.task = null; newTask(); return OW.task; },
+      nests() { return { all: Z.nests || [], done: OW.nests || [], at: (Z.nests || []).map((id) => groups[id] && [groups[id].def.x, groups[id].def.z]) }; },
+      beacons() { return beacons.map((b) => ({ x: b.x, z: b.z, on: b.on, broken: !!b.broken })); },
+      act() { interact(); },
+      nuke() { for (const e of EN) if (e.on && !e.dead) hurtEnemy(e, 1e5, 0, 0, [e.x, e.y + 0.5, e.z]); },
+      place(x, z, yaw, pitch, zoom) { P.x = x; P.z = z; P.y = heightAt(x, z); P.yaw = yaw || 0; cam.yaw = yaw || 0; cam.snap = true; cam.lock = pitch !== undefined && pitch !== null; if (cam.lock) cam.pitch = pitch; camZoom = zoom || 1; },
+      map() { const n = 120, o = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i / n - 0.5) * 2 * HALF, z = (j / n - 0.5) * 2 * HALF; o.push([walkAt(x, z), heightAt(x, z), bioAt(x, z)]); } return o; },
+      ow(done) { OW.done = done || []; startZone(OWI, null); titleT = 9; },
+      next() { nextZone(); },
+      sea() { return { lv: SEA.lv, k: tideK(), rising: SEA.rising, depth: SEA.lv - P.y }; },
+      tide(t) { SEA.t = t; updateTide(0); },
+      shells() { return shells.map((q) => ({ x: q.x, z: q.z, open: q.open, wet: shellWet(q) })); },
+      lev(ph = 1) { if (!Z.lev) return; startLev(); LEV.st = "idle"; LEV.hy = SEA.lv + 8.5; if (ph >= 2) { for (const g of LEV.gills) { g.on = false; g.hp = 0; } levPhase(2); } if (ph >= 3) { LEV.core = LEV.coreMax * LEV_PH3 - 1; levPhase(3); } LEV.st = "idle"; LEV.t = 0; },
+      ls() { return { on: LEV.on, phase: LEV.phase, st: LEV.st, core: LEV.core, coreMax: LEV.coreMax, open: LEV.open, under: LEV.under, hx: LEV.hx, hy: LEV.hy, hz: LEV.hz, ax: LEV.ax, az: LEV.az, tx: LEV.tx, tz: LEV.tz, dead: LEV.dead, gills: LEV.gills.map((g) => g.on), wave: LEV.wave.on ? LEV.wave.r : 0, gey: LEV.gey.filter((g) => g.on).length }; },
+      lset(o) { Object.assign(LEV, o); },
+      levParts() { const o = []; levParts((i, p) => o.push([i, p[0], p[1], p[2]])); return o; },
+      hitLev(i, d) { hurtLev(i, d); },
+      end() { finishAdventure(); },
+      openShells() { for (const q of shells) q.open = true; },
+      storm() { return { on: STORM.on, bolts: STORM.bolts.filter((b) => b.on).length, rods: rods.map((r) => ({ x: r.x, z: r.z, on: r.on, full: r.full, charge: r.charge, cool: r.cool })), shelters: shelters.length }; },
+      strike(x, z, w) { return !!strike(x, z, w); },
+      fillRods() { for (const r of rods) { r.full = true; r.on = false; } },
+      nb() { const B = NB; return { on: B.on, dead: B.dead, phase: B.phase, st: B.st, open: B.open, x: B.x, y: B.y, z: B.z, cores: B.cores.map((c) => Math.round(c.hp)) }; },
+      sky() { return { fly: FLY.on, wind: GUST.st, calm: GUST.calm, safe: [SAFE.x, SAFE.z], anchors: anchors.map((a) => [a.on, !!(a.wall && a.wall.on)]), vents: vents.length }; },
+      litAnchors() { for (const a of anchors) { if (a.wall) a.wall.on = false; if (!a.on) lightAnchor(a); } },
+      gust() { GUST.calm = false; GUST.st = "calm"; GUST.t = 99; },
+      vl() { const V = VL; return { on: V.on, dead: V.dead, phase: V.phase, st: V.st, open: V.open, x: V.x, y: V.y, z: V.z, lan: V.lan.map((q) => Math.round(q.hp)), heart: Math.round(V.heart) }; },
+      vlOpen() { if (VL.on) { VL.open = 5; VL.st = "tired"; VL.t = 0; } },
+      hitVl(i, d) { hurtVelara(i, d); },
+      swamp() { return { o2: P.o2, gas: gasAt(P.x, P.z), pods: pods.map((q) => q.t), bulbs: bulbs.map((q) => Math.round(q.hp)) }; },
+      killBulbs() { for (const q of bulbs) hurtBulb(q, 1e6); },
+      gg() { const G = GG; return { on: G.on, dead: G.dead, phase: G.phase, st: G.st, open: G.open, sink: G.sink, x: G.x, z: G.z, sacs: G.sacs.map((q) => Math.round(q.hp)), core: Math.round(G.core) }; },
+      ggOpen() { if (GG.on) { GG.open = 5; GG.st = "stuck"; GG.t = 0; } },
+      hitGg(i, d) { hurtGorgo(i, d); },
+      nbOpen() { if (NB.on) { NB.open = NB_OPEN; NB.st = "stun"; } },
+      hitNb(i, d) { hurtNembo(i, d); },
+    };
+  }
+
