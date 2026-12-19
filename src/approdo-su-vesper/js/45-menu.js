@@ -166,7 +166,7 @@
   function syncControls() {
     const playing = state === "play";
     pauseBtn.style.display = playing && touchMode ? "block" : "none";
-    touchEl.classList.toggle("on", playing && touchMode); touchEl.classList.toggle("ow", !!Z.open); touchEl.classList.toggle("camp", !Z.open && !!campZ()); touchEl.classList.toggle("rov", ROV.on);
+    touchEl.classList.toggle("on", playing && touchMode); touchEl.classList.toggle("ow", !!Z.open); touchEl.classList.toggle("camp", !Z.open && !!campZ()); touchEl.classList.toggle("rov", ROV.on); touchEl.classList.toggle("nos", !!rovS("nos"));
     mineBtn.classList.toggle("hot", mining && !placing);
     actBtn2.textContent = placing ? "POSA" : "AZIONE"; mineBtn.textContent = placing ? "RUOTA" : "RAGGIO"; grenBtn2.textContent = placing ? "ANNULLA" : "GRANATA"; buildBtn.textContent = placing ? "ANNULLA" : "BASE";
     if (!playing) { resetSticks(); }
@@ -186,6 +186,7 @@
     if (q("[data-dismantle]")) { dismantle(); return; }
     if (q("[data-upgrade]")) { upgrade(); return; }
     if (q("[data-era]")) { advanceEra(); return; }
+    if ((el = q("[data-rov]"))) { rovUpgrade(el.dataset.rov); return; }
     if ((el = q("[data-tp]"))) { teleport(+el.dataset.tp); return; }
     if (q("[data-next]")) { nextZone(); return; }
     if (q("[data-worlds]")) { showWorlds(); return; }

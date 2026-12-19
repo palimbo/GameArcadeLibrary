@@ -77,12 +77,12 @@
     const end = (e) => { if (e.pointerId !== s.id) return; s.id = null; s.x = 0; s.y = 0; knob.style.transform = ""; };
     el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
   }
-  function resetSticks() { for (const k in STK) { const s = STK[k]; s.id = null; s.x = 0; s.y = 0; s.knob.style.transform = ""; } btnGren = false; }
-  let btnGren = false;
+  function resetSticks() { for (const k in STK) { const s = STK[k]; s.id = null; s.x = 0; s.y = 0; s.knob.style.transform = ""; } btnGren = false; btnNos = false; }
+  let btnGren = false, btnNos = false;
   for (const el of touchEl.querySelectorAll("[data-btn]")) {
     const b = el.dataset.btn;
-    el.addEventListener("pointerdown", (e) => { e.preventDefault(); audioOn(); el.classList.add("on"); if (b === "dodge") IN.dodge = true; else if (b === "act") { if (placing) placeReq = true; else IN.act = true; } else if (b === "gren") { if (placing) cancelPlace(); else btnGren = true; } else if (b === "mine") { if (placing) placeR = (placeR + 1) % 4; else toggleMining(); } else if (b === "build") { if (placing) cancelPlace(); else openBuild(); } });
-    const up2 = () => { el.classList.remove("on"); if (b === "gren") btnGren = false; };
+    el.addEventListener("pointerdown", (e) => { e.preventDefault(); audioOn(); el.classList.add("on"); if (b === "dodge") IN.dodge = true; else if (b === "nos") btnNos = true; else if (b === "act") { if (placing) placeReq = true; else IN.act = true; } else if (b === "gren") { if (placing) cancelPlace(); else btnGren = true; } else if (b === "mine") { if (placing) placeR = (placeR + 1) % 4; else toggleMining(); } else if (b === "build") { if (placing) cancelPlace(); else openBuild(); } });
+    const up2 = () => { el.classList.remove("on"); if (b === "gren") btnGren = false; if (b === "nos") btnNos = false; };
     el.addEventListener("pointerup", up2); el.addEventListener("pointercancel", up2); el.addEventListener("pointerleave", up2);
   }
   let BOT = null;
@@ -90,6 +90,7 @@
     if (BOT) { BOT(IN); return; }
     const kx = (keys.d || keys.ArrowRight ? 1 : 0) - (keys.a || keys.ArrowLeft ? 1 : 0), kz = (keys.w || keys.ArrowUp ? 1 : 0) - (keys.s || keys.ArrowDown ? 1 : 0);
     const mv = STK.move, am = STK.aim;
+    IN.boost = !!(keys[" "] || keys.Shift || btnNos); // the rover's NOS, held
     if (mv && mv.id !== null) { IN.mx = mv.x; IN.mz = -mv.y; } else { IN.mx = kx; IN.mz = kz; }
     if (touchMode) {
       const l = am ? Math.hypot(am.x, am.y) : 0;
