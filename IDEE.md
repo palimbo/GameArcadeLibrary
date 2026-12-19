@@ -10,9 +10,6 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 
 ## Altre idee per le categorie nuove
 
-### 🌱 Relax
-- **Puzzle di Nuvole**: ricomponi un cielo al tramonto, pezzo per pezzo, senza tempo.
-
 ### 🔤 Parole
 - **L'Anagramma del Postino**: rimetti in ordine le lettere dei biglietti prima che passi il postino.
 - **Rime Baciate**: completa la filastrocca con la parola che fa rima.
@@ -39,3 +36,4 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 - *Il Faro di Notte* (Relax)
 - *Il Pasticcere* e *Il Vetraio* (Crea e disegna)
 - *Ore e Minuti* e *Bandiere al Vento* (Impara giocando)
+- *Puzzle di Nuvole* (Relax)

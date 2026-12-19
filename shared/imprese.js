@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "nuvole-best-": [   // puzzle-di-nuvole
+      { id: "limpido", name: "Cielo limpido", desc: "completa un cielo senza tentativi a vuoto" },
+      { id: "figure10", name: "Occhio di nuvola", desc: "scopri 10 figure diverse nelle nuvole" },
+      { id: "luna", name: "Notte di luna", desc: "ricomponi il cielo della notte, l'ultimo della giornata" },
+    ],
     "vetraio-best-": [   // il-vetraio
       { id: "due-ore", name: "Il sole gira", desc: "con la stessa vetrata, accontenta due richieste di luce a ore diverse della giornata" },
       { id: "mescolanza", name: "Alchimista del colore", desc: "crea una luce viola o verde sovrapponendo due vetri" },

@@ -172,6 +172,14 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] La rondine nell'ogiva e nella finestra di casa si riconosce poco, perché la tagliano i listelli del telaio.
 - [ ] I trofei (500 / 1.250 / 2.000): il bot conosce già i colori della luce al tramonto, quindi una persona potrebbe fare meno punti.
 
+## Gioco nuovo: Puzzle di Nuvole (Relax, Rompicapo)
+
+- [ ] Col dito in verticale e col mouse in orizzontale: i pezzi si prendono bene anche mentre il vento li sposta?
+- [ ] A Difficile girare i pezzi (doppio tocco, rotella o R) è comodo?
+- [ ] Le figure nelle nuvole (balena, drago, mongolfiera…) si riconoscono?
+- [ ] Una partita intera dura sette cieli (da 56 a 98 pezzi): è troppo lunga? Si può smettere quando si vuole e il punteggio conta lo stesso.
+- [ ] I trofei (3.500 / 9.500 / 14.500): il bronzo si prende in circa cinque cieli a Facile.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
