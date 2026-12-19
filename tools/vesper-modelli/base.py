@@ -4,7 +4,7 @@
 # stable, ship workshop, frost and laser turrets, shock trap, the garage and its rover with the wheels apart;
 # and the pieces of the camps on the other planets: stilt hut and tide pump (Nerea), camp lightning rod (Brontea),
 # air filter and gas still (Limora), wind anchor and wind turbine with its rotor apart (Zefira); and for the base
-# that grows: the upper floor (a 2 x 2 slab on four posts, walkable on top), the stairs and the badge of level II). Same style as the ship: white panels, orange
+# that grows: the upper floor (a 2 x 2 slab on four posts, walkable on top), the stairs and the badge of level II; the tower of the eras, one segment per era, and its top). Same style as the ship: white panels, orange
 # stripes, cyan lights. Each one is a single piece ("obj" bone); the turret head and the radar dish are
 # separate pieces because the game turns them, and the door's two leaves are separate because they slide.
 # Sizes: most machines stand on a 2 × 2 m square centred on the origin, facing +z.
@@ -607,3 +607,23 @@ if want('b_lvl'):
         for s in (-1, 1):
             c = box('chev%d%d' % (k, s), (0.11 * s, 0.1 + k * 0.17, 0), (0.26, 0.07, 0.05), gold); xform(c, rot=(0, 0, -0.6 * s), pivot=(0.11 * s, 0.1 + k * 0.17, 0)); smooth(c, 0)
     finish('b_lvl', 60, ao=0.0, prev={'dist': 1.5, 'target': (0, 0.2, 0)})
+
+# ---------- the eras of the base ----------
+# the tower of the base near the ship: one segment per era (1.4 m each, stacked), and the top with the beacon
+if want('b_eraS'):
+    reset(); mats(); ring = mat('ring', '#7ef0d8', emit=2.0, rough=0.3)
+    smooth(lathe('core', [(0.0, 0.0), (0.62, 0.0), (0.62, 0.12), (0.5, 0.2), (0.46, 1.2), (0.56, 1.28), (0.56, 1.4), (0.0, 1.4)], hullD, seg=8), 35)
+    smooth(torus('glow', (0, 0.72, 0), 0.47, 0.04, ring, seg=16, rseg=4), 0)
+    for k in range(4):
+        a = k * math.pi / 2 + math.pi / 4
+        smooth(box('rib%d' % k, (math.cos(a) * 0.5, 0.7, math.sin(a) * 0.5), (0.1, 1.2, 0.1), metal), 0)
+    finish('b_eraS', 160, ao=0.3, prev={'dist': 4, 'target': (0, 0.7, 0)})
+if want('b_eraT'):
+    reset(); mats(); beam = mat('beam', '#ffd060', emit=3.0, rough=0.2)
+    smooth(cyl('neck', (0, 0, 0), (0, 0.4, 0), 0.45, 0.3, hull, seg=8), 35)
+    smooth(cyl('mast', (0, 0.4, 0), (0, 1.6, 0), 0.06, 0.04, metal, seg=6), 0)
+    smooth(ellipsoid('orb', (0, 1.75, 0), (0.18, 0.18, 0.18), beam, seg=10, rings=6), 60)
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        st = box('fin%d' % k, (math.cos(a) * 0.25, 0.75, math.sin(a) * 0.25), (0.04, 0.7, 0.18), stripe); xform(st, rot=(0, -a, 0), pivot=(math.cos(a) * 0.25, 0.75, math.sin(a) * 0.25)); smooth(st, 0)
+    finish('b_eraT', 100, ao=0.2, prev={'dist': 3, 'target': (0, 0.9, 0)})

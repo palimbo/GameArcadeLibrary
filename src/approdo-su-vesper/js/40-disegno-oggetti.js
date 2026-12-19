@@ -30,8 +30,8 @@
     }
     for (const b of built) {
       const d = b.d, y = d.deck ? b.deck - 1.6 : yOf(b), k = d.use && !b.on || d.id === "trap" && b.cd > 0 ? 0.72 : 1, m = at(b.x, y, b.z, (b.r * Math.PI) / 2);
-      draw(ME[d.m], m, k, k, k);
-      if (b.l > 1) draw(ME.b_lvl, at(b.x, y + ({ turret: 1.75, frost: 1.75, laser: 1.95 }[d.id] || TOPH[d.m] || 2) + 0.35 + Math.sin(t * 2 + b.x) * 0.08, b.z, t * 1.5, 1.6), 1.25, 0.95, 0.4, 1, 0.7);
+      const LK = Z.open ? ERA_LOOK[era()] : ERA_LOOK[0]; draw(ME[d.m], m, k * LK[0], k * LK[1], k * LK[2], 1, LK[3]);
+      if (b.l > 1) { const c = LVCOL[Math.min(b.l, 5) - 2]; draw(ME.b_lvl, at(b.x, y + ({ turret: 1.75, frost: 1.75, laser: 1.95 }[d.id] || TOPH[d.m] || 2) + 0.35 + Math.sin(t * 2 + b.x) * 0.08, b.z, t * 1.5, 1.6 + (b.l - 2) * 0.15), c[0], c[1], c[2], 1, 0.7 + (b.l - 2) * 0.15); }
       if (d.id === "turret") draw(ME.b_turretH, at(b.x, y + 1.05, b.z, b.yaw), k, k, k, 1, b.flash > 0 ? 0.6 : 0);
       if (d.id === "radar") draw(ME.b_radarD, at(b.x, y + 2.3, b.z, b.on ? t * 1.2 : 0.5), k, k, k);
       if (d.id === "wind") { const m2 = at(b.x, y + 4.2, b.z, (b.r * Math.PI) / 2); mT(m2, 0, 0, 0.55); mRZ(m2, t * (2.5 + (Z.sky ? GUST.k * 6 : 0))); draw(ME.b_windR, m2); }
@@ -47,6 +47,7 @@
       if (d.id === "door") { const a = (b.r * Math.PI) / 2, c = Math.cos(a), s2 = Math.sin(a), o = b.open * 0.52; draw(ME.b_doorP, at(b.x + c * o, y, b.z - s2 * o, a)); draw(ME.b_doorP, at(b.x - c * o, y, b.z + s2 * o, a + Math.PI)); }
     }
     drawRover();
+    { const tw = eraTower(); if (tw) { const n = era() + 1; for (let k = 0; k < n; k++) draw(ME.b_eraS, at(tw.x, tw.y + k * 1.4, tw.z, k * 0.39)); draw(ME.b_eraT, at(tw.x, tw.y + n * 1.4, tw.z, t * 0.3), 1, 1, 1, 1, 0.2 + Math.sin(t * 2) * 0.1); if (OWDAY < 0.5) light(tw.x, tw.y + n * 1.4 + 1.8, tw.z, 8 + n * 2, 1.4, 1.1, 0.5); } }
     if (Z.open && Z.ship && baseN("shop")) for (const q of OW.done) {
       if (q < 0 || q > 3) continue; const L = SHIP_MOUNT[q], [sx, sz, yaw] = Z.ship;
       const m = at(sx, heightAt(sx, sz) + 0.4, sz, yaw); mRX(m, 0.18); mRZ(m, -0.22); mT(m, L[0], L[1], L[2]); mRY(m, t * 0.6 + q); mS(m, L[3], L[3], L[3]); draw(ME['piece' + q], m, 1, 1, 1, 1, 0.15 + Math.sin(t * 2 + q) * 0.1);

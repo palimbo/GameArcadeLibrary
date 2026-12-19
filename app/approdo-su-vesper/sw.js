@@ -1,6 +1,6 @@
 // Service worker of Approdo su Vesper (generato da tools/app-vesper.mjs): the game works offline.
 // A new version of the game changes the cache name, so the old files are thrown away.
-const CACHE = "approdo-su-vesper-a6d3dad8a313";
+const CACHE = "approdo-su-vesper-9ba8e4364929";
 const FILES = ["./","index.html","privacy.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

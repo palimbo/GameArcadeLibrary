@@ -40,9 +40,9 @@ test('livello II: dal menu BASE, più energia, e resta dopo il ricaricamento', a
   assert.equal(dopo.gen.l, 2);
   assert.equal(dopo.en.make, 7);
   assert.equal(prima.fe - dopo.inv.fe, 8, 'costa il doppio');
-  // level II is the last one for now: no more MIGLIORA
+  // in the first era level II is the highest: level III waits for the Avamposto
   await g.page.keyboard.press('b');
-  assert.equal(await g.page.locator('[data-upgrade]').count(), 0);
+  assert.ok(await g.page.locator('[data-upgrade]').isDisabled());
   await g.page.locator('[data-close]').click();
   const ricaricato = await g.V((V) => { V.ow([0, 1]); V.sim(0.2); return V.built().find((b) => b.t === 'gen'); });
   assert.equal(ricaricato.l, 2);

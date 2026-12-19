@@ -24,7 +24,7 @@
   const heatPer = () => 0.072 * (1 - 0.13 * up.rate);
   // the base helps everywhere: greenhouses give health, a store one more grenade, the workbench cheaper upgrades, the radar shows the secrets
   const baseN = (id) => (OW.base || []).filter((o) => o.t === id).length;
-  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0);
+  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0) + (era() >= 4 ? 15 : 0);
   const grenMax = () => 3 + up.gren + (baseN("store") ? 1 : 0);
   const upCost = (u, lv) => Math.ceil(u.cost[lv] * (baseN("bench") ? 0.8 : 1));
   const grenR = () => 4.6 + 0.7 * up.gren;

@@ -81,6 +81,7 @@
       built() { return built.map((b) => ({ t: b.d.id, x: b.x, z: b.z, on: b.on, l: b.l, u: b.u })); },
       upgrade() { upgrade(); },
       zones() { return ZONES.length; },
+      era(n) { if (n !== undefined) { OW.era = n; } return { era: era(), name: ERE[era()].name, maxL: maxLv(), tower: eraTower() }; },
       rover() { return { here: ROV.here, on: ROV.on, x: ROV.x, z: ROV.z }; },
       ship() { return Z.ship ? [Z.ship[0], Z.ship[1]] : null; },
       roofTop(x, z) { return roofTop(x, z); },
