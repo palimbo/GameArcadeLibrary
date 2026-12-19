@@ -18,4 +18,6 @@ La navetta è precipitata su Vesper. ORA, la voce di bordo, ti guida via radio: 
 
 Per giocare apri [`index.html`](index.html) nel browser, oppure scegli il gioco dalla Sala Giochi (`index.html` nella cartella principale).
 
+**Per chi ci lavora:** la pagina si fa dai sorgenti in [`src/approdo-su-vesper/`](../../src/approdo-su-vesper/) (lo stile, i modelli, le animazioni e il codice diviso in file sotto `js/`) con `node tools/vesper-unisci.mjs`: si modificano i sorgenti, mai la pagina. I test automatici, che giocano davvero nel browser, si lanciano con `node tools/vesper-test.mjs`, e su GitHub partono da soli a ogni pull request.
+
 [← Tutti i giochi](../../README.md)

@@ -31,7 +31,7 @@
     for (const b of built) {
       const d = b.d, y = d.deck ? b.deck - 1.6 : yOf(b), k = d.use && !b.on || d.id === "trap" && b.cd > 0 ? 0.72 : 1, m = at(b.x, y, b.z, (b.r * Math.PI) / 2);
       draw(ME[d.m], m, k, k, k);
-      if (lv2(b)) draw(ME.b_lvl, at(b.x, y + ({ turret: 1.75, frost: 1.75, laser: 1.95 }[d.id] || TOPH[d.m] || 2) + 0.35 + Math.sin(t * 2 + b.x) * 0.08, b.z, t * 1.5, 1.6), 1.25, 0.95, 0.4, 1, 0.7);
+      if (b.l > 1) draw(ME.b_lvl, at(b.x, y + ({ turret: 1.75, frost: 1.75, laser: 1.95 }[d.id] || TOPH[d.m] || 2) + 0.35 + Math.sin(t * 2 + b.x) * 0.08, b.z, t * 1.5, 1.6), 1.25, 0.95, 0.4, 1, 0.7);
       if (d.id === "turret") draw(ME.b_turretH, at(b.x, y + 1.05, b.z, b.yaw), k, k, k, 1, b.flash > 0 ? 0.6 : 0);
       if (d.id === "radar") draw(ME.b_radarD, at(b.x, y + 2.3, b.z, b.on ? t * 1.2 : 0.5), k, k, k);
       if (d.id === "wind") { const m2 = at(b.x, y + 4.2, b.z, (b.r * Math.PI) / 2); mT(m2, 0, 0, 0.55); mRZ(m2, t * (2.5 + (Z.sky ? GUST.k * 6 : 0))); draw(ME.b_windR, m2); }

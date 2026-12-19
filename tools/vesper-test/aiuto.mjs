@@ -23,7 +23,7 @@ export async function apri({ telefono = false } = {}) {
   page.on('console', (m) => { if (m.type() === 'error' && !/Fetch API cannot load file|ERR_FILE_NOT_FOUND/.test(m.text())) errori.push(m.text()); });
   await page.goto(URL_GIOCO);
   const start = page.locator('[data-start]').first();
-  await start.waitFor({ timeout: 20000 });
+  await start.waitFor({ timeout: 20000 }).catch((e) => { throw new Error('il gioco non si è aperto' + (errori.length ? ': ' + errori.join(' | ') : '') + ' (' + e.message.split('\n')[0] + ')'); });
   if (telefono) await start.tap(); else await start.click();
   await page.waitForFunction(() => window.VESPER && window.VESPER.s.state === 'play');
   // V(fn, arg): runs fn(window.VESPER, arg) in the page and gives back its result

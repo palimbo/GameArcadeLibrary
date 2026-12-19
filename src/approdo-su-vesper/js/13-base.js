@@ -52,15 +52,32 @@
   const dayAt = (d) => { const t = ((d % 1) + 1) % 1; return smooth(0.0, 0.06, t) * (1 - smooth(0.62, 0.7, t)); };
   let baseSaveT = 10, built = [], placing = null, placeR = 0, placeReq = false, prevFire = false, energy = { make: 0, use: 0 }, OWDAY = 1, raidT = 200;
   const GH = { x: 0, z: 0, ok: false, why: "", y: 0 };
-  const cap = () => CAP + built.reduce((a, b) => a + (b.d.id === "store" ? (lv2(b) ? 40 : 20) : 0), 0);
+  const cap = () => CAP + built.reduce((a, b) => a + (b.d.id === "store" ? lvOf(b).cap : 0), 0);
   const has = (cost) => Object.keys(cost).every((k) => haveOf(k) >= cost[k]);
   const costStr = (cost) => Object.keys(cost).map((k) => (k === "cr" ? `${cost[k]} ◆` : `${cost[k]} ${MIN[MI[k]].name}`)).join(", ");
-  // ---------- the base that grows: level II of the machines, the upper floor, the comfort ----------
-  // what level II does, for the machines that have one (the effects are in updateBase, cap and energy)
-  const LV2 = { turret: "spara più spesso e fa più male", frost: "rallenta di più, e fino a 15 metri", laser: "brucia la metà in più, e arriva a 30 metri", trap: "scossa più forte, si ricarica in 3 secondi", gen: "+7 energia invece di +4", solar: "+3 energia invece di +2", batt: "ne dà fino a 5 invece di 3", extr: "estrae ogni 12 secondi invece di 20", refin: "un cristallo ogni 10 secondi invece di 15", green: "ricarica ossigeno e salute il doppio più in fretta", store: "40 in più invece di 20", tide: "+5 energia invece di +3", brod: "+5 energia invece di +3", still: "+5 energia invece di +3", wind: "+5 energia invece di +3" };
-  const lv2 = (b) => b.l > 1;
-  const enOf = (b) => b.d.en + (lv2(b) ? (b.d.id === "gen" ? 3 : b.d.id === "solar" ? 1 : 2) : 0);
-  const lvCost = (d) => { const c = costOf(d), o = {}; for (const k in c) o[k] = c[k] * 2; return o; };
+  // ---------- the base that grows: the levels of the machines, the upper floor, the comfort ----------
+  // the levels of the machines: one entry per level (I, II, ...), with the numbers updateBase, cap and the energy use;
+  // "txt" says what that level adds, for the menu. A machine without an entry has no levels.
+  const EN3 = [{ en: 3 }, { en: 5, txt: "+5 energia invece di +3" }];
+  const MLV = {
+    turret: [{ range: 17, cd: 0.55, dmg: 12 }, { range: 17, cd: 0.38, dmg: 17, txt: "spara più spesso e fa più male" }],
+    frost: [{ range: 11, slow: 0.4, dmg: 4 }, { range: 15, slow: 0.25, dmg: 6, txt: "rallenta di più, e fino a 15 metri" }],
+    laser: [{ range: 24, dmg: 2.6 }, { range: 30, dmg: 3.9, txt: "brucia la metà in più, e arriva a 30 metri" }],
+    trap: [{ cd: 5, dmg: 22 }, { cd: 3, dmg: 35, txt: "scossa più forte, si ricarica in 3 secondi" }],
+    gen: [{ en: 4 }, { en: 7, txt: "+7 energia invece di +4" }],
+    solar: [{ en: 2 }, { en: 3, txt: "+3 energia invece di +2" }],
+    batt: [{ out: 3 }, { out: 5, txt: "ne dà fino a 5 invece di 3" }],
+    extr: [{ every: 20 }, { every: 12, txt: "estrae ogni 12 secondi invece di 20" }],
+    refin: [{ every: 15 }, { every: 10, txt: "un cristallo ogni 10 secondi invece di 15" }],
+    green: [{ hp: 5, o2: 30 }, { hp: 10, o2: 60, txt: "ricarica ossigeno e salute il doppio più in fretta" }],
+    store: [{ cap: 20 }, { cap: 40, txt: "40 in più invece di 20" }],
+    tide: EN3, brod: EN3, still: EN3, wind: EN3,
+  };
+  const ROMAN = ["I", "II", "III", "IV", "V"], NOLV = {};
+  const lvOf = (b) => { const l = MLV[b.d.id]; return l ? l[Math.min(b.l, l.length) - 1] : NOLV; }; // the numbers of b's level
+  const nextLv = (b) => (MLV[b.d.id] && MLV[b.d.id][b.l]) || null; // the next level, if there is one
+  const enOf = (b) => (lvOf(b).en !== undefined ? lvOf(b).en : b.d.en);
+  const lvCost = (d, l) => { const c = costOf(d), o = {}; for (const k in c) o[k] = c[k] * l; return o; }; // to reach level l
   // the y of a piece: on the upper floor, or on the ground (a bit higher on a floor)
   const yOf = (b) => (b.u !== undefined ? b.u : baseY(b.d, b.x, b.z));
   // the top of the roof slab under (x, z), if there is one
@@ -130,19 +147,19 @@
       return `<button type="button" class="upg" data-build="${d.id}" ${can ? "" : "disabled"}>${d.name.toUpperCase()}<span>${lock ? "serve il banco di lavoro" : twice ? "l'hai già costruita" : (!Z.open && d.descC) || d.desc} · ${costStr(c)}</span></button>`;
     }).join("");
     const inv = Z.open ? MIN.map((m) => `${m.name} <b>${OW.inv[m.id] || 0}</b>`).join(" · ") : `cristalli <b>◆ ${cur}</b>`;
-    const near = nearestBuilt(4), upg = near && LV2[near.d.id] && !lv2(near) ? near : null, uc = upg && lvCost(upg.d);
+    const near = nearestBuilt(4), upg = near && nextLv(near) ? near : null, uc = upg && lvCost(upg.d, upg.l + 1);
     const ck = cmfTier(), cnext = CMF[ck], cmf = Z.open ? `<p class="muted">Comodità della casa: <b>${comfort()}</b>${ck ? ` · ${CMF[ck - 1].name}: ${CMF.slice(0, ck).map((t) => t.give).join(", ")}` : ""}${cnext ? ` · a ${cnext.n}: ${cnext.give} (arredo di tipi diversi, lampioni, serre, solai)` : ""}</p>` : "";
     showOverlay(`<h2>${Z.open ? "BASE" : "CAMPO SU " + campZ().toUpperCase()}</h2><p class="muted">${Z.open ? `Nello zaino: ${inv} (al massimo ${cap()} per tipo)` : `Qui si costruisce coi ${inv}`}</p><p class="muted">Energia: ${energy.make} prodotta${energy.bat ? `, ${energy.bat} dalle batterie` : ""}, ${energy.use} usata${OWDAY < 0.5 ? " · di notte i pannelli non vanno" : ""}${batts().length ? ` · batterie cariche al ${Math.round(100 * batts().reduce((a, b) => a + b.ch, 0) / batts().length)}%` : ""}</p>${cmf}
-      ${upg ? `<div class="upgs"><button type="button" class="upg" style="grid-column: 1 / -1" data-upgrade ${has(uc) ? "" : "disabled"}>MIGLIORA ${upg.d.name.toUpperCase()} · LIVELLO II<span>${LV2[upg.d.id]} · ${costStr(uc)}</span></button></div>` : ""}
+      ${upg ? `<div class="upgs"><button type="button" class="upg" style="grid-column: 1 / -1" data-upgrade ${has(uc) ? "" : "disabled"}>MIGLIORA ${upg.d.name.toUpperCase()} · LIVELLO ${ROMAN[upg.l]}<span>${nextLv(upg).txt} · ${costStr(uc)}</span></button></div>` : ""}
       <div class="upgs">${items}</div>
       <div class="row">${near ? `<button class="alt" type="button" data-dismantle>SMONTA ${near.d.name.toUpperCase()} (metà dei minerali indietro)</button>` : ""}<button class="start" data-close>TORNA ALL'AVVENTURA</button></div>`, true);
   }
   const batts = () => built.filter((b) => b.d.id === "batt");
   function nearestBuilt(r) { let best = null, bd = r; for (const b of built) { const d = Math.hypot(b.x - P.x, b.z - P.z) + Math.abs((b.top !== undefined ? b.top : yOf(b)) - P.y) * 0.6; if (d < bd) { bd = d; best = b; } } return best; }
   function upgrade() {
-    const b = nearestBuilt(4); if (!b || !LV2[b.d.id] || lv2(b)) return; const c = lvCost(b.d); if (!has(c)) return;
-    pay(c); b.l = 2; SND.rare(); burst(b.x, yOf(b) + 1.2, b.z, 26, 3.5, 0.8, 0.4, [1, 0.85, 0.4], 1, 3); addScore(40, b.x, yOf(b) + 2.5, b.z);
-    say(`${b.d.name} al livello II: ${LV2[b.d.id]}.`); saveBase(); zoneSave({}); buildMenu();
+    const b = nearestBuilt(4), n = b && nextLv(b); if (!n) return; const c = lvCost(b.d, b.l + 1); if (!has(c)) return;
+    pay(c); b.l++; SND.rare(); burst(b.x, yOf(b) + 1.2, b.z, 26, 3.5, 0.8, 0.4, [1, 0.85, 0.4], 1, 3); addScore(40, b.x, yOf(b) + 2.5, b.z);
+    say(`${b.d.name} al livello ${ROMAN[b.l - 1]}: ${n.txt}.`); saveBase(); zoneSave({}); buildMenu();
   }
   function chooseBuild(id) {
     const d = BI[id]; if (!d || !canHere(d) || !has(costOf(d))) return;
@@ -154,7 +171,7 @@
     const b = nearestBuilt(4); if (!b) return;
     if (b.d.id === "roof") for (const q of built.slice()) if (q !== b && q.u !== undefined && Math.abs(q.x - b.x) < 1.0 && Math.abs(q.z - b.z) < 1.0 && roofTops(q, b)) { built.splice(built.indexOf(q), 1); pay(costOf(q.d), -1); }
     for (const c of b.cols) c.on = false; built.splice(built.indexOf(b), 1);
-    if (lv2(b)) pay(costOf(b.d), -1);
+    for (let l = 2; l <= b.l; l++) pay(lvCost(b.d, l), -1); // half of the levels too
     for (const a of ANI) if (a.pen === b) freeGrazer(a);
     if (b.d.id === "garage") { if (ROV.on) leaveRover(); ROV.here = false; ROV.col.on = false; OW.rover = null; }
     pay(costOf(b.d), -1);
@@ -226,14 +243,14 @@
     for (const b of built) if (b.d.en && (!b.d.day || !Z.open || OWDAY > 0.5)) make += enOf(b);
     for (const b of built) if (b.d.use) need += b.d.use;
     // the batteries: they give what is missing (up to 3 each) and charge with what is left over
-    if (need > make) for (const b of built) { if (b.d.id !== "batt" || b.ch <= 0) continue; const g = Math.min(lv2(b) ? 5 : 3, need - make - bat); if (g <= 0) break; bat += g; b.ch = Math.max(0, b.ch - g * dt / 360); }
+    if (need > make) for (const b of built) { if (b.d.id !== "batt" || b.ch <= 0) continue; const g = Math.min(lvOf(b).out, need - make - bat); if (g <= 0) break; bat += g; b.ch = Math.max(0, b.ch - g * dt / 360); }
     for (const b of built) { if (!b.d.use) continue; b.on = use + b.d.use <= make + bat; if (b.on) use += b.d.use; }
     if (make > use) for (const b of built) if (b.d.id === "batt") b.ch = Math.min(1, b.ch + (make - use) * dt / 240);
     energy.make = make; energy.use = use; energy.bat = bat;
     baseSaveT -= dt; if (baseSaveT <= 0) { baseSaveT = 10; saveBase(); }
     const night = !Z.open || OWDAY < 0.5;
     for (const b of built) {
-      const d = b.d, y = yOf(b), L2 = lv2(b), hi = b.u !== undefined ? 5 : 0; b.t += dt;
+      const d = b.d, y = yOf(b), S = lvOf(b), hi = b.u !== undefined ? 5 : 0; b.t += dt; // hi: up on the roof the turrets see farther
       if (d.id === "door") {
         const want = !P.dead && Math.hypot(b.x - P.x, b.z - P.z) < 2.8 ? 1 : 0, was = b.open;
         b.open = clamp(b.open + (want ? dt : -dt) * 3, 0, 1);
@@ -243,12 +260,12 @@
       if (d.id === "plant" && night) light(b.x, y + 1.2, b.z, 4, 1.0, 0.45, 0.9);
       if (d.id === "lamp" && night) light(b.x + Math.sin(b.r * Math.PI / 2) * 0.5, y + 2.8, b.z + Math.cos(b.r * Math.PI / 2) * 0.5, 11, 1.5, 1.25, 0.8);
       if (!b.on && d.use) continue;
-      if (d.id === "refin" && b.t > (L2 ? 10 : 15)) {
+      if (d.id === "refin" && b.t > S.every) {
         b.t = 0; let best = null; for (const m of MIN) if (m.id !== "am" && m.id !== "ti" && (OW.inv[m.id] || 0) >= 3 && (!best || OW.inv[m.id] > OW.inv[best.id])) best = m;
         if (best) { OW.inv[best.id] -= 3; cur++; popup(b.x, y + 2.4, b.z, "+1 ◆"); emit(b.x + 0.5, y + 2.6, b.z - 0.3, 0, 1.5, 0, 2, 0.8, 0.3, 0.28, 0.3, 0.5, 0, -0.3); }
       }
-      if (d.id === "extr" && b.t > (L2 ? 12 : 20)) { b.t = 0; const m = MIN[b.m]; if ((OW.inv[m.id] || 0) < cap()) { OW.inv[m.id] = (OW.inv[m.id] || 0) + 1; if (Math.hypot(b.x - P.x, b.z - P.z) < 30) popup(b.x, y + 3, b.z, "+1 " + m.name); } }
-      if (d.id === "green") { light(b.x, y + 1.2, b.z, 6, 0.3, 0.8, 0.5); if (Math.hypot(b.x - P.x, b.z - P.z) < 7 && !P.dead) { P.hp = Math.min(maxHp(), P.hp + (L2 ? 10 : 5) * dt); P.o2 = Math.min(100, P.o2 + (L2 ? 60 : 30) * dt); } }
+      if (d.id === "extr" && b.t > S.every) { b.t = 0; const m = MIN[b.m]; if ((OW.inv[m.id] || 0) < cap()) { OW.inv[m.id] = (OW.inv[m.id] || 0) + 1; if (Math.hypot(b.x - P.x, b.z - P.z) < 30) popup(b.x, y + 3, b.z, "+1 " + m.name); } }
+      if (d.id === "green") { light(b.x, y + 1.2, b.z, 6, 0.3, 0.8, 0.5); if (Math.hypot(b.x - P.x, b.z - P.z) < 7 && !P.dead) { P.hp = Math.min(maxHp(), P.hp + S.hp * dt); P.o2 = Math.min(100, P.o2 + S.o2 * dt); } }
       if (d.id === "pen") updatePen(b, y, dt);
       if (d.id === "stilt" && !P.dead && Math.abs(P.x - b.x) < 1.5 && Math.abs(P.z - b.z) < 1.5 && P.y > b.deck - 0.2) { P.hp = Math.min(maxHp(), P.hp + 3 * dt); sayOnce("stilt", "Sulla palafitta sei all'asciutto, anche con l'alta marea. E qui riprendi fiato."); }
       if (d.id === "filter" && !P.dead && Math.hypot(P.x - b.x, P.z - b.z) < 5) { P.o2 = Math.min(100, P.o2 + 25 * dt); if (Math.random() < 0.3) emit(b.x + fr(-0.4, 0.4), y + 1.1, b.z + 0.5, fr(-0.3, 0.3), fr(0.2, 0.8), fr(0.5, 1.5), 0.8, 0.2, 0.75, 1, 0.5, 0.5, 1, 0); }
@@ -256,23 +273,23 @@
       if (d.id === "brod") { b.glow = Math.max(0, (b.glow || 0) - dt * 2); light(b.x, y + 5.9, b.z, 4 + b.glow * 8, 0.5 + b.glow, 0.8 + b.glow, 1.4 + b.glow); }
       if (d.id === "tide" && night) light(b.x, y + 1, b.z, 3, 0.3, 0.9, 1);
       if (d.id === "frost") {
-        const fr2 = (L2 ? 15 : 11) + hi; b.shot -= dt; let tgt = null, bd = fr2;
-        for (const e of EN) { if (!e.on || e.dead) continue; const dd = Math.hypot(e.x - b.x, e.z - b.z); if (dd < fr2) slowEnemy(e, L2 ? 0.25 : 0.4, 0.3); if (dd < bd) { bd = dd; tgt = e; } }
+        const fr2 = S.range + hi; b.shot -= dt; let tgt = null, bd = fr2;
+        for (const e of EN) { if (!e.on || e.dead) continue; const dd = Math.hypot(e.x - b.x, e.z - b.z); if (dd < fr2) slowEnemy(e, S.slow, 0.3); if (dd < bd) { bd = dd; tgt = e; } }
         if (tgt) {
           b.yaw = b.yaw + angDiff(b.yaw, Math.atan2(tgt.x - b.x, tgt.z - b.z)) * Math.min(1, dt * 6);
           if (Math.random() < 0.5) { const sx = b.x + Math.sin(b.yaw) * 1.0, sz = b.z + Math.cos(b.yaw) * 1.0; emit(sx, y + 1.23, sz, (tgt.x - sx) * fr(0.8, 1.3), fr(-0.3, 0.6), (tgt.z - sz) * fr(0.8, 1.3), 0.9, 0.35, 0.75, 0.95, 1, 0.7, 1, 0); }
-          if (b.shot <= 0) { b.shot = 1.2; SPK[0] = tgt.x; SPK[1] = tgt.y + 0.6; SPK[2] = tgt.z; hurtEnemy(tgt, (L2 ? 6 : 4) * (1 + 0.1 * up.dmg), 0, 0, SPK); if (Math.hypot(b.x - P.x, b.z - P.z) < 40) noise(0.25, 0.012, 2400, 1.5, 0, "highpass"); }
+          if (b.shot <= 0) { b.shot = 1.2; SPK[0] = tgt.x; SPK[1] = tgt.y + 0.6; SPK[2] = tgt.z; hurtEnemy(tgt, S.dmg * (1 + 0.1 * up.dmg), 0, 0, SPK); if (Math.hypot(b.x - P.x, b.z - P.z) < 40) noise(0.25, 0.012, 2400, 1.5, 0, "highpass"); }
           light(tgt.x, tgt.y + 1, tgt.z, 4, 0.4, 0.8, 1.2);
         } else b.yaw += dt * 0.3;
       }
       if (d.id === "laser") {
-        let tgt = null, bd = (L2 ? 30 : 24) + hi; b.beam = null;
+        let tgt = null, bd = S.range + hi; b.beam = null;
         for (const e of EN) { if (!e.on || e.dead) continue; const dd = Math.hypot(e.x - b.x, e.z - b.z); if (dd < bd) { bd = dd; tgt = e; } }
         if (tgt) {
           const want = Math.atan2(tgt.x - b.x, tgt.z - b.z); b.yaw = b.yaw + angDiff(b.yaw, want) * Math.min(1, dt * 5);
           if (Math.abs(angDiff(b.yaw, want)) < 0.12) {
             b.beam = [tgt.x, tgt.y + Math.min(1.2, tgt.T.h * 0.5), tgt.z]; b.shot -= dt;
-            if (b.shot <= 0) { b.shot = 0.1; hurtEnemy(tgt, (L2 ? 3.9 : 2.6) * (1 + 0.1 * up.dmg), 0, 0, null); }
+            if (b.shot <= 0) { b.shot = 0.1; hurtEnemy(tgt, S.dmg * (1 + 0.1 * up.dmg), 0, 0, null); }
             if (Math.random() < 0.4) emit(b.beam[0], b.beam[1], b.beam[2], fr(-2, 2), fr(0.5, 2.5), fr(-2, 2), 0.3, 0.12, 1, 0.35, 0.3, 1, 1, 6);
             light(b.beam[0], b.beam[1], b.beam[2], 5, 1.6, 0.3, 0.3);
             if (Math.random() < 0.15 && Math.hypot(b.x - P.x, b.z - P.z) < 40) tone(fr(1500, 1700), 0.05, "sawtooth", 0.008);
@@ -284,7 +301,7 @@
         if (b.cd <= 0) for (const e of EN) {
           if (!e.on || e.dead || e.type === "fly" || e.type === "ray" || e.type === "jelly" || e.type === "eel" || e.type === "nest" || e.y - y > 0.8) continue;
           if (Math.hypot(e.x - b.x, e.z - b.z) > 1.1 + e.T.r * 0.5) continue;
-          b.cd = L2 ? 3 : 5; SPK[0] = e.x; SPK[1] = y + 0.5; SPK[2] = e.z; hurtEnemy(e, (L2 ? 35 : 22) * (1 + 0.1 * up.dmg), 0, 0, SPK); slowEnemy(e, 0.05, 1.8);
+          b.cd = S.cd; SPK[0] = e.x; SPK[1] = y + 0.5; SPK[2] = e.z; hurtEnemy(e, S.dmg * (1 + 0.1 * up.dmg), 0, 0, SPK); slowEnemy(e, 0.05, 1.8);
           burst(b.x, y + 0.4, b.z, 24, 4, 0.4, 0.25, [0.5, 1, 1], 1, 6); light(b.x, y + 1, b.z, 8, 0.6, 1.6, 1.8);
           if (Math.hypot(b.x - P.x, b.z - P.z) < 40) noise(0.3, 0.03, 1800, 2, 0, "bandpass");
           break;
@@ -292,13 +309,13 @@
         if (b.cd <= 0 && night) light(b.x, y + 0.4, b.z, 2.5, 0.2, 0.6, 0.6);
       }
       if (d.id === "turret") {
-        b.shot -= dt; let tgt = null, bd = 17 + hi;
+        b.shot -= dt; let tgt = null, bd = S.range + hi;
         for (const e of EN) { if (!e.on || e.dead) continue; const dd = Math.hypot(e.x - b.x, e.z - b.z); if (dd < bd) { bd = dd; tgt = e; } }
         if (tgt) {
           b.yaw = b.yaw + angDiff(b.yaw, Math.atan2(tgt.x - b.x, tgt.z - b.z)) * Math.min(1, dt * 8);
           if (b.shot <= 0 && Math.abs(angDiff(b.yaw, Math.atan2(tgt.x - b.x, tgt.z - b.z))) < 0.25) {
-            b.shot = L2 ? 0.38 : 0.55; b.tx = tgt.x; b.ty = tgt.y + 0.6; b.tz = tgt.z; b.flash = 0.07;
-            SPK[0] = tgt.x; SPK[1] = tgt.y + 0.6; SPK[2] = tgt.z; hurtEnemy(tgt, (L2 ? 17 : 12) * (1 + 0.1 * up.dmg), Math.sin(b.yaw) * 0.6, Math.cos(b.yaw) * 0.6, SPK);
+            b.shot = S.cd; b.tx = tgt.x; b.ty = tgt.y + 0.6; b.tz = tgt.z; b.flash = 0.07;
+            SPK[0] = tgt.x; SPK[1] = tgt.y + 0.6; SPK[2] = tgt.z; hurtEnemy(tgt, S.dmg * (1 + 0.1 * up.dmg), Math.sin(b.yaw) * 0.6, Math.cos(b.yaw) * 0.6, SPK);
             if (Math.hypot(b.x - P.x, b.z - P.z) < 40) tone(fr(700, 800), 0.05, "square", 0.015);
           }
         } else b.yaw += dt * 0.4;

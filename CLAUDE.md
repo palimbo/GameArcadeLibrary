@@ -15,6 +15,10 @@ Il merge di una pull request aggiorna solo GitHub, non l'artefatto. Ogni volta c
 
 Lancia `node tools/verifica.mjs`: deve rispondere «tutto in ordine». Non lasciare file di prova nelle cartelle dei giochi; le schermate di `tools/nuovo-gioco/prova.mjs` vanno in `.prove/`, che non entra nel repository.
 
+## Approdo su Vesper si scrive in `src/`
+
+Il gioco più grande, `games/approdo-su-vesper/index.html`, si fa dai sorgenti in `src/approdo-su-vesper/` (codice diviso in file sotto `js/`, stile, modelli, animazioni): si modificano quelli e poi si lancia `node tools/vesper-unisci.mjs`, mai la pagina a mano (`verifica.mjs` se ne accorge). Prima di aprire una pull request che lo tocca, `node tools/vesper-test.mjs` deve passare tutto; per una funzione nuova si aggiunge il suo test in `tools/vesper-test/`.
+
 ## Creare un gioco nuovo
 
 Il procedimento e gli script sono in `tools/README.md`: si parte da `tools/nuovo-gioco/crea.mjs` e si finisce con `integra.mjs`. Prima di scegliere un gioco, guarda l'elenco completo in `index.html` per non farne un doppione. I giochi sono originali: generi e meccaniche note vanno bene, nomi, personaggi e grafica di giochi esistenti no.

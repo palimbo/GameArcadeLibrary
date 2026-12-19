@@ -41,7 +41,7 @@ python3 tools/vesper-modelli/animazioni.py
 python3 tools/vesper-modelli/inserisci.py
 ```
 
-I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `preview` dopo il nome (`astronauta.py preview`, `creature.py swarm preview`, `oggetti.py ship preview`, `scenario.py tree preview`, `animazioni.py preview` per i fogli con 8 fotogrammi di ogni clip) si ottengono invece le anteprime renderizzate con Cycles nella stessa cartella. `inserisci.py` sostituisce i blocchi `<script type="text/plain" id="vesper-modelli">` e `id="vesper-animazioni"` nella pagina del gioco; con `inserisci.py aggiungi` i modelli impacchettati e le animazioni si aggiungono a quelli già nella pagina (o sostituiscono quelli con lo stesso nome), così per un modello nuovo basta impacchettare solo quello e per un personaggio nuovo basta `animazioni.py <nome>`.
+I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `preview` dopo il nome (`astronauta.py preview`, `creature.py swarm preview`, `oggetti.py ship preview`, `scenario.py tree preview`, `animazioni.py preview` per i fogli con 8 fotogrammi di ogni clip) si ottengono invece le anteprime renderizzate con Cycles nella stessa cartella. `inserisci.py` scrive i modelli e le animazioni nei sorgenti della pagina (`src/approdo-su-vesper/modelli.json` e `animazioni.json`, che nella pagina sono i blocchi `<script type="text/plain" id="vesper-modelli">` e `id="vesper-animazioni"`) e poi rifà la pagina con `tools/vesper-unisci.mjs`; con `inserisci.py aggiungi` i modelli impacchettati e le animazioni si aggiungono a quelli già nei sorgenti (o sostituiscono quelli con lo stesso nome), così per un modello nuovo basta impacchettare solo quello e per un personaggio nuovo basta `animazioni.py <nome>`.
 
 | File | A cosa serve |
 | --- | --- |
@@ -59,6 +59,6 @@ I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `
 | `animazioni.py` | lo scheletro in Blender e le clip animate di astronauta, creature e Madre dello Sciame |
 | `ossa.json` | la posa di riposo delle ossa di ogni personaggio |
 | `impacchetta.mjs` | comprime i modelli in base64 (posizioni a 16 bit, normali a 8 bit, tavolozza di colori) |
-| `inserisci.py` | mette i modelli compressi e le animazioni nella pagina del gioco |
+| `inserisci.py` | mette i modelli compressi e le animazioni nei sorgenti della pagina e la rifà |
 
 Licenza: i modelli sono originali e fanno parte della raccolta, alle sue stesse condizioni (vedi [LICENSE](../../LICENSE)). Blender è software libero (GPL): la licenza riguarda il programma, non i modelli che si creano con esso.
