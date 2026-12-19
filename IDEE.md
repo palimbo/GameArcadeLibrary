@@ -50,3 +50,4 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 - *Dama Cinese* e *Go: Pietre e Territori* (Giochi da tavolo)
 - *Oltre la Nebulosa* (Sparatutto)
 - *Approdo su Vesper* (Avventura in 3D)
+- *Rimbalzello sul Lago* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))

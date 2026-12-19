@@ -4,9 +4,11 @@ Cinque giochi per la scheda Telefonino: si giocano in verticale con una mano, in
 
 ![Le cinque scene e i modelli](modelli-3d/anteprima.jpg)
 
-Nessuno è ancora un gioco della raccolta: quando uno nasce, si sposta fra i «Fatti» in [IDEE.md](IDEE.md).
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatto: *Rimbalzello sul Lago*.
 
 ## Rimbalzello sul Lago
+
+**✅ È diventato un gioco:** [games/rimbalzello-sul-lago](games/rimbalzello-sul-lago/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Arcade di fisica e tempismo (lancio e rimbalzi) · **id**: `rimbalzello-sul-lago` · **modelli**: [modelli-3d/rimbalzello-sul-lago](modelli-3d/rimbalzello-sul-lago/)
 

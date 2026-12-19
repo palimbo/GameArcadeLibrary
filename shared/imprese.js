@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "rimbalzello-best-": [   // rimbalzello-sul-lago
+      { id: "dieciperfetti", name: "Dieci perfetti", desc: "10 «Perfetto!» di fila nello stesso lancio" },
+      { id: "riva", name: "Fino alla riva", desc: "fai arrivare il sasso sulla sponda opposta" },
+      { id: "amicoanatre", name: "Amico delle anatre", desc: "scavalca 3 anatre nello stesso lancio" },
+    ],
     "vesp-best-": [   // approdo-su-vesper
       { id: "intatto", name: "Atterraggio pulito", desc: "finisci la Piana dei Cristalli senza subire danni" },
       { id: "segreti", name: "Occhio da esploratore", desc: "trova tutti i segreti di una zona" },
