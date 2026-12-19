@@ -46,7 +46,7 @@
       if (d.id === "batt") { const a = (b.r * Math.PI) / 2, m2 = at(b.x + Math.sin(a) * 0.5, y + 0.4, b.z + Math.cos(a) * 0.5, a); mS(m2, 1, Math.max(0.02, b.ch) * 1.1, 1); draw(ME.b_battL, m2, b.ch > 0.25 ? 1 : 1.4, b.ch > 0.25 ? 1 : 0.6, b.ch > 0.25 ? 1 : 0.4); }
       if (d.id === "door") { const a = (b.r * Math.PI) / 2, c = Math.cos(a), s2 = Math.sin(a), o = b.open * 0.52; draw(ME.b_doorP, at(b.x + c * o, y, b.z - s2 * o, a)); draw(ME.b_doorP, at(b.x - c * o, y, b.z + s2 * o, a + Math.PI)); }
     }
-    drawRover();
+    drawRover(); drawEvents(t);
     { const tw = eraTower(); if (tw) { const n = era() + 1; for (let k = 0; k < n; k++) draw(ME.b_eraS, at(tw.x, tw.y + k * 1.4, tw.z, k * 0.39)); draw(ME.b_eraT, at(tw.x, tw.y + n * 1.4, tw.z, t * 0.3), 1, 1, 1, 1, 0.2 + Math.sin(t * 2) * 0.1); if (OWDAY < 0.5) light(tw.x, tw.y + n * 1.4 + 1.8, tw.z, 8 + n * 2, 1.4, 1.1, 0.5); } }
     if (Z.open && Z.ship && baseN("shop")) for (const q of OW.done) {
       if (q < 0 || q > 3) continue; const L = SHIP_MOUNT[q], [sx, sz, yaw] = Z.ship;
@@ -63,6 +63,7 @@
       else if (p.kind === "rare") { const h = p.t * 0.7; draw(ME.rare, at(p.x, p.y + bob + 0.2, p.z, p.t), 0.8 + Math.sin(h) * 0.2, 0.75 + Math.sin(h + 2) * 0.25, 0.6 + Math.sin(h + 4) * 0.4, 1, 0.9); }
       else if (p.kind === "orb") draw(ME.orb, at(p.x, p.y + bob + 0.3, p.z, 0, 1 + Math.sin(p.t * 6) * 0.1), 0.4, 1, 0.5, 1, 1.4);
       else if (p.kind === "gnd") draw(ME.gren, at(p.x, p.y + bob + 0.3, p.z, p.t * 2, 1.6), 1, 1, 1, 1, 0.4);
+      else if (p.kind === "met") { draw(ME.vein[0][p.val], at(p.x, p.y + bob * 0.5, p.z, p.t * 0.8, 0.32), 1, 1, 1, 1, 0.5 + Math.sin(p.t * 4) * 0.25); if (OWDAY < 0.5) light(p.x, p.y + 0.8, p.z, 3, 1.2, 0.7, 0.4); }
     }
     if (piece && piece.on) { const y = heightAt(piece.x, piece.z); const m = at(piece.x, y + 1.3 + Math.sin(t * 2) * 0.15, piece.z, t * 1.2); mRX(m, Math.sin(t) * 0.4); draw(ME['piece' + Math.min(ZI, 3)], m); }
     if (BUD.on) { const m = at(BUD.x, BUD.y, BUD.z, BUD.yaw); mS(m, 0.52, 0.52, 0.52); mRX(m, 0.08 + Math.sin(t * 2.1) * 0.05); draw(ME.drone, m, 1, 1, 1, 1, 0.15 + (BUD.flash > 0 ? 0.6 : 0)); }

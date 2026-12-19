@@ -12,6 +12,7 @@
     for (const q of shells) if (!q.open) { const d = Math.hypot(P.x - q.x, P.z - q.z) - 1.2; if (d < bd) { bd = d; best = { kind: "shell", o: q }; } }
     if (Z.open) for (const b of built) if (b.d.id === "tele") test(b.x, b.z, "tele", b); else if (b.d.id === "bed") test(b.x, b.z, "bed", b);
     if (Z.open) for (const st of Z.sites) { const d = Math.hypot(P.x - st.x, P.z - st.zz); if (d < 5 && d < bd + 2.2) { bd = d - 2.2; best = { kind: "site", o: st }; } }
+    if (Z.open && EV.k === "capsula" && EV.landed && !EV.open) test(EV.x, EV.z, "capsule", EV);
     if (Z.open && ROV.here) { if (ROV.on) return { kind: "roverOut", o: ROV }; const d = Math.hypot(P.x - ROV.x, P.z - ROV.z) - 1.2; if (d < bd) { bd = d; best = { kind: "rover", o: ROV }; } }
     return best;
   }
@@ -27,6 +28,7 @@
     if (a.kind === "shell") return shellWet(a.o) ? "Conchiglia chiusa: alta marea" : "Apri la conchiglia";
     if (a.kind === "tele") return "Teletrasporto";
     if (a.kind === "rover") return "Sali sul rover";
+    if (a.kind === "capsule") return capsuleGuard() ? "Capsula: prima via lo sciame" : "Apri la capsula";
     if (a.kind === "roverOut") return "Scendi dal rover";
     if (a.kind === "bed") return OWDAY < 0.5 ? "Dormi fino al mattino" : "Branda (si dorme di notte)";
     if (a.kind === "site") { const nx = nextSite(); return OW.done.includes(a.o.z) ? "Missione già compiuta" : nx === a.o ? "Entra: " + ZONES[a.o.z].name : "Prima: " + (nx ? ZONES[nx.z].name : ""); }
@@ -62,6 +64,7 @@
       piece.on = false; SND.piece(); burst(piece.x, heightAt(piece.x, piece.z) + 1.2, piece.z, 50, 5, 1.2, 0.5, [0.5, 1, 0.9], 1, -1);
       addScore(500, piece.x, heightAt(piece.x, piece.z) + 2, piece.z);
       zoneComplete();
+    } else if (a.kind === "capsule") { openCapsule();
     } else if (a.kind === "rover") { enterRover();
     } else if (a.kind === "roverOut") { leaveRover();
     } else if (a.kind === "tele") { openTele(a.o);
