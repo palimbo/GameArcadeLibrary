@@ -17,6 +17,7 @@
     if (k === "f" && !e.repeat && !placing) toggleMining();
     if (k === "b" && !e.repeat) { if (placing) cancelPlace(); else openBuild(); }
     if (k === "r" && !e.repeat && placing) placeR = (placeR + 1) % 4;
+    if (k === "j" && !e.repeat && !placing) openDiary();
     keys[k] = true;
     if (e.key.startsWith("Arrow") || k === " ") e.preventDefault();
   });
