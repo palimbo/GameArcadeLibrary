@@ -60,6 +60,11 @@ const keys = new Set(games.map((g) => g.key));
 for (const k of Object.keys(trophies)) if (!keys.has(k)) bad(`shared/trofei.js: "${k}" non è la chiave di nessun gioco`);
 for (const k of Object.keys(feats)) if (!keys.has(k)) bad(`shared/imprese.js: "${k}" non è la chiave di nessun gioco`);
 
+// Approdo su Vesper is written in src/approdo-su-vesper/: the page must be the one its sources make
+if (fs.existsSync(at('src', 'approdo-su-vesper', 'pagina.html'))) {
+  const { unisci } = await import('./vesper-unisci.mjs');
+  if (unisci() !== read('games', 'approdo-su-vesper', 'index.html')) bad('games/approdo-su-vesper/index.html: non corrisponde ai sorgenti in src/approdo-su-vesper/ (si modificano i sorgenti, poi node tools/vesper-unisci.mjs)');
+}
 // the installable copies of the games (app/) must come from the current game
 for (const [id, tool] of [['isola-dei-gatti', 'app-isola'], ['approdo-su-vesper', 'app-vesper']]) {
   if (!fs.existsSync(at('app', id, 'index.html'))) continue;

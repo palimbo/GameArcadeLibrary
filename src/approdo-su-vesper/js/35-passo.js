@@ -1,0 +1,32 @@
+  // =====================================================================
+  // 16. One step of the game
+  // =====================================================================
+  let objTick = 0;
+  function update(dt) {
+    clock += dt;
+    nLI = 0;
+    if (state !== "play") { updateParticles(dt); return; }
+    zoneT += dt;
+    readInput();
+    updatePlayer(dt);
+    updateCamera(dt);
+    updateAim();
+    groupTriggers();
+    updateTide(dt);
+    updateBolts(dt); updateEnemies(dt); updateShots(dt); updateGrenades(dt); updatePickups(dt); updateZoneObjects(dt); updateBoss(dt); updateLev(dt); updateStorm(dt); updateNembo(dt); updateSwamp(dt); updateGorgo(dt); updateSky(dt); updateVelara(dt);
+    updateParticles(dt); updateSteps(); updateMessages(dt);
+    for (const p of POP) if (p.on) { p.t += dt; p.y += dt * 1.2; if (p.t > 1.1) p.on = false; }
+    flashT = Math.max(0, flashT - dt);
+    if ((objTick -= dt) <= 0) { objTick = 0.15; objTarget(OBJ); taskTarget(TOBJ); }
+    if (ending > 0) { ending += dt; if (ending > 3.5) finishAdventure(); }
+    if (P.charging) { grenadeTarget(_gt); }
+  }
+  const _gt = [0, 0, 0];
+  function updateParticles(dt) {
+    for (let i = 0; i < PMAX; i++) {
+      if (pL[i] <= 0) continue; pL[i] -= dt;
+      pVY[i] -= pGr[i] * dt; const dr = 1 - dt * 1.5; pVX[i] *= dr; pVZ[i] *= dr;
+      pX[i] += pVX[i] * dt; pY[i] += pVY[i] * dt; pZ[i] += pVZ[i] * dt;
+    }
+  }
+
