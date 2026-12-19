@@ -1,6 +1,27 @@
   // ---------- props of the zone ----------
   const PM2 = m4();
   function at(x, y, z, yaw = 0, s = 1) { const m = mIdent(PM2); mT(m, x, y, z); mRY(m, yaw); if (s !== 1) mS(m, s, s, s); return m; }
+  // the trophies in their case: two shelves of four places (see b_troph in tools/vesper-modelli/base.py)
+  function drawTrophies(b, y, t) {
+    const a = (b.r * Math.PI) / 2, list = trophies().slice(0, TRO_MAX);
+    list.forEach((q, i) => {
+      const m = at(b.x, y, b.z, a); mT(m, -0.54 + 0.36 * (i % 4), i < 4 ? 0.6 : 1.25, 0.03);
+      if (q.k === "piece") { mT(m, 0, 0.16, 0); mRY(m, t * 0.6 + i); mS(m, 0.17, 0.17, 0.17); draw(ME["piece" + q.q], m, 1, 1, 1, 1, 0.1); }
+      else if (q.k === "boss") { const c = PLCOL[q.q] || PLCOL[0]; mT(m, 0, 0.2, 0); mRY(m, t * 0.8); mS(m, 0.55, 0.55, 0.55); draw(ME.orb, m, c[0], c[1], c[2], 1, 0.7 + Math.sin(t * 2 + i) * 0.2); }
+      else { mT(m, 0, 0.02, 0); mRY(m, t * 0.5 + i); mS(m, 0.16, 0.16, 0.16); const k = q.id === "meteore" ? MI.am : q.id === "carovana" ? MI.ti : MI.qz; draw(ME.vein[0][k], m, q.id === "carovana" ? 1.1 : 1, q.id === "carovana" ? 0.9 : 1, q.id === "carovana" ? 0.5 : 1, 1, 0.35 + Math.sin(t * 2 + i) * 0.15); }
+    });
+    if (list.length && OWDAY < 0.5) light(b.x, y + 1.5, b.z, 4, 0.6, 1.0, 1.0);
+  }
+  // the picture of the planets: Vesper, and one more planet for each planet reached; the stars behind
+  const PAINT_AT = [[-0.22, -0.06, 1], [0.15, 0.14, 0.42], [0.3, -0.13, 0.5], [0.02, -0.2, 0.34], [0.36, 0.2, 0.36]];
+  function drawPainting(b, y, t) {
+    const a = (b.r * Math.PI) / 2, n = Math.min(PAINT_AT.length, planetsSeen());
+    for (let i = 0; i < n; i++) {
+      const P2 = PAINT_AT[i], c = PLCOL[i], m = at(b.x, y, b.z, a); mT(m, P2[0], 1.3 + P2[1], 0.06); mRY(m, t * 0.2 + i); mS(m, P2[2] * 0.75, P2[2] * 0.75, P2[2] * 0.3);
+      draw(ME.orb, m, c[0], c[1], c[2], 1, 0.35);
+    }
+    for (let i = 0; i < 7; i++) { const m = at(b.x, y, b.z, a); mT(m, -0.42 + ((i * 0.37) % 0.84), 1.02 + ((i * 0.53) % 0.56), 0.06); mS(m, 0.05, 0.05, 0.02); draw(ME.orb, m, 1, 1, 0.9, 1, 0.8 + Math.sin(t * 3 + i * 2) * 0.3); }
+  }
   function drawProps() {
     const t = clock;
     drawSwamp(); drawSky();
@@ -44,6 +65,9 @@
         }
       }
       if (d.id === "batt") { const a = (b.r * Math.PI) / 2, m2 = at(b.x + Math.sin(a) * 0.5, y + 0.4, b.z + Math.cos(a) * 0.5, a); mS(m2, 1, Math.max(0.02, b.ch) * 1.1, 1); draw(ME.b_battL, m2, b.ch > 0.25 ? 1 : 1.4, b.ch > 0.25 ? 1 : 0.6, b.ch > 0.25 ? 1 : 0.4); }
+      if (d.id === "troph") drawTrophies(b, y, t);
+      if (d.id === "paint") drawPainting(b, y, t);
+      if (d.id === "ant") { b.talk = Math.max(0, (b.talk || 0) - animDt); const a = (b.r * Math.PI) / 2, m2 = at(b.x, y, b.z, a); mT(m2, 0, 3.3, -0.3); mRX(m2, 0.7); mT(m2, 0, 0.48, 0); mS(m2, 0.35, 0.35, 0.35); draw(ME.orb, m2, 1, 0.75, 0.3, 1, b.on ? 0.6 + Math.sin(t * 3) * 0.3 + b.talk * 2 : 0); if (b.talk > 0) light(b.x, y + 1.4, b.z, 5, 0.4, 1.2, 1.1); }
       if (d.id === "door") { const a = (b.r * Math.PI) / 2, c = Math.cos(a), s2 = Math.sin(a), o = b.open * 0.52; draw(ME.b_doorP, at(b.x + c * o, y, b.z - s2 * o, a)); draw(ME.b_doorP, at(b.x - c * o, y, b.z + s2 * o, a + Math.PI)); }
     }
     drawRover(); drawEvents(t);
