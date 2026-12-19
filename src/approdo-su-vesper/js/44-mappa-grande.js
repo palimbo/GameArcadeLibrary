@@ -170,6 +170,17 @@
       }
       hc.font = "700 11px system-ui, sans-serif"; textS("◇ " + taskLabel(), cxm, yy, "#9ef0ff"); yy += 16;
     }
+    if (Z.open && EV.k && state === "play") {
+      if (EOBJ.on) {
+        const rel = angDiff(cam.yaw, Math.atan2(EOBJ.x - P.x, EOBJ.z - P.z)), sx2 = cxm - clamp(rel, -1.25, 1.25) * pxPerRad;
+        hc.fillStyle = "#ff9a3a"; hc.beginPath();
+        if (Math.abs(rel) > 1.25) { const sg = Math.sign(-rel); hc.moveTo(sx2 + sg * 6, cy0 + 2); hc.lineTo(sx2 - sg * 2, cy0 - 4); hc.lineTo(sx2 - sg * 2, cy0 + 8); }
+        else { hc.moveTo(sx2, cy0 - 1); hc.lineTo(sx2 - 5, cy0 + 8); hc.lineTo(sx2 + 5, cy0 + 8); }
+        hc.fill();
+      }
+      const lb = EV.k === "carovana" ? ` (${EV.herd.filter((g) => g.hp > 0).length}/7)` : EV.k === "capsula" && EV.landed && !EV.open ? (capsuleGuard() ? ": libera il posto" : ": aprila") : "";
+      hc.font = "700 11px system-ui, sans-serif"; textS("✦ " + EV_NAMES[EV.k] + lb, cxm, yy, "#ffc08a"); yy += 16;
+    }
     if (!Z.open && baseN("radar")) {
       hc.save(); hc.beginPath(); hc.rect(cxm - cw / 2 + 4, cy0 - 9, cw - 8, 18); hc.clip(); hc.fillStyle = "#e888ff";
       const mark = (x, z) => { const rel = angDiff(cam.yaw, Math.atan2(x - P.x, z - P.z)); if (Math.abs(rel) < 1.3) { hc.save(); hc.translate(cxm - rel * pxPerRad, cy0 + 5); hc.rotate(Math.PI / 4); hc.fillRect(-2.5, -2.5, 5, 5); hc.restore(); } };

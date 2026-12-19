@@ -73,7 +73,7 @@
     }
     IN.dodge = false;
     // fire
-    updateMining(dt); updatePlacing(); updateBase(dt); updateTasks(dt); updateAnimals(dt);
+    updateMining(dt); updatePlacing(); updateBase(dt); updateTasks(dt); updateEvents(dt); updateAnimals(dt);
     if (IN.fire && AIM.on && p.fireT <= 0 && !mining && !placing) {
       if (p.over) { if (!seen.overT || clock - seen.overT > 2.5) { seen.overT = clock; SND.over(); } }
       else fireBolt();

@@ -3,7 +3,7 @@
   const G_HIPS = [[0.3, 1.15, 0.55], [0.3, 1.15, -0.55], [-0.3, 1.15, 0.55], [-0.3, 1.15, -0.55]];
   const J_TENT = [0.785, 2.356, 3.927, 5.498].map((a) => [Math.cos(a) * 0.3, -0.05, Math.sin(a) * 0.3]);
   function startAnimals() {
-    ANI = []; if (!Z.open) return;
+    ANI = []; EV.k = null; EV.herd = []; EV.meteors = []; EOBJ.on = false; if (!Z.open) return;
     for (const [hx, hz, n] of Z.herds || []) for (let i = 0; i < n; i++) {
       const a = fr(0, TAU), r = fr(1, 5), x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r;
       ANI.push({ k: "g", x, z, y: heightAt(x, z), yaw: fr(0, TAU), hx, hz, st: "graze", t: fr(2, 8), tx: x, tz: z, spd: 0, anim: fr(0, 5), s: fr(0.85, 1.1) });
@@ -69,7 +69,7 @@
           const h = G_HIPS[i], th = mFrom(3, 0); mT(th, h[0], h[1], h[2]); mRX(th, v("thigh" + i + ".rx")); bone(3 + i, th);
           const sh = mFrom(4, 3); mT(sh, 0, -0.55, 0); mRX(sh, v("shin" + i + ".rx")); bone(7 + i, sh);
         }
-        drawRig(RG.grazer, 1, 1, 1, glow * 0.6);
+        if (a.car) drawRig(RG.grazer, 1.15, 1.0, 0.72, glow * 0.6 + 0.05); else drawRig(RG.grazer, 1, 1, 1, glow * 0.6); // the caravan: golden migrants
       } else {
         const A = AN.jelly, po = animCreature(a, A, "swim", a.anim, animDt), v = (n) => av(A, po, n);
         const root = mAt(0, a.x, a.y, a.z, a.yaw); mS(root, a.s, a.s, a.s);

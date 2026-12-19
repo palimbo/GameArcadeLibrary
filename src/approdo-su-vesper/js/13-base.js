@@ -489,7 +489,7 @@
         }
       } else ROV.tyaw += angDiff(ROV.tyaw, ROV.yaw) * Math.min(1, dt * 3);
     }
-    updateBase(dt); updateTasks(dt); updateAnimals(dt);
+    updateBase(dt); updateTasks(dt); updateEvents(dt); updateAnimals(dt);
     if (IN.act) { interact(); IN.act = false; }
     IN.dodge = false; IN.gren = false;
   }

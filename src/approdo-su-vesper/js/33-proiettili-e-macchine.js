@@ -110,6 +110,7 @@
         else if (p.kind === "rare") { cur += p.val; zoneCr += p.val; SND.rare(); collected.add(p.id); burst(p.x, p.y + 0.8, p.z, 20, 3, 0.8, 0.35, [1, 0.9, 0.5], 1, -1); foundSecret(p.x, p.y + 1, p.z); }
         else if (p.kind === "orb") { P.hp = Math.min(maxHp(), P.hp + p.val); SND.pick(); burst(P.x, P.y + 1, P.z, 10, 2, 0.5, 0.3, [0.4, 1, 0.5], 1, -2); }
         else if (p.kind === "gnd") { P.gren = Math.min(grenMax(), P.gren + 1); SND.pick(); }
+        else if (p.kind === "met") { const m = MIN[p.val], n = evMin(m.id, 2); cur += 3; SND.rare(); burst(p.x, p.y + 0.6, p.z, 14, 2.5, 0.6, 0.3, hex(m.col), 1, -1); popup(p.x, p.y + 1.4, p.z, `+${n} ${m.name} · +3 ◆`); sayOnce("met", "Un frammento di meteorite: dentro c'erano minerali rari e qualche cristallo."); }
       }
     }
   }
