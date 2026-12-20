@@ -215,6 +215,22 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] In verticale le teste dei paesani in fondo stanno un po' dietro i riquadri in alto.
 - [ ] I trofei (300 / 450 / 650): il bot conosce il vento esatto, quindi a Normale e Difficile potrebbero essere un po' alti.
 
+## Giochi nuovi: Morra a Carte e Il Tranviere
+
+### Morra a Carte (Giochi da tavolo, Carte)
+- [ ] Le carte contate si capiscono? Si riesce a ragionare su cosa resta all'avversario?
+- [ ] I sei sfidanti: le loro manie si scoprono giocando? A Difficile è molto dura (il bot perde già col Nonno un torneo su tre).
+- [ ] La Sbircia mostra la carta che l'avversario ha già scelto (diversa dall'idea di partenza, «una carta a caso»): va bene così?
+- [ ] La modalità a due sullo stesso telefono, con il sipario fra i turni.
+- [ ] I trofei (700 / 1.500 / 2.500).
+
+### Il Tranviere (Simulazione, Corse; categoria nuova)
+- [ ] La leva col dito in verticale e col mouse in orizzontale: si frena con precisione?
+- [ ] Una linea dura 3–6 minuti. Sulla Collina e sulla Notturna con la pioggia, l'orario a Difficile è severo: troppo?
+- [ ] I passeggeri che cadono e il comfort: si capisce perché succede?
+- [ ] Il record è la «giornata»: la somma dei migliori punteggi delle cinque linee. È chiaro?
+- [ ] I trofei (1.800 / 12.000 / 14.500): l'argento chiede tutte e cinque le linee.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

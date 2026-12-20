@@ -11,7 +11,6 @@ Cinque idee per la scheda Telefonino, già con i modelli 3D fatti in Blender, so
 Tre categorie che ancora mancano nella Sala, con le prime idee:
 
 ### 🚋 Simulazione (categoria nuova)
-- **Il Tranviere**: guidi il tram per la città, con fermate da rispettare al centimetro, semafori, passeggeri con fretta e campanello. Frenare dolce dà le stelle.
 - **Il Fornaio del Borgo**: impasti, fai lievitare e inforni pane e focacce prima dell'alba. Ordini del paese, forno a legna da tenere alla temperatura giusta.
 - **Il Frantoio**: a novembre arrivano le olive dei contadini. Pesa, macina, spremi e imbottiglia: chi aspetta troppo se ne va.
 
@@ -27,7 +26,6 @@ Tre categorie che ancora mancano nella Sala, con le prime idee:
 ## Idee per le categorie che hanno pochi giochi
 
 ### 🃏 Giochi da tavolo e Carte
-- **Morra cinese a carte**, piccolo classico della tradizione (in lavorazione).
 - **Tressette**: il gioco di carte italiano a coppie, contro il computer, con il compagno che «parla» (busso, volo, striscio).
 - **Cucù**: il vecchio gioco di carte delle osterie, con le carte figurate e lo scambio col vicino.
 
@@ -74,5 +72,6 @@ Tre categorie che ancora mancano nella Sala, con le prime idee:
 - *Ore e Minuti* e *Bandiere al Vento* (Impara giocando)
 - *Puzzle di Nuvole* (Relax)
 - *L'Anagramma del Postino* e *Rime Baciate* (Parole)
+- *Morra a Carte* (Giochi da tavolo, Carte) e *Il Tranviere* (Simulazione, la categoria nuova)
 - *Corsa delle Pedine* (Giochi da tavolo), *Nove Buche* (Sport, gioco d'osteria con la rana) e *Dita Veloci* (Impara giocando)
 - *Rimbalzello sul Lago* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))

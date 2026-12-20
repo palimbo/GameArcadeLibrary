@@ -9,6 +9,16 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tram-best-": [   // il-tranviere
+      { id: "centimetro", name: "Al centimetro", desc: "una linea intera con tre stelle a ogni fermata" },
+      { id: "velluto", name: "Guida di velluto", desc: "una linea senza nessun passeggero caduto e con il comfort sempre sopra il 70%" },
+      { id: "nottambulo", name: "Notte puntuale", desc: "la linea notturna con tutte le fermate in orario" },
+    ],
+    "morra-best-": [   // morra-a-carte
+      { id: "torneo", name: "Re della fiera", desc: "vinci il torneo battendo tutti e sei gli sfidanti" },
+      { id: "cappotto", name: "Nove a zero", desc: "vinci una manche con almeno 9 prese senza lasciarne nessuna all'avversario" },
+      { id: "specchio", name: "Il Furbo allo specchio", desc: "batti Ottavio il Furbo dopo aver usato lo Specchio nella sfida" },
+    ],
     "rimbalzello-best-": [   // rimbalzello-sul-lago
       { id: "dieciperfetti", name: "Dieci perfetti", desc: "10 «Perfetto!» di fila nello stesso lancio" },
       { id: "riva", name: "Fino alla riva", desc: "fai arrivare il sasso sulla sponda opposta" },
