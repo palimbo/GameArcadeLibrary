@@ -13,7 +13,7 @@
   function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
   const controlsHTML = () => touchMode
     ? `<div class="menuList help"><span><b>levetta sinistra</b> cammina</span><span><b>levetta destra</b> mira e spara</span><span><b>SCATTO</b> schiva</span><span><b>GRANATA</b> tieni e lascia</span><span><b>AZIONE</b> fari, piloni, pezzi</span><span><b>RAGGIO</b> estrae i minerali (su Vesper)</span><span><b>BASE</b> costruisci (su Vesper)</span><span><b>trascina altrove</b> gira la visuale</span><span><b>tocca la minimappa</b> mappa grande e filtri</span></div>`
-    : `<div class="menuList help"><span><b>W A S D</b> muoviti</span><span><b>mouse</b> mira</span><span><b>tasto destro</b> trascina: gira la visuale (anche ai bordi)</span><span><b>rotellina</b> avvicina e allontana</span><span><b>clic</b> spara</span><span><b>Spazio</b> scatto</span><span><b>Q</b> granata (tieni)</span><span><b>E</b> interagisci</span><span><b>M</b> mappa e filtri</span><span><b>F</b> raggio minerario (su Vesper)</span><span><b>B</b> costruisci la base (su Vesper)</span><span><b>C</b> visuale col mouse bloccato</span><span><b>P</b> pausa</span></div>`;
+    : `<div class="menuList help"><span><b>W A S D</b> muoviti</span><span><b>mouse</b> mira</span><span><b>tasto destro</b> trascina: gira la visuale (anche ai bordi)</span><span><b>rotellina</b> avvicina e allontana</span><span><b>clic</b> spara</span><span><b>Spazio</b> scatto</span><span><b>Q</b> granata (tieni)</span><span><b>E</b> interagisci</span><span><b>M</b> mappa e filtri</span><span><b>F</b> raggio minerario (su Vesper)</span><span><b>B</b> costruisci la base (su Vesper)</span><span><b>J</b> diario della base</span><span><b>C</b> visuale col mouse bloccato</span><span><b>P</b> pausa</span></div>`;
   function showTitle() {
     menu = showTitle; state = "menu";
     const sv = readSave();
@@ -78,7 +78,7 @@
     const tb = Math.max(0, Math.round((Z.par - zoneT) * 2)), hb = Math.round((P.hp / maxHp()) * 300);
     addScore(tb); addScore(hb);
     tally = { kills: zoneKills, cr: zoneCr, sec: secrets, secT: secretsTot, time: zoneT, tb: Math.round(tb * diff.mul), hb: Math.round(hb * diff.mul), add: score - before };
-    if (!OW.done.includes(ZI)) OW.done.push(ZI);
+    if (!OW.done.includes(ZI)) { OW.done.push(ZI); logDiary("m:" + ZI, `Missione compiuta: ${Z.name}. ${PIECES[ZI] ? "A bordo c'è " + PIECES[ZI] + "." : ""}`); }
     store(SAVE_KEY, JSON.stringify({ z: OWI, up, cr: cur, sc: score, lv: lives, b: OW.b, st: 0, d: difficulty, ow: OW, got: OW.got, fl: OW.fl, from: ZI }));
     state = "tally"; keysUp(); if (document.pointerLockElement) document.exitPointerLock();
     menu = showTally; setTimeout(() => { if (state === "tally") showTally(); }, 900);
@@ -187,6 +187,8 @@
     if (q("[data-dismantle]")) { dismantle(); return; }
     if (q("[data-upgrade]")) { upgrade(); return; }
     if (q("[data-era]")) { advanceEra(); return; }
+    if (q("[data-diary]")) { openDiary(); return; }
+    if (q("[data-build-menu]")) { menu = buildMenu; buildMenu(); return; }
     if ((el = q("[data-rov]"))) { rovUpgrade(el.dataset.rov); return; }
     if ((el = q("[data-tp]"))) { teleport(+el.dataset.tp); return; }
     if (q("[data-next]")) { nextZone(); return; }

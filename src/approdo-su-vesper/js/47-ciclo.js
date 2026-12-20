@@ -92,6 +92,8 @@
       comfort() { return { n: comfort(), tier: cmfTier(), maxHp: maxHp() }; },
       tro(id) { if (id) addTrophy(id); return trophies().map((q) => q.id); },
       eraNeeds() { return eraNeeds(era() + 1); },
+      diary() { return { log: (OW.log || []).map((e) => Object.assign({}, e)), next: diaryNext() }; },
+      placeNow() { placeReq = true; },
       talk() { const b = built.find((q) => q.d.id === "ant"); if (b) oraTalk(b); return { pin: MAP.pin && [MAP.pin.x, MAP.pin.z], day: OW.antDay, msg: msgQ.length ? msgQ[msgQ.length - 1] : msgCur }; },
       ghost(id, r, yaw) { const aim = AIM.on; if (yaw !== undefined) { AIM.on = false; P.yaw = yaw; } placing = BI[id]; placeR = r || 0; ghostAt(); placing = null; AIM.on = aim; return Object.assign({}, GH); },
       energy() { return Object.assign({}, energy); },

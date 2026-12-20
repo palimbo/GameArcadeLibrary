@@ -122,7 +122,7 @@
   }
   function addTrophy(id) {
     OW.tro = OW.tro || []; if (OW.tro.includes(id)) return;
-    OW.tro.push(id); const t = trophies().find((q) => q.id === id);
+    OW.tro.push(id); const t = trophies().find((q) => q.id === id); if (t) logDiary("t:" + id, `Un trofeo per la bacheca: ${t.name}.`);
     if (t && Z.open) { SND.rare(); say(`Un trofeo nuovo per la bacheca: ${t.name}.${built.some((b) => b.d.id === "troph") ? "" : " Costruisci la bacheca dei trofei per metterlo in mostra."}`); zoneSave({}); }
   }
   // ---------- ORA's antenna: talk to ORA for a tip; once a day a report from orbit pins a rare vein on the map ----------
@@ -180,7 +180,7 @@
   }
   function advanceEra() {
     const e = era() + 1, E = ERE[e]; if (!Z.open || !E || !eraNeeds(e).every((q) => q.ok) || !has(E.cost)) return;
-    pay(E.cost); OW.era = e; SND.rare(); addScore(200 * e);
+    pay(E.cost); OW.era = e; SND.rare(); addScore(200 * e); logDiary("e:" + e, `La base entra nell'era ${E.name}: ${E.give}.`);
     const t = eraTower(); if (t) { burst(t.x, t.y + 1.4 * (e + 1), t.z, 60, 6, 1.4, 0.6, [1, 0.85, 0.4], 1, 6); light(t.x, t.y + 3, t.z, 20, 2, 1.6, 0.8); }
     say(`La base entra nell'era ${E.name}: ${E.give}. La torre della base cresce di un piano.`); saveBase(); zoneSave({}); buildMenu();
   }
@@ -220,7 +220,7 @@
     built = []; placing = null; ROV.on = false; ROV.here = false;
     if (!baseZ()) { startEraTower(); return; }
     for (const o of baseList()) addBuilt(o);
-    if (Z.open) startRover();
+    if (Z.open) { startRover(); logDiary("start", "Fuori, su Vesper: la base si costruisce qui, intorno alla navetta."); }
     startEraTower();
   }
   // Vesper's base, or the camp of this planet
@@ -246,13 +246,13 @@
     showOverlay(`<h2>${Z.open ? "BASE" : "CAMPO SU " + campZ().toUpperCase()}</h2><p class="muted">${Z.open ? `Nello zaino: ${inv} (al massimo ${cap()} per tipo)` : `Qui si costruisce coi ${inv}`}</p><p class="muted">Energia: ${energy.make} prodotta${energy.bat ? `, ${energy.bat} dalle batterie` : ""}, ${energy.use} usata${OWDAY < 0.5 ? " · di notte i pannelli non vanno" : ""}${batts().length ? ` · batterie cariche al ${Math.round(100 * batts().reduce((a, b) => a + b.ch, 0) / batts().length)}%` : ""}</p>${cmf}
       ${eraBox}${rovMenu()}${upg ? `<div class="upgs"><button type="button" class="upg" style="grid-column: 1 / -1" data-upgrade ${upOk && has(uc) ? "" : "disabled"}>MIGLIORA ${upg.d.name.toUpperCase()} · LIVELLO ${ROMAN[upg.l]}<span>${upOk ? nextLv(upg).txt : "serve l'era " + ERE[eraFor(upg.l + 1)].name} · ${costStr(uc)}</span></button></div>` : ""}
       <div class="upgs">${items}</div>
-      <div class="row">${near ? `<button class="alt" type="button" data-dismantle>SMONTA ${near.d.name.toUpperCase()} (metà dei minerali indietro)</button>` : ""}<button class="start" data-close>TORNA ALL'AVVENTURA</button></div>`, true);
+      <div class="row">${Z.open ? `<button class="alt" type="button" data-diary>DIARIO DELLA BASE</button>` : ""}${near ? `<button class="alt" type="button" data-dismantle>SMONTA ${near.d.name.toUpperCase()} (metà dei minerali indietro)</button>` : ""}<button class="start" data-close>TORNA ALL'AVVENTURA</button></div>`, true);
   }
   const batts = () => built.filter((b) => b.d.id === "batt");
   function nearestBuilt(r) { let best = null, bd = r; for (const b of built) { const d = Math.hypot(b.x - P.x, b.z - P.z) + Math.abs((b.top !== undefined ? b.top : yOf(b)) - P.y) * 0.6; if (d < bd) { bd = d; best = b; } } return best; }
   function upgrade() {
     const b = nearestBuilt(4), n = b && nextLv(b); if (!n || b.l + 1 > maxLv()) return; const c = lvCost(b.d, b.l + 1); if (!has(c)) return;
-    pay(c); b.l++; SND.rare(); burst(b.x, yOf(b) + 1.2, b.z, 26, 3.5, 0.8, 0.4, [1, 0.85, 0.4], 1, 3); addScore(40, b.x, yOf(b) + 2.5, b.z);
+    pay(c); b.l++; SND.rare(); logDiary("l:" + b.l, `La prima macchina al livello ${ROMAN[b.l - 1]}: ${lc(b.d.name)}.`); burst(b.x, yOf(b) + 1.2, b.z, 26, 3.5, 0.8, 0.4, [1, 0.85, 0.4], 1, 3); addScore(40, b.x, yOf(b) + 2.5, b.z);
     say(`${b.d.name} al livello ${ROMAN[b.l - 1]}: ${n.txt}.`); saveBase(); zoneSave({}); buildMenu();
   }
   function chooseBuild(id) {
@@ -311,9 +311,10 @@
     if ((press || placeReq) && GH.ok) {
       const d = placing, ck = cmfTier(); pay(costOf(d));
       const b = addBuilt({ t: d.id, x: GH.x, z: GH.z, r: placeR, u: GH.u }); if (b) b.fresh = true;
+      if (Z.open) logDiary("b:" + d.id, `Costruito per la prima volta: ${lc(d.name)}.`);
       SND.beacon(); burst(GH.x, GH.y + 0.6, GH.z, 18, 3, 0.7, 0.4, [0.5, 1, 0.9], 1, 2); addScore(20, GH.x, GH.y + 2, GH.z);
       saveBase(); zoneSave({});
-      if (Z.open && cmfTier() > ck) { const t = CMF[cmfTier() - 1]; SND.rare(); say(`La base ora è ${t.name}: ${t.give}.`); }
+      if (Z.open && cmfTier() > ck) { const t = CMF[cmfTier() - 1]; SND.rare(); say(`La base ora è ${t.name}: ${t.give}.`); logDiary("c:" + cmfTier(), `La base è diventata ${t.name}: ${t.give}.`); }
       if (b && b.d.id === "roof") sayOnce("roof", "Solaio posato. Mettigli accanto una scala per salirci: lassù le torrette vedono più lontano.");
       if (b && b.d.id === "stairs") sayOnce("stairs", "Scala posata: si sale dal lato basso. Se non arriva al solaio, girala con R prima di posarla.");
       if (built.filter((q) => q.d.id !== "floor").length >= 10) feat("colono");
@@ -459,7 +460,7 @@
   const rovCost = (u, l) => { const o = {}; for (const k in u.cost) o[k] = u.cost[k] * l; return o; };
   function rovUpgrade(id) {
     const u = RUI[id], l = rovL(id) + 1; if (!u || !u.lv[l - 1] || era() < l - 1) return; const c = rovCost(u, l); if (!has(c)) return;
-    pay(c); (OW.rovUp = OW.rovUp || {})[id] = l; if (id === "nos") ROV.nos = rovS("nos").tank;
+    pay(c); (OW.rovUp = OW.rovUp || {})[id] = l; logDiary("r:" + id + l, `Al rover: ${lc(u.name)} al livello ${ROMAN[l - 1]}.`); if (id === "nos") ROV.nos = rovS("nos").tank;
     SND.rare(); say(`${u.name} del rover al livello ${ROMAN[l - 1]}: ${u.lv[l - 1].txt}.`); zoneSave({}); buildMenu();
   }
   function rovMenu() {
