@@ -1,0 +1,442 @@
+  // =====================================================================
+  // 5. The zones
+  // =====================================================================
+  // Each zone: rooms [x, z, r] and halls [x1, z1, x2, z2, width] that make the walkable ground
+  // (outside them the ground rises into cliffs), a palette, objectives, enemies and secrets.
+  // where the workshop mounts the four pieces on the crashed ship (in the ship's own frame, and their size)
+  const SHIP_MOUNT = [[0, 1.6, 0.2, 1.0], [-1.0, 1.3, -2.4, 0.8], [0.85, 1.55, -0.9, 0.85], [2.5, 0.3, -0.4, 0.95]];
+  const PIECES = ["lo stabilizzatore", "la cella di fusione", "l'antenna a fase", "il nucleo di rotta"];
+  const ZONES = [
+    {
+      name: "Piana dei Cristalli", seed: 11, wallH: 9, terrace: true, par: 300,
+      pal: {
+        skyTop: "#3f5aa8", fog: "#f0b088", fogSun: "#ffe2b0", fogDen: 0.0115, sunDir: [-0.5, 0.42, 0.62], sunCol: "#ffd8a8", sunK: 1.1,
+        skyAmb: "#8a90c8", skyAmbK: 0.7, gndAmb: "#b07058", gndAmbK: 0.48, sun2: [0.62, 0.16, -0.75],
+        planet: [0.25, 0.26, -1, 0.3], plCol: "#3a7ab0", plCol2: "#a8f0f0", stars: 0,
+        g1: "#d9a184", g2: "#c88a78", top: "#e8b898", r1: "#b0705c", r2: "#8a5a58", far: "#a86a68",
+        dust: [1, 0.86, 0.7], torch: 0,
+        rip: 1, clouds: 0.5, storms: true, fx: { rays: 0.5, bloom: 0.55, thr: 1.0, sat: 1.08, con: 1.06, vig: 0.26, tint: [1.02, 1, 0.97] },
+      },
+      rooms: [[0, 50, 13], [0, 18, 11], [-22, -4, 15], [12, -26, 12], [0, -52, 14], [-52, 8, 6], [46, -12, 6], [-36, -42, 5.5]],
+      halls: [[0, 44, 0, 20, 7], [0, 18, -20, -2, 7], [-22, -4, 12, -26, 7], [12, -26, 2, -50, 8], [-22, -4, -52, 8, 3.2], [12, -26, 46, -12, 3.2], [0, -52, -36, -42, 3]],
+      start: [0, 45, Math.PI], ship: [6, 57, 0.5, true], beacons: [[4, 15], [16, -21]],
+      crystals: [[-2, 30, 3], [-6, 18, 2], [-20, -2, 5], [-28, 4, 4], [-14, -12, 4], [6, -30, 3], [-6, -46, 3], [6, -58, 2]],
+      rares: [[-53, 9], [-37, -43]], crate: [47, -12],
+      groups: [
+        { id: "g1", x: 0, z: 4, trig: 9, t: { swarm: 3 }, tut: true },
+        { id: "g2", x: -22, z: -8, trig: 14, t: { swarm: 4 }, nest: [-31, -12] },
+        { id: "g3", x: 12, z: -30, trig: 11, t: { swarm: 5 } },
+        { id: "g4", x: 0, z: -50, trig: 15, t: { swarm: 4 }, nest: [-8, -57] },
+        { id: "g5", x: -4, z: -16, trig: 8, t: { swarm: 4 } },
+      ],
+      piece: [0, -59],
+      steps: [
+        { t: "beacon", b: 0, obj: "Raggiungi il faro e attivalo", say: ["Qui ORA, la voce di bordo. Sei vivo: bene. La navetta un po' meno.", "Mancano quattro pezzi, sparsi su Vesper. Prima cosa: quel faro laggiù.", "@move"] },
+        { t: "kill", g: "g1", obj: "Elimina gli sciamini", say: ["@shoot"] },
+        { t: "reach", x: -22, z: -4, r: 9, obj: "Raggiungi la Piana dei Cristalli", say: ["Bel lavoro. I cristalli valgono punti, e al faro li cambi in potenziamenti.", "@dodge"] },
+        { t: "crystals", n: 8, obj: "Raccogli i cristalli", say: ["Raccogline un po': ne servono per i potenziamenti."] },
+        { t: "kill", g: "g2", obj: "Distruggi il nido", say: ["Quel nido sforna sciamini senza sosta: distruggilo.", "@gren"] },
+        { t: "beacon", b: 1, obj: "Attiva il secondo faro", say: ["C'è un altro faro sulla strada. Attivalo: è un punto di salvataggio."] },
+        { t: "kill", g: "g4", obj: "Libera il pezzo dallo sciame", say: ["Il segnale dello stabilizzatore è vicino. E anche lo sciame."] },
+        { t: "pick", obj: "Recupera lo stabilizzatore", say: ["Eccolo! Avvicinati e prendilo: @act."] },
+      ],
+    },
+    {
+      name: "Giungla dei Funghi", seed: 23, wallH: 8, terrace: false, par: 360,
+      pal: {
+        skyTop: "#0c0a26", fog: "#3a1c5a", fogSun: "#5a3a8a", fogDen: 0.019, sunDir: [0.3, 0.75, 0.4], sunCol: "#7a8cff", sunK: 0.32,
+        skyAmb: "#5a3a9a", skyAmbK: 0.5, gndAmb: "#1a4a48", gndAmbK: 0.45, sun2: [0, 0, 0],
+        planet: [-0.4, 0.42, -1, 0.36], plCol: "#7a3aa0", plCol2: "#ff9ae0", stars: 1,
+        g1: "#2a4a48", g2: "#2c3a5a", top: "#3a5a50", r1: "#3a2f50", r2: "#2a2440", far: "#2a1a40",
+        dust: [0.5, 1, 0.8], torch: 0.6,
+        rip: 0, clouds: 0.25, wind: 0.6, fx: { bloom: 0.95, thr: 0.75, sat: 1.14, con: 1.08, vig: 0.34, tint: [1, 0.98, 1.04] },
+      },
+      rooms: [[0, 52, 11], [0, 12, 17], [-42, 14, 10], [42, 4, 10], [-28, -28, 10], [0, -46, 13], [30, 40, 5.5], [-56, 38, 5.5], [54, -26, 5.5]],
+      halls: [[0, 46, 0, 22, 7], [-12, 14, -36, 14, 6], [12, 10, 36, 6, 6], [-8, 0, -24, -22, 6], [0, -2, 0, -36, 6], [4, 40, 28, 40, 3], [-42, 14, -54, 34, 3], [42, 4, 52, -22, 3]],
+      start: [0, 54, Math.PI], beacons: [[5, 47], [-6, 17]],
+      pylons: [[-45, 14], [45, 3], [-31, -30]], barrier: [0, -22, 0, 7],
+      crystals: [[0, 34, 3], [-8, 8, 4], [10, 16, 3], [-40, 18, 3], [40, 0, 3], [-26, -24, 3], [0, -42, 3]],
+      rares: [[31, 41], [55, -27]], crate: [-57, 39],
+      groups: [
+        { id: "g1", x: 0, z: 10, trig: 13, t: { swarm: 3, spit: 1 } },
+        { id: "p0", x: -42, z: 14, t: { swarm: 3, spit: 1 } },
+        { id: "p1", x: 42, z: 4, t: { swarm: 2, fly: 2 } },
+        { id: "p2", x: -28, z: -28, t: { swarm: 3, spit: 1, fly: 1 } },
+        { id: "g5", x: 0, z: -44, trig: 13, t: { fly: 2, spit: 1, swarm: 2 }, nest: [7, -52] },
+        { id: "g6", x: 24, z: 8, trig: 9, t: { spit: 1, swarm: 2, fly: 1 } },
+        { id: "g7", x: -16, z: -12, trig: 8, t: { swarm: 3, spit: 1 } },
+      ],
+      piece: [0, -52],
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Giungla dei Funghi. Di notte i funghi si accendono: carino, finché non ti spara qualcosa.", "Attiva il faro, poi raggiungi la radura."] },
+        { t: "reach", x: 0, z: 12, r: 10, obj: "Raggiungi la radura", say: [] },
+        { t: "pylons", obj: "Attiva i piloni", say: ["Una barriera protegge la cella di fusione. La alimentano tre piloni: attivali con @act.", "Quando un pilone si carica, lo sciame se ne accorge. Difendi la posizione."] },
+        { t: "pick", obj: "Recupera la cella di fusione", say: ["La barriera è giù! La cella è proprio dietro."] },
+      ],
+    },
+    {
+      name: "Grotte di Ghiaccio", seed: 37, wallH: 13, terrace: false, cave: true, par: 360,
+      pal: {
+        skyTop: "#020610", fog: "#06121f", fogSun: "#0a1a2a", fogDen: 0.034, sunDir: [0.2, 0.9, 0.3], sunCol: "#4a6a9a", sunK: 0.22,
+        skyAmb: "#2a5070", skyAmbK: 0.42, gndAmb: "#0e2030", gndAmbK: 0.4, sun2: [0, 0, 0],
+        planet: [0, -1, 0, 0.01], plCol: "#000000", plCol2: "#000000", stars: 0,
+        g1: "#9ec8e0", g2: "#7aa8c8", top: "#8ab8d8", r1: "#3a5a78", r2: "#2a4462", far: "#10202e",
+        dust: [0.7, 0.9, 1], torch: 1.25,
+        rip: 0, gloss: 1, fx: { bloom: 0.8, thr: 0.8, sat: 1.05, con: 1.08, vig: 0.36, tint: [0.97, 1, 1.05] },
+      },
+      rooms: [[0, 54, 9], [0, 26, 12], [-24, 0, 13], [8, -22, 12], [0, -50, 13], [32, 24, 5.5], [-52, -6, 5.5], [38, -36, 5]],
+      halls: [[0, 48, 0, 30, 6], [0, 26, -22, 2, 6], [-24, 0, 6, -20, 6], [8, -22, 2, -46, 6], [0, 26, 30, 24, 3], [-24, 0, -50, -6, 3], [8, -22, 36, -34, 3]],
+      start: [0, 55, Math.PI], beacons: [[5, 50], [14, -18]],
+      drone: { wp: [[0, 46], [0, 30], [-5, 21], [-16, 8], [-24, 0], [-13, -6], [-3, -13], [7, -22], [6, -28], [4, -40], [0, -48]], cuts: { 2: 0, 5: 1, 8: 2 } },
+      ice: [[-11, 14, -22, -24], [-8, -10, 30, -20], [5, -34, -6, -24]],
+      crystals: [[4, 22, 3], [-28, 6, 3], [-20, -6, 2], [12, -18, 3], [-4, -52, 3]],
+      rares: [[33, 25], [39, -37]], crate: [-53, -6],
+      groups: [
+        { id: "g1", x: -4, z: 24, wp: 1, t: { swarm: 4 } },
+        { id: "g2", x: -16, z: 6, cut: 0, t: { swarm: 3, spit: 1 } },
+        { id: "g3", x: -24, z: -2, wp: 4, t: { armor: 1, swarm: 2 } },
+        { id: "g4", x: -2, z: -14, cut: 1, t: { swarm: 3, spit: 1 } },
+        { id: "g5", x: 8, z: -22, wp: 7, t: { armor: 1, spit: 1, swarm: 2 } },
+        { id: "g6", x: 4, z: -36, cut: 2, t: { swarm: 4, fly: 1 } },
+        { id: "g7", x: 0, z: -50, wp: 10, t: { armor: 1, swarm: 2 }, nest: [-7, -54] },
+      ],
+      piece: [0, -57],
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Grotte di Ghiaccio. Qui fa buio: ti ho acceso la torcia sul casco.", "Ho mandato giù un drone minatore: col laser apre i muri di ghiaccio."] },
+        { t: "escort", obj: "Scorta il drone", say: ["Il drone avanza solo se gli stai vicino. Se lo sciame lo rompe, perde tempo a ripartire: difendilo."] },
+        { t: "pick", obj: "Recupera l'antenna a fase", say: ["Il drone ha finito. L'antenna è in fondo alla caverna."] },
+      ],
+    },
+    {
+      name: "Rovine Antiche", seed: 53, wallH: 9, terrace: true, par: 360,
+      pal: {
+        skyTop: "#2a3470", fog: "#e8a070", fogSun: "#ffd090", fogDen: 0.0135, sunDir: [0.7, 0.3, 0.38], sunCol: "#ffc078", sunK: 1.1,
+        skyAmb: "#7a88c0", skyAmbK: 0.62, gndAmb: "#806048", gndAmbK: 0.42, sun2: [-0.5, 0.35, -0.8],
+        planet: [-0.55, 0.3, -1, 0.42], plCol: "#c05a3a", plCol2: "#ffd0a0", stars: 0.3,
+        g1: "#7a8a50", g2: "#8a7a50", top: "#9aa060", r1: "#c8a880", r2: "#a88a68", far: "#9a6a5a",
+        dust: [1, 0.9, 0.6], torch: 0,
+        rip: 0.4, clouds: 0.6, fx: { rays: 0.7, bloom: 0.55, thr: 1.0, sat: 1.1, con: 1.06, vig: 0.26, tint: [1.03, 1.01, 0.96] },
+      },
+      rooms: [[0, 54, 10], [0, 18, 18], [0, -38, 14], [-48, 30, 6], [48, -8, 6], [-42, -40, 5.5]],
+      halls: [[0, 48, 0, 30, 8], [0, 4, 0, -28, 7], [-12, 26, -46, 30, 3.2], [14, 12, 46, -8, 3.2], [0, -38, -40, -40, 3]],
+      start: [0, 55, Math.PI], beacons: [[5, 50], [13, 30]],
+      pads: [[-9, 25], [9, 25], [9, 11], [-9, 11]], padStart: [1, 1, 0, 0], tablet: [0, 31], door: [0, -2],
+      crystals: [[-3, 40, 3], [-12, 16, 4], [12, 18, 3], [-6, -30, 3], [4, -46, 2]],
+      rares: [[-49, 31], [-43, -41]], crate: [49, -8],
+      groups: [
+        { id: "g1", x: 0, z: 38, trig: 10, t: { swarm: 3, spit: 1 } },
+        { id: "g2", x: 0, z: 16, trig: 13, t: { armor: 1, fly: 2, swarm: 2 } },
+        { id: "g3", x: 0, z: -36, trig: 12, t: { armor: 1, spit: 2, fly: 2 }, nest: [8, -45] },
+        { id: "g4", x: 0, z: -16, trig: 7, t: { swarm: 4, fly: 1 } },
+        { id: "g5", x: -30, z: 28, trig: 9, t: { spit: 2, swarm: 2 } },
+        { id: "g6", x: 30, z: 2, trig: 9, t: { armor: 1, swarm: 2 } },
+      ],
+      piece: [0, -46],
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Rovine Antiche. Qualcuno ha costruito tutto questo, prima dello sciame.", "Il nucleo di rotta è chiuso nel santuario, oltre il cortile."] },
+        { t: "reach", x: 0, z: 18, r: 12, obj: "Raggiungi il cortile", say: [] },
+        { t: "puzzle", obj: "Accendi le quattro luci", say: ["La porta del santuario si apre con le quattro luci del cortile. Le pedane le accendono e spengono.", "C'è un'iscrizione vicino all'entrata: leggila con @act."] },
+        { t: "kill", g: "g3", obj: "Ripulisci il santuario", say: ["La porta è aperta! Dentro ci aspettano, però."] },
+        { t: "pick", obj: "Recupera il nucleo di rotta", say: ["Ultimo pezzo! Prendilo con @act."] },
+      ],
+    },
+    {
+      name: "Cratere dello Schianto", seed: 71, wallH: 10, terrace: true, boss: true, par: 300,
+      pal: {
+        skyTop: "#1a0a26", fog: "#7a2a40", fogSun: "#ff9a6a", fogDen: 0.015, sunDir: [0.55, 0.35, 0.5], sunCol: "#ff9a70", sunK: 1.0,
+        skyAmb: "#7a4a9a", skyAmbK: 0.5, gndAmb: "#5a2a2a", gndAmbK: 0.45, sun2: [-0.6, 0.3, -0.7],
+        planet: [0.1, 0.38, -1, 0.55], plCol: "#c04a2a", plCol2: "#ffc070", stars: 0.6,
+        g1: "#5a3a3a", g2: "#4a3038", top: "#6a4038", r1: "#4a2a30", r2: "#3a2028", far: "#5a2030",
+        dust: [1, 0.6, 0.4], torch: 0,
+        rip: 0.7, clouds: 0.35, lava: 1, fx: { rays: 0.45, bloom: 0.85, thr: 0.9, sat: 1.1, con: 1.08, vig: 0.32, tint: [1.03, 0.98, 0.97] },
+      },
+      rooms: [[0, 0, 26], [0, 26, 8]],
+      halls: [],
+      start: [0, 22, Math.PI], ship: [0, 31, Math.PI, false], beacons: [[8, 20]],
+      crystals: [[-14, 10, 2], [16, -8, 2]], rares: [], crate: null,
+      groups: [],
+      piece: null,
+      steps: [{ t: "boss", obj: "Sconfiggi la Madre dello Sciame", say: ["La navetta è pronta. Avvio i motori... aspetta. Qualcosa di grosso si muove sotto la sabbia.", "È la Madre dello Sciame! Colpisci le sacche luminose: il resto è corazza."] }],
+    },
+    {
+      // the open planet: five biomes around the wreck, the missions are places on the map;
+      // crystals, beacons, secrets and swarms are placed by owGenerate() when the zone is built
+      name: "Vesper", open: true, half: 180, chunks: 12, seed: 131, wallH: 13, terrace: true, par: 0,
+      pal: {
+        skyTop: "#3f5aa8", fog: "#f0b088", fogSun: "#ffe2b0", fogDen: 0.0095, sunDir: [-0.5, 0.42, 0.62], sunCol: "#ffd8a8", sunK: 1.1,
+        skyAmb: "#8a90c8", skyAmbK: 0.7, gndAmb: "#b07058", gndAmbK: 0.48, sun2: [0.62, 0.16, -0.75],
+        planet: [0.25, 0.26, -1, 0.3], plCol: "#3a7ab0", plCol2: "#a8f0f0", stars: 0,
+        g1: "#d9a184", g2: "#c88a78", top: "#e8b898", r1: "#b0705c", r2: "#8a5a58", far: "#a86a68",
+        dust: [1, 0.86, 0.7], torch: 0, rip: 0.6, clouds: 0.45, storms: false,
+        fx: { rays: 0.45, bloom: 0.6, thr: 1.0, sat: 1.08, con: 1.06, vig: 0.26, tint: [1.02, 1, 0.97] },
+      },
+      rooms: [], halls: [],
+      start: [4, 14, Math.PI], ship: [0, 0, 0.5, true], beacons: [], crystals: [], rares: [], crate: null, groups: [], piece: null,
+      sites: [{ z: 1, x: -112, zz: 38 }, { z: 2, x: 18, zz: -124 }, { z: 3, x: 110, zz: 72 }, { z: 4, x: 112, zz: -98 }],
+      steps: [{ t: "site", obj: "", say: [] }],
+    },
+    // ---------- Nerea, the planet of the tides: islands on a glowing sea ----------
+    // rooms are islands [x, z, r, height], halls are sandbars [x1, z1, x2, z2, width, height]: the tide covers them
+    {
+      name: "Isole delle Maree", sea: true, seq: 1, tide: { mid: 0.2, amp: 0.95, T: 44 }, seed: 211, wallH: 4, terrace: false, par: 420,
+      pal: {
+        skyTop: "#1a3a7a", fog: "#88c0d0", fogSun: "#ffd0a8", fogDen: 0.0105, sunDir: [0.62, 0.3, -0.55], sunCol: "#ffdcb0", sunK: 1.05,
+        skyAmb: "#8ab8dc", skyAmbK: 0.66, gndAmb: "#3a7a74", gndAmbK: 0.46, sun2: [-0.55, 0.22, 0.7],
+        planet: [-0.35, 0.33, -1, 0.62], plCol: "#e0a0c8", plCol2: "#fff0f8", stars: 0.15,
+        g1: "#ecd8ae", g2: "#c8b088", top: "#5aa86a", r1: "#6a6878", r2: "#4a4858", far: "#4a7080", bed: "#2a6670",
+        dust: [0.85, 0.97, 1], torch: 0, rip: 0.9, clouds: 0.55, wind: 1.15,
+        fx: { rays: 0.5, bloom: 0.7, thr: 0.95, sat: 1.12, con: 1.05, vig: 0.26, tint: [0.98, 1.01, 1.03] },
+      },
+      rooms: [[0, 50, 13, 2.4], [-34, 16, 11, 2.6], [32, 10, 12, 2.8], [0, -16, 13, 2.5], [-32, -44, 10, 2.6], [34, -46, 10, 2.6], [-56, 46, 5, 1.9], [56, 40, 5, 1.9], [0, -62, 5.5, 1.9]],
+      halls: [[-5, 41, -27, 23, 6.5, 0], [5, 41, 25, 17, 6.5, 0], [-27, 8, -8, -8, 6.5, 0], [24, 2, 8, -8, 6.5, 0], [-8, -26, -25, -38, 6, 0], [8, -26, 27, -40, 6, 0],
+        [-40, 24, -52, 42, 3.5, 0.1], [38, 19, 52, 36, 3.5, 0.1], [0, -29, 0, -57, 3.5, 0.1]],
+      start: [0, 47, Math.PI], ship: [6, 55, 0.5, false], beacons: [[-5, 44], [6, -12]],
+      shells: [[-17, 0, 0.8], [16, -3, -0.8], [18, -33, 2.4]],
+      crystals: [[0, 38, 3], [-34, 12, 3], [-38, 22, 2], [32, 6, 3], [28, 16, 2], [-6, -18, 3], [-30, -46, 3], [34, -50, 3], [-16, 32, 2]],
+      rares: [[-56, 47], [0, -63]], crate: [57, 41],
+      groups: [
+        { id: "g1", x: 15, z: 29, trig: 9, t: { crab: 2 } },
+        { id: "g2", x: -34, z: 16, trig: 12, t: { crab: 3, eel: 1 } },
+        { id: "g3", x: 32, z: 10, trig: 12, t: { crab: 2, jelly: 2 } },
+        { id: "g4", x: 0, z: -16, trig: 12, t: { crab: 3, jelly: 1 } },
+        { id: "g5", x: -32, z: -44, trig: 11, t: { crab: 3, jelly: 2 } },
+        { id: "g6", x: 34, z: -46, trig: 11, t: { crab: 2, eel: 1, jelly: 1 } },
+        { id: "s0", x: -17, z: 0, t: { eel: 2 } },
+        { id: "s1", x: 16, z: -3, t: { eel: 1, crab: 2 } },
+        { id: "s2", x: 18, z: -33, t: { eel: 2, jelly: 1 } },
+      ],
+      piece: null,
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Qui ORA. Benvenuto su Nerea, il pianeta delle maree. Il salto da Vesper ha prosciugato la cella di fusione: la navetta non riparte.", "Attiva il faro qui vicino: salva il viaggio anche su questo pianeta."] },
+        { t: "reach", x: 0, z: -16, r: 10, obj: "Raggiungi l'isola centrale", say: ["Le isole sono unite da banchi di sabbia. Con l'alta marea l'acqua li copre: si cammina piano, e dove è profonda la corrente fa male.", "In alto a sinistra vedi la marea. Se sale, aspetta sull'isola che riscenda."] },
+        { t: "beacon", b: 1, obj: "Attiva il faro dell'isola", say: ["Ecco l'isola centrale. C'è un faro: attivalo."] },
+        { t: "shells", obj: "Apri le conchiglie giganti", say: ["Le conchiglie giganti custodiscono perle piene di energia di marea: tre perle fanno una cella nuova.", "Stanno sui banchi di sabbia e si aprono solo con la bassa marea, quando escono dall'acqua. Te le segno sulla bussola."] },
+        { t: "home", obj: "Torna alla navetta", say: ["Tre perle! Torna alla navetta: le monto nel motore."] },
+      ],
+    },
+    {
+      // the atoll: a ring of sand around a deep lagoon, four rocks that stay dry, the beach with the ship to the south
+      name: "Laguna del Leviatano", sea: true, seq: 2, last: true, lev: true, tide: { mid: 0.05, amp: 0.55, T: 38 }, seed: 233, wallH: 4, terrace: false, par: 360,
+      pal: {
+        skyTop: "#241a5a", fog: "#a088c0", fogSun: "#ffb890", fogDen: 0.0115, sunDir: [0.3, 0.22, -0.8], sunCol: "#ffb890", sunK: 0.95,
+        skyAmb: "#9a90d0", skyAmbK: 0.62, gndAmb: "#3a5a74", gndAmbK: 0.46, sun2: [-0.6, 0.25, 0.6],
+        planet: [0.4, 0.36, -1, 0.75], plCol: "#e0a0c8", plCol2: "#fff0f8", stars: 0.45,
+        g1: "#e4cca8", g2: "#b89c80", top: "#5a9a70", r1: "#5a5870", r2: "#3e3c50", far: "#3a4a6a", bed: "#1e4a62",
+        dust: [0.9, 0.9, 1], torch: 0, rip: 0.9, clouds: 0.5, wind: 1.3,
+        fx: { rays: 0.55, bloom: 0.8, thr: 0.9, sat: 1.12, con: 1.06, vig: 0.3, tint: [1.0, 0.99, 1.04] },
+      },
+      rooms: [[0, 41, 8, 1.8], [16.3, 16.3, 3.6, 2.4], [-16.3, 16.3, 3.6, 2.4], [-16.3, -16.3, 3.6, 2.4], [16.3, -16.3, 3.6, 2.4]],
+      halls: [[0, 34, 0, 23, 7, 0.5]].concat([0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = (k / 8) * TAU + TAU / 16, b = ((k + 1) / 8) * TAU + TAU / 16; return [Math.sin(a) * 23.5, Math.cos(a) * 23.5, Math.sin(b) * 23.5, Math.cos(b) * 23.5, 7, 0.5]; })),
+      start: [0, 39, Math.PI], ship: [-5.5, 44.5, Math.PI * 0.8, false], beacons: [[6, 37]],
+      crystals: [[-17, 17, 2], [17, -17, 2], [-22, -4, 2]], rares: [], crate: null,
+      groups: [], piece: null,
+      steps: [{ t: "lev", obj: "Sconfiggi il Leviatano delle Maree", say: ["Il motore ronza, le perle tengono. Ma qualcosa di enorme si muove nella laguna…", "È il Leviatano delle Maree! Le branchie sul collo brillano: colpisci quelle, il resto è corazza."] }],
+    },
+    // ---------- Brontea, the planet of the storms: metal plateaus under endless lightning ----------
+    // storm: the seconds between two strikes near the astronaut; rods [x, z]: lightning rods; shelters [x, z, yaw]: metal canopies
+    {
+      name: "Altopiani di Ferro", seq: 1, storm: { T: [2.2, 3.4] }, seed: 307, wallH: 8, terrace: true, par: 420,
+      pal: {
+        skyTop: "#14142e", fog: "#4a5070", fogSun: "#8a90c0", fogDen: 0.0125, sunDir: [-0.4, 0.42, -0.6], sunCol: "#c0c8ff", sunK: 0.95,
+        skyAmb: "#6a70a0", skyAmbK: 0.74, gndAmb: "#4a4256", gndAmbK: 0.5, sun2: [0.6, 0.3, 0.6],
+        planet: [0.45, 0.4, -1, 0.5], plCol: "#7a8ad0", plCol2: "#e0e8ff", stars: 0.25,
+        g1: "#5a5c66", g2: "#6a6460", top: "#4a5a6a", r1: "#4a4c58", r2: "#363844", far: "#2a2c40",
+        dust: [0.7, 0.85, 1], torch: 0, rip: 0.2, clouds: 1.0, wind: 1.4,
+        fx: { rays: 0.25, bloom: 0.85, thr: 0.85, sat: 1.05, con: 1.1, vig: 0.34, tint: [0.97, 0.99, 1.06] },
+      },
+      rooms: [[0, 54, 10], [0, 20, 14], [-40, 10, 11], [40, 4, 11], [0, -30, 14], [0, -62, 9], [-46, -38, 5], [46, -40, 5]],
+      halls: [[0, 46, 0, 30, 7], [-12, 18, -32, 12, 6], [12, 18, 32, 6, 6], [0, 8, 0, -18, 7], [-36, 0, -46, -34, 3.2], [36, -6, 46, -36, 3.2], [0, -42, 0, -55, 6]],
+      start: [0, 56, Math.PI], ship: [6, 60, 0.4, false], beacons: [[-5, 50], [6, -24]],
+      rods: [[-44, 10], [44, 3], [0, -64]],
+      shelters: [[0, 36, 0], [-24, 15, 1.2], [24, 11, -1.2], [-8, 22, 0.3], [0, -6, 0], [-40, 2, 0.5], [40, -4, -0.5], [0, -44, 0], [6, -32, 0.8]],
+      crystals: [[0, 42, 3], [-8, 14, 3], [10, 26, 2], [-40, 14, 3], [40, 8, 3], [-6, -32, 3], [8, -28, 2], [0, -58, 3]],
+      rares: [[-47, -39], [47, -41]], crate: [-46, -36],
+      groups: [
+        { id: "g1", x: 0, z: 22, trig: 11, t: { spark: 3, beetle: 1 } },
+        { id: "g2", x: -36, z: 10, trig: 10, t: { beetle: 2, spark: 2 } },
+        { id: "g3", x: 36, z: 4, trig: 10, t: { spark: 4 } },
+        { id: "g4", x: 0, z: -28, trig: 12, t: { beetle: 2, spark: 3 } },
+        { id: "r0", x: -44, z: 10, t: { spark: 3, beetle: 1 } },
+        { id: "r1", x: 44, z: 3, t: { spark: 2, beetle: 2 } },
+        { id: "r2", x: 0, z: -64, t: { spark: 4, beetle: 2 } },
+      ],
+      piece: null,
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Qui ORA. Benvenuto su Brontea, il pianeta delle tempeste. Il salto da Nerea ha scaricato le perle: ci serve energia nuova.", "Qui l'energia non manca: cade dal cielo. Attiva il faro qui vicino."] },
+        { t: "reach", x: 0, z: 20, r: 11, obj: "Raggiungi l'altopiano", say: ["I fulmini cadono di continuo. Dove sta per cadere, il terreno si illumina: spostati, o usa lo scatto.", "Sotto le tettoie di metallo i fulmini non arrivano. E colpiscono anche le creature: attirale lì sotto!"] },
+        { t: "rods", obj: "Carica i parafulmini", say: ["Ci sono tre parafulmini sugli altopiani. Accendili con @act: attirano i fulmini e caricano le celle della navetta.", "Mentre si caricano resta vicino, e tieni lontane le creature: la luce le attira."] },
+        { t: "home", obj: "Torna alla navetta", say: ["Tre celle piene! Torna alla navetta: le collego al motore."] },
+      ],
+    },
+    {
+      // the eye of the storm: a round plateau with four rods and two canopies, the ship on a ledge to the south
+      name: "Occhio del Ciclone", seq: 2, last: true, nembo: true, storm: { T: [5, 7] }, seed: 331, wallH: 9, terrace: true, par: 360,
+      pal: {
+        skyTop: "#100c24", fog: "#3a3458", fogSun: "#9a7ac8", fogDen: 0.0135, sunDir: [0.2, 0.5, -0.8], sunCol: "#c8b0ff", sunK: 0.75,
+        skyAmb: "#6a609a", skyAmbK: 0.72, gndAmb: "#463a56", gndAmbK: 0.5, sun2: [-0.6, 0.3, 0.6],
+        planet: [-0.4, 0.45, -1, 0.6], plCol: "#7a8ad0", plCol2: "#e0e8ff", stars: 0.2,
+        g1: "#565260", g2: "#625a5c", top: "#4a4e66", r1: "#45434f", r2: "#33313d", far: "#26223a",
+        dust: [0.75, 0.8, 1], torch: 0, rip: 0.2, clouds: 1.0, wind: 1.6,
+        fx: { rays: 0.2, bloom: 0.9, thr: 0.82, sat: 1.05, con: 1.12, vig: 0.38, tint: [0.98, 0.97, 1.07] },
+      },
+      rooms: [[0, 0, 23], [0, 38, 8]],
+      halls: [[0, 32, 0, 18, 7]],
+      start: [0, 40, Math.PI], ship: [-5, 43, Math.PI * 0.8, false], beacons: [[6, 36]],
+      rods: [[15, 4], [-15, 4], [8, -14], [-8, -14]],
+      shelters: [[0, 12, 0], [0, -6, 0]],
+      crystals: [[-18, -8, 2], [18, -8, 2], [0, 18, 2]], rares: [], crate: null,
+      groups: [], piece: null,
+      steps: [{ t: "nembo", obj: "Sconfiggi il Nembo", say: ["Le celle sono cariche, ma il cielo sopra di noi si sta chiudendo…", "È il Nembo, la tempesta viva! La nuvola assorbe i colpi. Accendi un parafulmine e resta vicino: il suo fulmine tornerà contro di lui e scoprirà i nuclei."] }],
+    },
+    // ---------- Limora, the planet of the swamps: mud islands, toxic gas, a mask that runs out ----------
+    // a sea that does not move (tide amp tiny) coloured as mud; gas [x, z, r]: clouds that stay; pods [x, z]: air pods;
+    // bulbs [x, z]: the miasma bulbs to destroy
+    {
+      name: "Paludi di Spore", sea: true, swamp: true, seq: 1, tide: { mid: 0.1, amp: 0.08, T: 50 }, seed: 401, wallH: 4, terrace: false, par: 440,
+      pal: {
+        skyTop: "#2a3a22", fog: "#7a8a52", fogSun: "#d8d080", fogDen: 0.012, sunDir: [0.5, 0.35, -0.6], sunCol: "#e8e0a0", sunK: 0.95,
+        skyAmb: "#8a9a6a", skyAmbK: 0.66, gndAmb: "#4a5a2a", gndAmbK: 0.48, sun2: [-0.6, 0.25, 0.6],
+        planet: [-0.4, 0.38, -1, 0.55], plCol: "#c8d080", plCol2: "#fff8d0", stars: 0.05,
+        g1: "#5a5030", g2: "#4a4428", top: "#5a7a2a", r1: "#5a5a48", r2: "#44443a", far: "#4a5a3a", bed: "#2a2a14",
+        dust: [0.8, 1, 0.4], torch: 0, rip: 0.3, clouds: 0.8, wind: 0.8,
+        fx: { rays: 0.6, bloom: 0.7, thr: 0.92, sat: 1.05, con: 1.06, vig: 0.32, tint: [1.0, 1.03, 0.94] },
+      },
+      rooms: [[0, 52, 11, 2.2], [-30, 22, 10, 2.4], [30, 20, 10, 2.4], [0, 0, 12, 2.6], [-34, -26, 10, 2.4], [32, -30, 10, 2.4], [0, -56, 10, 2.4], [-56, 40, 5, 1.9], [56, -6, 5, 1.9]],
+      halls: [[-6, 44, -24, 28, 6, 0], [6, 44, 24, 26, 6, 0], [-24, 16, -8, 6, 6, 0], [24, 14, 8, 6, 6, 0], [-8, -8, -28, -20, 6, 0], [8, -8, 26, -24, 6, 0], [-26, -34, -6, -50, 6, 0], [26, -38, 6, -50, 6, 0],
+        [-38, 26, -52, 38, 3.5, 0.1], [36, 14, 52, -4, 3.5, 0.1]],
+      start: [0, 50, Math.PI], ship: [6, 58, 0.4, false], beacons: [[-5, 46], [6, -4]],
+      pods: [[4, 40], [-26, 26], [26, 16], [-6, 4], [-30, -22], [28, -26], [5, -52], [-12, 46], [8, -10]],
+      gas: [[-16, 36, 6], [16, 34, 6], [-18, -12, 7], [18, -14, 7], [-16, -44, 6], [16, -44, 6], [-46, 32, 5], [46, 6, 5]],
+      bulbs: [[-35, -28], [33, -32], [0, -59]],
+      crystals: [[0, 40, 3], [-30, 18, 3], [30, 24, 3], [-6, -4, 3], [6, 6, 2], [-34, -22, 3], [32, -26, 3], [0, -50, 3]],
+      rares: [[-56, 41], [56, -7]], crate: [57, -5],
+      groups: [
+        { id: "g1", x: -30, z: 22, trig: 10, t: { toad: 2, plant: 2 } },
+        { id: "g2", x: 30, z: 20, trig: 10, t: { toad: 3, plant: 1 } },
+        { id: "g3", x: 0, z: 0, trig: 11, t: { plant: 3, toad: 2 } },
+        { id: "b0", x: -35, z: -28, trig: 13, t: { toad: 2, plant: 2 } },
+        { id: "b1", x: 33, z: -32, trig: 13, t: { toad: 3, plant: 1 } },
+        { id: "b2", x: 0, z: -59, trig: 13, t: { toad: 3, plant: 2 } },
+      ],
+      piece: null,
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Qui ORA. Benvenuto su Limora, il pianeta delle paludi. Il salto da Brontea ha bruciato i filtri dell'aria: senza maschera qui non si respira.", "Attiva il faro qui vicino: ricarica anche la maschera."] },
+        { t: "reach", x: 0, z: 0, r: 11, obj: "Raggiungi l'isola centrale", say: ["La maschera si consuma piano, e in fretta nel gas verde. In alto a sinistra vedi quanto filtro resta.", "Le piante con la bolla d'aria la ricaricano: passaci accanto. Poi ricrescono."] },
+        { t: "beacon", b: 1, obj: "Attiva il faro dell'isola", say: ["Ecco l'isola centrale. Attiva il faro."] },
+        { t: "bulbs", obj: "Distruggi i bulbi del miasma", say: ["Il gas viene da tre bulbi enormi, a sud. Distruggili: dentro c'è un gas che la navetta può bruciare come carburante.", "Te li segno sulla bussola. Attento, li difendono."] },
+        { t: "home", obj: "Torna alla navetta", say: ["Tre bulbi giù, e il serbatoio è pieno di gas! Torna alla navetta."] },
+      ],
+    },
+    {
+      // the heart of the mud: a ring of mud around a deep pool, where the Gorgo lives; the ship on the beach to the south
+      name: "Cuore del Fango", sea: true, swamp: true, seq: 2, last: true, gorgo: true, tide: { mid: 0.05, amp: 0.06, T: 50 }, seed: 433, wallH: 4, terrace: false, par: 360,
+      pal: {
+        skyTop: "#22301c", fog: "#6e7e46", fogSun: "#d8c070", fogDen: 0.0125, sunDir: [0.3, 0.3, -0.8], sunCol: "#e8d090", sunK: 0.9,
+        skyAmb: "#7a8a5a", skyAmbK: 0.64, gndAmb: "#4a5228", gndAmbK: 0.48, sun2: [-0.6, 0.25, 0.6],
+        planet: [0.4, 0.36, -1, 0.6], plCol: "#c8d080", plCol2: "#fff8d0", stars: 0.1,
+        g1: "#564c2e", g2: "#463f26", top: "#56722a", r1: "#54544a", r2: "#40403a", far: "#40502e", bed: "#262612",
+        dust: [0.8, 1, 0.4], torch: 0, rip: 0.3, clouds: 0.85, wind: 0.9,
+        fx: { rays: 0.5, bloom: 0.75, thr: 0.9, sat: 1.05, con: 1.08, vig: 0.36, tint: [1.0, 1.02, 0.93] },
+      },
+      rooms: [[0, 37, 8, 1.8], [14.8, 14.8, 3.6, 2.2], [-14.8, 14.8, 3.6, 2.2], [-14.8, -14.8, 3.6, 2.2], [14.8, -14.8, 3.6, 2.2]],
+      halls: [[0, 31, 0, 21, 7, 0.45]].concat([0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = (k / 8) * TAU + TAU / 16, b = ((k + 1) / 8) * TAU + TAU / 16; return [Math.sin(a) * 21, Math.cos(a) * 21, Math.sin(b) * 21, Math.cos(b) * 21, 7, 0.45]; })),
+      start: [0, 35, Math.PI], ship: [-5, 39, Math.PI * 0.8, false], beacons: [[6, 34]],
+      pods: [[0, 22], [-21, 0], [21, 0], [0, -21]],
+      crystals: [[-15, 15, 2], [15, -15, 2], [-20, -6, 2]], rares: [], crate: null,
+      groups: [], piece: null,
+      steps: [{ t: "gorgo", obj: "Sconfiggi il Gorgo", say: ["Il serbatoio è pieno, ma il fango in mezzo alla palude ribolle…", "È il Gorgo, il signore del fango! Sulla gobba ha tre sacche di gas che brillano: colpisci quelle."] }],
+    },
+    // ---------- Zefira, the planet of the winds: islands floating in the sky, the void under them, gusts ----------
+    // rooms [x, z, r, top]: the islands, each at its own height; halls [x1, z1, x2, z2, w, h1, h2]: stone bridges from one height to the other;
+    // vents [x, z, tx, tz]: the wind currents that carry the astronaut from one island to another; anchors [x, z]: the sky anchors
+    {
+      name: "Arcipelago dei Venti", sky: true, seq: 1, seed: 503, wallH: 4, terrace: false, par: 460, gusts: true,
+      pal: {
+        skyTop: "#3a78c8", fog: "#c8dcf0", fogSun: "#ffe8c0", fogDen: 0.0115, sunDir: [0.5, 0.55, -0.6], sunCol: "#fff0d0", sunK: 1.1,
+        skyAmb: "#a8c8f0", skyAmbK: 0.72, gndAmb: "#8a90a0", gndAmbK: 0.5, sun2: [-0.6, 0.3, 0.6],
+        planet: [0.55, 0.75, -1, 0.11], plCol: "#f0d0e8", plCol2: "#fff8f0", stars: 0.0,
+        g1: "#6aa84a", g2: "#5a9a44", top: "#9ac85a", r1: "#a89a8a", r2: "#7a6e66", far: "#9aa8c0", bed: "#5a5a6a",
+        dust: [0.95, 1, 1], torch: 0, rip: 0, clouds: 1, wind: 1.6,
+        fx: { rays: 0.8, bloom: 0.6, thr: 0.92, sat: 1.08, con: 1.04, vig: 0.26, tint: [1.0, 1.0, 1.03] },
+      },
+      rooms: [[0, 50, 11, 0], [-30, 26, 9, 2.5], [30, 24, 9, 1.5], [0, 0, 12, 5], [-34, -28, 9, 7], [32, -30, 9, 6], [0, -56, 10, 9], [-58, 42, 5, 4], [58, -2, 5, 5]],
+      halls: [[-7, 43, -24, 31, 4, 0, 2.5], [7, 43, 24, 30, 4, 0, 1.5], [-24, 20, -9, 7, 3.5, 2.5, 5], [9, -7, 26, -24, 3.5, 5, 6], [28, -37, 7, -50, 3.5, 6, 9]],
+      vents: [[28, 18, 5, 8], [9, 3, 28, 28], [-7, -5, -30, -24], [-37, -32, -4, 5], [-35, 29, -57, 42], [-60, 44, -28, 23], [34, 20, 57, -1], [60, -4, 32, 27], [5, -61, -3, 44]],
+      start: [0, 48, Math.PI], ship: [5, 57, 0.4, false], beacons: [[-5, 46], [5, -5]],
+      anchors: [[-34, -29], [32, -31], [0, -58]],
+      crystals: [[0, 40, 3], [-30, 22, 3], [30, 28, 3], [-6, 4, 3], [6, 8, 2], [-31, -24, 3], [29, -27, 3], [4, -51, 3]],
+      rares: [[-58, 41], [57, -2]], crate: [59, 1],
+      groups: [
+        { id: "g1", x: -30, z: 26, trig: 10, t: { ray: 2 } },
+        { id: "g2", x: 30, z: 24, trig: 10, t: { puffer: 2 } },
+        { id: "g3", x: 0, z: 0, trig: 11, t: { ray: 2, puffer: 1 } },
+        { id: "a0", x: -34, z: -28, trig: 11, t: { puffer: 2, ray: 1 } },
+        { id: "a1", x: 32, z: -30, trig: 11, t: { ray: 2, puffer: 1 } },
+        { id: "a2", x: 0, z: -56, trig: 11, t: { puffer: 2, ray: 2 } },
+      ],
+      piece: null,
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Qui ORA. Benvenuto su Zefira, il pianeta dei venti. Le isole galleggiano nel cielo, e sotto c'è solo il vuoto: occhio ai bordi!", "Attiva il faro qui vicino."] },
+        { t: "reach", x: 0, z: 0, r: 11, obj: "Raggiungi l'isola centrale", say: ["Le isole sono legate da ponti di pietra e da correnti d'aria. Sali sulla bocca del vento e la corrente ti porta su un'altra isola.", "Ogni tanto arriva una raffica: ti spinge verso il bordo. Cammina controvento, o riparati dietro una roccia o un albero."] },
+        { t: "beacon", b: 1, obj: "Attiva il faro dell'isola", say: ["Ecco l'isola centrale. Attiva il faro."] },
+        { t: "anchors", obj: "Riaccendi le ancore del cielo", say: ["Le isole stanno andando alla deriva: tre ancore del cielo le tenevano ferme, e si sono spente.", "Le difendono i vortici dei soffioni: libera ogni ancora e riaccendila con @act. Te le segno sulla bussola."] },
+        { t: "home", obj: "Torna alla navetta", say: ["Tre ancore accese: le isole stanno ferme e il vento si calma. Le celle si sono caricate con la corrente! Torna alla navetta: la bocca del vento più a sud ti riporta dritto all'isola di partenza."] },
+      ],
+    },
+    {
+      // the eye of the cyclone: one great round island where the Velara hunts, the ship on a small island to the north
+      name: "Occhio del Ciclone", sky: true, seq: 2, last: true, velara: true, seed: 541, wallH: 4, terrace: false, par: 380,
+      pal: {
+        skyTop: "#4a5ab8", fog: "#d0c8e8", fogSun: "#ffd8b0", fogDen: 0.009, sunDir: [0.3, 0.45, -0.8], sunCol: "#ffe0c0", sunK: 1.05,
+        skyAmb: "#b0b8e8", skyAmbK: 0.7, gndAmb: "#8a88a8", gndAmbK: 0.5, sun2: [-0.6, 0.3, 0.6],
+        planet: [-0.5, 0.7, -1, 0.12], plCol: "#f0d0e8", plCol2: "#fff8f0", stars: 0.05,
+        g1: "#6a9a5a", g2: "#5a8a4e", top: "#98b868", r1: "#a898a0", r2: "#786a76", far: "#a8a0c8", bed: "#5a5a6a",
+        dust: [0.95, 0.95, 1], torch: 0, rip: 0, clouds: 1, wind: 1.9,
+        fx: { rays: 0.7, bloom: 0.65, thr: 0.9, sat: 1.08, con: 1.06, vig: 0.3, tint: [1.0, 0.99, 1.04] },
+      },
+      rooms: [[0, 0, 24, 0], [0, 40, 7, 0]],
+      halls: [[0, 34, 0, 22, 5, 0, 0]],
+      vents: [], anchors: [], pillars: [[13, 0], [-13, 0], [0, 13], [0, -13]],
+      start: [1.5, 36.5, Math.PI], ship: [-4, 42, Math.PI * 0.8, false], beacons: [[4.5, 39]],
+      crystals: [[-10, 10, 2], [10, -10, 2], [-14, -8, 2]], rares: [], crate: null,
+      groups: [], piece: null,
+      steps: [{ t: "velara", obj: "Sconfiggi la Velàra", say: ["Le celle sono piene, ma qualcosa di enorme vola fra le nuvole…", "È la Velàra, la regina dei venti! Ha tre lanterne, in punta alle ali e sulla coda: colpisci quelle."] }],
+    },
+  ];
+  const OWI = 5; // the open planet (the zones after it are on Nerea)
+  const NEI = 6; // the first zone of Nerea
+  // every planet of the adventure, in order. A new planet needs its line here: its zones (in the order of the
+  // world picker; after Vesper they are played in a row, flagged seq: 1, 2… and last: true), the kit of upgrades
+  // [damage, rate, health, grenades] for a start straight from one of them, the words at the end of each zone
+  // (done) and the farewell when the planet is left (bye)
+  const PLANETS = [
+    { name: "Vesper", sub: "", col: "var(--gold)", zones: [0, 1, 2, 3, 5, 4], kit: { 0: [0, 0, 0, 0], 1: [1, 0, 1, 0], 2: [1, 0, 1, 0], 3: [1, 1, 1, 0], 5: [1, 1, 1, 0], 4: [2, 1, 2, 1] },
+      bye: { h3: "MISSIONE COMPIUTA", h2: "ADDIO, VESPER", text: "La navetta si stacca dalla sabbia rossa e punta le stelle. ORA: «Rotta impostata. E grazie: da sola non ce l'avrei fatta… Un momento: il salto ha bruciato più energia del previsto. Scendo sul pianeta più vicino: Nerea, il pianeta delle maree.»" } },
+    { name: "Nerea", sub: "il pianeta delle maree", col: "#7ef0ff", zones: [6, 7], kit: { 6: [1, 0, 1, 0], 7: [2, 1, 2, 1] },
+      done: { 6: "Hai raccolto le tre perle di marea. ORA: «La cella è carica. Accendo i motori… ma la laguna laggiù si sta agitando.»" },
+      bye: { h3: "NEREA LIBERATA", h2: "ADDIO, NEREA", text: "La navetta si alza sopra la laguna che torna calma. ORA: «Perle a bordo, motori al massimo. Il prossimo segnale viene da Brontea, un pianeta di tempeste. Reggiti forte.»" } },
+    { name: "Brontea", sub: "il pianeta delle tempeste", col: "#b8a8ff", zones: [8, 9], kit: { 8: [2, 1, 2, 1], 9: [2, 2, 2, 1] },
+      done: { 8: "Hai riempito le tre celle con i fulmini. ORA: «Motore carico. Però sopra di noi le nuvole girano in tondo… e ci guardano.»" },
+      bye: { h3: "BRONTEA SERENA", h2: "ADDIO, BRONTEA", text: "La navetta buca le ultime nuvole e il cielo di Brontea, per la prima volta, è limpido. ORA: «Celle piene, rotta libera. Il prossimo segnale arriva da Limora, un pianeta di paludi. Dicono che l'aria laggiù non sia proprio respirabile…»" } },
+    { name: "Limora", sub: "il pianeta delle paludi", col: "#b8e060", zones: [10, 11], kit: { 10: [2, 2, 2, 1], 11: [3, 2, 3, 2] },
+      done: { 10: "Hai distrutto i tre bulbi del miasma e riempito il serbatoio di gas. ORA: «Si parte… anzi no. Il fango laggiù si sta muovendo.»" },
+      bye: { h3: "LIMORA RESPIRA", h2: "ADDIO, LIMORA", text: "La navetta si stacca dal fango e sale sopra le nuvole verdi, che si stanno già diradando. ORA: «Serbatoio pieno, filtri nuovi. Il prossimo segnale viene dall'alto: isole che volano nel cielo, dicono. Tieniti stretto il jet-pack.»" } },
+    { name: "Zefira", sub: "il pianeta dei venti", col: "#9ad8ff", zones: [12, 13], kit: { 12: [3, 2, 3, 2], 13: [3, 3, 3, 2] },
+      done: { 12: "Hai riacceso le tre ancore del cielo e le celle si sono caricate col vento. ORA: «Pronta al decollo… aspetta. Lassù, fra le nuvole, si muove qualcosa di enorme.»" },
+      bye: { h3: "ZEFIRA È CALMA", h2: "ADDIO, ZEFIRA", text: "La navetta si lascia portare dall'ultima corrente e sale oltre le nuvole, con le isole che diventano puntini sotto di noi. ORA: «Cinque pianeti! Il prossimo segnale… lo cerchiamo insieme, quando vuoi tu.»" } },
+  ];
+  const planetOf = (z) => PLANETS.find((pl) => pl.zones.includes(z));
+  // the biomes of the open planet: each borrows the look (rocks, plants, colours) of a mission zone
+  const BIO = [{ z: 0, x: 0, zz: 0, r: 100 }, { z: 1, x: -112, zz: 38, r: 72 }, { z: 2, x: 18, zz: -124, r: 72 }, { z: 3, x: 110, zz: 72, r: 72 }, { z: 4, x: 112, zz: -98, r: 64 }];
+  const BW = [0, 0, 0, 0, 0];
+  function bioW(x, z, out = BW) {
+    let t = 0;
+    for (let k = 0; k < 5; k++) {
+      const b = BIO[k], d = Math.hypot(x - b.x, z - b.zz) / b.r, j = 0.75 + 0.5 * fbm(x * 0.025, z * 0.025, 300 + k * 17);
+      out[k] = Math.exp(-d * d * 2.2) * j + (k === 0 ? 0.04 : 0); t += out[k];
+    }
+    for (let k = 0; k < 5; k++) out[k] /= t;
+    return out;
+  }
+  function bioAt(x, z) { bioW(x, z); let bk = 0; for (let k = 1; k < 5; k++) if (BW[k] > BW[bk]) bk = k; return bk; }
+

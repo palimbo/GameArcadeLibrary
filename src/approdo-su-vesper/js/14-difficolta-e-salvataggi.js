@@ -1,0 +1,33 @@
+  // =====================================================================
+  // 7. Difficulty, upgrades, saved progress
+  // =====================================================================
+  const DIFFICULTIES = {
+    facile: { label: "FACILE", color: "#7ee0a0", desc: "nemici più deboli e meno numerosi, mira molto assistita, 5 riserve", ehp: 0.7, edmg: 0.55, count: 0.7, assist: 0.22, tassist: 0.6, lives: 5, mul: 1 },
+    normale: { label: "NORMALE", color: "#7ef0d8", desc: "3 riserve, un po' di mira assistita", ehp: 1, edmg: 1, count: 1, assist: 0.1, tassist: 0.45, lives: 3, mul: 1.25 },
+    difficile: { label: "DIFFICILE", color: "#ff6a5a", desc: "nemici tosti e numerosi, quasi nessun aiuto, 2 riserve", ehp: 1.35, edmg: 1.4, count: 1.35, assist: 0, tassist: 0.3, lives: 2, mul: 1.5 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "vesp-difficulty", SAVE_KEY = "vesp-save";
+  const bestKey = (id) => `vesp-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+  const UPG = [
+    { id: "dmg", name: "Danno", desc: "colpi più forti", max: 3, cost: [12, 24, 40] },
+    { id: "rate", name: "Cadenza", desc: "spari più rapidi, meno calore", max: 3, cost: [12, 24, 40] },
+    { id: "hp", name: "Salute", desc: "+25 di salute massima", max: 3, cost: [10, 22, 36] },
+    { id: "gren", name: "Granate", desc: "+1 granata, scoppio più ampio", max: 2, cost: [14, 30] },
+    { id: "sh", name: "Scudo", desc: "uno scudo che si ricarica", max: 2, cost: [18, 36] },
+  ];
+  let up = { dmg: 0, rate: 0, hp: 0, gren: 0, sh: 0 };
+  const boltDmg = () => 10 * (1 + 0.32 * up.dmg);
+  const fireInt = () => 1 / (6.5 + 1.6 * up.rate);
+  const heatPer = () => 0.072 * (1 - 0.13 * up.rate);
+  // the base helps everywhere: greenhouses give health, a store one more grenade, the workbench cheaper upgrades, the radar shows the secrets
+  const baseN = (id) => (OW.base || []).filter((o) => o.t === id).length;
+  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0) + (era() >= 4 ? 15 : 0);
+  const grenMax = () => 3 + up.gren + (baseN("store") ? 1 : 0);
+  const upCost = (u, lv) => Math.ceil(u.cost[lv] * (baseN("bench") ? 0.8 : 1));
+  const grenR = () => 4.6 + 0.7 * up.gren;
+  const shMax = () => [0, 30, 55][up.sh];
+  function readSave() { try { const s = JSON.parse(load(SAVE_KEY)); return s && typeof s.z === "number" && s.z >= 0 && s.z < ZONES.length ? s : null; } catch { return null; } }
+

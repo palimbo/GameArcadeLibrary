@@ -4,7 +4,7 @@
 # stable, ship workshop, frost and laser turrets, shock trap, the garage and its rover with the wheels apart;
 # and the pieces of the camps on the other planets: stilt hut and tide pump (Nerea), camp lightning rod (Brontea),
 # air filter and gas still (Limora), wind anchor and wind turbine with its rotor apart (Zefira); and for the base
-# that grows: the upper floor (a 2 x 2 slab on four posts, walkable on top), the stairs and the badge of level II). Same style as the ship: white panels, orange
+# that grows: the upper floor (a 2 x 2 slab on four posts, walkable on top), the stairs and the badge of level II; the tower of the eras, one segment per era, and its top; more furniture: rug, floor lamp, picture of the planets, trophy case, ORA's antenna). Same style as the ship: white panels, orange
 # stripes, cyan lights. Each one is a single piece ("obj" bone); the turret head and the radar dish are
 # separate pieces because the game turns them, and the door's two leaves are separate because they slide.
 # Sizes: most machines stand on a 2 × 2 m square centred on the origin, facing +z.
@@ -607,3 +607,83 @@ if want('b_lvl'):
         for s in (-1, 1):
             c = box('chev%d%d' % (k, s), (0.11 * s, 0.1 + k * 0.17, 0), (0.26, 0.07, 0.05), gold); xform(c, rot=(0, 0, -0.6 * s), pivot=(0.11 * s, 0.1 + k * 0.17, 0)); smooth(c, 0)
     finish('b_lvl', 60, ao=0.0, prev={'dist': 1.5, 'target': (0, 0.2, 0)})
+
+# ---------- the eras of the base ----------
+# the tower of the base near the ship: one segment per era (1.4 m each, stacked), and the top with the beacon
+if want('b_eraS'):
+    reset(); mats(); ring = mat('ring', '#7ef0d8', emit=2.0, rough=0.3)
+    smooth(lathe('core', [(0.0, 0.0), (0.62, 0.0), (0.62, 0.12), (0.5, 0.2), (0.46, 1.2), (0.56, 1.28), (0.56, 1.4), (0.0, 1.4)], hullD, seg=8), 35)
+    smooth(torus('glow', (0, 0.72, 0), 0.47, 0.04, ring, seg=16, rseg=4), 0)
+    for k in range(4):
+        a = k * math.pi / 2 + math.pi / 4
+        smooth(box('rib%d' % k, (math.cos(a) * 0.5, 0.7, math.sin(a) * 0.5), (0.1, 1.2, 0.1), metal), 0)
+    finish('b_eraS', 160, ao=0.3, prev={'dist': 4, 'target': (0, 0.7, 0)})
+if want('b_eraT'):
+    reset(); mats(); beam = mat('beam', '#ffd060', emit=3.0, rough=0.2)
+    smooth(cyl('neck', (0, 0, 0), (0, 0.4, 0), 0.45, 0.3, hull, seg=8), 35)
+    smooth(cyl('mast', (0, 0.4, 0), (0, 1.6, 0), 0.06, 0.04, metal, seg=6), 0)
+    smooth(ellipsoid('orb', (0, 1.75, 0), (0.18, 0.18, 0.18), beam, seg=10, rings=6), 60)
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        st = box('fin%d' % k, (math.cos(a) * 0.25, 0.75, math.sin(a) * 0.25), (0.04, 0.7, 0.18), stripe); xform(st, rot=(0, -a, 0), pivot=(math.cos(a) * 0.25, 0.75, math.sin(a) * 0.25)); smooth(st, 0)
+    finish('b_eraT', 100, ao=0.2, prev={'dist': 3, 'target': (0, 0.9, 0)})
+
+# ---------- more furniture ----------
+# rug: an oval rug lying on the floor, 2.2 × 1.4 m, with rings of colour
+if want('b_rug'):
+    reset(); mats(); wool = mat('wool', '#b05a48', rough=0.9); wool2 = mat('wool2', '#e8c090', rough=0.9); wool3 = mat('wool3', '#3a8a8a', rough=0.9)
+    for k, (r, m, y) in enumerate(((1.0, wool, 0.02), (0.82, wool2, 0.03), (0.66, wool, 0.035), (0.42, wool3, 0.04), (0.18, wool2, 0.045))):  # stacked discs, each a little higher
+        c = cyl('ring%d' % k, (0, 0, 0), (0, y, 0), r, r, m, seg=28); xform(c, scale=(1.1, 1, 0.7)); smooth(c, 0)
+    finish('b_rug', 420, ao=0.1, prev={'dist': 3.5, 'target': (0, 0, 0), 'views': ((0.6, 0.6), (2.4, 0.5))})
+
+# floor lamp: 1.7 m, a round foot, a thin pole and a warm shade
+if want('b_flamp'):
+    reset(); mats(); shade = mat('shade', '#ffe2b0', emit=0.9, rough=0.7)
+    smooth(lathe('foot', [(0.0, 0.0), (0.3, 0.0), (0.3, 0.05), (0.1, 0.1), (0.0, 0.1)], dark, seg=12), 30)
+    smooth(cyl('pole', (0, 0.1, 0), (0, 1.45, 0), 0.03, 0.025, metal, seg=6), 40)
+    smooth(torus('band', (0, 0.8, 0), 0.035, 0.012, stripe, seg=8, rseg=3), 0)
+    smooth(lathe('shade', [(0.14, 1.75), (0.3, 1.38), (0.28, 1.37), (0.12, 1.74)], shade, seg=14), 0)
+    smooth(ellipsoid('bulb', (0, 1.5, 0), (0.08, 0.1, 0.08), white, seg=8, rings=4), 180)
+    finish('b_flamp', 160, ao=0.2, prev={'dist': 3.5, 'target': (0, 0.9, 0)})
+
+# picture of the planets: a frame on an easel, facing +z; the game paints the planets on the dark canvas
+# (canvas centre at y 1.3, z 0.07, 1.0 × 0.7)
+if want('b_paint'):
+    reset(); mats(); wood = mat('woodF', '#8a5a3a', rough=0.6); canvas = mat('canvas', '#101a38', emit=0.15, rough=0.8)
+    smooth(box('canvas', (0, 1.3, 0.04), (1.0, 0.7, 0.03), canvas), 0)
+    for k, (c, s) in enumerate((((0, 1.68, 0.05), (1.16, 0.08, 0.08)), ((0, 0.92, 0.05), (1.16, 0.08, 0.08)), ((-0.54, 1.3, 0.05), (0.08, 0.84, 0.08)), ((0.54, 1.3, 0.05), (0.08, 0.84, 0.08)))):
+        smooth(box('fr%d' % k, c, s, wood, bevel=0.015, seg=1), 35)
+    smooth(box('gold', (0, 1.68, 0.095), (0.3, 0.03, 0.01), stripe), 0)
+    for s in (-1, 1):
+        smooth(cyl('leg%d' % s, (0.42 * s, 0, 0.12), (0.3 * s, 1.75, -0.06), 0.03, 0.025, wood, seg=6), 0)
+    smooth(cyl('legB', (0, 0, -0.45), (0, 1.6, -0.05), 0.03, 0.025, wood, seg=6), 0)
+    smooth(box('ledge', (0, 0.86, 0.1), (1.0, 0.04, 0.12), wood), 0)
+    finish('b_paint', 180, ao=0.3, prev={'dist': 3.5, 'target': (0, 1.0, 0)})
+
+# trophy case: a cabinet 1.6 m wide and 1.85 high, open at the front, with two shelves of four places
+# (shelf tops at y 0.6 and 1.25, places at x -0.54, -0.18, 0.18, 0.54, z 0.05); the game puts the trophies there
+if want('b_troph'):
+    reset(); mats(); velvet = mat('velvet', '#5a2a48', rough=0.9)
+    smooth(box('back', (0, 0.95, -0.22), (1.6, 1.8, 0.06), velvet), 0)
+    for s in (-1, 1): smooth(box('side%d' % s, (0.78 * s, 0.95, 0), (0.08, 1.8, 0.5), hull, bevel=0.02, seg=1), 35)
+    smooth(box('top', (0, 1.88, 0), (1.7, 0.08, 0.56), hullD, bevel=0.02, seg=1), 35)
+    smooth(box('base', (0, 0.12, 0), (1.7, 0.24, 0.56), metal, bevel=0.02, seg=1), 35)
+    for k, y in enumerate((0.58, 1.23)): smooth(box('shelf%d' % k, (0, y, 0), (1.5, 0.04, 0.44), glass), 0)
+    smooth(box('strip', (0, 0.2, 0.285), (1.4, 0.05, 0.02), stripe), 0)
+    for s in (-1, 1): smooth(box('light%d' % s, (0.72 * s, 1.6, 0.1), (0.03, 0.3, 0.03), cyan), 0)
+    for k in range(4): smooth(cyl('plinth%d' % k, (-0.54 + 0.36 * k, 0.24, 0.05), (-0.54 + 0.36 * k, 0.3, 0.05), 0.1, 0.1, hullD, seg=8), 0)
+    finish('b_troph', 220, ao=0.4, prev={'dist': 4, 'target': (0, 1.0, 0)})
+
+# ORA's antenna: a console with a screen and a mast with a dish that looks at the sky
+if want('b_ant'):
+    reset(); mats(); scr = mat('scrA', '#7ef0d8', emit=1.4)
+    smooth(box('desk', (0, 0.45, 0.25), (1.0, 0.9, 0.6), hull, bevel=0.04, seg=1), 35)
+    smooth(box('scr', (0, 1.0, 0.38), (0.7, 0.4, 0.05), scr), 0); xform(OBJS[-1], rot=(-0.35, 0, 0), pivot=(0, 1.0, 0.38))
+    smooth(box('scrF', (0, 1.0, 0.35), (0.8, 0.5, 0.05), dark), 0); xform(OBJS[-1], rot=(-0.35, 0, 0), pivot=(0, 1.0, 0.35))
+    smooth(box('band', (0, 0.6, 0.555), (0.9, 0.06, 0.02), stripe), 0)
+    smooth(cyl('mast', (0, 0, -0.3), (0, 3.4, -0.3), 0.08, 0.05, metal, seg=8), 40)
+    for s in (-1, 1): smooth(cyl('brace%d' % s, (0.45 * s, 0, -0.5), (0, 1.6, -0.3), 0.025, 0.02, metal, seg=4), 0)
+    d = lathe('dish', [(0.0, 0.0), (0.4, 0.06), (0.62, 0.2), (0.6, 0.22), (0.0, 0.03)], hull, seg=14, c=(0, 3.3, -0.3)); xform(d, rot=(0.7, 0, 0), pivot=(0, 3.3, -0.3)); smooth(d, 40)
+    tip = cyl('feed', (0, 3.3, -0.3), (0, 3.75, -0.3), 0.02, 0.02, metal, seg=4); xform(tip, rot=(0.7, 0, 0), pivot=(0, 3.3, -0.3)); smooth(tip, 0)
+    led = ellipsoid('led', (0, 3.78, -0.3), (0.05, 0.05, 0.05), amber, seg=6, rings=4); xform(led, rot=(0.7, 0, 0), pivot=(0, 3.3, -0.3)); smooth(led, 0)
+    finish('b_ant', 240, ao=0.3, prev={'dist': 6, 'target': (0, 1.8, 0)})

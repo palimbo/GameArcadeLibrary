@@ -12,33 +12,12 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 
 ## Altre idee per le categorie nuove
 
-### 🌱 Relax
-- **Il Faro di Notte**: accendi le luci di un porto mentre le barche rientrano.
-- **Puzzle di Nuvole**: ricomponi un cielo al tramonto, pezzo per pezzo, senza tempo.
-
-### 🔤 Parole
-- **L'Anagramma del Postino**: rimetti in ordine le lettere dei biglietti prima che passi il postino.
-- **Rime Baciate**: completa la filastrocca con la parola che fa rima.
-
 ### ♟️ Giochi da tavolo
 - **Nove Buche** o **Morra cinese a carte**, piccoli classici della tradizione.
 - **Corsa delle Pedine**: il gioco di percorso con quattro pedine e il dado, contro tre avversari.
 
-### 🔎 Gialli e misteri
-- **Il Ladro di Quadri**: confronta due foto della stessa sala del museo e trova cosa è cambiato.
-- **Messaggi Cifrati**: decifra i biglietti dell'agente con cifrari sempre più furbi.
-
-### 🎨 Crea e disegna
-- **Il Pasticcere**: decora torte su ordinazione con glassa, frutta e scritte.
-- **Il Vetraio**: componi vetrate colorate che si accendono quando ci passa il sole.
-
 ### 📚 Impara giocando
-- **Ore e Minuti**: leggere l'orologio a lancette, a tempo.
-- **Bandiere al Vento**: le bandiere del mondo su una mappa.
 - **Dita Veloci**: imparare a scrivere con dieci dita sulla tastiera.
-
-### 👻 Brividi
-- **Il Treno di Mezzanotte**: un viaggio dove ogni vagone nasconde un piccolo mistero.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
@@ -50,4 +29,11 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 - *Dama Cinese* e *Go: Pietre e Territori* (Giochi da tavolo)
 - *Oltre la Nebulosa* (Sparatutto)
 - *Approdo su Vesper* (Avventura in 3D)
+- *Il Treno di Mezzanotte* (Brividi)
+- *Messaggi Cifrati* e *Il Ladro di Quadri* (Gialli e misteri)
+- *Il Faro di Notte* (Relax)
+- *Il Pasticcere* e *Il Vetraio* (Crea e disegna)
+- *Ore e Minuti* e *Bandiere al Vento* (Impara giocando)
+- *Puzzle di Nuvole* (Relax)
+- *L'Anagramma del Postino* e *Rime Baciate* (Parole)
 - *Rimbalzello sul Lago* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))

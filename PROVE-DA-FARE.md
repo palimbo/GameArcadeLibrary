@@ -127,6 +127,74 @@ Provati con partite automatiche in orizzontale (mouse) e in verticale (tocco), s
 - [ ] Quanto dura l'avventura per te, e i trofei (1.500 / 7.000 / 18.000) sono giusti?
 - [ ] I suoni: piacevoli?
 
+## Giochi nuovi: otto idee da IDEE.md
+
+Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. Controlla anche che il bronzo sia il trofeo più facile.
+
+### Il Treno di Mezzanotte (Brividi, Gialli)
+- [ ] I sette misteri dei vagoni si capiscono senza aiuti? Gli aiuti bastano quando ci si blocca?
+- [ ] La paura è giusta per tutta la famiglia?
+- [ ] I trofei (1.500 / 2.900 / 4.000) e «In perfetto orario» (20 minuti di anticipo a Difficile): si riescono a fare?
+
+### Messaggi Cifrati (Gialli, Rompicapo)
+- [ ] I sette cifrari salgono di difficoltà nel modo giusto? Ce n'è uno troppo difficile?
+- [ ] «Colpo di disco» (Cesare in meno di 30 secondi): si riesce?
+- [ ] I trofei (2.000 / 6.000 / 8.000).
+
+### Il Faro di Notte (Relax, Strategia)
+- [ ] È davvero rilassante, o l'olio che finisce mette ansia?
+- [ ] La nebbia a Normale e a Difficile: le barche si vedono abbastanza?
+- [ ] I trofei (800 / 6.500 / 8.500): il bronzo è stato abbassato perché il bot lo prendeva troppo spesso a metà partita.
+
+### Il Ladro di Quadri (Gialli, Rompicapo)
+- [ ] Le differenze tra la sala e la foto d'archivio si trovano anche sullo schermo piccolo del telefono?
+- [ ] I testi al femminile e al maschile («da sola», «da solo») tornano in tutti gli alibi?
+- [ ] I trofei (2.000 / 11.000 / 15.000).
+
+### Il Pasticcere (Crea, Relax)
+- [ ] Col dito si stende bene la glassa con la spatola? E il sac à poche, la frutta e le candeline?
+- [ ] Il giudizio del cliente è giusto rispetto a quello che chiedeva il biglietto?
+- [ ] I trofei (300 / 480 / 580): il bonus velocità a Difficile pesa troppo?
+
+### Ore e Minuti (Impara, Rompicapo)
+- [ ] Per un bambino le tappe salgono piano abbastanza (ore piene → minuto esatto → quanto tempo passa)?
+- [ ] Le lancette si trascinano bene col dito?
+- [ ] I trofei (2.000 / 8.000 / 14.500).
+
+### Bandiere al Vento (Impara, Rompicapo)
+- [ ] Controllare a occhio le proporzioni delle bandiere di Oman, Mauritania e Sudafrica, e lo scudo dell'eSwatini.
+- [ ] Sulla mappa si riescono a toccare i paesi piccoli (Caraibi, Europa, isole del Pacifico)?
+- [ ] I trofei (900 / 4.000 / 7.000).
+
+### Il Vetraio (Crea, Rompicapo)
+- [ ] Il piombo si traccia bene col dito? Il doppio vetro dà i colori che ti aspetti (rosso + blu = viola, giallo + blu = verde)?
+- [ ] In verticale la stanza illuminata è piccola (con l'«occhio» va a tutto schermo): basta così?
+- [ ] La rondine nell'ogiva e nella finestra di casa si riconosce poco, perché la tagliano i listelli del telaio.
+- [ ] I trofei (500 / 1.250 / 2.000): il bot conosce già i colori della luce al tramonto, quindi una persona potrebbe fare meno punti.
+
+## Gioco nuovo: Puzzle di Nuvole (Relax, Rompicapo)
+
+- [ ] Col dito in verticale e col mouse in orizzontale: i pezzi si prendono bene anche mentre il vento li sposta?
+- [ ] A Difficile girare i pezzi (doppio tocco, rotella o R) è comodo?
+- [ ] Le figure nelle nuvole (balena, drago, mongolfiera…) si riconoscono?
+- [ ] Una partita intera dura sette cieli (da 56 a 98 pezzi): è troppo lunga? Si può smettere quando si vuole e il punteggio conta lo stesso.
+- [ ] I trofei (3.500 / 9.500 / 14.500): il bronzo si prende in circa cinque cieli a Facile.
+
+## Giochi nuovi: L'Anagramma del Postino e Rime Baciate (Parole)
+
+### L'Anagramma del Postino
+- [ ] Il ritmo della bici è gentile? Si consegna in tempo senza ansia, a tutte e tre le difficoltà?
+- [ ] In verticale, con le parole di 9 lettere, le caselle sono un po' piccole (circa 35 px): si riesce lo stesso?
+- [ ] Nelle cartoline speciali compaiono anche forme come DARLI o DIRLA: vanno bene o sono strane?
+- [ ] I trofei (1.200 / 1.900 / 2.600).
+
+### Rime Baciate
+- [ ] Le 42 filastrocche suonano bene a leggerle ad alta voce? Ce n'è qualcuna con un verso storto?
+- [ ] La voce cantata è un effetto stilizzato, non una vera lettura: piace o è meglio solo la musica?
+- [ ] In orizzontale la nuvoletta del cantastorie copre per qualche secondo i riquadri in alto del telone.
+- [ ] A Difficile la pausa da tastiera è solo con Esc, perché P scrive una lettera.
+- [ ] I trofei (1.000 / 2.300 / 3.200).
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
