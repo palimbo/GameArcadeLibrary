@@ -17,7 +17,7 @@ Lancia `node tools/verifica.mjs`: deve rispondere «tutto in ordine». Non lasci
 
 ## Approdo su Vesper si scrive in `src/`
 
-Il gioco più grande, `games/approdo-su-vesper/index.html`, si fa dai sorgenti in `src/approdo-su-vesper/` (codice diviso in file sotto `js/`, stile, modelli, animazioni): si modificano quelli e poi si lancia `node tools/vesper-unisci.mjs`, mai la pagina a mano (`verifica.mjs` se ne accorge). Prima di aprire una pull request che lo tocca, `node tools/vesper-test.mjs` deve passare tutto; per una funzione nuova si aggiunge il suo test in `tools/vesper-test/`.
+Il gioco più grande, `games/approdo-su-vesper/index.html`, si fa dai sorgenti in `src/approdo-su-vesper/` (codice diviso in file sotto `js/`, stile, modelli, animazioni): si modificano quelli e poi si lancia `node tools/vesper-unisci.mjs`, mai la pagina a mano (`verifica.mjs` se ne accorge). Prima di aprire una pull request che lo tocca, `node tools/vesper-test.mjs` deve passare tutto; per una funzione nuova si aggiunge il suo test in `tools/vesper-test/`. Se cambi costi, requisiti delle ere o ricompense, lancia anche `node tools/vesper-bilancia.mjs`: le partite simulate dicono se le ere arrivano ancora nei tempi giusti.
 
 ## Creare un gioco nuovo
 

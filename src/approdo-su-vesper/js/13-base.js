@@ -155,12 +155,13 @@
   const cmfTier = () => { const c = comfort(); let k = 0; for (const t of CMF) if (c >= t.n) k++; return k; };
   // ---------- the eras of the base: from the first shelter to a master base (OW.era, 0 to 4) ----------
   // maxL: the highest level of the machines in that era; need: what the base must have to move on; cost: to move on
+  // (needs and costs checked with the simulated games of tools/vesper-bilancia.mjs: about 20, 37, 61 and 96 minutes for a bot that plays well)
   const ERE = [
     { name: "Primordiale", maxL: 2 },
-    { name: "Avamposto", maxL: 3, need: { mach: 8, cmf: 8, miss: 2 }, cost: { cr: 10, fe: 10, cu: 6 }, give: "le macchine arrivano al livello III" },
-    { name: "Colonia", maxL: 4, need: { mach: 14, lvl: [4, 2], cmf: 16, miss: 3 }, cost: { cr: 25, ti: 4, am: 4 }, give: "le macchine arrivano al livello IV" },
-    { name: "Città", maxL: 5, need: { mach: 20, lvl: [6, 3], cmf: 26, miss: 4 }, cost: { cr: 50, ti: 8, am: 8 }, give: "le macchine arrivano al livello V" },
-    { name: "Maestra", maxL: 5, need: { mach: 26, lvl: [8, 4], cmf: 32, tro: 6 }, cost: { cr: 100, ti: 12, am: 12 }, give: "+15 di salute massima e lo zaino tiene 20 in più di ogni minerale" },
+    { name: "Avamposto", maxL: 3, need: { mach: 8, cmf: 8, miss: 2 }, cost: { cr: 15, fe: 10, cu: 6 }, give: "le macchine arrivano al livello III" },
+    { name: "Colonia", maxL: 4, need: { mach: 14, lvl: [4, 2], cmf: 16, miss: 3 }, cost: { cr: 40, ti: 6, am: 4 }, give: "le macchine arrivano al livello IV" },
+    { name: "Città", maxL: 5, need: { mach: 20, lvl: [6, 3], cmf: 26, miss: 4 }, cost: { cr: 90, ti: 10, am: 8 }, give: "le macchine arrivano al livello V" },
+    { name: "Maestra", maxL: 5, need: { mach: 26, lvl: [8, 4], cmf: 32, tro: 6 }, cost: { cr: 180, ti: 15, am: 12 }, give: "+15 di salute massima e lo zaino tiene 20 in più di ogni minerale" },
   ];
   const era = () => Math.min(ERE.length - 1, OW.era || 0);
   const maxLv = () => ERE[era()].maxL;
