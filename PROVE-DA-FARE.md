@@ -195,6 +195,26 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] A Difficile la pausa da tastiera è solo con Esc, perché P scrive una lettera.
 - [ ] I trofei (1.000 / 2.300 / 3.200).
 
+## Giochi nuovi: Corsa delle Pedine, Dita Veloci e Nove Buche
+
+### Corsa delle Pedine (Giochi da tavolo, A due)
+- [ ] Una partita contro il computer dura circa 90–120 turni: è troppo lunga? Serve un tasto per far muovere più in fretta gli avversari?
+- [ ] Nonna Ines, Zio Gino e Cugina Lia: si sente la differenza di carattere e di difficoltà? A Difficile sono forti soprattutto perché mirano alle tue pedine.
+- [ ] La modalità a turno in 2–4 persone sullo stesso telefono.
+- [ ] I trofei (1.100 / 1.350 / 1.650): per l'argento serve in pratica una vittoria a Normale.
+
+### Dita Veloci (Impara giocando, Parole; non è nel Telefonino)
+- [ ] Con una tastiera vera: arrivano bene le lettere accentate (è ò à ù), le maiuscole e la punteggiatura?
+- [ ] Le mani disegnate indicano il dito giusto?
+- [ ] Le iniziali del record vengono chieste a ogni tappa che migliora il totale (basta Invio): dà fastidio?
+- [ ] I trofei (1.000 / 4.000 / 7.500).
+
+### Nove Buche (Sport, A due)
+- [ ] Il lancio a fionda col dito e col mouse: forza e mira si controllano bene? La traiettoria a Normale (un terzo) e a Difficile (pochissima) è giusta?
+- [ ] I suoni (clang, gluk, il gracidio della rana) e la mazurka: non li ho potuti ascoltare.
+- [ ] In verticale le teste dei paesani in fondo stanno un po' dietro i riquadri in alto.
+- [ ] I trofei (300 / 450 / 650): il bot conosce il vento esatto, quindi a Normale e Difficile potrebbero essere un po' alti.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
