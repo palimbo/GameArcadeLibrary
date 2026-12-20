@@ -10,10 +10,6 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 
 ## Altre idee per le categorie nuove
 
-### 🔤 Parole
-- **L'Anagramma del Postino**: rimetti in ordine le lettere dei biglietti prima che passi il postino.
-- **Rime Baciate**: completa la filastrocca con la parola che fa rima.
-
 ### ♟️ Giochi da tavolo
 - **Nove Buche** o **Morra cinese a carte**, piccoli classici della tradizione.
 - **Corsa delle Pedine**: il gioco di percorso con quattro pedine e il dado, contro tre avversari.
@@ -37,3 +33,4 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 - *Il Pasticcere* e *Il Vetraio* (Crea e disegna)
 - *Ore e Minuti* e *Bandiere al Vento* (Impara giocando)
 - *Puzzle di Nuvole* (Relax)
+- *L'Anagramma del Postino* e *Rime Baciate* (Parole)

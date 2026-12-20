@@ -9,6 +9,16 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "rime-best-": [   // rime-baciate
+      { id: "primo-colpo", name: "Al primo colpo", desc: "completa una filastrocca tutta giusta, senza errori né rime senza senso" },
+      { id: "quaderno", name: "Quaderno di rime", desc: "raccogli 20 filastrocche diverse nel quaderno" },
+      { id: "penna-oro", name: "Penna d'oro", desc: "a Difficile, scrivi tutta una filastrocca senza errori" },
+    ],
+    "postino-best-": [   // anagramma-del-postino
+      { id: "tutti", name: "Cartolina completa", desc: "trova tutti gli anagrammi di una cartolina speciale" },
+      { id: "dieci", name: "Postino infallibile", desc: "consegna 10 buste di fila senza sbagli e senza mandarne nel sacco" },
+      { id: "senza", name: "A memoria", desc: "finisci un giro senza usare aiuti e senza perdere buste" },
+    ],
     "nuvole-best-": [   // puzzle-di-nuvole
       { id: "limpido", name: "Cielo limpido", desc: "completa un cielo senza tentativi a vuoto" },
       { id: "figure10", name: "Occhio di nuvola", desc: "scopri 10 figure diverse nelle nuvole" },

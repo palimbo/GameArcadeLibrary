@@ -180,6 +180,21 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Una partita intera dura sette cieli (da 56 a 98 pezzi): è troppo lunga? Si può smettere quando si vuole e il punteggio conta lo stesso.
 - [ ] I trofei (3.500 / 9.500 / 14.500): il bronzo si prende in circa cinque cieli a Facile.
 
+## Giochi nuovi: L'Anagramma del Postino e Rime Baciate (Parole)
+
+### L'Anagramma del Postino
+- [ ] Il ritmo della bici è gentile? Si consegna in tempo senza ansia, a tutte e tre le difficoltà?
+- [ ] In verticale, con le parole di 9 lettere, le caselle sono un po' piccole (circa 35 px): si riesce lo stesso?
+- [ ] Nelle cartoline speciali compaiono anche forme come DARLI o DIRLA: vanno bene o sono strane?
+- [ ] I trofei (1.200 / 1.900 / 2.600).
+
+### Rime Baciate
+- [ ] Le 42 filastrocche suonano bene a leggerle ad alta voce? Ce n'è qualcuna con un verso storto?
+- [ ] La voce cantata è un effetto stilizzato, non una vera lettura: piace o è meglio solo la musica?
+- [ ] In orizzontale la nuvoletta del cantastorie copre per qualche secondo i riquadri in alto del telone.
+- [ ] A Difficile la pausa da tastiera è solo con Esc, perché P scrive una lettera.
+- [ ] I trofei (1.000 / 2.300 / 3.200).
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
