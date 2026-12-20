@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "rimbalzello-best-": [   // rimbalzello-sul-lago
+      { id: "dieciperfetti", name: "Dieci perfetti", desc: "10 «Perfetto!» di fila nello stesso lancio" },
+      { id: "riva", name: "Fino alla riva", desc: "fai arrivare il sasso sulla sponda opposta" },
+      { id: "amicoanatre", name: "Amico delle anatre", desc: "scavalca 3 anatre nello stesso lancio" },
+    ],
     "buche-best-": [   // nove-buche
       { id: "rana-doppia", name: "Rana golosa", desc: "centra la bocca della rana due volte nello stesso turno" },
       { id: "sei-in-buca", name: "Sei su sei", desc: "metti in buca (o nella rana) tutti e sei i dischi di un turno" },
