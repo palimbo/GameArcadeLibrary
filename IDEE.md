@@ -4,6 +4,8 @@ Le idee proposte e non ancora fatte. Quando un gioco nasce, si sposta nell'elenc
 
 Le idee per far crescere un gioco già fatto hanno un file a parte: [Approdo su Vesper](IDEE-APPRODO-SU-VESPER.md).
 
+Cinque idee per la scheda Telefonino, già con i modelli 3D fatti in Blender, sono in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md).
+
 ## Categorie nuove
 
 Tre categorie che ancora mancano nella Sala, con le prime idee:
@@ -73,3 +75,4 @@ Tre categorie che ancora mancano nella Sala, con le prime idee:
 - *Puzzle di Nuvole* (Relax)
 - *L'Anagramma del Postino* e *Rime Baciate* (Parole)
 - *Corsa delle Pedine* (Giochi da tavolo), *Nove Buche* (Sport, gioco d'osteria con la rana) e *Dita Veloci* (Impara giocando)
+- *Rimbalzello sul Lago* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
