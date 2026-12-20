@@ -11,11 +11,7 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 ## Altre idee per le categorie nuove
 
 ### ♟️ Giochi da tavolo
-- **Nove Buche** o **Morra cinese a carte**, piccoli classici della tradizione.
-- **Corsa delle Pedine**: il gioco di percorso con quattro pedine e il dado, contro tre avversari.
-
-### 📚 Impara giocando
-- **Dita Veloci**: imparare a scrivere con dieci dita sulla tastiera.
+- **Morra cinese a carte**, piccolo classico della tradizione.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
@@ -34,3 +30,4 @@ Tutte le categorie proposte sono state fatte. Altre possibili: **Simulazione** (
 - *Ore e Minuti* e *Bandiere al Vento* (Impara giocando)
 - *Puzzle di Nuvole* (Relax)
 - *L'Anagramma del Postino* e *Rime Baciate* (Parole)
+- *Corsa delle Pedine* (Giochi da tavolo), *Nove Buche* (Sport, gioco d'osteria con la rana) e *Dita Veloci* (Impara giocando)

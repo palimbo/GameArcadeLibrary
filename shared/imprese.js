@@ -9,6 +9,21 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "buche-best-": [   // nove-buche
+      { id: "rana-doppia", name: "Rana golosa", desc: "centra la bocca della rana due volte nello stesso turno" },
+      { id: "sei-in-buca", name: "Sei su sei", desc: "metti in buca (o nella rana) tutti e sei i dischi di un turno" },
+      { id: "maestro", name: "Maestro d'osteria", desc: "finisci una partita a Difficile con almeno 500 punti" },
+    ],
+    "dita-best-": [   // dita-veloci
+      { id: "perfetta", name: "Neanche una sbavatura", desc: "supera una tappa con il 100% di precisione" },
+      { id: "fulmine", name: "Dita di fulmine", desc: "supera le 40 parole al minuto nella prova libera" },
+      { id: "capolinea", name: "Capolinea Palermo", desc: "supera tutte le 18 tappe del viaggio" },
+    ],
+    "pedine-best-": [   // corsa-delle-pedine
+      { id: "intatto", name: "Pedine intoccabili", desc: "vinci senza farti mangiare nessuna pedina" },
+      { id: "tris", name: "Toc toc toc", desc: "mangia 3 pedine avversarie in una partita" },
+      { id: "maestro", name: "Re del salotto", desc: "vinci a Difficile" },
+    ],
     "rime-best-": [   // rime-baciate
       { id: "primo-colpo", name: "Al primo colpo", desc: "completa una filastrocca tutta giusta, senza errori né rime senza senso" },
       { id: "quaderno", name: "Quaderno di rime", desc: "raccogli 20 filastrocche diverse nel quaderno" },
