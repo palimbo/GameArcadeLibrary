@@ -32,6 +32,7 @@ node tools/vesper-modelli/impacchetta.mjs astro visor lamp gun swarm armor weak 
   rock0 rock1 rock2 rock3 crys0 crys1 tube shroomS shroomC mush fern bulb stal colB colS colT colX wall block gate tree vein0 vein1 \
   b_floor b_wall b_lamp b_solar b_gen b_store b_refin b_bench b_extr b_green b_turret b_turretH b_radar b_radarD b_tele b_flag \
   b_door b_doorP b_bed b_table b_crates b_plant b_batt b_battL b_pen b_shop b_frost b_frostH b_laser b_laserH b_trap \
+  b_rug b_flamp b_paint b_troph b_ant \
   b_garage b_rover b_wheel b_stilt b_tide b_brod b_filter b_still b_wanchor b_wind b_windR b_roof b_stairs b_lvl b_eraS b_eraT grazer jelly \
   crab eelH eelS levH levS levG levC kelp coral0 coral1 palm shellB shellL \
   beetle spark rod rodC shelter spire coilT plate puff nemC \
@@ -39,9 +40,10 @@ node tools/vesper-modelli/impacchetta.mjs astro visor lamp gun swarm armor weak 
   ray rayW puffer anchor vent sailT windF skyRk velB velW velC velL
 python3 tools/vesper-modelli/animazioni.py
 python3 tools/vesper-modelli/inserisci.py
+node tools/app-vesper.mjs
 ```
 
-I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `preview` dopo il nome (`astronauta.py preview`, `creature.py swarm preview`, `oggetti.py ship preview`, `scenario.py tree preview`, `animazioni.py preview` per i fogli con 8 fotogrammi di ogni clip) si ottengono invece le anteprime renderizzate con Cycles nella stessa cartella. `inserisci.py` scrive i modelli e le animazioni nei sorgenti della pagina (`src/approdo-su-vesper/modelli.json` e `animazioni.json`, che nella pagina sono i blocchi `<script type="text/plain" id="vesper-modelli">` e `id="vesper-animazioni"`) e poi rifà la pagina con `tools/vesper-unisci.mjs`; con `inserisci.py aggiungi` i modelli impacchettati e le animazioni si aggiungono a quelli già nei sorgenti (o sostituiscono quelli con lo stesso nome), così per un modello nuovo basta impacchettare solo quello e per un personaggio nuovo basta `animazioni.py <nome>`.
+I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `preview` dopo il nome (`astronauta.py preview`, `creature.py swarm preview`, `oggetti.py ship preview`, `scenario.py tree preview`, `animazioni.py preview` per i fogli con 8 fotogrammi di ogni clip) si ottengono invece le anteprime renderizzate con Cycles nella stessa cartella. `inserisci.py` scrive i modelli e le animazioni nei sorgenti della pagina (`src/approdo-su-vesper/modelli.json` e `animazioni.json`, che nella pagina sono i blocchi `<script type="text/plain" id="vesper-modelli">` e `id="vesper-animazioni"`) e poi rifà la pagina con `tools/vesper-unisci.mjs`; l'ultimo passo, `node tools/app-vesper.mjs`, rifà la versione installabile in `app/approdo-su-vesper/` dalla pagina nuova (altrimenti `verifica.mjs` la trova rimasta indietro); con `inserisci.py aggiungi` i modelli impacchettati e le animazioni si aggiungono a quelli già nei sorgenti (o sostituiscono quelli con lo stesso nome), così per un modello nuovo basta impacchettare solo quello e per un personaggio nuovo basta `animazioni.py <nome>`.
 
 | File | A cosa serve |
 | --- | --- |
