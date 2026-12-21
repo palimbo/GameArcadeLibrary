@@ -1,0 +1,15 @@
+# Il Fornaio del Borgo
+
+Una simulazione gentile della notte di un fornaio di paese: dalle 2 all'alba (un'ora ogni 48 secondi, e ⏩ fa correre il tempo mentre si aspetta) si prepara il pane per il borgo, nel laboratorio illuminato dal forno a legna, con la finestra sul paese che dorme e il cielo che schiarisce.
+
+- **Il quaderno degli ordini:** ogni notte il bar vuole i cornetti, la scuola le pagnotte, la nonna Pina la focaccia, la trattoria le ciabatte; la domenica la parrocchia i taralli e la festa in piazza le colombe. Ogni ordine ha quantità, orario (alle 6, alle 7…) e consegna col garzone o ritiro al banco, ed è un'infornata.
+- **Le cinque fasi:** *Impasto*: si tiene premuto su farina, acqua, lievito madre e sale per versarli sulla bilancia (l'idratazione giusta per ogni pane, e il sale non va dimenticato), poi si impasta a ritmo toccando quando il cerchio arriva sull'impasto. *Lievitazione*: le ciotole sotto il panno crescono più in fretta al caldo; d'inverno il laboratorio è freddo, si accende la stufa o si mettono vicino al forno. Poco lievitato è pesante, troppo si affloscia. *Formatura*: un gesto per ogni pane (giri attorno all'impasto, il taglio sulla crosta, allungare le ciabatte, le dita nella focaccia, arrotolare i cornetti). *Forno a legna*: legna e brace (al centro scalda, ai lati si inforna), il termometro a lancetta e la crosta che passa da chiara a dorata a bruciata; si inforna e si sforna con la pala. *Banco*: le ceste di vimini, il garzone in bici (o il furgoncino) e i clienti col campanello.
+- **Tra una notte e l'altra:** con gli incassi si comprano due ciotole in più, l'impastatrice, il forno più grande, il furgoncino e le ricette di grissini, pane di segale e panettone; con i clienti contenti il paese cresce e gli ordini aumentano. Salvataggio automatico, separato per ogni difficoltà. La prima notte è guidata.
+- **Difficoltà:** Facile con i segni «giusto qui» su bilancia, ciotole e forno, laboratorio tiepido e ordini piccoli; Normale con i segni solo accennati e l'inverno fresco; Difficile senza segni, la ricetta in percentuali sul peso della farina, inverno freddo, ordini grandi e orari più stretti.
+- **Punti:** per ogni ordine fino a 100 per la qualità del pane (impasto, lievitazione, forma e cottura) e 60 per la puntualità, moltiplicati per la grandezza dell'ordine, più fino a 150 per la soddisfazione del paese. Il record, per ogni difficoltà, è il punteggio della notte migliore.
+- **Imprese:** *Notte perfetta* (almeno tre ordini e tutto il pane perfetto), *Puntuale come il gallo* (tutto in orario per tre notti di fila), *Il primo panettone* (sfornarlo senza bruciarlo).
+- **Comandi:** col dito o col mouse: le schede in basso passano da un banco di lavoro all'altro, si tiene premuto per versare, si trascina per i gesti; tasti 1-6 per le schede, F per far correre il tempo, Spazio per impastare, M musica, P pausa.
+
+Per giocare apri [`index.html`](index.html) nel browser, oppure scegli il gioco dalla Sala Giochi (`index.html` nella cartella principale).
+
+[← Tutti i giochi](../../README.md)

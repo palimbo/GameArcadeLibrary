@@ -231,6 +231,26 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Il record è la «giornata»: la somma dei migliori punteggi delle cinque linee. È chiaro?
 - [ ] I trofei (1.800 / 12.000 / 14.500): l'argento chiede tutte e cinque le linee.
 
+## Giochi nuovi: I Versi della Fattoria, Il Fornaio del Borgo e Il Frantoio
+
+### I Versi della Fattoria (Bambini piccoli, categoria nuova)
+- [ ] **Ascoltare i versi**: sono sintetizzati e non li ho potuti sentire. Si riconoscono? I più a rischio sono il nitrito del cavallo, il raglio dell'asino e il coniglio («nam nam»).
+- [ ] Con un bambino di 3–5 anni: capisce da solo cosa fare, senza leggere? Il tocco lungo per il menu evita di uscire per sbaglio?
+- [ ] In verticale la fila più alta di animali copre un po' i fiori.
+- [ ] I trofei (1.000 / 1.700 / 2.200): il bronzo si prende anche toccando quasi a caso.
+
+### Il Fornaio del Borgo (Simulazione, Idle)
+- [ ] Le sei schede (Ordini, Impasto, Lievito, Forma, Forno, Banco) si capiscono? Si riesce a seguire tutto senza ansia?
+- [ ] Il gesto della formatura per ogni pane e il forno a legna (legna e brace): sono chiari?
+- [ ] Il consiglio della prima notte copre un po' i pulsanti in basso nei primi secondi.
+- [ ] I trofei (450 / 1.150 / 1.500): il record è la notte migliore; il bronzo si prende con la prima notte guidata fatta bene.
+
+### Il Frantoio (Simulazione, Strategia)
+- [ ] Trascinare le partite da una macchina all'altra col dito in verticale: è comodo?
+- [ ] Una stagione dura 20–25 minuti e il record si scrive alla festa o con «Termina partita»: va bene, o meglio a ogni giornata?
+- [ ] A Facile è molto facile (l'impresa «Tutto extravergine» arriva presto).
+- [ ] I trofei (7.000 / 24.000 / 29.000).
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
