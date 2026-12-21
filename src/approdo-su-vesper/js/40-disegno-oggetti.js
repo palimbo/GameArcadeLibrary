@@ -107,6 +107,7 @@
     }
     if (door && door.t < 0.99) { const y = heightAt(door.x, door.z) - door.t * 6.3; draw(ME.door, at(door.x, y, door.z), 1, 1, 1, 1, pads.every((p) => p.lit) ? 0.4 : 0); }
     if (tablet) draw(ME.tablet, at(tablet.x, heightAt(tablet.x, tablet.z), tablet.z, Math.PI));
+    drawRuins(t);
     for (const s of ES) if (s.on) { if (s.flat) { const m = at(s.x, s.y - 0.3, s.z, clock * 9, 1.3); draw(ME.cry, m, 1, 0.45, 0.85, 1, 1.3); } else draw(ME.ball, at(s.x, s.y, s.z, 0, s.big ? 1.5 : 1), 0.5, 1, 0.3, 1, 1.2); }
     for (const p of ARENA.pil) if (p.on) draw(ME.bpil, at(p.x, heightAt(p.x, p.z) - (1 - smooth(0, 1, p.up)) * 9, p.z, p.yaw), 1, 1, 1, 1, 0.12 + Math.sin(clock * 2 + p.x) * 0.06, 0.6);
     for (const g of GR) if (g.on) draw(ME.gren, at(g.x, g.y, g.z, clock * 8));

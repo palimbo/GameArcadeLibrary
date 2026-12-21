@@ -7,6 +7,8 @@
     if (crate && !crate.open) test(crate.x, crate.z, "crate", crate);
     if (piece && piece.on && Z.steps[stepI] && Z.steps[stepI].t === "pick") test(piece.x, piece.z, "piece", piece);
     if (tablet) test(tablet.x, tablet.z, "tablet", tablet);
+    for (const r of runes) test(r.x, r.z, "rune", r);
+    for (const f of fires) if (!f.lit) test(f.x, f.z, "fire", f);
     for (const r of rods) if (!r.full && !r.on && r.cool <= 0) test(r.x, r.z, "rod", r);
     for (const q of anchors) if (!q.on && !(q.wall && q.wall.on)) test(q.x, q.z, "anchor", q);
     for (const q of shells) if (!q.open) { const d = Math.hypot(P.x - q.x, P.z - q.z) - 1.2; if (d < bd) { bd = d; best = { kind: "shell", o: q }; } }
@@ -23,6 +25,8 @@
     if (a.kind === "crate") return "Apri la cassa";
     if (a.kind === "piece") return "Prendi " + PIECES[ZI];
     if (a.kind === "tablet") return "Leggi l'iscrizione";
+    if (a.kind === "rune") return runeLabel(a.o);
+    if (a.kind === "fire") return fireLabel(a.o);
     if (a.kind === "rod") return "Accendi il parafulmine";
     if (a.kind === "anchor") return "Riaccendi l'ancora";
     if (a.kind === "shell") return shellWet(a.o) ? "Conchiglia chiusa: alta marea" : "Apri la conchiglia";
@@ -95,7 +99,9 @@
       const n = shells.filter((k2) => k2.open).length;
       say(n < shells.length ? `Perla di marea presa: ${n} su ${shells.length}. Attento, qualcosa si è svegliato!` : "Ecco la terza perla! Ora ce ne andiamo… appena hai ripulito i dintorni.", true);
       zoneSave({});
-    } else if (a.kind === "tablet") {
+    } else if (a.kind === "rune") runeAct(a.o);
+    else if (a.kind === "fire") lightFire(a.o);
+    else if (a.kind === "tablet") {
       say("«Ogni pedana sveglia la sua luce, e anche le due vicine.» Le luci vanno in cerchio, come le pedane.", true);
       say("Pensaci così: salire su una pedana cambia tre luci. Prova a partire da quelle spente.");
     }

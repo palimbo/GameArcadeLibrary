@@ -122,7 +122,12 @@
       start: [0, 55, Math.PI], beacons: [[5, 50], [13, 30]],
       pads: [[-9, 25], [9, 25], [9, 11], [-9, 11]], padStart: [1, 1, 0, 0], tablet: [0, 31], door: [0, -2],
       crystals: [[-3, 40, 3], [-12, 16, 4], [12, 18, 3], [-6, -30, 3], [4, -46, 2]],
-      rares: [[-49, 31], [-43, -41]], crate: [49, -8],
+      rares: [[-49, 32.5], [-40, -37.5]], crate: [46, -4.5],
+      // the trials of the sanctuary (32b-enigmi-delle-rovine.js): the inscriptions in the side rooms, the braziers with
+      // their symbol (0 Sun, 1 Wave, 2 Moon, 3 Eye), the portal at the far end and the three pads that turn its rings
+      runes: [[-51, 29, Math.PI / 2], [51, -9.5, -Math.PI / 2], [-45.5, -40, Math.PI / 2]],
+      fires: [[-6.5, -31, 1], [6.5, -31, 3], [-8, -39, 2], [8, -39, 0]],
+      portal: [0, -48], ringPads: [[-3, -43], [0, -42.5], [3, -43]],
       groups: [
         { id: "g1", x: 0, z: 38, trig: 10, t: { swarm: 3, spit: 1 } },
         { id: "g2", x: 0, z: 16, trig: 13, t: { armor: 1, fly: 2, swarm: 2 } },
@@ -130,13 +135,17 @@
         { id: "g4", x: 0, z: -16, trig: 7, t: { swarm: 4, fly: 1 } },
         { id: "g5", x: -30, z: 28, trig: 9, t: { spit: 2, swarm: 2 } },
         { id: "g6", x: 30, z: 2, trig: 9, t: { armor: 1, swarm: 2 } },
+        { id: "g7", x: -37, z: -40, trig: 7, t: { swarm: 3, spit: 1 } },
       ],
-      piece: [0, -46],
+      piece: [0, -51],
       steps: [
         { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Rovine Antiche. Qualcuno ha costruito tutto questo, prima dello sciame.", "Il nucleo di rotta è chiuso nel santuario, oltre il cortile."] },
         { t: "reach", x: 0, z: 18, r: 12, obj: "Raggiungi il cortile", say: [] },
         { t: "puzzle", obj: "Accendi le quattro luci", say: ["La porta del santuario si apre con le quattro luci del cortile. Le pedane le accendono e spengono.", "C'è un'iscrizione vicino all'entrata: leggila con @act."] },
         { t: "kill", g: "g3", obj: "Ripulisci il santuario", say: ["La porta è aperta! Dentro ci aspettano, però."] },
+        { t: "runes", obj: "Decifra le iscrizioni", say: ["Il nucleo di rotta è dietro quel portale sigillato, e i muri sono pieni di scritte antiche.", "Ci sono tre iscrizioni nelle stanze laterali: avvicinati e decifrale con @act. Io leggo, tu mi copri."] },
+        { t: "fires", obj: "Accendi i bracieri", say: ["Ora i quattro bracieri, nell'ordine delle iscrizioni. Spara nella coppa o accendili con @act; ognuno ha il suo segno."] },
+        { t: "portal", obj: "Apri il portale", say: ["I fuochi hanno svegliato il portale! Sali sulle tre pedane davanti: ognuna gira un anello. I segni giusti vanno in alto, sotto la punta d'oro."] },
         { t: "pick", obj: "Recupera il nucleo di rotta", say: ["Ultimo pezzo! Prendilo con @act."] },
       ],
     },

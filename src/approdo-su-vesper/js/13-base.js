@@ -640,6 +640,8 @@
     for (const g of Z.groups) keep.push([g.x, g.z, 4]); for (const g of Z.groups) if (g.nest) keep.push([g.nest[0], g.nest[1], 3]);
     if (Z.pylons) for (const p of Z.pylons) keep.push([p[0], p[1], 5]);
     if (Z.pads) { keep.push([0, 18, 14]); keep.push([0, -38, 10]); }
+    if (Z.runes) for (const q of Z.runes) keep.push([q[0], q[1], 2.5]);
+    if (Z.portal) keep.push([Z.portal[0], Z.portal[1] - 1, 6]);
     if (Z.drone) for (const w of Z.drone.wp) keep.push([w[0], w[1], 3]);
     if (Z.boss) keep.push([0, 0, 20]);
     if (Z.shells) for (const q of Z.shells) keep.push([q[0], q[1], 3.5]);
