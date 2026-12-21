@@ -4,7 +4,7 @@ Cinque giochi per la scheda Telefonino: si giocano in verticale con una mano, in
 
 ![Le cinque scene e i modelli](modelli-3d/anteprima.jpg)
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatto: *Rimbalzello sul Lago*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago* e *Polpo Ventosa*.
 
 ## Rimbalzello sul Lago
 
@@ -69,6 +69,8 @@ Le scene sono modellate in Blender con poligoni sfaccettati a flat shading e sen
 
 ## Polpo Ventosa
 
+**✅ È diventato un gioco:** [games/polpo-ventosa](games/polpo-ventosa/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Scalata verticale a ritmo con fisica gommosa · **id**: `polpo-ventosa` · **modelli**: [modelli-3d/polpo-ventosa](modelli-3d/polpo-ventosa/)
 
 ![Scena di Polpo Ventosa](modelli-3d/polpo-ventosa/scena.png)
@@ -92,7 +94,7 @@ Si sale finché c'è **fiato**: una barra d'acqua sulla pelle che cala col tempo
 - **Getto d'acqua**: spinge il polpo di lato ma gli ricarica il fiato, quindi è un rischio che conviene correre.
 - **Cartello «Vietato toccare»**: occupa una colonna, bisogna aggirarlo col balzo.
 - **Gabbiano** (sul tetto): si tuffa in picchiata seguendo un'ombra.
-- **Conchiglie** (1 punto), **stelle marine** (5) e **perla** (50, rara, sul lato rischioso).
+- **Conchiglie** (100 punti), **stelle marine** (500) e **perla** (5.000, rara, sul lato rischioso).
 
 ### Punteggio
 - 10 punti per centimetro salito (l'altezza si vede su un righello laterale con la tacca del record).

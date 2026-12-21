@@ -75,3 +75,4 @@ Tre categorie che ancora mancano nella Sala, con le prime idee:
 - *Morra a Carte* (Giochi da tavolo, Carte) e *Il Tranviere* (Simulazione, la categoria nuova)
 - *Corsa delle Pedine* (Giochi da tavolo), *Nove Buche* (Sport, gioco d'osteria con la rana) e *Dita Veloci* (Impara giocando)
 - *Rimbalzello sul Lago* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
+- *Polpo Ventosa* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "polpoventosa-best-": [   // polpo-ventosa
+      { id: "vistamare", name: "Vista mare", desc: "arriva al colmo del tetto, a 20 m" },
+      { id: "cinquanta", name: "Cinquanta a tempo", desc: "50 prese alternate senza errori, fino al ritmo ×3" },
+      { id: "perlarara", name: "Perla rara", desc: "raccogli una perla" },
+    ],
     "tram-best-": [   // il-tranviere
       { id: "centimetro", name: "Al centimetro", desc: "una linea intera con tre stelle a ogni fermata" },
       { id: "velluto", name: "Guida di velluto", desc: "una linea senza nessun passeggero caduto e con il comfort sempre sopra il 70%" },
