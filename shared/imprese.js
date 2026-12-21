@@ -9,6 +9,21 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "frantoio-best-": [   // il-frantoio
+      { id: "extra", name: "Tutto extravergine", desc: "una giornata con almeno cinque partite, tutte extravergine e nessun contadino arrabbiato" },
+      { id: "pazienza", name: "Nessuno se ne va", desc: "arriva alla festa senza che nessun contadino se ne vada arrabbiato in tutta la stagione" },
+      { id: "festa", name: "Festa a Difficile", desc: "arriva alla festa dell'olio nuovo a Difficile" },
+    ],
+    "fornaio-best-": [   // fornaio-del-borgo
+      { id: "perfetto", name: "Notte perfetta", desc: "una notte con almeno tre ordini e tutto il pane «perfetto» (qualità 90% o più)" },
+      { id: "puntuale", name: "Puntuale come il gallo", desc: "tutti gli ordini in orario per tre notti di fila" },
+      { id: "panettone", name: "Il primo panettone", desc: "sforna il primo panettone senza bruciarlo" },
+    ],
+    "versi-best-": [   // versi-della-fattoria
+      { id: "tutti", name: "Amico di tutti", desc: "trova almeno una volta tutti i 14 animali (anche in partite diverse)" },
+      { id: "perfetto", name: "Orecchio fino", desc: "trova i 15 animali di un giro senza mai toccare quello sbagliato" },
+      { id: "esploratore", name: "Piccolo esploratore", desc: "in una visita a «Esplora» scopri il fienile, il pozzo, il trattore, la nuvola, il sole e i fiori" },
+    ],
     "tram-best-": [   // il-tranviere
       { id: "centimetro", name: "Al centimetro", desc: "una linea intera con tre stelle a ogni fermata" },
       { id: "velluto", name: "Guida di velluto", desc: "una linea senza nessun passeggero caduto e con il comfort sempre sopra il 70%" },

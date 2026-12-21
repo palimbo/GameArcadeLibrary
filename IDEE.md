@@ -8,14 +8,9 @@ Cinque idee per la scheda Telefonino, già con i modelli 3D fatti in Blender, so
 
 ## Categorie nuove
 
-Tre categorie che ancora mancano nella Sala, con le prime idee:
+Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le idee che restano:
 
-### 🚋 Simulazione (categoria nuova)
-- **Il Fornaio del Borgo**: impasti, fai lievitare e inforni pane e focacce prima dell'alba. Ordini del paese, forno a legna da tenere alla temperatura giusta.
-- **Il Frantoio**: a novembre arrivano le olive dei contadini. Pesa, macina, spremi e imbottiglia: chi aspetta troppo se ne va.
-
-### 🧸 Bambini piccoli (categoria nuova, 3–5 anni, senza lettere)
-- **I Versi della Fattoria**: tocchi gli animali dell'aia e loro rispondono. Poi una voce ne chiama uno e lo trovi. Niente errori, solo sorprese.
+### 🧸 Bambini piccoli (3–5 anni, senza lettere)
 - **Il Secchiello delle Forme**: infili cerchi, stelle e casette nel buco giusto, grandi e colorate, con un applauso a ogni forma.
 - **Colora la Fattoria**: pagine da colorare toccando, senza uscire dai bordi, con gli animali che si animano a colori finiti.
 
@@ -73,5 +68,7 @@ Tre categorie che ancora mancano nella Sala, con le prime idee:
 - *Puzzle di Nuvole* (Relax)
 - *L'Anagramma del Postino* e *Rime Baciate* (Parole)
 - *Morra a Carte* (Giochi da tavolo, Carte) e *Il Tranviere* (Simulazione, la categoria nuova)
+- *Il Fornaio del Borgo* e *Il Frantoio* (Simulazione)
+- *I Versi della Fattoria* (Bambini piccoli, la categoria nuova)
 - *Corsa delle Pedine* (Giochi da tavolo), *Nove Buche* (Sport, gioco d'osteria con la rana) e *Dita Veloci* (Impara giocando)
 - *Rimbalzello sul Lago* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
