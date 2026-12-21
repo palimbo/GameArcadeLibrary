@@ -94,6 +94,16 @@
       eraNeeds() { return eraNeeds(era() + 1); },
       diary() { return { log: (OW.log || []).map((e) => Object.assign({}, e)), next: diaryNext() }; },
       placeNow() { placeReq = true; },
+      // the rules of the economy, for the simulated games of tools/vesper-bilancia.mjs (the bot reads the real tables and calls the real checks)
+      rules() {
+        return {
+          BLD, BI, MLV, ERE, ROVUP, CMF, CAP, DAY, TASK_MIN, FIX, MIN, MI, ROMAN, EV_KINDS, CAPSULE, MET,
+          veins: Z.veins || [], sites: (Z.sites || []).map((q) => ({ z: q.z, x: q.x, zz: q.zz, par: ZONES[q.z].par, cr: (ZONES[q.z].crystals || []).reduce((a, c) => a + c[2], 0) })),
+          nests: (Z.nests || []).map((id) => groups[id] && [groups[id].def.x, groups[id].def.z]),
+          lvCost, costOf, nextLv, eraNeeds, comfort, cmfTier, cap, era, maxLv, isMachine, trophies, rovCost,
+          built: () => built, add: (o) => addBuilt(o), save: () => saveBase(), clear: () => { for (const b of built) for (const c of b.cols) c.on = false; built = []; saveBase(); },
+        };
+      },
       talk() { const b = built.find((q) => q.d.id === "ant"); if (b) oraTalk(b); return { pin: MAP.pin && [MAP.pin.x, MAP.pin.z], day: OW.antDay, msg: msgQ.length ? msgQ[msgQ.length - 1] : msgCur }; },
       ghost(id, r, yaw) { const aim = AIM.on; if (yaw !== undefined) { AIM.on = false; P.yaw = yaw; } placing = BI[id]; placeR = r || 0; ghostAt(); placing = null; AIM.on = aim; return Object.assign({}, GH); },
       energy() { return Object.assign({}, energy); },

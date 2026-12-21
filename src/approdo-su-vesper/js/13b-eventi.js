@@ -15,6 +15,12 @@
     }
     return null;
   }
+  // which event comes, by night and by day (a name twice = twice as likely), and what the capsule holds besides 15 crystals
+  // and 5 of a common mineral; the numbers come from the simulated games of tools/vesper-bilancia.mjs
+  const EV_KINDS = { notte: ["meteore", "meteore", "carovana", "capsula"], giorno: ["carovana", "capsula"] };
+  const CAPSULE = { ti: 2, am: 2 };
+  // a meteor fragment: how many of the rare mineral it holds, and how often it is titanium (else amber)
+  const MET = { n: 1, ti: 0.5 };
   function startEvent(k) {
     if (!Z.open || EV.k) return false;
     Object.assign(EV, { k, t: 0, n: 0, meteors: [], herd: [], hunts: 0, open: false, landed: false, fall: 0 });
@@ -41,7 +47,7 @@
   const evMin = (id, n) => { const have = OW.inv[id] || 0, add = Math.max(0, Math.min(n, cap() - have)); OW.inv[id] = have + add; return add; };
   function updateEvents(dt) {
     if (!Z.open || P.dead) return;
-    if (!EV.k) { EV.next -= dt; if (EV.next <= 0) { const ks = OWDAY < 0.5 ? ["meteore", "carovana", "capsula"] : ["carovana", "capsula"]; if (!startEvent(ks[(R() * ks.length) | 0])) EV.next = 30; } return; }
+    if (!EV.k) { EV.next -= dt; if (EV.next <= 0) { const ks = OWDAY < 0.5 ? EV_KINDS.notte : EV_KINDS.giorno; if (!startEvent(ks[(R() * ks.length) | 0])) EV.next = 30; } return; }
     EV.t += dt;
     if (EV.k === "meteore") {
       EOBJ.on = false;
@@ -53,7 +59,7 @@
         if (dp < 40) { shake = Math.max(shake, 0.5 * (1 - dp / 40)); noise(0.6, 0.06 * (1 - dp / 40), 200, 1, 0, "lowpass"); }
         if (dp < 3.5) hurtPlayer(25 * diff.edmg, m.x, m.z, 8);
         for (const e of EN) if (e.on && !e.dead && Math.hypot(e.x - m.x, e.z - m.z) < 4.5) { SPK[0] = e.x; SPK[1] = e.y + 0.6; SPK[2] = e.z; hurtEnemy(e, 80, 0, 0, SPK); }
-        if (R() < 0.6) addPickup("met", m.x, m.z, null, R() < 0.6 ? MI.ti : MI.am);
+        if (R() < 0.6) addPickup("met", m.x, m.z, null, R() < MET.ti ? MI.ti : MI.am);
       }
       EV.meteors = EV.meteors.filter((m) => m.t < 3.5);
       if (EV.t > 38) { endEvent("La pioggia di meteoriti è finita. Se trovi dei frammenti luminosi a terra, raccoglili."); addTrophy("meteore"); }
@@ -94,10 +100,10 @@
   function openCapsule() {
     if (EV.k !== "capsula" || !EV.landed || EV.open) return;
     if (capsuleGuard()) { say("Prima libera il posto: lo sciame è ancora qui intorno.", true); return; }
-    EV.open = true; EV.openT = EV.t; const a = evMin("ti", 2), b = evMin(["cu", "qz", "ic"][(R() * 3) | 0], 5); cur += 15;
+    EV.open = true; EV.openT = EV.t; const a = evMin("ti", CAPSULE.ti), am = evMin("am", CAPSULE.am), b = evMin(["cu", "qz", "ic"][(R() * 3) | 0], 5); cur += 15;
     P.gren = grenMax(); P.hp = maxHp(); SND.piece(); addScore(300, EV.x, heightAt(EV.x, EV.z) + 2, EV.z);
     burst(EV.x, heightAt(EV.x, EV.z) + 1.2, EV.z, 40, 4, 1, 0.4, [1, 0.85, 0.4], 1, -1);
-    say(`Capsula aperta: 15 cristalli ◆, ${a ? a + " titanio, " : ""}${b} minerali, granate e salute al massimo.`, true); zoneSave({}); addTrophy("capsula");
+    say(`Capsula aperta: 15 cristalli ◆, ${a ? a + " titanio, " : ""}${am ? am + " ambra, " : ""}${b} minerali, granate e salute al massimo.`, true); zoneSave({}); addTrophy("capsula");
   }
   function drawEvents(t) {
     if (!Z.open || !EV.k) return;

@@ -2269,12 +2269,13 @@ void main() {
   const cmfTier = () => { const c = comfort(); let k = 0; for (const t of CMF) if (c >= t.n) k++; return k; };
   // ---------- the eras of the base: from the first shelter to a master base (OW.era, 0 to 4) ----------
   // maxL: the highest level of the machines in that era; need: what the base must have to move on; cost: to move on
+  // (needs and costs checked with the simulated games of tools/vesper-bilancia.mjs: about 20, 37, 61 and 96 minutes for a bot that plays well)
   const ERE = [
     { name: "Primordiale", maxL: 2 },
-    { name: "Avamposto", maxL: 3, need: { mach: 8, cmf: 8, miss: 2 }, cost: { cr: 10, fe: 10, cu: 6 }, give: "le macchine arrivano al livello III" },
-    { name: "Colonia", maxL: 4, need: { mach: 14, lvl: [4, 2], cmf: 16, miss: 3 }, cost: { cr: 25, ti: 4, am: 4 }, give: "le macchine arrivano al livello IV" },
-    { name: "Città", maxL: 5, need: { mach: 20, lvl: [6, 3], cmf: 26, miss: 4 }, cost: { cr: 50, ti: 8, am: 8 }, give: "le macchine arrivano al livello V" },
-    { name: "Maestra", maxL: 5, need: { mach: 26, lvl: [8, 4], cmf: 32, tro: 6 }, cost: { cr: 100, ti: 12, am: 12 }, give: "+15 di salute massima e lo zaino tiene 20 in più di ogni minerale" },
+    { name: "Avamposto", maxL: 3, need: { mach: 8, cmf: 8, miss: 2 }, cost: { cr: 15, fe: 10, cu: 6 }, give: "le macchine arrivano al livello III" },
+    { name: "Colonia", maxL: 4, need: { mach: 14, lvl: [4, 2], cmf: 16, miss: 3 }, cost: { cr: 40, ti: 6, am: 4 }, give: "le macchine arrivano al livello IV" },
+    { name: "Città", maxL: 5, need: { mach: 20, lvl: [6, 3], cmf: 26, miss: 4 }, cost: { cr: 90, ti: 10, am: 8 }, give: "le macchine arrivano al livello V" },
+    { name: "Maestra", maxL: 5, need: { mach: 26, lvl: [8, 4], cmf: 32, tro: 6 }, cost: { cr: 180, ti: 15, am: 12 }, give: "+15 di salute massima e lo zaino tiene 20 in più di ogni minerale" },
   ];
   const era = () => Math.min(ERE.length - 1, OW.era || 0);
   const maxLv = () => ERE[era()].maxL;
@@ -2812,6 +2813,12 @@ void main() {
     }
     return null;
   }
+  // which event comes, by night and by day (a name twice = twice as likely), and what the capsule holds besides 15 crystals
+  // and 5 of a common mineral; the numbers come from the simulated games of tools/vesper-bilancia.mjs
+  const EV_KINDS = { notte: ["meteore", "meteore", "carovana", "capsula"], giorno: ["carovana", "capsula"] };
+  const CAPSULE = { ti: 2, am: 2 };
+  // a meteor fragment: how many of the rare mineral it holds, and how often it is titanium (else amber)
+  const MET = { n: 1, ti: 0.5 };
   function startEvent(k) {
     if (!Z.open || EV.k) return false;
     Object.assign(EV, { k, t: 0, n: 0, meteors: [], herd: [], hunts: 0, open: false, landed: false, fall: 0 });
@@ -2838,7 +2845,7 @@ void main() {
   const evMin = (id, n) => { const have = OW.inv[id] || 0, add = Math.max(0, Math.min(n, cap() - have)); OW.inv[id] = have + add; return add; };
   function updateEvents(dt) {
     if (!Z.open || P.dead) return;
-    if (!EV.k) { EV.next -= dt; if (EV.next <= 0) { const ks = OWDAY < 0.5 ? ["meteore", "carovana", "capsula"] : ["carovana", "capsula"]; if (!startEvent(ks[(R() * ks.length) | 0])) EV.next = 30; } return; }
+    if (!EV.k) { EV.next -= dt; if (EV.next <= 0) { const ks = OWDAY < 0.5 ? EV_KINDS.notte : EV_KINDS.giorno; if (!startEvent(ks[(R() * ks.length) | 0])) EV.next = 30; } return; }
     EV.t += dt;
     if (EV.k === "meteore") {
       EOBJ.on = false;
@@ -2850,7 +2857,7 @@ void main() {
         if (dp < 40) { shake = Math.max(shake, 0.5 * (1 - dp / 40)); noise(0.6, 0.06 * (1 - dp / 40), 200, 1, 0, "lowpass"); }
         if (dp < 3.5) hurtPlayer(25 * diff.edmg, m.x, m.z, 8);
         for (const e of EN) if (e.on && !e.dead && Math.hypot(e.x - m.x, e.z - m.z) < 4.5) { SPK[0] = e.x; SPK[1] = e.y + 0.6; SPK[2] = e.z; hurtEnemy(e, 80, 0, 0, SPK); }
-        if (R() < 0.6) addPickup("met", m.x, m.z, null, R() < 0.6 ? MI.ti : MI.am);
+        if (R() < 0.6) addPickup("met", m.x, m.z, null, R() < MET.ti ? MI.ti : MI.am);
       }
       EV.meteors = EV.meteors.filter((m) => m.t < 3.5);
       if (EV.t > 38) { endEvent("La pioggia di meteoriti è finita. Se trovi dei frammenti luminosi a terra, raccoglili."); addTrophy("meteore"); }
@@ -2891,10 +2898,10 @@ void main() {
   function openCapsule() {
     if (EV.k !== "capsula" || !EV.landed || EV.open) return;
     if (capsuleGuard()) { say("Prima libera il posto: lo sciame è ancora qui intorno.", true); return; }
-    EV.open = true; EV.openT = EV.t; const a = evMin("ti", 2), b = evMin(["cu", "qz", "ic"][(R() * 3) | 0], 5); cur += 15;
+    EV.open = true; EV.openT = EV.t; const a = evMin("ti", CAPSULE.ti), am = evMin("am", CAPSULE.am), b = evMin(["cu", "qz", "ic"][(R() * 3) | 0], 5); cur += 15;
     P.gren = grenMax(); P.hp = maxHp(); SND.piece(); addScore(300, EV.x, heightAt(EV.x, EV.z) + 2, EV.z);
     burst(EV.x, heightAt(EV.x, EV.z) + 1.2, EV.z, 40, 4, 1, 0.4, [1, 0.85, 0.4], 1, -1);
-    say(`Capsula aperta: 15 cristalli ◆, ${a ? a + " titanio, " : ""}${b} minerali, granate e salute al massimo.`, true); zoneSave({}); addTrophy("capsula");
+    say(`Capsula aperta: 15 cristalli ◆, ${a ? a + " titanio, " : ""}${am ? am + " ambra, " : ""}${b} minerali, granate e salute al massimo.`, true); zoneSave({}); addTrophy("capsula");
   }
   function drawEvents(t) {
     if (!Z.open || !EV.k) return;
@@ -5404,7 +5411,7 @@ void main() {
         else if (p.kind === "rare") { cur += p.val; zoneCr += p.val; SND.rare(); collected.add(p.id); burst(p.x, p.y + 0.8, p.z, 20, 3, 0.8, 0.35, [1, 0.9, 0.5], 1, -1); foundSecret(p.x, p.y + 1, p.z); }
         else if (p.kind === "orb") { P.hp = Math.min(maxHp(), P.hp + p.val); SND.pick(); burst(P.x, P.y + 1, P.z, 10, 2, 0.5, 0.3, [0.4, 1, 0.5], 1, -2); }
         else if (p.kind === "gnd") { P.gren = Math.min(grenMax(), P.gren + 1); SND.pick(); }
-        else if (p.kind === "met") { const m = MIN[p.val], n = evMin(m.id, 2); cur += 3; SND.rare(); burst(p.x, p.y + 0.6, p.z, 14, 2.5, 0.6, 0.3, hex(m.col), 1, -1); popup(p.x, p.y + 1.4, p.z, `+${n} ${m.name} · +3 ◆`); sayOnce("met", "Un frammento di meteorite: dentro c'erano minerali rari e qualche cristallo."); }
+        else if (p.kind === "met") { const m = MIN[p.val], n = evMin(m.id, MET.n); cur += 3; SND.rare(); burst(p.x, p.y + 0.6, p.z, 14, 2.5, 0.6, 0.3, hex(m.col), 1, -1); popup(p.x, p.y + 1.4, p.z, `+${n} ${m.name} · +3 ◆`); sayOnce("met", "Un frammento di meteorite: dentro c'erano minerali rari e qualche cristallo."); }
       }
     }
   }
@@ -7214,6 +7221,16 @@ void main() {
       eraNeeds() { return eraNeeds(era() + 1); },
       diary() { return { log: (OW.log || []).map((e) => Object.assign({}, e)), next: diaryNext() }; },
       placeNow() { placeReq = true; },
+      // the rules of the economy, for the simulated games of tools/vesper-bilancia.mjs (the bot reads the real tables and calls the real checks)
+      rules() {
+        return {
+          BLD, BI, MLV, ERE, ROVUP, CMF, CAP, DAY, TASK_MIN, FIX, MIN, MI, ROMAN, EV_KINDS, CAPSULE, MET,
+          veins: Z.veins || [], sites: (Z.sites || []).map((q) => ({ z: q.z, x: q.x, zz: q.zz, par: ZONES[q.z].par, cr: (ZONES[q.z].crystals || []).reduce((a, c) => a + c[2], 0) })),
+          nests: (Z.nests || []).map((id) => groups[id] && [groups[id].def.x, groups[id].def.z]),
+          lvCost, costOf, nextLv, eraNeeds, comfort, cmfTier, cap, era, maxLv, isMachine, trophies, rovCost,
+          built: () => built, add: (o) => addBuilt(o), save: () => saveBase(), clear: () => { for (const b of built) for (const c of b.cols) c.on = false; built = []; saveBase(); },
+        };
+      },
       talk() { const b = built.find((q) => q.d.id === "ant"); if (b) oraTalk(b); return { pin: MAP.pin && [MAP.pin.x, MAP.pin.z], day: OW.antDay, msg: msgQ.length ? msgQ[msgQ.length - 1] : msgCur }; },
       ghost(id, r, yaw) { const aim = AIM.on; if (yaw !== undefined) { AIM.on = false; P.yaw = yaw; } placing = BI[id]; placeR = r || 0; ghostAt(); placing = null; AIM.on = aim; return Object.assign({}, GH); },
       energy() { return Object.assign({}, energy); },
