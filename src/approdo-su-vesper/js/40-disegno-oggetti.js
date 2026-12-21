@@ -72,6 +72,7 @@
     }
     drawRover(); drawEvents(t);
     { const tw = eraTower(); if (tw) { const n = era() + 1; for (let k = 0; k < n; k++) draw(ME.b_eraS, at(tw.x, tw.y + k * 1.4, tw.z, k * 0.39)); draw(ME.b_eraT, at(tw.x, tw.y + n * 1.4, tw.z, t * 0.3), 1, 1, 1, 1, 0.2 + Math.sin(t * 2) * 0.1); if (OWDAY < 0.5) light(tw.x, tw.y + n * 1.4 + 1.8, tw.z, 8 + n * 2, 1.4, 1.1, 0.5); } }
+    drawLiftShip(t);
     if (Z.open && Z.ship && baseN("shop")) for (const q of OW.done) {
       if (q < 0 || q > 3) continue; const L = SHIP_MOUNT[q], [sx, sz, yaw] = Z.ship;
       const m = at(sx, heightAt(sx, sz) + 0.4, sz, yaw); mRX(m, 0.18); mRZ(m, -0.22); mT(m, L[0], L[1], L[2]); mRY(m, t * 0.6 + q); mS(m, L[3], L[3], L[3]); draw(ME['piece' + q], m, 1, 1, 1, 1, 0.15 + Math.sin(t * 2 + q) * 0.1);

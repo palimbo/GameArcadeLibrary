@@ -60,6 +60,7 @@
     hc.clearRect(0, 0, W, H);
     if (!gl) return;
     if (state !== "play" && state !== "paused" && state !== "shop") return;
+    if (LIFT.on) { liftHud(); return; }
     const T = touchMode, right = W - (T ? 58 : 10);
     hc.textBaseline = "middle";
     // hurt flash and low health

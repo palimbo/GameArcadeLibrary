@@ -165,7 +165,7 @@
   // "Termina partita" in the pause menu: end the game the usual way
   window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(true); });
   function syncControls() {
-    const playing = state === "play";
+    const playing = state === "play" && !LIFT.on;
     pauseBtn.style.display = playing && touchMode ? "block" : "none";
     touchEl.classList.toggle("on", playing && touchMode); touchEl.classList.toggle("ow", !!Z.open); touchEl.classList.toggle("camp", !Z.open && !!campZ()); touchEl.classList.toggle("rov", ROV.on); touchEl.classList.toggle("nos", !!rovS("nos"));
     mineBtn.classList.toggle("hot", mining && !placing);
@@ -200,7 +200,7 @@
     if (!gl) return;
     audioOn();
     const sv = readSave();
-    seen = {}; ending = 0; kills = 0;
+    seen = {}; ending = 0; kills = 0; LIFT.on = false;
     if (mode === "resume" && sv) {
       up = Object.assign({ dmg: 0, rate: 0, hp: 0, gren: 0, sh: 0 }, sv.up || {}); cur = sv.cr || 0; score = sv.sc || 0; lives = sv.lv || diff.lives;
       // saves from before the open planet: the missions before the saved one count as done
