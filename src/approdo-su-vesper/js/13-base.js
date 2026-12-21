@@ -650,7 +650,7 @@
     if (Z.anchors) for (const q of Z.anchors) keep.push([q[0], q[1], 4.2]);
     if (Z.pillars) for (const q of Z.pillars) keep.push([q[0], q[1], 2.5]);
     if (Z.shelters) for (const q of Z.shelters) keep.push([q[0], q[1], 3.2]);
-    if (Z.ship) keep.push([Z.ship[0], Z.ship[1], 7]);
+    if (Z.ship) keep.push([Z.ship[0], Z.ship[1], liftShip() ? 13 : 7]); // more room around the ship that takes off, for the camera of the scene
     for (const b of chunkB) b.reset();
     buildTerrain();
     if (Z.open) {

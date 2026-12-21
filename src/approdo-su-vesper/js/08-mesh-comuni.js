@@ -31,6 +31,7 @@
     ME.disc = mesh((b) => { const n = 14; for (let i = 0; i < n; i++) { const a0 = (i / n) * TAU, a1 = ((i + 1) / n) * TAU; b.tri(0, 0, 0, Math.cos(a0), 0, Math.sin(a0), Math.cos(a1), 0, Math.sin(a1), WHITE, 0); } });
     ME.ring = mesh((b) => { const n = 28; for (let i = 0; i < n; i++) { const a0 = (i / n) * TAU, a1 = ((i + 1) / n) * TAU; b.quad([Math.cos(a0) * 0.86, 0, Math.sin(a0) * 0.86], [Math.cos(a1) * 0.86, 0, Math.sin(a1) * 0.86], [Math.cos(a1), 0, Math.sin(a1)], [Math.cos(a0), 0, Math.sin(a0)], WHITE, 0); } });
     ME.drone = mesh((b) => b.model(RG.drone));
+    ME.ship = mesh((b) => b.model(RG.ship)); // the ship that takes off (35b-decollo.js)
     ME.pedestal = mesh((b) => b.model(RG.pedestal));
     ME.pedGlyph = mesh((b) => { b.at(0, 0.26, 0); b.prism(0.85, 0.85, 0.03, 8, WHITE, 1.2, 0, 0.2, WHITE, true); });
     ME.brazier = mesh((b) => b.model(RG.brazier));

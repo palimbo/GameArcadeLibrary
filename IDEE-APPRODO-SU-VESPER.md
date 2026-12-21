@@ -4,9 +4,8 @@ Le idee per far crescere [Approdo su Vesper](games/approdo-su-vesper/), nell'ord
 
 ## In ordine
 
-1. **Riparare la navetta.** I quattro pezzi recuperati si vedono montati sulla navetta, che a ogni zona torna un po' più intera; alla fine una scena di decollo.
-2. **Rovine con enigmi.** Oltre alle pedane e alle quattro luci di oggi, iscrizioni da decifrare, bracieri da accendere in un certo ordine e un portale che si apre solo con la soluzione giusta.
-3. **Suoni e musica.** Passi diversi per ogni terreno, versi per ogni creatura e un tema musicale per ogni zona.
+1. **Rovine con enigmi.** Oltre alle pedane e alle quattro luci di oggi, iscrizioni da decifrare, bracieri da accendere in un certo ordine e un portale che si apre solo con la soluzione giusta.
+2. **Suoni e musica.** Passi diversi per ogni terreno, versi per ogni creatura e un tema musicale per ogni zona.
 
 ## Senza priorità
 
@@ -68,6 +67,7 @@ L'utente ha scelto questo ordine (dicembre 2026).
 
 ## Fatte
 
+- Riparare la navetta: i quattro pezzi recuperati si montano sulla navetta all'officina, e nel Cratere la navetta li porta tutti al loro posto. Dopo l'ultimo boss di ogni pianeta c'è la scena del decollo in 3D: l'astronauta sale a bordo, i motori si accendono sollevando la polvere, la navetta si alza sui getti, punta il muso al cielo e sparisce in un bagliore bianco prima del saluto (un tasto, un clic o un tocco la saltano).
 - Astronauta, creature, oggetti e scenografia modellati in Blender (pull request 5, 6, 7 e 8).
 - Animazioni vere fatte in Blender: camminata, corsa, scatto, salto, atterraggio, colpo e morte dell'astronauta, andature e attacchi delle creature e della Madre ([`tools/vesper-modelli/animazioni.py`](tools/vesper-modelli/animazioni.py)).
 - Grafica, primi passi: ombre vere del sole, bagliore con alone, alte luci morbide e colore per zona, terreno con grana, sassolini, strati nella roccia, increspature nella sabbia e ombre nelle conche (solo con WebGL2; senza, il gioco si vede come prima).
@@ -90,5 +90,5 @@ L'utente ha scelto questo ordine (dicembre 2026).
 - Costi bilanciati con partite simulate (E4): `tools/vesper-bilancia.mjs` fa giocare l'economia del pianeta aperto a un bot con le regole vere del gioco. Prima dei ritocchi l'era Maestra arrivava fra 90 e 250 minuti, a seconda di quante piogge di meteoriti capitavano, perché l'ambra dei nidi finisce; il titanio dalle vene non serviva mai e i cristalli avanzavano a centinaia. Ritocchi: la capsula di ORA dà anche 2 di ambra, di notte la pioggia di meteoriti esce una volta su due, i frammenti hanno 1 minerale raro (metà titanio e metà ambra), le ere costano più cristalli (15, 40, 90, 180) e titanio (6, 10, 15). Ora il bot arriva all'Avamposto in circa 20 minuti, alla Colonia in 37, alla Città in 62 e alla Maestra in 100, con poca differenza fra una partita e l'altra; un giocatore vero ci mette circa da una volta e mezza a due volte tanto. Il test `bilancia` tiene d'occhio questi tempi.
 - Il rover che migliora (E2): officina del rover al garage con motore, gomme da terreno, corazza, fari, torretta sul tetto e NOS (Spazio o il pulsante NOS: spinta forte finché dura il serbatoio, che si riempie guidando); tre livelli per miglioria, il livello k chiede l'era k − 1.
 - Le ere della base (E1): Primordiale, Avamposto, Colonia, Città e Maestra; si avanza dal menu BASE quando la base ha abbastanza macchine (e di livello abbastanza alto), comodità e missioni compiute, pagando cristalli e minerali. Ogni era alza il livello massimo delle macchine (III, IV, V), la Maestra dà salute e zaino in più; la torre della base accanto alla navetta cresce di un piano, la base cambia tinta e gli attacchi dello sciame si fanno più forti.
-- Il codice come un progetto vero (E3): sorgenti divisi in 49 file sotto `src/approdo-su-vesper/`, uniti nell'unica pagina da `tools/vesper-unisci.mjs`; test automatici nel browser (`tools/vesper-test.mjs`) che partono su GitHub a ogni pull request; i livelli delle macchine in una tabella (pronta per i livelli oltre il II).
+- Il codice come un progetto vero (E3): sorgenti divisi in 50 file sotto `src/approdo-su-vesper/`, uniti nell'unica pagina da `tools/vesper-unisci.mjs`; test automatici nel browser (`tools/vesper-test.mjs`) che partono su GitHub a ogni pull request; i livelli delle macchine in una tabella (pronta per i livelli oltre il II).
 - Lotta con la Madre dello Sciame in quattro fasi: sacche luminose; cuore di cristallo con pilastri di cristallo che spuntano nell'arena (se ci carica contro resta stordita a lungo); sotto la sabbia, con la Madre che scava e sbuca sotto l'astronauta e la lava che si risveglia ed erutta; la furia, con il cuore incrinato sempre scoperto e la girandola di schegge. Barra della Madre con le fasi segnate.

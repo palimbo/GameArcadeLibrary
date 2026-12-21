@@ -137,7 +137,7 @@
     // the ship is modelled in Blender (whole, or crashed with a wing torn off): here it is only placed, tilted when crashed
     const y = heightAt(x, z), tilt = broken ? 0.18 : 0, roll = broken ? -0.22 : 0, lift = broken ? 0.4 : 1.3;
     const m = mIdent(b.m); mT(m, x, y + lift, z); mRY(m, yaw); mRX(m, tilt); mRZ(m, roll);
-    b.model(broken ? RG.shipK : RG.ship);
+    if (!liftShip()) b.model(broken ? RG.shipK : RG.ship); // the ship that will take off is drawn on its own
     for (let k = -2; k <= 2; k++) addCol(x + Math.sin(yaw) * k * 1.7, z + Math.cos(yaw) * k * 1.7, 1.8, 3);
     addCol(x + Math.cos(yaw) * 3.5, z - Math.sin(yaw) * 3.5, 1.2, 2); addCol(x - Math.cos(yaw) * 3.5, z + Math.sin(yaw) * 3.5, 1.2, 2);
   }
