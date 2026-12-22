@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "polpoventosa-best-": [   // polpo-ventosa
+      { id: "vistamare", name: "Vista mare", desc: "arriva al colmo del tetto, a 20 m" },
+      { id: "cinquanta", name: "Cinquanta a tempo", desc: "50 prese alternate senza errori, fino al ritmo ×3" },
+      { id: "perlarara", name: "Perla rara", desc: "raccogli una perla" },
+    ],
     "frantoio-best-": [   // il-frantoio
       { id: "extra", name: "Tutto extravergine", desc: "una giornata con almeno cinque partite, tutte extravergine e nessun contadino arrabbiato" },
       { id: "pazienza", name: "Nessuno se ne va", desc: "arriva alla festa senza che nessun contadino se ne vada arrabbiato in tutta la stagione" },
