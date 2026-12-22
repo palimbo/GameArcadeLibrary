@@ -24,9 +24,8 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - **Tressette**: il gioco di carte italiano a coppie, contro il computer, con il compagno che «parla» (busso, volo, striscio).
 - **Cucù**: il vecchio gioco di carte delle osterie, con le carte figurate e lo scambio col vicino.
 
-### 📖 Storie (c'è un solo gioco)
+### 📖 Storie (ci sono due giochi)
 - **Il Teatrino dei Burattini**: una storia a bivi recitata dai burattini. Scegli tu cosa fa il protagonista, e il pubblico di bambini ride o si spaventa.
-- **Lettere dal Faro**: un racconto fatto di lettere fra una ragazza in città e il nonno guardiano del faro. Tu scegli cosa rispondere e la storia cambia.
 
 ### 🧠 Quiz
 - **Il Quiz dei Proverbi**: completa il proverbio, indovina la regione da cui viene e scopri cosa vuol dire. I proverbi sono di tutta Italia.
@@ -74,3 +73,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Rimbalzello sul Lago* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Polpo Ventosa* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Cruciverba* (Parole, parole crociate con 30 schemi)
+- *Lettere dal Faro* (Storie, racconto per lettere con sette finali)
