@@ -251,8 +251,9 @@ if want('crate'):
     finish('crate', 700, ao=0.3, prev={'dist': 3, 'target': (0, 0.4, 0)})
 
 # =====================================================================
-# the ancient ruins: the sanctuary door, the inscribed tablet, the pedestal of a pad and the brazier
-if want('door') or want('tablet') or want('pedestal') or want('brazier'):
+# the ancient ruins: the sanctuary door, the inscribed tablet, the pedestal of a pad, the brazier,
+# and the round portal of the sanctuary with its three rings of symbols (the game turns them)
+if want('door') or want('tablet') or want('pedestal') or want('brazier') or want('portal') or any(want('portalR%d' % k) for k in range(3)):
     def rmats():
         global stone, stoneD, stoneL, gold
         stone = mat('stone', '#b8a080', rough=0.8); stoneD = mat('stoneD', '#8a7050', rough=0.8); stoneL = mat('stoneL', '#c8b090', rough=0.8)
@@ -309,3 +310,39 @@ if want('brazier'):   # a column 2.6 high with a bowl on top (the game's flame s
     smooth(lathe('bowl', [(0.15, 2.55), (0.4, 2.62), (0.62, 2.85), (0.66, 3.0), (0.55, 3.0), (0.36, 2.8), (0.0, 2.78)], mat('bronze', '#8a6040', rough=0.4), seg=12), 40)
     smooth(ellipsoid('coals', (0, 2.88, 0), (0.48, 0.1, 0.48), mat('coal', '#ff7a30', emit=1.4), seg=10, rings=4), 180)
     finish('brazier', 600, ao=0.5, prev={'dist': 5, 'target': (0, 1.6, 0)})
+
+# the portal: 7.6 wide, two pillars and a round stone frame (radius 2.9, centre at y 3.4) facing +z;
+# a gold pointer at the top of the frame marks where each ring's chosen symbol must stand
+if want('portal'):
+    reset(); mats(); rmats()
+    smooth(box('plinth', (0, 0.15, 0), (7.6, 0.3, 1.6), stoneD, bevel=0.05, seg=1), 30)
+    smooth(box('step', (0, 0.35, 0.55), (4.2, 0.1, 0.7), stone, bevel=0.03, seg=1), 30)
+    for s in (-1, 1):
+        smooth(box('pil%d' % s, (3.25 * s, 3.4, 0), (0.95, 6.2, 1.0), stone, bevel=0.06, seg=1, taper=(0.9, 0.9)), 30)
+        smooth(box('cap%d' % s, (3.25 * s, 6.6, 0), (1.25, 0.35, 1.25), stoneL, bevel=0.05, seg=1), 30)
+        for k in range(3):
+            smooth(box('band%d%d' % (s, k), (3.25 * s, 1.4 + k * 1.8, 0.51), (0.7, 0.12, 0.04), gold), 0)
+    keep(torus('frame', (0, 3.4, 0), 2.9, 0.38, stone, seg=40, rseg=6, axis='Z')); smooth(OBJS[-1], 40)
+    keep(torus('frameL', (0, 3.4, 0.32), 2.9, 0.08, stoneD, seg=40, rseg=4, axis='Z')); smooth(OBJS[-1], 180)
+    smooth(box('lintel', (0, 6.55, 0), (5.6, 0.5, 1.1), stoneL, bevel=0.05, seg=1), 30)
+    p = box('ptr', (0, 6.05, 0.45), (0.5, 0.45, 0.12), gold, seg=1)
+    for v in p.data.vertices:
+        if v.co.y < 6.0: v.co.x *= 0.1
+    smooth(p, 0)
+    for k in range(12):
+        a = k / 12 * 2 * math.pi
+        smooth(box('stud%d' % k, (math.cos(a) * 2.9, 3.4 + math.sin(a) * 2.9, 0.38), (0.14, 0.14, 0.06), gold), 0)
+    finish('portal', 1400, ao=0.9, prev={'dist': 13, 'target': (0, 3.2, 0)})
+
+# the three rings of the portal (radius 2.25, 1.55, 0.85, centred on the origin, facing +z), each with
+# four round sockets at 0, 90, 180 and 270 degrees where the game draws the symbols
+for k, (R, sr) in enumerate(((2.25, 0.32), (1.55, 0.27), (0.85, 0.22))):
+    if not want('portalR%d' % k): continue
+    reset(); mats(); rmats()
+    keep(torus('ring', (0, 0, 0), R, 0.13, stoneL, seg=36, rseg=5, axis='Z')); smooth(OBJS[-1], 40)
+    keep(torus('rim', (0, 0, 0.1), R, 0.04, mat('bronzeR', '#8a6040', rough=0.4), seg=36, rseg=3, axis='Z')); smooth(OBJS[-1], 180)
+    for j in range(4):
+        a = j / 4 * 2 * math.pi
+        cyl('sock%d' % j, (math.cos(a) * R, math.sin(a) * R, -0.08), (math.cos(a) * R, math.sin(a) * R, 0.16), sr, sr * 0.95, stoneD, seg=12)
+        smooth(OBJS[-1], 40)
+    finish('portalR%d' % k, 700, ao=0.4, prev={'dist': 6, 'target': (0, 0, 0)})
