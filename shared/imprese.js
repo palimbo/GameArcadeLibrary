@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cruciv-best-": [   // il-cruciverba
+      { id: "matita", name: "Tutto a matita", desc: "finisci uno schema senza nessun aiuto" },
+      { id: "caldo", name: "Caffè ancora caldo", desc: "finisci uno schema entro 4 minuti senza svelare parole intere" },
+      { id: "raccoglitore", name: "Raccoglitore pieno", desc: "finisci tutti e dieci gli schemi di una difficoltà" },
+    ],
     "polpoventosa-best-": [   // polpo-ventosa
       { id: "vistamare", name: "Vista mare", desc: "arriva al colmo del tetto, a 20 m" },
       { id: "cinquanta", name: "Cinquanta a tempo", desc: "50 prese alternate senza errori, fino al ritmo ×3" },
