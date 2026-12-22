@@ -14,6 +14,11 @@
       { id: "mani-veloci", name: "Mani veloci", desc: "fai una serie da 10 viti" },
       { id: "cucu", name: "Il cucù canta", desc: "smonta l'orologio a cucù" },
     ],
+    "cruciv-best-": [   // il-cruciverba
+      { id: "matita", name: "Tutto a matita", desc: "finisci uno schema senza nessun aiuto" },
+      { id: "caldo", name: "Caffè ancora caldo", desc: "finisci uno schema entro 4 minuti senza svelare parole intere" },
+      { id: "raccoglitore", name: "Raccoglitore pieno", desc: "finisci tutti e dieci gli schemi di una difficoltà" },
+    ],
     "polpoventosa-best-": [   // polpo-ventosa
       { id: "vistamare", name: "Vista mare", desc: "arriva al colmo del tetto, a 20 m" },
       { id: "cinquanta", name: "Cinquanta a tempo", desc: "50 prese alternate senza errori, fino al ritmo ×3" },
@@ -123,6 +128,7 @@
       { id: "intatto", name: "Atterraggio pulito", desc: "finisci la Piana dei Cristalli senza subire danni" },
       { id: "segreti", name: "Occhio da esploratore", desc: "trova tutti i segreti di una zona" },
       { id: "madre", name: "Fine dello sciame", desc: "sconfiggi la Madre dello Sciame" },
+      { id: "archeologo", name: "Archeologo di Vesper", desc: "apri il portale del santuario nelle Rovine Antiche senza sbagliare un braciere" },
       { id: "colono", name: "Colono di Vesper", desc: "costruisci dieci oggetti della base sul pianeta aperto, pavimenti esclusi" },
       { id: "tuttofare", name: "Braccio destro di ORA", desc: "completa cinque incarichi di ORA sul pianeta aperto" },
       { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" },

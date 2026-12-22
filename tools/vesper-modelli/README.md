@@ -1,6 +1,6 @@
 # I personaggi di Approdo su Vesper, in Blender
 
-L'astronauta, i cinque nemici (sciamino, corazzato, sputa-acido, nido, volante), la Madre dello Sciame, gli oggetti (navetta intera e precipitata, drone minatore, faro, pilone, i quattro pezzi della navetta, cassa, porta, iscrizione, pedana e braciere delle rovine) e la scenografia (rocce, cristalli, piante, funghi giganti, punte di ghiaccio, colonne, mura, portale e alberi delle rovine) di [Approdo su Vesper](../../games/approdo-su-vesper/) sono modellati con Blender, usato come modulo Python (`pip install bpy`, versione 5.3), senza finestre e senza plugin. I modelli finiscono dentro la pagina del gioco: nessun file esterno.
+L'astronauta, i cinque nemici (sciamino, corazzato, sputa-acido, nido, volante), la Madre dello Sciame, gli oggetti (navetta intera e precipitata, drone minatore, faro, pilone, i quattro pezzi della navetta, cassa, porta, iscrizione, pedana, braciere e portale a tre anelli delle rovine) e la scenografia (rocce, cristalli, piante, funghi giganti, punte di ghiaccio, colonne, mura, portale e alberi delle rovine) di [Approdo su Vesper](../../games/approdo-su-vesper/) sono modellati con Blender, usato come modulo Python (`pip install bpy`, versione 5.3), senza finestre e senza plugin. I modelli finiscono dentro la pagina del gioco: nessun file esterno.
 
 ## Come sono fatti
 
@@ -28,7 +28,7 @@ python3 tools/vesper-modelli/storm.py
 python3 tools/vesper-modelli/swamp.py
 python3 tools/vesper-modelli/sky.py
 node tools/vesper-modelli/impacchetta.mjs astro visor lamp gun swarm armor weak spit nest fly boss bsac bcore \
-  ship shipK drone beacon pylon piece0 piece1 piece2 piece3 crate door tablet pedestal brazier \
+  ship shipK drone beacon pylon piece0 piece1 piece2 piece3 crate door tablet pedestal brazier portal portalR0 portalR1 portalR2 \
   rock0 rock1 rock2 rock3 crys0 crys1 tube shroomS shroomC mush fern bulb stal colB colS colT colX wall block gate tree vein0 vein1 \
   b_floor b_wall b_lamp b_solar b_gen b_store b_refin b_bench b_extr b_green b_turret b_turretH b_radar b_radarD b_tele b_flag \
   b_door b_doorP b_bed b_table b_crates b_plant b_batt b_battL b_pen b_shop b_frost b_frostH b_laser b_laserH b_trap \
@@ -50,7 +50,7 @@ I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `
 | `vlib.py` | piccola libreria: primitive, Skin, tubi leggeri lungo una curva, materiali, riduzione dei poligoni, pesi delle ossa, occlusione ambientale, esportazione e anteprime |
 | `astronauta.py` | l'astronauta (tuta con pieghe a ginocchia e gomiti, guanti, tubi, cintura, computer da polso), la visiera, la lampada e il blaster; con `closeup <nome>` fa i primi piani renderizzati |
 | `creature.py` | i nemici (il volante è una libellula cacciatrice: occhi composti, mandibole, torace a piastre con sei zampe raccolte, addome a segmenti con strisce luminose e pungiglione, due paia di ali venate) e la Madre dello Sciame (addome a segmenti, torace corazzato con la bocca del nucleo, sei occhi, mandibole seghettate, antenne, ali ripiegate, zampe con spine; a parte punto debole, sacche e nucleo); con `boss preview closeup <nome>` fa i primi piani della Madre e con `armor preview closeup <nome>` quelli del corazzato (piastre embricate come un onisco, scudo frontale curvo con crepe luminose, corna ricurve, gobba di carne con vene intorno al punto debole) |
-| `oggetti.py` | navetta (intera e precipitata), drone, faro, pilone, i quattro pezzi della navetta, cassa e oggetti delle rovine |
+| `oggetti.py` | navetta (intera e precipitata), drone, faro, pilone, i quattro pezzi della navetta, cassa e oggetti delle rovine (porta, iscrizione, pedana, braciere, portale e i suoi tre anelli) |
 | `scenario.py` | rocce, cristalli, piante, funghi, punte di ghiaccio, colonne, mura, portale, alberi e le due vene di minerale del pianeta aperto (la parte colorata prende il colore del minerale nel gioco) |
 | `base.py` | i pezzi della base: pavimento, muro, lampione, pannello solare, generatore, deposito, raffineria, banco di lavoro, estrattore, serra, torretta (con la testa a parte, che ruota), radar (con il piatto a parte), teletrasporto, bandiera, porta (con le due ante a parte, che scorrono), branda, tavolo, casse e pianta, batteria (con la barra della carica a parte), stalla, officina della navetta, torretta a gelo e torretta laser (con la testa a parte), trappola elettrica, tappeto, lampada, quadro dei pianeti, bacheca dei trofei e antenna di ORA, garage e rover (con la ruota a parte, che gira), e i pezzi dei campi sugli altri pianeti: palafitta e pompa delle maree (Nerea), parafulmine del campo (Brontea), filtro dell'aria e distillatore di gas (Limora), ancora del vento e turbina del vento (Zefira, con le pale a parte, che girano); con `preview` le anteprime `base_*.png` |
 | `animali.py` | gli animali del pianeta aperto, con lo scheletro: il brucatore (quattro zampe a due articolazioni, collo e coda) e la lanterna del cielo (campana e quattro tentacoli); le loro clip (camminata, corsa, pascolo, riposo; nuoto) sono in `animazioni.py` |

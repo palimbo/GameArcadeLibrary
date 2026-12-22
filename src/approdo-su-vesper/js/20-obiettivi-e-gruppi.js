@@ -23,6 +23,9 @@
     else if (s.t === "escort") { o.x = drone.x; o.z = drone.z; o.label = drone.st === "down" ? "Il drone si sta riavviando…" : Math.hypot(drone.x - P.x, drone.z - P.z) > 9 ? "Resta vicino al drone" : drone.st === "cut" ? "Difendi il drone" : "Scorta il drone"; }
     else if (s.t === "puzzle") { o.x = door.x; o.z = door.z + 3; let n = 0; for (const p of pads) if (p.lit) n++; o.label = `Accendi le quattro luci (${n}/4)`; }
     else if (s.t === "pick") { o.x = piece.x; o.z = piece.z; }
+    else if (s.t === "runes") { let best = 1e9, n = 0; for (const r of runes) { if (r.read) { n++; continue; } const d = Math.hypot(r.x - P.x, r.z - P.z); if (d < best) { best = d; o.x = r.x; o.z = r.z; } } o.label = `Decifra le iscrizioni (${n}/${runes.length})`; }
+    else if (s.t === "fires") { let best = 1e9; for (const f of fires) { if (f.lit) continue; const d = Math.hypot(f.x - P.x, f.z - P.z); if (d < best) { best = d; o.x = f.x; o.z = f.z; } } o.label = `Accendi i bracieri nell'ordine giusto (${firesN}/4)`; }
+    else if (s.t === "portal") { o.x = portal.x; o.z = portal.z + 6; o.label = `Gira gli anelli del portale (${ringsOk()}/3 al posto giusto)`; }
     else if (s.t === "crystals") { let best = 1e9; o.label = `Raccogli i cristalli (${Math.min(s.n, zoneCr - (s.cr0 || 0))}/${s.n})`; for (const p of PK) if (p.on && p.kind === "cry") { const d = Math.hypot(p.x - P.x, p.z - P.z); if (d < best) { best = d; o.x = p.x; o.z = p.z; } } }
     else if (s.t === "boss") { o.x = boss.x; o.z = boss.z; if (!boss.on) o.on = false; }
     else if (s.t === "shells") { let best = 1e9, n = 0; for (const q of shells) { if (q.open) { n++; continue; } const d = Math.hypot(q.x - P.x, q.z - P.z); if (d < best) { best = d; o.x = q.x; o.z = q.z; } } o.label = `Apri le conchiglie giganti (${n}/${shells.length})`; }
@@ -46,6 +49,9 @@
     else if (s.t === "pylons") done = pylons.every((p) => p.on);
     else if (s.t === "escort") done = drone.st === "done";
     else if (s.t === "puzzle") done = door.open;
+    else if (s.t === "runes") done = runes.every((r) => r.read);
+    else if (s.t === "fires") done = firesN >= 4;
+    else if (s.t === "portal") done = portal.open;
     else if (s.t === "crystals") done = zoneCr - (s.cr0 || 0) >= s.n;
     else if (s.t === "shells") done = shells.every((q) => q.open);
     else if (s.t === "rods") done = rods.every((r) => r.full);

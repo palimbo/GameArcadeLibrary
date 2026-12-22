@@ -42,6 +42,7 @@
     door = Z.door ? { x: Z.door[0], z: Z.door[1], open: !!fl.door, t: fl.door ? 1 : 0, cols: [] } : null;
     if (door) for (let q = -3.5; q <= 3.5; q += 1) door.cols.push(addCol(door.x + q, door.z, 0.7, 6, !door.open));
     tablet = Z.tablet ? { x: Z.tablet[0], z: Z.tablet[1] } : null;
+    startRuins(fl);
     shells = (Z.shells || []).map((q, k2) => ({ x: q[0], z: q[1], yaw: q[2], open: !!(fl.sh && fl.sh[k2]), lid: fl.sh && fl.sh[k2] ? 1 : 0, t: 0 }));
     for (const q of shells) addCol(q.x, q.z, 1.2, 1.2);
     startTide(); resetLev(); startStorm(fl); resetNembo(); startSwamp(fl); resetGorgo(); startSky(fl); resetVelara();
@@ -68,7 +69,7 @@
   let OW = { done: [], day: 0.2, got: [], fl: null, b: -1 };
   function owKeep() { if (!Z.open) return; OW.got = [...collected]; OW.fl = { bc: beacons.map((b) => (b.on ? 1 : 0)) }; OW.b = lastBeacon; }
   function zoneSave(extra) {
-    const fl = { an: anchors.map((a) => (a.on ? 1 : 0)), bl: bulbs.map((q) => (q.hp <= 0 ? 1 : 0)), rd: rods.map((r) => (r.full ? 1 : 0)), sh: shells.map((q) => (q.open ? 1 : 0)), bc: beacons.map((b) => (b.on ? 1 : 0)), py: pylons.map((p) => (p.on ? 1 : 0)), pads: pads.map((p) => (p.lit ? 1 : 0)), door: door ? door.open : false, dr: drone ? drone.wp : 0 };
+    const fl = { an: anchors.map((a) => (a.on ? 1 : 0)), bl: bulbs.map((q) => (q.hp <= 0 ? 1 : 0)), rd: rods.map((r) => (r.full ? 1 : 0)), sh: shells.map((q) => (q.open ? 1 : 0)), bc: beacons.map((b) => (b.on ? 1 : 0)), py: pylons.map((p) => (p.on ? 1 : 0)), pads: pads.map((p) => (p.lit ? 1 : 0)), door: door ? door.open : false, dr: drone ? drone.wp : 0, ...ruinsSave() };
     owKeep();
     const s = { z: ZI, up, cr: cur, sc: score, lv: lives, b: lastBeacon, st: stepI, got: [...collected], gc: Z.open ? [] : [...cleared], fl, hurt: zoneHurt, t: zoneT, d: difficulty, ow: OW, ...extra };
     store(SAVE_KEY, JSON.stringify(s));

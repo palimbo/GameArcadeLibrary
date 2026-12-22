@@ -1,6 +1,15 @@
   // ---------- shared meshes (created once) ----------
   const ME = {};
   const WHITE = [1, 1, 1];
+  function glyphInto(b, g) {
+    b.jit = 0; const W = WHITE, disc = (cx, cy, r, n) => { for (let i = 0; i < n; i++) { const a0 = (i / n) * TAU, a1 = ((i + 1) / n) * TAU; b.tri(cx, cy, 0, cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, 0, cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, 0, W, 0); } };
+    const band = (pts, w) => { for (let i = 0; i + 1 < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, nx = (-dy / l) * w, ny = (dx / l) * w; b.quad([x0 - nx, y0 - ny, 0], [x1 - nx, y1 - ny, 0], [x1 + nx, y1 + ny, 0], [x0 + nx, y0 + ny, 0], W, 0); } };
+    if (g === 0) { disc(0, 0, 0.2, 12); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; b.tri(Math.cos(a - 0.17) * 0.28, Math.sin(a - 0.17) * 0.28, 0, Math.cos(a + 0.17) * 0.28, Math.sin(a + 0.17) * 0.28, 0, Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0, W, 0); } }
+    else if (g === 1) { for (const y0 of [-0.27, 0, 0.27]) { const pts = []; for (let i = 0; i <= 12; i++) { const x = -0.46 + (i / 12) * 0.92; pts.push([x, y0 + Math.sin(x * 8) * 0.07]); } band(pts, 0.045); } }
+    else if (g === 2) { const n = 14; for (let i = 0; i < n; i++) { const p = (k) => { const a = 0.75 + (k / n) * (TAU - 1.5), c = 1.25 + (k / n) * (TAU - 2.5); return [[Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0], [0.2 + Math.cos(c) * 0.37, Math.sin(c) * 0.37, 0]]; }; const [o0, i0] = p(i), [o1, i1] = p(i + 1); b.quad(o0, o1, i1, i0, W, 0); } }
+    else { const up = [], dn = []; for (let i = 0; i <= 12; i++) { const x = -0.48 + (i / 12) * 0.96, y = 0.24 * (1 - (x / 0.48) ** 2); up.push([x, y]); dn.push([x, -y]); } band(up, 0.04); band(dn, 0.04); disc(0, 0, 0.11, 10); }
+    b.jit = 0.07;
+  }
   function buildMeshes() {
     // the astronaut, the creatures and the objects are modelled in Blender: see loadRigs()
     // projectiles, pickups and props
@@ -38,6 +47,10 @@
     ME.flame = mesh((b) => { b.at(0, 3.0, 0); b.sphere(0.32, 0.4, 0.32, 6, 4, WHITE, 1.6); });
     ME.door = mesh((b) => b.model(RG.door));
     ME.tablet = mesh((b) => b.model(RG.tablet));
+    ME.portal = mesh((b) => b.model(RG.portal));
+    for (let k = 0; k < 3; k++) ME["portalR" + k] = mesh((b) => b.model(RG["portalR" + k]));
+    // the four symbols of the sanctuary (the Sun, the Wave, the Moon, the Eye): flat, about 1 across, facing +z
+    ME.glyph = [0, 1, 2, 3].map((g) => mesh((b) => glyphInto(b, g)));
     ME.flash = mesh((b) => { b.at(0, 0, 0, 0, 1, 1, 1, Math.PI / 2); b.prism(0.16, 0, 0.6, 5, WHITE, 0, 0, 0, WHITE, false); b.at(0, 0, 0, 0, 1, 1, 1, -Math.PI / 2); b.prism(0.16, 0, 0.1, 5, WHITE, 0, 0, 0, WHITE, false); });
     ME.cone = mesh((b) => { b.at(0, 0, 0, 0, 1, 1, 1, Math.PI / 2); b.prism(0.0, 1, 1, 10, WHITE, 0, 0, 0, WHITE, false); });
   }
