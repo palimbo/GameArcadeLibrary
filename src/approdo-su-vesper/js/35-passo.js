@@ -7,6 +7,7 @@
     nLI = 0;
     if (state !== "play") { updateParticles(dt); return; }
     zoneT += dt;
+    if (LIFT.on) { updateLift(dt); updateParticles(dt); flashT = 0; return; }
     readInput();
     updatePlayer(dt);
     updateCamera(dt);
@@ -18,7 +19,7 @@
     for (const p of POP) if (p.on) { p.t += dt; p.y += dt * 1.2; if (p.t > 1.1) p.on = false; }
     flashT = Math.max(0, flashT - dt);
     if ((objTick -= dt) <= 0) { objTick = 0.15; objTarget(OBJ); taskTarget(TOBJ); }
-    if (ending > 0) { ending += dt; if (ending > 3.5) finishAdventure(); }
+    if (ending > 0) { ending += dt; if (liftShip() && !P.dead) { if (ending > 0.8) liftStart(); } else if (ending > 3.5) finishAdventure(); }
     if (P.charging) { grenadeTarget(_gt); }
   }
   const _gt = [0, 0, 0];

@@ -251,6 +251,14 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] A Facile è molto facile (l'impresa «Tutto extravergine» arriva presto).
 - [ ] I trofei (7.000 / 24.000 / 29.000).
 
+## Migliorie alla Sala Giochi
+
+- [ ] «Copia dei progressi» → «Scarica il file» nell'artefatto, sul computer e sul telefono: il file si salva davvero?
+- [ ] Riprendi quel file su un altro dispositivo: tornano record, stelle e la partita dell'Isola dei Gatti?
+- [ ] «Copia come testo» sul telefono, e poi incolla nel riquadro.
+- [ ] Fai la sfida del giorno battendo un record e torna alla Sala: compare «Sfida riuscita»?
+- [ ] La stella sulla copertina è comoda da toccare e non copre qualcosa di importante?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

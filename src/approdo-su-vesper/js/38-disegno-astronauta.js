@@ -24,6 +24,7 @@
   }
   function drawAstro() {
     if (ROV.on && !P.dead) return; // inside the rover's cab
+    if (LIFT.on && LIFT.t > LT.cut) return; // aboard the ship that takes off
     const p = P, t = clock;
     const blink = p.inv > 0 && !p.dead && p.dodgeT <= 0 && Math.floor(t * 20) % 2 === 0;
     if (blink && p.inv < 1.6 && p.inv > 0.5) return;

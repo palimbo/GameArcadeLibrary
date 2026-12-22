@@ -9,6 +9,7 @@
     if ((state === "menu" || state === "over" || state === "end") && e.key === "Enter") { const sv = readSave(); startGame(sv && state !== "end" ? "resume" : "new"); return; }
     if (state === "tally" && e.key === "Enter") { nextZone(); return; }
     if ((k === "p" || e.key === "Escape") && !e.repeat) { togglePause(); return; }
+    if (LIFT.on) { if (state === "play" && !e.repeat) liftSkip(); return; }
     if (k === "m" && !e.repeat && (state === "play" || MAP.open)) { if (MAP.open) closeMap(); else openMap(); return; }
     if (state !== "play") return;
     if (k === " " && !e.repeat) IN.dodge = true;

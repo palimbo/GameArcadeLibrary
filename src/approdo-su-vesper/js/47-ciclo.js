@@ -133,6 +133,8 @@
       levParts() { const o = []; levParts((i, p) => o.push([i, p[0], p[1], p[2]])); return o; },
       hitLev(i, d) { hurtLev(i, d); },
       end() { finishAdventure(); },
+      lift() { return { on: LIFT.on, t: LIFT.t, y: LIFT.y, gy: LIFT.gy, pitch: LIFT.pitch, ship: !!liftShip(), astro: !(LIFT.on && LIFT.t > LT.cut) }; },
+      skip() { liftSkip(); },
       openShells() { for (const q of shells) q.open = true; },
       storm() { return { on: STORM.on, bolts: STORM.bolts.filter((b) => b.on).length, rods: rods.map((r) => ({ x: r.x, z: r.z, on: r.on, full: r.full, charge: r.charge, cool: r.cool })), shelters: shelters.length }; },
       strike(x, z, w) { return !!strike(x, z, w); },

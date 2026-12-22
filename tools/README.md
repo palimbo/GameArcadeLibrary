@@ -5,6 +5,7 @@ Script per chi lavora sulla raccolta. Si lanciano dalla cartella principale del 
 | Comando | A cosa serve |
 | --- | --- |
 | `node tools/verifica.mjs` | Controlla che la raccolta sia coerente; va lanciato prima di ogni commit. Verifica che ogni gioco abbia cartella, pagina, copertina 640×360, scheda, voce nella Sala Giochi e trofei, e che le chiavi dei record non si ripetano. Controlla anche che i numeri nella Sala Giochi e nel README tornino e che l'elenco dei giochi sia aggiornato |
+| `node tools/sala-test.mjs` | Prova nel browser la pagina della Sala Giochi: preferiti, recenti, gioco a caso, sfida del giorno e copia dei progressi (schermate in `.prove/`). Va lanciato dopo ogni modifica alla pagina |
 | `node tools/indice-giochi.mjs` | Ricostruisce l'elenco dei giochi nel README a partire da `index.html` |
 | `node tools/foto-sala.mjs` | Rifà `hall.png`, lo screenshot della Sala Giochi in cima al README |
 | `node tools/artefatto.mjs` | Prepara in `.artefatto/` la copia della Sala Giochi da pubblicare come artefatto (vedi `CLAUDE.md`) |
