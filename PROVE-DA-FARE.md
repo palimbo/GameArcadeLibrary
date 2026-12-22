@@ -259,6 +259,14 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Fai la sfida del giorno battendo un record e torna alla Sala: compare «Sfida riuscita»?
 - [ ] La stella sulla copertina è comoda da toccare e non copre qualcosa di importante?
 
+## Gioco nuovo: Il Cruciverba
+
+- [ ] Uno schema per difficoltà fatto davvero: le definizioni sono chiare? Segna quelle troppo difficili o ambigue.
+- [ ] Difficile (11×11) sul telefono: le caselle e la tastiera sullo schermo si toccano bene?
+- [ ] Al computer scrivi con la tastiera vera: lettere, frecce, Spazio per il verso, Tab per la parola dopo.
+- [ ] Lascia uno schema a metà, chiudi e riapri: riparte da dove eri?
+- [ ] I suoni (matita, tazzina) piacciono e non disturbano?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
