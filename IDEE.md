@@ -73,3 +73,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Corsa delle Pedine* (Giochi da tavolo), *Nove Buche* (Sport, gioco d'osteria con la rana) e *Dita Veloci* (Impara giocando)
 - *Rimbalzello sul Lago* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Polpo Ventosa* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
+- *Svita e Smonta* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))

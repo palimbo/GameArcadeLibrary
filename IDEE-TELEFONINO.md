@@ -4,7 +4,7 @@ Cinque giochi per la scheda Telefonino: si giocano in verticale con una mano, in
 
 ![Le cinque scene e i modelli](modelli-3d/anteprima.jpg)
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago* e *Polpo Ventosa*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa* e *Svita e Smonta*.
 
 ## Rimbalzello sul Lago
 
@@ -128,6 +128,8 @@ Il polpo è modellato e riggato in Blender (armatura con catene di 4 ossa per te
 **Palette**: Palette comune «Tramonto low-poly» (crema #FFF4E0, corallo #FF6F59, giallo sole #FFC93C, verde salvia #7BC67E, turchese #2EC4B6, blu notte #1F3A5F, viola tramonto #6C4AB6, legno #B07A4A, grigio pietra #8C8C99, ombra #2B2D42). Per questo gioco: polpo corallo #FF6F59 con le ventose #FFB5A0, vetro dell'acquario #2EC4B6 al 40%, piastrelle #FFF4E0 con le fughe #C9C9D3, ostacoli giallo sole #FFC93C per farli leggere subito.
 
 ## Svita e Smonta
+
+**✅ È diventato un gioco:** [games/svita-e-smonta](games/svita-e-smonta/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Puzzle di ordinamento tattile · **id**: `svita-e-smonta` · **modelli**: [modelli-3d/svita-e-smonta](modelli-3d/svita-e-smonta/)
 
