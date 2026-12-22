@@ -249,6 +249,8 @@
       if (!Z.open) for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + 0.26, x = Math.cos(a) * 15.5, zz = 18 + Math.sin(a) * 15.5; if (Math.abs(x) < 5 && (zz > 28 || zz < 8)) continue; pillar(x, zz, i % 3 === 1 ? rr(1.5, 3) : 6, i % 3 === 1); }
       if (!Z.open) for (let i = 0; i < 4; i++) for (const s of [-1, 1]) pillar(s * 5.4, 46 - i * 6, i === 2 ? 2.5 : 5.5, i === 2);
       if (!Z.open) for (let i = 0; i < 3; i++) for (const s of [-1, 1]) pillar(s * 4.6, -10 - i * 7, 6, false);
+      // the small shrines of the open planet: a ring of old pillars, open towards the way in
+      if (Z.open && Z.shrines) for (const q of Z.shrines) for (let i = 0; i < 7; i++) { const a = q.yaw + ((i + 1) / 8) * TAU; pillar(q.x + Math.sin(a) * 6.4, q.z + Math.cos(a) * 6.4, i % 3 === 1 ? rr(1.5, 2.8) : rr(3.8, 5), i % 3 === 1); }
       // sanctuary walls
       if (!Z.open) for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU, x = Math.cos(a) * 14.5, zz = -38 + Math.sin(a) * 14.5; if (zz > -28 && Math.abs(x) < 6) continue; put(x, zz, -a, 1, (b) => { mS(b.m, 1, rr(3, 6) / 1.5, 1); b.model(RG.wall); }, 1.6, 5); }
       // the arch at the entrance
@@ -444,4 +446,23 @@
     Z.herds = []; Z.jellies = [];
     for (const k of [0, 0, 0, 3, 3, 3, 4]) { const q = spot(k, 3, 25); if (q) Z.herds.push([q[0], q[1], 3 + ((R() * 3) | 0)]); }
     for (const k of [1, 1, 1, 2, 2, 2, 1, 2]) { const q = spot(k, 0, 25); if (q) Z.jellies.push([q[0], q[1], 2 + ((R() * 2) | 0)]); }
+    owShrines();
+  }
+  // the small shrines scattered on the plateau of the ruins: open flat ground, away from the mission, the nests,
+  // the beacons and each other. They have their own random numbers, so the rest of the planet stays where it was.
+  function owShrines() {
+    const r = mulberry(Z.seed * 31 + 7), b = BIO[3], far = (x, z, q, d) => Math.hypot(x - q[0], z - q[1]) < d;
+    Z.shrines = [];
+    for (let k = 0; k < 3; k++) {
+      for (let t = 0; t < 600; t++) {
+        const a = r() * TAU, d = (0.25 + 0.65 * Math.sqrt(r())) * b.r, x = b.x + Math.cos(a) * d, z = b.zz + Math.sin(a) * d;
+        if (Math.abs(x) > HALF - 24 || Math.abs(z) > HALF - 24 || bioAt(x, z) !== 3) continue;
+        let ok = walkAt(x, z) >= 6; // the whole shrine on walkable ground, and not on a slope
+        for (let j = 0; ok && j < 8; j++) { const c = Math.cos(j * TAU / 8) * 6.5, s = Math.sin(j * TAU / 8) * 6.5; if (walkAt(x + c, z + s) < 2 || Math.abs(heightAt(x + c, z + s) - heightAt(x, z)) > 1.2) ok = false; }
+        if (!ok || Z.sites.some((s) => Math.hypot(x - s.x, z - s.zz) < 26)) continue;
+        if (Z.groups.some((g) => far(x, z, [g.x, g.z], 18)) || Z.beacons.some((q) => far(x, z, q, 12)) || Z.shrines.some((q) => far(x, z, [q.x, q.z], 34))) continue;
+        Z.shrines.push({ k, x, z, yaw: Math.atan2(b.x - x, b.zz - z) + (r() - 0.5), g: (r() * 4) | 0 });
+        break;
+      }
+    }
   }

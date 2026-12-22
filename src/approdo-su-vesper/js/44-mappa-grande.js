@@ -138,6 +138,7 @@
       if (k % 2 === 0) { hc.fillStyle = k === 0 ? "#ffb35a" : "rgba(255,255,255,0.75)"; hc.fillText("NESO"[k / 2], sx2, cy0 + 1); }
       else { hc.fillStyle = "rgba(255,255,255,0.35)"; hc.fillRect(sx2 - 0.5, cy0 - 3, 1, 6); }
     }
+    for (const s of shrines) if (!s.done) { const rel = angDiff(cam.yaw, Math.atan2(s.x - P.x, s.z - P.z)), sx2 = cxm - rel * pxPerRad; if (Math.abs(rel) < 1.4) { hc.strokeStyle = "#e0b0ff"; hc.lineWidth = 1.5; hc.beginPath(); hc.moveTo(sx2, cy0 + 2); hc.lineTo(sx2 + 3.5, cy0 + 8); hc.lineTo(sx2 - 3.5, cy0 + 8); hc.closePath(); hc.stroke(); } }
     for (const b of beacons) if (!b.on) { const rel = angDiff(cam.yaw, Math.atan2(b.x - P.x, b.z - P.z)), sx2 = cxm - rel * pxPerRad; if (Math.abs(rel) < 1.4) { hc.fillStyle = "#7ad8ff"; hc.fillRect(sx2 - 2, cy0 + 4, 4, 4); } }
     if (MAP.pin && MAP.f.pin) { const rel = angDiff(cam.yaw, Math.atan2(MAP.pin.x - P.x, MAP.pin.z - P.z)), sx2 = cxm - rel * pxPerRad; if (Math.abs(rel) < 1.4) { hc.fillStyle = "#b6ff6a"; hc.beginPath(); hc.arc(sx2, cy0 + 5, 3, 0, TAU); hc.fill(); } }
     hc.restore(); hc.textAlign = "center";

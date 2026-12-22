@@ -42,7 +42,7 @@
     door = Z.door ? { x: Z.door[0], z: Z.door[1], open: !!fl.door, t: fl.door ? 1 : 0, cols: [] } : null;
     if (door) for (let q = -3.5; q <= 3.5; q += 1) door.cols.push(addCol(door.x + q, door.z, 0.7, 6, !door.open));
     tablet = Z.tablet ? { x: Z.tablet[0], z: Z.tablet[1] } : null;
-    startRuins(fl);
+    startRuins(fl); startShrines();
     shells = (Z.shells || []).map((q, k2) => ({ x: q[0], z: q[1], yaw: q[2], open: !!(fl.sh && fl.sh[k2]), lid: fl.sh && fl.sh[k2] ? 1 : 0, t: 0 }));
     for (const q of shells) addCol(q.x, q.z, 1.2, 1.2);
     startTide(); resetLev(); startStorm(fl); resetNembo(); startSwamp(fl); resetGorgo(); startSky(fl); resetVelara();

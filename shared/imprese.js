@@ -119,6 +119,7 @@
       { id: "segreti", name: "Occhio da esploratore", desc: "trova tutti i segreti di una zona" },
       { id: "madre", name: "Fine dello sciame", desc: "sconfiggi la Madre dello Sciame" },
       { id: "archeologo", name: "Archeologo di Vesper", desc: "apri il portale del santuario nelle Rovine Antiche senza sbagliare un braciere" },
+      { id: "pellegrino", name: "Pellegrino delle rovine", desc: "risolvi i tre santuari sparsi sull'altopiano delle rovine, sul pianeta aperto di Vesper" },
       { id: "colono", name: "Colono di Vesper", desc: "costruisci dieci oggetti della base sul pianeta aperto, pavimenti esclusi" },
       { id: "tuttofare", name: "Braccio destro di ORA", desc: "completa cinque incarichi di ORA sul pianeta aperto" },
       { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" },
