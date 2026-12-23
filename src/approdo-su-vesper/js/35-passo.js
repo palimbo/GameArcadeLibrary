@@ -14,7 +14,7 @@
     updateAim();
     groupTriggers();
     updateTide(dt);
-    updateBolts(dt); updateEnemies(dt); updateShots(dt); updateGrenades(dt); updatePickups(dt); updateZoneObjects(dt); updateBoss(dt); updateLev(dt); updateStorm(dt); updateNembo(dt); updateSwamp(dt); updateGorgo(dt); updateSky(dt); updateVelara(dt);
+    updateBolts(dt); updateEnemies(dt); updateVoices(dt); updateShots(dt); updateGrenades(dt); updatePickups(dt); updateZoneObjects(dt); updateBoss(dt); updateLev(dt); updateStorm(dt); updateNembo(dt); updateSwamp(dt); updateGorgo(dt); updateSky(dt); updateVelara(dt);
     updateParticles(dt); updateSteps(); updateMessages(dt);
     for (const p of POP) if (p.on) { p.t += dt; p.y += dt * 1.2; if (p.t > 1.1) p.on = false; }
     flashT = Math.max(0, flashT - dt);

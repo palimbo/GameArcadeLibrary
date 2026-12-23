@@ -14,7 +14,8 @@ test('rovine: iscrizioni, bracieri in ordine e portale aprono la via al nucleo d
     const r0 = R.runes[0];
     V.place(r0.x + 2.2, r0.z, -Math.PI / 2); V.nuke(); V.act(); V.sim(1);
     V.place(r0.x + 8, r0.z, 0); V.sim(0.2); out.away = V.ruins().runes[0];
-    for (const q of R.runes) { V.place(q.x + (q.x > 0 ? -2.2 : 2.2), q.z, 0); V.nuke(); V.give({ hp: 9999 }); V.sim(0.1); V.act(); V.sim(3); }
+    // (the swarm of the side rooms is cleared while ORA reads: otherwise it can push the astronaut out of reach)
+    for (const q of R.runes) { V.place(q.x + (q.x > 0 ? -2.2 : 2.2), q.z, 0); V.nuke(); V.give({ hp: 9999 }); V.sim(0.1); V.act(); for (let k = 0; k < 6; k++) { V.nuke(); V.sim(0.5); } }
     out.read = V.ruins().runes.map((q) => q.read); out.step1 = V.ruins().step;
     // the braziers: a wrong one puts them all out and wakes the swarm
     V.nuke(); V.fire(0); V.fire(2); out.wrong = { n: V.ruins().firesN, miss: V.ruins().fireMiss, en: V.enemies().length };

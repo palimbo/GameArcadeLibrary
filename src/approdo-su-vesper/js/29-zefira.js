@@ -41,7 +41,7 @@
     p.grounded = false; p.airT += dt; p.airW = damp(p.airW, 1, 10, dt); p.inv = Math.max(p.inv, 0.3); p.spd = 0; p.landT = 9;
     p.yaw += clamp(angDiff(p.yaw, Math.atan2(FLY.x1 - FLY.x0, FLY.z1 - FLY.z0)), -6 * dt, 6 * dt);
     if (Math.random() < 0.8) emit(x + fr(-0.4, 0.4), y + fr(0, 1.5), z + fr(-0.4, 0.4), -p.vx * 0.2 + fr(-1, 1), fr(-1, 1), -p.vz * 0.2 + fr(-1, 1), 0.6, 0.25, 0.9, 0.97, 1, 0.6, 1, 0);
-    if (k >= 1) { FLY.on = false; FLY.cd = 1; p.y = FLY.y1; p.vx *= 0.15; p.vz *= 0.15; p.landT = 0; p.grounded = true; SND.step(); burst(x, y + 0.1, z, 14, 3, 0.5, 0.35, PAL.dust, 0, 4); SAFE.x = x; SAFE.z = z; SAFE.y = y; }
+    if (k >= 1) { FLY.on = false; FLY.cd = 1; p.y = FLY.y1; p.vx *= 0.15; p.vz *= 0.15; p.landT = 0; p.grounded = true; SND.land(); burst(x, y + 0.1, z, 14, 3, 0.5, 0.35, PAL.dust, 0, 4); SAFE.x = x; SAFE.z = z; SAFE.y = y; }
     IN.dodge = false;
   }
   function skyFall() {

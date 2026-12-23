@@ -12,6 +12,7 @@
     const t1 = performance.now();
     if (gl && PAL) { render(); if (FIN) gl.finish(); }
     drawHud();
+    musicTick();
     const t2 = performance.now();
     if (state === "play") {
       STATS.n++; STATS.js += t2 - t0; STATS.jsMax = Math.max(STATS.jsMax, t2 - t0); STATS.upd += t1 - t0; STATS.rnd += t2 - t1; STATS.gap += raw;
@@ -57,6 +58,10 @@
       cam(yaw, lock) { cam.yaw = yaw; if (lock !== undefined) cam.lockYaw = lock; cam.snap = true; },
       say(s) { say(s, true); },
       mouse(nx, ny) { mouseNX = nx; mouseNY = ny; mouseIn = true; },
+      audio() { return { ctx: audioCtx && audioCtx.state, theme: MU.key, want: MU.want, fight: MU.fight, notes: MU.notes, step: stepKind(), last: lastStep, music: musicOn, sfx: sfxOn, voices: Object.keys(VOICE), themes: Object.keys(THEMES), types: Object.keys(ET), vol: musBus && musBus.gain.value, wantT: MU.wantT, fade: MU.fade, t: audioCtx && audioCtx.currentTime }; },
+      stepAt(x, z) { P.x = x; P.z = z; P.y = heightAt(x, z); return stepKind(); },
+      pan: (x, z) => panOf(x, z),
+      themeOf(z) { return THEMES["z" + z] ? "z" + z : null; },
       stats() { const n = STATS.n || 1; return { frames: STATS.n, jsAvg: STATS.js / n, jsMax: STATS.jsMax, updAvg: STATS.upd / n, rndAvg: STATS.rnd / n, gapAvg: STATS.gap / n, glW: canvas.width, glH: canvas.height }; },
       finish(on) { FIN = on; },
       fullRes() { resK = 1; NOADAPT = true; resize(); },

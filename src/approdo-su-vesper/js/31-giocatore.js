@@ -47,7 +47,7 @@
     moveBody(p, p.vx * dt, p.vz * dt, 0.45);
     const gy = Math.max(heightAt(p.x, p.z), deckAt(p.x, p.z, p.y));
     p.vy -= 22 * dt; p.y += p.vy * dt;
-    if (p.y <= gy) { if (!p.grounded && (p.vy < -4 || p.airT > 0.35)) { SND.step(); p.landT = 0; } p.y = gy; p.vy = 0; p.grounded = true; } else if (p.y - gy > 0.15) p.grounded = false; else { p.y = gy; p.vy = 0; p.grounded = true; }
+    if (p.y <= gy) { if (!p.grounded && (p.vy < -4 || p.airT > 0.35)) { SND.land(); p.landT = 0; } p.y = gy; p.vy = 0; p.grounded = true; } else if (p.y - gy > 0.15) p.grounded = false; else { p.y = gy; p.vy = 0; p.grounded = true; }
     p.spd = Math.hypot(p.vx, p.vz);
     // timers for the animations: time in the air, since landing, since the dodge began
     p.airT = p.grounded ? 0 : p.airT + dt; p.airW = damp(p.airW, p.grounded ? 0 : 1, p.grounded ? 16 : 10, dt);
@@ -60,7 +60,7 @@
       if (wet > 0.4) { if (Z.swamp) sayOnce("wadeMud", "Sei nel fango: ti muovi piano, e dove è profondo ti tira giù. Resta sulle isole e sui banchi."); else sayOnce("wade", "Sei nell'acqua alta: ti muovi piano. Torna all'asciutto o aspetta la bassa marea."); }
       if (wet > 1.0) { hurtPlayerDot(7 * diff.edmg * dt); sayOnce("deep", "L'acqua è troppo profonda: la corrente gelida ti fa male! Esci!"); }
     }
-    if (p.grounded && p.spd > 1 && Math.floor(prevW / Math.PI) !== Math.floor(p.walk / Math.PI) && !(Z.sea && SEA.lv > p.y)) { SND.step(); footprint(p, Math.floor(p.walk / Math.PI) % 2 ? 1 : -1); if (Math.random() < 0.7) emit(p.x, p.y + 0.1, p.z, fr(-0.6, 0.6), fr(0.3, 1), fr(-0.6, 0.6), 0.8, 0.45, PAL.dust[0] * 0.8, PAL.dust[1] * 0.8, PAL.dust[2] * 0.8, 0.5, 0, -0.3); }
+    if (p.grounded && p.spd > 1 && Math.floor(prevW / Math.PI) !== Math.floor(p.walk / Math.PI)) { SND.step(); if (!(Z.sea && SEA.lv > p.y)) { footprint(p, Math.floor(p.walk / Math.PI) % 2 ? 1 : -1); if (Math.random() < 0.7) emit(p.x, p.y + 0.1, p.z, fr(-0.6, 0.6), fr(0.3, 1), fr(-0.6, 0.6), 0.8, 0.45, PAL.dust[0] * 0.8, PAL.dust[1] * 0.8, PAL.dust[2] * 0.8, 0.5, 0, -0.3); } }
     // facing: towards the aim, else along the movement
     let want = p.yaw;
     if (AIM.on) want = AIM.yaw; else if (p.spd > 0.6) want = Math.atan2(p.vx, p.vz);
