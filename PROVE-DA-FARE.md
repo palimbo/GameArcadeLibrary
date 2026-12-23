@@ -318,6 +318,15 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] I suoni (scricchiolii, grammofono, carillon) piacciono? Vale la pena sentirli in cuffia.
 - [ ] Ricaricare la pagina a metà notte: la partita riprende da lì?
 
+## Gioco nuovo: Impronte nella Neve
+
+- [ ] Il caso guidato basta per capire come si legge una pista e come si accusa?
+- [ ] Un caso dura davvero due o tre minuti, e la difficoltà è giusta? È solo una stima.
+- [ ] È più bello guardare la neve o si finisce per leggere solo gli appunti della lente?
+- [ ] Con sei o più piste, sul telefono si toccano bene quelle vicino alla porta della baita?
+- [ ] Le impronte coperte da due nevicate (Difficile) si vedono abbastanza?
+- [ ] I suoni piacciono?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
