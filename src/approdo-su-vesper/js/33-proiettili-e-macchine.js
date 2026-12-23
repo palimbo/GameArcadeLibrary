@@ -45,6 +45,7 @@
       if (!hit && GG.on) hit = ggBolt(ox, oy, oz, b);
       if (!hit && VL.on) hit = vlBolt(ox, oy, oz, b);
       if (!hit && fires.length) hit = fireBolt(ox, oy, oz, b);
+      if (!hit && shrines.length) hit = shrineBolt(ox, oy, oz, b);
       if (!hit) {
         const gy = heightAt(b.x, b.z);
         if (b.y < gy || b.y > ceilAt(b.x, b.z)) { hit = true; burst(b.x, Math.max(b.y, gy + 0.1), b.z, 4, 2, 0.4, 0.3, PAL.dust, 0, 6); }
@@ -151,7 +152,7 @@
         if (p.lit) light(lx, heightAt(lx, lz) + 3.2, lz, 8, 1.5, 1.0, 0.4);
       }
     }
-    updateRuins(dt);
+    updateRuins(dt); updateShrines(dt);
     if (door) { door.t = damp(door.t, door.open ? 1 : 0, 1.2, dt); if (door.open && door.t < 0.95 && Math.random() < 0.6) emit(door.x + fr(-3.5, 3.5), heightAt(door.x, door.z) + 0.2, door.z + 0.6, fr(-1, 1), fr(0.5, 2), fr(0, 1), 1, 0.7, 0.7, 0.6, 0.5, 0.8, 0, 1); }
     if (crate) crate.t += dt;
     for (const q of shells) {

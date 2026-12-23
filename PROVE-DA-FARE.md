@@ -267,6 +267,14 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Lascia uno schema a metà, chiudi e riapri: riparte da dove eri?
 - [ ] I suoni (matita, tazzina) piacciono e non disturbano?
 
+## Gioco nuovo: Lettere dal Faro
+
+- [ ] Un carteggio intero letto con calma: la storia prende? Segna le frasi che suonano finte o che non si capiscono.
+- [ ] Il nonno risponde davvero a quello che gli hai scritto? Segna ogni punto in cui sembra non aver letto.
+- [ ] Sul telefono: la calligrafia si legge bene, le lettere lunghe scorrono senza fatica?
+- [ ] Un secondo carteggio con scelte diverse: cambia abbastanza da valere la rilettura?
+- [ ] I suoni (risacca, penna, timbro, il tema) piacciono e non stancano?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

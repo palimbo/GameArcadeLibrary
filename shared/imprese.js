@@ -14,6 +14,11 @@
       { id: "mani-veloci", name: "Mani veloci", desc: "fai una serie da 10 viti" },
       { id: "cucu", name: "Il cucù canta", desc: "smonta l'orologio a cucù" },
     ],
+    "lettfaro-best-": [   // lettere-dal-faro
+      { id: "memoria", name: "Memoria da guardiano", desc: "ricorda tutti e sette i dettagli in un solo carteggio" },
+      { id: "carta", name: "Dello spessore giusto", desc: "chiedi al nonno da dove arriva la carta sotto il tavolo" },
+      { id: "finali", name: "La scatola piena", desc: "leggi tutti e sette i finali" },
+    ],
     "cruciv-best-": [   // il-cruciverba
       { id: "matita", name: "Tutto a matita", desc: "finisci uno schema senza nessun aiuto" },
       { id: "caldo", name: "Caffè ancora caldo", desc: "finisci uno schema entro 4 minuti senza svelare parole intere" },
@@ -129,6 +134,7 @@
       { id: "segreti", name: "Occhio da esploratore", desc: "trova tutti i segreti di una zona" },
       { id: "madre", name: "Fine dello sciame", desc: "sconfiggi la Madre dello Sciame" },
       { id: "archeologo", name: "Archeologo di Vesper", desc: "apri il portale del santuario nelle Rovine Antiche senza sbagliare un braciere" },
+      { id: "pellegrino", name: "Pellegrino delle rovine", desc: "risolvi i tre santuari sparsi sull'altopiano delle rovine, sul pianeta aperto di Vesper" },
       { id: "colono", name: "Colono di Vesper", desc: "costruisci dieci oggetti della base sul pianeta aperto, pavimenti esclusi" },
       { id: "tuttofare", name: "Braccio destro di ORA", desc: "completa cinque incarichi di ORA sul pianeta aperto" },
       { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" },

@@ -108,7 +108,7 @@
   // ---------- the trophies: the missions of Vesper, the events of the open planet, the bosses of the planets left behind ----------
   // the missions come from OW.done, the rest is kept in OW.tro; the case shows up to TRO_MAX of them
   const TRO_MAX = 8;
-  const TRO_EV = { meteore: "la pioggia di meteoriti", carovana: "la carovana salvata", capsula: "la capsula di ORA" };
+  const TRO_EV = { meteore: "la pioggia di meteoriti", carovana: "la carovana salvata", capsula: "la capsula di ORA", shr0: "il santuario della tavola", shr1: "il santuario del braciere", shr2: "il santuario dell'anello" };
   const BOSSN = ["la Madre dello Sciame", "il Leviatano", "il Nembo", "il Gorgo"];
   const PLCOL = [[1, 0.72, 0.5], [0.5, 0.94, 1], [0.72, 0.66, 1], [0.72, 0.88, 0.38], [0.6, 0.85, 1]];
   function trophies() {
@@ -136,7 +136,7 @@
     else if (ERE[e]) o.push(`La base è pronta per l'era ${ERE[e].name}: dal menu BASE si paga ${costStr(ERE[e].cost)}.`);
     const ck = cmfTier(); if (CMF[ck]) o.push(`La casa ha comodità ${comfort()}. A ${CMF[ck].n}: ${CMF[ck].give}. Conta l'arredo di tipi diversi.`);
     const got = OW.tro || [], ev = Object.keys(TRO_EV).filter((k) => !got.includes(k));
-    if (ev.length) o.push(`Nella bacheca manca il trofeo per ${TRO_EV[ev[0]]}: ${{ meteore: "resisti fino alla fine a una pioggia di meteoriti, di notte", carovana: "porta a destinazione almeno quattro brucatori della carovana", capsula: "apri una capsula di rifornimento" }[ev[0]]}.`);
+    if (ev.length) o.push(`Nella bacheca manca il trofeo per ${TRO_EV[ev[0]]}: ${{ meteore: "resisti fino alla fine a una pioggia di meteoriti, di notte", carovana: "porta a destinazione almeno quattro brucatori della carovana", capsula: "apri una capsula di rifornimento", shr0: "fra le rovine dell'altopiano c'è una tavola da decifrare", shr1: "fra le rovine dell'altopiano c'è un braciere da accendere al momento giusto", shr2: "fra le rovine dell'altopiano c'è un anello da girare sul segno di un enigma" }[ev[0]]}${/^shr/.test(ev[0]) && shrines[+ev[0][3]] ? `, a ${dirName(shrines[+ev[0][3]].x - P.x, shrines[+ev[0][3]].z - P.z)}` : ""}.`);
     if (!o.length) o.push("Qui va tutto bene. Riposati, ogni tanto: la branda ti aspetta.");
     return o;
   }
@@ -642,6 +642,7 @@
     if (Z.pads) { keep.push([0, 18, 14]); keep.push([0, -38, 10]); }
     if (Z.runes) for (const q of Z.runes) keep.push([q[0], q[1], 2.5]);
     if (Z.portal) keep.push([Z.portal[0], Z.portal[1] - 1, 6]);
+    if (Z.shrines) for (const q of Z.shrines) keep.push([q.x, q.z, 7.5]);
     if (Z.drone) for (const w of Z.drone.wp) keep.push([w[0], w[1], 3]);
     if (Z.boss) keep.push([0, 0, 20]);
     if (Z.shells) for (const q of Z.shells) keep.push([q[0], q[1], 3.5]);
