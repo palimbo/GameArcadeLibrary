@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "svita-best-": [   // svita-e-smonta
+      { id: "mai-cassetto", name: "Mai il cassetto", desc: "smonta 3 giocattoli di fila senza usare il cassetto" },
+      { id: "mani-veloci", name: "Mani veloci", desc: "fai una serie da 10 viti" },
+      { id: "cucu", name: "Il cucù canta", desc: "smonta l'orologio a cucù" },
+    ],
     "lettfaro-best-": [   // lettere-dal-faro
       { id: "memoria", name: "Memoria da guardiano", desc: "ricorda tutti e sette i dettagli in un solo carteggio" },
       { id: "carta", name: "Dello spessore giusto", desc: "chiedi al nonno da dove arriva la carta sotto il tavolo" },
