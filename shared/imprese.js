@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "lettfaro-best-": [   // lettere-dal-faro
+      { id: "memoria", name: "Memoria da guardiano", desc: "ricorda tutti e sette i dettagli in un solo carteggio" },
+      { id: "carta", name: "Dello spessore giusto", desc: "chiedi al nonno da dove arriva la carta sotto il tavolo" },
+      { id: "finali", name: "La scatola piena", desc: "leggi tutti e sette i finali" },
+    ],
     "cruciv-best-": [   // il-cruciverba
       { id: "matita", name: "Tutto a matita", desc: "finisci uno schema senza nessun aiuto" },
       { id: "caldo", name: "Caffè ancora caldo", desc: "finisci uno schema entro 4 minuti senza svelare parole intere" },
