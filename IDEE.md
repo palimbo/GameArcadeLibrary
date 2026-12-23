@@ -28,16 +28,11 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - **Il Teatrino dei Burattini**: una storia a bivi recitata dai burattini. Scegli tu cosa fa il protagonista, e il pubblico di bambini ride o si spaventa.
 
 ### 🧠 Quiz
-- **Il Quiz dei Proverbi**: completa il proverbio, indovina la regione da cui viene e scopri cosa vuol dire. I proverbi sono di tutta Italia.
 - **Che Campanile È?**: torri, campanili e piazze d'Italia disegnati a silhouette. Indovina la città, con tre indizi sempre più facili.
 
 ### 👥 Sfide a due
 - **Braccio di Ferro**: due dita sullo stesso schermo, chi tocca più in fretta e a ritmo spinge il braccio dall'altra parte.
 - **Battaglia di Cuscini**: due bambini sul letto, ognuno dalla sua metà del telefono. Colpisci, schiva e non cadere dal materasso.
-
-### ⏳ Idle e gestione
-- **L'Apicoltore**: arnie sul prato, api che vanno e vengono dai fiori secondo la stagione. Raccogli il miele, vendilo al mercato e pianta altri fiori.
-- **Il Mercato del Sabato**: il tuo banco al mercato rionale cresce da una cassetta di mele a una bottega, con clienti abituali che ritornano.
 
 ### 👻 Brividi e 🔎 Gialli
 - **La Soffitta della Zia**: esplora di notte una soffitta piena di bauli e bambole, con oggetti che si spostano quando non guardi. Paura gentile.
@@ -75,3 +70,5 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Svita e Smonta* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Cruciverba* (Parole, parole crociate con 30 schemi)
 - *Lettere dal Faro* (Storie, racconto per lettere con sette finali)
+- *L'Apicoltore* (Idle e gestione, un anno di arnie, fiori e miele)
+- *Il Quiz dei Proverbi* (Quiz, 236 proverbi italiani e dialettali in piazza)
