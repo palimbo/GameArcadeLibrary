@@ -309,6 +309,15 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] «Ride tutta la platea» è un'impresa troppo facile per chi gioca bene?
 - [ ] In verticale, quando Bruno o Nora gridano, il fumetto copre per un attimo i bambini dietro: dà fastidio?
 
+## Gioco nuovo: La Soffitta della Zia
+
+- [ ] Nella prima notte si capisce che Pezzetta si muove solo quando non la guardi? A Facile e Normale può finire in tre passi.
+- [ ] Le ultime notti a Normale, con tre o quattro regole insieme, sono troppo difficili? La candela dura abbastanza?
+- [ ] Sul telefono in verticale si leggono le figurine piccole della mappa, e le frecce ai lati danno fastidio?
+- [ ] Il brivido è quello giusto, gentile? Provare anche «Brividi: leggeri» dal menu.
+- [ ] I suoni (scricchiolii, grammofono, carillon) piacciono? Vale la pena sentirli in cuffia.
+- [ ] Ricaricare la pagina a metà notte: la partita riprende da lì?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

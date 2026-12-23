@@ -29,7 +29,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - **Battaglia di Cuscini**: due bambini sul letto, ognuno dalla sua metà del telefono. Colpisci, schiva e non cadere dal materasso.
 
 ### 👻 Brividi e 🔎 Gialli
-- **La Soffitta della Zia**: esplora di notte una soffitta piena di bauli e bambole, con oggetti che si spostano quando non guardi. Paura gentile.
 - **Impronte nella Neve**: un furto in una baita di montagna. Segui le impronte, confronta scarpe e stivali degli ospiti e trova chi mente.
 
 ### 🎨 Crea, 🌱 Relax e 📚 Impara
@@ -68,3 +67,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Il Quiz dei Proverbi* (Quiz, 236 proverbi italiani e dialettali in piazza)
 - *Che Campanile È?* (Quiz, 56 monumenti d'Italia dalla sagoma)
 - *Il Teatrino dei Burattini* (Storie, quattro spettacoli a bivi con venti finali)
+- *La Soffitta della Zia* (Brividi e Rompicapo, otto notti coi giocattoli che si muovono se non li guardi)
