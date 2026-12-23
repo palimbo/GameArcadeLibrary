@@ -65,9 +65,9 @@ test('suono: un tema per ogni zona, e la battaglia porta i tamburi', async (t) =
   await g.V((V) => { V.go(2); });
   await g.page.waitForFunction(() => window.VESPER.audio().theme === 'z2', null, { timeout: 20000 });
   const n0 = (await g.V((V) => V.audio())).notes;
-  await g.page.waitForTimeout(1500);
+  // the music goes on (on a slow machine a frame can take more than a second, so wait for the next notes)
+  await g.page.waitForFunction((n0) => window.VESPER.audio().notes > n0 + 4, n0, { timeout: 20000 });
   const a = await g.V((V) => V.audio());
-  assert.ok(a.notes > n0, 'la musica suona');
   assert.equal(a.fight, 0, 'nessuna battaglia');
   await g.V((V) => { V.give({ hp: 9999 }); const s = V.s; V.spawn('swarm', s.x + 5, s.z + 5); V.sim(0.1); });
   await g.page.waitForFunction(() => window.VESPER.audio().fight === 1, null, { timeout: 10000 });
