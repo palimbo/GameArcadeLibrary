@@ -300,6 +300,15 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] A Difficile l'oro è troppo lontano? Nelle partite simulate ci arriva meno di una su dieci.
 - [ ] I suoni (campane e trenino) piacciono?
 
+## Gioco nuovo: Il Teatrino dei Burattini
+
+- [ ] I sei gesti riescono bene col dito su un telefono vero? Nelle prove la bravura del giocatore era solo un'ipotesi.
+- [ ] Le battute restano sullo schermo abbastanza a lungo per un bambino che legge piano?
+- [ ] Si capisce dalle facce della platea che cosa conviene scegliere?
+- [ ] I suoni (voci dei burattini, risate, organetto) piacciono? Nessuno li ha ancora ascoltati.
+- [ ] «Ride tutta la platea» è un'impresa troppo facile per chi gioca bene?
+- [ ] In verticale, quando Bruno o Nora gridano, il fumetto copre per un attimo i bambini dietro: dà fastidio?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
