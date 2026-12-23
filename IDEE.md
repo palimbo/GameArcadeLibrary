@@ -24,9 +24,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - **Tressette**: il gioco di carte italiano a coppie, contro il computer, con il compagno che «parla» (busso, volo, striscio).
 - **Cucù**: il vecchio gioco di carte delle osterie, con le carte figurate e lo scambio col vicino.
 
-### 📖 Storie (ci sono due giochi)
-- **Il Teatrino dei Burattini**: una storia a bivi recitata dai burattini. Scegli tu cosa fa il protagonista, e il pubblico di bambini ride o si spaventa.
-
 ### 👥 Sfide a due
 - **Braccio di Ferro**: due dita sullo stesso schermo, chi tocca più in fretta e a ritmo spinge il braccio dall'altra parte.
 - **Battaglia di Cuscini**: due bambini sul letto, ognuno dalla sua metà del telefono. Colpisci, schiva e non cadere dal materasso.
@@ -70,3 +67,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *L'Apicoltore* (Idle e gestione, un anno di arnie, fiori e miele)
 - *Il Quiz dei Proverbi* (Quiz, 236 proverbi italiani e dialettali in piazza)
 - *Che Campanile È?* (Quiz, 56 monumenti d'Italia dalla sagoma)
+- *Il Teatrino dei Burattini* (Storie, quattro spettacoli a bivi con venti finali)

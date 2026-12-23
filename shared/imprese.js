@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "burattini-best-": [   // il-teatrino-dei-burattini
+      { id: "platea", name: "Ride tutta la platea", desc: "fai ridere tutti e sei i bambini nella stessa scena" },
+      { id: "incantati", name: "Nessuno si distrae", desc: "a Difficile, arriva alla fine di uno spettacolo senza nemmeno un bambino distratto" },
+      { id: "finali", name: "Tutti i finali", desc: "trova tutti e cinque i finali di una storia" },
+    ],
     "campanile-best-": [   // che-campanile-e
       { id: "cinque", name: "Occhio di falco", desc: "riconosci 5 monumenti di fila senza nemmeno un indizio" },
       { id: "regioni", name: "Venti regioni", desc: "nell'album, almeno una cartolina per ogni regione d'Italia" },
