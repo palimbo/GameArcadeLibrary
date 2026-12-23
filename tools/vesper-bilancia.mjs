@@ -1,6 +1,6 @@
 // Partite simulate per bilanciare i costi della base di Approdo su Vesper.
 // Un bot gioca l'economia del pianeta aperto: raccoglie col raggio minerario (vene vere, che ricrescono),
-// fa le missioni, ripulisce i nidi (ambra), segue gli incarichi di ORA e gli eventi, costruisce e migliora,
+// fa le missioni, ripulisce i nidi (ambra), risolve i santuari delle rovine (trofei, titanio e ambra), segue gli incarichi di ORA e gli eventi, costruisce e migliora,
 // e sale di era. Le regole sono quelle vere della pagina (costi, livelli, requisiti delle ere, comodità,
 // trofei): il bot le legge con VESPER.rules() e chiama i controlli del gioco. Il tempo invece è contato a
 // parte (camminare, raccogliere, le missioni), senza far girare i fotogrammi, quindi una partita di ore dura
@@ -24,11 +24,12 @@ export function bot(V, o) {
   // a fresh open planet, after the first mission
   R.clear(); V.done([0]); V.era(0); V.tro(); V.evSet({ next: 1e9 });
   const S = { t: 0, x: 0, z: 0, inv: { fe: 0, cu: 0, qz: 0, ic: 0, ti: 0, am: 0 }, cr: 0, tro: [], done: [0], rov: {}, nestsDone: 0 };
-  const T = { mine: {}, walk: 0, miss: 0, ev: 0, nest: 0, wait: 0, task: 0 }, stuck = {}, CR = { missioni: 0, raffineria: 0, incarichi: 0, eventi: 0 };
+  const T = { mine: {}, walk: 0, miss: 0, ev: 0, nest: 0, shr: 0, wait: 0, task: 0 }, stuck = {}, CR = { missioni: 0, raffineria: 0, incarichi: 0, eventi: 0, santuari: 0 };
   const earn = (k, n) => { S.cr += n; CR[k] += n; };
   const COMMON = ["fe", "cu", "qz", "ic"];
   const veins = R.veins.map((v) => ({ x: v.x, z: v.z, m: R.MIN[v.m].id, max: v.max, hp: v.max, back: 0 }));
   const nests = R.nests.filter(Boolean).map((q) => ({ x: q[0], z: q[1], done: false }));
+  const shrines = R.shrines.map((q) => ({ ...q, done: false }));
   const sites = R.sites.slice().sort((a, b) => a.z - b.z);
   const built = () => R.built();
   const cap = () => R.cap();
@@ -88,6 +89,7 @@ export function bot(V, o) {
     while (Math.floor(S.inv.am) < n) {
       const nest = nests.filter((q) => !q.done).sort((a, b) => Math.hypot(a.x - S.x, a.z - S.z) - Math.hypot(b.x - S.x, b.z - S.z))[0];
       if (nest) { walkTo(nest.x, nest.z); pass(45, "nest"); nest.done = true; S.inv.am = Math.min(cap(), S.inv.am + 3); S.nestsDone++; if (task && task.k === "nido") finishTask(); continue; }
+      const shr = shrines.find((q) => !q.done && R.SHRINE.rw[q.k].am); if (shr) { shrine(shr); continue; }
       stuck["ambra: si aspetta la pioggia di meteoriti"] = (stuck["ambra: si aspetta la pioggia di meteoriti"] || 0) + 1;
       if (!waitEvent()) return false;
     }
@@ -103,6 +105,12 @@ export function bot(V, o) {
       checkEvents(); checkTask();
     }
     return S.cr >= n;
+  }
+  // a shrine of the ruins: there, the puzzle, the gift and the trophy
+  function shrine(s) {
+    walkTo(s.x, s.z); pass(R.SHRINE.t[s.k], "shr"); s.done = true; const rw = R.SHRINE.rw[s.k];
+    earn("santuari", rw.cr); for (const m of ["ti", "am"]) if (rw[m]) S.inv[m] = Math.min(cap(), S.inv[m] + rw[m]);
+    trophy("shr" + s.k); log(`santuario ${s.k} risolto`);
   }
   function mission(s) {
     walkTo(s.x, s.zz); pass(s.par * 0.9, "miss"); earn("missioni", s.cr + 10); S.done.push(s.z); V.done(S.done.slice()); log(`missione ${s.z} compiuta`);
@@ -175,6 +183,8 @@ export function bot(V, o) {
     for (const id of ["bench", "refin", "store", "gen", "extr", "garage"]) if (!has(id)) return build(id);
     if (built().filter((b) => b.d.id === "gen" || b.d.id === "solar").length < 6 && needEnergy()) return build(rnd() < 0.5 ? "gen" : "solar");
     const e = R.era() + 1, E = R.ERE[e]; if (!E) return "fine";
+    // like a player who explores: once the base is an outpost, the shrines of the ruins on the way
+    if (e >= 2 && !o.noShrines) { const shr = shrines.find((q) => !q.done); if (shr) { shrine(shr); return true; } }
     const N = E.need, mach = built().filter(R.isMachine);
     if (N.mach && mach.length < N.mach) { const id = MACH.find((q, i) => MACH.slice(0, i + 1).filter((x) => x === q).length > built().filter((b) => b.d.id === q).length && !(R.BI[q].one && has(q))) || "solar"; return build(id); }
     if (N.lvl) {
@@ -188,14 +198,14 @@ export function bot(V, o) {
       if (best && bv > 0) return build(best);
     }
     if (N.miss) { const s = sites.find((q) => !S.done.includes(q.z) && q.z <= 3); if (S.done.filter((q) => q >= 0 && q <= 4).length < N.miss && s) { mission(s); return true; } }
-    if (N.tro) { if (!has("troph")) return build("troph"); const k = Math.min(8, R.trophies().length); if (k < N.tro) { const s = sites.find((q) => !S.done.includes(q.z) && q.z <= 3); if (s) { mission(s); return true; } stuck["trofei: si aspettano gli eventi"] = (stuck["trofei: si aspettano gli eventi"] || 0) + 1; return waitEvent(); } }
+    if (N.tro) { if (!has("troph")) return build("troph"); const k = Math.min(8, R.trophies().length); if (k < N.tro) { const s = sites.find((q) => !S.done.includes(q.z) && q.z <= 3); if (s) { mission(s); return true; } const shr = shrines.find((q) => !q.done); if (shr) { shrine(shr); return true; } stuck["trofei: si aspettano gli eventi"] = (stuck["trofei: si aspettano gli eventi"] || 0) + 1; return waitEvent(); } }
     // everything is there: pay and move on
     if (!pay(E.cost)) return false;
     V.era(e); out.eras[E.name] = +(S.t / 60).toFixed(1); out.resto[E.name] = { cr: Math.floor(S.cr), ti: Math.floor(S.inv.ti), am: Math.floor(S.inv.am) }; log(`ERA ${E.name}`); return true;
   }
   for (let i = 0; i < 4000 && S.t < 6 * 3600; i++) { const r = step(); if (r === "fine") break; if (r === false) pass(20, "wait"); }
   const mins = (s) => +(s / 60).toFixed(1);
-  out.tempo = { cammino: mins(T.walk), missioni: mins(T.miss), eventi: mins(T.ev), nidi: mins(T.nest), attese: mins(T.wait), incarichi: mins(T.task) };
+  out.tempo = { cammino: mins(T.walk), missioni: mins(T.miss), eventi: mins(T.ev), nidi: mins(T.nest), santuari: mins(T.shr), attese: mins(T.wait), incarichi: mins(T.task) };
   for (const k in T.mine) out.tempo["raccolta " + k] = mins(T.mine[k]);
   out.fine = mins(S.t); out.cristalli = CR; out.stuck = stuck; out.nidi = S.nestsDone; out.macchine = built().filter(R.isMachine).length; out.comodita = R.comfort();
   return out;

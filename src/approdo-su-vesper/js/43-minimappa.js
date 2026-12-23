@@ -114,6 +114,11 @@
       g.strokeStyle = done ? "#7ee08a" : nextSite() === st ? "#ffd27a" : "#cfe3ff"; g.lineWidth = 1.5; g.beginPath(); g.arc(MP[0], MP[1], 4 * k, 0, TAU); g.stroke();
       if (!o.R) { g.font = "800 11px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = g.strokeStyle; g.fillText(ZONES[st.z].name, MP[0], MP[1] + 7 * k); }
     }
+    if (F.place) for (const s of shrines) if (pt(s.x, s.z) < R + 4) { // the shrines: a ring with the symbol's colour, green once solved
+      const c = GLYPH_COL[s.g]; g.strokeStyle = s.done ? "#7ee08a" : `rgb(${(c[0] * 255) | 0},${(c[1] * 255) | 0},${(c[2] * 255) | 0})`; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(MP[0], MP[1] - 3.5 * k); g.lineTo(MP[0] + 3.5 * k, MP[1] + 2.5 * k); g.lineTo(MP[0] - 3.5 * k, MP[1] + 2.5 * k); g.closePath(); g.stroke();
+      if (!o.R) { g.font = "700 10px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = g.strokeStyle; g.fillText("Santuario", MP[0], MP[1] + 6 * k); }
+    }
     if (F.beacon) for (const b of beacons) if (pt(b.x, b.z) < R + 4) { g.fillStyle = b.on ? "rgba(122,216,255,0.45)" : "#7ad8ff"; g.fillRect(MP[0] - 2 * k, MP[1] - 2 * k, 4 * k, 4 * k); }
     if (F.vein && Z.open && built.some((b) => b.d.id === "radar" && b.on)) for (const v of veins) { if (v.hp > 0 && near(v.x, v.z) && pt(v.x, v.z) < R) { g.fillStyle = MIN[v.m].col; g.fillRect(MP[0] - 1.5 * k, MP[1] - 1.5 * k, 3 * k, 3 * k); } }
     // crystals, crates, pieces of the ship: once seen, or found by the drone or the radar

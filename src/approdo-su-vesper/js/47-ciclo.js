@@ -100,6 +100,7 @@
           BLD, BI, MLV, ERE, ROVUP, CMF, CAP, DAY, TASK_MIN, FIX, MIN, MI, ROMAN, EV_KINDS, CAPSULE, MET,
           veins: Z.veins || [], sites: (Z.sites || []).map((q) => ({ z: q.z, x: q.x, zz: q.zz, par: ZONES[q.z].par, cr: (ZONES[q.z].crystals || []).reduce((a, c) => a + c[2], 0) })),
           nests: (Z.nests || []).map((id) => groups[id] && [groups[id].def.x, groups[id].def.z]),
+          shrines: (Z.shrines || []).map((q) => ({ k: q.k, x: q.x, z: q.z })), SHRINE,
           lvCost, costOf, nextLv, eraNeeds, comfort, cmfTier, cap, era, maxLv, isMachine, trophies, rovCost,
           built: () => built, add: (o) => addBuilt(o), save: () => saveBase(), clear: () => { for (const b of built) for (const c of b.cols) c.on = false; built = []; saveBase(); },
         };
@@ -117,6 +118,8 @@
       task() { return OW.task ? Object.assign({ label: taskLabel() }, OW.task) : null; },
       newTask() { OW.task = null; newTask(); return OW.task; },
       nests() { return { all: Z.nests || [], done: OW.nests || [], at: (Z.nests || []).map((id) => groups[id] && [groups[id].def.x, groups[id].def.z]) }; },
+      shrines() { return shrines.map((s) => ({ k: s.k, x: s.x, z: s.z, yaw: s.yaw, g: s.g, done: s.done, dec: s.dec, a: s.a, cool: s.cool, ring: s.ring % 4, read: s.read, bio: bioAt(s.x, s.z), walk: walkAt(s.x, s.z), stones: s.k === 1 ? [0, 1, 2, 3].map((j) => shrStone(s, j).slice(0, 2)) : null, tab: s.k === 2 ? shrAt(s, -2.6, 2.4) : null, pad: s.k === 2 ? shrAt(s, 0, 3.2) : null })); },
+      shrineSet(i, o) { Object.assign(shrines[i], o); },
       beacons() { return beacons.map((b) => ({ x: b.x, z: b.z, on: b.on, broken: !!b.broken })); },
       act() { interact(); },
       nuke() { for (const e of EN) if (e.on && !e.dead) hurtEnemy(e, 1e5, 0, 0, [e.x, e.y + 0.5, e.z]); },
