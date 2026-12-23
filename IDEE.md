@@ -27,9 +27,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 ### 📖 Storie (ci sono due giochi)
 - **Il Teatrino dei Burattini**: una storia a bivi recitata dai burattini. Scegli tu cosa fa il protagonista, e il pubblico di bambini ride o si spaventa.
 
-### 🧠 Quiz
-- **Che Campanile È?**: torri, campanili e piazze d'Italia disegnati a silhouette. Indovina la città, con tre indizi sempre più facili.
-
 ### 👥 Sfide a due
 - **Braccio di Ferro**: due dita sullo stesso schermo, chi tocca più in fretta e a ritmo spinge il braccio dall'altra parte.
 - **Battaglia di Cuscini**: due bambini sul letto, ognuno dalla sua metà del telefono. Colpisci, schiva e non cadere dal materasso.
@@ -72,3 +69,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Lettere dal Faro* (Storie, racconto per lettere con sette finali)
 - *L'Apicoltore* (Idle e gestione, un anno di arnie, fiori e miele)
 - *Il Quiz dei Proverbi* (Quiz, 236 proverbi italiani e dialettali in piazza)
+- *Che Campanile È?* (Quiz, 56 monumenti d'Italia dalla sagoma)

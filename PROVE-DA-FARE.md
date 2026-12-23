@@ -292,6 +292,14 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Gli aiuti e il tempo si capiscono da soli?
 - [ ] I suoni piacciono e non stancano?
 
+## Gioco nuovo: Che Campanile È?
+
+- [ ] I disegni sono fatti a memoria, senza foto davanti: confrontarli con quelli veri. I meno sicuri: Termoli, Miramare, Tropea, Rocca Calascio, il fianco della cattedrale di Trani, Santa Croce a Lecce e da che parte pende la Garisenda a Bologna.
+- [ ] Le sagome si riconoscono anche sul telefono, soprattutto le quattro piccole?
+- [ ] Gli indizi aiutano abbastanza? Dieci secondi fra uno e l'altro a Normale sono pochi o troppi?
+- [ ] A Difficile l'oro è troppo lontano? Nelle partite simulate ci arriva meno di una su dieci.
+- [ ] I suoni (campane e trenino) piacciono?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
