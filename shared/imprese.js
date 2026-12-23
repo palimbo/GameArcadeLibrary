@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "soffitta-best-": [   // la-soffitta-della-zia
+      { id: "mezza", name: "Mezza candela", desc: "dalla sesta notte in poi, a Normale o Difficile, finisci una notte senza aiuti, senza ricominciare e con mezza candela" },
+      { id: "scatola", name: "La scatola di Nino", desc: "trova tutti e otto i ricordi nascosti, anche in più partite" },
+      { id: "stella", name: "Stella!", desc: "arriva in fondo alle otto notti in una partita sola" },
+    ],
     "burattini-best-": [   // il-teatrino-dei-burattini
       { id: "platea", name: "Ride tutta la platea", desc: "fai ridere tutti e sei i bambini nella stessa scena" },
       { id: "incantati", name: "Nessuno si distrae", desc: "a Difficile, arriva alla fine di uno spettacolo senza nemmeno un bambino distratto" },
