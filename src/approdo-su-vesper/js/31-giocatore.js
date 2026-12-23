@@ -41,7 +41,7 @@
       emit(p.x - Math.sin(p.yaw) * 0.4, p.y + 1.1, p.z - Math.cos(p.yaw) * 0.4, fr(-1, 1), fr(-2, 0), fr(-1, 1), 0.35, 0.35, 0.5, 0.9, 1, 1, 1, 0);
     } else {
       const wet = Z.sea ? SEA.lv - p.y : 0, wade = wet > 0.15 ? clamp(1 - (wet - 0.15) * 0.6, 0.45, 1) : 1;
-      const sp = 6.6 * (IN.fire ? 0.85 : 1) * (p.charging ? 0.7 : 1) * wade;
+      const sp = 6.6 * (IN.fire ? 0.85 : 1) * (p.charging ? 0.7 : 1) * wade * sandSlow(p);
       p.vx = damp(p.vx, wx * sp, 12, dt); p.vz = damp(p.vz, wz * sp, 12, dt);
     }
     moveBody(p, p.vx * dt, p.vz * dt, 0.45);
@@ -139,5 +139,6 @@
     for (const q of bulbs) if (q.hp > 0 && Math.hypot(q.x - x, q.z - z) < R2 + 1.4) hurtBulb(q, dmg);
     if (GG.on) ggBlast(x, y, z, dmg);
     if (VL.on) vlBlast(x, y, z, dmg);
+    if (DV.on) dvBlast(x, y, z, dmg);
   }
 

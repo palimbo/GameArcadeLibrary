@@ -45,7 +45,7 @@ L'utente li vuole tutti, in questo ordine. Ognuno è un mondo nuovo con ambiente
 
 Da fare dopo, scelti dall'utente:
 
-5. **Il deserto delle dune.** Dune che si spostano col vento, tempeste di sabbia che nascondono la strada, il caldo che si accumula di giorno e si smaltisce all'ombra; vermi che nuotano nella sabbia.
+5. **Arenia, il deserto delle dune** (fatto). Dune che si spostano col vento, tempeste di sabbia che nascondono la strada, il caldo che si accumula di giorno e si smaltisce all'ombra; vermi che nuotano nella sabbia, scorpioni delle dune, specchi solari da dissotterrare; il Divoradune, un verme gigante, come boss; il campo con la tenda d'ombra e lo specchio solare.
 6. **Il pianeta di cristallo.** Caverne e foreste di cristallo che rimandano i raggi: si spara ai cristalli per deviare la luce e aprire le porte; creature di vetro che si scheggiano.
 
 ### D. L'accampamento
@@ -66,6 +66,7 @@ L'utente ha scelto questo ordine (dicembre 2026).
 
 ## Fatte
 
+- Arenia, il deserto delle dune (C5): il Mare delle Dune (caldo e ombra, giorno e notte, tempeste di sabbia che spengono la bussola, dune molli che camminano col vento, tre specchi solari da dissotterrare, vermi delle sabbie e scorpioni delle dune) e la Conca delle Ossa col Divoradune; campo con tenda d'ombra e specchio solare; impresa *Signore delle dune*; modelli in Blender ([`tools/vesper-modelli/dune.py`](tools/vesper-modelli/dune.py)).
 - Santuari sparse sul pianeta aperto: sull'altopiano delle rovine tre piccoli santuari, ognuno fra le sue colonne e con un enigma breve: una tavola che ORA decifra mentre lo sciame attacca, un braciere da accendere quando la luce che gira attorno alle quattro pietre è sul segno giusto, un anello da girare sul segno di un indovinello. Sono segnati sulla bussola e sulla minimappa; ognuno dà cristalli, titanio o ambra e un trofeo per la bacheca; impresa *Pellegrino delle rovine*.
 - Rovine con enigmi: dopo le luci del cortile e lo sciame del santuario, tre iscrizioni nelle stanze laterali da decifrare (ORA le legge mentre l'astronauta resta vicino), quattro bracieri col segno del Sole, dell'Onda, della Luna e dell'Occhio da accendere nell'ordine delle iscrizioni (sparando nella coppa o a mano; un errore li spegne tutti e sveglia lo sciame), e il portale del santuario con tre anelli di segni girati da tre pedane, che si apre solo con i tre segni dell'ultima iscrizione. Portale e anelli modellati in Blender; impresa *Archeologo di Vesper* (portale aperto senza sbagliare un braciere).
 - Riparare la navetta: i quattro pezzi recuperati si montano sulla navetta all'officina, e nel Cratere la navetta li porta tutti al loro posto. Dopo l'ultimo boss di ogni pianeta c'è la scena del decollo in 3D: l'astronauta sale a bordo, i motori si accendono sollevando la polvere, la navetta si alza sui getti, punta il muso al cielo e sparisce in un bagliore bianco prima del saluto (un tasto, un clic o un tocco la saltano).

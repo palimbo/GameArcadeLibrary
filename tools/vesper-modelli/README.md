@@ -27,6 +27,7 @@ python3 tools/vesper-modelli/nerea.py
 python3 tools/vesper-modelli/storm.py
 python3 tools/vesper-modelli/swamp.py
 python3 tools/vesper-modelli/sky.py
+python3 tools/vesper-modelli/dune.py
 node tools/vesper-modelli/impacchetta.mjs astro visor lamp gun swarm armor weak spit nest fly boss bsac bcore \
   ship shipK drone beacon pylon piece0 piece1 piece2 piece3 crate door tablet pedestal brazier portal portalR0 portalR1 portalR2 \
   rock0 rock1 rock2 rock3 crys0 crys1 tube shroomS shroomC mush fern bulb stal colB colS colT colX wall block gate tree vein0 vein1 \
@@ -37,7 +38,8 @@ node tools/vesper-modelli/impacchetta.mjs astro visor lamp gun swarm armor weak 
   crab eelH eelS levH levS levG levC kelp coral0 coral1 palm shellB shellL \
   beetle spark rod rodC shelter spire coilT plate puff nemC \
   plantH plantS toad bulb pod deadT reeds lily spore log gorH gorJ gorS \
-  ray rayW puffer anchor vent sailT windF skyRk velB velW velC velL
+  ray rayW puffer anchor vent sailT windF skyRk velB velW velC velL \
+  wormH wormS scorp scorpT mirror mirrorP hoodoo dplant rib skull dvH dvJ dvS dvSac dvC b_tent b_smirror
 python3 tools/vesper-modelli/animazioni.py
 python3 tools/vesper-modelli/inserisci.py
 node tools/app-vesper.mjs
@@ -58,6 +60,7 @@ I file intermedi vanno in `.prove/vesper-modelli/` (fuori dal repository). Con `
 | `storm.py` | il pianeta Brontea: scarabeo voltaico (scheletro dello sciamino, bobine di rame sul dorso), scintilla, parafulmine (con la bobina a parte, che si accende), tettoia, guglia di metallo, albero-antenna, lastra di metallo, sbuffo di nuvola e nucleo del Nembo |
 | `swamp.py` | il pianeta Limora: pianta carnivora (testa e segmento dello stelo), rospo sputaveleno, bulbo del miasma, pianta con la bolla d'aria, albero morto, canne, ninfea, funghi di spore, tronco marcio e il Gorgo (testa e gobba, mascella a parte, sacca di gas) |
 | `sky.py` | il pianeta Zefira: razza del cielo (corpo e ala, che il gioco specchia e fa battere), soffione, ancora del cielo, bocca del vento, albero a vele, fiori a girandola, isoletta volante e la Velàra (corpo, ala, cuore di cristallo e lanterna) |
+| `dune.py` | il pianeta Arenia: verme delle sabbie (testa e segmento), scorpione delle dune (scheletro dello sciamino, con la coda a parte che si alza e punge), specchio solare (supporto e parabola, che il gioco gira verso il sole), roccia a ombrello, pianta a barile, costola e cranio di un verme antico, il Divoradune (testa, una delle tre mascelle, segmento, sacca d'ambra, gola) e i pezzi del campo (tenda d'ombra e specchio solare) |
 | `animazioni.py` | lo scheletro in Blender e le clip animate di astronauta, creature e Madre dello Sciame |
 | `ossa.json` | la posa di riposo delle ossa di ogni personaggio |
 | `impacchetta.mjs` | comprime i modelli in base64 (posizioni a 16 bit, normali a 8 bit, tavolozza di colori) |

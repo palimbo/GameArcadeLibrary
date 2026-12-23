@@ -74,6 +74,35 @@
         drawRig(RG.beetle, r, g, b, tl * 1.4 + (Math.random() < tl * 0.4 ? 0.8 : 0), 0.3);
         continue;
       }
+      if (e.type === "scorp") {
+        // the sciamino's skeleton and clips with a scorpion's body; the tail is a piece of its own on the back of the body
+        const As = AN.swarm, sting = e.st === "sting", po = animCreature(e, As, sting ? "lunge" : "walk", sting ? e.t * 1.6 : e.anim * (e.st === "tele" ? 0.5 : 1.3), animDt), v = (n) => av(As, po, n);
+        const root = mAt(0, e.x, y, e.z, e.yaw); mS(root, sc * 1.35, sc * 1.35 * (1 - tl * 0.08), sc * 1.35); mRX(root, v("root.rx")); mRZ(root, v("root.rz"));
+        const body = mFrom(1, 0); mT(body, 0, 0.45 + v("body.ty"), 0); mRX(body, v("body.rx")); mRZ(body, v("body.rz")); bone(0, body);
+        const hd = mFrom(2, 1); mT(hd, 0, 0.05, 0.5); mRY(hd, v("head.ry") * 0.5); mRX(hd, v("head.rx")); bone(1, hd);
+        legs(As, po, 2, (i, s2) => [s2 * 0.25, 0.45, ((i % 3) - 1) * 0.28, s2, 1, 1]);
+        drawRig(RG.scorp, r, g, b, tl * 0.8, 0.3);
+        const tail = mFrom(4, 1); mT(tail, 0, 0.06, -0.58);
+        mRX(tail, Math.sin(e.anim * 2.2) * 0.06 - tl * 0.35 + (sting ? Math.sin(Math.min(1, e.t / 0.45) * Math.PI) * 0.75 : 0) - die * 0.6);
+        drawRigid(RG.scorpT, tail, r, g, b, tl * 1.4, 0.3);
+        continue;
+      }
+      if (e.type === "worm") {
+        // the head and seven segments rise out of the sand in an arc, swaying
+        if (e.st === "under") continue;
+        const gy = heightAt(e.x, e.z), up = clamp((e.y - (gy - 3)) / 3, 0, 1), yaw = e.yaw;
+        let px = e.x - Math.sin(yaw) * 1, pz = e.z - Math.cos(yaw) * 1, py = gy - 2;
+        for (let i = 0; i < 8; i++) {
+          const k = i / 7, sw = Math.sin(e.anim * 4 - i * 0.8) * 0.18 * (1 - k * 0.5);
+          const nx = e.x + Math.sin(yaw) * (k * 1.6 - 0.8) + Math.cos(yaw) * sw, nz = e.z + Math.cos(yaw) * (k * 1.6 - 0.8) - Math.sin(yaw) * sw, ny = gy - 2 + up * (Math.sin(k * 1.9) * 3.4 + k * 0.4) - die * 1.8;
+          const dx = nx - px, dy = ny - py, dz = nz - pz, l = Math.hypot(dx, dy, dz) || 1;
+          const m = mAt(0, nx, ny, nz, Math.atan2(dx, dz)); mRX(m, -Math.asin(clamp(dy / l, -1, 1)));
+          if (i === 7) { mRX(m, 0.5 * (1 - up) + (e.st === "up" && !e.shot ? -0.4 : 0)); mS(m, sc * 1.35, sc * 1.35, sc * 1.35); drawRigid(RG.wormH, m, r, g, b, tl * 1.2, 0.3); }
+          else { const q = (1 + k * 0.4) * sc; mS(m, q, q, q * 1.05); drawRigid(RG.wormS, m, r, g, b, tl * 0.6, 0.3); }
+          px = nx; py = ny; pz = nz;
+        }
+        continue;
+      }
       if (e.type === "eel") {
         // the head and six segments rise out of the water in an arc, swaying
         if (e.st === "under") continue;

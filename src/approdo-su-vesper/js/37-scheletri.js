@@ -17,7 +17,7 @@
     const u = prog.u;
     gl.uniformMatrix4fv(u.uVP, false, VP);
     gl.uniform3fv(u.uSunDir, C3.sunDir); gl.uniform3fv(u.uSunCol, C3.sun); gl.uniform3fv(u.uSkyAmb, C3.skyAmb); gl.uniform3fv(u.uGndAmb, C3.gndAmb);
-    gl.uniform3fv(u.uFogCol, C3.fog); gl.uniform3fv(u.uFogSun, C3.fogSun); gl.uniform1f(u.uFogDen, PAL.fogDen * (1 + storm.k * 1.6)); gl.uniform3f(u.uCam, cam.x, cam.y, cam.z); gl.uniform3fv(u.uSkyTop, C3.skyTop);
+    gl.uniform3fv(u.uFogCol, C3.fog); gl.uniform3fv(u.uFogSun, C3.fogSun); gl.uniform1f(u.uFogDen, PAL.fogDen * (1 + storm.k * (Z.dune ? 3.2 : 1.6))); gl.uniform3f(u.uCam, cam.x, cam.y, cam.z); gl.uniform3fv(u.uSkyTop, C3.skyTop);
     gl.uniform4fv(u.uPL, PLv); gl.uniform3fv(u.uPLC, PLc);
     gl.uniform4f(u.uTorch, TP[0], TP[1], TP[2], torchOn); gl.uniform3f(u.uTorchDir, TD[0], TD[1], TD[2]);
     gl.uniform1f(u.uCut, 0); gl.uniform3f(u.uHead, P.x, P.y + 1.0, P.z);
@@ -142,6 +142,7 @@
   function render() {
     if (!gl || glLost) return;
     if (Z.open) owSky();
+    if (Z.dune) duneSky();
     animDt = clamp(clock - animClock, 0, 0.05); animClock = clock;
     const post = FX.on && fxSize();
     shadowPass();
@@ -178,7 +179,7 @@
     drawProps();
     // the characters, with their skeletons
     useProgram(PSK); frameUniforms(PSK); gl.uniform1f(PSK.u.uMode, 0); gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL);
-    drawEnemies(); drawAnimals(); drawBoss(); drawLev(); drawNembo(); drawGorgo(); drawVelara(); drawAstro();
+    drawEnemies(); drawAnimals(); drawBoss(); drawLev(); drawNembo(); drawGorgo(); drawVelara(); drawDivo(); drawAstro();
     useProgram(PM); curMode = -1;
     drawShadows();
     if (Z.sea && waterMesh) { const m = mIdent(PM2); mT(m, 0, SEA.lv, 0); draw(waterMesh, m, 1, 1, 1, 1, 0, 0, 3); }

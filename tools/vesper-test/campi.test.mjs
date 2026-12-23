@@ -5,7 +5,7 @@ import { apri, chiudiBrowser } from './aiuto.mjs';
 
 after(chiudiBrowser);
 
-const CAMPI = { 6: ['Nerea', 'PALAFITTA'], 8: ['Brontea', 'TETTOIA'], 10: ['Limora', 'FILTRO'], 12: ['Zefira', 'ANCORA'] };
+const CAMPI = { 6: ['Nerea', 'PALAFITTA'], 8: ['Brontea', 'TETTOIA'], 10: ['Limora', 'FILTRO'], 12: ['Zefira', 'ANCORA'], 14: ['Arenia', 'TENDA'] };
 
 for (const [z, [nome, pezzo]] of Object.entries(CAMPI)) {
   test(`campo su ${nome}: menu coi cristalli e i pezzi del pianeta`, async () => {

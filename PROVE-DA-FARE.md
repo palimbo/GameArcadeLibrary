@@ -292,6 +292,32 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Gli aiuti e il tempo si capiscono da soli?
 - [ ] I suoni piacciono e non stancano?
 
+## Gioco nuovo: Che Campanile È?
+
+- [ ] I disegni sono fatti a memoria, senza foto davanti: confrontarli con quelli veri. I meno sicuri: Termoli, Miramare, Tropea, Rocca Calascio, il fianco della cattedrale di Trani, Santa Croce a Lecce e da che parte pende la Garisenda a Bologna.
+- [ ] Le sagome si riconoscono anche sul telefono, soprattutto le quattro piccole?
+- [ ] Gli indizi aiutano abbastanza? Dieci secondi fra uno e l'altro a Normale sono pochi o troppi?
+- [ ] A Difficile l'oro è troppo lontano? Nelle partite simulate ci arriva meno di una su dieci.
+- [ ] I suoni (campane e trenino) piacciono?
+
+## Gioco nuovo: Il Teatrino dei Burattini
+
+- [ ] I sei gesti riescono bene col dito su un telefono vero? Nelle prove la bravura del giocatore era solo un'ipotesi.
+- [ ] Le battute restano sullo schermo abbastanza a lungo per un bambino che legge piano?
+- [ ] Si capisce dalle facce della platea che cosa conviene scegliere?
+- [ ] I suoni (voci dei burattini, risate, organetto) piacciono? Nessuno li ha ancora ascoltati.
+- [ ] «Ride tutta la platea» è un'impresa troppo facile per chi gioca bene?
+- [ ] In verticale, quando Bruno o Nora gridano, il fumetto copre per un attimo i bambini dietro: dà fastidio?
+
+## Gioco nuovo: La Soffitta della Zia
+
+- [ ] Nella prima notte si capisce che Pezzetta si muove solo quando non la guardi? A Facile e Normale può finire in tre passi.
+- [ ] Le ultime notti a Normale, con tre o quattro regole insieme, sono troppo difficili? La candela dura abbastanza?
+- [ ] Sul telefono in verticale si leggono le figurine piccole della mappa, e le frecce ai lati danno fastidio?
+- [ ] Il brivido è quello giusto, gentile? Provare anche «Brividi: leggeri» dal menu.
+- [ ] I suoni (scricchiolii, grammofono, carillon) piacciono? Vale la pena sentirli in cuffia.
+- [ ] Ricaricare la pagina a metà notte: la partita riprende da lì?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

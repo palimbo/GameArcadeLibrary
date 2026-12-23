@@ -14,7 +14,7 @@
     if (list.length && OWDAY < 0.5) light(b.x, y + 1.5, b.z, 4, 0.6, 1.0, 1.0);
   }
   // the picture of the planets: Vesper, and one more planet for each planet reached; the stars behind
-  const PAINT_AT = [[-0.22, -0.06, 1], [0.15, 0.14, 0.42], [0.3, -0.13, 0.5], [0.02, -0.2, 0.34], [0.36, 0.2, 0.36]];
+  const PAINT_AT = [[-0.22, -0.06, 1], [0.15, 0.14, 0.42], [0.3, -0.13, 0.5], [0.02, -0.2, 0.34], [0.36, 0.2, 0.36], [-0.3, 0.2, 0.3]];
   function drawPainting(b, y, t) {
     const a = (b.r * Math.PI) / 2, n = Math.min(PAINT_AT.length, planetsSeen());
     for (let i = 0; i < n; i++) {
@@ -25,7 +25,7 @@
   }
   function drawProps() {
     const t = clock;
-    drawSwamp(); drawSky();
+    drawSwamp(); drawSky(); drawDune();
     for (const r of rods) {
       const y = heightAt(r.x, r.z), k = r.full ? 1 : r.charge / ROD_FULL, on = r.on ? 0.5 + 0.5 * Math.sin(t * 8) : 0;
       draw(ME.rod, at(r.x, y, r.z));
@@ -109,7 +109,7 @@
     if (door && door.t < 0.99) { const y = heightAt(door.x, door.z) - door.t * 6.3; draw(ME.door, at(door.x, y, door.z), 1, 1, 1, 1, pads.every((p) => p.lit) ? 0.4 : 0); }
     if (tablet) draw(ME.tablet, at(tablet.x, heightAt(tablet.x, tablet.z), tablet.z, Math.PI));
     drawRuins(t); drawShrines(t);
-    for (const s of ES) if (s.on) { if (s.flat) { const m = at(s.x, s.y - 0.3, s.z, clock * 9, 1.3); draw(ME.cry, m, 1, 0.45, 0.85, 1, 1.3); } else draw(ME.ball, at(s.x, s.y, s.z, 0, s.big ? 1.5 : 1), 0.5, 1, 0.3, 1, 1.2); }
+    for (const s of ES) if (s.on) { if (s.flat) { const m = at(s.x, s.y - 0.3, s.z, clock * 9, 1.3); draw(ME.cry, m, 1, 0.45, 0.85, 1, 1.3); } else if (s.sand) draw(ME.ball, at(s.x, s.y, s.z, clock * 5, s.big ? 1.6 : 1.1), 1.1, 0.8, 0.45, 1, 0.5); else draw(ME.ball, at(s.x, s.y, s.z, 0, s.big ? 1.5 : 1), 0.5, 1, 0.3, 1, 1.2); }
     for (const p of ARENA.pil) if (p.on) draw(ME.bpil, at(p.x, heightAt(p.x, p.z) - (1 - smooth(0, 1, p.up)) * 9, p.z, p.yaw), 1, 1, 1, 1, 0.12 + Math.sin(clock * 2 + p.x) * 0.06, 0.6);
     for (const g of GR) if (g.on) draw(ME.gren, at(g.x, g.y, g.z, clock * 8));
     for (const u of PU) if (u.on) { const k = 1 - smooth(2.4, 3.2, u.t); const m = at(u.x, heightAt(u.x, u.z) + 0.04, u.z, 0, 1); mS(m, u.r * k, 1, u.r * k); draw(ME.disc, m, 0.3, 0.8, 0.2, 1, 0.8); }
@@ -134,7 +134,7 @@
     drawMarks();
     const air = P.y - heightAt(P.x, P.z);
     shadowAt(P.x, P.z, 0.75 - Math.min(0.3, air * 0.2), P.dead ? 0.6 : 1);
-    for (const e of EN) if (e.on && !e.dead && e.type !== "eel") shadowAt(e.x, e.z, e.T.r * (e.type === "nest" ? 1.1 : 1.3), e.type === "fly" || e.type === "jelly" || e.type === "spark" ? 0.6 : 1);
+    for (const e of EN) if (e.on && !e.dead && e.type !== "eel" && (e.type !== "worm" || e.st === "up")) shadowAt(e.x, e.z, e.T.r * (e.type === "nest" ? 1.1 : 1.3), e.type === "fly" || e.type === "jelly" || e.type === "spark" ? 0.6 : 1);
     if (drone && !(drone.st === "done" && BUD.on)) shadowAt(drone.x, drone.z, 0.7, 0.8);
     if (BUD.on) shadowAt(BUD.x, BUD.z, 0.45, 0.5);
     if (boss.on && !boss.under) shadowAt(boss.x, boss.z, 5.5, 1);
@@ -176,7 +176,7 @@
       const m = at(MZ[0], MZ[1], MZ[2], Math.atan2(dx, dz)); mRX(m, -Math.asin(clamp(dy / d, -1, 1))); mS(m, 0.05 + Math.random() * 0.03, 0.05, d); mT(m, 0, 0, 0.5);
       draw(ME.wall, m, 1, 0.85, 0.5, 1, 0, 0, 2);
     }
-    drawLevGlow(); drawStorm(); drawGasGlow(); drawGorgoGlow(); drawSkyGlow();
+    drawLevGlow(); drawStorm(); drawGasGlow(); drawGorgoGlow(); drawSkyGlow(); drawDuneGlow();
     if (P.charging && !P.dead) { const m = at(_gt[0], _gt[1] + 0.15, _gt[2]); mS(m, grenR(), 1, grenR()); draw(ME.ring, m, 1, 0.6, 0.2, 0.5, 0, 0, 2); }
     if (torchOn && !P.dead) { const m = at(TP[0], TP[1], TP[2], Math.atan2(TD[0], TD[2])); mRX(m, -Math.asin(TD[1])); mS(m, 2.2, 2.2, 7); draw(ME.cone, m, 1, 0.95, 0.8, 0.05 * torchOn, 0, 0, 2); }
   }

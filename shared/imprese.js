@@ -14,6 +14,21 @@
       { id: "campanone", name: "Il campanone non perdona", desc: "fai 20 Perfetto col campanone in un brano (a Normale o Difficile)" },
       { id: "piccioni", name: "Niente piccioni", desc: "finisci un brano con almeno 3 piccioni, scacciandoli tutti, senza una campana stonata né una nota mancata" },
     ],
+    "soffitta-best-": [   // la-soffitta-della-zia
+      { id: "mezza", name: "Mezza candela", desc: "dalla sesta notte in poi, a Normale o Difficile, finisci una notte senza aiuti, senza ricominciare e con mezza candela" },
+      { id: "scatola", name: "La scatola di Nino", desc: "trova tutti e otto i ricordi nascosti, anche in più partite" },
+      { id: "stella", name: "Stella!", desc: "arriva in fondo alle otto notti in una partita sola" },
+    ],
+    "burattini-best-": [   // il-teatrino-dei-burattini
+      { id: "platea", name: "Ride tutta la platea", desc: "fai ridere tutti e sei i bambini nella stessa scena" },
+      { id: "incantati", name: "Nessuno si distrae", desc: "a Difficile, arriva alla fine di uno spettacolo senza nemmeno un bambino distratto" },
+      { id: "finali", name: "Tutti i finali", desc: "trova tutti e cinque i finali di una storia" },
+    ],
+    "campanile-best-": [   // che-campanile-e
+      { id: "cinque", name: "Occhio di falco", desc: "riconosci 5 monumenti di fila senza nemmeno un indizio" },
+      { id: "regioni", name: "Venti regioni", desc: "nell'album, almeno una cartolina per ogni regione d'Italia" },
+      { id: "viaggio", name: "Viaggio perfetto", desc: "indovina tutte e quattordici le tappe dello stesso viaggio" },
+    ],
     "proverbi-best-": [   // quiz-dei-proverbi
       { id: "dieci", name: "Dieci di fila", desc: "rispondi bene a 10 domande di seguito nella stessa partita" },
       { id: "piazza", name: "La prova della piazza", desc: "indovina tutte e tre le domande della prova finale" },
@@ -152,7 +167,7 @@
       { id: "pellegrino", name: "Pellegrino delle rovine", desc: "risolvi i tre santuari sparsi sull'altopiano delle rovine, sul pianeta aperto di Vesper" },
       { id: "colono", name: "Colono di Vesper", desc: "costruisci dieci oggetti della base sul pianeta aperto, pavimenti esclusi" },
       { id: "tuttofare", name: "Braccio destro di ORA", desc: "completa cinque incarichi di ORA sul pianeta aperto" },
-      { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" },
+      { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" }, { id: "divoradune", name: "Signore delle dune", desc: "sconfiggi il Divoradune su Arenia" },
     ],
     "nebu-best-": [   // oltre-la-nebulosa
       { id: "intatto", name: "Ghiaccio intatto", desc: "batti il Custode del Gelo, il primo guardiano, senza essere colpito" },
