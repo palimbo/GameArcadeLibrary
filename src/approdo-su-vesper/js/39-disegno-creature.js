@@ -24,6 +24,25 @@
         drawRig(RG.crab, r, g, b, tl * 0.8, 0.25);
         continue;
       }
+      if (e.type === "gspider") {
+        // the sciamino's skeleton and clips in glass; the shards on its back are pieces of their own, chipped off one by one
+        const As = AN.swarm, lunge = e.st === "lunge", po = animCreature(e, As, lunge ? "lunge" : "walk", lunge ? e.t * 1.6 : e.anim * (e.st === "tele" ? 0.6 : 1.3), animDt), v = (n) => av(As, po, n);
+        const root = mAt(0, e.x, y, e.z, e.yaw); mS(root, sc * 1.3, sc * 1.3 * (1 - tl * 0.12), sc * 1.3); mRX(root, v("root.rx")); mRZ(root, v("root.rz"));
+        const body = mFrom(1, 0); mT(body, 0, 0.5 + v("body.ty"), 0); mRX(body, v("body.rx")); mRZ(body, v("body.rz")); bone(0, body);
+        const hd = mFrom(2, 1); mT(hd, 0, 0.05, 0.5); mRY(hd, v("head.ry") * 0.5); mRX(hd, v("head.rx") - tl * 0.4); bone(1, hd);
+        legs(As, po, 2, (i, s2) => [s2 * 0.25, 0.45, ((i % 3) - 1) * 0.28, s2, 1, 1]);
+        drawRig(RG.gspider, r, g, b, tl * 1.2 + 0.15, 0.9);
+        for (let k = 0; k < e.chips; k++) { const m = mFrom(3, 1); mT(m, (k - 1) * 0.17, 0.3, -0.25 - (k % 2) * 0.12); mRZ(m, (k - 1) * 0.45); mRX(m, -0.35); drawRigid(RG.gShard, m, 0.8 + fl, 0.85 + fl, 1.2 + fl, 0.4 + tl, 0.9); }
+        continue;
+      }
+      if (e.type === "gmoth") {
+        // the wings beat, fast while it gets ready; with a chipped wing it flutters crooked
+        const amp = e.st === "dive" ? 0.15 : e.st === "tele" ? 0.75 : 0.55, flap = Math.sin(e.anim * (e.st === "tele" ? 16 : 9)) * amp + (e.st === "dive" ? 0.4 : 0);
+        const m = mAt(0, e.x, y, e.z, e.yaw); mRX(m, e.st === "dive" ? Math.asin(clamp(-(e.ly || 0), -1, 1)) : 0); mRZ(m, e.chips ? 0 : Math.sin(e.anim * 3) * 0.2); const s = sc * 1.2; mS(m, s, s, s);
+        drawRigid(RG.gmoth, m, r, g, b, tl * 1.2 + 0.2, 0.9);
+        for (const sd of [1, -1]) { const w = mFrom(1, 0); mT(w, 0.14 * sd, 0.05, 0.12); mRZ(w, flap * sd); if (sd < 0) mS(w, -1, 1, 1); if (!e.chips && sd < 0) mS(w, 0.7, 1, 0.7); drawRigid(RG.gmothW, w, r, g, b, tl * 1.2 + 0.25, 0.9); }
+        continue;
+      }
       if (e.type === "plant") {
         // the stem rises out of the mud in a curve and the head leans over you; the snap throws it forward
         const up = smooth(0, 1, e.st === "rise" ? e.rise : e.st === "under" ? 0 : 1); if (up <= 0.01) continue;

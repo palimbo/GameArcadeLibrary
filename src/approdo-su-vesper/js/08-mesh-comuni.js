@@ -20,7 +20,7 @@
     ME.rare = mesh((b) => { b.crystal(0.3, 1.2, WHITE, 0.9, 6); for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; b.at(Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25, 0, 1, 1, 1, Math.sin(a) * 0.5, -Math.cos(a) * 0.5); b.crystal(0.14, 0.6, WHITE, 0.9, 4); } });
     ME.orb = mesh((b) => b.sphere(0.2, 0.2, 0.2, 6, 4, WHITE, 1.2));
     ME.vein = [0, 1].map((k) => MIN.map((m) => mesh((b) => b.model(RG["vein" + k], hex("#8f8278"), hex(m.col)))));
-    for (const n of ["b_floor", "b_wall", "b_lamp", "b_solar", "b_gen", "b_store", "b_refin", "b_bench", "b_extr", "b_green", "b_turret", "b_turretH", "b_radar", "b_radarD", "b_tele", "b_flag", "b_door", "b_doorP", "b_bed", "b_table", "b_crates", "b_plant", "b_batt", "b_battL", "b_pen", "b_shop", "b_frost", "b_frostH", "b_laser", "b_laserH", "b_trap", "b_garage", "b_rover", "b_wheel", "b_stilt", "b_tide", "b_brod", "b_filter", "b_still", "b_wanchor", "b_wind", "b_windR", "b_roof", "b_stairs", "b_lvl", "b_eraS", "b_eraT", "b_rug", "b_flamp", "b_paint", "b_troph", "b_ant", "b_tent", "b_smirror"]) { ME[n] = mesh((b) => b.model(RG[n])); TOPH[n] = 0; const v = RG[n] && RG[n].v; if (v) for (let k = 1; k < v.length; k += SK) TOPH[n] = Math.max(TOPH[n], v[k]); }
+    for (const n of ["b_floor", "b_wall", "b_lamp", "b_solar", "b_gen", "b_store", "b_refin", "b_bench", "b_extr", "b_green", "b_turret", "b_turretH", "b_radar", "b_radarD", "b_tele", "b_flag", "b_door", "b_doorP", "b_bed", "b_table", "b_crates", "b_plant", "b_batt", "b_battL", "b_pen", "b_shop", "b_frost", "b_frostH", "b_laser", "b_laserH", "b_trap", "b_garage", "b_rover", "b_wheel", "b_stilt", "b_tide", "b_brod", "b_filter", "b_still", "b_wanchor", "b_wind", "b_windR", "b_roof", "b_stairs", "b_lvl", "b_eraS", "b_eraT", "b_rug", "b_flamp", "b_paint", "b_troph", "b_ant", "b_tent", "b_smirror", "b_damper", "b_clamp"]) { ME[n] = mesh((b) => b.model(RG[n])); TOPH[n] = 0; const v = RG[n] && RG[n].v; if (v) for (let k = 1; k < v.length; k += SK) TOPH[n] = Math.max(TOPH[n], v[k]); }
     ME.b_canopy = mesh((b) => b.model(RG.shelter, hex("#7a7e8a"), hex("#b86a3a")));
     ME.crate = mesh((b) => b.model(RG.crate));
     ME.anchorOff = mesh((b) => b.model(RG.anchor, hex("#4a5062"))); ME.anchorOn = mesh((b) => b.model(RG.anchor, hex("#9af4ff")));
@@ -33,6 +33,9 @@
     // Arenia: the soft dunes that drift with the wind (a flattened half sphere, tinted like the sand) and the dish of the mirrors
     ME.drift = mesh((b) => b.sphere(1, 1, 1, 16, 6, WHITE, 0, 0.08, 3, 0, null, true));
     ME.mirrorP = mesh((b) => b.model(RG.mirrorP));
+    // Ialina: the stand and the crystal of the prisms, the heart of the forest, the gate of crystal (a row of crystals, the eye apart)
+    ME.prismB = mesh((b) => b.model(RG.prism)); ME.prismC = mesh((b) => b.model(RG.prismC)); ME.coC = mesh((b) => b.model(RG.coC));
+    ME.gateW = mesh((b) => { for (let i = -4; i <= 4; i++) { const h = 4.6 + hash2(i, 3, 11) * 2.6; b.at(i * 0.95, -0.3, (hash2(i, 5, 11) - 0.5) * 0.6, i, 1, 1, 1, (hash2(i, 7, 11) - 0.5) * 0.3, (hash2(i, 8, 11) - 0.5) * 0.4); b.crystal(0.7, h, hex(i % 2 ? "#b89aff" : "#9ae8ff"), 0.3, 6); } });
     ME.beam = mesh((b) => b.prism(0.5, 0.25, 40, 8, WHITE, 0, 0, 0, WHITE, false));
     ME.pylon = mesh((b) => b.model(RG.pylon));
     ME.pyGlow = mesh((b) => { for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i / 4) * TAU; b.at(Math.cos(a) * 0.42, 1.2, Math.sin(a) * 0.42, -a); b.box(0.06, 2.8, 0.12, WHITE, 1.2); } b.at(0, 4.8, 0); b.sphere(0.46, 0.46, 0.46, 6, 4, WHITE, 1.5); });

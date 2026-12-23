@@ -179,7 +179,7 @@
     drawProps();
     // the characters, with their skeletons
     useProgram(PSK); frameUniforms(PSK); gl.uniform1f(PSK.u.uMode, 0); gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL);
-    drawEnemies(); drawAnimals(); drawBoss(); drawLev(); drawNembo(); drawGorgo(); drawVelara(); drawDivo(); drawAstro();
+    drawEnemies(); drawAnimals(); drawBoss(); drawLev(); drawNembo(); drawGorgo(); drawVelara(); drawDivo(); drawColosso(); drawAstro();
     useProgram(PM); curMode = -1;
     drawShadows();
     if (Z.sea && waterMesh) { const m = mIdent(PM2); mT(m, 0, SEA.lv, 0); draw(waterMesh, m, 1, 1, 1, 1, 0, 0, 3); }
