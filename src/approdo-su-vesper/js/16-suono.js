@@ -65,7 +65,7 @@
 
   // ---------- footsteps: each ground has its own ----------
   // the ground of each zone (by index in ZONES); the open planet takes the one of the biome under your feet
-  const STEP_ZONE = ["cristallo", "muschio", "ghiaccio", "pietra", "ghiaia", "sabbia", "sabbia", "sabbia", "ferro", "ferro", "muschio", "muschio", "erba", "erba"];
+  const STEP_ZONE = ["cristallo", "muschio", "ghiaccio", "pietra", "ghiaia", "sabbia", "sabbia", "sabbia", "ferro", "ferro", "muschio", "muschio", "erba", "erba", "sabbia", "sabbia"];
   function stepKind(p = P) {
     if (Z.sea && SEA.lv > p.y + 0.02) return Z.swamp ? "fango" : "acqua";
     if (p.y - heightAt(p.x, p.z) > 0.12) return Z.open ? "metallo" : "pietra"; // on something built: floors, bridges, platforms
@@ -102,6 +102,8 @@
     plant: { call() { tone(170 * jit(), 0.4, "sawtooth", 0.008, 0, 0.8); noise(0.15, 0.015, 700, 3, 0.1, "bandpass"); }, warn() { tone(150, 0.4, "sawtooth", 0.012, 0, 1.6); }, die() { noise(0.3, 0.05, 600, 3, 0, "bandpass"); tone(220, 0.4, "sawtooth", 0.015, 0, 0.3); } },
     toad: { call() { [0, 0.07, 0.14].forEach((d) => tone(120 * jit(), 0.06, "square", 0.012, d, 1.3)); }, warn() { tone(90, 0.4, "square", 0.015, 0, 2.6); }, die() { tone(160, 0.3, "square", 0.015, 0, 0.4); } },
     ray: { call() { tone(640 * jit(), 0.5, "sine", 0.015, 0, 1.5); tone(960 * jit(), 0.35, "triangle", 0.006, 0.1, 1.3); }, warn() { tone(500, 0.6, "sine", 0.02, 0, 2.4); }, die() { tone(900, 0.6, "sine", 0.02, 0, 0.3); } },
+    worm: { call() { noise(0.5, 0.02, 300, 1, 0, "bandpass"); }, warn() { noise(0.9, 0.05, 220, 0.7); tone(70, 0.6, "sawtooth", 0.015, 0, 1.4); }, die() { noise(0.4, 0.06, 500, 1.5); tone(140, 0.3, "sawtooth", 0.02, 0, 0.4); } },
+    scorp: { call() { [0, 0.05, 0.1, 0.15].forEach((d) => tone(2400 * jit(), 0.02, "square", 0.004, d, 1)); }, warn() { tone(1800, 0.3, "square", 0.008, 0, 0.5); noise(0.3, 0.03, 3500, 1, 0, "highpass"); }, die() { noise(0.25, 0.05, 2000, 1); } },
     puffer: { call() { noise(0.4, 0.015, 600, 1, 0, "bandpass"); tone(220 * jit(), 0.3, "sine", 0.01, 0, 1.4); }, warn() { tone(160, 0.6, "sine", 0.02, 0, 3); noise(0.6, 0.03, 900, 0.8, 0, "bandpass"); }, die() { noise(0.3, 0.06, 1200, 0.8); } },
     // the animals of the open planet: the grazers low in the herd and a yelp when they bolt, the sky lanterns ring softly
     grazer: { call() { tone(170 * jit(), 0.55, "sine", 0.03, 0, 0.82); tone(340 * jit(), 0.4, "triangle", 0.006, 0.05, 0.85); }, warn() { tone(420 * jit(), 0.14, "triangle", 0.02, 0, 1.5); }, die() {} },
@@ -114,6 +116,7 @@
     nembo() { noise(1.8, 0.16, 180, 0.6); noise(0.5, 0.08, 3000, 0.5, 0, "highpass"); tone(55, 1.4, "sawtooth", 0.04, 0, 0.7); },
     gorgo() { noise(1.2, 0.1, 260, 3); for (let i = 0; i < 6; i++) tone(90 + Math.random() * 60, 0.1, "sine", 0.03, i * 0.12, 2); tone(70, 1.1, "sawtooth", 0.05, 0, 0.6); },
     velara() { tone(700, 0.9, "sine", 0.04, 0, 1.6); tone(1050, 0.7, "triangle", 0.02, 0.1, 0.7); noise(1.2, 0.06, 1400, 0.6, 0, "bandpass"); },
+    divo() { noise(1.8, 0.14, 160, 0.7); tone(48, 1.6, "sawtooth", 0.06, 0, 0.5); tone(72, 1.2, "square", 0.02, 0.15, 0.6); noise(0.8, 0.06, 900, 1.2, 0.3, "bandpass"); },
   };
   // now and then one creature near you lets itself be heard (one at a time, more often when there are many)
   let callT = 2, aniT = 3;
@@ -154,7 +157,7 @@
     tele(e) { tone(500, 0.18, "sawtooth", 0.012, 0, 1.6); if (e && VOICE[e.type]) at(e.x, e.y, e.z, VOICE[e.type].warn, 34, 1.4); },
     ora() { tone(1320, 0.05, "sine", 0.02); tone(990, 0.06, "sine", 0.02, 0.06); },
     piece() { [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, 0.4, "triangle", 0.04, i * 0.1)); },
-    roar() { (Z.lev ? ROARS.lev : Z.nembo ? ROARS.nembo : Z.gorgo ? ROARS.gorgo : Z.velara ? ROARS.velara : ROARS.madre)(); },
+    roar() { (Z.lev ? ROARS.lev : Z.nembo ? ROARS.nembo : Z.gorgo ? ROARS.gorgo : Z.velara ? ROARS.velara : Z.divo ? ROARS.divo : ROARS.madre)(); },
     throw() { noise(0.15, 0.03, 900, 1, 0, "bandpass"); },
     // a footstep on the ground under the astronaut (kind: one of STEPS), k louder for a landing
     step(kind, k = 1) { if (clock - stepT < 0.08) return; stepT = clock; lastStep = kind || stepKind(); STEPS[lastStep](k); },
@@ -204,6 +207,9 @@
     // Zefira, Arcipelago dei Venti: airy, high arpeggios and the wind
     z12: { bpm: 96, root: 45, sc: "lyd", prog: [0, 4, 1, 4], pad: "sine", padV: 0.016, bass: B_WALK, lead: "sine", leadV: 0.016, dens: 0.45, arp: "sine", bell: 0.2, echo: 0.45, swell: [1600, 0.012], drums: "soft", seed: 14 },
     z13: { ...BOSS, root: 45, bpm: 126, sc: "min", prog: [0, 5, 6, 4], swell: [1600, 0.015], seed: 15 },
+    // Arenia, Mare delle Dune: hot and slow, a plucked string, hand drums and the wind over the sand
+    z14: { bpm: 76, root: 40, sc: "hmin", prog: [0, 1, 0, 6], pad: "triangle", padV: 0.012, bass: B_SWAY, lead: "triangle", leadV: 0.016, dens: 0.4, pluck: true, echo: 0.4, swell: [500, 0.014], drums: "hand", seed: 16 },
+    z15: { ...BOSS, root: 40, bpm: 120, prog: [0, 1, 6, 5], swell: [400, 0.02], seed: 17 },
   };
   // which theme fits the moment
   function musicWant() {
@@ -214,7 +220,7 @@
   }
   // fight: drums when creatures hunt you nearby (or a boss is out)
   function musicFight() {
-    if (boss.on || LEV.on || NB.on || GG.on || VL.on) return true;
+    if (boss.on || LEV.on || NB.on || GG.on || VL.on || DV.on) return true;
     for (const e of EN) if (e.on && !e.dead && !hidden(e) && e.st !== "flee" && Math.abs(e.x - P.x) < 22 && Math.abs(e.z - P.z) < 22) return true;
     return false;
   }

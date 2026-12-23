@@ -411,6 +411,65 @@
       groups: [], piece: null,
       steps: [{ t: "velara", obj: "Sconfiggi la Velàra", say: ["Le celle sono piene, ma qualcosa di enorme vola fra le nuvole…", "È la Velàra, la regina dei venti! Ha tre lanterne, in punta alle ali e sulla coda: colpisci quelle."] }],
     },
+    // ---------- Arenia, the planet of the dunes: a sea of sand between mesas, heat by day, sandstorms, worms under the sand ----------
+    // dune: ridges of sand on the walkable ground; shades [x, z]: rock umbrellas that give shade; drifts [x, z, r]: the soft dunes
+    // that the wind moves around; mirrors [x, z]: the buried solar mirrors; daycycle: the sun crosses the sky (DES_DAY seconds)
+    {
+      name: "Mare delle Dune", dune: true, daycycle: true, sandstorm: true, seq: 1, seed: 607, wallH: 10, terrace: true, par: 460,
+      pal: {
+        skyTop: "#5a8ad0", fog: "#f0c890", fogSun: "#fff0c8", fogDen: 0.0105, sunDir: [0.3, 0.8, -0.5], sunCol: "#fff0d0", sunK: 1.25,
+        skyAmb: "#b8c0d8", skyAmbK: 0.66, gndAmb: "#c89a6a", gndAmbK: 0.5, sun2: [-0.6, 0.2, 0.6],
+        planet: [-0.5, 0.35, -1, 0.42], plCol: "#e0a070", plCol2: "#fff0d8", stars: 0,
+        g1: "#e8b878", g2: "#d8a066", top: "#f0c890", r1: "#c0784a", r2: "#8a4e36", far: "#b8805a",
+        dust: [1, 0.85, 0.6], torch: 0, rip: 1, clouds: 0.25, wind: 1.1,
+        night: { skyTop: "#141a3a", fog: "#3a3a5a", fogSun: "#6a5a7a", sunCol: "#9aa8e0", sunK: 0.35, skyAmb: "#4a5280", gndAmb: "#3a3040" },
+        fx: { rays: 0.6, bloom: 0.55, thr: 0.98, sat: 1.1, con: 1.06, vig: 0.28, tint: [1.03, 1.0, 0.95] },
+      },
+      rooms: [[0, 50, 12], [-30, 24, 13], [30, 20, 13], [0, -2, 15], [-36, -30, 11], [34, -32, 11], [0, -56, 11], [-56, 42, 5], [57, -6, 5]],
+      halls: [[-6, 44, -24, 30, 8], [6, 44, 24, 26, 8], [-24, 16, -8, 6, 8], [24, 12, 8, 6, 8], [-8, -10, -28, -24, 8], [8, -10, 26, -26, 8], [0, -16, 0, -46, 8],
+        [-40, 30, -54, 40, 3.5], [40, 14, 55, -4, 3.5]],
+      start: [0, 48, Math.PI], ship: [6, 57, 0.4, false], beacons: [[-5, 45], [6, -6]],
+      shades: [[-10, 38], [12, 34], [-30, 18], [-24, 30], [30, 26], [24, 14], [-8, 4], [9, -10], [-26, -22], [-40, -26], [26, -28], [38, -36], [-6, -40], [6, -52]],
+      drifts: [[-16, 32, 5], [18, 30, 5.5], [-4, 6, 6], [-20, -16, 5], [18, -20, 5], [2, -32, 5.5]],
+      mirrors: [[-37, -32], [35, -34], [0, -59]],
+      crystals: [[0, 40, 3], [-30, 20, 3], [30, 24, 3], [-6, -4, 3], [6, 4, 2], [-34, -26, 3], [32, -28, 3], [4, -52, 3]],
+      rares: [[-56, 43], [58, -7]], crate: [55, -4],
+      groups: [
+        { id: "g1", x: -30, z: 24, trig: 11, t: { scorp: 2 } },
+        { id: "g2", x: 30, z: 20, trig: 11, t: { worm: 2 } },
+        { id: "g3", x: 0, z: -2, trig: 12, t: { worm: 1, scorp: 2 } },
+        { id: "m0", x: -36, z: -30, t: { worm: 2, scorp: 1 } },
+        { id: "m1", x: 34, z: -32, t: { scorp: 2, worm: 1 } },
+        { id: "m2", x: 0, z: -56, t: { worm: 2, scorp: 2 } },
+      ],
+      piece: null,
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Qui ORA. Benvenuto su Arenia, il pianeta delle dune. Il salto da Zefira ha bruciato i pannelli: ci serve la luce del sole, e qui ce n'è fin troppa.", "Attiva il faro qui vicino."] },
+        { t: "reach", x: 0, z: -2, r: 12, obj: "Raggiungi la conca centrale", say: ["Di giorno il sole scalda la tuta: in alto a sinistra vedi il caldo. Smaltiscilo all'ombra delle rocce a ombrello, vicino ai fari o alla navetta. Di notte si respira.", "E occhio alla sabbia che si muove: lì sotto nuotano i vermi."] },
+        { t: "beacon", b: 1, obj: "Attiva il faro della conca", say: ["Ecco la conca. Attiva il faro."] },
+        { t: "mirrors", obj: "Dissotterra gli specchi solari", say: ["Tre vecchi specchi solari sono sepolti nella sabbia, a sud. Dissotterrali con @act: ci vuole un po', e il rumore sveglia chi vive lì sotto.", "Resta vicino mentre scavi. Te li segno sulla bussola."] },
+        { t: "home", obj: "Torna alla navetta", say: ["Tre specchi puntati sulla navetta: le celle si riempiono di sole! Torna a bordo."] },
+      ],
+    },
+    {
+      // the hollow of bones: a round basin ringed by the ribs of an ancient worm, four rock umbrellas in the middle; the ship to the north
+      name: "Conca delle Ossa", dune: true, noon: true, seq: 2, last: true, divo: true, seed: 643, wallH: 10, terrace: true, par: 380,
+      pal: {
+        skyTop: "#5a7ac8", fog: "#f0b880", fogSun: "#ffe0b0", fogDen: 0.0095, sunDir: [0.35, 0.75, -0.55], sunCol: "#fff0d0", sunK: 1.2,
+        skyAmb: "#b8b8d0", skyAmbK: 0.66, gndAmb: "#c08a5a", gndAmbK: 0.5, sun2: [-0.6, 0.2, 0.6],
+        planet: [0.5, 0.4, -1, 0.5], plCol: "#e0a070", plCol2: "#fff0d8", stars: 0,
+        g1: "#e4b070", g2: "#d09860", top: "#ecc088", r1: "#b86e44", r2: "#7e4630", far: "#b0784e",
+        dust: [1, 0.82, 0.58], torch: 0, rip: 1, clouds: 0.2, wind: 1.3,
+        fx: { rays: 0.6, bloom: 0.6, thr: 0.96, sat: 1.1, con: 1.08, vig: 0.32, tint: [1.04, 0.99, 0.94] },
+      },
+      rooms: [[0, 0, 24], [0, 38, 8]],
+      halls: [[0, 32, 0, 20, 7]],
+      start: [1.5, 36, Math.PI], ship: [-4, 41, Math.PI * 0.8, false], beacons: [[5, 38]],
+      stones: [[11, 6], [-11, 6], [7, -11], [-7, -11]], shades: [],
+      crystals: [[-14, 10, 2], [14, -8, 2], [-12, -14, 2]], rares: [], crate: null,
+      groups: [], piece: null,
+      steps: [{ t: "divo", obj: "Sconfiggi il Divoradune", say: ["Le celle sono piene, ma la sabbia della conca trema…", "È il Divoradune, il verme delle dune! Sulla schiena ha tre sacche d'ambra: colpiscile quando salta fuori dalla sabbia."] }],
+    },
   ];
   const OWI = 5; // the open planet (the zones after it are on Nerea)
   const NEI = 6; // the first zone of Nerea
@@ -432,7 +491,10 @@
       bye: { h3: "LIMORA RESPIRA", h2: "ADDIO, LIMORA", text: "La navetta si stacca dal fango e sale sopra le nuvole verdi, che si stanno già diradando. ORA: «Serbatoio pieno, filtri nuovi. Il prossimo segnale viene dall'alto: isole che volano nel cielo, dicono. Tieniti stretto il jet-pack.»" } },
     { name: "Zefira", sub: "il pianeta dei venti", col: "#9ad8ff", zones: [12, 13], kit: { 12: [3, 2, 3, 2], 13: [3, 3, 3, 2] },
       done: { 12: "Hai riacceso le tre ancore del cielo e le celle si sono caricate col vento. ORA: «Pronta al decollo… aspetta. Lassù, fra le nuvole, si muove qualcosa di enorme.»" },
-      bye: { h3: "ZEFIRA È CALMA", h2: "ADDIO, ZEFIRA", text: "La navetta si lascia portare dall'ultima corrente e sale oltre le nuvole, con le isole che diventano puntini sotto di noi. ORA: «Cinque pianeti! Il prossimo segnale… lo cerchiamo insieme, quando vuoi tu.»" } },
+      bye: { h3: "ZEFIRA È CALMA", h2: "ADDIO, ZEFIRA", text: "La navetta si lascia portare dall'ultima corrente e sale oltre le nuvole, con le isole che diventano puntini sotto di noi. ORA: «Cinque pianeti! Però il salto ha bruciato i pannelli solari. Il segnale più vicino viene da Arenia, un pianeta di dune: lì il sole non manca di sicuro.»" } },
+    { name: "Arenia", sub: "il pianeta delle dune", col: "#ffc070", zones: [14, 15], kit: { 14: [3, 3, 3, 2], 15: [3, 3, 3, 2] },
+      done: { 14: "Hai dissotterrato i tre specchi solari e le celle si sono riempite di sole. ORA: «Motori pronti… Senti anche tu? La sabbia della conca laggiù sta tremando.»" },
+      bye: { h3: "ARENIA TACE", h2: "ADDIO, ARENIA", text: "La navetta si alza in un vortice di sabbia dorata, e sotto di noi le dune tornano ferme. ORA: «Sei pianeti! Celle piene di sole. Il prossimo segnale brilla come il vetro… lo cerchiamo insieme, quando vuoi tu.»" } },
   ];
   const planetOf = (z) => PLANETS.find((pl) => pl.zones.includes(z));
   // the biomes of the open planet: each borrows the look (rocks, plants, colours) of a mission zone

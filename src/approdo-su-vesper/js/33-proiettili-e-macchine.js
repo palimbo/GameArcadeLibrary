@@ -44,6 +44,7 @@
       if (!hit && bulbs.length) hit = bulbBolt(ox, oy, oz, b);
       if (!hit && GG.on) hit = ggBolt(ox, oy, oz, b);
       if (!hit && VL.on) hit = vlBolt(ox, oy, oz, b);
+      if (!hit && DV.on) hit = dvBolt(ox, oy, oz, b);
       if (!hit && fires.length) hit = fireBolt(ox, oy, oz, b);
       if (!hit && shrines.length) hit = shrineBolt(ox, oy, oz, b);
       if (!hit) {
@@ -66,12 +67,14 @@
         continue;
       }
       s.vy -= 16 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.life -= dt;
-      if (s.wet) { if (Math.random() < 0.7) emit(s.x, s.y, s.z, 0, 0.5, 0, 0.4, s.big ? 0.7 : 0.4, 0.55, 0.9, 1, 0.8, 1, 0); light(s.x, s.y, s.z, 3.5, 0.3, 0.9, 1.3); }
+      if (s.sand) { if (Math.random() < 0.8) emit(s.x, s.y, s.z, 0, 0.5, 0, 0.5, s.big ? 0.7 : 0.45, PAL.dust[0], PAL.dust[1] * 0.9, PAL.dust[2] * 0.75, 0.8, 0, 2); light(s.x, s.y, s.z, 3.5, 1.2, 0.8, 0.35); }
+      else if (s.wet) { if (Math.random() < 0.7) emit(s.x, s.y, s.z, 0, 0.5, 0, 0.4, s.big ? 0.7 : 0.4, 0.55, 0.9, 1, 0.8, 1, 0); light(s.x, s.y, s.z, 3.5, 0.3, 0.9, 1.3); }
       else { if (Math.random() < 0.6) emit(s.x, s.y, s.z, 0, 0.5, 0, 0.4, s.big ? 0.6 : 0.35, 0.4, 1, 0.3, 0.8, 1, 0);
       light(s.x, s.y, s.z, 3.5, 0.4, 1.2, 0.3); }
       const gy = heightAt(s.x, s.z);
-      if (!P.dead && Math.hypot(s.x - P.x, s.z - P.z) < (s.big ? 1.1 : 0.85) && s.y > P.y - 0.2 && s.y < P.y + 2.1) { hurtPlayer((s.big ? 14 : 11) * diff.edmg, s.x - s.vx, s.z - s.vz, 3); s.on = false; burst(s.x, s.y, s.z, 10, 3, 0.5, 0.35, s.wet ? [0.6, 0.9, 1] : [0.5, 1, 0.3], 1, 6); continue; }
+      if (!P.dead && Math.hypot(s.x - P.x, s.z - P.z) < (s.big ? 1.1 : 0.85) && s.y > P.y - 0.2 && s.y < P.y + 2.1) { hurtPlayer((s.big ? 14 : 11) * diff.edmg, s.x - s.vx, s.z - s.vz, 3); s.on = false; burst(s.x, s.y, s.z, 10, 3, 0.5, 0.35, s.sand ? PAL.dust : s.wet ? [0.6, 0.9, 1] : [0.5, 1, 0.3], 1, 6); continue; }
       if (drone && drone.st !== "down" && Math.hypot(s.x - drone.x, s.z - drone.z) < 1 && Math.abs(s.y - drone.y) < 1) { hurtDrone(10 * diff.edmg); s.on = false; continue; }
+      if (s.sand && (s.y <= gy || s.life <= 0)) { s.on = false; burst(s.x, gy + 0.2, s.z, 18, 3.5, 0.7, 0.45, PAL.dust, 0, 9); noise(0.2, 0.03, 600); continue; }
       if (s.wet && (s.y <= Math.max(gy, SEA.lv) || s.life <= 0)) { s.on = false; burst(s.x, Math.max(gy, SEA.lv) + 0.2, s.z, 16, 3.5, 0.6, 0.4, [0.7, 0.95, 1], 0, 9); noise(0.2, 0.03, 900); continue; }
       if (s.y <= gy || s.life <= 0) {
         s.on = false; burst(s.x, gy + 0.2, s.z, 12, 3, 0.6, 0.4, [0.5, 1, 0.3], 1, 6); noise(0.15, 0.025, 1500);
@@ -169,7 +172,7 @@
     if (PAL.storms && state === "play") {
       storm.t -= dt;
       if (storm.t <= 0) { if (storm.on) { storm.on = false; storm.t = rr(80, 150); } else { storm.on = true; storm.t = rr(18, 26); say("Arriva una tempesta di sabbia: si vede poco, resta vicino al sentiero."); } }
-    } else if (!PAL.storms) storm.on = false;
+    } else if (!PAL.storms && !Z.dune) storm.on = false;
     storm.k = damp(storm.k, storm.on ? 1 : 0, 0.6, dt);
     if (storm.k > 0.05) for (let i = 0; i < Math.round(storm.k * 6); i++) {
       const x = cam.x + fr(-16, 16), z = cam.z + fr(-16, 16), y = heightAt(x, z) + fr(0.1, 4), c = PAL.dust;
