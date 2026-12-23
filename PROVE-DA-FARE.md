@@ -275,6 +275,15 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Un secondo carteggio con scelte diverse: cambia abbastanza da valere la rilettura?
 - [ ] I suoni (risacca, penna, timbro, il tema) piacciono e non stancano?
 
+## Gioco nuovo: L'Apicoltore
+
+- [ ] Un anno intero: quanto dura davvero? La stima è una decina di minuti a velocità normale.
+- [ ] Le prime settimane guidate da Berto bastano per capire che cosa fare?
+- [ ] La smielatura (fumo, coltello, manovella) è piacevole col dito, o stanca dopo qualche volta?
+- [ ] Sul telefono piccolo: la scheda dell'arnia si legge e i sei pulsanti si toccano bene?
+- [ ] Con tante arnie e velocità massima il telefono resta fluido?
+- [ ] I suoni (ronzio, uccelli, smielatore, campanella) piacciono e non stancano?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
