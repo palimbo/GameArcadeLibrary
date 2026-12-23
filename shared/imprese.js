@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "campanaro-best-": [   // campanaro-matto
+      { id: "rintocco", name: "Rintocco perfetto", desc: "finisci un brano senza una nota mancata e senza un tiro fuori tempo" },
+      { id: "campanone", name: "Il campanone non perdona", desc: "fai 20 Perfetto col campanone in un brano (a Normale o Difficile)" },
+      { id: "piccioni", name: "Niente piccioni", desc: "finisci un brano con almeno 3 piccioni, scacciandoli tutti, senza una campana stonata né una nota mancata" },
+    ],
     "impronte-best-": [   // impronte-nella-neve
       { id: "segugio", name: "Fiuto da segugio", desc: "risolvi un caso senza aiuti e senza accuse sbagliate" },
       { id: "gambero", name: "Il passo del gambero", desc: "smaschera chi ha camminato all'indietro" },
