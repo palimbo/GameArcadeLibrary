@@ -52,7 +52,8 @@ test('tempesta di sabbia: bussola spenta, poi passa; le dune molli rallentano', 
 test('specchi solari: si dissotterrano restando vicino, svegliano le guardie, restano accesi nel salvataggio', async () => {
   const g = await apri();
   await g.V((V) => { V.go(14); V.toStep('mirrors'); V.sim(0.2); const m = V.dune().mirrors[0]; V.place(m.x + 2, m.z, 0); V.sim(0.1); });
-  await g.page.waitForTimeout(200);
+  // the action label is written by the HUD, frame by frame: wait for it (slow machines draw few frames)
+  await g.page.waitForFunction(() => window.VESPER.s.act !== '', null, { timeout: 15000 }).catch(() => {});
   const r = await g.V((V) => {
     const label = V.s.act;
     V.act(); V.sim(0.2);
