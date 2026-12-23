@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "proverbi-best-": [   // quiz-dei-proverbi
+      { id: "dieci", name: "Dieci di fila", desc: "rispondi bene a 10 domande di seguito nella stessa partita" },
+      { id: "piazza", name: "La prova della piazza", desc: "indovina tutte e tre le domande della prova finale" },
+      { id: "italia", name: "Giro d'Italia", desc: "raccogli nel quaderno proverbi di 12 regioni diverse" },
+    ],
     "apicolt-best-": [   // l-apicoltore
       { id: "inverno", name: "Tutte a primavera", desc: "supera l'inverno con almeno tre famiglie, senza perderne nessuna in tutto l'anno" },
       { id: "tutti", name: "La dispensa completa", desc: "raccogli in un solo anno tutti e nove i mieli" },

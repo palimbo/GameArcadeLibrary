@@ -28,7 +28,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - **Il Teatrino dei Burattini**: una storia a bivi recitata dai burattini. Scegli tu cosa fa il protagonista, e il pubblico di bambini ride o si spaventa.
 
 ### 🧠 Quiz
-- **Il Quiz dei Proverbi**: completa il proverbio, indovina la regione da cui viene e scopri cosa vuol dire. I proverbi sono di tutta Italia.
 - **Che Campanile È?**: torri, campanili e piazze d'Italia disegnati a silhouette. Indovina la città, con tre indizi sempre più facili.
 
 ### 👥 Sfide a due
@@ -72,3 +71,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Il Cruciverba* (Parole, parole crociate con 30 schemi)
 - *Lettere dal Faro* (Storie, racconto per lettere con sette finali)
 - *L'Apicoltore* (Idle e gestione, un anno di arnie, fiori e miele)
+- *Il Quiz dei Proverbi* (Quiz, 236 proverbi italiani e dialettali in piazza)
