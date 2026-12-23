@@ -4,7 +4,7 @@ Cinque giochi per la scheda Telefonino: si giocano in verticale con una mano, in
 
 ![Le cinque scene e i modelli](modelli-3d/anteprima.jpg)
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa* e *Svita e Smonta*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta* e *Il Campanaro Matto*.
 
 ## Rimbalzello sul Lago
 
@@ -182,6 +182,8 @@ I giocattoli sono modellati in Blender come assi separate e nominate (una mesh p
 **Palette**: Palette comune «Tramonto low-poly» (crema #FFF4E0, corallo #FF6F59, giallo sole #FFC93C, verde salvia #7BC67E, turchese #2EC4B6, blu notte #1F3A5F, viola tramonto #6C4AB6, legno #B07A4A, grigio pietra #8C8C99, ombra #2B2D42). Per questo gioco i sei colori delle viti sono #FF6F59, #FFC93C, #7BC67E, #2EC4B6, #6C4AB6 e #FFB5C2, scelti diversi anche per forma della testa (croce, taglio, stella, esagono, quadro, cuore) per chi distingue male i colori. Assi in legno chiaro #E8C99A e banco #B07A4A.
 
 ## Il Campanaro Matto
+
+**✅ È diventato un gioco:** [games/campanaro-matto](games/campanaro-matto/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Musica e ritmo con anticipo · **id**: `campanaro-matto` · **modelli**: [modelli-3d/campanaro-matto](modelli-3d/campanaro-matto/)
 
