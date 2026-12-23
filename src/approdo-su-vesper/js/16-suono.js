@@ -302,7 +302,7 @@
   // every frame: picks the theme, fades between themes and schedules the next notes a little ahead
   function musicTick() {
     if (!audioCtx || audioCtx.state !== "running") return;
-    const now = audioCtx.currentTime, dt = Math.min(0.5, now - (MU.last || now)); MU.last = now;
+    const now = audioCtx.currentTime, dt = Math.min(1, now - (MU.last || now)); MU.last = now;
     const want = musicOn ? musicWant() : "";
     if (want !== MU.want) { MU.want = want; MU.wantT = 0; } else MU.wantT += dt;
     // a new theme waits a moment (crossing the edge of a biome back and forth doesn't change it), then the old one fades out

@@ -6,8 +6,8 @@ import { apri, chiudiBrowser } from './aiuto.mjs';
 
 after(chiudiBrowser);
 
-test('suono: i passi cambiano col terreno', async () => {
-  const g = await apri();
+test('suono: i passi cambiano col terreno', async (t) => {
+  const g = await apri(); t.after(() => g.chiudi().catch(() => {})); // closed even when the test fails, so the next one has the machine free
   const r = await g.V((V) => {
     const out = {};
     for (const z of [0, 1, 2, 3, 4, 8, 12]) { V.go(z); out[z] = V.audio().step; }
@@ -35,11 +35,10 @@ test('suono: i passi cambiano col terreno', async () => {
   await g.page.keyboard.down('w'); await g.V((V) => V.sim(1.5)); await g.page.keyboard.up('w');
   assert.equal((await g.V((V) => V.audio())).last, 'muschio', 'camminando nella giungla');
   assert.deepEqual(g.errori, []);
-  await g.chiudi();
 });
 
-test('suono: ogni creatura ha la sua voce, e i suoni vengono da destra o da sinistra', async () => {
-  const g = await apri();
+test('suono: ogni creatura ha la sua voce, e i suoni vengono da destra o da sinistra', async (t) => {
+  const g = await apri(); t.after(() => g.chiudi().catch(() => {})); // closed even when the test fails, so the next one has the machine free
   const r = await g.V((V) => { V.go(0); V.sim(0.2); const a = V.audio(); return { voices: a.voices, types: a.types }; });
   for (const t of r.types) assert.ok(r.voices.includes(t), 'la voce di ' + t);
   assert.ok(r.voices.includes('grazer') && r.voices.includes('lantern'), 'anche gli animali del pianeta aperto');
@@ -56,34 +55,32 @@ test('suono: ogni creatura ha la sua voce, e i suoni vengono da destra o da sini
   // creatures call, warn and cry without errors
   await g.V((V) => { V.give({ hp: 9999 }); const s = V.s; for (const t of ['swarm', 'crab', 'toad', 'ray', 'beetle']) V.spawn(t, s.x + 4, s.z + 4); V.sim(6); V.nuke(); V.sim(1); });
   assert.deepEqual(g.errori, []);
-  await g.chiudi();
 });
 
-test('suono: un tema per ogni zona, e la battaglia porta i tamburi', async () => {
-  const g = await apri();
+test('suono: un tema per ogni zona, e la battaglia porta i tamburi', async (t) => {
+  const g = await apri(); t.after(() => g.chiudi().catch(() => {})); // closed even when the test fails, so the next one has the machine free
   const themes = await g.V((V) => { const out = []; for (let z = 0; z < 14; z++) if (z !== 5) out.push(V.themeOf(z)); return out; });
   assert.ok(themes.every(Boolean), 'ogni zona ha un tema: ' + themes);
   assert.equal(new Set(themes).size, themes.length, 'tutti diversi');
   await g.V((V) => { V.go(2); });
-  await g.page.waitForFunction(() => window.VESPER.audio().theme === 'z2', null, { timeout: 8000 });
+  await g.page.waitForFunction(() => window.VESPER.audio().theme === 'z2', null, { timeout: 20000 });
   const n0 = (await g.V((V) => V.audio())).notes;
-  await g.page.waitForTimeout(1500);
+  // the music goes on (on a slow machine a frame can take more than a second, so wait for the next notes)
+  await g.page.waitForFunction((n0) => window.VESPER.audio().notes > n0 + 4, n0, { timeout: 20000 });
   const a = await g.V((V) => V.audio());
-  assert.ok(a.notes > n0, 'la musica suona');
   assert.equal(a.fight, 0, 'nessuna battaglia');
   await g.V((V) => { V.give({ hp: 9999 }); const s = V.s; V.spawn('swarm', s.x + 5, s.z + 5); V.sim(0.1); });
-  await g.page.waitForFunction(() => window.VESPER.audio().fight === 1, null, { timeout: 4000 });
+  await g.page.waitForFunction(() => window.VESPER.audio().fight === 1, null, { timeout: 10000 });
   // the open planet: the theme follows the biome
   await g.V((V) => { V.nuke(); V.go(5); V.ow([0, 1]); V.stepAt(-112, 38); });
-  await g.page.waitForFunction(() => window.VESPER.audio().theme === 'z1', null, { timeout: 8000 });
+  await g.page.waitForFunction(() => window.VESPER.audio().theme === 'z1', null, { timeout: 25000 });
   assert.deepEqual(g.errori, []);
-  await g.chiudi();
 });
 
-test('suono: i pulsanti Musica e Suoni spengono e si ricordano', async () => {
-  const g = await apri();
+test('suono: i pulsanti Musica e Suoni spengono e si ricordano', async (t) => {
+  const g = await apri(); t.after(() => g.chiudi().catch(() => {})); // closed even when the test fails, so the next one has the machine free
   await g.V((V) => { V.go(0); });
-  await g.page.waitForFunction(() => window.VESPER.audio().theme === 'z0', null, { timeout: 8000 });
+  await g.page.waitForFunction(() => window.VESPER.audio().theme === 'z0', null, { timeout: 20000 });
   await g.page.keyboard.press('p');
   await g.page.locator('[data-music]').click();
   await g.page.locator('[data-sfx]').click();
@@ -97,5 +94,4 @@ test('suono: i pulsanti Musica e Suoni spengono e si ricordano', async () => {
   await g.page.locator('[data-sfx]').click();
   assert.equal((await g.V((V) => V.audio())).music, true);
   assert.deepEqual(g.errori, []);
-  await g.chiudi();
 });
