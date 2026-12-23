@@ -9,6 +9,7 @@
     if (s.t === "nembo") NB.intro = 0.01;
     if (s.t === "gorgo") GG.intro = 0.01;
     if (s.t === "velara") VL.intro = 0.01;
+    if (s.t === "divo") DV.intro = 0.01;
     if (s.t === "crystals") s.cr0 = zoneCr;
   }
   function stepDone() { stepI++; stepEnter(); }
@@ -37,6 +38,10 @@
     else if (s.t === "gorgo") { o.x = GG.x; o.z = GG.z; if (!GG.on) o.on = false; }
     else if (s.t === "anchors") { let best = 1e9, n = 0; for (const a of anchors) { if (a.on) { n++; continue; } const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < best) { best = d; o.x = a.x; o.z = a.z; } } o.label = `Riaccendi le ancore del cielo (${n}/${anchors.length})`; }
     else if (s.t === "velara") { o.x = VL.x; o.z = VL.z; if (!VL.on) o.on = false; }
+    else if (s.t === "mirrors") { let best = 1e9, n = 0; for (const m of mirrors) { if (m.st === "on") { n++; continue; } const d = Math.hypot(m.x - P.x, m.z - P.z) - (m.st === "dig" ? 100 : 0); if (d < best) { best = d; o.x = m.x; o.z = m.z; } } o.label = mirrors.some((m) => m.st === "dig") ? `Resta vicino allo specchio (${n}/${mirrors.length})` : `Dissotterra gli specchi solari (${n}/${mirrors.length})`; }
+    else if (s.t === "divo") { o.x = DV.x; o.z = DV.z; if (!DV.on) o.on = false; }
+    // in a sandstorm the compass loses the signal
+    if (Z.dune && DES.storm) o.on = false;
     return o;
   }
   const OBJ = { on: false, x: 0, z: 0, label: "" };
@@ -57,6 +62,7 @@
     else if (s.t === "rods") done = rods.every((r) => r.full);
     else if (s.t === "bulbs") done = bulbs.every((q) => q.hp <= 0);
     else if (s.t === "anchors") done = anchors.every((a) => a.on);
+    else if (s.t === "mirrors") done = mirrors.every((m) => m.st === "on");
     else if (s.t === "home" && !P.dead && Math.hypot(P.x - Z.ship[0], P.z - Z.ship[1]) < 7.5) { addScore(500, P.x, P.y + 2.5, P.z); SND.piece(); zoneComplete(); return; }
     if (done) stepDone();
   }

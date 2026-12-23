@@ -78,6 +78,7 @@
     if (Z.sea) { const e = Math.max(Math.abs(x), Math.abs(z)) - (HALF - 10); return seaHeight(x, z) - Math.max(0, e) * 0.3; }
     let h = (fbm(x * 0.045, z * 0.045, Z.seed) - 0.5) * 2.2;
     if (Z.open) h += (fbm(x * 0.011, z * 0.011, Z.seed + 7) - 0.5) * 9;
+    if (Z.dune) h += duneH(x, z) * smooth(-3, 3, w);
     const t = smooth(0, 7, -w);
     if (t > 0) {
       const hw = Z.wallH * (0.55 + 0.75 * fbm(x * 0.07, z * 0.07, Z.seed + 5));
@@ -189,6 +190,7 @@
     if (Z.sky) { skyDecor(); return; }
     if (Z.sea) { if (Z.swamp) swampDecor(); else seaDecor(); return; }
     if (Z.storm) { stormDecor(); return; }
+    if (Z.dune) { duneDecor(); return; }
     const p = PAL;
     const crysA = hex(z === 2 ? "#7ad8ff" : z === 4 ? "#ff5a5a" : "#4ff0e0"), crysB = hex(z === 2 ? "#c8f0ff" : z === 4 ? "#ffa040" : "#ff6ad5");
     const rockA = hex(p.r1), rockB = hex(p.r2);

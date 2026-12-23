@@ -96,6 +96,7 @@
     if (shMax() > 0) bar(x, y - 5, hw, 4, P.sh / shMax(), "#7ad8ff", "rgba(0,0,0,0.3)");
     hc.fillStyle = "#fff"; hc.font = "800 10px system-ui, sans-serif"; hc.fillText("SALUTE", x + 5, y + 5.5);
     if (Z.swamp) { y += 14; bar(x, y, hw, 6, P.o2 / 100, P.o2 < 25 ? (Math.sin(clock * 10) > 0 ? "#ff5a4a" : "#b8e060") : "#b8e060"); hc.fillStyle = "#fff"; hc.font = "800 8px system-ui, sans-serif"; hc.fillText("MASCHERA", x + 4, y + 5); }
+    else if (Z.dune) { y += 14; const hot = P.hot >= 100; bar(x, y, hw, 6, P.hot / 100, hot ? (Math.sin(clock * 10) > 0 ? "#ff5a4a" : "#ffb040") : P.hot > 70 ? "#ff8a3a" : "#ffc870"); hc.fillStyle = "#fff"; hc.font = "800 8px system-ui, sans-serif"; hc.fillText(inShade(P.x, P.z) ? "CALDO · OMBRA" : "CALDO", x + 4, y + 5); }
     else if (Z.sea) {
       y += 14; const tk = tideK(), up = SEA.rising || SEA.addK > 0.05;
       bar(x, y, hw, 6, tk, tk > 0.7 ? "#4aa8ff" : "#5ad8e8");
@@ -216,6 +217,14 @@
       bar(cxm - bw / 2, yy + 10, bw, 7, k, VL.phase >= 3 ? "#e0a040" : VL.phase === 2 ? "#60b8ff" : "#80e8ff");
       hc.fillStyle = "rgba(255,255,255,0.75)"; for (const q of [0.5, 0.5 * VL_PH3]) hc.fillRect(Math.round(cxm - bw / 2 + bw * q) - 1, yy + 8, 2, 11);
       hc.font = "700 11px system-ui, sans-serif"; textS(VL.open > 0 ? "cuore scoperto!" : VL_PH[VL.phase], cxm, yy + 31, VL.open > 0 ? "#ffe0a0" : "#d8f4ff"); yy += 42;
+    }
+    if (DV.on && !DV.dead) {
+      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`IL DIVORADUNE · FASE ${DV.phase} DI 3`, cxm, yy + 2, "#ffd090");
+      let tot = 0, mx = 0; for (const q of DV.sacs) { tot += Math.max(0, q.hp); mx += q.max; }
+      const k = DV.phase === 1 ? 0.5 + 0.5 * (tot / mx) : 0.5 * (DV.core / DV.coreMax);
+      bar(cxm - bw / 2, yy + 10, bw, 7, k, DV.phase >= 3 ? "#ff6a3a" : DV.phase === 2 ? "#ff9a4a" : "#ffc060");
+      hc.fillStyle = "rgba(255,255,255,0.75)"; for (const q of [0.5, 0.5 * DV_PH3]) hc.fillRect(Math.round(cxm - bw / 2 + bw * q) - 1, yy + 8, 2, 11);
+      hc.font = "700 11px system-ui, sans-serif"; textS(DV.open > 0 ? "gola scoperta!" : DV_PH[DV.phase], cxm, yy + 31, DV.open > 0 ? "#ffe0a0" : "#fff0d8"); yy += 42;
     }
     if (Z.sky && Z.gusts && GUST.st !== "calm" && !GUST.calm) {
       // where the gust blows: an arrow turned with the view
