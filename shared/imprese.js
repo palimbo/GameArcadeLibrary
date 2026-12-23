@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "campanile-best-": [   // che-campanile-e
+      { id: "cinque", name: "Occhio di falco", desc: "riconosci 5 monumenti di fila senza nemmeno un indizio" },
+      { id: "regioni", name: "Venti regioni", desc: "nell'album, almeno una cartolina per ogni regione d'Italia" },
+      { id: "viaggio", name: "Viaggio perfetto", desc: "indovina tutte e quattordici le tappe dello stesso viaggio" },
+    ],
     "proverbi-best-": [   // quiz-dei-proverbi
       { id: "dieci", name: "Dieci di fila", desc: "rispondi bene a 10 domande di seguito nella stessa partita" },
       { id: "piazza", name: "La prova della piazza", desc: "indovina tutte e tre le domande della prova finale" },
