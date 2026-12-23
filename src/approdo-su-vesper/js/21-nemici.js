@@ -57,7 +57,7 @@
     burst(e.x, cy, e.z, 10, 2.5, 1.2, 0.6, [0.25, 0.15, 0.3], 0, 2);
     light(e.x, cy, e.z, 6, c[0] * 2, c[1] * 2, c[2] * 2);
     addScore(e.T.pts, e.x, cy + 1, e.z);
-    SND.die();
+    SND.die(e);
     const drops = e.type === "swarm" ? (Math.random() < 0.35 ? 1 : 0) : e.type === "crab" ? (Math.random() < 0.6 ? 1 : 0) : e.type === "nest" ? 4 : 2;
     const void_ = Z.sky && walkAt(e.x, e.z) < 1.4, qx = void_ ? P.x + fr(-1.5, 1.5) : e.x, qz = void_ ? P.z + fr(-1.5, 1.5) : e.z;
     for (let i = 0; i < drops; i++) addPickup("cry", qx + fr(-0.5, 0.5), qz + fr(-0.5, 0.5), null, 1, cy);
@@ -97,7 +97,7 @@
           const ring = attackers >= 2 ? 4.2 : crab ? 3.2 : 2.6, gx = TG.x - Math.sin(e.ang) * ring, gz = TG.z - Math.cos(e.ang) * ring;
           const gdx = gx - e.x, gdz = gz - e.z, gd = Math.hypot(gdx, gdz) || 1;
           if (dist > 7) { mx = ux; mz = uz; } else { mx = gdx / gd; mz = gdz / gd; spd *= Math.min(1, gd / 2); }
-          if (e.cd <= 0 && dist < 4.2 && attackers < 2 && !P.dead) { e.st = "tele"; e.t = 0; attackers++; SND.tele(); if (crab) sayOnce("crab", "Una chela! Le chele davanti parano i colpi: colpiscila di fianco, alle spalle o mentre attacca."); }
+          if (e.cd <= 0 && dist < 4.2 && attackers < 2 && !P.dead) { e.st = "tele"; e.t = 0; attackers++; SND.tele(e); if (crab) sayOnce("crab", "Una chela! Le chele davanti parano i colpi: colpiscila di fianco, alle spalle o mentre attacca."); }
         } else if (e.st === "tele") { e.tele = e.t / (crab ? 0.55 : 0.45); if (e.t > (crab ? 0.55 : 0.45)) { e.st = "lunge"; e.t = 0; e.lx = ux; e.lz = uz; } }
         else if (e.st === "lunge") {
           mx = e.lx; mz = e.lz; spd = 13; face = Math.atan2(e.lx, e.lz);
@@ -106,7 +106,7 @@
         } else if (e.st === "back") { mx = -ux; mz = -uz; spd = 4; if (e.t > 0.5) { e.st = "chase"; e.t = 0; } }
       } else if (e.type === "armor") {
         turn = e.st === "charge" ? 0.6 : 1.9;
-        if (e.st === "chase") { mx = ux; mz = uz; spd *= dist > 3 ? 1 : 0; const ad = Math.abs(angDiff(e.yaw, face)); if (e.cd <= 0 && dist < 11 && ad < 0.35 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(); sayOnce("armor", "Un corazzato! Davanti è blindato: colpiscilo alle spalle, o quando resta stordito."); } }
+        if (e.st === "chase") { mx = ux; mz = uz; spd *= dist > 3 ? 1 : 0; const ad = Math.abs(angDiff(e.yaw, face)); if (e.cd <= 0 && dist < 11 && ad < 0.35 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(e); sayOnce("armor", "Un corazzato! Davanti è blindato: colpiscilo alle spalle, o quando resta stordito."); } }
         else if (e.st === "tele") { e.tele = e.t / 0.85; mx = 0; mz = 0; if (e.t > 0.85) { e.st = "charge"; e.t = 0; e.lx = Math.sin(e.yaw); e.lz = Math.cos(e.yaw); e.bit = false; } }
         else if (e.st === "charge") {
           mx = e.lx; mz = e.lz; spd = 13; face = e.yaw;
@@ -118,7 +118,7 @@
         if (e.st === "chase") {
           const want = dist < 7 ? -1 : dist > 13 ? 1 : 0; e.ang += e.spin * dt * 0.5;
           mx = ux * want + Math.cos(e.ang) * 0.6; mz = uz * want + Math.sin(e.ang) * 0.6;
-          if (e.cd <= 0 && dist < 17 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(); sayOnce("spit", "Sputa-acido! Quando la sacca si gonfia sta per tirare: spostati."); }
+          if (e.cd <= 0 && dist < 17 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(e); sayOnce("spit", "Sputa-acido! Quando la sacca si gonfia sta per tirare: spostati."); }
         } else if (e.st === "tele") { e.tele = e.t / 0.75; if (e.t > 0.75) { e.st = "chase"; e.t = 0; e.cd = fr(1.8, 2.8); lob(e.x, e.y + 1.6, e.z, TG.x + (TG.d ? 0 : P.vx * 0.5), TG.z + (TG.d ? 0 : P.vz * 0.5), false); } }
       } else if (e.type === "nest") {
         mx = 0; mz = 0; turn = 0;
@@ -131,7 +131,7 @@
           e.ang += e.spin * dt * 0.9; const gx = TG.x - Math.sin(e.ang) * 6, gz = TG.z - Math.cos(e.ang) * 6, gdx = gx - e.x, gdz = gz - e.z, gd = Math.hypot(gdx, gdz) || 1;
           mx = gdx / gd; mz = gdz / gd; spd *= Math.min(1, gd / 3);
           e.y = damp(e.y, Math.min(gy + 3.4 + Math.sin(e.anim * 2) * 0.4, ceilAt(e.x, e.z) - 1.2), 3, dt);
-          if (e.cd <= 0 && dist < 9 && attackers < 3 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(); }
+          if (e.cd <= 0 && dist < 9 && attackers < 3 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(e); }
         } else if (e.st === "tele") { e.tele = e.t / 0.6; e.y += dt * 1.5; if (e.t > 0.6) { e.st = "dive"; e.t = 0; const ty = (TG.d ? drone.y : P.y + 1) - e.y; const l = Math.hypot(dx, ty, dz); e.lx = dx / l; e.ly = ty / l; e.lz = dz / l; e.bit = false; } }
         else if (e.st === "dive") {
           spd = 0; e.x += e.lx * 14 * dt; e.z += e.lz * 14 * dt; e.y += e.ly * 14 * dt; face = Math.atan2(e.lx, e.lz);
@@ -147,7 +147,7 @@
         if (e.st === "under" || e.st === "chase" || e.st === "flee") {
           e.st = "under"; e.y = lv - 2.4;
           if (e.cd <= 0 && !P.dead) {
-            for (let k = 0; k < 16; k++) { const a = fr(0, TAU), r = fr(4.5, 11), x = TG.x + Math.cos(a) * r, z = TG.z + Math.sin(a) * r; if (Math.abs(x) < HALF - 4 && Math.abs(z) < HALF - 4 && heightAt(x, z) < lv - 0.9) { e.x = x; e.z = z; e.yaw = Math.atan2(TG.x - x, TG.z - z); e.st = "tele"; e.t = 0; SND.tele(); break; } }
+            for (let k = 0; k < 16; k++) { const a = fr(0, TAU), r = fr(4.5, 11), x = TG.x + Math.cos(a) * r, z = TG.z + Math.sin(a) * r; if (Math.abs(x) < HALF - 4 && Math.abs(z) < HALF - 4 && heightAt(x, z) < lv - 0.9) { e.x = x; e.z = z; e.yaw = Math.atan2(TG.x - x, TG.z - z); e.st = "tele"; e.t = 0; SND.tele(e); break; } }
             if (e.st === "under") e.cd = 0.7;
           }
         } else if (e.st === "tele") {
@@ -163,7 +163,7 @@
       } else if (e.type === "jelly") {
         // floats towards you over land and water; when it lights up it discharges in a ring along the ground
         const gy = Math.max(heightAt(e.x, e.z), SEA.lv) + 1.7; turn = 1;
-        if (e.st === "chase" || e.st === "flee") { e.st = "chase"; mx = ux; mz = uz; spd *= dist > 2.5 ? 1 : 0; e.y = damp(e.y, gy + Math.sin(e.anim * 1.6) * 0.3, 2, dt); if (e.cd <= 0 && dist < 4.6 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(); sayOnce("jelly", "Medusa elettrica! Quando si accende sta per scaricarsi: allontanati, o salta l'onda con lo scatto."); } }
+        if (e.st === "chase" || e.st === "flee") { e.st = "chase"; mx = ux; mz = uz; spd *= dist > 2.5 ? 1 : 0; e.y = damp(e.y, gy + Math.sin(e.anim * 1.6) * 0.3, 2, dt); if (e.cd <= 0 && dist < 4.6 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(e); sayOnce("jelly", "Medusa elettrica! Quando si accende sta per scaricarsi: allontanati, o salta l'onda con lo scatto."); } }
         else if (e.st === "tele") {
           spd = 0; e.tele = e.t; e.y = damp(e.y, gy + 0.6, 2, dt);
           if (Math.random() < 0.6) emit(e.x + fr(-0.8, 0.8), e.y + fr(-0.6, 0.6), e.z + fr(-0.8, 0.8), 0, 0, 0, 0.2, 0.25, 0.7, 0.6, 1, 1, 1, 0);
@@ -179,7 +179,7 @@
         if (e.st === "under") { e.rise = 0; if (dist < 7 && !P.dead) { e.st = "rise"; e.t = 0; noise(0.4, 0.04, 400); burst(e.x, e.y + 0.2, e.z, 14, 3, 0.6, 0.4, [0.45, 0.4, 0.25], 0, 8); } continue; }
         if (e.st === "tele") { e.tele = e.t / 0.5; if (e.t > 0.5) { e.st = "snap"; e.t = 0; e.bit = false; SND.dodge(); } }
         else if (e.st === "snap") { if (!e.bit && e.t > 0.1) { e.bit = true; if (dist < 3.9 && !P.dead) hurtPlayer(T.dmg * diff.edmg, e.x, e.z, 6); } if (e.t > 0.35) { e.st = "chase"; e.t = 0; e.cd = fr(1.2, 1.8); } }
-        else { e.st = "chase"; if (e.cd <= 0 && dist < 3.6 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(); sayOnce("plant", "Una pianta carnivora! Non si sposta, ma morde chi le passa vicino: girale alla larga e colpiscila da lontano."); } }
+        else { e.st = "chase"; if (e.cd <= 0 && dist < 3.6 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(e); sayOnce("plant", "Una pianta carnivora! Non si sposta, ma morde chi le passa vicino: girale alla larga e colpiscila da lontano."); } }
       } else if (e.type === "toad") {
         // hops towards a spot a few metres from you, then puffs its throat and spits a ball of poison
         turn = 6;
@@ -187,7 +187,7 @@
         else {
           if (e.st !== "hop") e.st = "chase";
           if (e.st === "chase") { spd = 0; if (e.t > 0.9) { const a = Math.atan2(e.x - P.x, e.z - P.z) + fr(-0.9, 0.9), want = dist > 9 ? dist - 5 : 6.5; e.hx = P.x + Math.sin(a) * want; e.hz = P.z + Math.cos(a) * want; e.st = "hop"; e.t = 0; }
-            if (e.cd <= 0 && dist < 11 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(); sayOnce("toad", "Un rospo sputaveleno! Il veleno lascia una pozza a terra: non restarci sopra."); } }
+            if (e.cd <= 0 && dist < 11 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(e); sayOnce("toad", "Un rospo sputaveleno! Il veleno lascia una pozza a terra: non restarci sopra."); } }
           else { const hx = e.hx - e.x, hz = e.hz - e.z, hd = Math.hypot(hx, hz) || 1; mx = hx / hd; mz = hz / hd; face = Math.atan2(mx, mz); if (e.t > 0.45 || hd < 0.5) { e.st = "chase"; e.t = 0; } }
         }
         e.y = heightAt(e.x, e.z) + (e.st === "hop" ? Math.sin(Math.min(1, e.t / 0.45) * Math.PI) * 1.0 : 0);
@@ -205,7 +205,7 @@
           const gx = TG.x - Math.sin(e.ang) * 8, gz = TG.z - Math.cos(e.ang) * 8, gdx = gx - e.x, gdz = gz - e.z, gd = Math.hypot(gdx, gdz) || 1, v = Math.min(T.spd, gd * 1.5);
           e.x += (gdx / gd) * v * dt; e.z += (gdz / gd) * v * dt; face = Math.atan2(gdx, gdz);
           e.y = damp(e.y, base + 4 + Math.sin(e.anim * 1.3) * 0.5, 2, dt);
-          if (e.cd <= 0 && dist < 11 && attackers < 3 && !P.dead && !FLY.on) { e.st = "tele"; e.t = 0; SND.tele(); sayOnce("ray", "Una razza del cielo! Quando si alza sta per buttarsi in picchiata: scansati di lato, e colpiscila mentre risale."); }
+          if (e.cd <= 0 && dist < 11 && attackers < 3 && !P.dead && !FLY.on) { e.st = "tele"; e.t = 0; SND.tele(e); sayOnce("ray", "Una razza del cielo! Quando si alza sta per buttarsi in picchiata: scansati di lato, e colpiscila mentre risale."); }
         }
       } else if (e.type === "puffer") {
         // drifts a few metres from you, swells up and blows a gust that pushes you away
@@ -221,14 +221,14 @@
           e.st = "chase"; e.ang += e.spin * dt * 0.3;
           const gx = TG.x - Math.sin(e.ang) * 6.5, gz = TG.z - Math.cos(e.ang) * 6.5, gdx = gx - e.x, gdz = gz - e.z, gd = Math.hypot(gdx, gdz) || 1, v = Math.min(T.spd, gd);
           e.x += (gdx / gd) * v * dt; e.z += (gdz / gd) * v * dt; e.y = damp(e.y, base + 1.7 + Math.sin(e.anim * 1.7) * 0.35, 2, dt);
-          if (e.cd <= 0 && dist < 10 && !P.dead && !FLY.on) { e.st = "tele"; e.t = 0; SND.tele(); sayOnce("puffer", "Un soffione! Quando si gonfia sta per soffiarti contro: spostati di lato, e non stare fra lui e il bordo."); }
+          if (e.cd <= 0 && dist < 10 && !P.dead && !FLY.on) { e.st = "tele"; e.t = 0; SND.tele(e); sayOnce("puffer", "Un soffione! Quando si gonfia sta per soffiarti contro: spostati di lato, e non stare fra lui e il bordo."); }
         }
       } else if (e.type === "spark") {
         // zigzags at you a hand above the ground; next to you it lights up and bursts
         e.y = damp(e.y, heightAt(e.x, e.z) + 1.1 + Math.sin(e.anim * 5) * 0.25, 6, dt); turn = 0;
         if (e.st !== "tele") {
           e.st = "chase"; const zz = Math.sin(e.anim * 5 + e.spin * 3) * 0.9; mx = ux + uz * zz; mz = uz - ux * zz; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l;
-          if (dist < 1.7 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(); sayOnce("spark", "Una scintilla! Esplode quando ti arriva addosso: abbattila da lontano, o scansala con lo scatto."); }
+          if (dist < 1.7 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(e); sayOnce("spark", "Una scintilla! Esplode quando ti arriva addosso: abbattila da lontano, o scansala con lo scatto."); }
         } else {
           spd = 2.5; mx = ux; mz = uz; e.tele = e.t / 0.4;
           if (e.t > 0.4) {
@@ -244,7 +244,7 @@
         turn = 3;
         if (e.st !== "tele" && e.st !== "flee") {
           e.st = "chase"; mx = ux; mz = uz; spd *= dist > 3 ? 1 : 0;
-          if (e.cd <= 0 && dist < 5.5 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(); sayOnce("beetle", "Uno scarabeo voltaico! Quando le bobine si accendono scarica un anello a terra: allontanati, o saltalo con lo scatto."); }
+          if (e.cd <= 0 && dist < 5.5 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(e); sayOnce("beetle", "Uno scarabeo voltaico! Quando le bobine si accendono scarica un anello a terra: allontanati, o saltalo con lo scatto."); }
         } else if (e.st === "tele") {
           spd = 0; e.tele = e.t;
           if (Math.random() < 0.5) emit(e.x + fr(-0.4, 0.4), e.y + 1.6, e.z + fr(-0.4, 0.4), 0, fr(1, 2), 0, 0.3, 0.2, 0.6, 0.85, 1, 1, 1, 0);

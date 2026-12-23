@@ -27,7 +27,8 @@
        ${controlsHTML()}
        ${difficultyHTML()}
        ${gl ? save : ""}
-       ${gl ? `<p class="muted">Nuovo pianeta: <b style="color:#7ef0ff">Nerea</b>, isole su un mare luminoso dove la marea va e viene. Ci arrivi dopo Vesper, o subito da qui.</p><div class="row"><button class="alt" type="button" data-start data-mode="nerea">VAI SU NEREA</button><button class="alt" type="button" data-worlds>SCEGLI IL MONDO</button></div>` : ""}`, true);
+       ${gl ? `<p class="muted">Nuovo pianeta: <b style="color:#7ef0ff">Nerea</b>, isole su un mare luminoso dove la marea va e viene. Ci arrivi dopo Vesper, o subito da qui.</p><div class="row"><button class="alt" type="button" data-start data-mode="nerea">VAI SU NEREA</button><button class="alt" type="button" data-worlds>SCEGLI IL MONDO</button></div>` : ""}
+       ${soundButtons()}`, true);
     syncControls();
   }
   // pick any zone to play it straight away (no save is touched until the zone starts)
@@ -43,7 +44,7 @@
     syncControls();
   }
   function showPause() {
-    showOverlay(`<h2>PAUSA</h2><p class="muted">${Z.name} · ${OBJ.label || ""}</p>${controlsHTML()}<div class="row"><button class="alt" type="button" data-map>MAPPA</button><button class="start" data-resume>CONTINUA</button></div>`);
+    showOverlay(`<h2>PAUSA</h2><p class="muted">${Z.name} · ${OBJ.label || ""}</p>${controlsHTML()}<div class="row"><button class="alt" type="button" data-map>MAPPA</button><button class="start" data-resume>CONTINUA</button></div>${soundButtons()}`);
   }
   function togglePause() {
     if (MAP.open) { closeMap(); return; }
@@ -181,6 +182,7 @@
     if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
     if ((el = q("[data-start]"))) { startGame(el.dataset.mode || "new"); return; }
     if (q("[data-resume]")) { togglePause(); return; }
+    if (q("[data-music]") || q("[data-sfx]")) { if (q("[data-music]")) setMusic(!musicOn); else setSfx(!sfxOn); if (state === "paused") showPause(); else if (menu) menu(); return; }
     if ((el = q("[data-upg]"))) { buy(el.dataset.upg); return; }
     if (q("[data-close]")) { closeShop(); return; }
     if ((el = q("[data-build]"))) { chooseBuild(el.dataset.build); return; }
