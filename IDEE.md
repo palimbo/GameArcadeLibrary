@@ -28,9 +28,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - **Braccio di Ferro**: due dita sullo stesso schermo, chi tocca più in fretta e a ritmo spinge il braccio dall'altra parte.
 - **Battaglia di Cuscini**: due bambini sul letto, ognuno dalla sua metà del telefono. Colpisci, schiva e non cadere dal materasso.
 
-### 👻 Brividi e 🔎 Gialli
-- **Impronte nella Neve**: un furto in una baita di montagna. Segui le impronte, confronta scarpe e stivali degli ospiti e trova chi mente.
-
 ### 🎨 Crea, 🌱 Relax e 📚 Impara
 - **Fumetto in Quattro Vignette**: scegli personaggi, sfondi e nuvolette e componi una piccola storia. Le storie finiscono in un album.
 - **Lanterne sul Fiume**: decori lanterne di carta e le lasci andare sul fiume al tramonto. Si fermano nelle anse e illuminano il paese.
@@ -68,3 +65,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Che Campanile È?* (Quiz, 56 monumenti d'Italia dalla sagoma)
 - *Il Teatrino dei Burattini* (Storie, quattro spettacoli a bivi con venti finali)
 - *La Soffitta della Zia* (Brividi e Rompicapo, otto notti coi giocattoli che si muovono se non li guardi)
+- *Impronte nella Neve* (Gialli e Rompicapo, piccoli furti in baita con casi sempre nuovi)
