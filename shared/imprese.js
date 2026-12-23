@@ -14,6 +14,11 @@
       { id: "campanone", name: "Il campanone non perdona", desc: "fai 20 Perfetto col campanone in un brano (a Normale o Difficile)" },
       { id: "piccioni", name: "Niente piccioni", desc: "finisci un brano con almeno 3 piccioni, scacciandoli tutti, senza una campana stonata né una nota mancata" },
     ],
+    "impronte-best-": [   // impronte-nella-neve
+      { id: "segugio", name: "Fiuto da segugio", desc: "risolvi un caso senza aiuti e senza accuse sbagliate" },
+      { id: "gambero", name: "Il passo del gambero", desc: "smaschera chi ha camminato all'indietro" },
+      { id: "tre", name: "Tre su tre", desc: "risolvi tutti e tre i casi di una serata" },
+    ],
     "soffitta-best-": [   // la-soffitta-della-zia
       { id: "mezza", name: "Mezza candela", desc: "dalla sesta notte in poi, a Normale o Difficile, finisci una notte senza aiuti, senza ricominciare e con mezza candela" },
       { id: "scatola", name: "La scatola di Nino", desc: "trova tutti e otto i ricordi nascosti, anche in più partite" },
