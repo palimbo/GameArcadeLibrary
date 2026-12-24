@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pentagramma-best-": [   // note-sul-pentagramma
+      { id: "filo", name: "Tutto d'un filo", desc: "suona un brano intero a tempo senza sbagliare una nota" },
+      { id: "equilibrio", name: "In equilibrio", desc: "dopo che il carillon si è fermato, riparti e chiudi una frase intera" },
+      { id: "diploma", name: "Diploma di carillon", desc: "finisci le dieci tappe del corso con almeno l'80% di note giuste" },
+    ],
     "fette-best-": [   // pizze-a-fette
       { id: "unico", name: "Un taglio per tutti", desc: "servi giusta al primo colpo una fila di almeno tre clienti con frazioni diverse, tagliando una pizza una volta sola" },
       { id: "pulito", name: "Nemmeno una briciola", desc: "chiudi un giro con almeno due pizze senza avanzi e senza errori" },

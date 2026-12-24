@@ -412,6 +412,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Su un telefono modesto è fluido?
 - [ ] I suoni vanno bene?
 
+## Gioco nuovo: Note sul Pentagramma
+
+- [ ] Farlo provare a chi non sa leggere le note: dopo le prime tappe le riconosce?
+- [ ] Ascoltare i brani: il carillon è piacevole? Qualcuno ricorda una melodia famosa?
+- [ ] Sul telefono il suono arriva subito quando si tocca il tasto?
+- [ ] I tasti sono abbastanza grandi, soprattutto in verticale su due file?
+- [ ] Il tempo dello spettacolo lascia leggere in anticipo?
+- [ ] Il messaggio dopo un errore («4 gradini più in alto») si capisce al volo?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
