@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "etciu-best-": [   // etciu-zenzero
+      { id: "piedi-per-aria", name: "Piedi per aria", desc: "sali di 30 metri senza toccare terra (rimbalzare sulle tende gonfie è permesso)" },
+      { id: "due-piccioni", name: "Due piccioni", desc: "porta il moltiplicatore del doppio lavoro a ×6" },
+      { id: "brodo-caldo", name: "Brodo caldo", desc: "arriva dalla nonna con tutti i cuori" },
+    ],
     "falsario-best-": [   // il-falsario
       { id: "occhio", name: "Occhio clinico", desc: "a Normale o Difficile, una perizia perfetta quando un solo foglio è vero" },
       { id: "filo", name: "Il bandolo della matassa", desc: "nomina il falsario al primo colpo dopo aver risolto almeno quattro casi" },
