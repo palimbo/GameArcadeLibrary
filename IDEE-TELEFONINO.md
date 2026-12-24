@@ -4,7 +4,7 @@ Cinque giochi per la scheda Telefonino: si giocano in verticale con una mano, in
 
 ![Le cinque scene e i modelli](modelli-3d/anteprima.jpg)
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta* e *Il Campanaro Matto*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto* e *Rodeo dei Carrelli*.
 
 ## Rimbalzello sul Lago
 
@@ -236,6 +236,8 @@ Scene costruite in Blender: il campanile in **sezione verticale** (si vedono le 
 **Palette**: Palette comune «Tramonto low-poly» (crema #FFF4E0, corallo #FF6F59, giallo sole #FFC93C, verde salvia #7BC67E, turchese #2EC4B6, blu notte #1F3A5F, viola tramonto #6C4AB6, legno #B07A4A, grigio pietra #8C8C99, ombra #2B2D42). Per questo gioco: bronzo delle campane #C98A3A con i riflessi #FFC93C, pietra del campanile #D8C8B0 con l'ombra #8C8C99, corde in canapa #E8C99A con le maniglie colorate (corallo, giallo, turchese, viola) che corrispondono alle quattro campane.
 
 ## Rodeo dei Carrelli
+
+**✅ È diventato un gioco:** [games/rodeo-dei-carrelli](games/rodeo-dei-carrelli/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Corsa in discesa con lista della spesa · **id**: `rodeo-dei-carrelli` · **modelli**: [modelli-3d/rodeo-dei-carrelli](modelli-3d/rodeo-dei-carrelli/)
 
