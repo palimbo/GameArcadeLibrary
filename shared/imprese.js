@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "rodeo-best-": [   // rodeo-dei-carrelli
+      { id: "spesa", name: "Spesa perfetta", desc: "lista completa al gong, niente fuori lista e nessun uovo rotto" },
+      { id: "anguria", name: "Anguria acrobatica", desc: "prendi un'anguria su due ruote" },
+      { id: "vigile", name: "Il vigile non mi ha visto", desc: "arriva al gong dopo almeno 2 vigili, senza toccarne nessuno" },
+    ],
     "banda-best-": [   // la-banda-del-paese
       { id: "occhio", name: "Occhio al maestro", desc: "rispondi a tutti i gesti di una festa, a Normale o Difficile" },
       { id: "paese", name: "Tutto il paese in piazza", desc: "arriva in fondo alla festa con almeno 180 persone al seguito" },
