@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tovaglia-best-": [   // via-la-tovaglia
+      { id: "filo", name: "Sul filo dell'oro", desc: "salva 4 oggetti nella fascia d'oro in una sola tavola (a Normale o Difficile)" },
+      { id: "sonni", name: "Sonni tranquilli", desc: "tre tavole col gatto senza svegliarlo, nella stessa partita" },
+      { id: "branzino", name: "Branzino volante", desc: "fai finire il branzino in testa allo zio" },
+    ],
     "fumetto-best-": [   // fumetto-in-quattro-vignette
       { id: "primabuona", name: "Buona la prima", desc: "a Normale o Difficile, tutte e sei le strisce giuste alla prima consegna e senza aiuti" },
       { id: "taccuino", name: "Taccuino pieno", desc: "scopri tutte le 25 regole del quartiere" },

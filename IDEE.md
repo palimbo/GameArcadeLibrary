@@ -4,7 +4,7 @@ Le idee proposte e non ancora fatte. Quando un gioco nasce, si sposta nell'elenc
 
 Le idee per far crescere un gioco già fatto hanno un file a parte: [Approdo su Vesper](IDEE-APPRODO-SU-VESPER.md).
 
-Cinque idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender, sono in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md): *Via la Tovaglia!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa* e *Etciù, Zenzero!*. Le prime cinque sono tutte diventate giochi; i loro appunti restano nello stesso file.
+Quattro idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender, sono in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md): *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa* e *Etciù, Zenzero!*. Le prime cinque e *Via la Tovaglia!* sono già diventate giochi; i loro appunti restano nello stesso file.
 
 ## In lavorazione
 
@@ -98,6 +98,7 @@ Cinque idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blend
 - *Svita e Smonta* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Campanaro Matto* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Rodeo dei Carrelli* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
+- *Via la Tovaglia!* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Cruciverba* (Parole, parole crociate con 30 schemi)
 - *Lettere dal Faro* (Storie, racconto per lettere con sette finali)
 - *L'Apicoltore* (Idle e gestione, un anno di arnie, fiori e miele)
