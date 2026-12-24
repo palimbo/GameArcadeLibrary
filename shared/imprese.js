@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "formicaio-best-": [   // il-formicaio
+      { id: "asciutto", name: "Al riparo dalla pioggia", desc: "passa un temporale con le porte aperte e almeno cinque camere, senza che se ne allaghi nessuna" },
+      { id: "vetrina", name: "Tesori del giardino", desc: "trova quattro cose sepolte in una sola annata" },
+      { id: "volo", name: "Un cielo di ali", desc: "fai partire almeno dodici alate la sera del volo" },
+    ],
     "radiopaese-best-": [   // pronto-radio-paese
       { id: "tutti", name: "Cinque su cinque", desc: "porta a buon fine tutte e cinque le storie di una settimana" },
       { id: "memoria", name: "Orecchio di paese", desc: "ricorda tutti i dettagli che servono in una settimana, almeno due" },

@@ -531,6 +531,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] A Difficile gli appunti presi di fretta bastano per ricordare i dettagli?
 - [ ] Rigiocarla una seconda settimana: le storie sembrano abbastanza diverse?
 
+## Gioco nuovo: Il Formicaio
+
+- [ ] Giocare un'annata intera sul telefono, dritto e girato: dura circa dieci minuti? La guida di quattro gesti basta?
+- [ ] Con centinaia di formiche il telefono resta fluido e non scalda?
+- [ ] Tracciare gallerie col dito, e spostarsi e ingrandire con due dita: viene naturale?
+- [ ] Le stagioni avanzate: si capisce ancora che cosa succede nelle gallerie affollate?
+- [ ] Formicaio libero: lasciarlo una notte e vedere se il resoconto al ritorno torna.
+- [ ] Ascoltare i suoni: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

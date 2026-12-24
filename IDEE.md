@@ -42,9 +42,6 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - **Il Telaio**: scegli i fili e l'ordine dei pedali, e il tessuto nasce riga per riga. I clienti chiedono sciarpe, tappeti e tovaglie.
 - **La Bottega delle Maschere**: cartapesta, colori, piume e nastri per il carnevale. Poi la maschera sfila in piazza.
 
-### ⏳ Idle e gestione
-- **Il Formicaio**: scavi le gallerie, dai i compiti e guardi la colonia crescere stagione dopo stagione.
-
 ### 🃏 Carte e 🎲 Giochi da tavolo
 - **Burraco**: a coppie contro il computer, con pozzetto, pinelle e la prova guidata per chi non l'ha mai giocato.
 - **Scopone Scientifico**: la scopa in quattro a coppie, tutte le carte in mano, dove conta ricordarsi che cosa è uscito.
@@ -112,3 +109,4 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - *Il Falsario* (Gialli e Rompicapo, confronti calligrafie, carte e timbri, trovi il foglio falso e poi chi l'ha scritto)
 - *Il Rigattiere* (Simulazione e Idle, mercatini all'alba, restauri fatti a mano e una bottega dove ogni oggetto cerca la sua persona)
 - *Pronto, Radio Paese* (Storie e Relax, sei notti alla radio di un paese: chi passare, che cosa dire, in onda o fuori onda)
+- *Il Formicaio* (Idle e Simulazione, scavi un nido in sezione e la sua forma decide come sta la colonia, fino al volo nuziale)
