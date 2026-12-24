@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "fette-best-": [   // pizze-a-fette
+      { id: "unico", name: "Un taglio per tutti", desc: "servi giusta al primo colpo una fila di almeno tre clienti con frazioni diverse, tagliando una pizza una volta sola" },
+      { id: "pulito", name: "Nemmeno una briciola", desc: "chiudi un giro con almeno due pizze senza avanzi e senza errori" },
+      { id: "serata", name: "Comande perfette", desc: "finisci una serata intera senza errori e senza lampadina, a Normale o Difficile" },
+    ],
     "cuscini-best-": [   // battaglia-di-cuscini
       { id: "volo", name: "Preso al volo", desc: "butta giù dal letto qualcuno colpendolo mentre è in aria" },
       { id: "bilico", name: "In punta di piedi", desc: "salvati dal bordo del letto e vinci quel round" },

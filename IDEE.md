@@ -19,7 +19,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 ### 🎨 Crea, 🌱 Relax e 📚 Impara
 - **Fumetto in Quattro Vignette**: scegli personaggi, sfondi e nuvolette e componi una piccola storia. Le storie finiscono in un album.
 - **Lanterne sul Fiume**: decori lanterne di carta e le lasci andare sul fiume al tramonto. Si fermano nelle anse e illuminano il paese.
-- **Pizze a Fette**: le frazioni spiegate con le pizze. Tagli, dividi e servi ai clienti «un terzo di margherita e due sesti di funghi».
 - **Note sul Pentagramma**: impari a leggere le note facendo suonare un carillon. Ogni nota giusta fa muovere una ballerina.
 
 ## Fatti
@@ -62,3 +61,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Braccio di Ferro* (Sfide a due, spingi a ritmo, reggi e strappa; e il torneo della sagra)
 - *Tressette* (Carte e Giochi da tavolo, in quattro a coppie, con busso, striscio e volo)
 - *Battaglia di Cuscini* (Sfide a due, il pigiama party sul lettone che rimbalza)
+- *Pizze a Fette* (Impara e Rompicapo, le frazioni tagliando e servendo le pizze)

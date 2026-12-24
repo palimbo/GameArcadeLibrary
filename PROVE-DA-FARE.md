@@ -402,6 +402,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Un bambino riesce a giocare da solo dopo la prova guidata?
 - [ ] I suoni (tonfi, molle, risatine) sono piacevoli?
 
+## Gioco nuovo: Pizze a Fette
+
+- [ ] Farlo provare a un bambino di 7-11 anni: capisce le frazioni guardando il piatto?
+- [ ] L'anello dei numeri e la rotella si usano bene col dito?
+- [ ] Le fette in 12 parti si prendono facilmente sul telefono?
+- [ ] Quanto dura una serata vera? La stima è 5-8 minuti, di più per chi impara.
+- [ ] I tre passi della lampadina aiutano senza dire subito la risposta?
+- [ ] Su un telefono modesto è fluido?
+- [ ] I suoni vanno bene?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
