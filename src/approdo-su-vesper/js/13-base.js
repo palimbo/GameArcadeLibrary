@@ -35,6 +35,8 @@
     { id: "wind", only: "zefira", name: "Turbina del vento", m: "b_wind", cost: { cr: 6 }, r: 0.55, en: 3, desc: "+3 energia, dal vento che qui non manca mai" },
     { id: "tent", only: "arenia", name: "Tenda d'ombra", m: "b_tent", cost: { cr: 5 }, r: 1.9, flat: true, desc: "un telo teso sui pali: sotto (3 metri) c'è ombra e il caldo passa" },
     { id: "smirror", only: "arenia", name: "Specchio solare", m: "b_smirror", cost: { cr: 6 }, r: 0.9, en: 3, desc: "+3 energia, dal sole del deserto che qui non manca mai" },
+    { id: "damper", only: "ialina", name: "Smorzatore", m: "b_damper", cost: { cr: 5 }, r: 0.7, desc: "un diapason che tiene quieti i cristalli: qui attorno (8 metri) la risonanza non fa scoppiare schegge" },
+    { id: "clamp", only: "ialina", name: "Lanterna di cristallo", m: "b_clamp", cost: { cr: 6 }, r: 0.55, en: 3, desc: "+3 energia, dalla luce dei cristalli che qui non si spegne mai" },
     { id: "flag", camp: true, name: "Bandiera", m: "b_flag", cost: { fe: 1 }, r: 0.2, deco: true, desc: "per segnare un posto" },
     { id: "bed", name: "Branda", m: "b_bed", cost: { fe: 3, cu: 1 }, r: 0.95, deco: true, desc: "di notte ci dormi fino al mattino: salute e ossigeno al massimo, e il viaggio si salva" },
     { id: "table", camp: true, name: "Tavolo", m: "b_table", cost: { fe: 3 }, r: 0.9, deco: true, desc: "arredo: un tavolo con due sgabelli" },
@@ -49,7 +51,7 @@
   ];
   const BI = {}; BLD.forEach((d) => (BI[d.id] = d));
   // the camps: the first zone of each planet after Vesper, near the ship
-  const CAMPS = { 6: "nerea", 8: "brontea", 10: "limora", 12: "zefira", 14: "arenia" };
+  const CAMPS = { 6: "nerea", 8: "brontea", 10: "limora", 12: "zefira", 14: "arenia", 16: "ialina" };
   const campZ = () => CAMPS[ZI], baseZ = () => Z.open || !!campZ();
   const canHere = (d) => (Z.open ? !d.only : campZ() && (d.camp || d.only === campZ()));
   // in a camp the Vesper pieces are paid in crystals; "cr" in a cost means crystals
@@ -111,8 +113,8 @@
   // the missions come from OW.done, the rest is kept in OW.tro; the case shows up to TRO_MAX of them
   const TRO_MAX = 8;
   const TRO_EV = { meteore: "la pioggia di meteoriti", carovana: "la carovana salvata", capsula: "la capsula di ORA", shr0: "il santuario della tavola", shr1: "il santuario del braciere", shr2: "il santuario dell'anello" };
-  const BOSSN = ["la Madre dello Sciame", "il Leviatano", "il Nembo", "il Gorgo", "la Velàra", "il Divoradune"];
-  const PLCOL = [[1, 0.72, 0.5], [0.5, 0.94, 1], [0.72, 0.66, 1], [0.72, 0.88, 0.38], [0.6, 0.85, 1], [1, 0.75, 0.42]];
+  const BOSSN = ["la Madre dello Sciame", "il Leviatano", "il Nembo", "il Gorgo", "la Velàra", "il Divoradune", "il Colosso di Cristallo"];
+  const PLCOL = [[1, 0.72, 0.5], [0.5, 0.94, 1], [0.72, 0.66, 1], [0.72, 0.88, 0.38], [0.6, 0.85, 1], [1, 0.75, 0.42], [0.8, 0.65, 1]];
   function trophies() {
     const o = [];
     for (let q = 0; q <= 3; q++) if (OW.done.includes(q)) o.push({ id: "m" + q, name: ZONES[q].name, k: "piece", q });
@@ -399,7 +401,7 @@
       if (d.id === "trap") {
         b.cd -= dt;
         if (b.cd <= 0) for (const e of EN) {
-          if (!e.on || e.dead || e.type === "fly" || e.type === "ray" || e.type === "jelly" || e.type === "eel" || e.type === "worm" || e.type === "nest" || e.y - y > 0.8) continue;
+          if (!e.on || e.dead || e.type === "fly" || e.type === "gmoth" || e.type === "ray" || e.type === "jelly" || e.type === "eel" || e.type === "worm" || e.type === "nest" || e.y - y > 0.8) continue;
           if (Math.hypot(e.x - b.x, e.z - b.z) > 1.1 + e.T.r * 0.5) continue;
           b.cd = S.cd; SPK[0] = e.x; SPK[1] = y + 0.5; SPK[2] = e.z; hurtEnemy(e, S.dmg * (1 + 0.1 * up.dmg), 0, 0, SPK); slowEnemy(e, 0.05, 1.8);
           burst(b.x, y + 0.4, b.z, 24, 4, 0.4, 0.25, [0.5, 1, 1], 1, 6); light(b.x, y + 1, b.z, 8, 0.6, 1.6, 1.8);
@@ -528,7 +530,7 @@
     if (p.spd > 1 && Math.random() < dt * 6) tone(70 + p.spd * 6, 0.12, "sawtooth", 0.008);
     // running over the swarm
     if (p.spd > 5) for (const e of EN) {
-      if (!e.on || e.dead || e.type === "fly" || e.type === "ray" || e.type === "jelly" || (e.runT || 0) > clock) continue;
+      if (!e.on || e.dead || e.type === "fly" || e.type === "gmoth" || e.type === "ray" || e.type === "jelly" || (e.runT || 0) > clock) continue;
       if (Math.hypot(e.x - p.x, e.z - p.z) > 1.3 + e.T.r) continue;
       e.runT = clock + 0.6; SPK[0] = e.x; SPK[1] = e.y + 0.6; SPK[2] = e.z;
       hurtEnemy(e, (30 + p.spd * 2) * (cor ? cor.ram : 1), Math.sin(ROV.yaw) * 1.5, Math.cos(ROV.yaw) * 1.5, SPK); ROV.v *= cor ? cor.slow : 0.75; shake = Math.max(shake, 0.2);
@@ -629,6 +631,8 @@
     for (let j = 0; j < NV; j++) for (let k = 0; k < NV; k++) {
       const x = k * CELL - HALF, z = j * CELL - HALF, w = walkAt(x, z), h = heightRaw(x, z, w); HG[j * NV + k] = h;
       if (ceilOn) CG[j * NV + k] = Math.max(h + 0.5 - smooth(-4, 2, w) * 99, 8.4 + 3.6 * fbm(x * 0.06, z * 0.06, Z.seed + 9) + smooth(2, 10, w) * 1.5 - smooth(0, -6, w) * 5);
+      // an open point in the roof: the ceiling bends up into a funnel round the hole, and over the hole there is none (the sky)
+      if (ceilOn && Z.hole) { const d = Math.hypot(x - Z.hole[0], z - Z.hole[1]), r = Z.hole[2]; CG[j * NV + k] += smooth(r + 4, r, d) * 18 + smooth(r, r - 1.5, d) * 900; }
     }
     if (Z.open) owGenerate();
     // keep the key places clear of scenery
@@ -656,6 +660,9 @@
     if (Z.anchors) for (const q of Z.anchors) keep.push([q[0], q[1], 4.2]);
     if (Z.pillars) for (const q of Z.pillars) keep.push([q[0], q[1], 2.5]);
     if (Z.shelters) for (const q of Z.shelters) keep.push([q[0], q[1], 3.2]);
+    if (Z.lux) for (const q of Z.lux) { if (q.src) keep.push([q.src[0], q.src[1], 2.5]); for (const p of q.prisms) keep.push([p[0], p[1], 2.2]); if (q.gate) keep.push([q.gate[0], q.gate[1], 5]); for (const b of q.blocks || []) keep.push([b[0], b[1], b[2] + 1]); }
+    if (Z.heart) keep.push([Z.heart[0], Z.heart[1], 3]);
+    if (Z.mouth) keep.push([Z.mouth[0], Z.mouth[1], 6]);
     if (Z.ship) keep.push([Z.ship[0], Z.ship[1], liftShip() ? 13 : 7]); // more room around the ship that takes off, for the camera of the scene
     for (const b of chunkB) b.reset();
     buildTerrain();

@@ -42,7 +42,7 @@
   if (/prova/.test(location.hash)) {
     window.VESPER = {
       get s() { return { bc: beacons.map((q) => q.on), dcd: P.dodgeCd, py: P.y, cy: cam.yaw, pads: pads.map((q) => q.lit), charging: pylons.some((q) => q.charging), state, zone: ZI, step: stepI, score, cur, lives, hp: P.hp, x: P.x, z: P.z, yaw: P.yaw, dead: P.dead, t: zoneT, obj: { ...OBJ }, secrets, kills, hurt: zoneHurt, up: { ...up }, heat: P.heat, over: P.over, msg: msgCur, act: hint, gren: P.gren, boss: boss.on ? { yaw: boss.yaw, st: boss.st, open: boss.open, phase: boss.phase, core: boss.core, sacs: boss.sacs.map((q) => q.hp), x: boss.x, z: boss.z, dead: boss.dead } : null, drone: drone ? { st: drone.st, wp: drone.wp, hp: drone.hp } : null }; },
-      enemies() { return EN.filter((e) => e.on && !e.dead).map((e) => ({ type: e.type, x: e.x, z: e.z, y: e.y, hp: e.hp, st: e.st, group: e.group })); },
+      enemies() { return EN.filter((e) => e.on && !e.dead).map((e) => ({ type: e.type, x: e.x, z: e.z, y: e.y, hp: e.hp, st: e.st, group: e.group, chips: e.chips })); },
       shots() { return ES.filter((q) => q.on).map((q) => ({ x: q.x, z: q.z, y: q.y, vx: q.vx, vz: q.vz })).concat(boss.on && (boss.st === "slamT" || boss.st === "emergeT") ? [{ x: boss.tx, z: boss.tz, y: 0, slam: true }] : []).concat(ARENA.vents.filter((v) => v.on).map((v) => ({ x: v.x, z: v.z, y: 0, slam: true }))).concat(SW.filter((q) => q.on).map((q) => ({ x: q.x, z: q.z, r: q.r, wave: true }))); },
       pickups() { return PK.filter((p) => p.on).map((p) => ({ kind: p.kind, x: p.x, z: p.z, id: p.id })); },
       walk: (x, z) => walkAt(x, z),
@@ -165,7 +165,19 @@
       dvSet(o) { Object.assign(DV, o); },
       dvOpen() { if (DV.on) { DV.open = 5; DV.st = "stun"; DV.t = 0; DV.y = heightAt(DV.x, DV.z) + 0.9; } },
       hitDv(i, d) { hurtDivo(i, d); },
+      lux() { return { prisms: prisms.map((p) => ({ x: p.x, z: p.z, dir: p.dir, sol: p.sol, k: p.k, lit: p.lit })), gates: lgates.map((g) => ({ x: g.x, z: g.z, open: g.open, ch: g.ch })), segs: LUX.segs.length, hits: LUX.hits.map((h) => [h.kind, Math.round(h.x * 10) / 10, Math.round(h.z * 10) / 10]), heart: heartC ? heartC.on : null, res: RES.st, spikes: rspikes.filter((s) => s.on).length }; },
+      ceil(x, z) { return ceilAt(x, z); },
+      luxSolve(k) { for (const p of prisms) if (p.k === k && p.sol >= 0) p.dir = p.sol; },
+      luxSet(i, d) { prisms[i].dir = d; },
+      turn(i) { prisms[i].cd = 0; turnPrism(prisms[i]); },
+      bolt(x, y, z, tx, ty, tz) { const b = BO.find((q) => !q.on); const dx = tx - x, dy = ty - y, dz = tz - z, l = Math.hypot(dx, dy, dz); Object.assign(b, { on: true, x, y, z, dx: dx / l, dy: dy / l, dz: dz / l, life: 0.85, dmg: 20 }); },
+      res(st, t) { RES.st = st; RES.t = t; },
+      co() { const V = CO; return { on: V.on, dead: V.dead, phase: V.phase, st: V.st, open: V.open, charge: V.charge, x: V.x, z: V.z, plates: V.plates.map((q) => (q.on ? Math.round(q.hp) : 0)), heart: Math.round(V.heart), parts: (() => { const o = []; coParts((i, p) => o.push([i, p[0], p[1], p[2]])); return o; })() }; },
+      coSet(o) { Object.assign(CO, o); },
+      hitCo(i, d) { hurtColosso(i, d); },
       swamp() { return { o2: P.o2, gas: gasAt(P.x, P.z), pods: pods.map((q) => q.t), bulbs: bulbs.map((q) => Math.round(q.hp)) }; },
+      // no creatures: removes those around (with no drops) and the groups that would still come, for tests that must not be pushed about
+      calm() { for (const e of EN) if (e.on && !e.dead) { e.on = false; e.dead = true; } for (const id in groups) groups[id].cleared = true; },
       killBulbs() { for (const q of bulbs) hurtBulb(q, 1e6); },
       gg() { const G = GG; return { on: G.on, dead: G.dead, phase: G.phase, st: G.st, open: G.open, sink: G.sink, x: G.x, z: G.z, sacs: G.sacs.map((q) => Math.round(q.hp)), core: Math.round(G.core) }; },
       ggOpen() { if (GG.on) { GG.open = 5; GG.st = "stuck"; GG.t = 0; } },

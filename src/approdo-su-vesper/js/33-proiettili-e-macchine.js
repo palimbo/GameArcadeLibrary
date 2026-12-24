@@ -20,7 +20,7 @@
         const T = e.T, cy = e.y + T.h * 0.5;
         // horizontal test with a generous vertical band, so low creatures are easy to hit
         const d = segPoint(ox, 0, oz, b.x, 0, b.z, e.x, 0, e.z);
-        const band = e.type === "fly" ? 1.3 : T.h + 1.1;
+        const band = e.type === "fly" || e.type === "gmoth" ? 1.3 : T.h + 1.1;
         if (d < T.r + 0.2 && b.y > e.y - 0.6 && b.y < cy + band) {
           SPK[0] = b.x; SPK[1] = b.y; SPK[2] = b.z;
           if (e.type === "armor" && e.st !== "stun") {
@@ -45,6 +45,8 @@
       if (!hit && GG.on) hit = ggBolt(ox, oy, oz, b);
       if (!hit && VL.on) hit = vlBolt(ox, oy, oz, b);
       if (!hit && DV.on) hit = dvBolt(ox, oy, oz, b);
+      if (!hit && CO.on) hit = coBolt(ox, oy, oz, b);
+      if (!hit && prisms.length) hit = prismBolt(ox, oy, oz, b);
       if (!hit && fires.length) hit = fireBolt(ox, oy, oz, b);
       if (!hit && shrines.length) hit = shrineBolt(ox, oy, oz, b);
       if (!hit) {
@@ -67,13 +69,15 @@
         continue;
       }
       s.vy -= 16 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.life -= dt;
-      if (s.sand) { if (Math.random() < 0.8) emit(s.x, s.y, s.z, 0, 0.5, 0, 0.5, s.big ? 0.7 : 0.45, PAL.dust[0], PAL.dust[1] * 0.9, PAL.dust[2] * 0.75, 0.8, 0, 2); light(s.x, s.y, s.z, 3.5, 1.2, 0.8, 0.35); }
+      if (s.glass) { if (Math.random() < 0.7) emit(s.x, s.y, s.z, 0, 0.5, 0, 0.4, 0.35, 0.8, 0.75, 1.2, 0.8, 1, 0); light(s.x, s.y, s.z, 3.5, 0.8, 0.7, 1.4); }
+      else if (s.sand) { if (Math.random() < 0.8) emit(s.x, s.y, s.z, 0, 0.5, 0, 0.5, s.big ? 0.7 : 0.45, PAL.dust[0], PAL.dust[1] * 0.9, PAL.dust[2] * 0.75, 0.8, 0, 2); light(s.x, s.y, s.z, 3.5, 1.2, 0.8, 0.35); }
       else if (s.wet) { if (Math.random() < 0.7) emit(s.x, s.y, s.z, 0, 0.5, 0, 0.4, s.big ? 0.7 : 0.4, 0.55, 0.9, 1, 0.8, 1, 0); light(s.x, s.y, s.z, 3.5, 0.3, 0.9, 1.3); }
       else { if (Math.random() < 0.6) emit(s.x, s.y, s.z, 0, 0.5, 0, 0.4, s.big ? 0.6 : 0.35, 0.4, 1, 0.3, 0.8, 1, 0);
       light(s.x, s.y, s.z, 3.5, 0.4, 1.2, 0.3); }
       const gy = heightAt(s.x, s.z);
-      if (!P.dead && Math.hypot(s.x - P.x, s.z - P.z) < (s.big ? 1.1 : 0.85) && s.y > P.y - 0.2 && s.y < P.y + 2.1) { hurtPlayer((s.big ? 14 : 11) * diff.edmg, s.x - s.vx, s.z - s.vz, 3); s.on = false; burst(s.x, s.y, s.z, 10, 3, 0.5, 0.35, s.sand ? PAL.dust : s.wet ? [0.6, 0.9, 1] : [0.5, 1, 0.3], 1, 6); continue; }
+      if (!P.dead && Math.hypot(s.x - P.x, s.z - P.z) < (s.big ? 1.1 : 0.85) && s.y > P.y - 0.2 && s.y < P.y + 2.1) { hurtPlayer((s.big ? 14 : 11) * diff.edmg, s.x - s.vx, s.z - s.vz, 3); s.on = false; burst(s.x, s.y, s.z, 10, 3, 0.5, 0.35, s.glass ? [0.8, 0.75, 1.2] : s.sand ? PAL.dust : s.wet ? [0.6, 0.9, 1] : [0.5, 1, 0.3], 1, 6); continue; }
       if (drone && drone.st !== "down" && Math.hypot(s.x - drone.x, s.z - drone.z) < 1 && Math.abs(s.y - drone.y) < 1) { hurtDrone(10 * diff.edmg); s.on = false; continue; }
+      if (s.glass && (s.y <= gy || s.life <= 0)) { s.on = false; burst(s.x, gy + 0.2, s.z, 14, 3.5, 0.6, 0.3, [0.8, 0.75, 1.2], 1, 9); tone(1800 + Math.random() * 1500, 0.2, "sine", 0.012, 0, 0.6); continue; }
       if (s.sand && (s.y <= gy || s.life <= 0)) { s.on = false; burst(s.x, gy + 0.2, s.z, 18, 3.5, 0.7, 0.45, PAL.dust, 0, 9); noise(0.2, 0.03, 600); continue; }
       if (s.wet && (s.y <= Math.max(gy, SEA.lv) || s.life <= 0)) { s.on = false; burst(s.x, Math.max(gy, SEA.lv) + 0.2, s.z, 16, 3.5, 0.6, 0.4, [0.7, 0.95, 1], 0, 9); noise(0.2, 0.03, 900); continue; }
       if (s.y <= gy || s.life <= 0) {

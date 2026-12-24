@@ -12,7 +12,7 @@ test('caldo: sale al sole, passa all\'ombra di una roccia a ombrello e di notte;
     V.go(14); V.sim(0.5);
     const out = {};
     V.place(0, 20, 0); V.dset({ hot: 0, t: 0.3 }); V.sim(10); out.sun = V.dune().hot; out.shadeSun = V.dune().shade;
-    V.place(-22, 30, 0); out.inShade = V.dune().shade; V.sim(5); out.shade = V.dune().hot;
+    V.calm(); V.place(-22, 30, 0); out.inShade = V.dune().shade; V.sim(5); out.shade = V.dune().hot;
     V.place(0, 20, 0); V.dset({ hot: 60, t: 0.85 }); V.sim(5); out.night = V.dune().hot; out.dayK = V.dune().day;
     V.dset({ hot: 100, t: 0.3 }); const hp0 = V.s.hp; V.sim(2); out.hurt = hp0 - V.s.hp;
     return out;

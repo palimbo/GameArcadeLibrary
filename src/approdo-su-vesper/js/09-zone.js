@@ -470,6 +470,110 @@
       groups: [], piece: null,
       steps: [{ t: "divo", obj: "Sconfiggi il Divoradune", say: ["Le celle sono piene, ma la sabbia della conca trema…", "È il Divoradune, il verme delle dune! Sulla schiena ha tre sacche d'ambra: colpiscile quando salta fuori dalla sabbia."] }],
     },
+    // ---------- Ialina, the planet of crystal: forests of crystal under a violet dusk, gates that open with light, glass creatures ----------
+    // lux: the light puzzles. Each one has a light well (src [x, z, dir]) that throws a beam, prisms [x, z, dir, solution] that
+    // send the light on where they point (dir in eighths of a turn: 0 north +z, 2 east +x, 4 south, 6 west; a shot turns them by
+    // one eighth), and a gate [x, z, yaw] of crystal with an eye in the middle: light on the eye for a moment and the gate opens.
+    // resonance: now and then the crystals ring and shards burst out of the ground around you
+    {
+      name: "Foresta di Cristallo", crystal: true, resonance: true, seq: 1, seed: 701, wallH: 12, terrace: false, par: 520,
+      pal: {
+        skyTop: "#1a1440", fog: "#3a2a6a", fogSun: "#7a5ab0", fogDen: 0.015, sunDir: [0.4, 0.5, -0.6], sunCol: "#c8b0ff", sunK: 0.6,
+        skyAmb: "#7060c0", skyAmbK: 0.58, gndAmb: "#3a6080", gndAmbK: 0.46, sun2: [-0.5, 0.2, 0.6],
+        planet: [-0.45, 0.42, -1, 0.55], plCol: "#7ad8ff", plCol2: "#ffd0ff", stars: 1,
+        g1: "#54548a", g2: "#40406e", top: "#6a6a9a", r1: "#5a4a8a", r2: "#2e2858", far: "#2a2252",
+        dust: [0.75, 0.85, 1], torch: 0.6, rip: 0, gloss: 1, clouds: 0.15, wind: 0.3,
+        fx: { rays: 0.3, bloom: 0.95, thr: 0.75, sat: 1.12, con: 1.08, vig: 0.34, tint: [0.98, 0.98, 1.05] },
+      },
+      rooms: [[0, 50, 12], [0, 20, 13], [-18, 22, 8], [18, 18, 7], [0, -20, 14], [16, -12, 7], [0, -56, 10], [-44, 18, 5], [44, -26, 5]],
+      halls: [[0, 44, 0, 30, 7], [0, 8, 0, -8, 7], [0, -32, 0, -48, 7], [-24, 20, -40, 18, 3.2], [20, -16, 40, -24, 3.2]],
+      start: [0, 48, Math.PI], ship: [6, 57, 0.4, false], beacons: [[-4, 46], [7, 28], [5, -14]],
+      lux: [
+        { src: [-9, 44, 2], prisms: [[8, 44, 0, 5]], gate: [0, 36, 0] },
+        { src: [-20, 24, 2], prisms: [[10, 24, 0, 4], [10, 16, 2, 5], [-6, 12, 1, -1]], gate: [0, 6, 0] },
+        { src: [16, -10, 6], prisms: [[-8, -10, 0, 4], [-8, -22, 7, 3], [0, -30, 2, 4], [8, -20, 6, -1]], gate: [0, -38, 0] },
+      ],
+      mouth: [0, -60],
+      crystals: [[0, 40, 3], [-16, 26, 3], [14, 20, 3], [-6, -4, 2], [-10, -16, 3], [10, -26, 3], [18, -12, 2], [4, -54, 3]],
+      rares: [[-45, 19], [45, -27]], crate: [43, -24],
+      groups: [
+        { id: "g1", x: 0, z: 18, trig: 10, t: { gspider: 2 } },
+        { id: "g2", x: 0, z: -18, trig: 11, t: { gspider: 2, gmoth: 1 } },
+        { id: "g3", x: 14, z: -12, trig: 7, t: { gmoth: 2 } },
+        { id: "g4", x: 0, z: -54, trig: 9, t: { gspider: 2, gmoth: 2 } },
+        { id: "g5", x: -18, z: 22, trig: 6, t: { gmoth: 1, gspider: 1 } },
+      ],
+      piece: null,
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Qui ORA. Benvenuto su Ialina, il pianeta di cristallo. Il salto da Arenia ha incrinato la lente del motore: ci serve un cristallo puro.", "Ne sento uno grosso in fondo alla foresta. Attiva il faro qui vicino."] },
+        { t: "gate", g: 0, obj: "Apri la porta di luce", say: ["La strada è chiusa da una porta di cristallo con un occhio in mezzo: si apre solo con la luce.", "Quella lampada antica manda un raggio. Il prisma lo raccoglie e lo rimanda dove punta: sparagli, o @act vicino, per girarlo finché la luce centra l'occhio della porta."] },
+        { t: "beacon", b: 1, obj: "Attiva il faro della radura", say: ["Porta aperta! Avanti. Attento: qui vive qualcosa di vetro."] },
+        { t: "gate", g: 1, obj: "Apri la seconda porta di luce", say: ["Un'altra porta. Stavolta i prismi sono due, più uno che non serve: segui il raggio, un prisma alla volta.", "I ragni di vetro hanno schegge sulla schiena: ogni colpo ne stacca una. E se finiscono nel raggio, il vetro si spacca."] },
+        { t: "beacon", b: 2, obj: "Attiva il faro", say: ["Ancora una porta e ci siamo. Salva qui."] },
+        { t: "gate", g: 2, obj: "Apri l'ultima porta di luce", say: ["L'ultima porta: tre prismi in fila, e uno in più per confonderti. La lampada è nell'ala a est."] },
+        { t: "reach", x: 0, z: -59, r: 3.5, obj: "Scendi nelle caverne", say: ["Porta aperta! Il cristallo puro non è nella foresta: lo sento più giù, sotto terra.", "Laggiù c'è l'imbocco delle caverne. Scendi: ti seguo col segnale."] },
+      ],
+    },
+    {
+      // the caverns of light: under the forest, dark and low, but with one open point. In the big hall the roof is broken and
+      // the sky shows through (hole: x, z, radius): the sunlight falls in a column on a lens, and that beam, bounced by the
+      // prisms, opens the two gates, one after the other (blocks: crystal pillars that stop the beam)
+      name: "Caverne di Luce", crystal: true, resonance: true, cave: true, seq: 2, seed: 719, wallH: 12, terrace: false, par: 460,
+      hole: [0, 24, 5],
+      pal: {
+        skyTop: "#6a5ad0", fog: "#120c26", fogSun: "#2a1e50", fogDen: 0.026, sunDir: [0.15, 0.95, -0.2], sunCol: "#a890ff", sunK: 0.3,
+        skyAmb: "#4a3a90", skyAmbK: 0.46, gndAmb: "#1a3048", gndAmbK: 0.42, sun2: [0, 0, 0],
+        planet: [0.3, 0.9, -0.3, 0.35], plCol: "#7ad8ff", plCol2: "#ffd0ff", stars: 0.4,
+        g1: "#4a4a7e", g2: "#363664", top: "#5e5e90", r1: "#4a3a7a", r2: "#241e4a", far: "#1a1438",
+        dust: [0.75, 0.8, 1], torch: 1.1, rip: 0, gloss: 1,
+        fx: { bloom: 1.0, thr: 0.7, sat: 1.12, con: 1.1, vig: 0.4, tint: [0.98, 0.97, 1.06] },
+      },
+      rooms: [[0, 52, 9], [0, 24, 13], [0, -8, 13], [0, -44, 10], [-24, -10, 6], [24, 30, 5], [-30, 26, 5]],
+      halls: [[0, 46, 0, 34, 6], [0, 11, 0, 4, 6], [0, -20, 0, -34, 6], [-12, -9, -20, -10, 3.2], [12, 28, 21, 30, 3.2], [-12, 25, -27, 26, 3.2]],
+      start: [0, 55, Math.PI], beacons: [[5, 50], [6, -17]],
+      lux: [
+        // the sunlight, from the lens under the hole: east, then down the hall to the first gate
+        { src: [0, 24, 2], prisms: [[9, 24, 0, 4], [9, 15, 2, 6], [0, 15, 3, 4]], gate: [0, 8, 0] },
+        // past the first gate the same beam goes on: a crystal pillar stands in the way, round it on the west
+        { src: null, prisms: [[0, 1, 2, 6], [-9, 1, 0, 4], [-9, -16, 6, 2], [0, -16, 0, 4], [9, -6, 4, -1]], gate: [0, -27, 0], blocks: [[0, -8, 2.2]] },
+      ],
+      heart: [0, -47],
+      crystals: [[4, 44, 3], [-8, 30, 3], [8, 18, 2], [6, -12, 3], [-24, -10, 3], [-4, -40, 3]],
+      rares: [[25, 31], [-31, 27]], crate: [-25, -11],
+      groups: [
+        { id: "g1", x: 0, z: 26, trig: 10, t: { gspider: 2, gmoth: 1 } },
+        { id: "g2", x: 0, z: -6, trig: 11, t: { gspider: 2, gmoth: 1 } },
+        { id: "g3", x: -24, z: -10, trig: 6, t: { gmoth: 2 } },
+        { id: "g4", x: 0, z: -42, trig: 8, t: { gspider: 3, gmoth: 1 } },
+      ],
+      piece: null,
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Le Caverne di Luce. Qui sotto è buio: ti accendo la torcia sul casco.", "Però più avanti il soffitto è crollato: da lì entra il cielo. Attiva il faro qui vicino."] },
+        { t: "gate", g: 0, obj: "Porta la luce del cielo alla porta", say: ["Guarda in alto: il punto aperto! La luce del sole cade su quella lente e diventa un raggio.", "Gira i prismi per portarla fino all'occhio della porta, in fondo alla sala."] },
+        { t: "beacon", b: 1, obj: "Attiva il faro", say: ["La porta è andata, e il raggio del cielo continua oltre: lo useremo ancora. Salva qui."] },
+        { t: "gate", g: 1, obj: "Apri l'ultima porta di luce", say: ["In mezzo alla sala c'è un pilastro di cristallo che ferma la luce: fagli fare il giro dal lato ovest."] },
+        { t: "heart", obj: "Prendi il cristallo puro", say: ["Eccolo, il cristallo puro! Prendilo con @act."] },
+      ],
+    },
+    {
+      // the heart of the geode: a round crater ringed by giant crystals, four prisms around a light well; the ship to the north
+      name: "Cuore della Geode", crystal: true, seq: 2, last: true, colosso: true, seed: 733, wallH: 14, terrace: false, par: 420,
+      pal: {
+        skyTop: "#1c1648", fog: "#40306e", fogSun: "#8a64c0", fogDen: 0.012, sunDir: [0.35, 0.6, -0.55], sunCol: "#d0b8ff", sunK: 0.7,
+        skyAmb: "#7a68c8", skyAmbK: 0.6, gndAmb: "#3a6080", gndAmbK: 0.48, sun2: [-0.5, 0.2, 0.6],
+        planet: [0.45, 0.45, -1, 0.6], plCol: "#7ad8ff", plCol2: "#ffd0ff", stars: 1,
+        g1: "#5a5a90", g2: "#464676", top: "#6e6ea0", r1: "#5a4a8a", r2: "#2e2858", far: "#2a2252",
+        dust: [0.8, 0.85, 1], torch: 0.5, rip: 0, gloss: 1, clouds: 0.1, wind: 0.3,
+        fx: { rays: 0.35, bloom: 1.0, thr: 0.72, sat: 1.14, con: 1.08, vig: 0.36, tint: [1.0, 0.97, 1.05] },
+      },
+      rooms: [[0, 0, 24], [0, 38, 8]],
+      halls: [[0, 32, 0, 20, 7]],
+      start: [1.5, 36, Math.PI], ship: [-4, 41, Math.PI * 0.8, false], beacons: [[5, 38]],
+      lux: [{ src: [0, 21, 4], prisms: [[0, 10, 4, -1], [-10, 0, 1, -1], [10, 0, 7, -1], [0, -10, 0, -1]], gate: null }],
+      crystals: [[-14, 10, 2], [14, -8, 2], [-12, -14, 2]], rares: [], crate: null,
+      groups: [], piece: null,
+      steps: [{ t: "colosso", obj: "Sconfiggi il Colosso di Cristallo", say: ["Il motore è pronto, ma i cristalli della geode si stanno muovendo…", "È il Colosso di Cristallo! I colpi gli rimbalzano addosso: gira i prismi e mandagli contro la luce."] }],
+    },
   ];
   const OWI = 5; // the open planet (the zones after it are on Nerea)
   const NEI = 6; // the first zone of Nerea
@@ -494,7 +598,10 @@
       bye: { h3: "ZEFIRA È CALMA", h2: "ADDIO, ZEFIRA", text: "La navetta si lascia portare dall'ultima corrente e sale oltre le nuvole, con le isole che diventano puntini sotto di noi. ORA: «Cinque pianeti! Però il salto ha bruciato i pannelli solari. Il segnale più vicino viene da Arenia, un pianeta di dune: lì il sole non manca di sicuro.»" } },
     { name: "Arenia", sub: "il pianeta delle dune", col: "#ffc070", zones: [14, 15], kit: { 14: [3, 3, 3, 2], 15: [3, 3, 3, 2] },
       done: { 14: "Hai dissotterrato i tre specchi solari e le celle si sono riempite di sole. ORA: «Motori pronti… Senti anche tu? La sabbia della conca laggiù sta tremando.»" },
-      bye: { h3: "ARENIA TACE", h2: "ADDIO, ARENIA", text: "La navetta si alza in un vortice di sabbia dorata, e sotto di noi le dune tornano ferme. ORA: «Sei pianeti! Celle piene di sole. Il prossimo segnale brilla come il vetro… lo cerchiamo insieme, quando vuoi tu.»" } },
+      bye: { h3: "ARENIA TACE", h2: "ADDIO, ARENIA", text: "La navetta si alza in un vortice di sabbia dorata, e sotto di noi le dune tornano ferme. ORA: «Sei pianeti! Celle piene di sole. Però la lente del motore si è incrinata. Il segnale più vicino brilla come il vetro: Ialina, un pianeta di cristallo.»" } },
+    { name: "Ialina", sub: "il pianeta di cristallo", col: "#c8a0ff", zones: [16, 17, 18], kit: { 16: [3, 3, 3, 2], 17: [3, 3, 3, 2], 18: [3, 3, 3, 3] },
+      done: { 16: "Hai aperto le tre porte di luce della foresta. ORA: «Il cristallo puro è sotto di noi, nelle caverne. Accendo la torcia del casco.»", 17: "Hai preso il cristallo puro: la lente del motore brilla come nuova. ORA: «Ti vengo a prendere con la navetta nel cratere della geode… Aspetta. Laggiù i cristalli si stanno alzando in piedi.»" },
+      bye: { h3: "IALINA BRILLA", h2: "ADDIO, IALINA", text: "La navetta sale fra mille riflessi viola, e la geode sotto di noi si accende come una lanterna. ORA: «Sette pianeti! Lente nuova, motore che canta. Il prossimo segnale… lo cerchiamo insieme, quando vuoi tu.»" } },
   ];
   const planetOf = (z) => PLANETS.find((pl) => pl.zones.includes(z));
   // the biomes of the open planet: each borrows the look (rocks, plants, colours) of a mission zone

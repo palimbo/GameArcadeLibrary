@@ -90,7 +90,7 @@
       const wx = s * ay - c * ax, wz = c * ay + s * ax, yaw = Math.atan2(wx, wz);
       const e = assist(yaw, diff.tassist, 24);
       if (e) aimAtEnemy(e);
-      else if (levTouch(yaw) || nbTouch(yaw) || ggTouch(yaw) || vlTouch(yaw) || dvTouch(yaw)) AIM.yaw = Math.atan2(AIM.x - P.x, AIM.z - P.z);
+      else if (levTouch(yaw) || nbTouch(yaw) || ggTouch(yaw) || vlTouch(yaw) || dvTouch(yaw) || coTouch(yaw)) AIM.yaw = Math.atan2(AIM.x - P.x, AIM.z - P.z);
       else if (boss.on && !boss.dead && !boss.under && Math.abs(angDiff(yaw, Math.atan2(boss.x - P.x, boss.z - P.z))) < 0.7) {
         let bi = -1, bd = 1e9; for (let i = 0; i < 4; i++) { if (i < 3 && !boss.sacs[i].on) continue; if (i === 3 && boss.open <= 0) continue; const q = i < 3 ? SAC_POS[i] : CORE_POS; bossPoint(q[0], q[1], q[2], _bp); const a = Math.abs(angDiff(yaw, Math.atan2(_bp[0] - P.x, _bp[2] - P.z))); if (a < bd) { bd = a; bi = i; AIM.x = _bp[0]; AIM.y = _bp[1]; AIM.z = _bp[2]; } }
         if (bi >= 0 && bd < 0.6) AIM.yaw = Math.atan2(AIM.x - P.x, AIM.z - P.z); else { AIM.yaw = yaw; AIM.x = P.x + Math.sin(yaw) * 14; AIM.z = P.z + Math.cos(yaw) * 14; AIM.y = P.y + 1.3; }
@@ -107,7 +107,7 @@
       const qx = RO[0] + RD[0] * t - e.x, qy = RO[1] + RD[1] * t - cy, qz = RO[2] + RD[2] * t - e.z; if (qx * qx + qy * qy * 0.5 + qz * qz < r * r && t < bt) { bt = t; be = e; }
     }
     if (be) { aimAtEnemy(be); return; }
-    if (bossAim() || levAim() || nbAim() || ggAim() || vlAim() || dvAim()) return;
+    if (bossAim() || levAim() || nbAim() || ggAim() || vlAim() || dvAim() || coAim()) return;
     // else where the ray meets the ground (or chest height, far away)
     const plane = P.y + 1.2; let hx = 0, hy = 0, hz = 0, found = false;
     for (let t = 2; t < 70; t += 1.5) { const x = RO[0] + RD[0] * t, y = RO[1] + RD[1] * t, z = RO[2] + RD[2] * t; if (y < heightAt(x, z) + 0.2) { hx = x; hy = y; hz = z; found = true; break; } if (RD[1] < 0 && y < plane) { hx = x; hy = plane; hz = z; found = true; break; } }

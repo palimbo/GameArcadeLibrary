@@ -140,5 +140,6 @@
     if (GG.on) ggBlast(x, y, z, dmg);
     if (VL.on) vlBlast(x, y, z, dmg);
     if (DV.on) dvBlast(x, y, z, dmg);
+    if (CO.on) coBlast(x, y, z, dmg);
   }
 
