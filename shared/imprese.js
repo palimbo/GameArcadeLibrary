@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "falsario-best-": [   // il-falsario
+      { id: "occhio", name: "Occhio clinico", desc: "a Normale o Difficile, una perizia perfetta quando un solo foglio è vero" },
+      { id: "filo", name: "Il bandolo della matassa", desc: "nomina il falsario al primo colpo dopo aver risolto almeno quattro casi" },
+      { id: "solo", name: "Senza chiedere a Ersilia", desc: "risolvi tutti e cinque i casi e trova il falsario senza usare nessun consiglio" },
+    ],
     "corriera-best-": [   // la-corriera-delle-sei
       { id: "cima", name: "Tutti al capolinea", desc: "porta fino in fondo tutte e cinque le storie di una settimana" },
       { id: "velluto", name: "Guida di velluto", desc: "una settimana intera di fermate dolci, frenando sempre tu" },

@@ -492,6 +492,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Si capisce che chi siede vicino a chi cambia le storie?
 - [ ] Uscendo a metà settimana e tornando, «Continua» riparte dalla sera giusta?
 
+## Gioco nuovo: Il Falsario
+
+- [ ] Sul telefono la lente si sposta bene e si vedono i dettagli delle lettere?
+- [ ] In orizzontale i fogli sono abbastanza grandi?
+- [ ] Il caso di prova basta a capire come si fa una perizia?
+- [ ] Il falsario finale si trova ragionando, o sembra una lotteria?
+- [ ] «La tua mano» diverte?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

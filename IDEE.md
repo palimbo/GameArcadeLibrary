@@ -43,9 +43,6 @@ Quattro idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blen
 - **Il Telaio**: scegli i fili e l'ordine dei pedali, e il tessuto nasce riga per riga. I clienti chiedono sciarpe, tappeti e tovaglie.
 - **La Bottega delle Maschere**: cartapesta, colori, piume e nastri per il carnevale. Poi la maschera sfila in piazza.
 
-### 🔎 Gialli e misteri
-- **Il Falsario**: confronti calligrafie, carta, inchiostri e timbri per scoprire quale documento è falso, e poi chi l'ha fatto.
-
 ### ⏳ Idle e gestione
 - **Il Rigattiere**: compri ai mercatini, ripulisci, ripari e rivendi. Ogni oggetto ha una storia, e chi sa guardare trova l'affare.
 - **Il Formicaio**: scavi le gallerie, dai i compiti e guardi la colonia crescere stagione dopo stagione.
@@ -113,3 +110,4 @@ Quattro idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blen
 - *Il Fantasma Timido* (Brividi e Strategia, il fantasma sei tu e mandi via gli scocciatori facendo cigolare la casa)
 - *L'Identikit* (Gialli e Rompicapo, ascolti i testimoni, capisci come sbaglia ognuno e disegni il volto)
 - *La Corriera delle Sei* (Storie e Relax, guidi l'ultima corriera della sera e le storie dei passeggeri s'intrecciano)
+- *Il Falsario* (Gialli e Rompicapo, confronti calligrafie, carte e timbri, trovi il foglio falso e poi chi l'ha scritto)
