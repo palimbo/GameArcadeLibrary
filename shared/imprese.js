@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "banda-best-": [   // la-banda-del-paese
+      { id: "occhio", name: "Occhio al maestro", desc: "rispondi a tutti i gesti di una festa, a Normale o Difficile" },
+      { id: "paese", name: "Tutto il paese in piazza", desc: "arriva in fondo alla festa con almeno 180 persone al seguito" },
+      { id: "fila", name: "Senza una stecca", desc: "suona 60 note di fila" },
+    ],
     "campanaro-best-": [   // campanaro-matto
       { id: "rintocco", name: "Rintocco perfetto", desc: "finisci un brano senza una nota mancata e senza un tiro fuori tempo" },
       { id: "campanone", name: "Il campanone non perdona", desc: "fai 20 Perfetto col campanone in un brano (a Normale o Difficile)" },
