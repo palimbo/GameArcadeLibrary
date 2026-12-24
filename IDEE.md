@@ -15,7 +15,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - **Colora la Fattoria**: pagine da colorare toccando, senza uscire dai bordi, con gli animali che si animano a colori finiti.
 
 ### 🎻 Strumenti da suonare (in «Ritmo e musica»)
-- **La Banda del Paese**: suoni a turno tromba, grancassa e clarinetto nella processione, seguendo il maestro. Più strumenti, più gente in piazza.
 - **L'Organetto di Barberia**: giri la manovella a tempo e fori il rotolo di carta per comporre la tua melodia, che poi suona da sola.
 
 ## Idee per le categorie che hanno pochi giochi
@@ -58,6 +57,7 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Rimbalzello sul Lago* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Polpo Ventosa* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Svita e Smonta* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
+- *Il Campanaro Matto* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Cruciverba* (Parole, parole crociate con 30 schemi)
 - *Lettere dal Faro* (Storie, racconto per lettere con sette finali)
 - *L'Apicoltore* (Idle e gestione, un anno di arnie, fiori e miele)
@@ -66,3 +66,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Il Teatrino dei Burattini* (Storie, quattro spettacoli a bivi con venti finali)
 - *La Soffitta della Zia* (Brividi e Rompicapo, otto notti coi giocattoli che si muovono se non li guardi)
 - *Impronte nella Neve* (Gialli e Rompicapo, piccoli furti in baita con casi sempre nuovi)
+- *La Banda del Paese* (Ritmo, tre strumenti in processione seguendo il maestro)

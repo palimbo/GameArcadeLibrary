@@ -327,6 +327,14 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Le impronte coperte da due nevicate (Difficile) si vedono abbastanza?
 - [ ] I suoni piacciono?
 
+## Gioco nuovo: La Banda del Paese
+
+- [ ] Ascoltare le marce: tromba, clarinetto e grancassa suonano bene? La stecca fa ridere o dà fastidio?
+- [ ] Ascoltare se qualche marcia ricorda troppo una melodia famosa.
+- [ ] Sul telefono le note arrivano alla bacchetta insieme alla musica? Con cuffie bluetooth, provare «Ritardo audio».
+- [ ] I gesti del maestro si notano mentre si guarda il libretto?
+- [ ] Quanti punti si fanno davvero alla prima festa? Il bronzo (6.000) dovrebbe arrivare presto.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
