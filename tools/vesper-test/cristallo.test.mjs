@@ -99,21 +99,58 @@ test('risonanza: i cristalli cantano, poi le schegge escono dal terreno', async 
   await g.chiudi();
 });
 
-test('cristallo puro: si prende dopo l\'ultima porta, poi si torna alla navetta', async () => {
+test('foresta: dopo l\'ultima porta si scende nelle caverne', async () => {
   const g = await apri();
-  await g.V((V) => { V.go(16); V.sim(0.3); for (let k = 0; k < 3; k++) V.luxSolve(k); V.sim(2); V.toStep('heart'); V.place(0, -56, Math.PI); V.sim(0.1); });
+  const r = await g.V((V) => {
+    V.go(16); V.sim(0.3); for (let k = 0; k < 3; k++) V.luxSolve(k); V.sim(2.5); V.toStep('reach'); V.sim(0.1);
+    const obj = V.s.obj.label; V.place(0, -57, Math.PI); V.sim(0.5);
+    return { obj, zone: V.s.zone, state: V.s.state };
+  });
+  assert.match(r.obj, /caverne/);
+  assert.ok(r.state !== 'play' || r.zone === 17, 'la foresta è finita: ' + r.state + ' ' + r.zone);
+  assert.deepEqual(g.errori, []);
+  await g.chiudi();
+});
+
+test('caverne: il punto aperto nel soffitto, la luce del cielo apre due porte una dopo l\'altra, il pilastro la ferma', async () => {
+  const g = await apri();
+  const r = await g.V((V) => {
+    V.go(17); V.sim(1);
+    const l = V.lux();
+    const out = { hole: V.ceil(0, 24), roof: V.ceil(0, 50), wells: l.segs > 0, gates: l.gates.length, open0: l.gates.map((q) => q.open) };
+    V.luxSolve(0); V.sim(2.5); out.open1 = V.lux().gates.map((q) => q.open);
+    // past the first gate the same beam goes on: straight south it stops on the crystal pillar
+    V.luxSet(3, 4); V.sim(0.3); out.pillar = V.lux().hits[0];
+    V.luxSolve(1); V.sim(2.5); out.open2 = V.lux().gates.map((q) => q.open);
+    return out;
+  });
+  assert.ok(r.hole > 100, 'sopra la lente non c\'è soffitto: ' + r.hole);
+  assert.ok(r.roof < 30, 'altrove sì: ' + r.roof);
+  assert.ok(r.wells, 'la luce del cielo fa il raggio');
+  assert.equal(r.gates, 2);
+  assert.deepEqual(r.open0, [false, false]);
+  assert.deepEqual(r.open1, [true, false], 'la prima porta');
+  assert.equal(r.pillar[0], 'wall'); assert.ok(Math.abs(r.pillar[2] - -8) < 3, 'il pilastro ferma il raggio: ' + r.pillar);
+  assert.deepEqual(r.open2, [true, true], 'poi la seconda, con lo stesso raggio');
+  assert.deepEqual(g.errori, []);
+  await g.chiudi();
+});
+
+test('cristallo puro: si prende in fondo alle caverne, e si passa alla geode', async () => {
+  const g = await apri();
+  await g.V((V) => { V.go(17); V.sim(0.3); V.luxSolve(0); V.sim(2.5); V.luxSolve(1); V.sim(2.5); V.toStep('heart'); V.place(0, -45, Math.PI); V.sim(0.1); });
   await g.page.waitForFunction(() => window.VESPER.s.act !== '', null, { timeout: 15000 }).catch(() => {});
-  const r = await g.V((V) => { const label = V.s.act; V.act(); V.sim(0.3); return { label, heart: V.lux().heart, obj: V.s.obj.label }; });
+  const r = await g.V((V) => { const label = V.s.act; V.act(); V.sim(1); return { label, heart: V.lux().heart, state: V.s.state }; });
   assert.match(r.label, /Prendi il cristallo puro/);
   assert.equal(r.heart, false);
-  assert.match(r.obj, /navetta/);
+  assert.notEqual(r.state, 'play', 'la zona è finita');
   assert.deepEqual(g.errori, []);
   await g.chiudi();
 });
 
 test('Colosso di Cristallo: la luce lo mette in ginocchio e spacca le piastre, il cuore solo scoperto, poi la fine', async () => {
   const g = await apri();
-  const a = await g.V((V) => { V.go(17); V.place(0, 14, Math.PI); V.sim(7); return V.co(); });
+  const a = await g.V((V) => { V.go(18); V.place(0, 14, Math.PI); V.sim(7); return V.co(); });
   assert.equal(a.on, true, 'si alza quando entri nella geode');
   assert.equal(a.phase, 1);
   assert.equal(a.st, 'walk');
@@ -140,7 +177,7 @@ test('Colosso di Cristallo: la luce lo mette in ginocchio e spacca le piastre, i
 test('Colosso di Cristallo: nella furia attacca e ferisce, senza errori', async () => {
   const g = await apri();
   const r = await g.V((V) => {
-    V.go(17); V.place(0, 14, Math.PI); V.sim(7);
+    V.go(18); V.place(0, 14, Math.PI); V.sim(7);
     for (let j = 0; j < 4; j++) V.hitCo(j, 1000); V.sim(3); V.coSet({ heart: V.co().heart * 0.4, open: 1 }); V.hitCo(4, 1); V.sim(3); const ph = V.co().phase; V.place(0, 2, Math.PI); const hp0 = V.s.hp;
     const sts = new Set(); for (let i = 0; i < 60; i++) { V.sim(0.25); sts.add(V.co().st); }
     return { ph, hurt: hp0 - V.s.hp, sts: [...sts] };

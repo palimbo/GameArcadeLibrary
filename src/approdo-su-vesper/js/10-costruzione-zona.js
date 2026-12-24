@@ -398,6 +398,7 @@
         const a = q(i, j), b2 = q(i + 1, j), c = q(i + 1, j + 1), d = q(i, j + 1);
         const fl = Math.min(HG[j * NV + i], HG[j * NV + i + 1], HG[(j + 1) * NV + i], HG[(j + 1) * NV + i + 1]);
         if (Math.max(a[1], b2[1], c[1], d[1]) < fl) continue;
+        if (Math.max(a[1], b2[1], c[1], d[1]) > 200) continue; // the open point of the roof
         const B = chunkOf(a[0] + 1, a[2] + 1); mIdent(B.m);
         const col = mixc(cc1, cc2, fbm(a[0] * 0.1, a[2] * 0.1, 5));
         B.tri(a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2], col); B.tri(a[0], a[1], a[2], b2[0], b2[1], b2[2], c[0], c[1], c[2], col);

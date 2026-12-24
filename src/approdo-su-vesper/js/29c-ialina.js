@@ -8,16 +8,17 @@
   // burst out of the ground around you, after a ring of light that says where.
   const LUX = { segs: [], hits: [] };
   const LUX_Y = 1.35, LUX_R = 0.75, LUX_OPEN = 1.1, LUX_DPS = 60;
-  let prisms = [], lwells = [], lgates = [], heartC = null, luxHit = false;
+  let prisms = [], lwells = [], lgates = [], lblocks = [], heartC = null, luxHit = false;
   const RES = { st: "calm", t: 80, k: 0, sp: 0 };
   const rspikes = []; for (let i = 0; i < 24; i++) rspikes.push({ on: false, x: 0, z: 0, t: 0, hit: false });
   const luxDir = (d) => (d * Math.PI) / 4;
   const glassy = (e) => e.type === "gspider" || e.type === "gmoth";
   function startLux(fl) {
-    prisms = []; lwells = []; lgates = []; LUX.segs.length = 0; LUX.hits.length = 0; luxWallC.clear();
+    prisms = []; lwells = []; lgates = []; lblocks = []; LUX.segs.length = 0; LUX.hits.length = 0; luxWallC.clear();
     let pi = 0;
     (Z.lux || []).forEach((q, k) => {
-      lwells.push({ x: q.src[0], z: q.src[1], dir: q.src[2], k });
+      if (q.src) lwells.push({ x: q.src[0], z: q.src[1], dir: q.src[2], k });
+      for (const b of q.blocks || []) { lblocks.push({ x: b[0], z: b[1], r: b[2] }); addCol(b[0], b[1], b[2], 6); }
       for (const p of q.prisms) {
         const d = fl && fl.pd && fl.pd[pi] !== undefined ? fl.pd[pi] : p[2];
         prisms.push({ x: p[0], z: p[1], dir: d, sol: p[3], yaw: luxDir(d), k, lit: 0, cd: 0, spin: 0 }); pi++;
@@ -57,6 +58,7 @@
       let t = luxWall(x, z, dx, dz), kind = "wall", obj = null;
       for (const p of prisms) { if (p === from) continue; const q = rayCircle(x, z, dx, dz, p.x, p.z, LUX_R); if (q < t) { t = q; kind = "prism"; obj = p; } }
       for (const q of lwells) { const s = rayCircle(x, z, dx, dz, q.x, q.z, 0.6); if (s < t) { t = s; kind = "wall"; obj = null; } }
+      for (const q of lblocks) { const s = rayCircle(x, z, dx, dz, q.x, q.z, q.r); if (s < t) { t = s; kind = "wall"; obj = null; } }
       for (const g of lgates) {
         if (g.open) continue;
         const nx = Math.sin(g.yaw), nz = Math.cos(g.yaw), dn = dx * nx + dz * nz; if (Math.abs(dn) < 1e-4) continue;
@@ -115,6 +117,7 @@
       if (g.ch >= 1) openGate(g);
     }
     for (const w of lwells) light(w.x, heightAt(w.x, w.z) + 1.6, w.z, 7, 1.4, 1.2, 0.8);
+    if (Z.hole) { const [hx, hz, hr] = Z.hole; light(hx, heightAt(hx, hz) + 4, hz, hr * 3.2, 1.3, 1.15, 1.25); if (Math.random() < dt * 14) emit(hx + fr(-hr, hr) * 0.7, heightAt(hx, hz) + fr(1, 9), hz + fr(-hr, hr) * 0.7, fr(-0.1, 0.1), fr(-0.3, -0.1), fr(-0.1, 0.1), 4, 0.06, 1, 0.95, 0.8, 0.6, 1, 0); }
     for (const h of LUX.hits) if (h.kind !== "wall") light(h.x, heightAt(h.x, h.z) + LUX_Y, h.z, 5, 1.4, 1.2, 1.0);
     if (heartC && heartC.on) light(heartC.x, heightAt(heartC.x, heartC.z) + 1.5, heartC.z, 9, 1.2, 0.9, 1.6);
     if (state === "play") updateResonance(dt);
@@ -172,9 +175,11 @@
     const cA = hex("#9ae8ff"), cB = hex("#c8a0ff"), cC = hex("#ff9ae0"), cols = [cA, cB, cC];
     const rock = (b, seed, squash) => { mS(b.m, 1, squash, 1); mT(b.m, 0, -0.45, 0); b.model(RG["rock" + (seed & 3)], rockA, rockB); };
     const crys = (b, col, k, sx = 1, sy = 1) => { mS(b.m, sx, sy, sx); b.model(RG["crys" + (k & 1)], col); };
-    for (const q of Z.lux || []) put(q.src[0], q.src[1], luxDir(q.src[2]), 0.52, (b) => b.model(RG.lens));
+    for (const q of Z.lux || []) if (q.src) put(q.src[0], q.src[1], luxDir(q.src[2]), 0.52, (b) => b.model(RG.lens));
+    // the crystal pillars that stop the beam
+    for (const q of Z.lux || []) for (const p of q.blocks || []) for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU, r = i ? p[2] * 0.55 : 0, x = p[0] + Math.sin(a) * r, zz = p[1] + Math.cos(a) * r, col = cols[i % 3], sc = i ? rr(1.6, 2.1) : 2.6; const b = chunkOf(x, zz); b.at(x, H(x, zz) - 0.4, zz, rr(0, TAU)); if (i) mRZ(b.m, rr(0.15, 0.3)); b.base.set(b.m); b.sway = 0; crys(b, col, i, sc, sc * (i ? 1.8 : 2.4)); }
     // crystal arches over the halls: big crystals leaning in from both sides
-    for (const h of Z.halls) {
+    for (const h of Z.cave ? [] : Z.halls) {
       if (h[4] < 5) continue;
       const dx = h[2] - h[0], dz = h[3] - h[1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, px = -uz, pz = ux;
       for (let s = 3; s < l - 2; s += 5.5) for (const sd of [1, -1]) {
@@ -185,10 +190,23 @@
     if (co) {
       // giant crystals ring the crater (not over the hall to the ship)
       for (let i = 0; i < 22; i++) { const a = (i / 22) * TAU + 0.07; if (Math.abs(angDiff(a, 0)) < 0.3) continue; const r = rr(25, 28), x = Math.sin(a) * r, zz = Math.cos(a) * r, col = cols[i % 3]; put(x, zz, rr(0, TAU), 1, (b) => { b.m = mRZ(mRX(b.m, rr(-0.3, 0.3)), rr(-0.3, 0.3)); crys(b, col, i, rr(4, 6), rr(7, 11)); }, 0, 0, 1, -1); }
+    } else if (Z.cave) {
+      // the caverns: crystals hang from the roof (not over the open point) and grow from the floor in clumps
+      scatter(150, -8, 3, (x, zz) => { const c = ceilAt(x, zz); if (c > 60) return; const b = chunkOf(x, zz), s = rr(0.6, 1.5), col = cols[(R() * 3) | 0]; b.at(x, c + 0.4, zz, rr(0, TAU), 1, 1, 1, Math.PI); mRZ(b.m, rr(-0.3, 0.3)); b.base.set(b.m); b.sway = 0; crys(b, col, (R() * 2) | 0, s, s * rr(1.2, 2)); });
+      scatter(34, 0.5, 12, (x, zz) => { if (!clear(x, zz, 2.5)) return; const n = 3 + ((R() * 3) | 0), big = rr(0.9, 1.6); for (let i = 0; i < n; i++) { const col = cols[(R() * 3) | 0]; put(x + rr(-0.9, 0.9), zz + rr(-0.9, 0.9), rr(0, TAU), big * rr(0.5, 1), (b) => { b.m = mRZ(mRX(b.m, rr(-0.35, 0.35)), rr(-0.35, 0.35)); b.base.set(b.m); b.sway = 0; crys(b, col, i, 1, 1.6); }, i ? 0 : 0.8, i ? 0 : 3); } });
+      scatter(6, 1, 9, (x, zz) => { if (!clear(x, zz, 3)) return; const s = rr(0.8, 1.1); put(x, zz, rr(0, TAU), s, (b) => b.model(RG.geode, mixc(rockA, hex(PAL.top), 0.3), rockB), 1.4, 2.5, s, -0.3); });
     } else {
       scatter(46, 0.5, 14, (x, zz) => { if (!clear(x, zz, 3)) return; const s = rr(0.7, 1.1), c1 = cols[(R() * 3) | 0], c2 = cols[(R() * 3) | 0]; put(x, zz, rr(0, TAU), s, (b) => { b.sway = 0.02; b.model(RG.ctree, c1, c2); }, 0.45, 5, s, -0.2); });
       scatter(70, -8, -0.5, (x, zz) => { const s = rr(0.8, 1.3), c1 = cols[(R() * 3) | 0], c2 = cols[(R() * 3) | 0]; put(x, zz, rr(0, TAU), s * 1.3, (b) => b.model(RG.ctree, c1, c2), 0, 0, s * 1.3, -0.4); });
       scatter(8, 1, 9, (x, zz) => { if (!clear(x, zz, 3)) return; const s = rr(0.8, 1.2); put(x, zz, rr(0, TAU), s, (b) => b.model(RG.geode, mixc(rockA, hex(PAL.top), 0.3), rockB), 1.4, 2.5, s, -0.3); });
+    }
+    // the mouth of the caverns at the end of the forest: two rock pillars, a lintel, the dark inside and crystals round it
+    if (Z.mouth) {
+      const [mx, mz] = Z.mouth, y = H(mx, mz), dark = hex("#05030c");
+      for (const sd of [-1, 1]) { const b = chunkOf(mx + sd * 3.4, mz); b.at(mx + sd * 3.4, y - 0.5, mz, rr(0, TAU)); mS(b.m, 2.2, 4.2, 2.2); b.base.set(b.m); b.sway = 0; b.model(RG.rock1, rockA, rockB); }
+      { const b = chunkOf(mx, mz); b.at(mx, y + 5.6, mz, 0.3); mS(b.m, 5.2, 1.6, 2.2); b.base.set(b.m); b.sway = 0; b.model(RG.rock2, rockA, rockB); }
+      { const b = chunkOf(mx, mz - 1.2); b.at(mx, y - 1.2, mz - 1.6, 0); mS(b.m, 3.6, 4.2, 1.2); b.base.set(b.m); b.sway = 0; b.model(RG.rock0, dark, dark); }
+      for (let i = 0; i < 7; i++) { const a = -1.3 + (i / 6) * 2.6, x = mx + Math.sin(a) * 4.6, zz = mz + Math.cos(a) * 1.2 + 0.6, col = cols[i % 3], sc = rr(0.8, 1.3); const b = chunkOf(x, zz); b.at(x, H(x, zz) + (Math.abs(a) < 0.6 ? 5.8 : 0) - 0.3, zz, rr(0, TAU)); if (Math.abs(a) < 0.6) mRX(b.m, Math.PI); b.base.set(b.m); b.sway = 0; crys(b, col, i, sc, sc * 1.5); }
     }
     // crystal formations on the slopes, little clusters in the open, rocks, glowing pebbles
     scatter(co ? 30 : 60, -6, -0.5, (x, zz) => { const n = 2 + ((R() * 4) | 0), big = rr(1.4, 3.4), col = cols[(R() * 3) | 0]; for (let i = 0; i < n; i++) put(x + rr(-1, 1), zz + rr(-1, 1), rr(0, TAU), big * rr(0.5, 1), (b) => { b.m = mRZ(mRX(b.m, rr(-0.35, 0.35)), rr(-0.35, 0.35)); crys(b, col, i); }, 0, 0, big * rr(0.5, 1), -0.2); });
@@ -233,6 +251,12 @@
         const m = at(s.x1, y1, s.z1, Math.atan2(dx, dz)); mRX(m, -Math.asin(clamp(dy / d, -1, 1))); mS(m, w * (1 + Math.sin(t * 9 + s.k) * 0.08), w, d); mT(m, 0, 0, 0.5);
         draw(ME.wall, m, 1.2, 1.05, 0.8, a, 0, 0, 2);
       }
+    }
+    // the column of sunlight through the open point of the cave roof, and the bright patch on the floor under it
+    if (Z.hole) {
+      const [hx, hz, hr] = Z.hole, y = heightAt(hx, hz);
+      for (const [k, al] of [[1.0, 0.07], [1.45, 0.045], [0.6, 0.06]]) { const m = at(hx, y - 0.2, hz, t * 0.03 * k); mS(m, hr * 1.7 * k, 0.8, hr * 1.7 * k); draw(ME.beam, m, 1.0, 0.92, 1.1, al * (1 + Math.sin(t * 0.7 + k) * 0.12), 0, 0, 2); }
+      const f = at(hx, y + 0.05, hz, 0); mS(f, hr * 1.3, 0.05, hr * 1.3); draw(ME.orb, f, 1.0, 0.9, 1.0, 0.22, 0.5, 0, 2);
     }
     for (const w of lwells) { const g = at(w.x, heightAt(w.x, w.z) + 1.3, w.z, t * 0.2); mS(g, 0.5, 1, 0.5); draw(ME.beam, g, 1, 0.9, 0.7, 0.12, 0, 0, 2); }
     for (const h of LUX.hits) if (h.kind !== "wall") { const m = at(h.x, heightAt(h.x, h.z) + LUX_Y, h.z, t * 3); mS(m, 0.8, 0.8, 0.8); draw(ME.orb, m, 1.3, 1.1, 0.8, 0.8, 2, 0, 2); }

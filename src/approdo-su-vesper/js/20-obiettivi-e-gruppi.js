@@ -70,6 +70,8 @@
     else if (s.t === "gate") done = lgates[s.g].open;
     else if (s.t === "heart") done = !heartC.on;
     else if (s.t === "home" && !P.dead && Math.hypot(P.x - Z.ship[0], P.z - Z.ship[1]) < 7.5) { addScore(500, P.x, P.y + 2.5, P.z); SND.piece(); zoneComplete(); return; }
+    // on Ialina the forest ends at the mouth of the caverns, and the caverns with the pure crystal
+    if (done && stepI === Z.steps.length - 1 && (s.t === "reach" || s.t === "heart")) { zoneComplete(); return; }
     if (done) stepDone();
   }
 

@@ -65,7 +65,7 @@
 
   // ---------- footsteps: each ground has its own ----------
   // the ground of each zone (by index in ZONES); the open planet takes the one of the biome under your feet
-  const STEP_ZONE = ["cristallo", "muschio", "ghiaccio", "pietra", "ghiaia", "sabbia", "sabbia", "sabbia", "ferro", "ferro", "muschio", "muschio", "erba", "erba", "sabbia", "sabbia", "cristallo", "cristallo"];
+  const STEP_ZONE = ["cristallo", "muschio", "ghiaccio", "pietra", "ghiaia", "sabbia", "sabbia", "sabbia", "ferro", "ferro", "muschio", "muschio", "erba", "erba", "sabbia", "sabbia", "cristallo", "cristallo", "cristallo"];
   function stepKind(p = P) {
     if (Z.sea && SEA.lv > p.y + 0.02) return Z.swamp ? "fango" : "acqua";
     if (p.y - heightAt(p.x, p.z) > 0.12) return Z.open ? "metallo" : "pietra"; // on something built: floors, bridges, platforms
@@ -215,7 +215,8 @@
     z15: { ...BOSS, root: 40, bpm: 120, prog: [0, 1, 6, 5], swell: [400, 0.02], seed: 17 },
     // Ialina, Foresta di Cristallo: glassy bells over a slow pad, a soft echo, very little drums
     z16: { bpm: 72, root: 50, sc: "lyd", prog: [0, 5, 3, 4], pad: "sine", padV: 0.016, bass: B_SWAY, lead: "sine", leadV: 0.014, dens: 0.35, arp: "sine", bell: 0.35, echo: 0.55, swell: [2200, 0.01], drums: "soft", seed: 18 },
-    z17: { ...BOSS, root: 50, bpm: 128, sc: "min", prog: [0, 6, 5, 4], swell: [2000, 0.015], seed: 19 },
+    z17: { bpm: 66, root: 47, sc: "dor", prog: [0, 3, 5, 4], pad: "sine", padV: 0.018, bass: B_SLOW, lead: "sine", leadV: 0.013, dens: 0.28, arp: "sine", bell: 0.55, echo: 0.65, swell: [1800, 0.01], drums: "soft", seed: 21 },
+    z18: { ...BOSS, root: 50, bpm: 128, sc: "min", prog: [0, 6, 5, 4], swell: [2000, 0.015], seed: 19 },
   };
   // which theme fits the moment
   function musicWant() {

@@ -493,7 +493,7 @@
         { src: [-20, 24, 2], prisms: [[10, 24, 0, 4], [10, 16, 2, 5], [-6, 12, 1, -1]], gate: [0, 6, 0] },
         { src: [16, -10, 6], prisms: [[-8, -10, 0, 4], [-8, -22, 7, 3], [0, -30, 2, 4], [8, -20, 6, -1]], gate: [0, -38, 0] },
       ],
-      heart: [0, -58],
+      mouth: [0, -60],
       crystals: [[0, 40, 3], [-16, 26, 3], [14, 20, 3], [-6, -4, 2], [-10, -16, 3], [10, -26, 3], [18, -12, 2], [4, -54, 3]],
       rares: [[-45, 19], [45, -27]], crate: [43, -24],
       groups: [
@@ -511,8 +511,48 @@
         { t: "gate", g: 1, obj: "Apri la seconda porta di luce", say: ["Un'altra porta. Stavolta i prismi sono due, più uno che non serve: segui il raggio, un prisma alla volta.", "I ragni di vetro hanno schegge sulla schiena: ogni colpo ne stacca una. E se finiscono nel raggio, il vetro si spacca."] },
         { t: "beacon", b: 2, obj: "Attiva il faro", say: ["Ancora una porta e ci siamo. Salva qui."] },
         { t: "gate", g: 2, obj: "Apri l'ultima porta di luce", say: ["L'ultima porta: tre prismi in fila, e uno in più per confonderti. La lampada è nell'ala a est."] },
+        { t: "reach", x: 0, z: -59, r: 3.5, obj: "Scendi nelle caverne", say: ["Porta aperta! Il cristallo puro non è nella foresta: lo sento più giù, sotto terra.", "Laggiù c'è l'imbocco delle caverne. Scendi: ti seguo col segnale."] },
+      ],
+    },
+    {
+      // the caverns of light: under the forest, dark and low, but with one open point. In the big hall the roof is broken and
+      // the sky shows through (hole: x, z, radius): the sunlight falls in a column on a lens, and that beam, bounced by the
+      // prisms, opens the two gates, one after the other (blocks: crystal pillars that stop the beam)
+      name: "Caverne di Luce", crystal: true, resonance: true, cave: true, seq: 2, seed: 719, wallH: 12, terrace: false, par: 460,
+      hole: [0, 24, 5],
+      pal: {
+        skyTop: "#6a5ad0", fog: "#120c26", fogSun: "#2a1e50", fogDen: 0.026, sunDir: [0.15, 0.95, -0.2], sunCol: "#a890ff", sunK: 0.3,
+        skyAmb: "#4a3a90", skyAmbK: 0.46, gndAmb: "#1a3048", gndAmbK: 0.42, sun2: [0, 0, 0],
+        planet: [0.3, 0.9, -0.3, 0.35], plCol: "#7ad8ff", plCol2: "#ffd0ff", stars: 0.4,
+        g1: "#4a4a7e", g2: "#363664", top: "#5e5e90", r1: "#4a3a7a", r2: "#241e4a", far: "#1a1438",
+        dust: [0.75, 0.8, 1], torch: 1.1, rip: 0, gloss: 1,
+        fx: { bloom: 1.0, thr: 0.7, sat: 1.12, con: 1.1, vig: 0.4, tint: [0.98, 0.97, 1.06] },
+      },
+      rooms: [[0, 52, 9], [0, 24, 13], [0, -8, 13], [0, -44, 10], [-24, -10, 6], [24, 30, 5], [-30, 26, 5]],
+      halls: [[0, 46, 0, 34, 6], [0, 11, 0, 4, 6], [0, -20, 0, -34, 6], [-12, -9, -20, -10, 3.2], [12, 28, 21, 30, 3.2], [-12, 25, -27, 26, 3.2]],
+      start: [0, 55, Math.PI], beacons: [[5, 50], [6, -17]],
+      lux: [
+        // the sunlight, from the lens under the hole: east, then down the hall to the first gate
+        { src: [0, 24, 2], prisms: [[9, 24, 0, 4], [9, 15, 2, 6], [0, 15, 3, 4]], gate: [0, 8, 0] },
+        // past the first gate the same beam goes on: a crystal pillar stands in the way, round it on the west
+        { src: null, prisms: [[0, 1, 2, 6], [-9, 1, 0, 4], [-9, -16, 6, 2], [0, -16, 0, 4], [9, -6, 4, -1]], gate: [0, -27, 0], blocks: [[0, -8, 2.2]] },
+      ],
+      heart: [0, -47],
+      crystals: [[4, 44, 3], [-8, 30, 3], [8, 18, 2], [6, -12, 3], [-24, -10, 3], [-4, -40, 3]],
+      rares: [[25, 31], [-31, 27]], crate: [-25, -11],
+      groups: [
+        { id: "g1", x: 0, z: 26, trig: 10, t: { gspider: 2, gmoth: 1 } },
+        { id: "g2", x: 0, z: -6, trig: 11, t: { gspider: 2, gmoth: 1 } },
+        { id: "g3", x: -24, z: -10, trig: 6, t: { gmoth: 2 } },
+        { id: "g4", x: 0, z: -42, trig: 8, t: { gspider: 3, gmoth: 1 } },
+      ],
+      piece: null,
+      steps: [
+        { t: "beacon", b: 0, obj: "Attiva il faro", say: ["Le Caverne di Luce. Qui sotto è buio: ti accendo la torcia sul casco.", "Però più avanti il soffitto è crollato: da lì entra il cielo. Attiva il faro qui vicino."] },
+        { t: "gate", g: 0, obj: "Porta la luce del cielo alla porta", say: ["Guarda in alto: il punto aperto! La luce del sole cade su quella lente e diventa un raggio.", "Gira i prismi per portarla fino all'occhio della porta, in fondo alla sala."] },
+        { t: "beacon", b: 1, obj: "Attiva il faro", say: ["La porta è andata, e il raggio del cielo continua oltre: lo useremo ancora. Salva qui."] },
+        { t: "gate", g: 1, obj: "Apri l'ultima porta di luce", say: ["In mezzo alla sala c'è un pilastro di cristallo che ferma la luce: fagli fare il giro dal lato ovest."] },
         { t: "heart", obj: "Prendi il cristallo puro", say: ["Eccolo, il cristallo puro! Prendilo con @act."] },
-        { t: "home", obj: "Torna alla navetta", say: ["Che luce! Con questo la lente del motore torna come nuova. Riportalo alla navetta."] },
       ],
     },
     {
@@ -559,8 +599,8 @@
     { name: "Arenia", sub: "il pianeta delle dune", col: "#ffc070", zones: [14, 15], kit: { 14: [3, 3, 3, 2], 15: [3, 3, 3, 2] },
       done: { 14: "Hai dissotterrato i tre specchi solari e le celle si sono riempite di sole. ORA: «Motori pronti… Senti anche tu? La sabbia della conca laggiù sta tremando.»" },
       bye: { h3: "ARENIA TACE", h2: "ADDIO, ARENIA", text: "La navetta si alza in un vortice di sabbia dorata, e sotto di noi le dune tornano ferme. ORA: «Sei pianeti! Celle piene di sole. Però la lente del motore si è incrinata. Il segnale più vicino brilla come il vetro: Ialina, un pianeta di cristallo.»" } },
-    { name: "Ialina", sub: "il pianeta di cristallo", col: "#c8a0ff", zones: [16, 17], kit: { 16: [3, 3, 3, 2], 17: [3, 3, 3, 3] },
-      done: { 16: "Hai aperto le tre porte di luce e riportato il cristallo puro: la lente del motore brilla come nuova. ORA: «Pronti… Aspetta. Nella geode laggiù i cristalli si stanno alzando in piedi.»" },
+    { name: "Ialina", sub: "il pianeta di cristallo", col: "#c8a0ff", zones: [16, 17, 18], kit: { 16: [3, 3, 3, 2], 17: [3, 3, 3, 2], 18: [3, 3, 3, 3] },
+      done: { 16: "Hai aperto le tre porte di luce della foresta. ORA: «Il cristallo puro è sotto di noi, nelle caverne. Accendo la torcia del casco.»", 17: "Hai preso il cristallo puro: la lente del motore brilla come nuova. ORA: «Ti vengo a prendere con la navetta nel cratere della geode… Aspetta. Laggiù i cristalli si stanno alzando in piedi.»" },
       bye: { h3: "IALINA BRILLA", h2: "ADDIO, IALINA", text: "La navetta sale fra mille riflessi viola, e la geode sotto di noi si accende come una lanterna. ORA: «Sette pianeti! Lente nuova, motore che canta. Il prossimo segnale… lo cerchiamo insieme, quando vuoi tu.»" } },
   ];
   const planetOf = (z) => PLANETS.find((pl) => pl.zones.includes(z));

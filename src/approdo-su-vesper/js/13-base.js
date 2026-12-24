@@ -631,6 +631,8 @@
     for (let j = 0; j < NV; j++) for (let k = 0; k < NV; k++) {
       const x = k * CELL - HALF, z = j * CELL - HALF, w = walkAt(x, z), h = heightRaw(x, z, w); HG[j * NV + k] = h;
       if (ceilOn) CG[j * NV + k] = Math.max(h + 0.5 - smooth(-4, 2, w) * 99, 8.4 + 3.6 * fbm(x * 0.06, z * 0.06, Z.seed + 9) + smooth(2, 10, w) * 1.5 - smooth(0, -6, w) * 5);
+      // an open point in the roof: the ceiling bends up into a funnel round the hole, and over the hole there is none (the sky)
+      if (ceilOn && Z.hole) { const d = Math.hypot(x - Z.hole[0], z - Z.hole[1]), r = Z.hole[2]; CG[j * NV + k] += smooth(r + 4, r, d) * 18 + smooth(r, r - 1.5, d) * 900; }
     }
     if (Z.open) owGenerate();
     // keep the key places clear of scenery
@@ -658,6 +660,9 @@
     if (Z.anchors) for (const q of Z.anchors) keep.push([q[0], q[1], 4.2]);
     if (Z.pillars) for (const q of Z.pillars) keep.push([q[0], q[1], 2.5]);
     if (Z.shelters) for (const q of Z.shelters) keep.push([q[0], q[1], 3.2]);
+    if (Z.lux) for (const q of Z.lux) { if (q.src) keep.push([q.src[0], q.src[1], 2.5]); for (const p of q.prisms) keep.push([p[0], p[1], 2.2]); if (q.gate) keep.push([q.gate[0], q.gate[1], 5]); for (const b of q.blocks || []) keep.push([b[0], b[1], b[2] + 1]); }
+    if (Z.heart) keep.push([Z.heart[0], Z.heart[1], 3]);
+    if (Z.mouth) keep.push([Z.mouth[0], Z.mouth[1], 6]);
     if (Z.ship) keep.push([Z.ship[0], Z.ship[1], liftShip() ? 13 : 7]); // more room around the ship that takes off, for the camera of the scene
     for (const b of chunkB) b.reset();
     buildTerrain();

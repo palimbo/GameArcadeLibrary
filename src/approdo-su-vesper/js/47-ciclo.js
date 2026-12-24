@@ -166,6 +166,7 @@
       dvOpen() { if (DV.on) { DV.open = 5; DV.st = "stun"; DV.t = 0; DV.y = heightAt(DV.x, DV.z) + 0.9; } },
       hitDv(i, d) { hurtDivo(i, d); },
       lux() { return { prisms: prisms.map((p) => ({ x: p.x, z: p.z, dir: p.dir, sol: p.sol, k: p.k, lit: p.lit })), gates: lgates.map((g) => ({ x: g.x, z: g.z, open: g.open, ch: g.ch })), segs: LUX.segs.length, hits: LUX.hits.map((h) => [h.kind, Math.round(h.x * 10) / 10, Math.round(h.z * 10) / 10]), heart: heartC ? heartC.on : null, res: RES.st, spikes: rspikes.filter((s) => s.on).length }; },
+      ceil(x, z) { return ceilAt(x, z); },
       luxSolve(k) { for (const p of prisms) if (p.k === k && p.sol >= 0) p.dir = p.sol; },
       luxSet(i, d) { prisms[i].dir = d; },
       turn(i) { prisms[i].cd = 0; turnPrism(prisms[i]); },
