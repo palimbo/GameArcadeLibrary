@@ -13,9 +13,6 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - **Buonanotte, Bosco**: spegni le luci del bosco una alla volta e metti a letto gli animali, ognuno col suo rito. Finisce piano, va bene prima di dormire.
 - **Il Trenino Conta**: carichi sui vagoni due mele, tre anatre, cinque palloni. Il treno parte solo col numero giusto e li conta con te a ogni galleria.
 
-### 📖 Storie
-- **Il Diario Strappato**: pagine di un vecchio diario da rimettere in ordine. A seconda di dove le metti la storia cambia, ma una sola versione torna.
-
 ### ❓ Quiz
 - **Vero, Falso o Quasi**: affermazioni strane su animali, corpo umano e invenzioni. La terza risposta, «quasi», chiede di trovare la parola sbagliata.
 - **La Linea del Tempo**: inserisci invenzioni, opere e scoperte al posto giusto fra quelle già messe. Più la linea si allunga, più è difficile.
@@ -110,3 +107,4 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - *Il Rigattiere* (Simulazione e Idle, mercatini all'alba, restauri fatti a mano e una bottega dove ogni oggetto cerca la sua persona)
 - *Pronto, Radio Paese* (Storie e Relax, sei notti alla radio di un paese: chi passare, che cosa dire, in onda o fuori onda)
 - *Il Formicaio* (Idle e Simulazione, scavi un nido in sezione e la sua forma decide come sta la colonia, fino al volo nuziale)
+- *Il Diario Strappato* (Storie e Rompicapo, pagine staccate da rimettere in ordine, e la storia cambia a seconda di dove le metti)

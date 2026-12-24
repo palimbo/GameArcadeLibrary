@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "diariostrappato-best-": [   // il-diario-strappato
+      { id: "primo", name: "Cucito e basta", desc: "in una serata, rilega un diario medio o lungo al primo colpo, senza aiuti e senza fili rossi" },
+      { id: "bugie", name: "Bugie ben raccontate", desc: "leggi con «Rileggi» cinque versioni che non tornano in una sola serata" },
+      { id: "sola", name: "Abelarda può dormire", desc: "finisci la serata senza chiedere aiuti e senza farti rilegare un diario" },
+    ],
     "formicaio-best-": [   // il-formicaio
       { id: "asciutto", name: "Al riparo dalla pioggia", desc: "passa un temporale con le porte aperte e almeno cinque camere, senza che se ne allaghi nessuna" },
       { id: "vetrina", name: "Tesori del giardino", desc: "trova quattro cose sepolte in una sola annata" },

@@ -540,6 +540,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Formicaio libero: lasciarlo una notte e vedere se il resoconto al ritorno torna.
 - [ ] Ascoltare i suoni: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: Il Diario Strappato
+
+- [ ] Giocare una serata intera sul telefono: i tre diari durano 10-12 minuti? È troppo da leggere?
+- [ ] La scrittura a mano si legge bene sul telefono, o viene voglia di passare subito a «Aa chiaro»?
+- [ ] Le storie sbagliate fanno ridere? Viene voglia di provarle con «Rileggi»?
+- [ ] Le due frasi che non vanno d'accordo aiutano a capire, senza dire troppo?
+- [ ] Trascinare le pagine col dito e usare «infila»: viene naturale, dritto e girato?
+- [ ] Ascoltare suoni e musica: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
