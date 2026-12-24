@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "organetto-best-": [   // organetto-di-barberia
+      { id: "velluto", name: "Mano di velluto", desc: "una giornata intera a Normale o Difficile senza strappi e col passo giusto nove volte su dieci" },
+      { id: "registri", name: "Tutti i registri", desc: "tira al momento giusto tutti i registri di una giornata, a Normale o Difficile" },
+      { id: "autore", name: "Rotolo d'autore", desc: "porta al giardino un rotolo forato da te e raccogli almeno metà dei soldi della piazza" },
+    ],
     "cucu-best-": [   // cucu
       { id: "matto", name: "Passa il Matto", desc: "dai il Matto a un vicino e chiudi la mano senza perdere noci" },
       { id: "intere", name: "Noci intere", desc: "vinci un tavolo senza perdere nemmeno una noce" },
