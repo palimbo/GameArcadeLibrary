@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "corriera-best-": [   // la-corriera-delle-sei
+      { id: "cima", name: "Tutti al capolinea", desc: "porta fino in fondo tutte e cinque le storie di una settimana" },
+      { id: "velluto", name: "Guida di velluto", desc: "una settimana intera di fermate dolci, frenando sempre tu" },
+      { id: "memoria", name: "Memoria da autista", desc: "ricorda tutti i dettagli che servono in una settimana, almeno tre" },
+    ],
     "identikit-best-": [   // l-identikit
       { id: "ritratto", name: "Ritratto parlante", desc: "a Normale o Difficile, un disegno senza neanche un errore e la persona giusta al primo colpo" },
       { id: "orecchio", name: "Orecchio fino", desc: "capisci gli inghippi di tutti i testimoni con una domanda avanzata, e riconosci la persona al primo colpo" },

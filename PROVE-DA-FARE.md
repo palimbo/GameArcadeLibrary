@@ -484,6 +484,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La difficoltà è giusta? Difficile è severo: un tentativo solo su dodici persone
 - [ ] «Disegna chi vuoi» diverte anche senza punti?
 
+## Gioco nuovo: La Corriera delle Sei
+
+- [ ] Quanto dura davvero una settimana? La stima è un quarto d'ora
+- [ ] Sul telefono frenare tenendo premuto viene bene, o è meglio lasciare che freni da sola?
+- [ ] I testi si leggono alla velocità giusta?
+- [ ] Si capisce che chi siede vicino a chi cambia le storie?
+- [ ] Uscendo a metà settimana e tornando, «Continua» riparte dalla sera giusta?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

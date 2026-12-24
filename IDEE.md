@@ -14,7 +14,6 @@ Quattro idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blen
 - **Il Trenino Conta**: carichi sui vagoni due mele, tre anatre, cinque palloni. Il treno parte solo col numero giusto e li conta con te a ogni galleria.
 
 ### 📖 Storie
-- **La Corriera delle Sei**: guidi l'ultima corriera della sera. I passeggeri chiacchierano, tu scegli che cosa rispondere, e le loro storie si intrecciano fermata dopo fermata.
 - **Pronto, Radio Paese**: conduci una trasmissione notturna. Arrivano telefonate, dai consigli, scegli i dischi, e il giorno dopo vedi che cosa è cambiato in paese.
 - **Il Diario Strappato**: pagine di un vecchio diario da rimettere in ordine. A seconda di dove le metti la storia cambia, ma una sola versione torna.
 
@@ -113,3 +112,4 @@ Quattro idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blen
 - *Colora la Fattoria* (Bambini piccoli e Crea, diciotto pagine da colorare che si animano coi colori scelti)
 - *Il Fantasma Timido* (Brividi e Strategia, il fantasma sei tu e mandi via gli scocciatori facendo cigolare la casa)
 - *L'Identikit* (Gialli e Rompicapo, ascolti i testimoni, capisci come sbaglia ognuno e disegni il volto)
+- *La Corriera delle Sei* (Storie e Relax, guidi l'ultima corriera della sera e le storie dei passeggeri s'intrecciano)
