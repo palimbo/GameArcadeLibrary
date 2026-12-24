@@ -16,13 +16,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 
 ## Idee per le categorie che hanno pochi giochi
 
-### 🃏 Giochi da tavolo e Carte
-- **Tressette**: il gioco di carte italiano a coppie, contro il computer, con il compagno che «parla» (busso, volo, striscio).
-
-### 👥 Sfide a due
-- **Braccio di Ferro**: due dita sullo stesso schermo, chi tocca più in fretta e a ritmo spinge il braccio dall'altra parte.
-- **Battaglia di Cuscini**: due bambini sul letto, ognuno dalla sua metà del telefono. Colpisci, schiva e non cadere dal materasso.
-
 ### 🎨 Crea, 🌱 Relax e 📚 Impara
 - **Fumetto in Quattro Vignette**: scegli personaggi, sfondi e nuvolette e componi una piccola storia. Le storie finiscono in un album.
 - **Lanterne sul Fiume**: decori lanterne di carta e le lasci andare sul fiume al tramonto. Si fermano nelle anse e illuminano il paese.
@@ -66,3 +59,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *La Banda del Paese* (Ritmo, tre strumenti in processione seguendo il maestro)
 - *Cucù* (Carte e Giochi da tavolo, il gioco d'osteria con una carta a testa)
 - *L'Organetto di Barberia* (Ritmo e Crea, la manovella da girare e i rotoli da forare)
+- *Braccio di Ferro* (Sfide a due, spingi a ritmo, reggi e strappa; e il torneo della sagra)
+- *Tressette* (Carte e Giochi da tavolo, in quattro a coppie, con busso, striscio e volo)
+- *Battaglia di Cuscini* (Sfide a due, il pigiama party sul lettone che rimbalza)

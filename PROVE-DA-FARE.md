@@ -373,6 +373,35 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Le ombre dei prodotti in volo si vedono bene e la lista si legge mentre corri?
 - [ ] I trofei (1.500 / 2.400 / 3.100) sono giusti?
 
+## Gioco nuovo: Braccio di Ferro
+
+- [ ] In due col telefono sul tavolo: ognuno arriva comodo alla sua metà? Il telefono sta fermo?
+- [ ] Spingere, reggere e strappare si capiscono con la prova guidata?
+- [ ] Il ritmo di mezzo secondo viene naturale col dito?
+- [ ] I gesti degli avversari si vedono in tempo? Le finte di Iride sono giuste o irritanti?
+- [ ] Difficile è troppo severo? Il giocatore simulato bravo vince in media 4,6 incontri su 7.
+- [ ] Il vantaggio per il più piccolo rende la sfida giusta fra un adulto e un bambino?
+- [ ] Sul telefono è fluido? E i suoni vanno bene?
+
+## Gioco nuovo: Tressette
+
+- [ ] Le regole sono quelle che usate voi? (giro verso destra, a 21, accuse spente, busso, striscio e volo)
+- [ ] Il compagno gioca in modo sensato e risponde bene al busso?
+- [ ] I suoi commenti a fine mano sono utili o noiosi?
+- [ ] Le carte si leggono bene sul telefono, in verticale e in orizzontale?
+- [ ] Una partita a 21 dura il giusto? La stima è di 4-6 minuti.
+- [ ] L'oro (1.650 a Difficile) è troppo duro per una persona?
+- [ ] I suoni vanno bene?
+
+## Gioco nuovo: Battaglia di Cuscini
+
+- [ ] In due sullo stesso telefono: ognuno capisce subito qual è il suo bambino e la sua metà?
+- [ ] Trascinare, tenere premuto e toccare si distinguono bene col dito, anche nella fretta?
+- [ ] La nonna in corridoio diverte? Si fa in tempo a fermarsi?
+- [ ] Facile è troppo facile? Ripetere sempre la stessa mossa lì vince quasi sempre.
+- [ ] Un bambino riesce a giocare da solo dopo la prova guidata?
+- [ ] I suoni (tonfi, molle, risatine) sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
