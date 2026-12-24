@@ -344,6 +344,16 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] I versi (cucù, miao, botto) piacciono?
 - [ ] Ricaricare la pagina a metà serata: la partita riprende da lì e il record resta?
 
+## Gioco nuovo: L'Organetto di Barberia
+
+- [ ] Ascoltare i rotoli: l'organetto suona bene? Il gemito quando si gira piano è buffo o dà fastidio?
+- [ ] Ascoltare se qualche rotolo ricorda troppo una melodia famosa.
+- [ ] Girare col dito per cinque piazze stanca il polso?
+- [ ] Il passo giusto si capisce guardando chi balla e l'oca, senza la lucciola?
+- [ ] Sul telefono la carta e la gente scorrono fluide?
+- [ ] I trofei (6.000 / 10.000 / 13.000) sono troppo severi? Le mani simulate sono un'ipotesi.
+- [ ] Laboratorio: forare una melodia, salvarla e portarla al giardino è facile?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
