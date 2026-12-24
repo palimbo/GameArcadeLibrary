@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "lanterne-best-": [   // lanterne-sul-fiume
+      { id: "mano", name: "Per mano", desc: "accendi un posto con due lanterne che si sono unite sull'acqua" },
+      { id: "carezza", name: "Una carezza all'acqua", desc: "porta a destinazione tre biglietti di fila con non più di un'onda ciascuno" },
+      { id: "paese", name: "Nessuna finestra buia", desc: "accendi tutto il paese in una serata a Normale o Difficile" },
+    ],
     "pentagramma-best-": [   // note-sul-pentagramma
       { id: "filo", name: "Tutto d'un filo", desc: "suona un brano intero a tempo senza sbagliare una nota" },
       { id: "equilibrio", name: "In equilibrio", desc: "dopo che il carillon si è fermato, riparti e chiudi una frase intera" },

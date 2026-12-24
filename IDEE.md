@@ -18,7 +18,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 
 ### 🎨 Crea, 🌱 Relax e 📚 Impara
 - **Fumetto in Quattro Vignette**: scegli personaggi, sfondi e nuvolette e componi una piccola storia. Le storie finiscono in un album.
-- **Lanterne sul Fiume**: decori lanterne di carta e le lasci andare sul fiume al tramonto. Si fermano nelle anse e illuminano il paese.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
@@ -62,3 +61,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *Battaglia di Cuscini* (Sfide a due, il pigiama party sul lettone che rimbalza)
 - *Pizze a Fette* (Impara e Rompicapo, le frazioni tagliando e servendo le pizze)
 - *Note sul Pentagramma* (Impara e Ritmo, leggere le note facendo ballare la ballerina del carillon)
+- *Lanterne sul Fiume* (Relax e Crea, decorare lanterne e guidarle con le onde fino al paese)

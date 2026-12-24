@@ -421,6 +421,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il tempo dello spettacolo lascia leggere in anticipo?
 - [ ] Il messaggio dopo un errore («4 gradini più in alto») si capisce al volo?
 
+## Gioco nuovo: Lanterne sul Fiume
+
+- [ ] Sul telefono vero è fluido? Dopo qualche secondo l'immagine diventa troppo sfocata?
+- [ ] Le onde rispondono bene al dito e si capisce da che parte spingono?
+- [ ] La corrente si legge guardando le righe chiare sull'acqua?
+- [ ] In orizzontale i posti lontani si riconoscono o sono troppo piccoli?
+- [ ] Disegnare la lanterna col dito è comodo?
+- [ ] Ascoltare musica, acqua e campanelle
+- [ ] L'immagine della serata si salva tenendo premuto?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
