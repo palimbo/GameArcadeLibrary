@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "secchiello-best-": [   // il-secchiello-delle-forme
+      { id: "fila", name: "Otto di fila", desc: "infila otto forme di fila al primo tentativo" },
+      { id: "solletico", name: "Il solletico", desc: "tocca tutti i pezzi di una costruzione finita" },
+      { id: "costruttore", name: "Piccolo costruttore", desc: "fai sei costruzioni diverse (anche in giorni diversi)" },
+    ],
     "lanterne-best-": [   // lanterne-sul-fiume
       { id: "mano", name: "Per mano", desc: "accendi un posto con due lanterne che si sono unite sull'acqua" },
       { id: "carezza", name: "Una carezza all'acqua", desc: "porta a destinazione tre biglietti di fila con non più di un'onda ciascuno" },

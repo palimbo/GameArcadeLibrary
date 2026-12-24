@@ -8,7 +8,6 @@ Le cinque idee per la scheda Telefonino con i modelli 3D fatti in Blender sono t
 
 ## In lavorazione
 
-- **Il Secchiello delle Forme**: infili cerchi, stelle e casette nel buco giusto, grandi e colorate, con un applauso a ogni forma.
 - **Colora la Fattoria**: pagine da colorare toccando, senza uscire dai bordi, con gli animali che si animano a colori finiti.
 - **Fumetto in Quattro Vignette**: scegli personaggi, sfondi e nuvolette e componi una piccola storia. Le storie finiscono in un album.
 
@@ -117,3 +116,4 @@ Le cinque idee per la scheda Telefonino con i modelli 3D fatti in Blender sono t
 - *Pizze a Fette* (Impara e Rompicapo, le frazioni tagliando e servendo le pizze)
 - *Note sul Pentagramma* (Impara e Ritmo, leggere le note facendo ballare la ballerina del carillon)
 - *Lanterne sul Fiume* (Relax e Crea, decorare lanterne e guidarle con le onde fino al paese)
+- *Il Secchiello delle Forme* (Bambini piccoli e Impara, le forme di legno che diventano costruzioni sulla spiaggia)

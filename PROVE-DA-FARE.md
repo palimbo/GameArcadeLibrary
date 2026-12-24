@@ -431,6 +431,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Ascoltare musica, acqua e campanelle
 - [ ] L'immagine della serata si salva tenendo premuto?
 
+## Gioco nuovo: Il Secchiello delle Forme
+
+- [ ] Farlo provare a un bambino di 2–3 anni: capisce il gesto senza spiegazioni?
+- [ ] A 4–5 anni Difficile è divertente o troppo facile?
+- [ ] Il palmo appoggiato sullo schermo dà fastidio?
+- [ ] Quanto dura un giro con un bambino vero?
+- [ ] La voce italiana del telefono dice bene i nomi delle forme?
+- [ ] I suoni sono dolci anche col volume su «Forte»?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
