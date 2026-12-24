@@ -1,10 +1,373 @@
-# Cinque idee per giochi da telefono, con i modelli 3D
+# Idee per giochi da telefono, con i modelli 3D
 
-Cinque giochi per la scheda Telefonino: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
-
-![Le cinque scene e i modelli](modelli-3d/anteprima.jpg)
+Dieci giochi per la scheda Telefonino: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
 Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto* e *Rodeo dei Carrelli*.
+
+## Le cinque idee nuove
+
+Ancora da fare: si sceglie da qui il prossimo gioco.
+
+![Le cinque scene nuove e i modelli](modelli-3d/anteprima-2.jpg)
+
+- **Via la Tovaglia!**: Con uno scatto del pollice sfili la tovaglia da una tavola già apparecchiata, senza far cadere niente.
+- **La Palla di Zia Berta**: Fai dondolare a tempo la palla d'acciaio di una gru per buttare giù vecchi edifici, senza toccare le cose da salvare.
+- **Il Dentista dei Draghi**: Strofini i denti a un drago gigante e togli la mano un attimo prima che starnutisca fuoco o richiuda la bocca.
+- **Il Divano non Passa**: Afferri un mobile enorme per un punto e lo trascini, facendolo ruotare, attraverso pianerottoli strettissimi.
+- **Etciù, Zenzero!**: Un elefantino raffreddato risale il bazar delle spezie a forza di starnuti: punti la proboscide e lui vola dalla parte opposta.
+
+## Via la Tovaglia!
+
+**Genere**: Abilità e fisica buffa: lo strappo secco · **id**: `via-la-tovaglia` · **modelli**: [modelli-3d/via-la-tovaglia](modelli-3d/via-la-tovaglia/)
+
+![Scena di Via la Tovaglia!](modelli-3d/via-la-tovaglia/scena.png)
+
+### Gancio
+Pranzo di nozze in giardino. Fosco, ex illusionista e ora tuttofare del ristorante, deve cambiare le tovaglie mentre le tavole sono già apparecchiate. Uno strappo del pollice, mezzo secondo al rallentatore, e brocche, zuppiere, candelabri e torta decidono se restare in piedi. Se va bene, inchino e applauso; se va male, il branzino finisce in testa allo zio della sposa.
+
+Nella raccolta «Trattoria di Corsa» ha le tovaglie solo come sfondo di un gestionale, «Piatti Roteanti» chiede di correre a rilanciare piatti che rallentano, e lo «strappo» di «Braccio di Ferro» e «Tiro alla Fune» è una mossa dentro una gara di forza. Nessun gioco ha lo strappo della tovaglia, né oggetti che restano fermi per inerzia: qui non si tiene in moto nulla, si toglie il terreno da sotto.
+
+### Come si gioca (verticale, un pollice)
+Lo schermo è diviso in due: la tavola con gli oggetti sta nei due terzi alti, il **lembo** della tovaglia pende nel terzo basso, dove arriva il pollice. Che cosa fa il dito dipende solo da dove parte.
+- **Strappo** (parte dal lembo): scorri di scatto verso il basso. Contano la velocità e la linea dritta, misurate sui primi 90 punti del gesto: basta uno scatto corto. Uno strappo lento trascina gli oggetti, uno storto li fa ruotare. Se il dito si muove piano per meno di 20 punti la tovaglia si tende soltanto, e lasciando non succede niente: non si strappa per sbaglio.
+- **Sistemare** (parte da un oggetto, prima dello strappo): trascinalo di poco, al massimo 2 spostamenti per tavola. Serve per toglierlo da una piega o per metterlo nella **fascia d'oro** sul bordo, dove vale doppio ma cade più facilmente. L'oggetto si solleva 50 punti sopra il dito, così si vede dove si posa.
+- **Salvataggio** (dopo lo strappo): per un secondo e mezzo gli oggetti instabili barcollano. Un tocco su quello che pende lo raddrizza, ma i salvataggi sono 2. L'area da toccare è larga almeno 56 punti e un arco rosso mostra da che parte sta cadendo.
+- **In orizzontale** la tavola diventa lunga e occupa tutta la larghezza, con il lembo lungo tutto il bordo basso. Il gesto è lo stesso, perché 90 punti bastano. Dietro c'è solo una striscia di giardino alta un quinto dello schermo.
+- **Tastiera**: frecce per scegliere e spostare un oggetto; Spazio tenuto premuto fa correre un cursore e si rilascia nella zona verde; dopo lo strappo le frecce scelgono l'oggetto e Spazio lo raddrizza.
+
+### Come si comportano gli oggetti
+Non serve una fisica completa. La tovaglia resta sotto un oggetto per un tempo pari alla stoffa da sfilare divisa per la velocità; in quel tempo l'attrito lo trascina di ½ × attrito × gravità × tempo². Ogni oggetto ha base, altezza e attrito: lo spostamento e la deviazione del gesto diventano un angolo iniziale, che poi oscilla e si smorza oppure supera il limite e cade. Un oggetto che cade può urtare il vicino.
+- **Piatto** e **zuppiera**: bassi e tranquilli. La zuppiera però schizza.
+- **Calice** e **bottiglia**: alti e nervosi.
+- **Candelabro**: pesante, ma se cade spegne la festa (−100).
+- **Torta a tre strati**: ogni strato oscilla per conto suo.
+- **Piramide di bicchieri**: vale molto, e un solo salvataggio la tiene tutta.
+- **Gatto addormentato**: non cade mai, ma se lo strappo è storto si sveglia e passeggia fra i calici durante i brividi.
+
+### Ciclo di una partita (circa 2 minuti)
+Una partita è fatta di **8 tavole**, da 10-15 secondi l'una. Per ogni tavola ci sono fino a 8 secondi per guardare e sistemare, con la candela dello sposo che si accorcia come orologio, ma si può strappare anche subito: chi lo fa entro 3 secondi prende il premio «Senza pensarci». Poi strappo, brividi e conto. L'inchino dura meno di un secondo, si salta con un tocco, e intanto la tavola dopo sta già entrando.
+
+Ogni tavola porta una novità: tovaglia bagnata che attrita di più, piega cucita che frena da un lato, doppia tovaglia da togliere con due strappi, tavola con una gamba corta, raffica di vento annunciata dai nastri. Con **3 disastri** (metà degli oggetti a terra) Fosco viene spedito a lavare i piatti e la partita finisce.
+
+### Punteggio
+- Oggetto in piedi: 50 punti; calice o bottiglia 80; candelabro 100; torta 200; piramide di bicchieri 250.
+- Oggetto nella fascia d'oro: ×2.
+- Strappo: *Secco!* +150, *Buono* +50, *Moscio* 0.
+- Tavola intatta: +300, più 100 per ogni tavola intatta di fila (fino a +500).
+- Salvataggio non usato: +40.
+- «Senza pensarci» (strappo entro 3 secondi): +100.
+- Gatto ancora addormentato: +150.
+- Oggetto rotto: non vale niente e va sul conto dei danni, che compare a fine partita in piatti e in lire.
+- Record in `tovaglia-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: strappo *Secco* da 900 punti al secondo, deviazione tollerata 25°, 3 salvataggi, 4-5 oggetti, niente tovaglie bagnate.
+- **Normale**: da 1200 punti al secondo, deviazione 16°, 2 salvataggi, 5-7 oggetti, una novità per tavola.
+- **Difficile**: da 1500 punti al secondo, deviazione 10°, 1 salvataggio, 7-9 oggetti, due novità insieme e gatto quasi sempre presente.
+
+Le velocità si misurano in punti del canvas, non in pixel del telefono, quindi lo stesso gesto vale su ogni schermo.
+
+### Progressione e imprese
+Le stelle guadagnate aprono quattro ricevimenti: Nozze in giardino, Battesimo sul lago (vento), Cena del sindaco (candelabri e cristalli), Pranzo di Natale in veranda (tovaglie doppie e panettone). Si collezionano le fantasie delle tovaglie: quadretti, limoni, pizzo, righe. Sono solo estetiche.
+
+Imprese possibili: «Nemmeno una goccia» (zuppiera ferma, senza schizzi), «Sonni tranquilli» (tre tavole col gatto senza svegliarlo), «Sul filo» (4 oggetti salvi nella fascia d'oro), «Mani in tasca» (tavola intatta senza salvataggi a Difficile), «Branzino volante» (il branzino in testa allo zio).
+
+### Perché diverte
+Il gesto dura un decimo di secondo e ha un esito enorme: silenzio, tremolio, applauso o disastro. Prima c'è una scelta piccola ma vera, cioè quanto rischiare con la fascia d'oro; dopo c'è un secondo e mezzo di panico in cui si può ancora fare qualcosa. Anche perdere fa ridere, e la tavola dopo arriva subito. A volume spento si capisce tutto dagli archi rossi, dalle oscillazioni e dagli invitati che si coprono gli occhi.
+
+### Direzione artistica 3D low-poly
+Vista a tre quarti dall'alto a 30°, con la tavola che riempie la larghezza. Luce fresca di fine mattina dall'alto a sinistra, filtrata dal glicine, con ombre lilla morbide sotto ogni oggetto: l'ombra che si stacca è il primo segnale che qualcosa pende. Gli oggetti sono renderizzati dritti e ruotati nel canvas attorno al bordo della base; solo quelli con un liquido o una fiamma hanno le pose inclinate. La tovaglia è una striscia di 6 fotogrammi (tesa, tirata, arricciata, a mezz'aria, via, a terra) in tinta neutra, con la fantasia messa sopra dal gioco. Flat shading, colori pieni, bordi chiari sugli oggetti per staccarli dalla stoffa.
+
+### Modelli 3D
+
+- **Fosco, l'ex illusionista**: Omino alto 1,8 unità e magro, testa grande a uovo (un quarto dell'altezza), carnagione #F0C6A0, naso a cuneo, baffi neri a punta larghi quanto la faccia #2F2A3A, capelli lisci con la riga. Gilet prugna #7B4B94 con 4 bottoni oro #E9C46A, camicia bianca #FBF7F0 con le maniche rimboccate, farfallino menta #6CC5A1, pantaloni #4A4458, grembiule corto lilla #CDB4DB, un mazzo di carte che spunta dalla tasca. Braccia separate dal corpo. Pose: pronto (mani sul lembo, ginocchia piegate), strappo (corpo all'indietro di 35°, braccia tese, baffi al vento), attesa (spalle alzate e un occhio chiuso), inchino con la tovaglia sul braccio, mani nei capelli, lavapiatti sconsolato con i guanti gialli #F6D55C (fine partita).
+- **Stoviglie e portate**: Grandi e leggibili, da 0,3 a 1 unità, 12-16 lati. Piatto #FBF7F0 con filo celeste #8EC5E8, diametro 0,7. Calice alto 0,7 con stelo sottile, vetro #DDF1F5 e vino #B5446E. Bottiglia 0,9 verde #4F8F6B con etichetta crema. Brocca panciuta celeste #8EC5E8. Zuppiera 0,8 × 0,5 con coperchio a pomello, rosa #F4B6C2, e minestra #F2A65A. Candelabro a tre bracci oro #E9C46A alto 1 con fiamme a goccia. Torta a tre strati (0,8, 0,6 e 0,4) panna #FFF3E6, fragole #E4576B e sposini in cima, con gli strati separati. Piramide di 6 bicchieri. Vassoio d'argento #D5DCE4 con branzino azzurro #7FA9C2 e limone. Pose: tutti dritti; brocca, calice, zuppiera e candelabro anche inclinati di 15° e 30° col liquido o la fiamma che si sposta; versione rotta in 4-5 cocci e una macchia piatta per ogni bevanda.
+- **Invitati e gatto**: Cinque invitati a mezzo busto dietro la tavola, corpo a campana di 0,9 e testa tonda: sposa con velo bianco #FBF7F0 e coroncina di glicine; sposo in celeste #8EC5E8; zio rotondo e calvo in giacca pesca #F6A98B con tovagliolo al collo; nonna con cappellino menta #6CC5A1; bambina con le trecce e l'abito giallo #F6D55C. Pose di ciascuno: tranquillo, si copre gli occhi, applaude (due fotogrammi). Lo zio anche col branzino in testa. Gatto grigio perla #B8B4C4 con pancia bianca, lungo 0,8: acciambellato (respiro in 6 fotogrammi), occhio aperto, cammina (6 fotogrammi), si stiracchia.
+- **Tavole e giardino delle nozze**: Tavolo tondo di 3 unità e tavolo lungo di 5 × 2 in legno chiaro #E3C9A8, con il piano separato dalle gambe e la fascia d'oro #E9C46A segnata sul bordo. Tovaglia come superficie suddivisa con pieghe, in 6 fasi di strappo, neutra #FBF7F0 con ombre lilla #CDB4DB; variante bagnata più scura e piega cucita in rilievo. Giardino: prato #A8D98A, pergola bianca con grappoli di glicine a coni rovesciati #B497D6, sedie bianche, lucine a sfera, nastri che si alzano per annunciare il vento, tavolo dei regali. Varianti di fondale: riva di lago azzurro #9BD3E0, salone con specchi e tende, veranda con neve e abete. Il fondale resta basso e poco contrastato.
+
+**Palette**: «Mattina di glicine», pastello, fresca e luminosa: panna #FBF7F0, glicine #B497D6, lilla ombra #CDB4DB, prugna #7B4B94, menta #6CC5A1, prato #A8D98A, celeste #8EC5E8, pesca #F6A98B, rosa #F4B6C2, oro #E9C46A, vino #B5446E, inchiostro #2F2A3A. Il rosso fragola #E4576B è riservato agli archi di pericolo e alle fragole.
+
+## La Palla di Zia Berta
+
+**Genere**: Demolizione a pendolo · **id**: `la-palla-di-zia-berta` · **modelli**: [modelli-3d/la-palla-di-zia-berta](modelli-3d/la-palla-di-zia-berta/)
+
+![Scena di La Palla di Zia Berta](modelli-3d/la-palla-di-zia-berta/scena.png)
+
+### Gancio
+Zia Berta ha ereditato una ditta di demolizioni e guida la gru in vestaglia a fiori. Il pollice fa dondolare la palla d'acciaio: un'oscillazione, due, tre, sempre più larga, e poi SBAM contro capannoni, silos e insegne pericolanti. In mezzo però ci sono cose che il cliente rivuole intere: una cuccia, un pianoforte, il nano da giardino del sindaco.
+
+Nella raccolta «Palazzo in Bilico» usa una gru, ma per impilare piani con un tocco a tempo; «Pendolo Matto» e «Il Ragno Tessitore» fanno dondolare il personaggio da un appiglio all'altro; «La Funivia» chiede di non far dondolare; «Mostro in Città» demolisce a pugni arrampicandosi. Qui si fa il contrario di tutti: si pompa l'oscillazione, la si accumula e la si scarica su un edificio che cede a pezzi.
+
+### Come si gioca (verticale, un pollice)
+Il braccio della gru sta in alto, l'edificio al centro e a destra, e in basso c'è una fascia alta 130 punti con il cruscotto: il pollice lavora lì e non copre né la palla né i muri.
+- **Dondola** (gesto principale): trascina a destra e a sinistra nella fascia, e il carrello sul braccio segue il dito. A tempo con la palla prende slancio, fuori tempo la smorza. Un'oscillazione completa dura circa 1,8 secondi; 3 spinte buone bastano per il colpo pieno. Una freccia sul cruscotto si illumina dal lato giusto quando conviene spingere.
+- **Scegli il piano**: tocca un punto dell'edificio e il cavo si allunga o si accorcia fino a quell'altezza in mezzo secondo. È un tocco sopra la fascia, quindi non si confonde col trascinamento.
+- **Sgancia**: pulsante rosso largo 72 punti sul lato della fascia. La palla parte lungo la sua traiettoria e rotola davvero. C'è **un solo sgancio per cantiere**; dopo 3 secondi ne arriva una di riserva più piccola, che dondola già.
+- La palla lascia un arco tratteggiato che mostra dove passerà la prossima oscillazione. La parte rossa vicino alla cabina avverte che si sta esagerando: se la palla torna sulla gru, la cabina fa un giro su se stessa, e per fermarla prima si trascina dal lato opposto.
+- **In orizzontale** gru a sinistra ed edificio largo a destra riempiono tutto il quadro; la fascia di comando scende a 80 punti, semitrasparente sul terreno, e il trascinamento vale su tutta la larghezza.
+- **Tastiera**: frecce destra e sinistra per il carrello, su e giù per il piano, Spazio per sganciare.
+
+### Come cede l'edificio
+L'edificio è una griglia di blocchi, al massimo 8 × 10. Ogni blocco ha resistenza e appoggi: il colpo toglie resistenza in base all'energia della palla e ne passa una parte ai vicini. Chi resta senza appoggi trema mezzo secondo, poi cade e danneggia ciò che ha sotto. Le regole sono poche e uguali per tutti.
+- **Mattone**: si crepa al primo colpo, cede al secondo.
+- **Vetro**: va giù con niente e fa punti in serie.
+- **Trave d'acciaio**: resiste, ma se cede si porta dietro tutto il piano.
+- **Serbatoio**: si buca e il getto d'acqua spinge i blocchi vicini.
+- **Insegna**: appesa a due bulloni, cade come una mannaia.
+- **Da salvare**: cuccia col bassotto, pianoforte, nano, statua. Hanno un contorno turchese che lampeggia quando un blocco sta per cadergli sopra. Il cane, se c'è pericolo, scappa sempre in tempo e la cuccia resta schiacciata.
+
+### Ciclo di una partita (circa 2 minuti e mezzo)
+Cinque cantieri da **25 secondi**, con una percentuale da abbattere scritta sul cartello. Raggiunta la quota il tempo continua, e si può scegliere: toccare «Fatto!» per incassare i secondi avanzati o insistere per il 100%, rischiando il pianoforte. Il passaggio al cantiere dopo dura un secondo e mezzo, con la polvere che fa da tendina, e la palla comincia già in movimento.
+
+I cantieri sono montati da moduli in ordine casuale. Dal terzo arriva una complicazione: vento che spinge la palla, un condominio abitato accanto da non sfiorare, piccioni che si posano su un muro pericolante e lo fanno crollare. Se la quota non è raggiunta si perde una delle **3 patenti** di Berta; finite quelle, fine partita.
+
+### Punteggio
+- Blocco abbattuto: 10 punti; vetro 5; trave 40; insegna o serbatoio 100.
+- Crollo a catena: da 5 blocchi insieme in su, ×2; da 10, ×3; da 20, ×5.
+- Quota raggiunta: +200; ogni punto percentuale in più +10; 100% +500.
+- Oggetto salvato: +150; tutti salvi: +200. Oggetto rotto: −150, e il cliente si fa sentire con un fumetto.
+- Secondo avanzato con «Fatto!»: +20.
+- Colpo dello sgancio: ×2 sui blocchi che butta giù.
+- Palla sulla gru: −50.
+- Record in `zberta-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: quota 50%, un oggetto da salvare, arco della palla mostrato per intero, freccia del ritmo sempre accesa.
+- **Normale**: quota 65%, due oggetti, arco a metà, vento dal terzo cantiere.
+- **Difficile**: quota 80%, tre oggetti messi sotto i muri, solo il primo tratto dell'arco, travi d'acciaio e condominio accanto.
+
+### Progressione e imprese
+Con i metri cubi abbattuti si aprono quattro zone: Periferia, Vecchio porto, Luna park dismesso e Fabbrica di gelati (coni di cemento e fragole giganti). Si collezionano le palle: liscia, a pois, gomitolo di lana che rimbalza, zucca di ghisa, disco a specchi. Ognuna cambia peso o rimbalzo di poco. Berta cambia vestaglia.
+
+Imprese possibili: «Un colpo solo» (quota raggiunta con una palla), «Musica intatta» (100% col pianoforte salvo), «Effetto piccione» (un piccione fa crollare l'ultimo muro), «Giro di giostra» (la gru fa due giri), «Venti in un botto» (crollo a catena da 20).
+
+### Perché diverte
+Prendere il ritmo del pendolo è piacevole già da solo, prima di colpire qualcosa. Poi arriva la ricompensa grossa: polvere, crepe, un capannone che resta su per un pelo e viene giù mezzo secondo dopo. La scelta fra smettere e insistere torna ogni 25 secondi, e l'errore classico, la palla che torna sulla gru, fa ridere. Senza audio parlano le crepe, il tremolio prima del crollo, il cartello con la percentuale e la freccia del ritmo.
+
+### Direzione artistica 3D low-poly
+Vista di lato, quasi ortogonale, con la telecamera appena rialzata di 10° per vedere lo spessore dei blocchi. Luce dura di primo pomeriggio da destra, polvere color ocra e ombre petrolio nette. I blocchi sono renderizzati uno per uno in tre stati e montati dal gioco; palla, catena e braccio sono pezzi separati ruotati nel canvas. Lo sfondo è una sagoma piatta e chiara a due strati, così le crepe si leggono. Al colpo forte la scena trema di 4 punti, disattivabile da chi ha chiesto meno movimento.
+
+### Modelli 3D
+
+- **Zia Berta e la gru**: Berta: robusta, alta 1,5 e larga 1, vestaglia corallo spento #E07A5F a fiori crema #F4F1DE, casco giallo #F2B705 sopra tre bigodini rosa #E8A0BF, occhialoni, stivali di gomma verde petrolio #2A6F77. Pose a mezzo busto in cabina: guida, si sporge in attesa, esulta a pugni alzati, si aggrappa al casco (gru che gira), mani in faccia (oggetto rotto). Gru: cabina cubica di 2 unità giallo cantiere #F2B705 con finestrone, base cingolata #3B4048 larga 3 con 5 ruote per lato, braccio a traliccio lungo 8 con carrello scorrevole, separati in base, cabina, braccio e carrello. Cabina in 8 direzioni per la giravolta.
+- **Palle, catena e detriti**: Palla principale: sfera da 80 facce, diametro 1,2, acciaio #6B7280 con ammaccature e riflesso #C4CBD4, occhiello in cima. Varianti con la stessa sagoma: pois crema su rosso, gomitolo #E8A0BF con filo che sporge, zucca di ghisa #C8602B, disco a specchi a faccette #DDE6EA, riserva piccola da 0,8. Rotazione in 12 fotogrammi per quando rotola. Catena: una maglia ovale #3B4048 da ripetere. Detriti: 6 cocci per materiale, tre nuvole di polvere ocra #E3C08B in 6 fotogrammi, scheggia di vetro, getto d'acqua #5FB3BF, scintille.
+- **Blocchi da abbattere e oggetti da salvare**: Blocchi di 1 × 1 × 1 in tre stati (intero, crepato, spezzato in due): mattone #B5533C con fughe #D9A184, cemento #A7A9A4 con ferri sporgenti, vetro #9FD3D6 con telaio, legno #A9784A, lamiera ondulata ruggine #C8602B, trave a doppia T #4B5563 lunga 3. Pezzi speciali: serbatoio a botte alto 2 con gambe, ciminiera di 4 sezioni a righe, insegna luminosa con una freccia e due bulloni, silo a cupola. Da salvare, circa 1 unità e bordo turchese #2EC4C6: cuccia #7FA650 col bassotto (affacciato, che scappa), pianoforte verticale #5A3A2E, nano da giardino con cappello #D64545, statua del sindaco #D9D4C5. Ognuno anche in versione schiacciata.
+- **Cantieri e fondali**: Terreno a lastre sabbia #D9B777 con erbacce, solchi e coni arancio, spesso 1; recinzione di assi, cartello con lo spazio per la percentuale, camioncino del cliente, condominio abitato di 3 piani crema con panni e una signora alla finestra (tranquilla, arrabbiata). Piccioni #8A8F98 in posa ferma e in volo in 4 fotogrammi. Fondali a due strati in sagoma chiara: periferia con tralicci, porto con gru e navi, luna park con ruota storta, fabbrica di gelati con un cono di cemento gigante. Cielo a tre bande da #BFE0DC a #F6E3B4.
+
+**Palette**: «Polvere di cantiere», secca e assolata: giallo cantiere #F2B705, ocra #D9B777, polvere #E3C08B, mattone #B5533C, ruggine #C8602B, cemento #A7A9A4, acciaio #6B7280, petrolio #2A6F77, cielo #BFE0DC, crema #F4F1DE, vestaglia #E07A5F, asfalto #3B4048. Il turchese acceso #2EC4C6 è riservato alle cose da salvare.
+
+## Il Dentista dei Draghi
+
+**Genere**: Pulizia tattile con rischio · **id**: `dentista-dei-draghi` · **modelli**: [modelli-3d/dentista-dei-draghi](modelli-3d/dentista-dei-draghi/)
+
+![Scena di Il Dentista dei Draghi](modelli-3d/dentista-dei-draghi/scena.png)
+
+### Gancio
+Il paziente è un drago grande come una chiesa, sdraiato a bocca aperta. La dottoressa Molaretti è alta come uno dei suoi canini e ha uno spazzolone, una pinza e molto coraggio. Strofini il tartaro, sfili un elmo incastrato fra due molari e intanto guardi le narici: se fumano, togli subito la mano.
+
+Nella raccolta i draghi sono nemici, eroi di piattaforme o cuccioli («Bolle di Drago», «Il Mazzo del Viandante», «Il Mio Cucciolo»). «Il Mio Cucciolo» e «Bolle e Pinne» hanno una passata di spugna, ma come cura tranquilla e senza rischio. «Bassa Marea» ha il pericolo di restare troppo a lungo, muovendo però un personaggio su una spiaggia; «La Soffitta della Zia» è un rompicapo sullo sguardo. Nessun gioco fa lavorare col dito dentro qualcosa che può chiudersi.
+
+### Come si gioca (verticale, un pollice)
+La bocca riempie i due terzi dello schermo. La punta dello strumento sta **70 punti sopra il dito**, e la fascia più bassa è occupata dal mento del drago, senza niente da leggere: anche per i denti di sotto il pollice resta fuori dalla scena. Lo strumento cambia da solo.
+- **Strofina** (gesto principale): tieni il dito e muovilo avanti e indietro su un dente. Il tartaro viene via dove passa lo spazzolone, il dente brilla quando è pulito al 90%.
+- **Alza il dito**: la mano esce dalla bocca all'istante. È l'unico modo di salvarsi ed è un movimento che viene naturale.
+- **Sfila**: se il dito parte da un oggetto incastrato entra in azione la pinza. Si tira nella direzione della freccia, con forza costante: gli strattoni irritano il drago. Finché si tira la pinza resta agganciata, quindi non si strofina per errore.
+- **Coccola il muso**: con la mano fuori, tocca il naso, sopra la bocca. Ogni carezza abbassa l'irritazione e accorcia il capriccio, così anche l'attesa è gioco.
+- **In orizzontale** la bocca si allarga a tutto lo schermo, con il muso tagliato in alto e la fila dei denti più lunga. Lo strumento sta in diagonale, 60 punti in alto e verso il centro, e l'ordine dei pazienti va in una colonna stretta.
+- **Tastiera**: frecce per muovere lo strumento, Spazio tenuto premuto per lavorare e rilasciato per uscire, C per la carezza.
+
+### Leggere il drago
+Ogni reazione ha un segnale visivo tutto suo, che dura da 0,6 a 1,4 secondi secondo la difficoltà. Compare lontano dal dito, nella metà alta, e in più il bordo dello schermo prende il colore del pericolo.
+- **Starnuto di fuoco**: le narici fumano e diventano arancioni.
+- **Morso**: la palpebra trema e la mandibola si alza di poco.
+- **Solletico**: la lingua si arriccia; non fa male ma sposta la mano e sporca un dente vicino.
+- **Sbadiglio**: la bocca si spalanca per 3 secondi, tutto sicuro e punti doppi. È il momento per i denti in fondo.
+- **Finta** (solo a Normale e Difficile): fuma una narice sola. Chi se ne accorge continua a lavorare e prende un premio.
+
+### Ciclo di una partita (circa 2 minuti)
+Tre pazienti da 40 secondi, scelti fra sei umori: Verdone assonnato, Violetta nervosa, Nonno Tizzone col dente d'oro, Glauco che soffre il solletico, e così via. Ognuno ha 6-8 denti da pulire e 1-2 oggetti da sfilare. Finiti i denti prima del tempo, si apre il **dente del giudizio** in fondo alla gola: vale molto e scompare a ogni chiusura della bocca. Il paziente dopo entra spingendo via il precedente, in un secondo.
+
+Chi non toglie la mano esce affumicato o viene sputato fuori, mai ferito. Al **terzo guaio** la visita finisce. A fine paziente il drago sorride e abbaglia lo studio.
+
+### Punteggio
+- Dente lucidato: 100 punti; dente in fondo 150; dente del giudizio 400.
+- **Tutto d'un fiato** (dente finito senza alzare il dito): ×2.
+- **Filo di fumo**: uscire negli ultimi 0,25 secondi del segnale vale +75 e fa salire di 1 il moltiplicatore, fino a ×5. Una scottatura lo riporta a ×1.
+- Finta riconosciuta: +60.
+- Oggetto sfilato: 200 punti; senza strattoni +100. Finisce sulla mensola dei ricordi.
+- Durante lo sbadiglio: ×2 su tutto.
+- Bocca intera pulita: +500, più 10 per ogni secondo rimasto.
+- Record in `dentdrago-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: segnali da 1,4 secondi, solo starnuto e sbadiglio per il primo paziente, 6 denti, nessuna finta.
+- **Normale**: segnali da 1 secondo, tutte le reazioni, una finta ogni tanto, 7 denti.
+- **Difficile**: segnali da 0,6 secondi, finte frequenti, due reazioni di fila, tartaro che ricresce sui denti lasciati a metà e, come ultimo paziente, un drago a due teste che si passano lo sbadiglio.
+
+### Progressione e imprese
+I pazienti contenti lasciano gemme, con cui si comprano spazzoloni: a setole morbide (irrita meno), doppio (più largo), da camino (veloce, ma fa solletico). La mensola raccoglie i 20 oggetti trovati fra i denti, e ogni drago ha la foto col sorriso prima e dopo.
+
+Imprese possibili: «Sorriso smagliante» (tre bocche intere), «A un pelo dal baffo» (cinque uscite sul filo di fumo di fila), «Cavaliere servito» (sfila un'armatura completa in una partita), «Non ci casco» (tre finte riconosciute), «Tutto d'un fiato» (un'intera arcata senza alzare il dito).
+
+### Perché diverte
+Mette insieme due piaceri che si tirano in direzioni opposte: pulire fino all'ultimo angolo e scappare in tempo. Il moltiplicatore premia chi resta un attimo di troppo, quindi ogni secondo è una piccola scommessa fatta con un dito che già sta sul vetro. I draghi si imparano come persone. A volume spento funziona intero, perché ogni avviso è una faccia.
+
+### Direzione artistica 3D low-poly
+Il muso è visto di fronte, leggermente dal basso, e riempie il quadro: lo studio-caverna si vede solo negli angoli, scuro e fuori dal centro. Luce verdazzurra dai cristalli alle spalle e una lampada da dentista calda che illumina i denti, il punto più chiaro della scena. Mascella, mandibola, lingua, palpebre e narici sono pezzi separati mossi dal gioco. Ogni dente ha due versioni sovrapposte, lucida e col tartaro, e il dito cancella la seconda con una maschera. Il segnale di pericolo cambia sempre anche forma, non solo colore: fumo, tremolio, ricciolo.
+
+### Modelli 3D
+
+- **Dottoressa Molaretti e strumenti**: Minuscola e tonda, alta 1 unità con testa grande 0,45, carnagione #C98F6B, casco da minatore ottone #D4A24C con lampadina, occhiali tondi, treccia bianca #EDE7DA, camice acquamarina #6FD6C6 con tasche, stivali #3A2E5C. Pose: al lavoro aggrappata al manico, spaventata coi capelli dritti, affumicata (tutta #2B2533 tranne gli occhi), sputata in volo a stella, trionfante sul canino. Strumenti lunghi 3 unità, renderizzati in 5 inclinazioni: spazzolone con manico #D4A24C e setole #F7F3E8, spazzolone doppio, scopino da camino, pinza a becco d'acciaio #B9C4CE aperta e chiusa, guanto per la carezza, schiuma a grappoli di sfere #E9FFFB.
+- **Tre draghi a pezzi**: Musi larghi 10 unità visti di fronte, in pezzi separati: cranio con muso, mandibola (aperta, socchiusa, chiusa), lingua #E8638C in 3 pose (piatta, arricciata, spinge), palpebre in 3 aperture, narici normali e accese #FF7A2F, gola #5B1F3F. Verdone: squame verde giada #3FA67A, ventre #BFE3A0, corna corte, palpebre pesanti. Violetta: viola #7A4FBF e magenta #C64FA8, muso stretto, creste a ventaglio, occhi grandi gialli #F5D547. Nonno Tizzone: rosso cupo #A83246, barba di muschio #8FB58A, sopracciglia folte, un dente d'oro. Espressioni: assonnato, irritato, sbadiglio, sorriso finale. Seconda testa di Violetta specchiata per il drago a due teste.
+- **Denti, tartaro e oggetti incastrati**: Tre denti: canino a cono curvo alto 1,8, incisivo a scalpello 1,2, molare a quattro cuspidi 1,4 × 1,2. Ognuno in versione lucida avorio #FFF8E1 con riflesso, versione coperta di tartaro verdastro #9A9B4E a scaglie, versione dorata #F2C14E. Dente del giudizio con piccolo gufo addormentato sopra. Oggetti da 0,8 a 1,6 unità, con la freccia di uscita aggiunta dal gioco: elmo #8FA3B5, scudo tondo con stemma a pera, ruota di carro #8A5A3C, stivale, alberello con radici, campana da mucca #D4A24C, ombrello, corazza e guanto di ferro. Pose: incastrato (metà nascosto), libero, sulla mensola.
+- **Studio nella caverna**: Cornice di roccia #241B3A a grandi facce attorno al muso, grappoli di cristalli acquamarina #4FD1C5 e ametista #9B6BDF che fanno luce, poltrona di pietra con poggiatesta, lampada da dentista su braccio snodato in ottone, catino grande come una piscina, diplomi storti, mensola dei ricordi, scala a pioli. Effetti: fumo dalle narici in 6 fotogrammi, fiammata in 8 (#FFE08A, #FF7A2F, #C93A3A), vapore, luccichio a stella del dente pulito, lampo del sorriso finale. Sala d'attesa per il menu, con tre draghi seduti che leggono il giornale.
+
+**Palette**: «Caverna di cristallo», notturna e gemmata: roccia #241B3A, viola notte #3A2E5C, acquamarina #4FD1C5, ametista #9B6BDF, giada #3FA67A, magenta #C64FA8, rosso cupo #A83246, lingua #E8638C, ottone #D4A24C, avorio #FFF8E1, tartaro #9A9B4E, giallo occhi #F5D547. L'arancio brace #FF7A2F è riservato al pericolo di fuoco.
+
+## Il Divano non Passa
+
+**Genere**: Rompicapo tattile di trasloco · **id**: `il-divano-non-passa` · **modelli**: [modelli-3d/il-divano-non-passa](modelli-3d/il-divano-non-passa/)
+
+![Scena di Il Divano non Passa](modelli-3d/il-divano-non-passa/scena.png)
+
+### Gancio
+Quinto piano senza ascensore, un divano rosso enorme e una tromba delle scale strettissima. Lo afferri in un punto e tiri: il resto gli va dietro, ruota, striscia sul muro e si incastra. Gino e Lungone sudano, i vicini si affacciano, e tu cerchi l'angolo magico che lo fa passare.
+
+Nella raccolta i più vicini sono «Ingorgo» (auto che vanno solo avanti e indietro in corsia), «Casse in Cantina» (casse spinte su una griglia), «Trattore in Retromarcia» (si guida un veicolo col rimorchio) e «Tangram» o «Puzzle a Incastro» (si riempie una sagoma). Nessuno ha un corpo rigido che ruota liberamente attorno al punto afferrato e deve attraversare un passaggio stretto.
+
+### Come si gioca (verticale, un pollice)
+Vista dall'alto: si entra dal basso e si esce in alto. Il segreto è che il dito **non deve stare sul mobile**.
+- **Tocca il mobile**: scegli dove afferrarlo. Lì compare la mano di Gino. Preso per uno spigolo il mobile ruota, preso al centro scorre dritto. Si può cambiare presa quando si vuole.
+- **Trascina** in qualunque punto dello schermo (gesto principale): la presa segue il movimento del dito, come su un tappetino. Si lavora comodi nella parte bassa e l'angolo critico resta sempre in vista. Alzando il dito il mobile si ferma dov'è, e si riprende da un altro punto. Un tocco è un tocco solo se dura meno di 0,2 secondi e non si sposta, quindi non si confonde col trascinamento.
+- **In piedi / Coricato**: pulsante largo in basso a destra. Il mobile cambia pianta in mezzo secondo: il divano da 2,2 × 0,9 metri diventa 0,9 × 0,9, ma in piedi traballa e cade se lo si muove di scatto. Se lo spazio non basta il pulsante è spento.
+- Dove il mobile tocca il muro si vedono la polvere d'intonaco e un segno chiaro; quanto manca al passaggio lo dice una tacca che passa da rossa a verde.
+- **In orizzontale** la pianta ruota di 90°: si entra da sinistra e si esce a destra, così il pianerottolo riempie tutto lo schermo senza bande laterali.
+- **Tastiera**: Tab cambia la presa fra sei punti, frecce per tirare, Spazio per mettere in piedi.
+
+### Mobili e fastidi
+- **Divano a due posti**: quello su cui si impara.
+- **Divano a elle**: gira gli angoli solo in un verso.
+- **Pianoforte a coda**: ha le rotelle e scivola con inerzia, va frenato.
+- **Materasso**: si piega se spinto forte contro il muro, poi torna dritto di colpo.
+- **Armadio**: l'anta si apre a tradimento e si richiude contro uno stipite.
+- **Lampada da terra**: lunghissima e leggera, passa solo di punta.
+- Sul percorso: vasi e ombrelliere da non rompere, tappeto che frena, porta di un vicino che si apre e regala spazio per pochi secondi, gatto che dorme nel mezzo e si sposta se ci si ferma vicino.
+
+### Ciclo di una partita (2-3 minuti)
+Cinque pianerottoli, da 20-35 secondi l'uno, un mobile diverso a ogni piano. Fra un piano e l'altro passa un secondo, con la scala che scorre. Sul terzo e sul quinto c'è una **scorciatoia** facoltativa, per esempio la cucina della signora Pina: più stretta, piena di soprammobili, ma dà un premio.
+
+La **pazienza del padrone di casa** è l'orologio di tutta la partita: scende da sola, un po' di più a ogni vaso rotto, e risale a ogni piano finito. Se per 12 secondi il mobile non fa progressi, un vicino si affaccia e indica con il dito il punto da afferrare: aiuta, e quel piano perde solo il premio «Senza consigli». Finita la pazienza, il divano resta sulle scale e la partita si chiude con la foto dell'incastro.
+
+I pianerottoli sono montati da moduli provati in anticipo con un programma che cerca il percorso: ogni combinazione di mobile e passaggio ha di sicuro una soluzione.
+
+### Punteggio
+- Piano completato: 300 punti.
+- Tempo: 10 punti per ogni secondo di anticipo sul tempo di riferimento, fino a +200.
+- Intonaco: +200 senza un graffio, meno 10 per ogni tratto graffiato (non scende sotto zero).
+- Soprammobile intero: +40; rotto: 0 e un po' di pazienza in meno.
+- Passaggio al millimetro (meno di 5 centimetri di gioco ai due lati): +100.
+- Scorciatoia: +250.
+- «Senza consigli»: +100.
+- Consegna al quinto piano: +1000, più 5 per ogni punto di pazienza rimasto.
+- Record in `divano-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: 35 centimetri di gioco nei passaggi, divano, materasso e lampada, un soprammobile per piano, tacca del passaggio sempre visibile.
+- **Normale**: 20 centimetri, tutti i mobili, porte dei vicini, scorciatoie.
+- **Difficile**: 10 centimetri, pianoforte e divano a elle più spesso, porte che si chiudono, gatto nel mezzo, niente tacca.
+
+### Progressione e imprese
+Le mance aprono quattro palazzi: Casa di ringhiera, Condominio anni Settanta, Torre medievale (scala a chiocciola) e Faro (tutto tondo). Ogni consegna riempie una stanza dell'appartamento nel menu, che si arreda da solo partita dopo partita. Si sblocca anche un trasloco del giorno, uguale per tutta la giornata.
+
+Imprese possibili: «Come nuovo» (cinque piani senza un graffio), «Permesso, signora Pina» (tutte le scorciatoie di una partita), «Pianissimo» (il pianoforte senza urti), «Il gatto dorme ancora», «Al millimetro» (tre passaggi al millimetro sullo stesso piano).
+
+### Perché diverte
+Si capisce in un secondo, perché tutti hanno litigato con un divano in un corridoio. Il piacere è fisico: lo struscio, il centimetro che manca, la rotazione che all'improvviso funziona e il mobile che scivola fuori. È un rompicapo che si pensa con la mano, senza mosse contate, e la foto dell'incastro finale fa venir voglia di riprovare. Senza audio bastano la polvere, i segni sul muro e le facce dei due traslocatori.
+
+### Direzione artistica 3D low-poly
+Vista dall'alto con telecamera quasi a piombo (80°), quanto basta per vedere un filo di fronte dei mobili e l'altezza dei muri, tagliati a un metro. Luce calda da lampadina sul pianerottolo e ombre corte color oliva. Il pavimento a graniglia è chiaro e tranquillo, i mobili sono l'unica cosa satura. Ogni mobile è un solo sprite per posa, ruotato dal gioco, con l'ombra a parte; la collisione usa un poligono semplice uguale alla sagoma. I due traslocatori sono pezzi separati, messi ai lati opposti del mobile.
+
+### Modelli 3D
+
+- **Gino e Lungone, i traslocatori**: Visti dall'alto a 80°, con testa, spalle e braccia ben leggibili. Gino: basso e largo, 1 unità di spalle, berretto senape #D9A21B, tuta ottanio #1F5F66, guanti crema. Lungone: alto e stretto, spalle 0,7, zucchetto mattone #B4452F, stessa tuta con le maniche corte, baffoni. Carnagioni #E8B48C e #8C5A3C. Pose per entrambi: tira all'indietro, spinge, cammina (4 fotogrammi), incastrato con le gambe in aria, si asciuga la fronte, esulta. Mano aperta separata da mettere sul punto di presa. Versione a figura intera di fronte per il menu, seduti sul divano a metà scala.
+- **Mobili da far passare**: In unità da un metro, ognuno coricato e in piedi, con l'ombra separata. Divano a due posti 2,2 × 0,9 rosso pomodoro #D13B2E, cuscini #E8604C e piedini in legno. Divano a elle 2,4 × 1,8 profondo 0,9, stesso rosso, trapuntato. Pianoforte a coda 1,5 × 2 nero caldo #2A2320 con tastiera avorio e tre rotelle. Materasso 2 × 1,4 a righe celeste #A9C7CF e crema, dritto e piegato a 30° e 60°. Armadio 1,8 × 0,7 noce #7A4B2A con anta separata a specchio. Lampada da terra lunga 2 con stelo ottone e paralume arancio #E98A2B. Rilievi marcati (cuciture, pomelli) perché si riconoscano dall'alto.
+- **Soprammobili, vicini e gatto**: Oggetti di 0,3-0,5 unità, interi e rotti: vaso ceramica #2F7F86 con felce, ombrelliera con tre ombrelli, bottiglie del latte, statuetta di airone, triciclo, quadretto che si storta. Vicini affacciati alla porta, visti dall'alto e di tre quarti: signora Pina (bigodini, grembiule a margherite), professore con pipa spenta, bambino col pallone, ognuno in posa curiosa, indica col dito, arrabbiata. Gatto rosso #D9772B lungo 0,6: dorme arrotolato, si stira, cammina in 6 fotogrammi. Zerbini di quattro colori.
+- **Pianerottoli modulari**: Moduli su griglia da un metro con muri tagliati ad altezza 1: corridoio dritto, gomito, strettoia con pilastro, atrio, ballatoio con ringhiera, scala a gradini #CFC4AE, scala a chiocciola a spicchi, cucina con tavolo e fornelli. Pavimento a graniglia crema #EFE6D2 con scaglie mattone e verdi; pareti pistacchio #B9C99A con zoccolo oliva #6E7B4A e bordo superiore chiaro #F7F1E3 per leggere il limite; porte color noce con targhetta, che si aprono come pezzo separato; tappeto a rombi. Varianti: ringhiera e piastrelle esagonali, pietra grigia per la torre, muri curvi bianchi e blu per il faro. Segni di graffio e nuvolette d'intonaco.
+
+**Palette**: «Condominio anni Settanta», domestica e calda: rosso divano #D13B2E, senape #D9A21B, arancio paralume #E98A2B, pistacchio #B9C99A, oliva #6E7B4A, ottanio #1F5F66, noce #7A4B2A, graniglia #EFE6D2, intonaco #F7F1E3, celeste spento #A9C7CF, mattone #B4452F, nero caldo #2A2320. Il rosso pieno appare solo sui mobili da spostare.
+
+## Etciù, Zenzero!
+
+**Genere**: Volo a rinculo: ogni starnuto è una spinta · **id**: `etciu-zenzero` · **modelli**: [modelli-3d/etciu-zenzero](modelli-3d/etciu-zenzero/)
+
+![Scena di Etciù, Zenzero!](modelli-3d/etciu-zenzero/scena.png)
+
+### Gancio
+Zenzero è un elefantino raffreddato che si è addormentato in fondo al bazar delle spezie. Un sacco di pepe si rovescia, e la nuvola comincia a salire. Lui non sa volare, però quando starnutisce parte come un razzo, all'indietro. Deve risalire tende, balconi e pile di cesti fino al terrazzo della nonna, che ha il brodo caldo: tu scegli da che parte soffia la proboscide, e lui finisce dalla parte opposta.
+
+Nella raccolta il movimento a rinculo non c'è. «Su per il Fagiolo» sale con rimbalzi automatici spostandosi solo di lato, «Polpo Ventosa» è una scalata a tocchi alternati, «Uomo Cannone» e «Fionda Cosmica» sono un tiro solo verso un bersaglio, «Aggancio Orbitale» ha spinta e inerzia ma con un motore, senza peso e senza salita. «Il Mercante di Spezie» ha in comune solo l'ambiente ed è un gioco di commercio.
+
+### Come si gioca (verticale, un pollice)
+C'è **un gesto solo**, e vale in qualunque punto dello schermo: il pollice può restare sempre in basso, lontano da Zenzero.
+- **Appoggia e trascina**: la proboscide punta nella direzione del trascinamento. Verso il basso si vola in su, verso destra si va a sinistra. Una linea di puntini mostra il primo tratto del volo.
+- **Tieni**: Zenzero inspira e si gonfia; le guance sono l'indicatore di forza. Il pieno arriva in 0,9 secondi.
+- **Lascia**: ETCIÙ, e si parte. Riportando il dito al punto di partenza si annulla.
+- **Troppa attesa**: dopo 1,6 secondi il naso lampeggia e lo starnuto parte da solo, storto fino a 35°.
+- **In volo** restano **2 starnuti**, segnati da due fazzoletti annodati alla coda. Si ricaricano toccando terra o annusando un barattolo di pepe rosa. Mentre si mira a mezz'aria il tempo rallenta a un terzo, per non più di un secondo.
+- **In orizzontale** il cortile del bazar si ingrandisce fino a 450 punti di larghezza e la telecamera guarda più avanti nella direzione della salita. Le due colonne laterali non sono sfondo vuoto: a sinistra l'altezza e la distanza del pepe, a destra starnuti e fazzoletti.
+- **Tastiera**: frecce per puntare la proboscide, Spazio tenuto premuto e rilasciato.
+
+### Lo starnuto fa due lavori
+Mentre ti spinge via, soffia su quello che ha davanti. Il colpo bello è quello che fa le due cose insieme.
+- **Tenda sgonfia**: soffiata si gonfia e per 4 secondi diventa un trampolino.
+- **Girandola**: gira e fa salire la piattaforma collegata.
+- **Pila di cesti**: crolla e apre un passaggio, spesso con frutta candita dentro.
+- **Mucchio di spezia**: curcuma, paprica o indaco esplodono in una nuvola colorata; attraversarla dà un effetto breve. Gialla: starnuto più forte. Rossa: terzo starnuto. Blu: caduta lenta.
+- **Scimmietta ladra**: ruba un fazzoletto; una soffiata glielo fa mollare.
+- **Mercante addormentato**: se lo soffi via il turbante si sveglia e tira un cuscino, che però è anche un ottimo appoggio.
+
+### Ciclo di una partita (1-3 minuti)
+La prima corte è alta 60 metri e si sale in circa 40 secondi; poi ne comincia un'altra più stretta, più ventosa e più ricca, montata da pezzi in ordine sempre diverso. La **nuvola di pepe** sale dal basso senza fermarsi mai e accelera: a ogni corte raggiunta rallenta per 5 secondi, il tempo di un respiro.
+
+Se il pepe raggiunge Zenzero gli parte una raffica di starnuti che lo spara in alto di 8 metri, tutto impolverato, e si perde uno dei **3 fazzoletti**. Durante la raffica il dito la può indirizzare, quindi non si resta a guardare. Finiti i fazzoletti, la nonna cala una corda e la partita finisce con il conto dei metri.
+
+### Punteggio
+- Altezza: 10 punti per metro.
+- Frutta candita: 25 punti; di fila senza toccare terra 25, 50, 75, fino a 200.
+- **Doppio lavoro** (uno starnuto che ti sposta e attiva qualcosa): 50 punti × il moltiplicatore, che sale di 1 ogni volta fino a ×6 e torna a ×1 se si tocca terra due volte senza farne un altro.
+- **A pieni polmoni**: starnuto lasciato fra 0,9 e 1,1 secondi, +30 e spinta del 10% in più.
+- Corte completata: +500, più 100 per ogni fazzoletto rimasto.
+- Sfiorare la nuvola e uscirne: +100.
+- Record in `etciu-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: 3 starnuti in volo, il pepe sale a 0,9 metri al secondo, puntini lunghi, starnuto automatico dopo 2,2 secondi, 4 fazzoletti.
+- **Normale**: 2 starnuti, 1,2 metri al secondo, puntini a metà, 1,6 secondi.
+- **Difficile**: 2 starnuti, 1,6 metri al secondo e accelera, puntini corti, 1,2 secondi, 2 fazzoletti, vento fra i tetti e scimmiette a coppie.
+
+### Progressione e imprese
+Le corti si aprono con i metri totali: Corte dei cesti, Corte dei tintori (stoffe stese e vasche), Corte delle lampade, Tetti sotto le stelle. La frutta candita compra sciarpe e berretti e fa conoscere tre compagni di viaggio, che siedono sulla schiena: il topolino (indica la frutta), l'upupa (caduta un po' più lenta) e la tartaruga (più peso, rimbalzi più bassi ma vento quasi nullo).
+
+Imprese possibili: «Salute!» (dieci starnuti a pieni polmoni di fila), «Piedi per aria» (30 metri senza toccare terra), «Due piccioni» (moltiplicatore a ×6), «Arcobaleno di spezie» (i tre effetti attivi insieme), «Brodo caldo» (arriva dalla nonna con tutti i fazzoletti).
+
+### Perché diverte
+Il comando si capisce al primo starnuto e si affina per settimane, perché ogni volta c'è da decidere due cose: dove voglio andare e che cosa ho alle spalle. Volare gonfi come palloncini, rimbalzare su una tenda e passare in una nuvola di curcuma è già una festa per gli occhi. Il pepe che sale mette fretta senza cattiveria. Guance, naso rosso e fazzoletti sulla coda dicono tutto anche a volume spento.
+
+### Direzione artistica 3D low-poly
+Vista di fronte su una corte alta e stretta, con la telecamera appena rialzata: le piattaforme mostrano un filo di piano e si distinguono dal fondo. Notte indaco e centinaia di lampade di vetro colorato; la luce viene da sotto le tende e scalda la pancia di Zenzero. Il fondo resta scuro e poco contrastato, mentre ciò su cui si può atterrare ha sempre un bordo zafferano chiaro. Zenzero è renderizzato in 5 gonfiori con la proboscide separata, che ruota nel canvas; il volo usa 8 inclinazioni. Le nuvole di spezia sono grappoli di sfere sfaccettate, colorate dal gioco partendo da una sola serie di fotogrammi.
+
+### Modelli 3D
+
+- **Zenzero l'elefantino**: Tondo come una teiera, 1,2 unità di altezza e 1,3 di larghezza, testa grande quasi quanto il corpo. Pelle grigio-azzurra #8FA8C8, pancia più chiara #C3D2E4, interno orecchie rosa #F2A7B5, naso rosso acceso in punta #F0523D, unghie crema. Sciarpa di lana zafferano #F6A821 a 3 segmenti e due fazzoletti a quadretti annodati alla coda. Proboscide separata in due pose (rilassata, puntata), con il perno alla base. Pose: seduto che tira su col naso, 5 gradi di gonfiore (guance e corpo da 1 a 1,4), starnuto con occhi strizzati e orecchie all'indietro, volo in 8 inclinazioni, atterraggio schiacciato, stordito con le orecchie sugli occhi, impolverato di pepe, felice con la tazza di brodo.
+- **Cose da soffiare**: Tenda a strisce larga 2,4 (magenta #D6336C e crema #FFF0D9, oppure turchese #1FA6A0 e crema) sgonfia, gonfia e in due fasi intermedie. Girandola a 6 pale di carta di diametro 1 con piattaforma di legno e corda. Cesto di vimini #C68B4E da 0,7, pila di 3 e pezzi sparsi. Mucchio di spezia a cono da 0,8 su piatto d'ottone: curcuma #F9C22E, paprica #E4461F, indaco #3F51B5. Barattolo di pepe rosa #F28AA5. Frutta candita da 0,35, lucida e chiara: arancia a spicchio, ciliegia, dattero, stella di cedro. Nuvola di starnuto in 6 fotogrammi e nuvola di spezia in 8, neutre da colorare. Fronte della nuvola di pepe: striscia ripetibile di grumi #4A3B45 con puntini #8C7A80.
+- **Abitanti del bazar**: Corpi semplici a campana, teste tonde. Nonna elefante: 1,8 unità, scialle prugna #7A2E65, occhialini, mestolo e pentola; pose: affacciata, saluta, cala la corda, abbraccio. Scimmietta ladra: 0,6, pelo nocciola #9C6238, gilet turchese; appesa, corre col fazzoletto, sorpresa. Mercante tondo con turbante zafferano largo quanto le spalle: dorme sul tappeto (respiro), si sveglia, tira il cuscino. Tessitrice al balcone con rocchetti. Compagni di viaggio da 0,3: topolino, upupa con cresta arancio, tartaruga; ognuno seduto e in volo con le zampe aperte. Nessun volto caricaturale: espressioni buffe ma gentili, visi di colori diversi.
+- **Corti del bazar**: Moduli larghi 9 unità e alti 8, con pareti ad archi terracotta scuro #6B2D3C e nicchie indaco. Pezzi di appoggio con bordo chiaro #FFD98A: balcone in legno traforato, mensola di vasi, cassa, tappeto teso fra due corde, tettoia di canne, cupoletta. Lampade di vetro sfaccettato pendenti in quattro colori, spente e accese; corde con stoffe tinte; vasche dei tintori viste di lato; scale a pioli decorative più scure. Terrazzo della nonna con pentola fumante, cuscini e tappeto. Tetti con cupole blu e luna a falce. Sfondo a due strati: finestre lontane accese e cielo #1B1464 con stelle.
+
+**Palette**: «Notte di spezie», satura e festosa: indaco cielo #1B1464, blu lampada #3F51B5, prugna #7A2E65, terracotta scuro #6B2D3C, magenta #D6336C, zafferano #F6A821, curcuma #F9C22E, paprica #E4461F, turchese #1FA6A0, crema #FFF0D9, vimini #C68B4E, Zenzero #8FA8C8. Il bordo #FFD98A segna sempre dove si può atterrare.
+
+## Le prime cinque, già diventate giochi
+
+![Le prime cinque scene e i modelli](modelli-3d/anteprima.jpg)
 
 ## Rimbalzello sul Lago
 
