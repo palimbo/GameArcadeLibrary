@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "zberta-best-": [   // la-palla-di-zia-berta
+      { id: "musica", name: "Musica intatta", desc: "butta giù il 100% di un cantiere col pianoforte ancora intero" },
+      { id: "giostra", name: "Giro di giostra", desc: "fai fare alla gru due giri completi, con la palla che le torna addosso a tutta velocità" },
+      { id: "venti", name: "Venti in un botto", desc: "fai un crollo a catena da 20 blocchi" },
+    ],
     "diariostrappato-best-": [   // il-diario-strappato
       { id: "primo", name: "Cucito e basta", desc: "in una serata, rilega un diario medio o lungo al primo colpo, senza aiuti e senza fili rossi" },
       { id: "bugie", name: "Bugie ben raccontate", desc: "leggi con «Rileggi» cinque versioni che non tornano in una sola serata" },
