@@ -45,7 +45,6 @@ Quattro idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blen
 - **La Bottega delle Maschere**: cartapesta, colori, piume e nastri per il carnevale. Poi la maschera sfila in piazza.
 
 ### 🔎 Gialli e misteri
-- **L'Identikit**: ascolti i testimoni e componi il volto. Ognuno sbaglia a modo suo, chi era lontano, chi non distingue i colori, e bisogna capire a chi credere e su che cosa.
 - **Il Falsario**: confronti calligrafie, carta, inchiostri e timbri per scoprire quale documento è falso, e poi chi l'ha fatto.
 
 ### ⏳ Idle e gestione
@@ -113,3 +112,4 @@ Quattro idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blen
 - *Fumetto in Quattro Vignette* (Crea e Rompicapo, le strisce su commissione dove ogni vignetta cambia le altre, e il tavolo da disegno)
 - *Colora la Fattoria* (Bambini piccoli e Crea, diciotto pagine da colorare che si animano coi colori scelti)
 - *Il Fantasma Timido* (Brividi e Strategia, il fantasma sei tu e mandi via gli scocciatori facendo cigolare la casa)
+- *L'Identikit* (Gialli e Rompicapo, ascolti i testimoni, capisci come sbaglia ognuno e disegni il volto)

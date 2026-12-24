@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "identikit-best-": [   // l-identikit
+      { id: "ritratto", name: "Ritratto parlante", desc: "a Normale o Difficile, un disegno senza neanche un errore e la persona giusta al primo colpo" },
+      { id: "orecchio", name: "Orecchio fino", desc: "capisci gli inghippi di tutti i testimoni con una domanda avanzata, e riconosci la persona al primo colpo" },
+      { id: "archivio", name: "Archivio chiuso", desc: "trova la persona giusta in tutti e cinque i casi di una partita" },
+    ],
     "tovaglia-best-": [   // via-la-tovaglia
       { id: "filo", name: "Sul filo dell'oro", desc: "salva 4 oggetti nella fascia d'oro in una sola tavola (a Normale o Difficile)" },
       { id: "sonni", name: "Sonni tranquilli", desc: "tre tavole col gatto senza svegliarlo, nella stessa partita" },

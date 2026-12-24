@@ -476,6 +476,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] I trofei (5.000 / 8.500 / 11.500) sono giusti?
 - [ ] Fruscio, tintinnii, piatti rotti e applausi vanno bene? L'audio nessuno l'ha ancora sentito.
 
+## Gioco nuovo: L'Identikit
+
+- [ ] Il caso di prova basta a capire come si gioca?
+- [ ] Sul telefono in verticale i pezzi del cassetto si distinguono e si toccano bene?
+- [ ] I 18 modi di sbagliare si capiscono, o qualcuno sembra ingiusto?
+- [ ] La difficoltà è giusta? Difficile è severo: un tentativo solo su dodici persone
+- [ ] «Disegna chi vuoi» diverte anche senza punti?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
