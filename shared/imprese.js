@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cinemacarta-best-": [   // il-cinema-di-carta
+      { id: "mano", name: "Tutto a mano", desc: "consegna un corto da almeno 85 su 100 senza usare ritagli" },
+      { id: "prima", name: "Buona la prima", desc: "nella stessa stagione, tre corti da almeno 90 su 100 alla prima proiezione" },
+      { id: "lungo", name: "Lungometraggio", desc: "proietta un blocchetto libero con almeno 12 fogli tutti diversi" },
+    ],
     "zberta-best-": [   // la-palla-di-zia-berta
       { id: "musica", name: "Musica intatta", desc: "butta giù il 100% di un cantiere col pianoforte ancora intero" },
       { id: "giostra", name: "Giro di giostra", desc: "fai fare alla gru due giri completi, con la palla che le torna addosso a tutta velocità" },

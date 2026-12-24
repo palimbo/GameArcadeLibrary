@@ -35,7 +35,6 @@ Due idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - **Il Bonsai**: poti, pieghi col filo e aspetti. L'albero ricorda ogni taglio e invecchia bene.
 
 ### 🎨 Crea e disegna
-- **Il Cinema di Carta**: disegni pochi fogli, li sfogli col pollice e diventano un cartone animato, con l'ombra del foglio prima per aiutarti.
 - **Il Telaio**: scegli i fili e l'ordine dei pedali, e il tessuto nasce riga per riga. I clienti chiedono sciarpe, tappeti e tovaglie.
 - **La Bottega delle Maschere**: cartapesta, colori, piume e nastri per il carnevale. Poi la maschera sfila in piazza.
 
@@ -109,3 +108,4 @@ Due idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - *Pronto, Radio Paese* (Storie e Relax, sei notti alla radio di un paese: chi passare, che cosa dire, in onda o fuori onda)
 - *Il Formicaio* (Idle e Simulazione, scavi un nido in sezione e la sua forma decide come sta la colonia, fino al volo nuziale)
 - *Il Diario Strappato* (Storie e Rompicapo, pagine staccate da rimettere in ordine, e la storia cambia a seconda di dove le metti)
+- *Il Cinema di Carta* (Crea e Relax, pochi fogli disegnati o ritagliati che si sfogliano col pollice e diventano un cartone animato)

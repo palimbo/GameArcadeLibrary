@@ -567,6 +567,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Trascinare le pagine col dito e usare «infila»: viene naturale, dritto e girato?
 - [ ] Ascoltare suoni e musica: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: Il Cinema di Carta
+
+- [ ] Sfogliare i fogli col pollice sul telefono: è naturale e viene voglia di rifarlo?
+- [ ] Disegnare col dito: il tratto segue bene, anche andando svelti? I pulsanti sono abbastanza grandi?
+- [ ] La proiezione in sala è fluida, o scatta?
+- [ ] Una stagione di cinque corti dura 8-12 minuti? Le richieste si capiscono?
+- [ ] I consigli dopo la proiezione aiutano davvero a correggere?
+- [ ] Salvare e condividere la GIF, dalla Sala Giochi sul telefono.
+- [ ] Ascoltare la musica del cinema e il rumore della carta: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
