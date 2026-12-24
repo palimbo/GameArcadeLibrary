@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "fumetto-best-": [   // fumetto-in-quattro-vignette
+      { id: "primabuona", name: "Buona la prima", desc: "a Normale o Difficile, tutte e sei le strisce giuste alla prima consegna e senza aiuti" },
+      { id: "taccuino", name: "Taccuino pieno", desc: "scopri tutte le 25 regole del quartiere" },
+      { id: "album", name: "Autore da edicola", desc: "metti cinque strisce nell'album" },
+    ],
     "secchiello-best-": [   // il-secchiello-delle-forme
       { id: "fila", name: "Otto di fila", desc: "infila otto forme di fila al primo tentativo" },
       { id: "solletico", name: "Il solletico", desc: "tocca tutti i pezzi di una costruzione finita" },

@@ -440,6 +440,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La voce italiana del telefono dice bene i nomi delle forme?
 - [ ] I suoni sono dolci anche col volume su «Forte»?
 
+## Gioco nuovo: Fumetto in Quattro Vignette
+
+- [ ] Scrivere nelle nuvolette con la tastiera vera di un iPhone e di un Android: la vignetta resta visibile?
+- [ ] La prova guidata basta a capire che ogni vignetta cambia quelle dopo?
+- [ ] Quanto dura una partita di sei strisce? (stima: 6–8 minuti, 12–15 per chi comincia)
+- [ ] Le commissioni più difficili sono divertenti o troppo intricate?
+- [ ] Il tavolo da disegno è comodo col dito?
+- [ ] Le battute fanno sorridere?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
