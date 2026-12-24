@@ -14,6 +14,26 @@
       { id: "giostra", name: "Giro di giostra", desc: "fai fare alla gru due giri completi, con la palla che le torna addosso a tutta velocità" },
       { id: "venti", name: "Venti in un botto", desc: "fai un crollo a catena da 20 blocchi" },
     ],
+    "diariostrappato-best-": [   // il-diario-strappato
+      { id: "primo", name: "Cucito e basta", desc: "in una serata, rilega un diario medio o lungo al primo colpo, senza aiuti e senza fili rossi" },
+      { id: "bugie", name: "Bugie ben raccontate", desc: "leggi con «Rileggi» cinque versioni che non tornano in una sola serata" },
+      { id: "sola", name: "Abelarda può dormire", desc: "finisci la serata senza chiedere aiuti e senza farti rilegare un diario" },
+    ],
+    "formicaio-best-": [   // il-formicaio
+      { id: "asciutto", name: "Al riparo dalla pioggia", desc: "passa un temporale con le porte aperte e almeno cinque camere, senza che se ne allaghi nessuna" },
+      { id: "vetrina", name: "Tesori del giardino", desc: "trova quattro cose sepolte in una sola annata" },
+      { id: "volo", name: "Un cielo di ali", desc: "fai partire almeno dodici alate la sera del volo" },
+    ],
+    "radiopaese-best-": [   // pronto-radio-paese
+      { id: "tutti", name: "Cinque su cinque", desc: "porta a buon fine tutte e cinque le storie di una settimana" },
+      { id: "memoria", name: "Orecchio di paese", desc: "ricorda tutti i dettagli che servono in una settimana, almeno due" },
+      { id: "acqua", name: "Acqua in bocca", desc: "rispetta per una settimana intera chi vuole la diretta e chi no, almeno sei volte" },
+    ],
+    "rigattiere-best-": [   // il-rigattiere
+      { id: "storie", name: "Quattro storie, una settimana", desc: "a Normale o Difficile, porta a termine tutte e quattro le storie della settimana" },
+      { id: "mani", name: "Mani d'oro", desc: "fai sedici restauri perfetti in una stagione, senza togliere patina" },
+      { id: "sincero", name: "Pane al pane", desc: "in una stagione vendi tre imitazioni dicendo che lo sono, senza mai una bugia" },
+    ],
     "etciu-best-": [   // etciu-zenzero
       { id: "piedi-per-aria", name: "Piedi per aria", desc: "sali di 30 metri senza toccare terra (rimbalzare sulle tende gonfie è permesso)" },
       { id: "due-piccioni", name: "Due piccioni", desc: "porta il moltiplicatore del doppio lavoro a ×6" },

@@ -533,6 +533,40 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Girando il telefono a metà cantiere si riprende senza problemi?
 - [ ] Botti, crolli, catena e musichette vanno bene? L'audio nessuno l'ha ancora sentito.
 
+## Gioco nuovo: Il Rigattiere
+
+- [ ] Giocare una stagione intera sul telefono, dritto e girato: dura davvero 8–12 minuti? La prima giornata guidata basta per capire?
+- [ ] I nove lavori al banco col dito: sono piacevoli? L'attrezzo si vede bene sopra il dito? Quale stanca?
+- [ ] Gli indizi con la lente: si impara a distinguere un autentico da un'imitazione, o si tira a indovinare?
+- [ ] Ascoltare suoni e musica: nessuno li ha ancora sentiti davvero.
+- [ ] I punti per una bugia sono −100: mentire conviene ancora troppo?
+
+## Gioco nuovo: Pronto, Radio Paese
+
+- [ ] Giocare una settimana intera sul telefono: quanto dura davvero (stima 15–19 minuti)? È troppo?
+- [ ] Ascoltare i 24 motivi dei dischi e i rumori di fondo: nessuno li ha ancora sentiti davvero. Qualcuno assomiglia a una canzone vera?
+- [ ] La scelta «in onda / fuori onda»: si capisce da come parla chi chiama?
+- [ ] A Difficile gli appunti presi di fretta bastano per ricordare i dettagli?
+- [ ] Rigiocarla una seconda settimana: le storie sembrano abbastanza diverse?
+
+## Gioco nuovo: Il Formicaio
+
+- [ ] Giocare un'annata intera sul telefono, dritto e girato: dura circa dieci minuti? La guida di quattro gesti basta?
+- [ ] Con centinaia di formiche il telefono resta fluido e non scalda?
+- [ ] Tracciare gallerie col dito, e spostarsi e ingrandire con due dita: viene naturale?
+- [ ] Le stagioni avanzate: si capisce ancora che cosa succede nelle gallerie affollate?
+- [ ] Formicaio libero: lasciarlo una notte e vedere se il resoconto al ritorno torna.
+- [ ] Ascoltare i suoni: nessuno li ha ancora sentiti davvero.
+
+## Gioco nuovo: Il Diario Strappato
+
+- [ ] Giocare una serata intera sul telefono: i tre diari durano 10-12 minuti? È troppo da leggere?
+- [ ] La scrittura a mano si legge bene sul telefono, o viene voglia di passare subito a «Aa chiaro»?
+- [ ] Le storie sbagliate fanno ridere? Viene voglia di provarle con «Rileggi»?
+- [ ] Le due frasi che non vanno d'accordo aiutano a capire, senza dire troppo?
+- [ ] Trascinare le pagine col dito e usare «infila»: viene naturale, dritto e girato?
+- [ ] Ascoltare suoni e musica: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
