@@ -6,10 +6,6 @@ Le idee per far crescere un gioco già fatto hanno un file a parte: [Approdo su 
 
 Quattro idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender, sono in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md): *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa* e *Etciù, Zenzero!*. Le prime cinque e *Via la Tovaglia!* sono già diventate giochi; i loro appunti restano nello stesso file.
 
-## In lavorazione
-
-- **Colora la Fattoria**: pagine da colorare toccando, senza uscire dai bordi, con gli animali che si animano a colori finiti.
-
 ## Idee per le categorie che hanno pochi giochi
 
 ### 🧸 Bambini piccoli (senza lettere)
@@ -51,9 +47,6 @@ Quattro idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blen
 ### 🔎 Gialli e misteri
 - **L'Identikit**: ascolti i testimoni e componi il volto. Ognuno sbaglia a modo suo, chi era lontano, chi non distingue i colori, e bisogna capire a chi credere e su che cosa.
 - **Il Falsario**: confronti calligrafie, carta, inchiostri e timbri per scoprire quale documento è falso, e poi chi l'ha fatto.
-
-### 👻 Brividi
-- **Il Fantasma Timido**: stavolta il fantasma sei tu. Fai scricchiolare, sbattere e dondolare la casa per mandare via gli scocciatori, senza farti vedere e senza spaventare i bambini.
 
 ### ⏳ Idle e gestione
 - **Il Rigattiere**: compri ai mercatini, ripulisci, ripari e rivendi. Ogni oggetto ha una storia, e chi sa guardare trova l'affare.
@@ -118,3 +111,5 @@ Quattro idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blen
 - *Lanterne sul Fiume* (Relax e Crea, decorare lanterne e guidarle con le onde fino al paese)
 - *Il Secchiello delle Forme* (Bambini piccoli e Impara, le forme di legno che diventano costruzioni sulla spiaggia)
 - *Fumetto in Quattro Vignette* (Crea e Rompicapo, le strisce su commissione dove ogni vignetta cambia le altre, e il tavolo da disegno)
+- *Colora la Fattoria* (Bambini piccoli e Crea, diciotto pagine da colorare che si animano coi colori scelti)
+- *Il Fantasma Timido* (Brividi e Strategia, il fantasma sei tu e mandi via gli scocciatori facendo cigolare la casa)

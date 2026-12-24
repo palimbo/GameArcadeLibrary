@@ -14,6 +14,16 @@
       { id: "sonni", name: "Sonni tranquilli", desc: "tre tavole col gatto senza svegliarlo, nella stessa partita" },
       { id: "branzino", name: "Branzino volante", desc: "fai finire il branzino in testa allo zio" },
     ],
+    "fantasma-best-": [   // il-fantasma-timido
+      { id: "domino", name: "Effetto domino", desc: "cinque catene di trucchi in una notte sola" },
+      { id: "sospiro", name: "Nemmeno un sospiro", desc: "manda via due scocciatori nella stessa notte, a Normale o Difficile, senza farti vedere e senza svegliare nessuno" },
+      { id: "casa", name: "Casa libera", desc: "manda via tutti gli scocciatori di una partita" },
+    ],
+    "colorafatt-best-": [   // colora-la-fattoria
+      { id: "viva", name: "È vivo!", desc: "finisci un disegno e guardalo staccarsi dal foglio" },
+      { id: "amici", name: "Otto amici in fattoria", desc: "manda a vivere nella fattoria otto disegni diversi" },
+      { id: "occhio", name: "Occhio di talpa", desc: "finisci tre pagine del fattore di fila senza nemmeno una sciacquata" },
+    ],
     "fumetto-best-": [   // fumetto-in-quattro-vignette
       { id: "primabuona", name: "Buona la prima", desc: "a Normale o Difficile, tutte e sei le strisce giuste alla prima consegna e senza aiuti" },
       { id: "taccuino", name: "Taccuino pieno", desc: "scopri tutte le 25 regole del quartiere" },
