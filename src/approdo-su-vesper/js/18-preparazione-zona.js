@@ -45,7 +45,7 @@
     startRuins(fl); startShrines();
     shells = (Z.shells || []).map((q, k2) => ({ x: q[0], z: q[1], yaw: q[2], open: !!(fl.sh && fl.sh[k2]), lid: fl.sh && fl.sh[k2] ? 1 : 0, t: 0 }));
     for (const q of shells) addCol(q.x, q.z, 1.2, 1.2);
-    startTide(); resetLev(); startStorm(fl); resetNembo(); startSwamp(fl); resetGorgo(); startSky(fl); resetVelara(); startDune(fl); resetDivo();
+    startTide(); resetLev(); startStorm(fl); resetNembo(); startSwamp(fl); resetGorgo(); startSky(fl); resetVelara(); startDune(fl); resetDivo(); startLux(fl); resetColosso();
     boss.on = false; boss.dead = false; boss.phase = 0; boss.under = false; resetArena();
     startVeins(); if (!Z.open) mining = false;
     startBase(); startAnimals(); P.o2 = 100; raidT = rr(150, 220);
@@ -69,7 +69,7 @@
   let OW = { done: [], day: 0.2, got: [], fl: null, b: -1 };
   function owKeep() { if (!Z.open) return; OW.got = [...collected]; OW.fl = { bc: beacons.map((b) => (b.on ? 1 : 0)) }; OW.b = lastBeacon; }
   function zoneSave(extra) {
-    const fl = { mi: mirrors.map((m) => (m.st === "on" ? 1 : 0)), an: anchors.map((a) => (a.on ? 1 : 0)), bl: bulbs.map((q) => (q.hp <= 0 ? 1 : 0)), rd: rods.map((r) => (r.full ? 1 : 0)), sh: shells.map((q) => (q.open ? 1 : 0)), bc: beacons.map((b) => (b.on ? 1 : 0)), py: pylons.map((p) => (p.on ? 1 : 0)), pads: pads.map((p) => (p.lit ? 1 : 0)), door: door ? door.open : false, dr: drone ? drone.wp : 0, ...ruinsSave() };
+    const fl = { ...luxSave(), mi: mirrors.map((m) => (m.st === "on" ? 1 : 0)), an: anchors.map((a) => (a.on ? 1 : 0)), bl: bulbs.map((q) => (q.hp <= 0 ? 1 : 0)), rd: rods.map((r) => (r.full ? 1 : 0)), sh: shells.map((q) => (q.open ? 1 : 0)), bc: beacons.map((b) => (b.on ? 1 : 0)), py: pylons.map((p) => (p.on ? 1 : 0)), pads: pads.map((p) => (p.lit ? 1 : 0)), door: door ? door.open : false, dr: drone ? drone.wp : 0, ...ruinsSave() };
     owKeep();
     const s = { z: ZI, up, cr: cur, sc: score, lv: lives, b: lastBeacon, st: stepI, got: [...collected], gc: Z.open ? [] : [...cleared], fl, hurt: zoneHurt, t: zoneT, d: difficulty, ow: OW, ...extra };
     store(SAVE_KEY, JSON.stringify(s));

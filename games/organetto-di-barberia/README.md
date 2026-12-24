@@ -1,0 +1,14 @@
+# L'Organetto di Barberia
+
+Un organetto a manovella, un rotolo di carta forata e una città da girare a piedi con l'oca Clementina. Si suona facendo dei cerchi col dito o col mouse: un giro è una battuta, e la carta scorre alla velocità della mano, quindi il tempo della musica sei tu. Portogirello e la sua gente sono inventati, e i dieci rotoli (marcetta, polca, mazurca, barcarola, valzer, ninne nanne, galop) sono stati scritti per il gioco.
+
+- **Come si gioca:** cinque piazze da circa 50 secondi, con una pausa fra l'una e l'altra: il mercato, il porto, il giardino, il vicolo sotto la pioggia e la piazza di sera. Il passo giusto lo dà chi ascolta in prima fila: un giro di corda, un tiro di cima, una giravolta di valzer valgono un giro di manovella. Clementina piega il collo indietro se vai piano e in avanti se vai svelto, e lo tiene dritto quando va bene. La gente chiede di andare più svelti o più piano, e in fondo si rallenta: bisogna cambiare con dolcezza, senza strappi. Dal porto in poi la carta ha dei bolli colorati: quando arrivano alla barra d'ottone si tira il registro con lo stesso segno (flauto, tromba, campanelli). Si può staccare la mano dalla manovella: il volano tiene il giro per quasi un secondo
+- **Il laboratorio dei rotoli:** senza punti. Si fora la carta col dito (undici canne in una scala dove tutto sta bene insieme), si allungano o si tappano i fori, si scelgono accompagnamento e accordi, si ascolta o si suona con la manovella. Fino a 12 rotoli restano salvati nel telefono, e uno si può portare al giardino durante la giornata
+- **Difficoltà:** Facile (una lucciola mostra il passo sulla manovella, poche richieste); Normale (la lucciola aiuta solo quando il passo cambia); Difficile (niente lucciola, gente più esigente, più registri)
+- **Punti:** ogni piazza vale al massimo 2.000 soldi: 1.200 per il passo, 400 per le richieste, 400 per i registri (al mercato 1.500 e 500, senza registri); una piazza contenta a lungo è più generosa. Tutto vale 1,3 a Normale e 1,6 a Difficile. Record separati per ogni difficoltà
+- **Imprese:** *Mano di velluto* (una giornata a Normale o Difficile senza strappi e col passo giusto nove volte su dieci), *Tutti i registri* (tutti i registri di una giornata, a Normale o Difficile), *Rotolo d'autore* (un rotolo tuo al giardino con almeno metà dei soldi della piazza)
+- **Comandi:** cerchi col dito o col mouse premuto, da che parte vuoi; tastiera: ← e → (o A e D) alternati, uno per battito, 1 2 3 per i registri, P pausa, M suono. Nel laboratorio: tocco e trascinamento, oppure frecce, Spazio per forare, Maiusc + → per allungare, Invio per ascoltare
+
+Per giocare apri [`index.html`](index.html) nel browser, oppure scegli il gioco dalla Sala Giochi (`index.html` nella cartella principale).
+
+[← Tutti i giochi](../../README.md)

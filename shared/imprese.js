@@ -14,6 +14,16 @@
       { id: "anguria", name: "Anguria acrobatica", desc: "prendi un'anguria su due ruote" },
       { id: "vigile", name: "Il vigile non mi ha visto", desc: "arriva al gong dopo almeno 2 vigili, senza toccarne nessuno" },
     ],
+    "organetto-best-": [   // organetto-di-barberia
+      { id: "velluto", name: "Mano di velluto", desc: "una giornata intera a Normale o Difficile senza strappi e col passo giusto nove volte su dieci" },
+      { id: "registri", name: "Tutti i registri", desc: "tira al momento giusto tutti i registri di una giornata, a Normale o Difficile" },
+      { id: "autore", name: "Rotolo d'autore", desc: "porta al giardino un rotolo forato da te e raccogli almeno metà dei soldi della piazza" },
+    ],
+    "cucu-best-": [   // cucu
+      { id: "matto", name: "Passa il Matto", desc: "dai il Matto a un vicino e chiudi la mano senza perdere noci" },
+      { id: "intere", name: "Noci intere", desc: "vinci un tavolo senza perdere nemmeno una noce" },
+      { id: "padrone", name: "Padrone dell'osteria", desc: "vinci due tavoli nella stessa serata, a Normale o Difficile" },
+    ],
     "banda-best-": [   // la-banda-del-paese
       { id: "occhio", name: "Occhio al maestro", desc: "rispondi a tutti i gesti di una festa, a Normale o Difficile" },
       { id: "paese", name: "Tutto il paese in piazza", desc: "arriva in fondo alla festa con almeno 180 persone al seguito" },
@@ -182,7 +192,7 @@
       { id: "pellegrino", name: "Pellegrino delle rovine", desc: "risolvi i tre santuari sparsi sull'altopiano delle rovine, sul pianeta aperto di Vesper" },
       { id: "colono", name: "Colono di Vesper", desc: "costruisci dieci oggetti della base sul pianeta aperto, pavimenti esclusi" },
       { id: "tuttofare", name: "Braccio destro di ORA", desc: "completa cinque incarichi di ORA sul pianeta aperto" },
-      { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" }, { id: "divoradune", name: "Signore delle dune", desc: "sconfiggi il Divoradune su Arenia" },
+      { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" }, { id: "divoradune", name: "Signore delle dune", desc: "sconfiggi il Divoradune su Arenia" }, { id: "colosso", name: "Cuore di luce", desc: "sconfiggi il Colosso di Cristallo su Ialina" },
     ],
     "nebu-best-": [   // oltre-la-nebulosa
       { id: "intatto", name: "Ghiaccio intatto", desc: "batti il Custode del Gelo, il primo guardiano, senza essere colpito" },

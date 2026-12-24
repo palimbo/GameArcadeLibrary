@@ -14,14 +14,10 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - **Il Secchiello delle Forme**: infili cerchi, stelle e casette nel buco giusto, grandi e colorate, con un applauso a ogni forma.
 - **Colora la Fattoria**: pagine da colorare toccando, senza uscire dai bordi, con gli animali che si animano a colori finiti.
 
-### 🎻 Strumenti da suonare (in «Ritmo e musica»)
-- **L'Organetto di Barberia**: giri la manovella a tempo e fori il rotolo di carta per comporre la tua melodia, che poi suona da sola.
-
 ## Idee per le categorie che hanno pochi giochi
 
 ### 🃏 Giochi da tavolo e Carte
 - **Tressette**: il gioco di carte italiano a coppie, contro il computer, con il compagno che «parla» (busso, volo, striscio).
-- **Cucù**: il vecchio gioco di carte delle osterie, con le carte figurate e lo scambio col vicino.
 
 ### 👥 Sfide a due
 - **Braccio di Ferro**: due dita sullo stesso schermo, chi tocca più in fretta e a ritmo spinge il braccio dall'altra parte.
@@ -68,3 +64,5 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *La Soffitta della Zia* (Brividi e Rompicapo, otto notti coi giocattoli che si muovono se non li guardi)
 - *Impronte nella Neve* (Gialli e Rompicapo, piccoli furti in baita con casi sempre nuovi)
 - *La Banda del Paese* (Ritmo, tre strumenti in processione seguendo il maestro)
+- *Cucù* (Carte e Giochi da tavolo, il gioco d'osteria con una carta a testa)
+- *L'Organetto di Barberia* (Ritmo e Crea, la manovella da girare e i rotoli da forare)

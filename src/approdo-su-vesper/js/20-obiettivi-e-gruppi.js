@@ -10,6 +10,7 @@
     if (s.t === "gorgo") GG.intro = 0.01;
     if (s.t === "velara") VL.intro = 0.01;
     if (s.t === "divo") DV.intro = 0.01;
+    if (s.t === "colosso") CO.intro = 0.01;
     if (s.t === "crystals") s.cr0 = zoneCr;
   }
   function stepDone() { stepI++; stepEnter(); }
@@ -40,6 +41,9 @@
     else if (s.t === "velara") { o.x = VL.x; o.z = VL.z; if (!VL.on) o.on = false; }
     else if (s.t === "mirrors") { let best = 1e9, n = 0; for (const m of mirrors) { if (m.st === "on") { n++; continue; } const d = Math.hypot(m.x - P.x, m.z - P.z) - (m.st === "dig" ? 100 : 0); if (d < best) { best = d; o.x = m.x; o.z = m.z; } } o.label = mirrors.some((m) => m.st === "dig") ? `Resta vicino allo specchio (${n}/${mirrors.length})` : `Dissotterra gli specchi solari (${n}/${mirrors.length})`; }
     else if (s.t === "divo") { o.x = DV.x; o.z = DV.z; if (!DV.on) o.on = false; }
+    else if (s.t === "gate") { const g = lgates[s.g], w = lwells[g.k]; const near = Math.hypot(P.x - w.x, P.z - w.z) < 6 || prisms.some((p) => p.k === g.k && Math.hypot(P.x - p.x, P.z - p.z) < 6); o.x = near ? g.x : w.x; o.z = near ? g.z : w.z; o.label = near ? s.obj + ": gira i prismi" : s.obj; }
+    else if (s.t === "heart") { o.x = heartC.x; o.z = heartC.z; }
+    else if (s.t === "colosso") { o.x = CO.x; o.z = CO.z; if (!CO.on) o.on = false; }
     // in a sandstorm the compass loses the signal
     if (Z.dune && DES.storm) o.on = false;
     return o;
@@ -63,7 +67,11 @@
     else if (s.t === "bulbs") done = bulbs.every((q) => q.hp <= 0);
     else if (s.t === "anchors") done = anchors.every((a) => a.on);
     else if (s.t === "mirrors") done = mirrors.every((m) => m.st === "on");
+    else if (s.t === "gate") done = lgates[s.g].open;
+    else if (s.t === "heart") done = !heartC.on;
     else if (s.t === "home" && !P.dead && Math.hypot(P.x - Z.ship[0], P.z - Z.ship[1]) < 7.5) { addScore(500, P.x, P.y + 2.5, P.z); SND.piece(); zoneComplete(); return; }
+    // on Ialina the forest ends at the mouth of the caverns, and the caverns with the pure crystal
+    if (done && stepI === Z.steps.length - 1 && (s.t === "reach" || s.t === "heart")) { zoneComplete(); return; }
     if (done) stepDone();
   }
 

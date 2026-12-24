@@ -23,6 +23,9 @@
     // Arenia: the worm swims under the sand and comes up next to you, the scorpion raises its tail and stings
     worm: { hp: 50, spd: 0, r: 0.8, h: 2.2, dmg: 13, pts: 30, name: "verme delle sabbie" },
     scorp: { hp: 48, spd: 5.6, r: 0.8, h: 0.8, dmg: 12, pts: 25, name: "scorpione delle dune" },
+    // Ialina: glass creatures. Every shot chips off one of their shards (and does little); without shards the glass breaks fast
+    gspider: { hp: 40, spd: 6.2, r: 0.7, h: 0.8, dmg: 11, pts: 25, name: "ragno di vetro", chips: 3 },
+    gmoth: { hp: 26, spd: 6.6, r: 0.7, h: 0.6, dmg: 10, pts: 25, name: "falena di vetro", chips: 1 },
   };
   // hidden: not there to be hit or aimed at (rising from the ground, or an eel under the water)
   const hidden = (e) => e.st === "rise" || e.st === "under" || e.st === "sink";
@@ -32,8 +35,9 @@
     for (const k in e) if (k !== "on") delete e[k];
     Object.assign(e, { on: true, type, T, x, z, y: heightAt(x, z), hx: x, hz: z, vx: 0, vz: 0, yaw: Math.atan2(P.x - x, P.z - z), hp: T.hp * diff.ehp, max: T.hp * diff.ehp,
       st: "rise", t: 0, cd: fr(0.8, 2.2), ang: fr(0, TAU), spin: fr(0.6, 1.1) * (Math.random() < 0.5 ? -1 : 1), hit: 0, group, dead: false, dt: 0, tele: 0, fled: false,
-      anim: fr(0, 10), alt: type === "fly" ? 3.2 : 0, parent, kids: 0, rise: 0, drone: drone && (type === "spit" || (type === "swarm" && Math.random() < 0.35)) });
+      anim: fr(0, 10), alt: type === "fly" || type === "gmoth" ? 3.2 : 0, chips: T.chips || 0, parent, kids: 0, rise: 0, drone: drone && (type === "spit" || (type === "swarm" && Math.random() < 0.35)) });
     if (type === "fly") e.y += 3.2;
+    if (type === "gmoth") { e.y += 3.2; e.st = "chase"; e.rise = 1; burst(x, e.y, z, 12, 3, 0.5, 0.25, [0.8, 0.75, 1.2], 1, 0); return e; }
     if (type === "eel") { e.st = "under"; e.rise = 1; e.y = SEA.lv - 2.4; e.cd = fr(0.5, 2.5); return e; }
     if (type === "plant") { e.st = "under"; e.rise = 0; return e; }
     if (type === "worm") { e.st = "under"; e.rise = 1; e.y -= 3; e.cd = fr(0.5, 2.5); return e; }
@@ -46,16 +50,25 @@
   let attackers = 0;
   function hurtEnemy(e, dmg, kx, kz, spark) {
     if (e.dead) return;
+    // glass creatures: a shot chips off a shard and does little; the light breaks them all the same
+    if (e.chips > 0 && !luxHit) { e.chips--; dmg *= 0.4; chipGlass(e); }
+    else if (e.chips > 0 && luxHit && Math.random() < dmg * 0.12) chipGlass(e, true);
     e.hp -= dmg; e.hit = 0.12;
     if (e.type !== "nest" && e.type !== "armor" && e.type !== "eel" && e.type !== "worm") { e.vx += kx * 4; e.vz += kz * 4; }
     if (spark) burst(spark[0], spark[1], spark[2], 4, 3, 0.25, 0.22, [1, 0.8, 0.4], 1, 4);
     if (e.hp <= 0) killEnemy(e);
     else { SND.hit(); if (!e.fled && e.type !== "nest" && e.type !== "eel" && e.type !== "worm" && e.type !== "ray" && e.type !== "puffer" && e.hp < e.max * 0.3 && Math.random() < 0.75) { e.st = "flee"; e.t = 0; e.fled = true; } }
   }
+  function chipGlass(e, lux) {
+    if (lux) e.chips--;
+    const y = e.y + e.T.h * 0.8; burst(e.x, y, e.z, 10, 4, 0.6, 0.22, [0.8, 0.8, 1.2], 1, 9);
+    tone(2200 + Math.random() * 1600, 0.2, "sine", 0.015, 0, 0.6); tone(3300 + Math.random() * 900, 0.12, "triangle", 0.006, 0.03, 0.7);
+    sayOnce("glass", e.type === "gmoth" ? "Una falena di vetro! Il primo colpo le scheggia le ali: poi si rompe in fretta." : "Un ragno di vetro! Ogni colpo stacca una scheggia dalla schiena: senza schegge si rompe in fretta. E nella luce dei prismi si spacca.");
+  }
   function killEnemy(e) {
     if (Z.open && e.type === "nest" && !e.dead) { OW.inv = OW.inv || {}; const n = Math.min(cap() - (OW.inv.am || 0), 3); if (n > 0) { OW.inv.am = (OW.inv.am || 0) + n; popup(e.x, e.y + 2, e.z, `+${n} ambra`); sayOnce("amber", "I nidi lasciano ambra dello sciame: è rara, servirà alla base."); } }
     e.dead = true; e.dt = 0; kills++; zoneKills++;
-    const c = e.type === "spit" ? [0.5, 1, 0.3] : e.type === "fly" || e.type === "eel" ? [0.4, 0.8, 1] : e.type === "armor" || e.type === "crab" ? [1, 0.8, 0.3] : e.type === "jelly" ? [0.75, 0.5, 1] : e.type === "spark" || e.type === "beetle" ? [0.6, 0.85, 1] : e.type === "plant" || e.type === "toad" ? [0.6, 1, 0.3] : e.type === "ray" ? [0.5, 0.9, 1.2] : e.type === "puffer" ? [1, 0.75, 0.95] : e.type === "worm" || e.type === "scorp" ? [1, 0.75, 0.35] : [1, 0.45, 0.9];
+    const c = e.type === "spit" ? [0.5, 1, 0.3] : e.type === "fly" || e.type === "eel" ? [0.4, 0.8, 1] : e.type === "armor" || e.type === "crab" ? [1, 0.8, 0.3] : e.type === "jelly" ? [0.75, 0.5, 1] : e.type === "spark" || e.type === "beetle" ? [0.6, 0.85, 1] : e.type === "plant" || e.type === "toad" ? [0.6, 1, 0.3] : e.type === "ray" ? [0.5, 0.9, 1.2] : e.type === "puffer" ? [1, 0.75, 0.95] : e.type === "worm" || e.type === "scorp" ? [1, 0.75, 0.35] : glassy(e) ? [0.8, 0.8, 1.25] : [1, 0.45, 0.9];
     const cy = e.y + e.T.h * 0.6;
     burst(e.x, cy, e.z, e.type === "nest" ? 40 : 18, e.type === "nest" ? 6 : 4, 0.8, 0.4, c, 1, 8);
     burst(e.x, cy, e.z, 10, 2.5, 1.2, 0.6, [0.25, 0.15, 0.3], 0, 2);
@@ -93,7 +106,7 @@
       const dx = TG.x - e.x, dz = TG.z - e.z, dist = Math.hypot(dx, dz) || 0.01, ux = dx / dist, uz = dz / dist;
       let mx = 0, mz = 0, face = Math.atan2(dx, dz), turn = 8, spd = T.spd;
       e.tele = 0;
-      if (e.type === "swarm" || e.type === "crab") {
+      if (e.type === "swarm" || e.type === "crab" || e.type === "gspider") {
         const crab = e.type === "crab";
         if (e.st === "chase") {
           // circle around the target, then lunge when the way is free (the crab sidesteps, claws always towards you)
@@ -129,7 +142,7 @@
         const near = Math.hypot(P.x - e.x, P.z - e.z) < 24;
         if (e.st === "chase" && near && e.cd <= 0 && e.kids < 4) { e.st = "tele"; e.t = 0; }
         else if (e.st === "tele") { e.tele = e.t / 0.6; if (e.t > 0.6) { e.st = "chase"; e.t = 0; e.cd = 4.2 / Math.sqrt(diff.count); const a = fr(0, TAU); const k = spawnEnemy("swarm", e.x + Math.cos(a) * 2.2, e.z + Math.sin(a) * 2.2, e.group, e); if (k) { e.kids++; const g = groups[e.group]; if (g) g.alive++; } } }
-      } else if (e.type === "fly") {
+      } else if (e.type === "fly" || e.type === "gmoth") {
         const gy = heightAt(e.x, e.z);
         if (e.st === "chase") {
           e.ang += e.spin * dt * 0.9; const gx = TG.x - Math.sin(e.ang) * 6, gz = TG.z - Math.cos(e.ang) * 6, gdx = gx - e.x, gdz = gz - e.z, gd = Math.hypot(gdx, gdz) || 1;
@@ -297,7 +310,7 @@
       }
       if (e.st === "flee") {
         mx = -ux; mz = -uz; spd = T.spd * 1.15; face = Math.atan2(-ux, -uz);
-        if (e.type === "fly") e.y = damp(e.y, heightAt(e.x, e.z) + 4.5, 2, dt);
+        if (e.type === "fly" || e.type === "gmoth") e.y = damp(e.y, heightAt(e.x, e.z) + 4.5, 2, dt);
         if (e.t > 2.4) { e.st = "chase"; e.t = 0; }
       }
       // separation from the others
@@ -308,17 +321,17 @@
       e.vx = damp(e.vx, 0, 6, dt); e.vz = damp(e.vz, 0, 6, dt);
       if (spd > 0 && (mx || mz || e.vx || e.vz)) moveBody(e, (mx * spd + e.vx) * dt, (mz * spd + e.vz) * dt, T.r);
       if (turn) e.yaw += clamp(angDiff(e.yaw, face), -turn * dt, turn * dt);
-      if (e.type !== "fly" && e.type !== "eel" && e.type !== "worm" && e.type !== "jelly" && e.type !== "spark" && e.type !== "toad" && e.type !== "ray" && e.type !== "puffer") e.y = heightAt(e.x, e.z);
+      if (e.type !== "fly" && e.type !== "gmoth" && e.type !== "eel" && e.type !== "worm" && e.type !== "jelly" && e.type !== "spark" && e.type !== "toad" && e.type !== "ray" && e.type !== "puffer") e.y = heightAt(e.x, e.z);
       // the player cannot walk through them
       const px = P.x - e.x, pz = P.z - e.z, pr = T.r + 0.45, pd = Math.hypot(px, pz);
-      if (e.type !== "fly" && e.type !== "eel" && e.type !== "worm" && e.type !== "jelly" && e.type !== "spark" && e.type !== "ray" && e.type !== "puffer" && pd < pr && pd > 0.001 && P.dodgeT <= 0) { P.x = e.x + (px / pd) * pr; P.z = e.z + (pz / pd) * pr; }
+      if (e.type !== "fly" && e.type !== "gmoth" && e.type !== "eel" && e.type !== "worm" && e.type !== "jelly" && e.type !== "spark" && e.type !== "ray" && e.type !== "puffer" && pd < pr && pd > 0.001 && P.dodgeT <= 0) { P.x = e.x + (px / pd) * pr; P.z = e.z + (pz / pd) * pr; }
       if (e.tele > 0.3) light(e.x, e.y + T.h, e.z, 4, e.type === "spit" ? 0.4 : e.type === "jelly" ? 0.8 : 1.4, e.type === "spit" ? 1.4 : 0.5, e.type === "jelly" ? 1.6 : 0.2);
     }
   }
   function lob(x, y, z, tx, tz, big) {
     const s = ES.find((q) => !q.on); if (!s) return;
     const dx = tx - x, dz = tz - z, d = Math.hypot(dx, dz), T = clamp(d / 11, 0.55, 1.3), ty = heightAt(tx, tz) + 0.3;
-    Object.assign(s, { on: true, x, y, z, vx: dx / T, vz: dz / T, vy: (ty - y + 0.5 * 16 * T * T) / T, life: 3, big, flat: false, wet: false, sand: false });
+    Object.assign(s, { on: true, x, y, z, vx: dx / T, vz: dz / T, vy: (ty - y + 0.5 * 16 * T * T) / T, life: 3, big, flat: false, wet: false, sand: false, glass: false });
     return s;
   }
 

@@ -17,7 +17,7 @@ test('la pagina si apre e la partita comincia senza errori', async () => {
 test('ogni zona si carica e gira senza errori', async () => {
   const g = await apri();
   const n = await g.V((V) => V.zones());
-  assert.ok(n >= 16, 'zone: ' + n);
+  assert.ok(n >= 19, 'zone: ' + n);
   for (let z = 0; z < n; z++) {
     const s = await g.V((V, z) => { V.go(z); V.sim(2); return V.s; }, z);
     assert.equal(s.zone, z);

@@ -150,8 +150,8 @@
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
-    // sky
-    if (!Z.cave) {
+    // sky (in a cave only where the roof has an open point)
+    if (!Z.cave || Z.hole) {
       useProgram(PS); const u = PS.u; gl.depthMask(false); gl.disable(gl.BLEND);
       gl.uniformMatrix4fv(u.uInv, false, IVP); gl.uniform3fv(u.uSkyTop, C3.skyTop); gl.uniform3fv(u.uFogCol, C3.fog); gl.uniform3fv(u.uFogSun, C3.fogSun);
       gl.uniform3fv(u.uSunDir, C3.sunDir); gl.uniform3fv(u.uSunCol, C3.sun); gl.uniform3fv(u.uSun2, C3.sun2); gl.uniform4fv(u.uPlanet, PAL.planet);
@@ -179,7 +179,7 @@
     drawProps();
     // the characters, with their skeletons
     useProgram(PSK); frameUniforms(PSK); gl.uniform1f(PSK.u.uMode, 0); gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL);
-    drawEnemies(); drawAnimals(); drawBoss(); drawLev(); drawNembo(); drawGorgo(); drawVelara(); drawDivo(); drawAstro();
+    drawEnemies(); drawAnimals(); drawBoss(); drawLev(); drawNembo(); drawGorgo(); drawVelara(); drawDivo(); drawColosso(); drawAstro();
     useProgram(PM); curMode = -1;
     drawShadows();
     if (Z.sea && waterMesh) { const m = mIdent(PM2); mT(m, 0, SEA.lv, 0); draw(waterMesh, m, 1, 1, 1, 1, 0, 0, 3); }
