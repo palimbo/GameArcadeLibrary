@@ -515,6 +515,24 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il falsario finale si trova ragionando, o sembra una lotteria?
 - [ ] «La tua mano» diverte?
 
+## Gioco nuovo: La Palla di Zia Berta
+
+- [ ] Si capisce subito che bisogna spingere a tempo con la freccia, o viene da trascinare e basta?
+- [ ] Seguire la freccia col pollice è naturale? Tre o quattro spinte bastano davvero per riempire la barra SLANCIO? E la freccia arancione che fa frenare si capisce?
+- [ ] La tacca verde sul cursore del carrello si nota, e si capisce che lì conviene tenerlo?
+- [ ] Il pollice in basso copre qualcosa, o si vedono sempre palla ed edificio?
+- [ ] Toccare un piano per alzare la palla riesce al primo colpo, senza spostare il carrello?
+- [ ] SGANCIA parte mai per sbaglio mentre si trascina?
+- [ ] La scelta fra FATTO! e insistere per il 100% si sente, o conviene sempre insistere?
+- [ ] La palla ogni tanto fa uno scatto strano? Il verricello ora si muove senza salti; nelle prove è rimasto uno scatto da un blocco su circa 700 cambi di piano, in verticale.
+- [ ] Il gioco resta fluido sul telefono nei crolli grandi? Qui, con un processore rallentato apposta, qualche fotogramma arrivava oltre un decimo di secondo.
+- [ ] Le cose da salvare si vedono bene, e il bordo turchese che lampeggia avvisa in tempo?
+- [ ] Difficile è troppo severo? La quota va dall'85 al 95%: il bot bravo finisce i cinque cantieri nell'87% delle partite in verticale e nel 62% in orizzontale.
+- [ ] I trofei (2.000 / 6.000 / 8.000) sono giusti? In orizzontale l'oro è molto più difficile: a Difficile il bot bravo lo prende nel 5% delle partite, in verticale nel 28%.
+- [ ] Su iPhone, con Safari, si gioca bene?
+- [ ] Girando il telefono a metà cantiere si riprende senza problemi?
+- [ ] Botti, crolli, catena e musichette vanno bene? L'audio nessuno l'ha ancora sentito.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

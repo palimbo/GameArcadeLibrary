@@ -2,16 +2,16 @@
 
 Dieci giochi per la scheda Telefonino: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!* e *Etciù, Zenzero!*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!* e *La Palla di Zia Berta*.
 
 ## Le cinque idee nuove
 
-*Via la Tovaglia!* e *Etciù, Zenzero!* sono già giochi; le altre tre sono ancora da fare: si sceglie da qui il prossimo.
+*Via la Tovaglia!*, *La Palla di Zia Berta* e *Etciù, Zenzero!* sono già giochi; le altre due sono ancora da fare: si sceglie da qui il prossimo.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-2.jpg)
 
 - ✅ **Via la Tovaglia!** ([fatto](games/via-la-tovaglia/)): Con uno scatto del pollice sfili la tovaglia da una tavola già apparecchiata, senza far cadere niente.
-- **La Palla di Zia Berta**: Fai dondolare a tempo la palla d'acciaio di una gru per buttare giù vecchi edifici, senza toccare le cose da salvare.
+- ✅ **La Palla di Zia Berta** ([fatto](games/la-palla-di-zia-berta/)): Fai dondolare a tempo la palla d'acciaio di una gru per buttare giù vecchi edifici, senza toccare le cose da salvare.
 - **Il Dentista dei Draghi**: Strofini i denti a un drago gigante e togli la mano un attimo prima che starnutisca fuoco o richiuda la bocca.
 - **Il Divano non Passa**: Afferri un mobile enorme per un punto e lo trascini, facendolo ruotare, attraverso pianerottoli strettissimi.
 - ✅ **Etciù, Zenzero!** ([fatto](games/etciu-zenzero/)): Un elefantino raffreddato risale il bazar delle spezie a forza di starnuti: punti la proboscide e lui vola dalla parte opposta.
@@ -134,9 +134,9 @@ I cantieri sono montati da moduli in ordine casuale. Dal terzo arriva una compli
 - Record in `zberta-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: quota 50%, un oggetto da salvare, arco della palla mostrato per intero, freccia del ritmo sempre accesa.
+- **Facile**: quota 50% (nel gioco 25% e 40% nei primi due cantieri), un oggetto da salvare, arco della palla mostrato per intero, freccia del ritmo sempre accesa.
 - **Normale**: quota 65%, due oggetti, arco a metà, vento dal terzo cantiere.
-- **Difficile**: quota 80%, tre oggetti messi sotto i muri, solo il primo tratto dell'arco, travi d'acciaio e condominio accanto.
+- **Difficile**: quota 80% (nel gioco dall'85 al 95%), tre oggetti messi sotto i muri, solo il primo tratto dell'arco, travi d'acciaio e condominio accanto.
 
 ### Progressione e imprese
 Con i metri cubi abbattuti si aprono quattro zone: Periferia, Vecchio porto, Luna park dismesso e Fabbrica di gelati (coni di cemento e fragole giganti). Si collezionano le palle: liscia, a pois, gomitolo di lana che rimbalza, zucca di ghisa, disco a specchi. Ognuna cambia peso o rimbalzo di poco. Berta cambia vestaglia.

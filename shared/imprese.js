@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "zberta-best-": [   // la-palla-di-zia-berta
+      { id: "musica", name: "Musica intatta", desc: "butta giù il 100% di un cantiere col pianoforte ancora intero" },
+      { id: "giostra", name: "Giro di giostra", desc: "fai fare alla gru due giri completi, con la palla che le torna addosso a tutta velocità" },
+      { id: "venti", name: "Venti in un botto", desc: "fai un crollo a catena da 20 blocchi" },
+    ],
     "etciu-best-": [   // etciu-zenzero
       { id: "piedi-per-aria", name: "Piedi per aria", desc: "sali di 30 metri senza toccare terra (rimbalzare sulle tende gonfie è permesso)" },
       { id: "due-piccioni", name: "Due piccioni", desc: "porta il moltiplicatore del doppio lavoro a ×6" },
