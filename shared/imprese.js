@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "braccio-best-": [   // braccio-di-ferro
+      { id: "ribaltone", name: "Per un soffio", desc: "vinci un incontro del torneo dopo essere arrivato a un soffio dal cuscino avversario" },
+      { id: "muro", name: "Muro di gomma", desc: "para quattro strappi in un solo incontro del torneo, e vincilo" },
+      { id: "sagra", name: "La sagra è tua", desc: "batti tutti e sette gli avversari a Normale o Difficile" },
+    ],
     "rodeo-best-": [   // rodeo-dei-carrelli
       { id: "spesa", name: "Spesa perfetta", desc: "lista completa al gong, niente fuori lista e nessun uovo rotto" },
       { id: "anguria", name: "Anguria acrobatica", desc: "prendi un'anguria su due ruote" },

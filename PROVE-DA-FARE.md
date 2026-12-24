@@ -354,6 +354,16 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] I trofei (6.000 / 10.000 / 13.000) sono troppo severi? Le mani simulate sono un'ipotesi.
 - [ ] Laboratorio: forare una melodia, salvarla e portarla al giardino è facile?
 
+## Gioco nuovo: Braccio di Ferro
+
+- [ ] In due col telefono sul tavolo: ognuno arriva comodo alla sua metà? Il telefono sta fermo?
+- [ ] Spingere, reggere e strappare si capiscono con la prova guidata?
+- [ ] Il ritmo di mezzo secondo viene naturale col dito?
+- [ ] I gesti degli avversari si vedono in tempo? Le finte di Iride sono giuste o irritanti?
+- [ ] Difficile è troppo severo? Il giocatore simulato bravo vince in media 4,6 incontri su 7.
+- [ ] Il vantaggio per il più piccolo rende la sfida giusta fra un adulto e un bambino?
+- [ ] Sul telefono è fluido? E i suoni vanno bene?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

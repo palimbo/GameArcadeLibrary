@@ -20,7 +20,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - **Tressette**: il gioco di carte italiano a coppie, contro il computer, con il compagno che «parla» (busso, volo, striscio).
 
 ### 👥 Sfide a due
-- **Braccio di Ferro**: due dita sullo stesso schermo, chi tocca più in fretta e a ritmo spinge il braccio dall'altra parte.
 - **Battaglia di Cuscini**: due bambini sul letto, ognuno dalla sua metà del telefono. Colpisci, schiva e non cadere dal materasso.
 
 ### 🎨 Crea, 🌱 Relax e 📚 Impara
@@ -66,3 +65,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *La Banda del Paese* (Ritmo, tre strumenti in processione seguendo il maestro)
 - *Cucù* (Carte e Giochi da tavolo, il gioco d'osteria con una carta a testa)
 - *L'Organetto di Barberia* (Ritmo e Crea, la manovella da girare e i rotoli da forare)
+- *Braccio di Ferro* (Sfide a due, spingi a ritmo, reggi e strappa; e il torneo della sagra)
