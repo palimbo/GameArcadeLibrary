@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "etciu-best-": [   // etciu-zenzero
+      { id: "piedi-per-aria", name: "Piedi per aria", desc: "sali di 30 metri senza toccare terra (rimbalzare sulle tende gonfie è permesso)" },
+      { id: "due-piccioni", name: "Due piccioni", desc: "porta il moltiplicatore del doppio lavoro a ×6" },
+      { id: "brodo-caldo", name: "Brodo caldo", desc: "arriva dalla nonna con tutti i cuori" },
+    ],
     "tovaglia-best-": [   // via-la-tovaglia
       { id: "filo", name: "Sul filo dell'oro", desc: "salva 4 oggetti nella fascia d'oro in una sola tavola (a Normale o Difficile)" },
       { id: "sonni", name: "Sonni tranquilli", desc: "tre tavole col gatto senza svegliarlo, nella stessa partita" },

@@ -2,11 +2,11 @@
 
 Dieci giochi per la scheda Telefonino: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli* e *Via la Tovaglia!*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!* e *Etciù, Zenzero!*.
 
 ## Le cinque idee nuove
 
-*Via la Tovaglia!* è già un gioco; le altre quattro sono ancora da fare: si sceglie da qui il prossimo.
+*Via la Tovaglia!* e *Etciù, Zenzero!* sono già giochi; le altre tre sono ancora da fare: si sceglie da qui il prossimo.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-2.jpg)
 
@@ -14,7 +14,7 @@ Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto 
 - **La Palla di Zia Berta**: Fai dondolare a tempo la palla d'acciaio di una gru per buttare giù vecchi edifici, senza toccare le cose da salvare.
 - **Il Dentista dei Draghi**: Strofini i denti a un drago gigante e togli la mano un attimo prima che starnutisca fuoco o richiuda la bocca.
 - **Il Divano non Passa**: Afferri un mobile enorme per un punto e lo trascini, facendolo ruotare, attraverso pianerottoli strettissimi.
-- **Etciù, Zenzero!**: Un elefantino raffreddato risale il bazar delle spezie a forza di starnuti: punti la proboscide e lui vola dalla parte opposta.
+- ✅ **Etciù, Zenzero!** ([fatto](games/etciu-zenzero/)): Un elefantino raffreddato risale il bazar delle spezie a forza di starnuti: punti la proboscide e lui vola dalla parte opposta.
 
 ## Via la Tovaglia!
 
@@ -299,6 +299,8 @@ Vista dall'alto con telecamera quasi a piombo (80°), quanto basta per vedere un
 **Palette**: «Condominio anni Settanta», domestica e calda: rosso divano #D13B2E, senape #D9A21B, arancio paralume #E98A2B, pistacchio #B9C99A, oliva #6E7B4A, ottanio #1F5F66, noce #7A4B2A, graniglia #EFE6D2, intonaco #F7F1E3, celeste spento #A9C7CF, mattone #B4452F, nero caldo #2A2320. Il rosso pieno appare solo sui mobili da spostare.
 
 ## Etciù, Zenzero!
+
+**✅ È diventato un gioco:** [games/etciu-zenzero](games/etciu-zenzero/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Volo a rinculo: ogni starnuto è una spinta · **id**: `etciu-zenzero` · **modelli**: [modelli-3d/etciu-zenzero](modelli-3d/etciu-zenzero/)
 

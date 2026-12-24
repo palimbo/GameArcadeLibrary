@@ -476,6 +476,21 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] I trofei (5.000 / 8.500 / 11.500) sono giusti?
 - [ ] Fruscio, tintinnii, piatti rotti e applausi vanno bene? L'audio nessuno l'ha ancora sentito.
 
+## Gioco nuovo: Etciù, Zenzero!
+
+- [ ] Si capisce al primo starnuto che si trascina in giù per volare in su, o viene da trascinare verso dove si vuole andare?
+- [ ] Il gesto si fa tutto col pollice in basso, senza coprire Zenzero e senza che il dito esca dallo schermo?
+- [ ] In orizzontale, con due mani, si vede abbastanza sopra e sotto per scegliere il volo?
+- [ ] Trascinare verso il basso apre mai per sbaglio qualcosa del telefono, o ricarica la pagina?
+- [ ] Si riesce a lasciare «a pieni polmoni» (fra 0,9 e 1,1 secondi) guardando solo le guance?
+- [ ] Il rallentatore mentre si mira a mezz'aria basta per correggere il volo?
+- [ ] Il pepe mette fretta senza essere cattivo? A Normale il bot scarso arriva a 15-75 metri, a Difficile il bot medio di solito si ferma alla seconda corte.
+- [ ] Cuori (vite) e fazzoletti (starnuti) si distinguono al volo?
+- [ ] La sera, con poca luce, si distingue bene dove si può atterrare dallo sfondo?
+- [ ] Il gioco resta fluido sul telefono, anche con pepe e nuvole di spezia insieme?
+- [ ] I trofei (3.000 / 15.000 / 22.000) sono giusti?
+- [ ] Starnuti, «boing» delle tende, pepe e musichetta della nonna vanno bene? L'audio nessuno l'ha ancora sentito.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
