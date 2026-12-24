@@ -14,7 +14,6 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - **Il Trenino Conta**: carichi sui vagoni due mele, tre anatre, cinque palloni. Il treno parte solo col numero giusto e li conta con te a ogni galleria.
 
 ### 📖 Storie
-- **La Corriera delle Sei**: guidi l'ultima corriera della sera. I passeggeri chiacchierano, tu scegli che cosa rispondere, e le loro storie si intrecciano fermata dopo fermata.
 - **Pronto, Radio Paese**: conduci una trasmissione notturna. Arrivano telefonate, dai consigli, scegli i dischi, e il giorno dopo vedi che cosa è cambiato in paese.
 - **Il Diario Strappato**: pagine di un vecchio diario da rimettere in ordine. A seconda di dove le metti la storia cambia, ma una sola versione torna.
 
@@ -43,10 +42,6 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - **Il Cinema di Carta**: disegni pochi fogli, li sfogli col pollice e diventano un cartone animato, con l'ombra del foglio prima per aiutarti.
 - **Il Telaio**: scegli i fili e l'ordine dei pedali, e il tessuto nasce riga per riga. I clienti chiedono sciarpe, tappeti e tovaglie.
 - **La Bottega delle Maschere**: cartapesta, colori, piume e nastri per il carnevale. Poi la maschera sfila in piazza.
-
-### 🔎 Gialli e misteri
-- **L'Identikit**: ascolti i testimoni e componi il volto. Ognuno sbaglia a modo suo, chi era lontano, chi non distingue i colori, e bisogna capire a chi credere e su che cosa.
-- **Il Falsario**: confronti calligrafie, carta, inchiostri e timbri per scoprire quale documento è falso, e poi chi l'ha fatto.
 
 ### ⏳ Idle e gestione
 - **Il Rigattiere**: compri ai mercatini, ripulisci, ripari e rivendi. Ogni oggetto ha una storia, e chi sa guardare trova l'affare.
@@ -114,3 +109,6 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - *Fumetto in Quattro Vignette* (Crea e Rompicapo, le strisce su commissione dove ogni vignetta cambia le altre, e il tavolo da disegno)
 - *Colora la Fattoria* (Bambini piccoli e Crea, diciotto pagine da colorare che si animano coi colori scelti)
 - *Il Fantasma Timido* (Brividi e Strategia, il fantasma sei tu e mandi via gli scocciatori facendo cigolare la casa)
+- *L'Identikit* (Gialli e Rompicapo, ascolti i testimoni, capisci come sbaglia ognuno e disegni il volto)
+- *La Corriera delle Sei* (Storie e Relax, guidi l'ultima corriera della sera e le storie dei passeggeri s'intrecciano)
+- *Il Falsario* (Gialli e Rompicapo, confronti calligrafie, carte e timbri, trovi il foglio falso e poi chi l'ha scritto)

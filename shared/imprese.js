@@ -14,6 +14,21 @@
       { id: "due-piccioni", name: "Due piccioni", desc: "porta il moltiplicatore del doppio lavoro a ×6" },
       { id: "brodo-caldo", name: "Brodo caldo", desc: "arriva dalla nonna con tutti i cuori" },
     ],
+    "falsario-best-": [   // il-falsario
+      { id: "occhio", name: "Occhio clinico", desc: "a Normale o Difficile, una perizia perfetta quando un solo foglio è vero" },
+      { id: "filo", name: "Il bandolo della matassa", desc: "nomina il falsario al primo colpo dopo aver risolto almeno quattro casi" },
+      { id: "solo", name: "Senza chiedere a Ersilia", desc: "risolvi tutti e cinque i casi e trova il falsario senza usare nessun consiglio" },
+    ],
+    "corriera-best-": [   // la-corriera-delle-sei
+      { id: "cima", name: "Tutti al capolinea", desc: "porta fino in fondo tutte e cinque le storie di una settimana" },
+      { id: "velluto", name: "Guida di velluto", desc: "una settimana intera di fermate dolci, frenando sempre tu" },
+      { id: "memoria", name: "Memoria da autista", desc: "ricorda tutti i dettagli che servono in una settimana, almeno tre" },
+    ],
+    "identikit-best-": [   // l-identikit
+      { id: "ritratto", name: "Ritratto parlante", desc: "a Normale o Difficile, un disegno senza neanche un errore e la persona giusta al primo colpo" },
+      { id: "orecchio", name: "Orecchio fino", desc: "capisci gli inghippi di tutti i testimoni con una domanda avanzata, e riconosci la persona al primo colpo" },
+      { id: "archivio", name: "Archivio chiuso", desc: "trova la persona giusta in tutti e cinque i casi di una partita" },
+    ],
     "tovaglia-best-": [   // via-la-tovaglia
       { id: "filo", name: "Sul filo dell'oro", desc: "salva 4 oggetti nella fascia d'oro in una sola tavola (a Normale o Difficile)" },
       { id: "sonni", name: "Sonni tranquilli", desc: "tre tavole col gatto senza svegliarlo, nella stessa partita" },

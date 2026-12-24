@@ -491,6 +491,30 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] I trofei (3.000 / 15.000 / 22.000) sono giusti?
 - [ ] Starnuti, «boing» delle tende, pepe e musichetta della nonna vanno bene? L'audio nessuno l'ha ancora sentito.
 
+## Gioco nuovo: L'Identikit
+
+- [ ] Il caso di prova basta a capire come si gioca?
+- [ ] Sul telefono in verticale i pezzi del cassetto si distinguono e si toccano bene?
+- [ ] I 18 modi di sbagliare si capiscono, o qualcuno sembra ingiusto?
+- [ ] La difficoltà è giusta? Difficile è severo: un tentativo solo su dodici persone
+- [ ] «Disegna chi vuoi» diverte anche senza punti?
+
+## Gioco nuovo: La Corriera delle Sei
+
+- [ ] Quanto dura davvero una settimana? La stima è un quarto d'ora
+- [ ] Sul telefono frenare tenendo premuto viene bene, o è meglio lasciare che freni da sola?
+- [ ] I testi si leggono alla velocità giusta?
+- [ ] Si capisce che chi siede vicino a chi cambia le storie?
+- [ ] Uscendo a metà settimana e tornando, «Continua» riparte dalla sera giusta?
+
+## Gioco nuovo: Il Falsario
+
+- [ ] Sul telefono la lente si sposta bene e si vedono i dettagli delle lettere?
+- [ ] In orizzontale i fogli sono abbastanza grandi?
+- [ ] Il caso di prova basta a capire come si fa una perizia?
+- [ ] Il falsario finale si trova ragionando, o sembra una lotteria?
+- [ ] «La tua mano» diverte?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
