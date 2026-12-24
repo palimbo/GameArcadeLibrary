@@ -364,6 +364,16 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Il vantaggio per il più piccolo rende la sfida giusta fra un adulto e un bambino?
 - [ ] Sul telefono è fluido? E i suoni vanno bene?
 
+## Gioco nuovo: Tressette
+
+- [ ] Le regole sono quelle che usate voi? (giro verso destra, a 21, accuse spente, busso, striscio e volo)
+- [ ] Il compagno gioca in modo sensato e risponde bene al busso?
+- [ ] I suoi commenti a fine mano sono utili o noiosi?
+- [ ] Le carte si leggono bene sul telefono, in verticale e in orizzontale?
+- [ ] Una partita a 21 dura il giusto? La stima è di 4-6 minuti.
+- [ ] L'oro (1.650 a Difficile) è troppo duro per una persona?
+- [ ] I suoni vanno bene?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

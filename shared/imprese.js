@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tressette-best-": [   // tressette
+      { id: "cappotto", name: "Cappotto", desc: "in una mano prendete tutte e dieci le prese" },
+      { id: "napoletana", name: "Napoletana in tasca", desc: "in una mano fai presa tu con asso, due e tre dello stesso seme" },
+      { id: "asso-ultima", name: "Asso all'ultima", desc: "fai tu l'ultima presa della mano con dentro un asso degli avversari" },
+    ],
     "braccio-best-": [   // braccio-di-ferro
       { id: "ribaltone", name: "Per un soffio", desc: "vinci un incontro del torneo dopo essere arrivato a un soffio dal cuscino avversario" },
       { id: "muro", name: "Muro di gomma", desc: "para quattro strappi in un solo incontro del torneo, e vincilo" },
