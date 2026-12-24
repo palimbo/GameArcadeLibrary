@@ -449,6 +449,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il tavolo da disegno è comodo col dito?
 - [ ] Le battute fanno sorridere?
 
+## Gioco nuovo: Colora la Fattoria
+
+- [ ] Farlo provare a un bambino di 3–4 anni: colora da solo, senza aiuto?
+- [ ] Le zone più piccole (naso, nastri) si toccano bene sul telefono?
+- [ ] Strofinare il pastello è fluido su un telefono vero?
+- [ ] I compiti di Tobia si capiscono senza spiegazioni, soprattutto specchio e campi vicini?
+- [ ] I suoni sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

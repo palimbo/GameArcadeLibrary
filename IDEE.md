@@ -6,10 +6,6 @@ Le idee per far crescere un gioco già fatto hanno un file a parte: [Approdo su 
 
 Le cinque idee per la scheda Telefonino con i modelli 3D fatti in Blender sono tutte diventate giochi; gli appunti restano in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md).
 
-## In lavorazione
-
-- **Colora la Fattoria**: pagine da colorare toccando, senza uscire dai bordi, con gli animali che si animano a colori finiti.
-
 ## Idee per le categorie che hanno pochi giochi
 
 ### 🧸 Bambini piccoli (senza lettere)
@@ -117,3 +113,4 @@ Le cinque idee per la scheda Telefonino con i modelli 3D fatti in Blender sono t
 - *Lanterne sul Fiume* (Relax e Crea, decorare lanterne e guidarle con le onde fino al paese)
 - *Il Secchiello delle Forme* (Bambini piccoli e Impara, le forme di legno che diventano costruzioni sulla spiaggia)
 - *Fumetto in Quattro Vignette* (Crea e Rompicapo, le strisce su commissione dove ogni vignetta cambia le altre, e il tavolo da disegno)
+- *Colora la Fattoria* (Bambini piccoli e Crea, diciotto pagine da colorare che si animano coi colori scelti)
