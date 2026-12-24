@@ -14,7 +14,6 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - **Il Trenino Conta**: carichi sui vagoni due mele, tre anatre, cinque palloni. Il treno parte solo col numero giusto e li conta con te a ogni galleria.
 
 ### 📖 Storie
-- **Pronto, Radio Paese**: conduci una trasmissione notturna. Arrivano telefonate, dai consigli, scegli i dischi, e il giorno dopo vedi che cosa è cambiato in paese.
 - **Il Diario Strappato**: pagine di un vecchio diario da rimettere in ordine. A seconda di dove le metti la storia cambia, ma una sola versione torna.
 
 ### ❓ Quiz
@@ -112,3 +111,4 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - *La Corriera delle Sei* (Storie e Relax, guidi l'ultima corriera della sera e le storie dei passeggeri s'intrecciano)
 - *Il Falsario* (Gialli e Rompicapo, confronti calligrafie, carte e timbri, trovi il foglio falso e poi chi l'ha scritto)
 - *Il Rigattiere* (Simulazione e Idle, mercatini all'alba, restauri fatti a mano e una bottega dove ogni oggetto cerca la sua persona)
+- *Pronto, Radio Paese* (Storie e Relax, sei notti alla radio di un paese: chi passare, che cosa dire, in onda o fuori onda)

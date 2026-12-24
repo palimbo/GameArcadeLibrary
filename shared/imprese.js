@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "radiopaese-best-": [   // pronto-radio-paese
+      { id: "tutti", name: "Cinque su cinque", desc: "porta a buon fine tutte e cinque le storie di una settimana" },
+      { id: "memoria", name: "Orecchio di paese", desc: "ricorda tutti i dettagli che servono in una settimana, almeno due" },
+      { id: "acqua", name: "Acqua in bocca", desc: "rispetta per una settimana intera chi vuole la diretta e chi no, almeno sei volte" },
+    ],
     "rigattiere-best-": [   // il-rigattiere
       { id: "storie", name: "Quattro storie, una settimana", desc: "a Normale o Difficile, porta a termine tutte e quattro le storie della settimana" },
       { id: "mani", name: "Mani d'oro", desc: "fai sedici restauri perfetti in una stagione, senza togliere patina" },
