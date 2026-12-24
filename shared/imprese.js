@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "fantasma-best-": [   // il-fantasma-timido
+      { id: "domino", name: "Effetto domino", desc: "cinque catene di trucchi in una notte sola" },
+      { id: "sospiro", name: "Nemmeno un sospiro", desc: "manda via due scocciatori nella stessa notte, a Normale o Difficile, senza farti vedere e senza svegliare nessuno" },
+      { id: "casa", name: "Casa libera", desc: "manda via tutti gli scocciatori di una partita" },
+    ],
     "colorafatt-best-": [   // colora-la-fattoria
       { id: "viva", name: "È vivo!", desc: "finisci un disegno e guardalo staccarsi dal foglio" },
       { id: "amici", name: "Otto amici in fattoria", desc: "manda a vivere nella fattoria otto disegni diversi" },

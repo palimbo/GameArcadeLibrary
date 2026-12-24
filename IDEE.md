@@ -48,9 +48,6 @@ Cinque idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blend
 - **L'Identikit**: ascolti i testimoni e componi il volto. Ognuno sbaglia a modo suo, chi era lontano, chi non distingue i colori, e bisogna capire a chi credere e su che cosa.
 - **Il Falsario**: confronti calligrafie, carta, inchiostri e timbri per scoprire quale documento è falso, e poi chi l'ha fatto.
 
-### 👻 Brividi
-- **Il Fantasma Timido**: stavolta il fantasma sei tu. Fai scricchiolare, sbattere e dondolare la casa per mandare via gli scocciatori, senza farti vedere e senza spaventare i bambini.
-
 ### ⏳ Idle e gestione
 - **Il Rigattiere**: compri ai mercatini, ripulisci, ripari e rivendi. Ogni oggetto ha una storia, e chi sa guardare trova l'affare.
 - **Il Formicaio**: scavi le gallerie, dai i compiti e guardi la colonia crescere stagione dopo stagione.
@@ -114,3 +111,4 @@ Cinque idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blend
 - *Il Secchiello delle Forme* (Bambini piccoli e Impara, le forme di legno che diventano costruzioni sulla spiaggia)
 - *Fumetto in Quattro Vignette* (Crea e Rompicapo, le strisce su commissione dove ogni vignetta cambia le altre, e il tavolo da disegno)
 - *Colora la Fattoria* (Bambini piccoli e Crea, diciotto pagine da colorare che si animano coi colori scelti)
+- *Il Fantasma Timido* (Brividi e Strategia, il fantasma sei tu e mandi via gli scocciatori facendo cigolare la casa)

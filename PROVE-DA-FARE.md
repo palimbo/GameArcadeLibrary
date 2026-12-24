@@ -457,6 +457,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] I compiti di Tobia si capiscono senza spiegazioni, soprattutto specchio e campi vicini?
 - [ ] I suoni sono piacevoli?
 
+## Gioco nuovo: Il Fantasma Timido
+
+- [ ] La notte di prova basta a capire come si gioca?
+- [ ] Sul telefono: tenere premuto un oggetto e lasciare alla forza giusta viene bene?
+- [ ] In verticale con due scocciatori il taccuino si legge?
+- [ ] La difficoltà è giusta? Ettore e Ubaldo sono i più ostinati
+- [ ] I suoni della casa (scricchiolii, pendola, tubi) sono belli e non fastidiosi?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
