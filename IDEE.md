@@ -21,7 +21,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 
 ### 🃏 Giochi da tavolo e Carte
 - **Tressette**: il gioco di carte italiano a coppie, contro il computer, con il compagno che «parla» (busso, volo, striscio).
-- **Cucù**: il vecchio gioco di carte delle osterie, con le carte figurate e lo scambio col vicino.
 
 ### 👥 Sfide a due
 - **Braccio di Ferro**: due dita sullo stesso schermo, chi tocca più in fretta e a ritmo spinge il braccio dall'altra parte.
@@ -67,3 +66,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *La Soffitta della Zia* (Brividi e Rompicapo, otto notti coi giocattoli che si muovono se non li guardi)
 - *Impronte nella Neve* (Gialli e Rompicapo, piccoli furti in baita con casi sempre nuovi)
 - *La Banda del Paese* (Ritmo, tre strumenti in processione seguendo il maestro)
+- *Cucù* (Carte e Giochi da tavolo, il gioco d'osteria con una carta a testa)

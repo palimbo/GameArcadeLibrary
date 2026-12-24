@@ -335,6 +335,15 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] I gesti del maestro si notano mentre si guarda il libretto?
 - [ ] Quanti punti si fanno davvero alla prima festa? Il bronzo (6.000) dovrebbe arrivare presto.
 
+## Gioco nuovo: Cucù
+
+- [ ] La mano guidata basta per capire scambio, figure che bloccano e carta più bassa?
+- [ ] Le facce degli avversari aiutano davvero a decidere, o si gioca guardando solo la propria carta?
+- [ ] La fortuna pesa troppo? A volte si esce da un tavolo in due mani.
+- [ ] Il ritmo è giusto? Una serata dovrebbe durare circa cinque minuti.
+- [ ] I versi (cucù, miao, botto) piacciono?
+- [ ] Ricaricare la pagina a metà serata: la partita riprende da lì e il record resta?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
