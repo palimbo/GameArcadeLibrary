@@ -44,7 +44,6 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - **La Bottega delle Maschere**: cartapesta, colori, piume e nastri per il carnevale. Poi la maschera sfila in piazza.
 
 ### ⏳ Idle e gestione
-- **Il Rigattiere**: compri ai mercatini, ripulisci, ripari e rivendi. Ogni oggetto ha una storia, e chi sa guardare trova l'affare.
 - **Il Formicaio**: scavi le gallerie, dai i compiti e guardi la colonia crescere stagione dopo stagione.
 
 ### 🃏 Carte e 🎲 Giochi da tavolo
@@ -112,3 +111,4 @@ Tre idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - *L'Identikit* (Gialli e Rompicapo, ascolti i testimoni, capisci come sbaglia ognuno e disegni il volto)
 - *La Corriera delle Sei* (Storie e Relax, guidi l'ultima corriera della sera e le storie dei passeggeri s'intrecciano)
 - *Il Falsario* (Gialli e Rompicapo, confronti calligrafie, carte e timbri, trovi il foglio falso e poi chi l'ha scritto)
+- *Il Rigattiere* (Simulazione e Idle, mercatini all'alba, restauri fatti a mano e una bottega dove ogni oggetto cerca la sua persona)

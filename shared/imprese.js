@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "rigattiere-best-": [   // il-rigattiere
+      { id: "storie", name: "Quattro storie, una settimana", desc: "a Normale o Difficile, porta a termine tutte e quattro le storie della settimana" },
+      { id: "mani", name: "Mani d'oro", desc: "fai sedici restauri perfetti in una stagione, senza togliere patina" },
+      { id: "sincero", name: "Pane al pane", desc: "in una stagione vendi tre imitazioni dicendo che lo sono, senza mai una bugia" },
+    ],
     "etciu-best-": [   // etciu-zenzero
       { id: "piedi-per-aria", name: "Piedi per aria", desc: "sali di 30 metri senza toccare terra (rimbalzare sulle tende gonfie è permesso)" },
       { id: "due-piccioni", name: "Due piccioni", desc: "porta il moltiplicatore del doppio lavoro a ×6" },

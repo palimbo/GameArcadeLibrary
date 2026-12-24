@@ -515,6 +515,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il falsario finale si trova ragionando, o sembra una lotteria?
 - [ ] «La tua mano» diverte?
 
+## Gioco nuovo: Il Rigattiere
+
+- [ ] Giocare una stagione intera sul telefono, dritto e girato: dura davvero 8–12 minuti? La prima giornata guidata basta per capire?
+- [ ] I nove lavori al banco col dito: sono piacevoli? L'attrezzo si vede bene sopra il dito? Quale stanca?
+- [ ] Gli indizi con la lente: si impara a distinguere un autentico da un'imitazione, o si tira a indovinare?
+- [ ] Ascoltare suoni e musica: nessuno li ha ancora sentiti davvero.
+- [ ] I punti per una bugia sono −100: mentire conviene ancora troppo?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
