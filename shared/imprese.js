@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cucu-best-": [   // cucu
+      { id: "matto", name: "Passa il Matto", desc: "dai il Matto a un vicino e chiudi la mano senza perdere noci" },
+      { id: "intere", name: "Noci intere", desc: "vinci un tavolo senza perdere nemmeno una noce" },
+      { id: "padrone", name: "Padrone dell'osteria", desc: "vinci due tavoli nella stessa serata, a Normale o Difficile" },
+    ],
     "banda-best-": [   // la-banda-del-paese
       { id: "occhio", name: "Occhio al maestro", desc: "rispondi a tutti i gesti di una festa, a Normale o Difficile" },
       { id: "paese", name: "Tutto il paese in piazza", desc: "arriva in fondo alla festa con almeno 180 persone al seguito" },
