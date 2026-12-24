@@ -4,7 +4,7 @@ Le idee proposte e non ancora fatte. Quando un gioco nasce, si sposta nell'elenc
 
 Le idee per far crescere un gioco già fatto hanno un file a parte: [Approdo su Vesper](IDEE-APPRODO-SU-VESPER.md).
 
-Le cinque idee per la scheda Telefonino con i modelli 3D fatti in Blender sono tutte diventate giochi; gli appunti restano in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md).
+Cinque idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender, sono in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md): *Via la Tovaglia!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa* e *Etciù, Zenzero!*. Le prime cinque sono tutte diventate giochi; i loro appunti restano nello stesso file.
 
 ## Idee per le categorie che hanno pochi giochi
 
