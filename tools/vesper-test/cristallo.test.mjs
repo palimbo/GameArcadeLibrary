@@ -103,10 +103,10 @@ test('foresta: dopo l\'ultima porta si scende nelle caverne', async () => {
   const g = await apri();
   const r = await g.V((V) => {
     V.go(16); V.sim(0.3); for (let k = 0; k < 3; k++) V.luxSolve(k); V.sim(2.5); V.toStep('reach'); V.sim(0.1);
-    const obj = V.s.obj.label; V.place(0, -57, Math.PI); V.sim(0.5);
-    return { obj, zone: V.s.zone, state: V.s.state };
+    const obj = V.s.obj.label, before = { state: V.s.state, step: V.s.step, x: V.s.x, z: V.s.z }; V.place(0, -57, Math.PI); V.sim(0.5);
+    return { obj, before, zone: V.s.zone, state: V.s.state };
   });
-  assert.match(r.obj, /caverne/);
+  assert.match(r.obj, /caverne/, JSON.stringify(r.before));
   assert.ok(r.state !== 'play' || r.zone === 17, 'la foresta è finita: ' + r.state + ' ' + r.zone);
   assert.deepEqual(g.errori, []);
   await g.chiudi();
