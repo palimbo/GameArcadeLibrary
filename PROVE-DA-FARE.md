@@ -354,6 +354,25 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] I trofei (6.000 / 10.000 / 13.000) sono troppo severi? Le mani simulate sono un'ipotesi.
 - [ ] Laboratorio: forare una melodia, salvarla e portarla al giardino è facile?
 
+## Giochi nuovi da telefonino: Il Campanaro Matto e Rodeo dei Carrelli
+
+Provati con partite automatiche su un iPhone simulato, in verticale e in orizzontale col tocco, senza errori. L'audio nessuno l'ha ancora sentito.
+
+### Il Campanaro Matto
+- [ ] Ascoltare le campane: le quattro si distinguono bene, dalla campanella acuta al campanone grave?
+- [ ] Il ticchettio è troppo forte o troppo debole rispetto alle campane?
+- [ ] La campana stonata (col piccione posato) si riconosce subito?
+- [ ] Con le cuffie Bluetooth: «Ritardo audio» → «Prova» rimette le campane a tempo?
+- [ ] Il ritardo delle campane (si tira in anticipo) si capisce nei primi secondi del primo brano?
+- [ ] I trofei (6.000 / 20.000 / 42.000) sono troppo severi?
+
+### Rodeo dei Carrelli
+- [ ] In orizzontale i tetti delle case ai lati della via sono molto grandi: danno fastidio o vanno bene così?
+- [ ] Lo sterzo col pollice è comodo, né troppo nervoso né troppo lento?
+- [ ] Saltello (scorri su) e freno (doppio tocco) partono quando vuoi, e mai per sbaglio?
+- [ ] Le ombre dei prodotti in volo si vedono bene e la lista si legge mentre corri?
+- [ ] I trofei (1.500 / 2.400 / 3.100) sono giusti?
+
 ## Gioco nuovo: Braccio di Ferro
 
 - [ ] In due col telefono sul tavolo: ognuno arriva comodo alla sua metà? Il telefono sta fermo?
