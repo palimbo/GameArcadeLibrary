@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tovaglia-best-": [   // via-la-tovaglia
+      { id: "filo", name: "Sul filo dell'oro", desc: "salva 4 oggetti nella fascia d'oro in una sola tavola (a Normale o Difficile)" },
+      { id: "sonni", name: "Sonni tranquilli", desc: "tre tavole col gatto senza svegliarlo, nella stessa partita" },
+      { id: "branzino", name: "Branzino volante", desc: "fai finire il branzino in testa allo zio" },
+    ],
     "fantasma-best-": [   // il-fantasma-timido
       { id: "domino", name: "Effetto domino", desc: "cinque catene di trucchi in una notte sola" },
       { id: "sospiro", name: "Nemmeno un sospiro", desc: "manda via due scocciatori nella stessa notte, a Normale o Difficile, senza farti vedere e senza svegliare nessuno" },

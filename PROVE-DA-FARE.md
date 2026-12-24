@@ -465,6 +465,17 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La difficoltà è giusta? Ettore e Ubaldo sono i più ostinati
 - [ ] I suoni della casa (scricchiolii, pendola, tubi) sono belli e non fastidiosi?
 
+## Gioco nuovo: Via la Tovaglia!
+
+- [ ] Lo strappo «Secco» viene naturale col pollice? Servono 900 punti al secondo a Facile, 1.200 a Normale, 1.500 a Difficile.
+- [ ] In orizzontale, tenendo il telefono con due mani, c'è abbastanza spazio sotto il lembo per lo scatto?
+- [ ] Lo scorrimento verso il basso apre mai per sbaglio qualcosa del telefono, o chiude la pagina?
+- [ ] Nei secondi dei brividi fai in tempo a toccare l'oggetto con l'arco rosso?
+- [ ] Quando cade qualcosa si capisce perché (piano, storto, troppo sul bordo)?
+- [ ] La fascia d'oro invoglia a rischiare, o conviene ignorarla e tirare subito?
+- [ ] I trofei (5.000 / 8.500 / 11.500) sono giusti?
+- [ ] Fruscio, tintinnii, piatti rotti e applausi vanno bene? L'audio nessuno l'ha ancora sentito.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
