@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cuscini-best-": [   // battaglia-di-cuscini
+      { id: "volo", name: "Preso al volo", desc: "butta giù dal letto qualcuno colpendolo mentre è in aria" },
+      { id: "bilico", name: "In punta di piedi", desc: "salvati dal bordo del letto e vinci quel round" },
+      { id: "nonna", name: "Ai miei tempi…", desc: "batti Nonna Iole senza mai cadere, a Normale o Difficile" },
+    ],
     "tressette-best-": [   // tressette
       { id: "cappotto", name: "Cappotto", desc: "in una mano prendete tutte e dieci le prese" },
       { id: "napoletana", name: "Napoletana in tasca", desc: "in una mano fai presa tu con asso, due e tre dello stesso seme" },

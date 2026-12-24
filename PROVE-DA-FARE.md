@@ -374,6 +374,15 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] L'oro (1.650 a Difficile) è troppo duro per una persona?
 - [ ] I suoni vanno bene?
 
+## Gioco nuovo: Battaglia di Cuscini
+
+- [ ] In due sullo stesso telefono: ognuno capisce subito qual è il suo bambino e la sua metà?
+- [ ] Trascinare, tenere premuto e toccare si distinguono bene col dito, anche nella fretta?
+- [ ] La nonna in corridoio diverte? Si fa in tempo a fermarsi?
+- [ ] Facile è troppo facile? Ripetere sempre la stessa mossa lì vince quasi sempre.
+- [ ] Un bambino riesce a giocare da solo dopo la prova guidata?
+- [ ] I suoni (tonfi, molle, risatine) sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

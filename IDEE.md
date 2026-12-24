@@ -16,9 +16,6 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 
 ## Idee per le categorie che hanno pochi giochi
 
-### 👥 Sfide a due
-- **Battaglia di Cuscini**: due bambini sul letto, ognuno dalla sua metà del telefono. Colpisci, schiva e non cadere dal materasso.
-
 ### 🎨 Crea, 🌱 Relax e 📚 Impara
 - **Fumetto in Quattro Vignette**: scegli personaggi, sfondi e nuvolette e componi una piccola storia. Le storie finiscono in un album.
 - **Lanterne sul Fiume**: decori lanterne di carta e le lasci andare sul fiume al tramonto. Si fermano nelle anse e illuminano il paese.
@@ -64,3 +61,4 @@ Le categorie nuove Simulazione e Bambini piccoli sono già nella Sala; qui le id
 - *L'Organetto di Barberia* (Ritmo e Crea, la manovella da girare e i rotoli da forare)
 - *Braccio di Ferro* (Sfide a due, spingi a ritmo, reggi e strappa; e il torneo della sagra)
 - *Tressette* (Carte e Giochi da tavolo, in quattro a coppie, con busso, striscio e volo)
+- *Battaglia di Cuscini* (Sfide a due, il pigiama party sul lettone che rimbalza)
