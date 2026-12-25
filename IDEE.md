@@ -94,7 +94,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con i modelli 3D già fatti 
 - **Il Treno in Quattro Quarti**: scambi, bielle e fischio suonano insieme: ogni comando della locomotiva è uno strumento, e il viaggio diventa la canzone.
 
 ### 📚 Impara giocando
-- **Il Metro del Falegname**: misuri, tagli e monti mobili veri. Decimali, perimetri e aree servono a non buttare le assi, e un taglio corto si vede subito: il cassetto non chiude.
 - **Leve e Carrucole**: in un porticciolo c'è da sollevare di tutto con la forza di una sola persona. Sposti il fulcro, aggiungi una carrucola, e scopri che si fa meno fatica ma si tira più corda.
 - **Il Viaggio di un Boccone**: segui un pezzo di pane dalla bocca all'intestino e fai lavorare tu ogni organo. Alla fine si vede dove finisce l'energia di una merenda.
 - **Lo Scalpellino di Roma**: incidi i numeri romani su cippi, meridiane e archi. Il marmo costa, quindi prima si fa il conto, e un ordine sbagliato lo leggono tutti.
@@ -207,3 +206,4 @@ Per la scheda Telefonino ci sono cinque idee nuove, con i modelli 3D già fatti 
 - *I Pianeti in Cortile* (Impara giocando e Simulazione, il sistema solare in scala con semi e passi)
 - *Il Gomitolo* (Piattaforme e Rompicapo, il filo che usi diventa ponte e liana ma ti rimpicciolisce)
 - *La Baita al Buio* (Impara giocando e Rompicapo, circuiti veri con pile, fili e lampadine)
+- *Il Metro del Falegname* (Impara giocando e Rompicapo, misuri e monti mobili veri al millimetro)

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "falegname-best-": [   // il-metro-del-falegname
+      { id: "taglia-una", name: "Misura due, taglia una", desc: "in una partita a Normale o Difficile finisci cinque lavori di fila al primo colpo, precisi, senza aiuti e senza sprecare legno" },
+      { id: "nemmeno-un-asse", name: "Nemmeno un'asse di troppo", desc: "a Difficile costruisci la libreria al primo colpo prendendo in magazzino il minor numero possibile di assi" },
+      { id: "mobile-mio", name: "Il mobile l'ho fatto io", desc: "nel Banco libero costruisci un mobile di almeno otto pezzi con tre ripiani, e che non balli niente" },
+    ],
     "baita-best-": [   // la-baita-al-buio
       { id: "nemmeno-un-filo", name: "Nemmeno un filo sprecato", desc: "in una partita a Normale o Difficile finisci cinque lavori al primo colpo, senza aiuti e senza usare un filo in più del necessario" },
       { id: "naso-fino", name: "Naso fino", desc: "in una partita a Difficile trova al primo colpo e senza aiuti tutti e due i guasti della notte" },

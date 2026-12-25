@@ -714,6 +714,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Sul telefono è fluido? La stanza che si illumina si vede bene?
 - [ ] Nel Banco libero, mettendo due pile affiancate, si apre la scheda «Pile affiancate» del taccuino?
 
+## Gioco nuovo: Il Metro del Falegname
+
+- [ ] Col dito si arriva bene alla tacca giusta, fra lente e tasti − e +?
+- [ ] Si legge bene il metro sul telefono, anche ai millimetri?
+- [ ] Quando il mobile viene male, si capisce quale pezzo è sbagliato e perché?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] La libreria con le assi da scegliere è chiara?
+- [ ] Una giornata di nove lavori dura 5–8 minuti?
+- [ ] I suoni di sega e mazzuolo sono gradevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
