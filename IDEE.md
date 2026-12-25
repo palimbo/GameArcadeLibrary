@@ -130,7 +130,6 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - **Carretti in Discesa**: costruisci un carretto di legno coi pezzi trovati in cantina e lo butti giù per il paese. Peso, ruote e freno a pantofola si sentono in ogni curva.
 
 ### 🦘 Piattaforme
-- **Il Gomitolo**: sei fatto di lana e ti srotoli mentre corri. Il filo lasciato indietro diventa ponte e liana, ma più ne usi più diventi piccolo.
 - **L'Ombra di Sotto**: due mondi sullo stesso schermo: sopra cammini sulle cose, sotto sulle loro ombre. Spostando la lampada le ombre si allungano e si apre la strada.
 
 ### 🤖 Capire l'intelligenza artificiale
@@ -207,3 +206,4 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - *Il Resto Giusto* (Impara giocando, Simulazione)
 - *Parole in Valigia* (Impara giocando e Parole, un viaggio in inglese in dodici tappe)
 - *I Pianeti in Cortile* (Impara giocando e Simulazione, il sistema solare in scala con semi e passi)
+- *Il Gomitolo* (Piattaforme e Rompicapo, il filo che usi diventa ponte e liana ma ti rimpicciolisce)

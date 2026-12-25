@@ -694,6 +694,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Trascinare col dito la Terra e la Luna è comodo e preciso?
 - [ ] I suoni piacciono e non disturbano?
 
+## Gioco nuovo: Il Gomitolo
+
+- [ ] Dondolarsi, saltare e rimbalzare è piacevole? Il salto risponde subito?
+- [ ] Sul telefono si centra bene il gancio col dito mentre ci si muove?
+- [ ] In verticale si vede abbastanza strada davanti?
+- [ ] Si capisce da soli quando serve essere grossi e quando piccoli?
+- [ ] C'è un livello dove ci si blocca o che è troppo difficile? Segnare quale
+- [ ] Un viaggio di dodici tappe dura 6–12 minuti?
+- [ ] Gli ascensori dell'orto e della soffitta fanno scatti strani?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

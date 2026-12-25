@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "gomitolo-best-": [   // il-gomitolo
+      { id: "trapezista", name: "Trapezista", desc: "aggancia il filo tre volte di fila senza mai toccare terra" },
+      { id: "bottoniera", name: "La bottoniera", desc: "trova tutti e tre i bottoni in sei livelli dello stesso viaggio" },
+      { id: "gomitolo-intero", name: "Tutto d'un filo", desc: "finisci quattro livelli di fila, nello stesso viaggio, portando a casa tutta la lana" },
+    ],
     "pianeti-best-": [   // pianeti-in-cortile
       { id: "passo-esatto", name: "Al passo giusto", desc: "in una partita a Normale o Difficile pianta al primo colpo e senza aiuti un pianeta oltre il cancello (da Giove in poi) proprio al passo esatto" },
       { id: "sottosopra", name: "Sottosopra", desc: "in una partita a Difficile risolvi al primo colpo e senza aiuti due prove viste dall'emisfero sud" },
