@@ -14,6 +14,26 @@
       { id: "permesso", name: "Permesso, signora Pina", desc: "prendi tutte e due le scorciatoie in una partita (a Normale o Difficile)" },
       { id: "pianissimo", name: "Pianissimo", desc: "porta il pianoforte fino in cima al piano con al massimo due urti (a Normale o Difficile)" },
     ],
+    "erborista-best-": [   // la-bilancia-dell-erborista
+      { id: "tre-a-mente", name: "Tre a mente", desc: "in una giornata a Normale o Difficile di' al primo colpo il peso di tre ordini da almeno tre passi, senza toccare niente" },
+      { id: "anche-l-altra", name: "Già che ci siamo", desc: "in un ordine con due bilance scopri il peso di tutte e due le erbe prima di aprire il sacchetto" },
+      { id: "passi-contati", name: "Passi contati", desc: "servi tutti e dieci i clienti col minor numero di passi, senza aiuti e senza tentativi, a Normale o Difficile" },
+    ],
+    "scopone-best-": [   // scopone-scientifico
+      { id: "scopa-d-oro", name: "Scopa d'oro", desc: "fai tu una scopa che porta a casa il settebello" },
+      { id: "tre-scope", name: "Pavimento lucido", desc: "fai tu tre scope nella stessa smazzata" },
+      { id: "quattro-su-quattro", name: "Quattro su quattro", desc: "con il compagno prendi carte, denari, settebello e primiera nella stessa smazzata" },
+    ],
+    "bottegamaschere-best-": [   // la-bottega-delle-maschere
+      { id: "orecchio", name: "Orecchio fino", desc: "a Difficile, accontenta un cliente in tutto quello che ha detto e lasciato capire, senza chiedere pareri" },
+      { id: "conpoco", name: "Con poco", desc: "da Normale in su, consegna una maschera da almeno 90 su 100 con un colore solo e un ornamento al massimo" },
+      { id: "fila", name: "Tutti in fila", desc: "nella bottega libera, porta in piazza insieme almeno quattro maschere della parete" },
+    ],
+    "chiudiscatola-best-": [   // chiudi-la-scatola
+      { id: "chiusa", name: "Toc!", desc: "chiudi una scatola" },
+      { id: "mano-ferma", name: "Mano ferma", desc: "chiudi una scatola con almeno quattro scelte, tutte giuste" },
+      { id: "dodici", name: "La dozzina", desc: "chiudi una scatola da dodici sportelli, a Difficile" },
+    ],
     "dentdrago-best-": [   // dentista-dei-draghi
       { id: "sorriso", name: "Sorriso smagliante", desc: "pulisci la bocca intera a tutti e tre i pazienti di una partita" },
       { id: "baffo", name: "A un pelo dal baffo", desc: "esci sul filo di fumo cinque volte di fila" },

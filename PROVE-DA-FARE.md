@@ -631,6 +631,42 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Girando il telefono a metà piano si riprende senza problemi?
 - [ ] Strusciate, tonfi, cocci e musichette vanno bene? L'audio nessuno l'ha ancora sentito.
 
+## Gioco nuovo: Chiudi la Scatola
+
+- [ ] Lanciare i dadi trascinandoli col dito: è naturale? Rotolano fluidi, senza scatti?
+- [ ] Ascoltare dadi, sportelli e coperchio: metà del gioco è il suono, e nessuno l'ha ancora sentito davvero.
+- [ ] La frase a fine scatola («conveniva abbassare il 9») aiuta o dà fastidio?
+- [ ] La sfida in due passandosi il telefono: si capisce sempre a chi tocca?
+- [ ] L'oro a Difficile è raggiungibile da una persona vera?
+
+## Gioco nuovo: La Bottega delle Maschere
+
+- [ ] Modellare la creta col dito: il naso cresce dove vuoi tu? È piacevole?
+- [ ] La sfilata in piazza è fluida sul telefono, o scatta? È la parte più pesante.
+- [ ] Una settimana di cinque clienti dura 10-14 minuti? Le maschere vengono bene anche a chi non sa disegnare?
+- [ ] Le richieste con un dettaglio nascosto si capiscono, a Difficile?
+- [ ] Il bronzo a Facile è alla portata di un bambino?
+- [ ] Salvare e condividere la foto ricordo, dalla Sala Giochi sul telefono.
+- [ ] Ascoltare la banda, la carta bagnata e i sonagli: nessuno li ha ancora sentiti davvero.
+
+## Gioco nuovo: Scopone Scientifico
+
+- [ ] Le dieci carte in mano si leggono e si toccano bene sul telefono?
+- [ ] Il quaderno del segnapunti a Facile aiuta davvero a ricordare le carte uscite?
+- [ ] I commenti a fine smazzata sono giusti e utili, secondo chi sa giocare a scopone?
+- [ ] La mano guidata basta a capire lo spariglio?
+- [ ] Una partita di sei smazzate dura 11-12 minuti? Gli avversari a Difficile sono all'altezza?
+- [ ] Ascoltare i suoni della barberia: nessuno li ha ancora sentiti davvero.
+
+## Gioco nuovo: La Bilancia dell'Erborista
+
+- [ ] Un bambino di 9-10 anni capisce da solo, dopo la prova guidata, che bisogna togliere la stessa cosa dai due piatti?
+- [ ] Il passaggio dal disegno dell'erba alla x nel taccuino si capisce, o confonde?
+- [ ] Con due bilance, sul telefono si legge abbastanza bene quella piccola in alto?
+- [ ] Una giornata di dieci clienti dura 4-7 minuti?
+- [ ] I palloncini dei numeri col meno sono chiari?
+- [ ] Ascoltare l'ottone, i sacchetti e la campanella: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
