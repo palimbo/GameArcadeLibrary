@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "divano-best-": [   // il-divano-non-passa
+      { id: "comenuovo", name: "Come nuovo", desc: "finisci tre piani senza un graffio nella stessa partita" },
+      { id: "permesso", name: "Permesso, signora Pina", desc: "prendi tutte e due le scorciatoie in una partita (a Normale o Difficile)" },
+      { id: "pianissimo", name: "Pianissimo", desc: "porta il pianoforte fino in cima al piano con al massimo due urti (a Normale o Difficile)" },
+    ],
     "dentdrago-best-": [   // dentista-dei-draghi
       { id: "sorriso", name: "Sorriso smagliante", desc: "pulisci la bocca intera a tutti e tre i pazienti di una partita" },
       { id: "baffo", name: "A un pelo dal baffo", desc: "esci sul filo di fumo cinque volte di fila" },

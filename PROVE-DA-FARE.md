@@ -613,6 +613,24 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Gli avversari a Difficile sono all'altezza, e il compagno aiuta davvero?
 - [ ] Ascoltare i suoni delle carte: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: Il Divano non Passa
+
+- [ ] La lezione del primo piano basta a capire che si trascina ovunque e che un tocco sul mobile cambia presa?
+- [ ] Il mobile segue il dito in modo naturale, o sembra troppo pesante o troppo veloce?
+- [ ] Col pollice solo si arriva bene dappertutto, anche al pulsante In piedi, senza spostare la mano?
+- [ ] Un tocco breve viene mai scambiato per un trascinamento, o il contrario?
+- [ ] Quando il mobile si incastra si capisce perché, e viene voglia di cambiare presa invece di arrendersi?
+- [ ] In piedi traballa: l'avviso arriva in tempo per rallentare?
+- [ ] Il vicino che si affaccia dopo 12 secondi aiuta davvero? Arriva troppo presto o troppo tardi?
+- [ ] La pazienza del padrone è giusta? I bot conoscono già la strada, una persona no: a Normale si arriva al quarto o quinto piano, e a Difficile ogni tanto si consegna?
+- [ ] Le scorciatoie si notano, e vale la pena provarle?
+- [ ] I trofei (2.000 / 4.800 / 6.000) sono giusti? L'oro chiede in pratica una consegna veloce a Difficile con tutte e due le scorciatoie.
+- [ ] Le imprese *Come nuovo* (tre piani senza un graffio) e *Pianissimo* (il pianoforte con al massimo due urti) si riescono a fare giocando con attenzione?
+- [ ] Il gioco resta fluido sul telefono, anche mentre il vicino sta pensando al consiglio?
+- [ ] Su iPhone, con Safari, si gioca bene?
+- [ ] Girando il telefono a metà piano si riprende senza problemi?
+- [ ] Strusciate, tonfi, cocci e musichette vanno bene? L'audio nessuno l'ha ancora sentito.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

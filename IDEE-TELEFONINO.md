@@ -2,18 +2,18 @@
 
 Dieci giochi per la scheda Telefonino: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta* e *Il Dentista dei Draghi*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi* e *Il Divano non Passa*.
 
 ## Le cinque idee nuove
 
-*Via la Tovaglia!*, *La Palla di Zia Berta*, *Etciù, Zenzero!* e *Il Dentista dei Draghi* sono già giochi; ne resta una sola da fare, *Il Divano non Passa*.
+*Via la Tovaglia!*, *La Palla di Zia Berta*, *Etciù, Zenzero!*, *Il Dentista dei Draghi* e *Il Divano non Passa*: ormai sono tutte e cinque giochi della raccolta.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-2.jpg)
 
 - ✅ **Via la Tovaglia!** ([fatto](games/via-la-tovaglia/)): Con uno scatto del pollice sfili la tovaglia da una tavola già apparecchiata, senza far cadere niente.
 - ✅ **La Palla di Zia Berta** ([fatto](games/la-palla-di-zia-berta/)): Fai dondolare a tempo la palla d'acciaio di una gru per buttare giù vecchi edifici, senza toccare le cose da salvare.
 - ✅ **Il Dentista dei Draghi** ([fatto](games/dentista-dei-draghi/)): Strofini i denti a un drago gigante e togli la mano un attimo prima che starnutisca fuoco o richiuda la bocca.
-- **Il Divano non Passa**: Afferri un mobile enorme per un punto e lo trascini, facendolo ruotare, attraverso pianerottoli strettissimi.
+- ✅ **Il Divano non Passa** ([fatto](games/il-divano-non-passa/)): Afferri un mobile enorme per un punto e lo trascini, facendolo ruotare, attraverso pianerottoli strettissimi.
 - ✅ **Etciù, Zenzero!** ([fatto](games/etciu-zenzero/)): Un elefantino raffreddato risale il bazar delle spezie a forza di starnuti: punti la proboscide e lui vola dalla parte opposta.
 
 ## Via la Tovaglia!
@@ -229,6 +229,8 @@ Il muso è visto di fronte, leggermente dal basso, e riempie il quadro: lo studi
 **Palette**: «Caverna di cristallo», notturna e gemmata: roccia #241B3A, viola notte #3A2E5C, acquamarina #4FD1C5, ametista #9B6BDF, giada #3FA67A, magenta #C64FA8, rosso cupo #A83246, lingua #E8638C, ottone #D4A24C, avorio #FFF8E1, tartaro #9A9B4E, giallo occhi #F5D547. L'arancio brace #FF7A2F è riservato al pericolo di fuoco.
 
 ## Il Divano non Passa
+
+**✅ È diventato un gioco:** [games/il-divano-non-passa](games/il-divano-non-passa/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Rompicapo tattile di trasloco · **id**: `il-divano-non-passa` · **modelli**: [modelli-3d/il-divano-non-passa](modelli-3d/il-divano-non-passa/)
 
