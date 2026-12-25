@@ -14,6 +14,16 @@
       { id: "calzino", name: "Nemmeno un calzino", desc: "chiudi sei bagagli in una partita senza incastrare mai la cerniera" },
       { id: "lampadario", name: "Biancheria sul lampadario", desc: "fai scoppiare una valigia" },
     ],
+    "leve-best-": [   // leve-e-carrucole
+      { id: "con-un-dito", name: "Con un dito", desc: "nel Banco libero alza almeno 300 kg con 50 N o meno, senza contrappeso" },
+      { id: "giusto-giusto", name: "Giusto giusto", desc: "in una partita a Normale o Difficile finisci sette lavori al primo colpo, senza aiuti e con la macchina più semplice che basta (l'altalena non conta)" },
+      { id: "nemmeno-un-tonfo", name: "Nemmeno un tonfo", desc: "in una partita a Normale o Difficile finisci tutti e dieci i lavori al primo colpo" },
+    ],
+    "falegname-best-": [   // il-metro-del-falegname
+      { id: "taglia-una", name: "Misura due, taglia una", desc: "in una partita a Normale o Difficile finisci cinque lavori di fila al primo colpo, precisi, senza aiuti e senza sprecare legno" },
+      { id: "nemmeno-un-asse", name: "Nemmeno un'asse di troppo", desc: "a Difficile costruisci la libreria al primo colpo prendendo in magazzino il minor numero possibile di assi" },
+      { id: "mobile-mio", name: "Il mobile l'ho fatto io", desc: "nel Banco libero costruisci un mobile di almeno otto pezzi con tre ripiani, e che non balli niente" },
+    ],
     "baita-best-": [   // la-baita-al-buio
       { id: "nemmeno-un-filo", name: "Nemmeno un filo sprecato", desc: "in una partita a Normale o Difficile finisci cinque lavori al primo colpo, senza aiuti e senza usare un filo in più del necessario" },
       { id: "naso-fino", name: "Naso fino", desc: "in una partita a Difficile trova al primo colpo e senza aiuti tutti e due i guasti della notte" },

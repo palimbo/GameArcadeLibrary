@@ -725,15 +725,35 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Quando la cerniera si incastra si capisce subito che bisogna scorrere in su?
 - [ ] Il cane: si capisce che bisogna aspettare e non toccarlo?
 - [ ] Giocare con due pollici è troppo più facile? Nelle prove dei bot a Facile rende molto di più, a Normale e Difficile solo a chi è già bravo.
-- [ ] I trofei (2.000 / 4.800 / 5.500) sono giusti? I bot reagiscono sempre, una persona si distrae.
+- [ ] I trofei (2.000 / 5.000 / 5.500) sono giusti? I bot reagiscono sempre, una persona si distrae.
 - [ ] L'impresa *Tutta d'un fiato* (mai fermi più di un secondo) si riesce a fare con un pollice solo, almeno a Facile?
 - [ ] Il gioco resta fluido anche su un telefono non recente?
 - [ ] In orizzontale la corda che passa sopra il bagaglio dà fastidio? E in verticale nonna e bambina mezze coperte dal trolley?
-- [ ] L'avviso di un'impresa o di un trofeo copre per tre secondi punteggio e taxi: disturba?
+- [ ] L'avviso di un'impresa o di un trofeo compare in basso per tre secondi, vicino al laccio: disturba?
 - [ ] Su iPhone, con Safari, si gioca bene? E girando il telefono a metà bagaglio?
 - [ ] La vibrazione è piacevole o troppa?
-- [ ] Al computer, la velocità con la freccia giù (e più piano con Maiusc) è giusta?
+- [ ] Al computer, la velocità con la freccia giù (e più piano con Maiusc) è giusta? E ricacciare la roba con le frecce sinistra e destra, secondo il lato, viene naturale?
 - [ ] Denti della cerniera, stoffa che scricchiola, scoppio, anatra e clacson vanno bene? L'audio nessuno l'ha ancora sentito.
+
+## Gioco nuovo: Il Metro del Falegname
+
+- [ ] Col dito si arriva bene alla tacca giusta, fra lente e tasti − e +?
+- [ ] Si legge bene il metro sul telefono, anche ai millimetri?
+- [ ] Quando il mobile viene male, si capisce quale pezzo è sbagliato e perché?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] La libreria con le assi da scegliere è chiara?
+- [ ] Una giornata di nove lavori dura 5–8 minuti?
+- [ ] I suoni di sega e mazzuolo sono gradevoli?
+
+## Gioco nuovo: Leve e Carrucole
+
+- [ ] Si passa bene la corda fra i ganci col dito, anche con sei carrucole?
+- [ ] Quando la macchina non ce la fa, si capisce perché?
+- [ ] Tirare (trascinando, girando o tenendo premuto) dà soddisfazione?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] La carrucola mobile e il paranco sono chiari per chi non li ha mai visti?
+- [ ] Una giornata di dieci lavori dura 5–8 minuti?
+- [ ] I suoni di corde e carrucole sono gradevoli?
 
 ## Ancora da decidere
 
