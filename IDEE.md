@@ -39,7 +39,6 @@ Un'idea nuova per la scheda Telefonino, già con i modelli 3D fatti in Blender, 
 
 ### 🃏 Carte e 🎲 Giochi da tavolo
 - **Scopone Scientifico**: la scopa in quattro a coppie, tutte le carte in mano, dove conta ricordarsi che cosa è uscito.
-- **Chiudi la Scatola**: due dadi e nove sportelli numerati da abbassare. Una partita dura due minuti.
 
 ### 📚 Impara giocando
 - **Il Resto Giusto**: alla cassa di un negozio di paese, con monete e banconote in euro vere da contare per dare il resto.
@@ -110,3 +109,4 @@ Un'idea nuova per la scheda Telefonino, già con i modelli 3D fatti in Blender, 
 - *Il Cinema di Carta* (Crea e Relax, pochi fogli disegnati o ritagliati che si sfogliano col pollice e diventano un cartone animato)
 - *Il Telaio* (Crea e disegna, Relax)
 - *Burraco* (Carte, Giochi da tavolo)
+- *Chiudi la Scatola* (Giochi da tavolo e Sfide a due)

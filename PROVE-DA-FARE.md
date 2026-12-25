@@ -613,6 +613,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Gli avversari a Difficile sono all'altezza, e il compagno aiuta davvero?
 - [ ] Ascoltare i suoni delle carte: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: Chiudi la Scatola
+
+- [ ] Lanciare i dadi trascinandoli col dito: è naturale? Rotolano fluidi, senza scatti?
+- [ ] Ascoltare dadi, sportelli e coperchio: metà del gioco è il suono, e nessuno l'ha ancora sentito davvero.
+- [ ] La frase a fine scatola («conveniva abbassare il 9») aiuta o dà fastidio?
+- [ ] La sfida in due passandosi il telefono: si capisce sempre a chi tocca?
+- [ ] L'oro a Difficile è raggiungibile da una persona vera?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

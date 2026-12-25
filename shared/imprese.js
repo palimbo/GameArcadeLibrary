@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "chiudiscatola-best-": [   // chiudi-la-scatola
+      { id: "chiusa", name: "Toc!", desc: "chiudi una scatola" },
+      { id: "mano-ferma", name: "Mano ferma", desc: "chiudi una scatola con almeno quattro scelte, tutte giuste" },
+      { id: "dodici", name: "La dozzina", desc: "chiudi una scatola da dodici sportelli, a Difficile" },
+    ],
     "dentdrago-best-": [   // dentista-dei-draghi
       { id: "sorriso", name: "Sorriso smagliante", desc: "pulisci la bocca intera a tutti e tre i pazienti di una partita" },
       { id: "baffo", name: "A un pelo dal baffo", desc: "esci sul filo di fumo cinque volte di fila" },
