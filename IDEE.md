@@ -97,7 +97,6 @@ Per la scheda Telefonino restano quattro idee nuove, con i modelli 3D già fatti
 - **Tip Tap sul Pianerottolo**: ogni asse del pavimento suona in modo diverso. Balli sul motivo del grammofono, ma piano sull'asse sopra il vicino che dorme.
 
 ### 📚 Impara giocando
-- **Lo Scalpellino di Roma**: incidi i numeri romani su cippi, meridiane e archi. Il marmo costa, quindi prima si fa il conto, e un ordine sbagliato lo leggono tutti.
 - **Il Capotreno dei Verbi**: ogni vagone è un tempo e ogni passeggero è una persona. Metti la voce giusta al posto giusto, e il racconto del viaggio cambia dal passato al futuro.
 - **La Virgola del Re**: il banditore legge i proclami esattamente come li hai punteggiati. Sposti una virgola, e una grazia diventa una condanna: poi si corre a rimediare prima che il paese obbedisca.
 - **Il Piastrellista**: bagni, cortili e fontane da coprire senza sprecare. Aree, perimetri e angoli si imparano tagliando le mattonelle: con gli esagoni il pavimento si chiude, coi pentagoni no, e si vede perché.
@@ -238,3 +237,4 @@ Per la scheda Telefonino restano quattro idee nuove, con i modelli 3D già fatti
 - *Il Metro del Falegname* (Impara giocando e Rompicapo, misuri e monti mobili veri al millimetro)
 - *Leve e Carrucole* (Impara giocando e Rompicapo, monti macchine semplici e sollevi un porticciolo)
 - *Il Viaggio di un Boccone* (Impara giocando e Rompicapo, fai lavorare gli organi dalla bocca all'intestino)
+- *Lo Scalpellino di Roma* (Impara giocando e Rompicapo, fai i conti e incidi i numeri romani nel marmo)

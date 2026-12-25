@@ -765,6 +765,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Un pasto intero dura 5–8 minuti?
 - [ ] I suoni sono gradevoli, compresi tosse e ruttino?
 
+## Gioco nuovo: Lo Scalpellino di Roma
+
+- [ ] Seguire il solco col dito è piacevole, o stanca con le lettere lunghe?
+- [ ] È più comodo il solco o il pulsante COLPO?
+- [ ] Sul tavolo dei conti si capisce quando e perché cambiare i segni?
+- [ ] La meridiana e la scelta della lastra sono chiare senza rileggere?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] Una giornata di dieci ordini dura 5–8 minuti?
+- [ ] Il suono dello scalpello è gradevole, anche dopo molti colpi?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

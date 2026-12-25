@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "scalpellino-best-": [   // lo-scalpellino-di-roma
+      { id: "mano-ferma", name: "Mano ferma", desc: "in una giornata a Normale o Difficile finisci tre scritte giuste con la mano almeno al 90% e centrate alla perfezione" },
+      { id: "neanche-una-scheggia", name: "Neanche una scheggia", desc: "chiudi una giornata a Normale o Difficile con dieci ordini giusti al primo colpo e il marmo di scorta intatto" },
+      { id: "quindici-segni", name: "Quindici segni", desc: "nella Lastra libera incidi il numero più lungo che si possa scrivere con la regola di scuola" },
+    ],
     "strabordi-best-": [   // chiudi-quella-valigia
       { id: "unfiato", name: "Tutta d'un fiato", desc: "chiudi un bagaglio, dopo il beauty, senza mai fermarti più di un secondo" },
       { id: "calzino", name: "Nemmeno un calzino", desc: "chiudi sei bagagli in una partita senza incastrare mai la cerniera" },
