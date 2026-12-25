@@ -714,6 +714,27 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Sul telefono è fluido? La stanza che si illumina si vede bene?
 - [ ] Nel Banco libero, mettendo due pile affiancate, si apre la scheda «Pile affiancate» del taccuino?
 
+## Gioco nuovo: Chiudi Quella Valigia!
+
+- [ ] La prima partita basta a capire che si trascina il laccio in giù, che si risale senza staccare e che la roba si tocca?
+- [ ] Il laccio segue il dito in modo naturale? Nel borsone e negli altri bagagli grandi il cursore si muove molto meno del dito: sembra pesante o sembra rotto?
+- [ ] Col pollice solo si arriva bene alla roba in cima al bagaglio e si torna in tempo sul laccio?
+- [ ] Le cuciture che arrossiscono si notano abbastanza presto da rallentare prima dello scoppio?
+- [ ] Gli angoli segnati in blu e i gonfi si riconoscono mentre si guarda anche il laccio?
+- [ ] I tocchi sulla roba prendono sempre quella giusta, anche a Difficile con tre cose fuori?
+- [ ] Quando la cerniera si incastra si capisce subito che bisogna scorrere in su?
+- [ ] Il cane: si capisce che bisogna aspettare e non toccarlo?
+- [ ] Giocare con due pollici è troppo più facile? Nelle prove dei bot a Facile rende molto di più, a Normale e Difficile solo a chi è già bravo.
+- [ ] I trofei (2.000 / 5.000 / 5.500) sono giusti? I bot reagiscono sempre, una persona si distrae.
+- [ ] L'impresa *Tutta d'un fiato* (mai fermi più di un secondo) si riesce a fare con un pollice solo, almeno a Facile?
+- [ ] Il gioco resta fluido anche su un telefono non recente?
+- [ ] In orizzontale la corda che passa sopra il bagaglio dà fastidio? E in verticale nonna e bambina mezze coperte dal trolley?
+- [ ] L'avviso di un'impresa o di un trofeo compare in basso per tre secondi, vicino al laccio: disturba?
+- [ ] Su iPhone, con Safari, si gioca bene? E girando il telefono a metà bagaglio?
+- [ ] La vibrazione è piacevole o troppa?
+- [ ] Al computer, la velocità con la freccia giù (e più piano con Maiusc) è giusta? E ricacciare la roba con le frecce sinistra e destra, secondo il lato, viene naturale?
+- [ ] Denti della cerniera, stoffa che scricchiola, scoppio, anatra e clacson vanno bene? L'audio nessuno l'ha ancora sentito.
+
 ## Gioco nuovo: Il Metro del Falegname
 
 - [ ] Col dito si arriva bene alla tacca giusta, fra lente e tasti − e +?

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "strabordi-best-": [   // chiudi-quella-valigia
+      { id: "unfiato", name: "Tutta d'un fiato", desc: "chiudi un bagaglio, dopo il beauty, senza mai fermarti più di un secondo" },
+      { id: "calzino", name: "Nemmeno un calzino", desc: "chiudi sei bagagli in una partita senza incastrare mai la cerniera" },
+      { id: "lampadario", name: "Biancheria sul lampadario", desc: "fai scoppiare una valigia" },
+    ],
     "boccone-best-": [   // il-viaggio-di-un-boccone
       { id: "a-testa-in-giu", name: "Anche a testa in giù", desc: "in un pasto a Normale o Difficile porta tutti i bocconi allo stomaco senza un errore, in qualunque posizione sia Andrea" },
       { id: "nemmeno-una-briciola", name: "Nemmeno una briciola", desc: "in un pasto a Normale o Difficile fai arrivare al corpo almeno il 95% di zuccheri, proteine e grassi" },

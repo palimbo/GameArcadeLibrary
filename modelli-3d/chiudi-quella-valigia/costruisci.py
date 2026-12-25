@@ -1876,7 +1876,7 @@ def adesivo(nome):
     def st(p, m, dz=0.004):
         c.aggiungi(*lastra(p if area(p) > 0 else p[::-1], 0.012, z[0] + dz), mat(m), contorno=False)
         z[0] += dz
-    forma = {"mare": cerchio(0.25, 24), "montagna": [(0, -0.27)] + cerchio(0.02, 2, 0.24, -0.10) + [(0.25, 0.20), (0, 0.26), (-0.25, 0.20), (-0.24, -0.10)],
+    forma = {"mare": cerchio(0.25, 24), "montagna": [(0, -0.27), (0.24, -0.10), (0.25, 0.20), (0, 0.26), (-0.25, 0.20), (-0.24, -0.10)],
              "matrimonio": [(x * 1.0, y) for x, y in cuore(0.28, 26)], "capodanno": rettangolo(0.44, 0.50, 0.07, 4),
              "aereo": rettangolo(0.56, 0.36, 0.17, 6), "ancora": cerchio(0.25, 24)}[nome]
     c.aggiungi(*lastra(forma if area(forma) > 0 else forma[::-1], 0, 0.020), mat("bianco"))
