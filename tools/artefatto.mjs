@@ -3,7 +3,7 @@
 //  - covers.js     small covers (400×225) as data URIs, loaded first so the page shows them at once;
 //  - covers-hd-N.js the original 640×360 cover.jpg files, split by initial letter and loaded afterwards,
 //                   which replace the small ones as soon as they arrive;
-//  - giochi/NN.json the pages of the games under 100 KB, a few per file ({ id: html }): the hall reads the
+//  - giochi/NNN.json the pages of the games under 100 KB, a few per file ({ id: html }): the hall reads the
 //                   page from there and opens it as usual. Bigger games stay in games/<id>/index.html.
 //                   The file is chosen from the id alone, so a new or changed game touches only one of them.
 // Usage: node tools/artefatto.mjs                 (from the repository root)
@@ -23,13 +23,13 @@ const GAMES = path.join(ROOT, 'games');
 const GROUPS = [/^[a-c]/, /^[d-l]/, /^[m-r]/, /^[s-z0-9]/];
 
 // games packed together: small ones only, so that opening one never downloads much more than the game itself
-const LIMITE = 100_000, PACCHI = 100;
+const LIMITE = 100_000, PACCHI = 150;
 const pagina = (id) => path.join(GAMES, id, 'index.html');
 const pacchi = {};      // id -> number of its file
 for (const id of fs.readdirSync(GAMES).sort()) {
   if (fs.existsSync(pagina(id)) && fs.statSync(pagina(id)).size < LIMITE) pacchi[id] = crypto.createHash('md5').update(id).digest().readUInt32BE(0) % PACCHI;
 }
-const nomePacco = (n) => `giochi/${String(n).padStart(2, '0')}.json`;
+const nomePacco = (n) => `giochi/${String(n).padStart(3, '0')}.json`;
 
 const iC = process.argv.indexOf('--confronta');
 const elenco = iC > 0 ? leggiElenco(process.argv[iC + 1]) : null;   // read first: a wrong file stops here
@@ -57,7 +57,7 @@ function confronta(la) {
   for (const f of la.keys()) {
     if (qui.has(f)) continue;
     const id = (f.match(/^games\/([^/]+)\/index\.html$/) || [])[1];
-    (id in pacchi || /^giochi\/\d\d\.json$/.test(f) ? togli : ignoti).push(f);
+    (id in pacchi || /^giochi\/\d+\.json$/.test(f) ? togli : ignoti).push(f);
   }
   const nuovi = pubblica.filter((f) => !la.has(f.as)).length;
   console.log(`\nnell'artefatto: ${la.size} file; dopo: ${la.size + nuovi - togli.length} (il limite è circa 500)`);
@@ -135,7 +135,7 @@ cambia('  async function openGame(href) {', `  // Copy published as an artifact:
     const id = href.split("/")[1];
     if (id in PACCHI) {
       try {
-        const r = await fetch("giochi/" + String(PACCHI[id]).padStart(2, "0") + ".json");
+        const r = await fetch("giochi/" + String(PACCHI[id]).padStart(3, "0") + ".json");
         const html = r.ok && (await r.json())[id];
         if (html) return html;
       } catch { /* try the game's own file */ }
@@ -153,7 +153,7 @@ cambia('  async function openGame(href) {', `  // Copy published as an artifact:
     document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
   }
   async function openGame(href) {`);
-cambia('openGame(href).catch(() => { closeGame(); location.href = href; });', 'openGame(href).catch(() => { closeGame(); nonAperto(); });');
+cambia('openGame(href).catch(() => { closeGame(); location.href = href; })', 'openGame(href).catch(() => { closeGame(); nonAperto(); })');
 // a game kept in a group has no address of its own: a click with Ctrl or the middle button opens it here
 cambia('if (e.ctrlKey || e.metaKey || e.shiftKey) { segnaRecente(id); return; }', 'if ((e.ctrlKey || e.metaKey || e.shiftKey) && !(id in PACCHI)) { segnaRecente(id); return; }');
 cambia('  // back from a game opened as a page,', `  grid.addEventListener("auxclick", (e) => {
