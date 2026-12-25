@@ -14,6 +14,8 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - **Il Trenino Conta**: carichi sui vagoni due mele, tre anatre, cinque palloni. Il treno parte solo col numero giusto e li conta con te a ogni galleria.
 - **Pozzanghere!**: stivali di gomma e pioggia. Salti nelle pozzanghere, ognuna fa uno schizzo e un suono diverso, e alla fine esce l'arcobaleno dei colori che hai trovato.
 - **Di Chi È la Coda?**: dietro il cespuglio spunta un pezzetto: una coda, un orecchio, una zampa. Il bambino sceglie, l'animale salta fuori e si fa accarezzare.
+- **I Calzini Spaiati**: dalla cesta del bucato escono calzini a righe, a pallini e con gli animali. Il bambino trova il gemello, e la coppia scappa ballando nel cassetto.
+- **La Banda dei Barattoli**: pentole, cucchiai e barattoli di cucina. Si batte dove si vuole, ogni oggetto ha il suo suono, e un orsetto ripete a modo suo quello che ha sentito.
 
 ### ❓ Quiz
 - **Vero, Falso o Quasi**: affermazioni strane su animali, corpo umano e invenzioni. La terza risposta, «quasi», chiede di trovare la parola sbagliata.
@@ -21,22 +23,29 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - **A Occhio e Croce**: quanto pesa un elefante, quanto è lungo il Po? Vince chi ci va più vicino. Si gioca da soli o in due.
 - **Il Giro dei Piatti**: dal disegno e dagli ingredienti indovini la regione di un piatto tradizionale, e la cartina si apparecchia.
 - **Chi Canta all'Alba?**: un bosco dipinto e gli uccelli che si svegliano uno alla volta. Ascolti il canto, scegli fra le sagome sui rami, e a poco a poco li riconosci tutti insieme.
+- **A Che Cosa Serviva?**: oggetti di cent'anni fa, dal ferro a brace al macinino. Scegli l'uso, e se sbagli il nonno prova a usarli come hai detto tu.
+- **Che Albero È?**: foglia, corteccia, frutto e forma da lontano, un indizio alla volta. Prima lo riconosci, più punti fai, e il viale del paese si riempie.
 
 ### 🏭 Simulazione
 - **La Vaporiera**: una locomotiva a vapore da tenere viva: carbone, acqua, pressione e freno, con le salite da preparare in anticipo.
 - **L'Orologiaio**: apri orologi e pendole, trovi il guasto, pulisci, rimonti e regoli il battito a orecchio.
 - **Il Veterinario di Campagna**: giri le cascine, osservi i sintomi, fai le visite giuste e curi mucche, cani e un'oca permalosa.
 - **Il Caseificio**: dal latte alla forma: caglio, taglio della cagliata, sale e mesi di stagionatura, con le forme da girare e da battere col martelletto per sentire se sono buone.
+- **Il Liutaio**: batti il legno per sentire se suona, lo scavi un poco alla volta e lo vernici. Il violino finito lo prova una musicista, e la voce dipende da come l'hai fatto.
+- **Il Vignaiolo**: potatura, grandine, vendemmia e cantina. Decidi quando raccogliere guardando il cielo e assaggiando l'uva, e ogni annata lascia una bottiglia diversa.
 
 ### 👫 Sfide a due (sullo stesso telefono)
 - **Il Trasloco**: due persone, un divano e le scale strette. Si collabora: ognuno muove il suo capo e bisogna parlarsi.
 - **La Sega a Due Mani**: tiri solo quando tocca a te, lasci andare quando tocca all'altro. Se si forza, la lama si pianta.
 - **Il Tandem**: uno sterza, l'altro frena e si pedala insieme, a tempo, giù per le colline.
+- **A Occhi Chiusi**: uno vede un disegno e lo descrive a voce, l'altro lo rifà senza vederlo. Poi si confrontano i due fogli, e di solito si ride.
+- **Quattro Mani**: un pianoforte solo, uno alla melodia e uno agli accordi, ai due lati del telefono. Il pezzo viene bene se ci si aspetta.
 
 ### 🌱 Relax
 - **Il Finestrino**: un viaggio in treno senza fretta. Guardi fuori, noti le cose, le disegni sul taccuino, e il paesaggio cambia con le ore e le stagioni.
 - **Il Giardino in Bottiglia**: sassi, terra, muschio e piantine in un vaso di vetro. Trovi l'equilibrio fra acqua e luce, e nei giorni cresce da solo.
 - **Il Bonsai**: poti, pieghi col filo e aspetti. L'albero ricorda ogni taglio e invecchia bene.
+- **Il Muretto a Secco**: pietre tutte diverse e niente cemento. Le giri, le provi, trovi quella che ci sta. Il muro sale lungo la collina, e nelle fessure crescono fiori e lucertole.
 
 ### 🃏 Carte
 - **Briscola Chiamata**: in cinque, si fa l'asta e chi vince chiama una carta: chi ce l'ha è il suo socio, ma nessuno lo sa. Le facce e le giocate fanno capire chi mente.
@@ -65,22 +74,33 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - **L'Orologio Fermo**: nessun morto, ma un orologio da torre fermato apposta. Ricostruisci la giornata del paese spostando le persone su una piantina, minuto per minuto.
 - **La Guardarobiera**: a teatro sparisce una collana. Hai solo i cappotti: tasche, biglietti, fango e capelli raccontano dov'è stato ognuno.
 - **Il Processo al Gatto**: in un'aula di campagna difendi un gatto accusato del furto del salame. Ascolti i testimoni e mostri la prova giusta quando si contraddicono.
+- **La Ricetta Rubata**: due pasticcerie vendono lo stesso dolce. Assaggi, confronti briciole, scontrini e macchie sul quaderno, e capisci chi ha copiato chi.
+- **Il Sesto Invitato**: una fotografia di una cena con sei piatti e cinque persone. Dalle ombre, dai bicchieri e dai posti ricavi chi c'era, dove sedeva e perché manca.
 
 ### 👻 Brividi
 - **L'Ascensore del Tredicesimo**: ogni piano sembra uguale a quello di prima. Se noti qualcosa di sbagliato torni giù, altrimenti sali: un errore e si ricomincia dal pianterreno.
 - **La Cartolina dal Lago**: una vecchia foto cambia un poco ogni volta che distogli lo sguardo. Confronti le copie e scopri chi si sta avvicinando.
+- **Il Numero Sbagliato**: squilla il telefono di una casa vuota, e la voce racconta quello che succederà fra dieci minuti. Decidi a chi credere e quale porta non aprire.
+- **Nebbia in Laguna**: una barca, un lume e campane che suonano da isole che non sono sulla carta. Si naviga a orecchio, e non tutte le campane vogliono aiutarti.
 
 ### 📖 Storie
 - **La Pensione Miramare**: una stagione da portiere di notte: chiavi, telefonate e confidenze. Chi metti accanto a chi, nelle stanze, cambia le storie di tutti.
 - **Il Cane del Capitano**: una storia di mare vista dal cane di bordo. Capisci gli odori e i toni di voce ma non le parole, e scegli a chi credere.
+- **La Casa di Cent'Anni**: la stessa casa in cinque epoche. Quello che nascondi, pianti o rompi nel 1920 lo ritrova chi ci abita dopo, e cambia la sua storia.
+- **L'Arena d'Estate**: l'ultima stagione di un cinema all'aperto. Scegli i film, ascolti chi viene a vederli, e la sera della chiusura dipende da chi hai fatto incontrare.
 
 ### 🎵 Ritmo
 - **La Tammurriata**: un tamburo a cornice, con la mano che batte e il polso che scuote i sonagli. Il giro di ballo accelera se tieni il tempo.
 - **Il Treno in Quattro Quarti**: scambi, bielle e fischio suonano insieme: ogni comando della locomotiva è uno strumento, e il viaggio diventa la canzone.
 
 ### 📚 Impara giocando
-- **Parole in Valigia**: l'inglese di tutti i giorni facendo un viaggio: preparare la valigia, chiedere la strada, ordinare la colazione.
 - **I Pianeti in Cortile**: costruisci il sistema solare in scala con palline e passi, poi lo fai girare e scopri perché esistono le stagioni e le eclissi.
+- **La Baita al Buio**: pile, fili, lampadine e interruttori per riportare la luce in una baita. Provi i circuiti in serie e in parallelo, e se sbagli vedi dove la corrente si ferma.
+- **Il Metro del Falegname**: misuri, tagli e monti mobili veri. Decimali, perimetri e aree servono a non buttare le assi, e un taglio corto si vede subito: il cassetto non chiude.
+- **Leve e Carrucole**: in un porticciolo c'è da sollevare di tutto con la forza di una sola persona. Sposti il fulcro, aggiungi una carrucola, e scopri che si fa meno fatica ma si tira più corda.
+- **Il Viaggio di un Boccone**: segui un pezzo di pane dalla bocca all'intestino e fai lavorare tu ogni organo. Alla fine si vede dove finisce l'energia di una merenda.
+- **Lo Scalpellino di Roma**: incidi i numeri romani su cippi, meridiane e archi. Il marmo costa, quindi prima si fa il conto, e un ordine sbagliato lo leggono tutti.
+- **Il Capotreno dei Verbi**: ogni vagone è un tempo e ogni passeggero è una persona. Metti la voce giusta al posto giusto, e il racconto del viaggio cambia dal passato al futuro.
 
 ### 🥊 Picchiaduro
 - **Il Fioretto**: scherma in punta di piedi, con finta, parata e risposta. Conta la distanza più della velocità.
@@ -91,6 +111,33 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - **La Pantalera**: la sorella di piazza della pallapugno piemontese: si colpisce col pugno fasciato e si gioca di sponda su muri, tetti e balconi del paese. Le regole del punto sono da controllare sul regolamento prima di cominciare.
 - **Il Palio delle Botti**: due spingitori, una botte e una salita. Si spinge a ritmo, si sterza col peso e ci si urta coi rioni vicini nelle strettoie.
 - **Tiro con la Balestra**: la gara in costume di una piazza medievale. Conta il respiro, il vento fra le torri e la freccia di chi ha tirato prima di te.
+- **La Regata dei Barchini di Carta**: pieghi la barca, scegli il rigagnolo e soffi. Conta come leggi la corrente dopo il temporale, fra foglie, tombini e ponti di rametti.
+
+### ⏳ Idle e gestione
+- **Il Mulino sul Torrente**: una ruota sola fa girare macina, sega e maglio. Decidi dove mandare la forza dell'acqua, che cambia con le piogge anche quando non giochi.
+- **La Serra delle Farfalle**: ogni bruco mangia una pianta sola. Coltivi quella giusta, aspetti la crisalide e a poco a poco riempi la serra di ali, con specie rare che arrivano di notte.
+- **Il Paese delle Lumache**: tutto va lentissimo, e proprio questo è il gioco. Posta, mercato e cantieri durano ore vere, e ogni volta che torni trovi una piccola novità.
+
+### 🧭 Avventura
+- **Il Golem di Creta**: un gigante d'argilla che rimodelli tu: braccia lunghe per arrampicarsi, mani a pala per scavare. L'argilla è sempre quella, quindi ogni forma toglie qualcosa a un'altra.
+- **L'Isola che Respira**: naufraghi su un'isola che sale, scende e si gira nel sonno: è una tartaruga enorme. Esplori grotte che si aprono solo quando espira, e devi convincerla a portarti a casa.
+
+### 🌀 Labirinti
+- **Il Labirinto di Mais**: visto dall'alto è facile, ma tu lo vedi solo da dentro. Hai una torretta per sbirciare, un gomitolo e il sole che si sposta con le ombre.
+- **La Biblioteca che si Sposta**: gli scaffali scorrono su binari. Per arrivare al libro richiesto sposti i corridoi, e ogni passaggio che apri ne chiude un altro.
+
+### 🏎️ Corse
+- **La Mille Colline**: gara di regolarità con auto d'epoca. Non vince chi va più forte: vince chi passa ai controlli al secondo giusto, leggendo le note di chi gli siede accanto.
+- **Carretti in Discesa**: costruisci un carretto di legno coi pezzi trovati in cantina e lo butti giù per il paese. Peso, ruote e freno a pantofola si sentono in ogni curva.
+
+### 🦘 Piattaforme
+- **Il Gomitolo**: sei fatto di lana e ti srotoli mentre corri. Il filo lasciato indietro diventa ponte e liana, ma più ne usi più diventi piccolo.
+- **L'Ombra di Sotto**: due mondi sullo stesso schermo: sopra cammini sulle cose, sotto sulle loro ombre. Spostando la lampada le ombre si allungano e si apre la strada.
+
+### 🤖 Capire l'intelligenza artificiale
+- **Il Bibliotecario Smemorato**: risponde benissimo, ma nel taccuino gli stanno poche righe. Decidi che cosa tenere, riassumere o buttare di una lunga conversazione, e poi arrivano le domande.
+- **Sicuro e Sbagliato**: un aiutante risponde sempre con la stessa sicurezza, anche quando inventa. Hai poche verifiche da spendere: scegli quali frasi controllare prima di firmare.
+- **Lo Specchio Storto**: prepari gli esempi per insegnare a una macchina a riconoscere le mele. Se gliene mostri solo di rosse impara la cosa sbagliata, e te ne accorgi quando va al mercato.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
@@ -159,3 +206,4 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - *Scopone Scientifico* (Carte, Giochi da tavolo)
 - *La Bilancia dell'Erborista* (Impara giocando, Rompicapo)
 - *Il Resto Giusto* (Impara giocando, Simulazione)
+- *Parole in Valigia* (Impara giocando e Parole, un viaggio in inglese in dodici tappe)

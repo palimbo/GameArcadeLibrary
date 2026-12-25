@@ -676,6 +676,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] A Difficile, chi segue sempre gli aiuti prende il bronzo troppo facilmente?
 - [ ] Ascoltare monete, cassetto e campanella: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: Parole in Valigia
+
+- [ ] Un viaggio intero dura 5–8 minuti, o è troppo lungo?
+- [ ] Con la voce inglese del telefono accesa, le frasi si capiscono? E a Difficile non va troppo veloce?
+- [ ] Sulla piantina è chiaro che destra e sinistra sono quelle di chi cammina?
+- [ ] Per chi sa poco inglese Facile è abbastanza facile? Le parole sbagliate tornano al momento giusto?
+- [ ] Al caffè capita che una frase giusta venga rifiutata? Se succede, segnare quale
+- [ ] Il riquadro dell'errore, sugli schermi bassi, copre qualcosa che serve?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
