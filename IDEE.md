@@ -35,7 +35,6 @@ Un'idea nuova per la scheda Telefonino, già con i modelli 3D fatti in Blender, 
 - **Il Bonsai**: poti, pieghi col filo e aspetti. L'albero ricorda ogni taglio e invecchia bene.
 
 ### 🎨 Crea e disegna
-- **La Bottega delle Maschere**: cartapesta, colori, piume e nastri per il carnevale. Poi la maschera sfila in piazza.
 
 ### 🃏 Carte e 🎲 Giochi da tavolo
 - **Scopone Scientifico**: la scopa in quattro a coppie, tutte le carte in mano, dove conta ricordarsi che cosa è uscito.
@@ -110,3 +109,4 @@ Un'idea nuova per la scheda Telefonino, già con i modelli 3D fatti in Blender, 
 - *Il Telaio* (Crea e disegna, Relax)
 - *Burraco* (Carte, Giochi da tavolo)
 - *Chiudi la Scatola* (Giochi da tavolo e Sfide a due)
+- *La Bottega delle Maschere* (Crea e disegna, Relax)

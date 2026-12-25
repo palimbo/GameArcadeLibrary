@@ -621,6 +621,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La sfida in due passandosi il telefono: si capisce sempre a chi tocca?
 - [ ] L'oro a Difficile è raggiungibile da una persona vera?
 
+## Gioco nuovo: La Bottega delle Maschere
+
+- [ ] Modellare la creta col dito: il naso cresce dove vuoi tu? È piacevole?
+- [ ] La sfilata in piazza è fluida sul telefono, o scatta? È la parte più pesante.
+- [ ] Una settimana di cinque clienti dura 10-14 minuti? Le maschere vengono bene anche a chi non sa disegnare?
+- [ ] Le richieste con un dettaglio nascosto si capiscono, a Difficile?
+- [ ] Il bronzo a Facile è alla portata di un bambino?
+- [ ] Salvare e condividere la foto ricordo, dalla Sala Giochi sul telefono.
+- [ ] Ascoltare la banda, la carta bagnata e i sonagli: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

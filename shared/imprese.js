@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "bottegamaschere-best-": [   // la-bottega-delle-maschere
+      { id: "orecchio", name: "Orecchio fino", desc: "a Difficile, accontenta un cliente in tutto quello che ha detto e lasciato capire, senza chiedere pareri" },
+      { id: "conpoco", name: "Con poco", desc: "da Normale in su, consegna una maschera da almeno 90 su 100 con un colore solo e un ornamento al massimo" },
+      { id: "fila", name: "Tutti in fila", desc: "nella bottega libera, porta in piazza insieme almeno quattro maschere della parete" },
+    ],
     "chiudiscatola-best-": [   // chiudi-la-scatola
       { id: "chiusa", name: "Toc!", desc: "chiudi una scatola" },
       { id: "mano-ferma", name: "Mano ferma", desc: "chiudi una scatola con almeno quattro scelte, tutte giuste" },
