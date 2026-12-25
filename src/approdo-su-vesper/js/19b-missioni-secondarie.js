@@ -54,6 +54,63 @@
         { t: "caccia", at: [101, -132], foes: { nest: 1, armor: 1, swarm: 2 }, obj: "Distruggi l'ultima covata", say: [] },
       ],
       done: "Niente più covate. Fra i gusci ho trovato placche di chitina dura come il titanio: le ho cucite sulla tua tuta.", bon: { arm: 0.15 }, give: "il 15% di danni in meno" },
+    // the survivors of the Pellicano: three of its crew stayed on Vesper, asleep in their pods (see 19c-superstiti.js).
+    // ORA finds each pod (needQ: the side missions that must be done first); woken up, the survivor walks with you to
+    // the base (scorta) and lives there. Then each one gives a mission of their own when you talk to them (who).
+    { id: "mira", z: OWI, needQ: ["pellicano"], crew: true, pod: [-91, 102], name: "La capsula nella giungla", tro: "Mira in salvo", m: "pod", col: [0.6, 1, 0.7],
+      lock: "si apre con «Il relitto del Pellicano»",
+      intro: ["Ho riletto la scatola nera del Pellicano. La scialuppa aveva quattro posti, ma l'equipaggio era di sette: gli altri tre si sono chiusi in capsule di ibernazione e le hanno sganciate su Vesper, per aspettare i soccorsi.", "Una capsula trasmette ancora, dalla giungla. Se dentro c'è qualcuno, andiamo a svegliarlo: te l'ho segnata sulla bussola."],
+      steps: [
+        { t: "vai", at: [-91, 102], r: 10, obj: "Trova la capsula nella giungla", say: ["Eccola! Il vetro è appannato, ma dentro qualcuno respira. E lo sciame se n'è accorto prima di noi."] },
+        { t: "caccia", at: [-91, 102], foes: { swarm: 4, spit: 1 }, obj: "Scaccia lo sciame dalla capsula", say: ["Via libera. Resta vicino: la sveglio piano, il risveglio dall'ibernazione non si fa di fretta."] },
+        { t: "resisti", at: [-91, 102], r: 9, T: 22, wave: { swarm: 2 }, every: 8, obj: "Resta vicino: ORA sveglia chi dorme nella capsula", say: ["Mira: «…Dove sono? Siete venuti a prenderci?»", "Sono ORA, e questo è il mio pilota. Gli altri sono partiti con la scialuppa, ma noi abbiamo una base qui vicino. Ti portiamo al sicuro."] },
+        { t: "scorta", who: "mira", at: [-91, 102], to: "ship", r: 9, wave: { swarm: 2 }, every: 11, obj: "Accompagna Mira alla base" },
+      ],
+      done: "Mira Solari, il medico del Pellicano, è alla base. Dice che le altre due capsule sono cadute più lontano: le cercheremo.", bon: {}, give: "Mira vive alla base: parlale e ti cura" },
+    { id: "giardino", z: OWI, needQ: ["mira"], crew: true, who: "mira", name: "Il giardino di Mira", tro: "i bulbi di Mira", m: "orb", col: [0.55, 1, 0.65],
+      lock: "Mira te ne parlerà quando sarà alla base",
+      intro: ["Mira: «Grazie di avermi tirata fuori. Ora tocca a me: alla base serve un'infermeria vera.»", "Mira: «Nella giungla crescono dei bulbi che fanno luce: con tre bulbi preparo unguenti per mesi. Me li porti? Lo sciame ci dorme accanto, stai attento.»"],
+      steps: [
+        { t: "raccogli", at: [[-87, 2], [-136, -13], [-146, 28]], guard: { swarm: 2, spit: 1 }, obj: "Raccogli i bulbi di luce", say: ["Tre bulbi. Portali a Mira, alla base."] },
+        { t: "vai", at: "crew:mira", r: 4, obj: "Porta i bulbi a Mira" },
+      ],
+      done: "Mira: «Perfetti. Con questi unguenti le ferite si chiudono prima, e reggi qualche colpo in più.»", bon: { hp: 15 }, give: "+15 di salute massima" },
+    { id: "bruno", z: OWI, need: [2], needQ: ["mira"], crew: true, pod: [17, -93], name: "La capsula nel ghiaccio", tro: "Bruno in salvo", m: "pod", col: [1, 0.75, 0.45],
+      lock: "si apre quando Mira è alla base",
+      intro: ["Il secondo segnale! È la capsula di Bruno Ferri, l'ingegnere del Pellicano: Mira dice che è caduta sul bordo dei ghiacciai.", "Il ghiaccio l'ha imprigionata. Liberala, e io la scaldo."],
+      steps: [
+        { t: "vai", at: [17, -93], r: 10, obj: "Trova la capsula nel ghiaccio", say: ["Eccola, chiusa in un blocco di ghiaccio. E le guardiane dello sciame ci fanno la ronda."] },
+        { t: "prendi", at: [17, -93], guard: { armor: 1, swarm: 2 }, act: "Libera la capsula dal ghiaccio", obj: "Libera la capsula dal ghiaccio", say: ["Ghiaccio rotto. Ora la scaldo: resta vicino, il calore attirerà lo sciame."] },
+        { t: "resisti", at: [17, -93], r: 9, T: 20, wave: { swarm: 2, fly: 1 }, every: 8, obj: "Resta vicino: ORA scalda la capsula", say: ["Bruno: «Brr! Quanto ho dormito? Lascia stare, dimmelo alla base, davanti a qualcosa di caldo.»"] },
+        { t: "scorta", who: "bruno", at: [17, -93], to: "ship", r: 9, wave: { swarm: 2, fly: 1 }, every: 11, obj: "Accompagna Bruno alla base" },
+      ],
+      done: "Bruno Ferri, l'ingegnere del Pellicano, è alla base. Manca solo la terza capsula: Bruno dice che era quella della pilota.", bon: {}, give: "Bruno vive alla base: parlagli e ti ricarica granate e scudo" },
+    { id: "reattore", z: OWI, needQ: ["bruno"], crew: true, who: "bruno", name: "Il cuore del Pellicano", tro: "il reattore del Pellicano", m: "orb", col: [1, 0.8, 0.4],
+      lock: "Bruno te ne parlerà quando sarà alla base",
+      intro: ["Bruno: «Il reattore del Pellicano si è spaccato nello schianto, ma le sue barre sono ancora cariche: le sento ronzare fino a qui.»", "Bruno: «Portamele, e lo rimonto qui alla base. Se lo sciame viene a curiosare mentre lavoro, tu tienilo lontano.»"],
+      steps: [
+        { t: "raccogli", at: [[72, -140], [54, -132], [-31, -117]], guard: { swarm: 2, fly: 1 }, obj: "Raccogli le barre del reattore", say: ["Tre barre. Portale a Bruno: il rimontaggio farà un bel baccano."] },
+        { t: "resisti", at: "crew:bruno", r: 9, T: 25, wave: { swarm: 2, spit: 1 }, every: 8, obj: "Difendi Bruno mentre rimonta il reattore", say: [] },
+      ],
+      done: "Bruno: «Il cuore del Pellicano batte ancora! Ne ho preso un pezzetto per il tuo scudo: d'ora in poi regge di più.»", bon: { sh: 20 }, give: "+20 di scudo" },
+    { id: "tea", z: OWI, need: [3], needQ: ["bruno"], crew: true, pod: [71, 88], name: "La capsula fra le rovine", tro: "Tea in salvo", m: "pod", col: [0.6, 0.8, 1],
+      lock: "si apre con la missione delle Rovine, quando Bruno è alla base",
+      intro: ["L'ultima capsula! È quella di Tea Valli, la pilota del Pellicano: trasmette dall'altopiano delle rovine.", "Bruno dice che Tea sa dove voleva andare la scialuppa. Andiamo a svegliarla."],
+      steps: [
+        { t: "vai", at: [71, 88], r: 10, obj: "Trova la capsula fra le rovine", say: ["Eccola, incastrata fra due colonne. Le guardiane delle rovine non la mollano."] },
+        { t: "caccia", at: [71, 88], foes: { armor: 1, swarm: 3, spit: 1 }, obj: "Scaccia le guardiane dalla capsula", say: ["Via libera. La sveglio: resta vicino."] },
+        { t: "resisti", at: [71, 88], r: 9, T: 20, wave: { swarm: 3 }, every: 7, obj: "Resta vicino: ORA sveglia Tea", say: ["Tea: «La scialuppa… sono partiti? Bene. Allora c'è ancora una rotta da seguire.»"] },
+        { t: "scorta", who: "tea", at: [71, 88], to: "ship", r: 9, wave: { swarm: 2, spit: 1 }, every: 11, obj: "Accompagna Tea alla base" },
+      ],
+      done: "Tea Valli, la pilota del Pellicano, è alla base. L'equipaggio rimasto su Vesper è tutto in salvo.", bon: {}, give: "Tea vive alla base" },
+    { id: "radio", z: OWI, needQ: ["tea"], crew: true, who: "tea", name: "La voce della scialuppa", tro: "la radio della scialuppa", m: "orb", col: [0.65, 0.8, 1],
+      lock: "Tea te ne parlerà quando sarà alla base",
+      intro: ["Tea: «La scialuppa ha una radio che arriva lontano. Se costruiamo un'antenna abbastanza alta, posso chiamarli.»", "Tea: «Nella piana ci sono i pezzi del mio vecchio radiofaro: portali sulla collina a sud-est della base, e io li chiamo da lì.»"],
+      steps: [
+        { t: "raccogli", at: [[-4, 90], [47, 53], [76, 13]], guard: { swarm: 2, spit: 1 }, obj: "Raccogli i pezzi del radiofaro", say: ["Tutti e tre. Ora sulla collina: monta l'antenna e resta vicino mentre Tea chiama."] },
+        { t: "resisti", at: [47, -38], r: 9, T: 30, wave: { swarm: 2, fly: 1 }, every: 7, obj: "Difendi l'antenna mentre Tea chiama la scialuppa", say: ["Tea: «…Scialuppa del Pellicano, mi sentite? …Sì! Sono vivi! Hanno seguito la rotta delle stelle e lasciano una boa su ogni pianeta.»"] },
+      ],
+      done: "Tea: «Quando partirai, segui le loro boe: noi teniamo d'occhio la base, e restiamo in ascolto alla radio. E tieni questa: è la cintura di scorta della scialuppa.»", bon: { gren: 1 }, give: "una granata in più" },
     // the buoys of the Pellicano: the first zone of each planet, from the first beacon on
     { id: "nerea", z: 6, name: "La boa delle maree", tro: "la boa di Nerea", m: "beacon", col: [0.5, 0.95, 1], buoy: true,
       intro: ["Senti questo bip? È una boa del Pellicano! Ma il segnale è a pezzi… anzi, la boa è a pezzi: la marea l'ha sparsa sulle isole.", "Raccogli i tre pezzi e la rimontiamo. Fallo prima di tornare alla navetta: dopo, ce ne andiamo."],
@@ -106,14 +163,20 @@
   const QRT = { id: null, s: -1, armed: 0, wt: 0, introT: 6 }; // what is not saved: the keepers woken, the next wave
   const qSt = (q) => (OW.sq || {})[q.id];
   const qDone = (q) => !!(qSt(q) && qSt(q).done);
-  const qOpen = (q) => (q.need || []).every((k) => OW.done.includes(k));
+  const qOpen = (q) => (q.need || []).every((k) => OW.done.includes(k)) && (q.needQ || []).every((k) => qDone(QI[k]));
   // the bonus of every mission done (k: hp, gren, sh, dmg, arm, o2, hot, dodge, regen, lens)
   function qB(k) { let n = 0; if (OW.sq) for (const q of QUESTS) if (q.bon[k] && OW.sq[q.id] && OW.sq[q.id].done) n += q.bon[k]; return n; }
-  // the mission that can be played here and now (the first one open and not done)
-  function qCur() { for (const q of QUESTS) if (q.z === ZI && qOpen(q) && !qDone(q)) return q; return null; }
+  // the mission that can be played here and now: the one already begun, or else the first one open and not done
+  // (the missions of the survivors wait until you talk to them)
+  function qCur() {
+    for (const q of QUESTS) if (q.z === ZI && qSt(q) && !qDone(q)) return q;
+    for (const q of QUESTS) if (q.z === ZI && !q.who && qOpen(q) && !qDone(q)) return q;
+    return null;
+  }
   // a place: the ship, or the spot given (moved to the nearest walkable ground if needed)
   function qAt(a) {
     if (a === "ship") return [Z.ship[0], Z.ship[1]];
+    if (typeof a === "string") { const c = crewOf(a.slice(5)); return [c.hx, c.hz]; } // "crew:<id>": where that survivor lives
     if (walkAt(a[0], a[1]) >= 1.5) return a;
     for (let r = 2; r <= 14; r += 2) for (let k = 0; k < 12; k++) { const x = a[0] + Math.cos(k / 12 * TAU) * r, z = a[1] + Math.sin(k / 12 * TAU) * r; if (walkAt(x, z) >= 1.5) return [x, z]; }
     return a;
@@ -150,12 +213,16 @@
     if (q.bon.map && Z.open && MAP.fog) { MAP.fog.fill(1); const fg = MAP.fogC.getContext("2d"); fg.fillStyle = "#fff"; fg.fillRect(0, 0, MAP.fogN, MAP.fogN); MAP.dirty = true; mapSave(); }
     if (q.bon.hp) P.hp = maxHp(); if (q.bon.gren) P.gren = grenMax(); if (q.bon.sh) P.sh = shMax();
     addTrophy("q:" + q.id);
-    if (QUESTS.filter((k) => k.z === OWI).every(qDone)) feat("cercatore");
+    if (QUESTS.filter((k) => k.z === OWI && !k.crew).every(qDone)) feat("cercatore");
+    if (["mira", "bruno", "tea"].every((k) => qDone(QI[k]))) feat("equipaggio");
+    if (q.pod) crewHome(q.id);
+    if (q.buoy) crewRadio(q.id);
     if (QUESTS.filter((k) => k.buoy).every(qDone)) feat("pellicano");
     zoneSave({});
   }
   function updateQuests(dt) {
     if (P.dead || LIFT.on) return;
+    updateCrew(dt);
     const q = qCur(); if (!q) { QOBJ.on = false; return; }
     if (QRT.id !== q.id) { QRT.id = q.id; QRT.s = -1; QRT.introT = 6; }
     let st = qSt(q);
@@ -192,6 +259,14 @@
         if ((QRT.wt -= dt) <= 0) { QRT.wt = s.every || 8; if (EN.filter((e) => e.on && !e.dead && e.sq === tok).length < 6) { const p = qAt(s.at), a = R() * TAU; qSpawn(p[0] + Math.cos(a) * 12, p[1] + Math.sin(a) * 12, s.wave, tok); } }
         if (st.t >= s.T) { for (const e of EN) if (e.on && !e.dead && e.sq === tok) { e.st = "flee"; e.t = 0; e.fled = true; } qNext(q); }
       } else if (st.t > 0) sayOnce("qfar" + q.id + st.s, "Torna vicino! Se ti allontani mi fermo.");
+    } else if (s.t === "scorta") {
+      // the survivor walks behind you (see updateCrew); the swarm comes to her now and then, while she is on the way
+      const c = crewOf(s.who), p = qAt(s.to);
+      if (Math.hypot(c.x - p[0], c.z - p[1]) < s.r) { qNext(q); return; }
+      if ((QRT.wt -= dt) <= 0) {
+        QRT.wt = s.every || 11;
+        if (!c.inRov && EN.filter((e) => e.on && !e.dead && e.sq === tok).length < 5) { const a = R() * TAU; qSpawn(c.x + Math.cos(a) * 13, c.z + Math.sin(a) * 13, s.wave, tok); }
+      }
     }
   }
   // the label of the step now, with how far along it is
@@ -205,6 +280,7 @@
   function questTarget(o) {
     const q = qCur(), st = q && qSt(q), s = st && q.steps[st.s]; o.on = false; if (!s) return o;
     if (s.t === "raccogli") { let bd = 1e9; s.at.forEach((a, k) => { if (st.got & (1 << k)) return; const p = qAt(a), d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d < bd) { bd = d; o.x = p[0]; o.z = p[1]; } }); }
+    else if (s.t === "scorta") { const c = crewOf(s.who), p = c.wait ? [c.x, c.z] : qAt(s.to); o.x = p[0]; o.z = p[1]; } // the base, or her if she was left behind
     else { const p = qAt(s.at); o.x = p[0]; o.z = p[1]; }
     o.on = true; o.step = qLabel(q); o.label = q.name + ": " + o.step; return o;
   }
@@ -225,15 +301,19 @@
   function drawQuests(t) {
     const q = qCur(), st = q && qSt(q);
     if (q && q.m === "brazier" && st) for (let k = 0; k < q.steps.length; k++) if (st["lit" + k]) { const p = qAt(q.steps[k].at), y = heightAt(p[0], p[1]); draw(ME.brazier, at(p[0], y, p[1])); const m = at(p[0], y + Math.sin(t * 9) * 0.04, p[1], t * 2, 1); draw(ME.flame, m, 1.4, 0.8, 0.3, 1, 1.4); light(p[0], y + 1.6, p[1], 8, 1.4, 0.8, 0.35); }
+    if (q && q.pod && st) drawPod(q, st, t);
     const s = st && q.steps[st.s]; if (!s) return;
     const [r, g, b] = q.col, col = (x, z, big) => { const y = heightAt(x, z), m = at(x, y, z); mS(m, big ? 0.6 : 0.4, big ? 7 : 4, big ? 0.6 : 0.4); draw(ME.beam, m, r, g, b, 0.22 + Math.sin(t * 3) * 0.06, 0, 0, 2); };
     if (s.t === "raccogli") { s.at.forEach((a, k) => { if (st.got & (1 << k)) return; const p = qAt(a), y = heightAt(p[0], p[1]); const m = at(p[0], y + 0.9 + Math.sin(t * 2 + k) * 0.15, p[1], t, 0.55); draw(ME.orb, m, r, g, b, 1, 1.2); light(p[0], y + 1.2, p[1], 6, r, g, b); col(p[0], p[1]); }); return; }
+    if (s.t === "scorta") { const c = crewOf(s.who); if (!c.inRov) col(c.x, c.z); return; }
     if (s.at === "ship" && s.t === "vai") return;
     const p = qAt(s.at), y = heightAt(p[0], p[1]);
+    if (s.t === "vai" && typeof s.at === "string") { col(p[0], p[1]); return; }
     if (s.t === "resisti") {
       const m = at(p[0], y + 0.12, p[1], t * 0.3); mS(m, s.r || 9, 1, s.r || 9); draw(ME.ring, m, r, g, b, 0.35 + Math.sin(t * 4) * 0.1, 0, 0, 2);
-      if (s.at === "ship") return;
+      if (typeof s.at === "string") return;
     }
+    if (q.m === "pod") { col(p[0], p[1], true); return; }
     if (q.m === "brazier") { draw(ME.brazier, at(p[0], y, p[1]), 0.8, 0.8, 0.8); col(p[0], p[1], true); return; }
     if (q.m === "orb") { if (s.t === "caccia") return; draw(ME.orb, at(p[0], y + 1, p[1], t, 0.7), r, g, b, 1, 1.2); col(p[0], p[1], true); return; }
     if (q.m === "beacon") draw(ME.beacon, at(p[0], y, p[1], 0.6), r * 0.9, g * 0.9, b * 0.9, 1, 0.25 + Math.sin(t * 5) * 0.15);
@@ -249,6 +329,7 @@
       if (st && here) return { ok: false, now: true, txt: `<b>${q.name}</b> (${pl}): ${qLabel(q)}.` };
       if (st) return { ok: false, txt: `<b>${q.name}</b> (${pl}): rimasta a metà${gone ? ", e ormai sei ripartito" : ""}.` };
       if (gone) return { ok: false, txt: `<b>???</b> (${pl}): non trovata prima di ripartire.` };
+      if (q.crew) return { ok: false, txt: !qOpen(q) ? `<b>???</b> (Vesper): ${q.lock}.` : q.who ? `<b>${q.name}</b> (Vesper): parla con ${CREW[q.who].name}, alla base.` : `<b>${q.name}</b> (Vesper): ${here ? "ORA te ne parlerà fra poco" : "ORA te ne parlerà sul pianeta aperto"}.` };
       if (q.z === OWI) return { ok: false, txt: qOpen(q) ? `<b>${q.name}</b> (Vesper): ${here ? "ORA te ne parlerà fra poco" : "ORA te ne parlerà sul pianeta aperto"}.` : `<b>???</b> (Vesper): si apre con ${q.need.length > 1 ? "le quattro missioni di Vesper" : "la missione " + ZONES[q.need[0]].name}.` };
       if (here || planetOf(q.z) === planetOf(ZI)) return { ok: false, txt: `<b>${q.name}</b> (${pl}): ORA te ne parlerà dopo il primo faro di ${ZONES[q.z].name}.` };
       return { ok: false, txt: `<b>???</b> (${pl}): una boa del Pellicano, da cercare quando arrivi su ${pl}.` };

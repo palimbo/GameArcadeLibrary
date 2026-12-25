@@ -618,9 +618,9 @@
     menu(); syncControls();
   }
   function teleport(i) {
-    const b = built[i], x = b ? b.x + 1.8 : 5, z = b ? b.z + 1.8 : 9;
+    const b = built[i], x = b ? b.x + 1.8 : 5, z = b ? b.z + 1.8 : 9, ox = P.x, oz = P.z;
     burst(P.x, P.y + 1, P.z, 30, 3, 0.8, 0.4, [0.5, 1, 1], 1, -2);
-    P.x = x; P.z = z; P.y = heightAt(x, z); cam.snap = true; closeShop(); SND.beacon();
+    P.x = x; P.z = z; P.y = heightAt(x, z); cam.snap = true; closeShop(); SND.beacon(); crewHop(ox, oz);
     burst(P.x, P.y + 1, P.z, 30, 3, 0.8, 0.4, [0.5, 1, 1], 1, -2);
   }
   let AZ = 0; // the zone whose look is around the player: the biome on the open planet

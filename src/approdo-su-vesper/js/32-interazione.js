@@ -9,7 +9,7 @@
     if (tablet) test(tablet.x, tablet.z, "tablet", tablet);
     for (const r of runes) test(r.x, r.z, "rune", r);
     for (const f of fires) if (!f.lit) test(f.x, f.z, "fire", f);
-    shrineActs(test); questActs(test);
+    shrineActs(test); questActs(test); crewActs(test);
     for (const r of rods) if (!r.full && !r.on && r.cool <= 0) test(r.x, r.z, "rod", r);
     for (const q of anchors) if (!q.on && !(q.wall && q.wall.on)) test(q.x, q.z, "anchor", q);
     for (const m of mirrors) if (m.st === "buried") test(m.x, m.z, "mirror", m);
@@ -33,6 +33,7 @@
     if (a.kind === "fire") return fireLabel(a.o);
     if (a.kind === "shrine") return shrineLabel(a.o);
     if (a.kind === "quest") return questLabel(a.o);
+    if (a.kind === "crew") return crewLabel(a.o);
     if (a.kind === "rod") return "Accendi il parafulmine";
     if (a.kind === "anchor") return "Riaccendi l'ancora";
     if (a.kind === "mirror") return "Dissotterra lo specchio";
@@ -85,6 +86,7 @@
       zoneComplete();
     } else if (a.kind === "capsule") { openCapsule();
     } else if (a.kind === "quest") { questAct(a.o);
+    } else if (a.kind === "crew") { crewTalk(a.o);
     } else if (a.kind === "rover") { enterRover();
     } else if (a.kind === "roverOut") { leaveRover();
     } else if (a.kind === "tele") { openTele(a.o);
