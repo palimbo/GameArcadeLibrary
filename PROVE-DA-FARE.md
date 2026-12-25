@@ -734,6 +734,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Una giornata di dieci lavori dura 5–8 minuti?
 - [ ] I suoni di corde e carrucole sono gradevoli?
 
+## Gioco nuovo: Il Viaggio di un Boccone
+
+- [ ] Ogni tappa si capisce subito, anche senza leggere tutto?
+- [ ] L'onda dell'esofago si spinge bene col dito, o scappa troppo in fretta?
+- [ ] Nello stomaco si riesce a mescolare e a guardare acido e muco insieme?
+- [ ] Nel duodeno si capisce quale aiutante scegliere, e perché la bile va prima della lipasi?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] Un pasto intero dura 5–8 minuti?
+- [ ] I suoni sono gradevoli, compresi tosse e ruttino?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
