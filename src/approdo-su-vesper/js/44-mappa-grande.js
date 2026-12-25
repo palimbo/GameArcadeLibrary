@@ -174,6 +174,14 @@
       }
       hc.font = "700 11px system-ui, sans-serif"; textS("◇ " + taskLabel(), cxm, yy, "#9ef0ff"); yy += 16;
     }
+    if (QOBJ.on && state === "play") { // the side mission: a green mark and its line
+      const rel = angDiff(cam.yaw, Math.atan2(QOBJ.x - P.x, QOBJ.z - P.z)), sx2 = cxm - clamp(rel, -1.25, 1.25) * pxPerRad;
+      hc.fillStyle = "#9cff7a"; hc.beginPath();
+      if (Math.abs(rel) > 1.25) { const sg = Math.sign(-rel); hc.moveTo(sx2 + sg * 6, cy0 + 2); hc.lineTo(sx2 - sg * 2, cy0 - 4); hc.lineTo(sx2 - sg * 2, cy0 + 8); }
+      else { hc.moveTo(sx2, cy0 - 1); hc.lineTo(sx2 - 5, cy0 + 8); hc.lineTo(sx2 + 5, cy0 + 8); }
+      hc.fill();
+      hc.font = "700 11px system-ui, sans-serif"; textS("❖ " + (portrait ? QOBJ.step : QOBJ.label), cxm, yy, "#bfffa8"); yy += 16;
+    }
     if (Z.open && EV.k && state === "play") {
       if (EOBJ.on) {
         const rel = angDiff(cam.yaw, Math.atan2(EOBJ.x - P.x, EOBJ.z - P.z)), sx2 = cxm - clamp(rel, -1.25, 1.25) * pxPerRad;

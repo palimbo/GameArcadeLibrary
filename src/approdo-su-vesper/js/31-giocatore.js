@@ -3,7 +3,7 @@
   // =====================================================================
   function hurtPlayer(d, fx, fz, kb = 5) {
     if (P.dead || P.inv > 0 || state !== "play") return;
-    zoneHurt = true;
+    zoneHurt = true; d *= 1 - qB("arm");
     if (P.sh > 0) { const a = Math.min(P.sh, d); P.sh -= a; d -= a; }
     P.shT = 4.5;
     P.hp -= d; P.hurtT = 0.35; P.inv = 0.45; flashT = 0.35; shake = Math.max(shake, 0.35);
@@ -31,7 +31,8 @@
     p.inv = Math.max(0, p.inv - dt); p.hurtT -= dt; p.fireT -= dt; p.dodgeCd -= dt; p.recoil = damp(p.recoil, 0, 14, dt);
     p.heat = Math.max(0, p.heat - dt * (p.over ? 0.5 : 0.4));
     if (p.over && p.heat < 0.2) { p.over = false; }
-    if (shMax() > 0) { p.shT -= dt; if (p.shT <= 0) p.sh = Math.min(shMax(), p.sh + 16 * dt); }
+    p.shT -= dt; if (shMax() > 0 && p.shT <= 0) p.sh = Math.min(shMax(), p.sh + 16 * dt);
+    if (p.shT <= 0 && qB("regen") && p.hp < maxHp()) p.hp = Math.min(maxHp(), p.hp + qB("regen") * dt); // the heart of Ialina
     // movement relative to the camera
     let mx = IN.mx, mz = IN.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
     const cs = Math.sin(cam.yaw), cc = Math.cos(cam.yaw);
@@ -68,7 +69,7 @@
     // dodge (a short jet-pack hop)
     if (IN.dodge && p.dodgeCd <= 0 && p.grounded) {
       let dx = wx, dz = wz; const l = Math.hypot(dx, dz); if (l < 0.2) { dx = Math.sin(p.yaw); dz = Math.cos(p.yaw); } else { dx /= l; dz /= l; }
-      p.dx = dx; p.dz = dz; p.dodgeT = 0.24; p.dodgeA = 0; p.inv = Math.max(p.inv, 0.42); p.dodgeCd = 0.7; p.vy = 6; p.grounded = false; SND.dodge();
+      p.dx = dx; p.dz = dz; p.dodgeT = 0.24; p.dodgeA = 0; p.inv = Math.max(p.inv, 0.42); p.dodgeCd = 0.7 * (1 - qB("dodge")); p.vy = 6; p.grounded = false; SND.dodge();
       burst(p.x, p.y + 0.2, p.z, 10, 2, 0.5, 0.5, PAL.dust, 0, 1);
     }
     IN.dodge = false;

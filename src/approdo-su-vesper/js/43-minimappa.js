@@ -142,6 +142,7 @@
     // your pin, the task (cyan) and the objective (gold), on the rim when far
     if (F.pin && MAP.pin) { edge(MAP.pin.x, MAP.pin.z, 5); const x = MP[0], y = MP[1]; g.strokeStyle = "rgba(0,0,0,0.7)"; g.lineWidth = 1; g.fillStyle = "#b6ff6a"; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3.5 * k, y - 6 * k); g.arc(x, y - 7 * k, 3.6 * k, Math.PI * 0.83, Math.PI * 0.17); g.closePath(); g.fill(); g.stroke(); }
     if (F.obj && Z.open && OW.task && TOBJ.on) { edge(TOBJ.x, TOBJ.z, 4); dia(2.6 * k, "#7ae8ff"); }
+    if (F.obj && QOBJ.on) { edge(QOBJ.x, QOBJ.z, 4); dia(2.8 * k, "#9cff7a"); }
     if (F.obj && Z.open && EOBJ.on) { edge(EOBJ.x, EOBJ.z, 4); dia((2.8 + Math.sin(clock * 5) * 0.5) * k, "#ff9a3a"); }
     if (F.obj && OBJ.on) { edge(OBJ.x, OBJ.z, 5); dia(3.4 * k, "#ffc85a"); }
     // the Mother: a big red dot that throbs, kept on the rim when far

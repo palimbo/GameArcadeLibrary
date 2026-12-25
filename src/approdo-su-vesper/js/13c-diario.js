@@ -61,13 +61,14 @@
       <p class="muted">Giorno ${dayNo()} su Vesper · era ${ERE[era()].name} · ${mach} macchine (fino al livello ${ROMAN[top - 1]}) · comodità ${comfort()} · ${trophies().length} trofei</p>
       <h3>IL PROSSIMO PASSO</h3><p>${tip}</p>
       <h3>COSA VIENE DOPO</h3><ul class="diary">${next}</ul>
+      ${questHTML()}
       <h3>LE PAGINE DEL DIARIO</h3><ul class="diary pages">${pages}</ul>
       <div class="row"><button class="alt" type="button" data-build-menu>MENU BASE</button><button class="start" data-close>TORNA ALL'AVVENTURA</button></div>`);
   }
   // from the game (key J, or the button in the BASE menu)
   function openDiary() {
     if (state !== "play" && state !== "shop") return;
-    if (!Z.open) { if (state === "play") say("Il diario della base si legge su Vesper.", true); return; }
     if (state === "play") { mining = false; state = "shop"; keysUp(); if (document.pointerLockElement) document.exitPointerLock(); }
-    menu = diaryMenu; diaryMenu(); syncControls();
+    // away from Vesper the diary of the base stays at home: only the side missions
+    menu = Z.open ? diaryMenu : questMenu; menu(); syncControls();
   }
