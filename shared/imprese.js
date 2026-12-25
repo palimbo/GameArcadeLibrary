@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pianeti-best-": [   // pianeti-in-cortile
+      { id: "passo-esatto", name: "Al passo giusto", desc: "in una partita a Normale o Difficile pianta al primo colpo e senza aiuti un pianeta oltre il cancello (da Giove in poi) proprio al passo esatto" },
+      { id: "sottosopra", name: "Sottosopra", desc: "in una partita a Difficile risolvi al primo colpo e senza aiuti due prove viste dall'emisfero sud" },
+      { id: "compleanno-nettuno", name: "Il compleanno di Nettuno", desc: "in «Fallo girare» aspetta che Nettuno finisca un giro intero attorno al Sole: 165 anni" },
+    ],
     "valigia-best-": [   // parole-in-valigia
       { id: "orecchio", name: "Orecchio fino", desc: "in un viaggio a Normale o Difficile dai dieci risposte di fila al primo colpo, senza aiuti" },
       { id: "falsi-amici", name: "Falsi amici, veri amici", desc: "capisci al primo colpo e senza aiuti sei falsi amici diversi (library, factory, parents…), anche in più viaggi" },

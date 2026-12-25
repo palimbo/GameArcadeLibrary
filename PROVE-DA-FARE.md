@@ -685,6 +685,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Al caffè capita che una frase giusta venga rifiutata? Se succede, segnare quale
 - [ ] Il riquadro dell'errore, sugli schermi bassi, copre qualcosa che serve?
 
+## Gioco nuovo: I Pianeti in Cortile
+
+- [ ] Camminare fino a Nettuno (600 passi) è bello o stanca?
+- [ ] La prova delle eclissi con la linea dei nodi si capisce, a Normale?
+- [ ] Un bambino di 8 anni riesce a giocare da solo a Facile?
+- [ ] Una partita dura 5–8 minuti?
+- [ ] Trascinare col dito la Terra e la Luna è comodo e preciso?
+- [ ] I suoni piacciono e non disturbano?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
