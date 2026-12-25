@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "capotreno-best-": [   // il-capotreno-dei-verbi
+      { id: "andata-e-ritorno", name: "Andata e ritorno", desc: "in un turno a Normale riscrivi tutti e due i racconti al primo fischio e senza aiuti" },
+      { id: "coincidenza-perfetta", name: "Coincidenza perfetta", desc: "in un turno a Difficile prendi tutte e due le coincidenze dei «se» al primo fischio e senza aiuti" },
+      { id: "museo-dei-pasticci", name: "Il museo dei pasticci", desc: "combina sei pasticci diversi in stazione: sbagliando s'impara" },
+    ],
     "scalpellino-best-": [   // lo-scalpellino-di-roma
       { id: "mano-ferma", name: "Mano ferma", desc: "in una giornata a Normale o Difficile finisci tre scritte giuste con la mano almeno al 90% e centrate alla perfezione" },
       { id: "neanche-una-scheggia", name: "Neanche una scheggia", desc: "chiudi una giornata a Normale o Difficile con dieci ordini giusti al primo colpo e il marmo di scorta intatto" },
