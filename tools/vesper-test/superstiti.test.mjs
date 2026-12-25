@@ -157,8 +157,8 @@ test('in rover la superstite sale con te; dopo un viaggio in una missione ti è 
     V.sim(0.3);
     const p0 = V.view(), c0 = V.crew().mira;
     const rv = V.rover();
-    for (let k = 1; k <= 12; k++) { const p = V.view(), dx = rv.x + 1.5 - p.x, dz = rv.z - p.z, d = Math.hypot(dx, dz), m = Math.min(2.5, d); if (d > 0.1) V.place(p.x + dx / d * m, p.z + dz / d * m, 0); V.sim(0.6); }
-    V.place(rv.x + 1.5, rv.z, 0); V.sim(1.5);
+    for (let k = 1; k <= 12; k++) { const p = V.view(), dx = rv.x + 1.5 - p.x, dz = rv.z - p.z, d = Math.hypot(dx, dz), m = Math.min(2.5, d); if (d > 0.1) V.place(p.x + dx / d * m, p.z + dz / d * m, 0); V.sim(0.6); V.nuke(); } // the swarm on the way: she stops while it is on her
+    V.place(rv.x + 1.5, rv.z, 0); V.sim(1.5); V.nuke(); V.sim(0.3);
     const prima = V.actNow(); V.act(); V.sim(0.5);
     const dentro = V.crew().mira, sale = V.rover().on, pr = V.view();
     V.act(); V.sim(0.3);

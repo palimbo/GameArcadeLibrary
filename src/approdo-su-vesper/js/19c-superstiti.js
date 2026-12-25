@@ -67,9 +67,11 @@
       const dx = tx - c.x, dz = tz - c.z, dl = Math.hypot(dx, dz);
       const want = dl < 0.05 ? 0 : m === "follow" ? Math.min(run ? 6.2 : 3.4, dl * 1.6) : run ? 4.5 : 1.3;
       c.spd = damp(c.spd, want, 6, dt);
+      const ox = c.x, oz = c.z;
       if (c.spd > 0.05 && dl > 0.05) { moveBody(c, dx / dl * c.spd * dt, dz / dl * c.spd * dt, 0.4); c.yaw = crewTurn(c.yaw, Math.atan2(dx, dz), 8 * dt); }
-      // stuck far behind (a cliff, a teleport): she catches up when you are not looking
-      if (m === "follow" && Math.hypot(P.x - c.x, P.z - c.z) > 60) { c.x = P.x - Math.sin(P.yaw) * 2; c.z = P.z - Math.cos(P.yaw) * 2; resolve(c, 0.4); }
+      // blocked by a wall or a rock while trying to walk (or far behind, after a teleport): she catches up behind you
+      c.stuck = want > 1 && Math.hypot(c.x - ox, c.z - oz) < want * dt * 0.3 ? (c.stuck || 0) + dt : 0;
+      if (m === "follow" && (c.stuck > 1.2 || Math.hypot(P.x - c.x, P.z - c.z) > 60)) { c.x = P.x - Math.sin(P.yaw) * 2; c.z = P.z - Math.cos(P.yaw) * 2; resolve(c, 0.4); c.stuck = 0; }
       c.walk += c.spd * dt * 1.6; c.y = heightAt(c.x, c.z);
     }
     crewReady = true;
