@@ -14,6 +14,11 @@
       { id: "calzino", name: "Nemmeno un calzino", desc: "chiudi sei bagagli in una partita senza incastrare mai la cerniera" },
       { id: "lampadario", name: "Biancheria sul lampadario", desc: "fai scoppiare una valigia" },
     ],
+    "boccone-best-": [   // il-viaggio-di-un-boccone
+      { id: "a-testa-in-giu", name: "Anche a testa in giù", desc: "in un pasto a Normale o Difficile porta tutti i bocconi allo stomaco senza un errore, in qualunque posizione sia Andrea" },
+      { id: "nemmeno-una-briciola", name: "Nemmeno una briciola", desc: "in un pasto a Normale o Difficile fai arrivare al corpo almeno il 95% di zuccheri, proteine e grassi" },
+      { id: "gran-galateo", name: "Gran galateo", desc: "a Difficile e senza aiuti finisci il crasso senza errori: quasi tutta la fibra ai batteri, l'aria solo quando non c'è nessuno, il bagno al momento giusto" },
+    ],
     "leve-best-": [   // leve-e-carrucole
       { id: "con-un-dito", name: "Con un dito", desc: "nel Banco libero alza almeno 300 kg con 50 N o meno, senza contrappeso" },
       { id: "giusto-giusto", name: "Giusto giusto", desc: "in una partita a Normale o Difficile finisci sette lavori al primo colpo, senza aiuti e con la macchina più semplice che basta (l'altalena non conta)" },
