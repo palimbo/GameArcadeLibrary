@@ -577,6 +577,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Salvare e condividere la GIF, dalla Sala Giochi sul telefono.
 - [ ] Ascoltare la musica del cinema e il rumore della carta: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: Il Telaio
+
+- [ ] Una giornata in bottega: quanto dura davvero, e tessere le righe rilassa o stanca?
+- [ ] I pedali sotto i pollici sono comodi, anche in orizzontale?
+- [ ] Da lontano si legge il motivo e da vicino si vedono i fili, sullo schermo del telefono?
+- [ ] Le spiegazioni quando il tessuto è sbagliato aiutano davvero a correggere?
+- [ ] Salvare un telo come immagine dalla Sala Giochi sul telefono.
+- [ ] Ascoltare i suoni di pedale, navetta e pettine: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

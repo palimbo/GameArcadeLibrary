@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "iltelaio-best-": [   // il-telaio
+      { id: "primo", name: "Al primo colpo", desc: "a Normale o a Difficile, consegna un tessuto perfetto senza disfare niente e senza aiuti (le riparazioni non contano)" },
+      { id: "gallina", name: "Zampa di gallina", desc: "fai nascere il pied-de-poule sul telaio libero" },
+      { id: "quaderno", name: "Mezzo quaderno", desc: "raccogli 9 motivi su 18 nel quaderno" },
+    ],
     "cinemacarta-best-": [   // il-cinema-di-carta
       { id: "mano", name: "Tutto a mano", desc: "consegna un corto da almeno 85 su 100 senza usare ritagli" },
       { id: "prima", name: "Buona la prima", desc: "nella stessa stagione, tre corti da almeno 90 su 100 alla prima proiezione" },
