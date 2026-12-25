@@ -120,6 +120,7 @@
     for (let q = 0; q <= 3; q++) if (OW.done.includes(q)) o.push({ id: "m" + q, name: ZONES[q].name, k: "piece", q });
     for (const id of OW.tro || []) {
       if (TRO_EV[id]) o.push({ id, name: TRO_EV[id], k: "ev" });
+      else if (/^q:/.test(id) && QI[id.slice(2)]) o.push({ id, name: QI[id.slice(2)].tro, k: "q", c: QI[id.slice(2)].col });
       else if (/^boss\d$/.test(id)) { const i = +id[4]; o.push({ id, name: BOSSN[i] || "un boss", k: "boss", q: i }); }
     }
     return o;
@@ -134,6 +135,7 @@
     const o = [];
     if (EV.k) o.push(EV.k === "meteore" ? "Sta piovendo dal cielo: guarda i cerchi rossi a terra e spostati in fretta." : EV.k === "carovana" ? "La carovana è in cammino: resta vicino ai brucatori e tieni lontano lo sciame." : "La capsula è giù: segui il segno arancione sulla bussola.");
     const nx = nextSite(); if (nx && nx.z <= 3) o.push(`Il prossimo segnale viene da ${ZONES[nx.z].name}, a ${siteDir(nx.z)}.`);
+    if (QOBJ.on) o.push(`Missione secondaria, ${QOBJ.label.charAt(0).toLowerCase() + QOBJ.label.slice(1)}: segui il segno verde sulla bussola.`);
     if (built.some((b) => b.d.use && !b.on)) o.push("Alcune macchine sono spente: l'energia non basta. Un generatore o qualche pannello in più le riaccende.");
     const e = era() + 1, miss = ERE[e] ? eraNeeds(e).filter((q) => !q.ok) : [];
     if (miss.length) o.push(`Per l'era ${ERE[e].name} manca ancora: ${miss.map((q) => q.txt).join(", ")}.`);

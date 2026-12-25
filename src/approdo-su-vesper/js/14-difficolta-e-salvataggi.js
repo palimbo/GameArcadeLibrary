@@ -19,15 +19,16 @@
     { id: "sh", name: "Scudo", desc: "uno scudo che si ricarica", max: 2, cost: [18, 36] },
   ];
   let up = { dmg: 0, rate: 0, hp: 0, gren: 0, sh: 0 };
-  const boltDmg = () => 10 * (1 + 0.32 * up.dmg);
+  const boltDmg = () => 10 * (1 + 0.32 * up.dmg) * (1 + qB("dmg"));
   const fireInt = () => 1 / (6.5 + 1.6 * up.rate);
   const heatPer = () => 0.072 * (1 - 0.13 * up.rate);
+  // the side missions (19b) add their rewards to these: health, grenades, shield, damage
   // the base helps everywhere: greenhouses give health, a store one more grenade, the workbench cheaper upgrades, the radar shows the secrets
   const baseN = (id) => (OW.base || []).filter((o) => o.t === id).length;
-  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0) + (era() >= 4 ? 15 : 0);
-  const grenMax = () => 3 + up.gren + (baseN("store") ? 1 : 0);
+  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0) + (era() >= 4 ? 15 : 0) + qB("hp");
+  const grenMax = () => 3 + up.gren + (baseN("store") ? 1 : 0) + qB("gren");
   const upCost = (u, lv) => Math.ceil(u.cost[lv] * (baseN("bench") ? 0.8 : 1));
   const grenR = () => 4.6 + 0.7 * up.gren;
-  const shMax = () => [0, 30, 55][up.sh];
+  const shMax = () => [0, 30, 55][up.sh] + qB("sh");
   function readSave() { try { const s = JSON.parse(load(SAVE_KEY)); return s && typeof s.z === "number" && s.z >= 0 && s.z < ZONES.length ? s : null; } catch { return null; } }
 

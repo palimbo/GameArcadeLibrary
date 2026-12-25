@@ -72,7 +72,7 @@
     storm.on = DES.storm || (Z.divo && DV.on && DV.phase >= 3 && !DV.dead);
     // the heat
     if (!P.dead) {
-      const shade = inShade(P.x, P.z), sun = DES.dayK * (storm.k > 0.5 ? 0.15 : 1), slow = difficulty === "facile" ? 1.4 : difficulty === "difficile" ? 0.8 : 1;
+      const shade = inShade(P.x, P.z), sun = DES.dayK * (storm.k > 0.5 ? 0.15 : 1), slow = (difficulty === "facile" ? 1.4 : difficulty === "difficile" ? 0.8 : 1) / (1 - qB("hot"));
       if (shade) P.hot = Math.max(0, P.hot - dt * 100 / 7);
       else if (sun > 0.2) P.hot = Math.min(100, P.hot + dt * sun * 100 / ((Z.divo ? 80 : 60) * slow));
       else P.hot = Math.max(0, P.hot - dt * 100 / 25);

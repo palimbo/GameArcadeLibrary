@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Approdo su Vesper</title>
-<!-- generato da tools/app-vesper.mjs da games/approdo-su-vesper/index.html (0c1899359474): non modificare a mano -->
+<!-- generato da tools/app-vesper.mjs da games/approdo-su-vesper/index.html (7668b4f45241): non modificare a mano -->
 <meta name="description" content="La navetta è precipitata su un pianeta alieno: un'avventura in 3D fra lo sciame, i minerali e la base da costruire.">
 <meta name="theme-color" content="#120c1e">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2506,6 +2506,7 @@ void main() {
     for (let q = 0; q <= 3; q++) if (OW.done.includes(q)) o.push({ id: "m" + q, name: ZONES[q].name, k: "piece", q });
     for (const id of OW.tro || []) {
       if (TRO_EV[id]) o.push({ id, name: TRO_EV[id], k: "ev" });
+      else if (/^q:/.test(id) && QI[id.slice(2)]) o.push({ id, name: QI[id.slice(2)].tro, k: "q", c: QI[id.slice(2)].col });
       else if (/^boss\d$/.test(id)) { const i = +id[4]; o.push({ id, name: BOSSN[i] || "un boss", k: "boss", q: i }); }
     }
     return o;
@@ -2520,6 +2521,7 @@ void main() {
     const o = [];
     if (EV.k) o.push(EV.k === "meteore" ? "Sta piovendo dal cielo: guarda i cerchi rossi a terra e spostati in fretta." : EV.k === "carovana" ? "La carovana è in cammino: resta vicino ai brucatori e tieni lontano lo sciame." : "La capsula è giù: segui il segno arancione sulla bussola.");
     const nx = nextSite(); if (nx && nx.z <= 3) o.push(`Il prossimo segnale viene da ${ZONES[nx.z].name}, a ${siteDir(nx.z)}.`);
+    if (QOBJ.on) o.push(`Missione secondaria, ${QOBJ.label.charAt(0).toLowerCase() + QOBJ.label.slice(1)}: segui il segno verde sulla bussola.`);
     if (built.some((b) => b.d.use && !b.on)) o.push("Alcune macchine sono spente: l'energia non basta. Un generatore o qualche pannello in più le riaccende.");
     const e = era() + 1, miss = ERE[e] ? eraNeeds(e).filter((q) => !q.ok) : [];
     if (miss.length) o.push(`Per l'era ${ERE[e].name} manca ancora: ${miss.map((q) => q.txt).join(", ")}.`);
@@ -3264,15 +3266,16 @@ void main() {
       <p class="muted">Giorno ${dayNo()} su Vesper · era ${ERE[era()].name} · ${mach} macchine (fino al livello ${ROMAN[top - 1]}) · comodità ${comfort()} · ${trophies().length} trofei</p>
       <h3>IL PROSSIMO PASSO</h3><p>${tip}</p>
       <h3>COSA VIENE DOPO</h3><ul class="diary">${next}</ul>
+      ${questHTML()}
       <h3>LE PAGINE DEL DIARIO</h3><ul class="diary pages">${pages}</ul>
       <div class="row"><button class="alt" type="button" data-build-menu>MENU BASE</button><button class="start" data-close>TORNA ALL'AVVENTURA</button></div>`);
   }
   // from the game (key J, or the button in the BASE menu)
   function openDiary() {
     if (state !== "play" && state !== "shop") return;
-    if (!Z.open) { if (state === "play") say("Il diario della base si legge su Vesper.", true); return; }
     if (state === "play") { mining = false; state = "shop"; keysUp(); if (document.pointerLockElement) document.exitPointerLock(); }
-    menu = diaryMenu; diaryMenu(); syncControls();
+    // away from Vesper the diary of the base stays at home: only the side missions
+    menu = Z.open ? diaryMenu : questMenu; menu(); syncControls();
   }
   // =====================================================================
   // 7. Difficulty, upgrades, saved progress
@@ -3295,16 +3298,17 @@ void main() {
     { id: "sh", name: "Scudo", desc: "uno scudo che si ricarica", max: 2, cost: [18, 36] },
   ];
   let up = { dmg: 0, rate: 0, hp: 0, gren: 0, sh: 0 };
-  const boltDmg = () => 10 * (1 + 0.32 * up.dmg);
+  const boltDmg = () => 10 * (1 + 0.32 * up.dmg) * (1 + qB("dmg"));
   const fireInt = () => 1 / (6.5 + 1.6 * up.rate);
   const heatPer = () => 0.072 * (1 - 0.13 * up.rate);
+  // the side missions (19b) add their rewards to these: health, grenades, shield, damage
   // the base helps everywhere: greenhouses give health, a store one more grenade, the workbench cheaper upgrades, the radar shows the secrets
   const baseN = (id) => (OW.base || []).filter((o) => o.t === id).length;
-  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0) + (era() >= 4 ? 15 : 0);
-  const grenMax = () => 3 + up.gren + (baseN("store") ? 1 : 0);
+  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0) + (era() >= 4 ? 15 : 0) + qB("hp");
+  const grenMax = () => 3 + up.gren + (baseN("store") ? 1 : 0) + qB("gren");
   const upCost = (u, lv) => Math.ceil(u.cost[lv] * (baseN("bench") ? 0.8 : 1));
   const grenR = () => 4.6 + 0.7 * up.gren;
-  const shMax = () => [0, 30, 55][up.sh];
+  const shMax = () => [0, 30, 55][up.sh] + qB("sh");
   function readSave() { try { const s = JSON.parse(load(SAVE_KEY)); return s && typeof s.z === "number" && s.z >= 0 && s.z < ZONES.length ? s : null; } catch { return null; } }
 
   // =====================================================================
@@ -3852,6 +3856,267 @@ void main() {
       if (OW.tn >= 5) feat("tuttofare");
       zoneSave({});
     }
+  }
+  // ---------- the side missions: small stories that open as ORA's main story goes on ----------
+  // Five on Vesper (each main mission opens one, the fifth comes when all four pieces are aboard) and one on each of
+  // the other planets (the boss of the planet before opens it: they follow the buoys left by the crew of the Pellicano,
+  // the other ship that fell on Vesper). They are played one at a time, in their zone (z): the open planet, or the first
+  // zone of a planet. Each has steps (t):
+  //   vai      reach a place (at, radius r)
+  //   caccia   the swarm waits there: it wakes when you come near (foes), the step ends when it is gone
+  //   prendi   take or switch on a thing (act: the label); with guard, its keepers wake first and must go
+  //   raccogli walk over the things scattered at the places in at (each with its own keepers, guard)
+  //   resisti  stay near while ORA works, T seconds, with the swarm coming in waves (wave, every few seconds)
+  // at is [x, z] (a crystal spot of the zone: always a place you can walk to) or "ship". The reward (bon) stays for
+  // the whole game: see qB() in the stats of the player. Each mission also gives crystals, points and a trophy.
+  // Kept in OW.sq[id] = { s: step, got: bits of the things taken, t: seconds held, done }.
+  const QUESTS = [
+    { id: "sonda", z: OWI, need: [0], name: "La sonda perduta", tro: "la sonda ritrovata", m: "crate", col: [0.55, 0.85, 1],
+      intro: ["Ho una notizia: prima dello schianto avevo lanciato una sonda per mappare Vesper. Il suo segnale è debolissimo, ma c'è: viene dalla piana.", "Se recuperiamo la sua memoria, avremo la mappa di tutto il pianeta. Te l'ho segnata sulla bussola, in verde."],
+      steps: [
+        { t: "vai", at: [62, 37], r: 9, obj: "Trova la sonda di ORA", say: ["Eccola, mezza sepolta nella sabbia. E guarda chi le ha fatto la tana intorno…"] },
+        { t: "caccia", at: [62, 37], foes: { swarm: 5, spit: 1 }, obj: "Scaccia lo sciame dalla sonda", say: ["Via libera. La sonda è ammaccata, ma la memoria è intatta."] },
+        { t: "prendi", at: [62, 37], act: "Prendi la memoria della sonda", obj: "Prendi la memoria della sonda", say: ["Presa! Portala alla navetta: la collego io."] },
+        { t: "vai", at: "ship", r: 9, obj: "Porta la memoria alla navetta" },
+      ],
+      done: "Memoria collegata: ora la mappa di Vesper è tutta scoperta, montagne, valli e segreti compresi.", bon: { map: 1 }, give: "la mappa intera di Vesper" },
+    { id: "spore", z: OWI, need: [1], name: "Le spore che curano", tro: "il siero di spore", m: "orb", col: [0.75, 1, 0.45],
+      intro: ["Nella giungla ho visto dei funghi che fanno sacche di spore luminose. Dai miei dati, quelle spore riparano i tessuti.", "Portamene quattro sacche e ti preparo un siero: il tuo corpo diventerà più resistente. Attento, lo sciame ci tiene tanto quanto me."],
+      steps: [
+        { t: "raccogli", at: [[-123, -2], [-141, -23], [-149, 22], [-144, 88]], guard: { swarm: 2 }, obj: "Raccogli le sacche di spore", say: ["Quattro sacche! Torna alla navetta: il siero va preparato con calma, e l'odore attirerà lo sciame."] },
+        { t: "resisti", at: "ship", r: 10, T: 25, wave: { swarm: 2, spit: 1 }, every: 8, obj: "Difendi la navetta mentre ORA prepara il siero", say: [] },
+      ],
+      done: "Siero pronto e iniettato. Non ti pizzica, vero? Da oggi reggi qualche colpo in più.", bon: { hp: 20 }, give: "+20 di salute massima" },
+    { id: "pellicano", z: OWI, need: [2], name: "Il relitto del Pellicano", tro: "la scatola nera del Pellicano", m: "beacon", col: [1, 0.7, 0.4],
+      intro: ["Aspetta… un segnale di soccorso dai ghiacciai. Non è mio: è di un'altra navetta, il Pellicano. Non sapevo che fosse caduto anche lui.", "Andiamo a vedere. Se c'è qualcuno, ha bisogno di noi."],
+      steps: [
+        { t: "vai", at: [-12, -142], r: 9, obj: "Raggiungi il relitto del Pellicano", say: ["Nessuno a bordo… La scatola nera però è accesa. Resta vicino: la scarico, ci vuole un po'.", "Il segnale si sente fino ai nidi: arriveranno."] },
+        { t: "resisti", at: [-12, -142], r: 9, T: 30, wave: { swarm: 2, fly: 1 }, every: 8, obj: "Resta vicino: ORA scarica la scatola nera", say: ["Scaricata. Dal registro: l'equipaggio si è salvato su una scialuppa ed è ripartito. Ma nel decollo ha perso una capsula, più a est.", "Andiamo a prenderla, prima dello sciame."] },
+        { t: "caccia", at: [53, -157], foes: { armor: 1, swarm: 3 }, obj: "Libera il posto della capsula", say: [] },
+        { t: "prendi", at: [53, -157], act: "Apri la capsula del Pellicano", obj: "Apri la capsula del Pellicano" },
+      ],
+      done: "Nella capsula c'è una cintura da granate del Pellicano, e un messaggio: «Seguiamo la rotta delle stelle. Lasceremo una boa su ogni pianeta.» Se le troviamo, li ritroviamo.", bon: { gren: 1 }, give: "una granata in più" },
+    { id: "custodi", z: OWI, need: [3], name: "Le lanterne dei custodi", tro: "la lente dei custodi", m: "brazier", col: [1, 0.75, 0.35],
+      intro: ["Nelle rovine ho tradotto un'ultima riga: «Tre lanterne vegliano la lente dei custodi. Accendile, e la cripta si aprirà.»", "Le lanterne sono sull'altopiano delle rovine. Le guardiane, temo, sono ancora sveglie."],
+      steps: [
+        { t: "prendi", at: [140, 27], guard: { swarm: 3, spit: 1 }, act: "Accendi la lanterna", obj: "Accendi la prima lanterna", say: ["Una! La seconda è più a ovest."] },
+        { t: "prendi", at: [122, 76], guard: { swarm: 2, spit: 2 }, act: "Accendi la lanterna", obj: "Accendi la seconda lanterna", say: ["Due. L'ultima è verso il centro dell'altopiano."] },
+        { t: "prendi", at: [88, 64], guard: { armor: 1, swarm: 2 }, act: "Accendi la lanterna", obj: "Accendi la terza lanterna", say: ["Tre lanterne accese! Senti il terreno? La cripta si sta aprendo, qui vicino. Difendila finché non è aperta."] },
+        { t: "resisti", at: [103, 39], r: 9, T: 22, wave: { swarm: 3 }, every: 7, obj: "Difendi la cripta mentre si apre", say: [] },
+      ],
+      done: "Nella cripta c'era la lente dei custodi: chi la porta vede quello che è nascosto. Nelle missioni la bussola ti mostrerà i segreti.", bon: { lens: 1 }, give: "i segreti delle zone sulla bussola" },
+    { id: "uova", z: OWI, need: [0, 1, 2, 3], name: "Le uova della Madre", tro: "le covate distrutte", m: "orb", col: [1, 0.45, 0.6],
+      intro: ["Brutte notizie. Lo sciame sa che stiamo per ripartire: la Madre ha deposto tre covate attorno al cratere.", "Se si schiudono, laggiù sarà un inferno. Distruggiamole prima di andare a prendere la navetta."],
+      steps: [
+        { t: "caccia", at: [128, -57], foes: { nest: 1, swarm: 3 }, obj: "Distruggi la prima covata", say: ["Una covata in meno. La prossima è più a est."] },
+        { t: "caccia", at: [156, -69], foes: { nest: 1, swarm: 2, spit: 1 }, obj: "Distruggi la seconda covata", say: ["Due! L'ultima è a sud del cratere, dietro le rocce."] },
+        { t: "caccia", at: [101, -132], foes: { nest: 1, armor: 1, swarm: 2 }, obj: "Distruggi l'ultima covata", say: [] },
+      ],
+      done: "Niente più covate. Fra i gusci ho trovato placche di chitina dura come il titanio: le ho cucite sulla tua tuta.", bon: { arm: 0.15 }, give: "il 15% di danni in meno" },
+    // the buoys of the Pellicano: the first zone of each planet, from the first beacon on
+    { id: "nerea", z: 6, name: "La boa delle maree", tro: "la boa di Nerea", m: "beacon", col: [0.5, 0.95, 1], buoy: true,
+      intro: ["Senti questo bip? È una boa del Pellicano! Ma il segnale è a pezzi… anzi, la boa è a pezzi: la marea l'ha sparsa sulle isole.", "Raccogli i tre pezzi e la rimontiamo. Fallo prima di tornare alla navetta: dopo, ce ne andiamo."],
+      steps: [
+        { t: "raccogli", at: [[-34, 12], [32, 6], [-30, -46]], guard: { crab: 2 }, obj: "Raccogli i pezzi della boa", say: ["Ci sono tutti. Montali sullo scoglio in mezzo all'isola e resta vicino: la riaccendo."] },
+        { t: "resisti", at: [-6, -18], r: 9, T: 20, wave: { crab: 1, jelly: 1 }, every: 7, obj: "Difendi la boa mentre si riaccende", say: [] },
+      ],
+      done: "Registro del Pellicano, Nerea: «La marea ci ha quasi presi. Il guscio delle chele regge bene: ne abbiamo fatto uno scudo.» Ne hanno lasciato uno anche per noi!", bon: { sh: 25 }, give: "+25 di scudo" },
+    { id: "brontea", z: 8, name: "La boa nella tempesta", tro: "la boa di Brontea", m: "beacon", col: [0.72, 0.66, 1], buoy: true,
+      intro: ["Un'altra boa del Pellicano, qui fra i fulmini! È scarica, e le creature elettriche se ne stanno nutrendo.", "Raggiungila, cacciale e ricaricala prima di tornare alla navetta."],
+      steps: [
+        { t: "vai", at: [-40, 14], r: 10, obj: "Raggiungi la boa del Pellicano", say: ["Eccola. E loro sono già qui."] },
+        { t: "caccia", at: [-40, 14], foes: { spark: 4, beetle: 1 }, obj: "Scaccia le creature elettriche", say: ["Bene. Ora resta vicino: la ricarico con la tua tuta, ci vuole un momento."] },
+        { t: "resisti", at: [-40, 14], r: 9, T: 20, wave: { spark: 2 }, every: 6, obj: "Resta vicino mentre la boa si ricarica", say: [] },
+      ],
+      done: "Registro del Pellicano, Brontea: «Abbiamo avvolto una bobina coi fulmini di qui: i blaster sparano più forte.» E ce n'è una di scorta, per te.", bon: { dmg: 0.15 }, give: "il 15% di danni in più col blaster" },
+    { id: "limora", z: 10, name: "La boa nel fango", tro: "la boa di Limora", m: "beacon", col: [0.72, 0.88, 0.38], buoy: true,
+      intro: ["La boa del Pellicano è qui sotto, affondata nel fango. Per tirarla su mi servono i suoi tre galleggianti: li sento sparsi nella palude.", "Prendili, poi ripeschiamo la boa. Prima di tornare alla navetta, mi raccomando."],
+      steps: [
+        { t: "raccogli", at: [[-30, 18], [32, -26], [-34, -22]], guard: { toad: 2 }, obj: "Raccogli i galleggianti della boa", say: ["Tre galleggianti. La boa è a est, vicino alla riva: tirala su."] },
+        { t: "prendi", at: [30, 24], guard: { toad: 2, plant: 1 }, act: "Ripesca la boa dal fango", obj: "Ripesca la boa del Pellicano" },
+      ],
+      done: "Registro del Pellicano, Limora: «Qui l'aria è veleno. Abbiamo rifatto i filtri con le spore secche: durano il doppio.» Ne hanno lasciato uno nella boa.", bon: { o2: 0.5 }, give: "la maschera dura metà in più" },
+    { id: "zefira", z: 12, name: "La boa del vento", tro: "la boa di Zefira", m: "beacon", col: [0.6, 0.85, 1], buoy: true,
+      intro: ["C'è una boa del Pellicano su un'isola a sud-ovest! Le razze del cielo ci volano intorno come se fosse loro.", "Raggiungila e riaccendila prima di tornare alla navetta."],
+      steps: [
+        { t: "vai", at: [-31, -24], r: 10, obj: "Raggiungi l'isola della boa", say: ["Eccole che arrivano!"] },
+        { t: "caccia", at: [-31, -24], foes: { ray: 3 }, obj: "Scaccia le razze del cielo", say: [] },
+        { t: "prendi", at: [-31, -24], act: "Riaccendi la boa", obj: "Riaccendi la boa del Pellicano" },
+      ],
+      done: "Registro del Pellicano, Zefira: «Il vento qui insegna a scattare. Abbiamo alleggerito i propulsori delle tute.» E ci hanno lasciato il kit.", bon: { dodge: 0.35 }, give: "lo scatto si ricarica più in fretta" },
+    { id: "arenia", z: 14, name: "La boa sepolta", tro: "la boa di Arenia", m: "beacon", col: [1, 0.75, 0.42], buoy: true,
+      intro: ["Le dune hanno sepolto la boa del Pellicano: spuntano solo tre antenne, lontane fra loro. Dissotterrale e la boa si riaccende.", "Gli scorpioni ci hanno fatto la tana. Fallo prima di tornare alla navetta."],
+      steps: [
+        { t: "raccogli", at: [[-30, 20], [30, 24], [-34, -26]], guard: { scorp: 2 }, obj: "Dissotterra le antenne della boa", say: ["Tre antenne. Ora la boa si accende: è a sud-est. Resta vicino finché trasmette."] },
+        { t: "resisti", at: [32, -28], r: 9, T: 20, wave: { scorp: 2 }, every: 7, obj: "Difendi la boa mentre trasmette", say: [] },
+      ],
+      done: "Registro del Pellicano, Arenia: «Il sole qui brucia le tute. Abbiamo tessuto un velo coi fili degli specchi: il caldo sale più piano.» Indossalo.", bon: { hot: 0.4 }, give: "il caldo sale più piano" },
+    { id: "ialina", z: 16, name: "L'ultima boa", tro: "la boa di Ialina", m: "beacon", col: [0.8, 0.65, 1], buoy: true,
+      intro: ["L'ultima boa del Pellicano! È nella sala dei cristalli a ovest, oltre la prima porta di luce.", "Raggiungila: voglio leggere il registro prima di tornare alla navetta."],
+      steps: [
+        { t: "vai", at: [-45, 19], r: 7, obj: "Raggiungi la sala della boa", say: ["Eccola. Resta vicino: il registro è lungo, e il vetro qui intorno si sta muovendo."] },
+        { t: "resisti", at: [-45, 19], r: 7, T: 20, wave: { gspider: 1, gmoth: 1 }, every: 7, obj: "Difendi la boa mentre ORA legge il registro", say: ["Letto. Prendi il cuore della boa: è un regalo."] },
+        { t: "prendi", at: [-45, 19], act: "Prendi il cuore della boa", obj: "Prendi il cuore della boa" },
+      ],
+      done: "Registro del Pellicano, Ialina: «Questo cristallo ripara chi lo porta. Noi andiamo oltre: chi trova questa boa, ci segua.» Un giorno li raggiungeremo.", bon: { regen: 2 }, give: "la salute torna piano quando non ti colpiscono" },
+  ];
+  const QI = {}; for (const q of QUESTS) QI[q.id] = q;
+  const QOBJ = { on: false, x: 0, z: 0, label: "", step: "" };
+  const QRT = { id: null, s: -1, armed: 0, wt: 0, introT: 6 }; // what is not saved: the keepers woken, the next wave
+  const qSt = (q) => (OW.sq || {})[q.id];
+  const qDone = (q) => !!(qSt(q) && qSt(q).done);
+  const qOpen = (q) => (q.need || []).every((k) => OW.done.includes(k));
+  // the bonus of every mission done (k: hp, gren, sh, dmg, arm, o2, hot, dodge, regen, lens)
+  function qB(k) { let n = 0; if (OW.sq) for (const q of QUESTS) if (q.bon[k] && OW.sq[q.id] && OW.sq[q.id].done) n += q.bon[k]; return n; }
+  // the mission that can be played here and now (the first one open and not done)
+  function qCur() { for (const q of QUESTS) if (q.z === ZI && qOpen(q) && !qDone(q)) return q; return null; }
+  // a place: the ship, or the spot given (moved to the nearest walkable ground if needed)
+  function qAt(a) {
+    if (a === "ship") return [Z.ship[0], Z.ship[1]];
+    if (walkAt(a[0], a[1]) >= 1.5) return a;
+    for (let r = 2; r <= 14; r += 2) for (let k = 0; k < 12; k++) { const x = a[0] + Math.cos(k / 12 * TAU) * r, z = a[1] + Math.sin(k / 12 * TAU) * r; if (walkAt(x, z) >= 1.5) return [x, z]; }
+    return a;
+  }
+  const qTok = (q, s, k = 0) => q.id + ":" + s + ":" + k;
+  // the keepers: around (x, z), on walkable ground, awake at once; they carry the mark tok
+  function qSpawn(x, z, foes, tok) {
+    for (const type in foes) for (let i = 0; i < foes[type]; i++) {
+      let sx = x, sz = z;
+      for (let k = 0; k < 30; k++) { const a = R() * TAU, r = fr(type === "nest" ? 0 : 4, type === "nest" ? 2 : 9), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (Math.abs(px) < HALF - 4 && Math.abs(pz) < HALF - 4 && walkAt(px, pz) >= 1.5 && freeAt(px, pz, 1)) { sx = px; sz = pz; break; } }
+      const e = spawnEnemy(type, sx, sz, null); if (!e) continue;
+      e.sq = tok; if (type !== "nest" && type !== "plant") { e.st = "chase"; e.rise = 1; }
+    }
+  }
+  const qAlive = (tok) => EN.some((e) => e.on && !e.dead && e.sq === tok);
+  const qNear = (a, r) => { const p = qAt(a); return Math.hypot(P.x - p[0], P.z - p[1]) < r; };
+  function qBegin(q) {
+    OW.sq = OW.sq || {}; OW.sq[q.id] = { s: 0, got: 0, t: 0 };
+    for (const m of q.intro) say(m);
+    logDiary("q:" + q.id, `Missione secondaria: ${q.name}. ${q.intro[0]}`);
+    SND.rare(); zoneSave({});
+  }
+  function qNext(q) {
+    const st = qSt(q), s = q.steps[st.s];
+    for (const m of s.say || []) say(m);
+    st.s++; st.got = 0; st.t = 0; QRT.armed = 0; QRT.wt = 0;
+    if (st.s >= q.steps.length) qFinish(q); else { SND.beacon(); zoneSave({}); }
+  }
+  function qFinish(q) {
+    const st = qSt(q); st.done = true;
+    cur += 25; addScore(1000, P.x, P.y + 2.2, P.z); SND.piece();
+    say(`Missione compiuta: ${q.name}! ${q.done}`, true); say(`Ricompensa: ${q.give}, e 25 cristalli ◆.`);
+    logDiary("qd:" + q.id, `Missione secondaria compiuta: ${q.name}. ${q.done}`);
+    if (q.bon.map && Z.open && MAP.fog) { MAP.fog.fill(1); const fg = MAP.fogC.getContext("2d"); fg.fillStyle = "#fff"; fg.fillRect(0, 0, MAP.fogN, MAP.fogN); MAP.dirty = true; mapSave(); }
+    if (q.bon.hp) P.hp = maxHp(); if (q.bon.gren) P.gren = grenMax(); if (q.bon.sh) P.sh = shMax();
+    addTrophy("q:" + q.id);
+    if (QUESTS.filter((k) => k.z === OWI).every(qDone)) feat("cercatore");
+    if (QUESTS.filter((k) => k.buoy).every(qDone)) feat("pellicano");
+    zoneSave({});
+  }
+  function updateQuests(dt) {
+    if (P.dead || LIFT.on) return;
+    const q = qCur(); if (!q) { QOBJ.on = false; return; }
+    if (QRT.id !== q.id) { QRT.id = q.id; QRT.s = -1; QRT.introT = 6; }
+    let st = qSt(q);
+    if (!st) {
+      // the mission opens a little after you arrive (on a planet, once the first beacon is lit), when ORA is free to talk
+      if (!Z.open && stepI < 1) return;
+      if (Z.open && EV.k) return;
+      QRT.introT -= dt; if (QRT.introT > 0 || msgQ.length > 1) return;
+      qBegin(q); st = qSt(q);
+    }
+    const s = q.steps[st.s]; if (!s) return;
+    if (QRT.s !== st.s) { QRT.s = st.s; QRT.armed = 0; QRT.wt = 0; }
+    const tok = qTok(q, st.s);
+    if (s.t === "vai") { if (qNear(s.at, s.r || 6)) qNext(q); }
+    else if (s.t === "caccia") {
+      if (!QRT.armed && qNear(s.at, 26)) { const p = qAt(s.at); qSpawn(p[0], p[1], s.foes, tok); QRT.armed = 1; SND.rare(); }
+      else if (QRT.armed && !qAlive(tok)) qNext(q);
+    } else if (s.t === "prendi") {
+      if (s.guard && !QRT.armed && qNear(s.at, 22)) { const p = qAt(s.at); qSpawn(p[0], p[1], s.guard, tok); QRT.armed = 1; }
+    } else if (s.t === "raccogli") {
+      s.at.forEach((a, k) => {
+        if (st.got & (1 << k)) return;
+        const p = qAt(a), d = Math.hypot(P.x - p[0], P.z - p[1]);
+        if (s.guard && !(QRT.armed & (1 << k)) && d < 22) { qSpawn(p[0], p[1], s.guard, qTok(q, st.s, k)); QRT.armed |= 1 << k; }
+        if (d < 1.8) {
+          st.got |= 1 << k; SND.piece(); const y = heightAt(p[0], p[1]); burst(p[0], y + 1, p[1], 30, 4, 1, 0.4, q.col, 1, -1); addScore(150, p[0], y + 2, p[1]);
+          const n = s.at.filter((_, j) => st.got & (1 << j)).length;
+          if (n < s.at.length) { say(`${n} su ${s.at.length}.`, true); zoneSave({}); } else qNext(q);
+        }
+      });
+    } else if (s.t === "resisti") {
+      if (qNear(s.at, s.r || 9)) {
+        st.t += dt;
+        if ((QRT.wt -= dt) <= 0) { QRT.wt = s.every || 8; if (EN.filter((e) => e.on && !e.dead && e.sq === tok).length < 6) { const p = qAt(s.at), a = R() * TAU; qSpawn(p[0] + Math.cos(a) * 12, p[1] + Math.sin(a) * 12, s.wave, tok); } }
+        if (st.t >= s.T) { for (const e of EN) if (e.on && !e.dead && e.sq === tok) { e.st = "flee"; e.t = 0; e.fled = true; } qNext(q); }
+      } else if (st.t > 0) sayOnce("qfar" + q.id + st.s, "Torna vicino! Se ti allontani mi fermo.");
+    }
+  }
+  // the label of the step now, with how far along it is
+  function qLabel(q) {
+    const st = qSt(q); if (!st) return ""; const s = q.steps[st.s]; if (!s) return "";
+    if (s.t === "raccogli") return `${s.obj} (${s.at.filter((_, j) => st.got & (1 << j)).length}/${s.at.length})`;
+    if (s.t === "resisti") return `${s.obj} (${Math.min(100, Math.round(st.t / s.T * 100))}%)`;
+    return s.obj;
+  }
+  // where the compass points: the place of the step (for the things to collect, the nearest one still there)
+  function questTarget(o) {
+    const q = qCur(), st = q && qSt(q), s = st && q.steps[st.s]; o.on = false; if (!s) return o;
+    if (s.t === "raccogli") { let bd = 1e9; s.at.forEach((a, k) => { if (st.got & (1 << k)) return; const p = qAt(a), d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d < bd) { bd = d; o.x = p[0]; o.z = p[1]; } }); }
+    else { const p = qAt(s.at); o.x = p[0]; o.z = p[1]; }
+    o.on = true; o.step = qLabel(q); o.label = q.name + ": " + o.step; return o;
+  }
+  // the thing to take or switch on, for interact()
+  function questActs(test) {
+    const q = qCur(), st = q && qSt(q), s = st && q.steps[st.s];
+    if (s && s.t === "prendi") { const p = qAt(s.at); test(p[0], p[1], "quest", q); }
+  }
+  function questLabel(q) { const s = q.steps[qSt(q).s]; return qAlive(qTok(q, qSt(q).s)) ? s.act + ": prima via le creature" : s.act; }
+  function questAct(q) {
+    const st = qSt(q), s = q.steps[st.s]; if (!s || s.t !== "prendi") return;
+    if (qAlive(qTok(q, st.s))) { say("Prima libera il posto: le guardiane sono ancora qui intorno.", true); return; }
+    const p = qAt(s.at), y = heightAt(p[0], p[1]); burst(p[0], y + 1.2, p[1], 40, 4, 1, 0.4, q.col, 1, -1); light(p[0], y + 2, p[1], 10, q.col[0] * 1.5, q.col[1] * 1.5, q.col[2] * 1.5);
+    if (q.m === "brazier") st["lit" + st.s] = 1;
+    qNext(q);
+  }
+  // in the world: the thing of the step, a column of light over it, a ring on the ground where to hold, the lit lanterns
+  function drawQuests(t) {
+    const q = qCur(), st = q && qSt(q);
+    if (q && q.m === "brazier" && st) for (let k = 0; k < q.steps.length; k++) if (st["lit" + k]) { const p = qAt(q.steps[k].at), y = heightAt(p[0], p[1]); draw(ME.brazier, at(p[0], y, p[1])); const m = at(p[0], y + Math.sin(t * 9) * 0.04, p[1], t * 2, 1); draw(ME.flame, m, 1.4, 0.8, 0.3, 1, 1.4); light(p[0], y + 1.6, p[1], 8, 1.4, 0.8, 0.35); }
+    const s = st && q.steps[st.s]; if (!s) return;
+    const [r, g, b] = q.col, col = (x, z, big) => { const y = heightAt(x, z), m = at(x, y, z); mS(m, big ? 0.6 : 0.4, big ? 7 : 4, big ? 0.6 : 0.4); draw(ME.beam, m, r, g, b, 0.22 + Math.sin(t * 3) * 0.06, 0, 0, 2); };
+    if (s.t === "raccogli") { s.at.forEach((a, k) => { if (st.got & (1 << k)) return; const p = qAt(a), y = heightAt(p[0], p[1]); const m = at(p[0], y + 0.9 + Math.sin(t * 2 + k) * 0.15, p[1], t, 0.55); draw(ME.orb, m, r, g, b, 1, 1.2); light(p[0], y + 1.2, p[1], 6, r, g, b); col(p[0], p[1]); }); return; }
+    if (s.at === "ship" && s.t === "vai") return;
+    const p = qAt(s.at), y = heightAt(p[0], p[1]);
+    if (s.t === "resisti") {
+      const m = at(p[0], y + 0.12, p[1], t * 0.3); mS(m, s.r || 9, 1, s.r || 9); draw(ME.ring, m, r, g, b, 0.35 + Math.sin(t * 4) * 0.1, 0, 0, 2);
+      if (s.at === "ship") return;
+    }
+    if (q.m === "brazier") { draw(ME.brazier, at(p[0], y, p[1]), 0.8, 0.8, 0.8); col(p[0], p[1], true); return; }
+    if (q.m === "orb") { if (s.t === "caccia") return; draw(ME.orb, at(p[0], y + 1, p[1], t, 0.7), r, g, b, 1, 1.2); col(p[0], p[1], true); return; }
+    if (q.m === "beacon") draw(ME.beacon, at(p[0], y, p[1], 0.6), r * 0.9, g * 0.9, b * 0.9, 1, 0.25 + Math.sin(t * 5) * 0.15);
+    else draw(ME.crate, at(p[0], y - 0.15, p[1], 0.7, 1.1), r, g, b, 1, 0.2 + Math.sin(t * 3) * 0.15);
+    light(p[0], y + 2, p[1], 7, r, g, b); col(p[0], p[1], true);
+  }
+  // for the diary: every mission, with where it stands
+  function questLines() {
+    const now = PLANETS.indexOf(planetOf(ZI));
+    return QUESTS.map((q) => {
+      const st = qSt(q), here = q.z === ZI, plI = PLANETS.indexOf(planetOf(q.z)), pl = PLANETS[plI].name, gone = plI < now;
+      if (st && st.done) return { ok: true, txt: `<b>${q.name}</b> (${pl}): compiuta. Ricompensa: ${q.give}.` };
+      if (st && here) return { ok: false, now: true, txt: `<b>${q.name}</b> (${pl}): ${qLabel(q)}.` };
+      if (st) return { ok: false, txt: `<b>${q.name}</b> (${pl}): rimasta a metà${gone ? ", e ormai sei ripartito" : ""}.` };
+      if (gone) return { ok: false, txt: `<b>???</b> (${pl}): non trovata prima di ripartire.` };
+      if (q.z === OWI) return { ok: false, txt: qOpen(q) ? `<b>${q.name}</b> (Vesper): ${here ? "ORA te ne parlerà fra poco" : "ORA te ne parlerà sul pianeta aperto"}.` : `<b>???</b> (Vesper): si apre con ${q.need.length > 1 ? "le quattro missioni di Vesper" : "la missione " + ZONES[q.need[0]].name}.` };
+      if (here || planetOf(q.z) === planetOf(ZI)) return { ok: false, txt: `<b>${q.name}</b> (${pl}): ORA te ne parlerà dopo il primo faro di ${ZONES[q.z].name}.` };
+      return { ok: false, txt: `<b>???</b> (${pl}): una boa del Pellicano, da cercare quando arrivi su ${pl}.` };
+    });
+  }
+  const questHTML = (h = true) => `${h ? "<h3>MISSIONI SECONDARIE</h3>" : ""}<ul class="diary">${questLines().map((l) => `<li class="${l.ok ? "ok" : ""}">${l.ok ? "✓" : l.now ? "❖" : "→"} ${l.txt}</li>`).join("")}</ul>`;
+  // on the other planets the diary of the base stays on Vesper: J opens only the side missions
+  function questMenu() {
+    showOverlay(`<h2>MISSIONI SECONDARIE</h2><p class="muted">${planetOf(ZI).name} · ${QUESTS.filter(qDone).length} su ${QUESTS.length} compiute</p>${questHTML(false)}<div class="row"><button class="start" data-close>TORNA ALL'AVVENTURA</button></div>`);
   }
   // ---------- objectives ----------
   function stepEnter() {
@@ -5176,7 +5441,7 @@ void main() {
     // the mask
     if (!P.dead && state === "play") {
       const near = Math.hypot(P.x - Z.ship[0], P.z - Z.ship[1]) < 8 || beacons.some((q) => q.on && Math.hypot(q.x - P.x, q.z - P.z) < 4) || built.some((q) => q.d.id === "filter" && q.on && Math.hypot(q.x - P.x, q.z - P.z) < 5);
-      const gas = gasAt(P.x, P.z), slow = difficulty === "facile" ? 1.4 : difficulty === "difficile" ? 0.75 : 1;
+      const gas = gasAt(P.x, P.z), slow = (difficulty === "facile" ? 1.4 : difficulty === "difficile" ? 0.75 : 1) * (1 + qB("o2"));
       if (near) P.o2 = Math.min(100, P.o2 + 30 * dt);
       else P.o2 = Math.max(0, P.o2 - dt * (100 / (160 * slow) + gas * 100 / (9 * slow)));
       if (gas > 0.2) sayOnce("gasIn", "Sei nel gas: la maschera si consuma in fretta. Esci dalla nebbia verde!");
@@ -5579,7 +5844,7 @@ void main() {
     storm.on = DES.storm || (Z.divo && DV.on && DV.phase >= 3 && !DV.dead);
     // the heat
     if (!P.dead) {
-      const shade = inShade(P.x, P.z), sun = DES.dayK * (storm.k > 0.5 ? 0.15 : 1), slow = difficulty === "facile" ? 1.4 : difficulty === "difficile" ? 0.8 : 1;
+      const shade = inShade(P.x, P.z), sun = DES.dayK * (storm.k > 0.5 ? 0.15 : 1), slow = (difficulty === "facile" ? 1.4 : difficulty === "difficile" ? 0.8 : 1) / (1 - qB("hot"));
       if (shade) P.hot = Math.max(0, P.hot - dt * 100 / 7);
       else if (sun > 0.2) P.hot = Math.min(100, P.hot + dt * sun * 100 / ((Z.divo ? 80 : 60) * slow));
       else P.hot = Math.max(0, P.hot - dt * 100 / 25);
@@ -6629,7 +6894,7 @@ void main() {
   // =====================================================================
   function hurtPlayer(d, fx, fz, kb = 5) {
     if (P.dead || P.inv > 0 || state !== "play") return;
-    zoneHurt = true;
+    zoneHurt = true; d *= 1 - qB("arm");
     if (P.sh > 0) { const a = Math.min(P.sh, d); P.sh -= a; d -= a; }
     P.shT = 4.5;
     P.hp -= d; P.hurtT = 0.35; P.inv = 0.45; flashT = 0.35; shake = Math.max(shake, 0.35);
@@ -6657,7 +6922,8 @@ void main() {
     p.inv = Math.max(0, p.inv - dt); p.hurtT -= dt; p.fireT -= dt; p.dodgeCd -= dt; p.recoil = damp(p.recoil, 0, 14, dt);
     p.heat = Math.max(0, p.heat - dt * (p.over ? 0.5 : 0.4));
     if (p.over && p.heat < 0.2) { p.over = false; }
-    if (shMax() > 0) { p.shT -= dt; if (p.shT <= 0) p.sh = Math.min(shMax(), p.sh + 16 * dt); }
+    p.shT -= dt; if (shMax() > 0 && p.shT <= 0) p.sh = Math.min(shMax(), p.sh + 16 * dt);
+    if (p.shT <= 0 && qB("regen") && p.hp < maxHp()) p.hp = Math.min(maxHp(), p.hp + qB("regen") * dt); // the heart of Ialina
     // movement relative to the camera
     let mx = IN.mx, mz = IN.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
     const cs = Math.sin(cam.yaw), cc = Math.cos(cam.yaw);
@@ -6694,7 +6960,7 @@ void main() {
     // dodge (a short jet-pack hop)
     if (IN.dodge && p.dodgeCd <= 0 && p.grounded) {
       let dx = wx, dz = wz; const l = Math.hypot(dx, dz); if (l < 0.2) { dx = Math.sin(p.yaw); dz = Math.cos(p.yaw); } else { dx /= l; dz /= l; }
-      p.dx = dx; p.dz = dz; p.dodgeT = 0.24; p.dodgeA = 0; p.inv = Math.max(p.inv, 0.42); p.dodgeCd = 0.7; p.vy = 6; p.grounded = false; SND.dodge();
+      p.dx = dx; p.dz = dz; p.dodgeT = 0.24; p.dodgeA = 0; p.inv = Math.max(p.inv, 0.42); p.dodgeCd = 0.7 * (1 - qB("dodge")); p.vy = 6; p.grounded = false; SND.dodge();
       burst(p.x, p.y + 0.2, p.z, 10, 2, 0.5, 0.5, PAL.dust, 0, 1);
     }
     IN.dodge = false;
@@ -6780,7 +7046,7 @@ void main() {
     if (tablet) test(tablet.x, tablet.z, "tablet", tablet);
     for (const r of runes) test(r.x, r.z, "rune", r);
     for (const f of fires) if (!f.lit) test(f.x, f.z, "fire", f);
-    shrineActs(test);
+    shrineActs(test); questActs(test);
     for (const r of rods) if (!r.full && !r.on && r.cool <= 0) test(r.x, r.z, "rod", r);
     for (const q of anchors) if (!q.on && !(q.wall && q.wall.on)) test(q.x, q.z, "anchor", q);
     for (const m of mirrors) if (m.st === "buried") test(m.x, m.z, "mirror", m);
@@ -6803,6 +7069,7 @@ void main() {
     if (a.kind === "rune") return runeLabel(a.o);
     if (a.kind === "fire") return fireLabel(a.o);
     if (a.kind === "shrine") return shrineLabel(a.o);
+    if (a.kind === "quest") return questLabel(a.o);
     if (a.kind === "rod") return "Accendi il parafulmine";
     if (a.kind === "anchor") return "Riaccendi l'ancora";
     if (a.kind === "mirror") return "Dissotterra lo specchio";
@@ -6854,6 +7121,7 @@ void main() {
       addScore(500, piece.x, heightAt(piece.x, piece.z) + 2, piece.z);
       zoneComplete();
     } else if (a.kind === "capsule") { openCapsule();
+    } else if (a.kind === "quest") { questAct(a.o);
     } else if (a.kind === "rover") { enterRover();
     } else if (a.kind === "roverOut") { leaveRover();
     } else if (a.kind === "tele") { openTele(a.o);
@@ -7616,10 +7884,10 @@ void main() {
     groupTriggers();
     updateTide(dt);
     updateBolts(dt); updateEnemies(dt); updateVoices(dt); updateShots(dt); updateGrenades(dt); updatePickups(dt); updateZoneObjects(dt); updateBoss(dt); updateLev(dt); updateStorm(dt); updateNembo(dt); updateSwamp(dt); updateGorgo(dt); updateSky(dt); updateVelara(dt); updateDune(dt); updateDivo(dt); updateLux(dt); updateColosso(dt);
-    updateParticles(dt); updateSteps(); updateMessages(dt);
+    updateParticles(dt); updateSteps(); updateQuests(dt); updateMessages(dt);
     for (const p of POP) if (p.on) { p.t += dt; p.y += dt * 1.2; if (p.t > 1.1) p.on = false; }
     flashT = Math.max(0, flashT - dt);
-    if ((objTick -= dt) <= 0) { objTick = 0.15; objTarget(OBJ); taskTarget(TOBJ); }
+    if ((objTick -= dt) <= 0) { objTick = 0.15; objTarget(OBJ); taskTarget(TOBJ); questTarget(QOBJ); }
     if (ending > 0) { ending += dt; if (liftShip() && !P.dead) { if (ending > 0.8) liftStart(); } else if (ending > 3.5) finishAdventure(); }
     if (P.charging) { grenadeTarget(_gt); }
   }
@@ -8295,6 +8563,7 @@ void main() {
       const m = at(b.x, y, b.z, a); mT(m, -0.54 + 0.36 * (i % 4), i < 4 ? 0.6 : 1.25, 0.03);
       if (q.k === "piece") { mT(m, 0, 0.16, 0); mRY(m, t * 0.6 + i); mS(m, 0.17, 0.17, 0.17); draw(ME["piece" + q.q], m, 1, 1, 1, 1, 0.1); }
       else if (q.k === "boss") { const c = PLCOL[q.q] || PLCOL[0]; mT(m, 0, 0.2, 0); mRY(m, t * 0.8); mS(m, 0.55, 0.55, 0.55); draw(ME.orb, m, c[0], c[1], c[2], 1, 0.7 + Math.sin(t * 2 + i) * 0.2); }
+      else if (q.k === "q") { mT(m, 0, 0.22, 0); mRY(m, t * 0.7 + i); mS(m, 0.3, 0.3, 0.3); draw(ME.cry, m, q.c[0], q.c[1], q.c[2], 1, 0.6 + Math.sin(t * 2 + i) * 0.2); } // a side mission: a crystal of its colour
       else if (/^shr/.test(q.id)) { const s = Z.shrines && Z.shrines.find((o) => "shr" + o.k === q.id); mT(m, 0, 0.2, 0); mRY(m, t * 0.5 + i); mS(m, 0.28, 0.28, 0.28); glyphM(s ? s.g : +q.id[3], m, 0.8 + Math.sin(t * 2 + i) * 0.15); }
       else { mT(m, 0, 0.02, 0); mRY(m, t * 0.5 + i); mS(m, 0.16, 0.16, 0.16); const k = q.id === "meteore" ? MI.am : q.id === "carovana" ? MI.ti : MI.qz; draw(ME.vein[0][k], m, q.id === "carovana" ? 1.1 : 1, q.id === "carovana" ? 0.9 : 1, q.id === "carovana" ? 0.5 : 1, 1, 0.35 + Math.sin(t * 2 + i) * 0.15); }
     });
@@ -8395,7 +8664,7 @@ void main() {
     }
     if (door && door.t < 0.99) { const y = heightAt(door.x, door.z) - door.t * 6.3; draw(ME.door, at(door.x, y, door.z), 1, 1, 1, 1, pads.every((p) => p.lit) ? 0.4 : 0); }
     if (tablet) draw(ME.tablet, at(tablet.x, heightAt(tablet.x, tablet.z), tablet.z, Math.PI));
-    drawRuins(t); drawShrines(t);
+    drawRuins(t); drawShrines(t); drawQuests(t);
     for (const s of ES) if (s.on) { if (s.flat) { const m = at(s.x, s.y - 0.3, s.z, clock * 9, 1.3); draw(ME.cry, m, 1, 0.45, 0.85, 1, 1.3); } else if (s.glass) { const m = at(s.x, s.y, s.z, clock * 7, 0.6); mRX(m, clock * 5); draw(ME.rare, m, 0.85, 0.8, 1.25, 1, 0.9); } else if (s.sand) draw(ME.ball, at(s.x, s.y, s.z, clock * 5, s.big ? 1.6 : 1.1), 1.1, 0.8, 0.45, 1, 0.5); else draw(ME.ball, at(s.x, s.y, s.z, 0, s.big ? 1.5 : 1), 0.5, 1, 0.3, 1, 1.2); }
     for (const p of ARENA.pil) if (p.on) draw(ME.bpil, at(p.x, heightAt(p.x, p.z) - (1 - smooth(0, 1, p.up)) * 9, p.z, p.yaw), 1, 1, 1, 1, 0.12 + Math.sin(clock * 2 + p.x) * 0.06, 0.6);
     for (const g of GR) if (g.on) draw(ME.gren, at(g.x, g.y, g.z, clock * 8));
@@ -8674,6 +8943,7 @@ void main() {
     // your pin, the task (cyan) and the objective (gold), on the rim when far
     if (F.pin && MAP.pin) { edge(MAP.pin.x, MAP.pin.z, 5); const x = MP[0], y = MP[1]; g.strokeStyle = "rgba(0,0,0,0.7)"; g.lineWidth = 1; g.fillStyle = "#b6ff6a"; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3.5 * k, y - 6 * k); g.arc(x, y - 7 * k, 3.6 * k, Math.PI * 0.83, Math.PI * 0.17); g.closePath(); g.fill(); g.stroke(); }
     if (F.obj && Z.open && OW.task && TOBJ.on) { edge(TOBJ.x, TOBJ.z, 4); dia(2.6 * k, "#7ae8ff"); }
+    if (F.obj && QOBJ.on) { edge(QOBJ.x, QOBJ.z, 4); dia(2.8 * k, "#9cff7a"); }
     if (F.obj && Z.open && EOBJ.on) { edge(EOBJ.x, EOBJ.z, 4); dia((2.8 + Math.sin(clock * 5) * 0.5) * k, "#ff9a3a"); }
     if (F.obj && OBJ.on) { edge(OBJ.x, OBJ.z, 5); dia(3.4 * k, "#ffc85a"); }
     // the Mother: a big red dot that throbs, kept on the rim when far
@@ -8881,6 +9151,14 @@ void main() {
         hc.fill();
       }
       hc.font = "700 11px system-ui, sans-serif"; textS("◇ " + taskLabel(), cxm, yy, "#9ef0ff"); yy += 16;
+    }
+    if (QOBJ.on && state === "play") { // the side mission: a green mark and its line
+      const rel = angDiff(cam.yaw, Math.atan2(QOBJ.x - P.x, QOBJ.z - P.z)), sx2 = cxm - clamp(rel, -1.25, 1.25) * pxPerRad;
+      hc.fillStyle = "#9cff7a"; hc.beginPath();
+      if (Math.abs(rel) > 1.25) { const sg = Math.sign(-rel); hc.moveTo(sx2 + sg * 6, cy0 + 2); hc.lineTo(sx2 - sg * 2, cy0 - 4); hc.lineTo(sx2 - sg * 2, cy0 + 8); }
+      else { hc.moveTo(sx2, cy0 - 1); hc.lineTo(sx2 - 5, cy0 + 8); hc.lineTo(sx2 + 5, cy0 + 8); }
+      hc.fill();
+      hc.font = "700 11px system-ui, sans-serif"; textS("❖ " + (portrait ? QOBJ.step : QOBJ.label), cxm, yy, "#bfffa8"); yy += 16;
     }
     if (Z.open && EV.k && state === "play") {
       if (EOBJ.on) {
@@ -9413,6 +9691,12 @@ void main() {
       spawn(type, x, z) { const e = spawnEnemy(type, x, z, null); if (e) { e.st = "chase"; e.rise = 1; } },
       cam(yaw, lock) { cam.yaw = yaw; if (lock !== undefined) cam.lockYaw = lock; cam.snap = true; },
       say(s) { say(s, true); },
+      sq() { const q = qCur(), st = q && qSt(q); return { cur: q && q.id, st: st && Object.assign({}, st), label: q ? qLabel(q) : "", obj: Object.assign({}, QOBJ), all: Object.assign({}, OW.sq || {}), lines: questLines().map((l) => l.txt), bon: { hp: qB("hp"), gren: qB("gren"), sh: qB("sh"), dmg: qB("dmg"), arm: qB("arm") } }; },
+      sqSet(o) { OW.sq = o; QRT.id = null; },
+      sqAt(id, s) { const q = QI[id], st = q.steps[s]; return st.t === "raccogli" ? st.at.map(qAt) : qAt(st.at); },
+      sqMine() { return EN.filter((e) => e.on && !e.dead && e.sq).map((e) => ({ type: e.type, x: e.x, z: e.z, sq: e.sq })); },
+      sqIntro() { const q = qCur(); QRT.id = q && q.id; QRT.s = -1; QRT.introT = 0; msgQ.length = 0; },
+      zdata() { return { half: HALF, start: Z.start, ship: Z.ship, cr: Z.crystals.map((c) => [c[0], c[1], c[2], walkAt(c[0], c[1]), Math.round(heightAt(c[0], c[1]) * 10) / 10, Z.open ? bioAt(c[0], c[1]) : -1]), rares: Z.rares, beacons: Z.beacons, sites: Z.sites && Z.sites.map((q) => [q.z, q.x, q.zz]), shrines: Z.shrines && Z.shrines.map((q) => [q.x, q.z]), steps: Z.steps.map((q) => q.t) }; },
       mouse(nx, ny) { mouseNX = nx; mouseNY = ny; mouseIn = true; },
       audio() { return { ctx: audioCtx && audioCtx.state, theme: MU.key, want: MU.want, fight: MU.fight, notes: MU.notes, step: stepKind(), last: lastStep, music: musicOn, sfx: sfxOn, voices: Object.keys(VOICE), themes: Object.keys(THEMES), types: Object.keys(ET), vol: musBus && musBus.gain.value, wantT: MU.wantT, fade: MU.fade, t: audioCtx && audioCtx.currentTime }; },
       stepAt(x, z) { P.x = x; P.z = z; P.y = heightAt(x, z); return stepKind(); },

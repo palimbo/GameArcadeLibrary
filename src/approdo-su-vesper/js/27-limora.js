@@ -52,7 +52,7 @@
     // the mask
     if (!P.dead && state === "play") {
       const near = Math.hypot(P.x - Z.ship[0], P.z - Z.ship[1]) < 8 || beacons.some((q) => q.on && Math.hypot(q.x - P.x, q.z - P.z) < 4) || built.some((q) => q.d.id === "filter" && q.on && Math.hypot(q.x - P.x, q.z - P.z) < 5);
-      const gas = gasAt(P.x, P.z), slow = difficulty === "facile" ? 1.4 : difficulty === "difficile" ? 0.75 : 1;
+      const gas = gasAt(P.x, P.z), slow = (difficulty === "facile" ? 1.4 : difficulty === "difficile" ? 0.75 : 1) * (1 + qB("o2"));
       if (near) P.o2 = Math.min(100, P.o2 + 30 * dt);
       else P.o2 = Math.max(0, P.o2 - dt * (100 / (160 * slow) + gas * 100 / (9 * slow)));
       if (gas > 0.2) sayOnce("gasIn", "Sei nel gas: la maschera si consuma in fretta. Esci dalla nebbia verde!");

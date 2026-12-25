@@ -8,6 +8,7 @@
       const m = at(b.x, y, b.z, a); mT(m, -0.54 + 0.36 * (i % 4), i < 4 ? 0.6 : 1.25, 0.03);
       if (q.k === "piece") { mT(m, 0, 0.16, 0); mRY(m, t * 0.6 + i); mS(m, 0.17, 0.17, 0.17); draw(ME["piece" + q.q], m, 1, 1, 1, 1, 0.1); }
       else if (q.k === "boss") { const c = PLCOL[q.q] || PLCOL[0]; mT(m, 0, 0.2, 0); mRY(m, t * 0.8); mS(m, 0.55, 0.55, 0.55); draw(ME.orb, m, c[0], c[1], c[2], 1, 0.7 + Math.sin(t * 2 + i) * 0.2); }
+      else if (q.k === "q") { mT(m, 0, 0.22, 0); mRY(m, t * 0.7 + i); mS(m, 0.3, 0.3, 0.3); draw(ME.cry, m, q.c[0], q.c[1], q.c[2], 1, 0.6 + Math.sin(t * 2 + i) * 0.2); } // a side mission: a crystal of its colour
       else if (/^shr/.test(q.id)) { const s = Z.shrines && Z.shrines.find((o) => "shr" + o.k === q.id); mT(m, 0, 0.2, 0); mRY(m, t * 0.5 + i); mS(m, 0.28, 0.28, 0.28); glyphM(s ? s.g : +q.id[3], m, 0.8 + Math.sin(t * 2 + i) * 0.15); }
       else { mT(m, 0, 0.02, 0); mRY(m, t * 0.5 + i); mS(m, 0.16, 0.16, 0.16); const k = q.id === "meteore" ? MI.am : q.id === "carovana" ? MI.ti : MI.qz; draw(ME.vein[0][k], m, q.id === "carovana" ? 1.1 : 1, q.id === "carovana" ? 0.9 : 1, q.id === "carovana" ? 0.5 : 1, 1, 0.35 + Math.sin(t * 2 + i) * 0.15); }
     });
@@ -108,7 +109,7 @@
     }
     if (door && door.t < 0.99) { const y = heightAt(door.x, door.z) - door.t * 6.3; draw(ME.door, at(door.x, y, door.z), 1, 1, 1, 1, pads.every((p) => p.lit) ? 0.4 : 0); }
     if (tablet) draw(ME.tablet, at(tablet.x, heightAt(tablet.x, tablet.z), tablet.z, Math.PI));
-    drawRuins(t); drawShrines(t);
+    drawRuins(t); drawShrines(t); drawQuests(t);
     for (const s of ES) if (s.on) { if (s.flat) { const m = at(s.x, s.y - 0.3, s.z, clock * 9, 1.3); draw(ME.cry, m, 1, 0.45, 0.85, 1, 1.3); } else if (s.glass) { const m = at(s.x, s.y, s.z, clock * 7, 0.6); mRX(m, clock * 5); draw(ME.rare, m, 0.85, 0.8, 1.25, 1, 0.9); } else if (s.sand) draw(ME.ball, at(s.x, s.y, s.z, clock * 5, s.big ? 1.6 : 1.1), 1.1, 0.8, 0.45, 1, 0.5); else draw(ME.ball, at(s.x, s.y, s.z, 0, s.big ? 1.5 : 1), 0.5, 1, 0.3, 1, 1.2); }
     for (const p of ARENA.pil) if (p.on) draw(ME.bpil, at(p.x, heightAt(p.x, p.z) - (1 - smooth(0, 1, p.up)) * 9, p.z, p.yaw), 1, 1, 1, 1, 0.12 + Math.sin(clock * 2 + p.x) * 0.06, 0.6);
     for (const g of GR) if (g.on) draw(ME.gren, at(g.x, g.y, g.z, clock * 8));

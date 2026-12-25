@@ -15,10 +15,10 @@
     groupTriggers();
     updateTide(dt);
     updateBolts(dt); updateEnemies(dt); updateVoices(dt); updateShots(dt); updateGrenades(dt); updatePickups(dt); updateZoneObjects(dt); updateBoss(dt); updateLev(dt); updateStorm(dt); updateNembo(dt); updateSwamp(dt); updateGorgo(dt); updateSky(dt); updateVelara(dt); updateDune(dt); updateDivo(dt); updateLux(dt); updateColosso(dt);
-    updateParticles(dt); updateSteps(); updateMessages(dt);
+    updateParticles(dt); updateSteps(); updateQuests(dt); updateMessages(dt);
     for (const p of POP) if (p.on) { p.t += dt; p.y += dt * 1.2; if (p.t > 1.1) p.on = false; }
     flashT = Math.max(0, flashT - dt);
-    if ((objTick -= dt) <= 0) { objTick = 0.15; objTarget(OBJ); taskTarget(TOBJ); }
+    if ((objTick -= dt) <= 0) { objTick = 0.15; objTarget(OBJ); taskTarget(TOBJ); questTarget(QOBJ); }
     if (ending > 0) { ending += dt; if (liftShip() && !P.dead) { if (ending > 0.8) liftStart(); } else if (ending > 3.5) finishAdventure(); }
     if (P.charging) { grenadeTarget(_gt); }
   }
