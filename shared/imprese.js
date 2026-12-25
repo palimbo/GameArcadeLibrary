@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "scopone-best-": [   // scopone-scientifico
+      { id: "scopa-d-oro", name: "Scopa d'oro", desc: "fai tu una scopa che porta a casa il settebello" },
+      { id: "tre-scope", name: "Pavimento lucido", desc: "fai tu tre scope nella stessa smazzata" },
+      { id: "quattro-su-quattro", name: "Quattro su quattro", desc: "con il compagno prendi carte, denari, settebello e primiera nella stessa smazzata" },
+    ],
     "bottegamaschere-best-": [   // la-bottega-delle-maschere
       { id: "orecchio", name: "Orecchio fino", desc: "a Difficile, accontenta un cliente in tutto quello che ha detto e lasciato capire, senza chiedere pareri" },
       { id: "conpoco", name: "Con poco", desc: "da Normale in su, consegna una maschera da almeno 90 su 100 con un colore solo e un ornamento al massimo" },

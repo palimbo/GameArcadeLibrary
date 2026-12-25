@@ -631,6 +631,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Salvare e condividere la foto ricordo, dalla Sala Giochi sul telefono.
 - [ ] Ascoltare la banda, la carta bagnata e i sonagli: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: Scopone Scientifico
+
+- [ ] Le dieci carte in mano si leggono e si toccano bene sul telefono?
+- [ ] Il quaderno del segnapunti a Facile aiuta davvero a ricordare le carte uscite?
+- [ ] I commenti a fine smazzata sono giusti e utili, secondo chi sa giocare a scopone?
+- [ ] La mano guidata basta a capire lo spariglio?
+- [ ] Una partita di sei smazzate dura 11-12 minuti? Gli avversari a Difficile sono all'altezza?
+- [ ] Ascoltare i suoni della barberia: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

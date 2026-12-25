@@ -34,11 +34,6 @@ Un'idea nuova per la scheda Telefonino, già con i modelli 3D fatti in Blender, 
 - **Il Giardino in Bottiglia**: sassi, terra, muschio e piantine in un vaso di vetro. Trovi l'equilibrio fra acqua e luce, e nei giorni cresce da solo.
 - **Il Bonsai**: poti, pieghi col filo e aspetti. L'albero ricorda ogni taglio e invecchia bene.
 
-### 🎨 Crea e disegna
-
-### 🃏 Carte e 🎲 Giochi da tavolo
-- **Scopone Scientifico**: la scopa in quattro a coppie, tutte le carte in mano, dove conta ricordarsi che cosa è uscito.
-
 ### 📚 Impara giocando
 - **Il Resto Giusto**: alla cassa di un negozio di paese, con monete e banconote in euro vere da contare per dare il resto.
 - **Parole in Valigia**: l'inglese di tutti i giorni facendo un viaggio: preparare la valigia, chiedere la strada, ordinare la colazione.
@@ -110,3 +105,4 @@ Un'idea nuova per la scheda Telefonino, già con i modelli 3D fatti in Blender, 
 - *Burraco* (Carte, Giochi da tavolo)
 - *Chiudi la Scatola* (Giochi da tavolo e Sfide a due)
 - *La Bottega delle Maschere* (Crea e disegna, Relax)
+- *Scopone Scientifico* (Carte, Giochi da tavolo)
