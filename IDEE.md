@@ -82,7 +82,6 @@ Un'idea nuova per la scheda Telefonino, già con i modelli 3D fatti in Blender, 
 - **Il Resto Giusto**: alla cassa di un negozio di paese, con monete e banconote in euro vere da contare per dare il resto.
 - **Parole in Valigia**: l'inglese di tutti i giorni facendo un viaggio: preparare la valigia, chiedere la strada, ordinare la colazione.
 - **I Pianeti in Cortile**: costruisci il sistema solare in scala con palline e passi, poi lo fai girare e scopri perché esistono le stagioni e le eclissi.
-- **La Bilancia dell'Erborista**: le equazioni coi pesi: togli lo stesso da tutti e due i piatti finché non resta solo il sacchetto misterioso.
 
 ### 🥊 Picchiaduro
 - **Il Fioretto**: scherma in punta di piedi, con finta, parata e risposta. Conta la distanza più della velocità.
@@ -158,3 +157,4 @@ Un'idea nuova per la scheda Telefonino, già con i modelli 3D fatti in Blender, 
 - *Chiudi la Scatola* (Giochi da tavolo e Sfide a due)
 - *La Bottega delle Maschere* (Crea e disegna, Relax)
 - *Scopone Scientifico* (Carte, Giochi da tavolo)
+- *La Bilancia dell'Erborista* (Impara giocando, Rompicapo)

@@ -640,6 +640,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Una partita di sei smazzate dura 11-12 minuti? Gli avversari a Difficile sono all'altezza?
 - [ ] Ascoltare i suoni della barberia: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: La Bilancia dell'Erborista
+
+- [ ] Un bambino di 9-10 anni capisce da solo, dopo la prova guidata, che bisogna togliere la stessa cosa dai due piatti?
+- [ ] Il passaggio dal disegno dell'erba alla x nel taccuino si capisce, o confonde?
+- [ ] Con due bilance, sul telefono si legge abbastanza bene quella piccola in alto?
+- [ ] Una giornata di dieci clienti dura 4-7 minuti?
+- [ ] I palloncini dei numeri col meno sono chiari?
+- [ ] Ascoltare l'ottone, i sacchetti e la campanella: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

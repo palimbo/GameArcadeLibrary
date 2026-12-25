@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "erborista-best-": [   // la-bilancia-dell-erborista
+      { id: "tre-a-mente", name: "Tre a mente", desc: "in una giornata a Normale o Difficile di' al primo colpo il peso di tre ordini da almeno tre passi, senza toccare niente" },
+      { id: "anche-l-altra", name: "Già che ci siamo", desc: "in un ordine con due bilance scopri il peso di tutte e due le erbe prima di aprire il sacchetto" },
+      { id: "passi-contati", name: "Passi contati", desc: "servi tutti e dieci i clienti col minor numero di passi, senza aiuti e senza tentativi, a Normale o Difficile" },
+    ],
     "scopone-best-": [   // scopone-scientifico
       { id: "scopa-d-oro", name: "Scopa d'oro", desc: "fai tu una scopa che porta a casa il settebello" },
       { id: "tre-scope", name: "Pavimento lucido", desc: "fai tu tre scope nella stessa smazzata" },
