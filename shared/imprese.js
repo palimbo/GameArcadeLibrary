@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "dentdrago-best-": [   // dentista-dei-draghi
+      { id: "sorriso", name: "Sorriso smagliante", desc: "pulisci la bocca intera a tutti e tre i pazienti di una partita" },
+      { id: "baffo", name: "A un pelo dal baffo", desc: "esci sul filo di fumo cinque volte di fila" },
+      { id: "finte", name: "Non ci casco", desc: "riconosci tre finte in una partita, continuando a strofinare (a Normale o Difficile)" },
+    ],
     "burraco-best-": [   // burraco
       { id: "al-volo", name: "Al volo", desc: "prendi tu il pozzetto al volo, calando tutte le carte senza scartare" },
       { id: "pulito", name: "Mani pulite", desc: "porti tu un gioco a burraco pulito, senza matte" },

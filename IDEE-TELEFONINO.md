@@ -2,17 +2,17 @@
 
 Dieci giochi per la scheda Telefonino: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!* e *La Palla di Zia Berta*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta* e *Il Dentista dei Draghi*.
 
 ## Le cinque idee nuove
 
-*Via la Tovaglia!*, *La Palla di Zia Berta* e *Etciù, Zenzero!* sono già giochi; le altre due sono ancora da fare: si sceglie da qui il prossimo.
+*Via la Tovaglia!*, *La Palla di Zia Berta*, *Etciù, Zenzero!* e *Il Dentista dei Draghi* sono già giochi; ne resta una sola da fare, *Il Divano non Passa*.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-2.jpg)
 
 - ✅ **Via la Tovaglia!** ([fatto](games/via-la-tovaglia/)): Con uno scatto del pollice sfili la tovaglia da una tavola già apparecchiata, senza far cadere niente.
 - ✅ **La Palla di Zia Berta** ([fatto](games/la-palla-di-zia-berta/)): Fai dondolare a tempo la palla d'acciaio di una gru per buttare giù vecchi edifici, senza toccare le cose da salvare.
-- **Il Dentista dei Draghi**: Strofini i denti a un drago gigante e togli la mano un attimo prima che starnutisca fuoco o richiuda la bocca.
+- ✅ **Il Dentista dei Draghi** ([fatto](games/dentista-dei-draghi/)): Strofini i denti a un drago gigante e togli la mano un attimo prima che starnutisca fuoco o richiuda la bocca.
 - **Il Divano non Passa**: Afferri un mobile enorme per un punto e lo trascini, facendolo ruotare, attraverso pianerottoli strettissimi.
 - ✅ **Etciù, Zenzero!** ([fatto](games/etciu-zenzero/)): Un elefantino raffreddato risale il bazar delle spezie a forza di starnuti: punti la proboscide e lui vola dalla parte opposta.
 
@@ -159,6 +159,8 @@ Vista di lato, quasi ortogonale, con la telecamera appena rialzata di 10° per v
 **Palette**: «Polvere di cantiere», secca e assolata: giallo cantiere #F2B705, ocra #D9B777, polvere #E3C08B, mattone #B5533C, ruggine #C8602B, cemento #A7A9A4, acciaio #6B7280, petrolio #2A6F77, cielo #BFE0DC, crema #F4F1DE, vestaglia #E07A5F, asfalto #3B4048. Il turchese acceso #2EC4C6 è riservato alle cose da salvare.
 
 ## Il Dentista dei Draghi
+
+**✅ È diventato un gioco:** [games/dentista-dei-draghi](games/dentista-dei-draghi/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Pulizia tattile con rischio · **id**: `dentista-dei-draghi` · **modelli**: [modelli-3d/dentista-dei-draghi](modelli-3d/dentista-dei-draghi/)
 
