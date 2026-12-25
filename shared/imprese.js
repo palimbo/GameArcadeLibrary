@@ -14,6 +14,16 @@
       { id: "baffo", name: "A un pelo dal baffo", desc: "esci sul filo di fumo cinque volte di fila" },
       { id: "finte", name: "Non ci casco", desc: "riconosci tre finte in una partita, continuando a strofinare (a Normale o Difficile)" },
     ],
+    "burraco-best-": [   // burraco
+      { id: "al-volo", name: "Al volo", desc: "prendi tu il pozzetto al volo, calando tutte le carte senza scartare" },
+      { id: "pulito", name: "Mani pulite", desc: "porti tu un gioco a burraco pulito, senza matte" },
+      { id: "a-secco", name: "Restano a secco", desc: "chiudi tu la smazzata prima che gli avversari prendano il pozzetto" },
+    ],
+    "iltelaio-best-": [   // il-telaio
+      { id: "primo", name: "Al primo colpo", desc: "a Normale o a Difficile, consegna un tessuto perfetto senza disfare niente e senza aiuti (le riparazioni non contano)" },
+      { id: "gallina", name: "Zampa di gallina", desc: "fai nascere il pied-de-poule sul telaio libero" },
+      { id: "quaderno", name: "Mezzo quaderno", desc: "raccogli 9 motivi su 18 nel quaderno" },
+    ],
     "cinemacarta-best-": [   // il-cinema-di-carta
       { id: "mano", name: "Tutto a mano", desc: "consegna un corto da almeno 85 su 100 senza usare ritagli" },
       { id: "prima", name: "Buona la prima", desc: "nella stessa stagione, tre corti da almeno 90 su 100 alla prima proiezione" },
