@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "divano-best-": [   // il-divano-non-passa
+      { id: "comenuovo", name: "Come nuovo", desc: "finisci tre piani senza un graffio nella stessa partita" },
+      { id: "permesso", name: "Permesso, signora Pina", desc: "prendi tutte e due le scorciatoie in una partita (a Normale o Difficile)" },
+      { id: "pianissimo", name: "Pianissimo", desc: "porta il pianoforte fino in cima al piano con al massimo due urti (a Normale o Difficile)" },
+    ],
     "erborista-best-": [   // la-bilancia-dell-erborista
       { id: "tre-a-mente", name: "Tre a mente", desc: "in una giornata a Normale o Difficile di' al primo colpo il peso di tre ordini da almeno tre passi, senza toccare niente" },
       { id: "anche-l-altra", name: "Già che ci siamo", desc: "in un ordine con due bilance scopri il peso di tutte e due le erbe prima di aprire il sacchetto" },
