@@ -62,10 +62,26 @@ function confronta(la) {
   const nuovi = pubblica.filter((f) => !la.has(f.as)).length;
   console.log(`\nnell'artefatto: ${la.size} file; dopo: ${la.size + nuovi - togli.length} (il limite è circa 500)`);
   if (!pubblica.length && !togli.length) console.log("l'artefatto è già aggiornato");
-  // at most 256 files and 256 removals per call; removals go with the files, so that no version exceeds the limit
-  for (let i = 0, n = 1; i < Math.max(pubblica.length, togli.length); i += 256, n++) {
-    console.log(`\nCHIAMATA ${n}\nfiles: ${JSON.stringify(pubblica.slice(i, i + 256))}\nremove: ${JSON.stringify(togli.slice(i, i + 256))}`);
+  // the server puts its own header around the page, so its hash never matches
+  else if (!togli.length && pubblica.every((f) => f.as === 'index.html')) console.log("resta solo index.html, che risulta sempre diverso perché il server gli aggiunge un'intestazione: se l'hai appena ripubblicato, l'artefatto è già aggiornato");
+  // one call takes at most 256 paths, files and removals together. Each group goes with the games it replaces, after the page
+  // (which falls back to the single file), so that the hall works after every call and no version exceeds the limit
+  const passi = [], peso = (p) => p.files.length + p.remove.length;
+  const primi = pubblica.filter((f) => !f.as.startsWith('giochi/'));
+  while (primi.length) passi.push({ files: primi.splice(0, 200), remove: [] });
+  const metti = (files, remove) => {
+    let p = passi.at(-1);
+    if (!p || peso(p) + files.length + remove.length > 256) passi.push(p = { files: [], remove: [] });
+    p.files.push(...files); p.remove.push(...remove);
+  };
+  const resto = new Set(togli);
+  for (const f of pubblica) {
+    if (!f.as.startsWith('giochi/')) continue;
+    const suoi = togli.filter((g) => nomePacco(pacchi[g.split('/')[1]] ?? -1) === f.as);
+    suoi.forEach((g) => resto.delete(g)); metti([f], suoi);
   }
+  for (const g of resto) metti([], [g]);
+  passi.forEach((p, i) => console.log(`\nCHIAMATA ${i + 1} di ${passi.length}\nfiles: ${JSON.stringify(p.files)}\nremove: ${JSON.stringify(p.remove)}`));
   if (ignoti.length) console.log(`\nATTENZIONE, file dell'artefatto che qui non risultano (un gioco tolto, o aggiunto da qualcuno più avanti di questo checkout?): guardali prima di toccarli\n${JSON.stringify(ignoti)}`);
 }
 
