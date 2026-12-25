@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "valigia-best-": [   // parole-in-valigia
+      { id: "orecchio", name: "Orecchio fino", desc: "in un viaggio a Normale o Difficile dai dieci risposte di fila al primo colpo, senza aiuti" },
+      { id: "falsi-amici", name: "Falsi amici, veri amici", desc: "capisci al primo colpo e senza aiuti sei falsi amici diversi (library, factory, parents…), anche in più viaggi" },
+      { id: "brindisi", name: "Alla salute!", desc: "al caffè ordina «a toast» e guarda che cosa succede" },
+    ],
     "resto-best-": [   // il-resto-giusto
       { id: "mano-leggera", name: "Mano leggera", desc: "in una giornata a Normale o Difficile rendi tutti i resti al primo colpo e col minor numero di pezzi possibile" },
       { id: "tondo-tondo", name: "Fa cifra tonda", desc: "in una giornata a Normale o Difficile, per due volte, chiedi gli spiccioli giusti e rendi il resto con un pezzo solo" },

@@ -79,7 +79,6 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - **Il Treno in Quattro Quarti**: scambi, bielle e fischio suonano insieme: ogni comando della locomotiva è uno strumento, e il viaggio diventa la canzone.
 
 ### 📚 Impara giocando
-- **Parole in Valigia**: l'inglese di tutti i giorni facendo un viaggio: preparare la valigia, chiedere la strada, ordinare la colazione.
 - **I Pianeti in Cortile**: costruisci il sistema solare in scala con palline e passi, poi lo fai girare e scopri perché esistono le stagioni e le eclissi.
 
 ### 🥊 Picchiaduro
@@ -159,3 +158,4 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - *Scopone Scientifico* (Carte, Giochi da tavolo)
 - *La Bilancia dell'Erborista* (Impara giocando, Rompicapo)
 - *Il Resto Giusto* (Impara giocando, Simulazione)
+- *Parole in Valigia* (Impara giocando e Parole, un viaggio in inglese in dodici tappe)
