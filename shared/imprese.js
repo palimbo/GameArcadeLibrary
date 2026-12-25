@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "leve-best-": [   // leve-e-carrucole
+      { id: "con-un-dito", name: "Con un dito", desc: "nel Banco libero alza almeno 300 kg con 50 N o meno, senza contrappeso" },
+      { id: "giusto-giusto", name: "Giusto giusto", desc: "in una partita a Normale o Difficile finisci sette lavori al primo colpo, senza aiuti e con la macchina più semplice che basta (l'altalena non conta)" },
+      { id: "nemmeno-un-tonfo", name: "Nemmeno un tonfo", desc: "in una partita a Normale o Difficile finisci tutti e dieci i lavori al primo colpo" },
+    ],
     "falegname-best-": [   // il-metro-del-falegname
       { id: "taglia-una", name: "Misura due, taglia una", desc: "in una partita a Normale o Difficile finisci cinque lavori di fila al primo colpo, precisi, senza aiuti e senza sprecare legno" },
       { id: "nemmeno-un-asse", name: "Nemmeno un'asse di troppo", desc: "a Difficile costruisci la libreria al primo colpo prendendo in magazzino il minor numero possibile di assi" },

@@ -724,6 +724,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Una giornata di nove lavori dura 5–8 minuti?
 - [ ] I suoni di sega e mazzuolo sono gradevoli?
 
+## Gioco nuovo: Leve e Carrucole
+
+- [ ] Si passa bene la corda fra i ganci col dito, anche con sei carrucole?
+- [ ] Quando la macchina non ce la fa, si capisce perché?
+- [ ] Tirare (trascinando, girando o tenendo premuto) dà soddisfazione?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] La carrucola mobile e il paranco sono chiari per chi non li ha mai visti?
+- [ ] Una giornata di dieci lavori dura 5–8 minuti?
+- [ ] I suoni di corde e carrucole sono gradevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
