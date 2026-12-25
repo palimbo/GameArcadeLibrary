@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "strabordi-best-": [   // chiudi-quella-valigia
+      { id: "unfiato", name: "Tutta d'un fiato", desc: "chiudi un bagaglio, dopo il beauty, senza mai fermarti più di un secondo" },
+      { id: "calzino", name: "Nemmeno un calzino", desc: "chiudi sei bagagli in una partita senza incastrare mai la cerniera" },
+      { id: "lampadario", name: "Biancheria sul lampadario", desc: "fai scoppiare una valigia" },
+    ],
     "baita-best-": [   // la-baita-al-buio
       { id: "nemmeno-un-filo", name: "Nemmeno un filo sprecato", desc: "in una partita a Normale o Difficile finisci cinque lavori al primo colpo, senza aiuti e senza usare un filo in più del necessario" },
       { id: "naso-fino", name: "Naso fino", desc: "in una partita a Difficile trova al primo colpo e senza aiuti tutti e due i guasti della notte" },

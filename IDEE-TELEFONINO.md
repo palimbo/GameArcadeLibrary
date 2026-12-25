@@ -1,22 +1,24 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Quindici giochi per la scheda Telefonino, dieci già fatti e cinque da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Quindici giochi per la scheda Telefonino, undici già fatti e quattro da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi* e *Il Divano non Passa*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa* e *Chiudi Quella Valigia!*.
 
 ## Le cinque idee nuove
 
-Non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
+*Chiudi Quella Valigia!* è già un gioco della raccolta. Le altre quattro non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-3.jpg)
 
-- **Chiudi Quella Valigia!**: Tiri la cerniera di una valigia che scoppia e ricacci dentro calzini e salami prima che s'incastri.
+- ✅ **Chiudi Quella Valigia!** ([fatto](games/chiudi-quella-valigia/)): Tiri la cerniera di una valigia che scoppia e ricacci dentro calzini e salami prima che s'incastri.
 - **La Corda la Giri Tu**: Giri la corda col pollice e la fai passare sotto le zampe proprio mentre tutti sono in aria.
 - **Biscotti col Bungee**: Fai saltare biscotti spericolati nella tazza e li tiri su quando sono inzuppati al punto giusto.
 - **Coda di Mucca**: Sei la coda di una mucca nervosa: la fai schioccare per scacciare le mosche senza colpire il fattore.
 - **Il Gran Crollo**: Disegni col dito una fila di tessere in piedi sui tavoli della biblioteca, poi la fai cadere tutta.
 
 ## Chiudi Quella Valigia!
+
+**✅ È diventato un gioco:** [games/chiudi-quella-valigia](games/chiudi-quella-valigia/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Forza e riflessi: cerniera da tirare su una valigia strapiena · **id**: `chiudi-quella-valigia` · **modelli**: [modelli-3d/chiudi-quella-valigia](modelli-3d/chiudi-quella-valigia/)
 
@@ -33,7 +35,7 @@ La valigia sta nei due terzi alti dello schermo, il **laccio** della cerniera pe
 - **Ricacciare** (tocco nei due terzi alti): un tocco sulla roba che spunta la rispinge dentro. L'area è larga almeno 56 punti. Il dito però ha lasciato il laccio, e dopo 1,5 secondi senza tirare la cerniera comincia a riaprirsi piano, di 30 punti al secondo.
 - **Liberare** (solo se è incastrata): uno scorrimento verso l'alto dal terzo basso fa tornare indietro il cursore di 40 punti e scioglie l'inceppo. Una freccia lampeggia sul laccio.
 - **In orizzontale** la valigia occupa i due terzi di sinistra a tutta altezza e il laccio pende nel terzo destro; la stanza resta una fascia dietro la valigia.
-- **Tastiera**: freccia giù tenuta tira (con Maiuscolo più piano), frecce sinistra e destra scelgono la roba che spunta, Spazio la ricaccia, freccia su libera.
+- **Tastiera**: freccia giù tenuta tira a colpi (con Maiuscolo più piano), freccia sinistra o destra ricaccia la roba che spunta da quel lato, freccia su libera.
 
 ### La tensione, cioè il rischio
 Ogni tratto di bordo ha una velocità che la stoffa sopporta: **piatto** 600 punti al secondo, **gonfio** 300, **angolo** 200. Finché resti sotto non succede niente; sopra, la tensione sale in proporzione all'eccesso, e quando rallenti scende di 40 al secondo. A 100 la valigia esplode. Si legge senza numeri: le cuciture passano da crema ad ambra a rosso, la pancia si gonfia e trema. I tratti gonfi si vedono già da prima. Non c'è sorte: con le stesse mosse succede sempre la stessa cosa, quindi un bot può giocare migliaia di valigie.
