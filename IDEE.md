@@ -4,7 +4,7 @@ Le idee proposte e non ancora fatte. Quando un gioco nasce, si sposta nell'elenc
 
 Le idee per far crescere un gioco già fatto hanno un file a parte: [Approdo su Vesper](IDEE-APPRODO-SU-VESPER.md).
 
-Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono diventate tutte giochi, l'ultima è *Il Divano non Passa*: i loro appunti di progetto restano in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md).
+Per la scheda Telefonino restano quattro idee nuove, con i modelli 3D già fatti in Blender: *La Corda la Giri Tu*, *Biscotti col Bungee*, *Coda di Mucca* e *Il Gran Crollo*. Schede e modelli sono in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md), insieme agli appunti delle undici già diventate giochi.
 
 ## Idee per le categorie che hanno pochi giochi
 
@@ -88,17 +88,22 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - **Il Cane del Capitano**: una storia di mare vista dal cane di bordo. Capisci gli odori e i toni di voce ma non le parole, e scegli a chi credere.
 - **La Casa di Cent'Anni**: la stessa casa in cinque epoche. Quello che nascondi, pianti o rompi nel 1920 lo ritrova chi ci abita dopo, e cambia la sua storia.
 - **L'Arena d'Estate**: l'ultima stagione di un cinema all'aperto. Scegli i film, ascolti chi viene a vederli, e la sera della chiusura dipende da chi hai fatto incontrare.
+- **L'Ufficio Oggetti Smarriti**: arriva un ombrello, poi qualcuno che cerca tutt'altro. Dagli oggetti capisci le persone, e a volte la cosa giusta non è restituirli subito.
 
 ### 🎵 Ritmo
 - **La Tammurriata**: un tamburo a cornice, con la mano che batte e il polso che scuote i sonagli. Il giro di ballo accelera se tieni il tempo.
 - **Il Treno in Quattro Quarti**: scambi, bielle e fischio suonano insieme: ogni comando della locomotiva è uno strumento, e il viaggio diventa la canzone.
+- **Goccioloni**: piove in soffitta e ogni perdita ha il suo ritmo. Metti sotto pentole, bicchieri e secchi, e le gocce diventano una canzone; quando un secchio è pieno cambia nota.
+- **Tip Tap sul Pianerottolo**: ogni asse del pavimento suona in modo diverso. Balli sul motivo del grammofono, ma piano sull'asse sopra il vicino che dorme.
 
 ### 📚 Impara giocando
-- **Il Metro del Falegname**: misuri, tagli e monti mobili veri. Decimali, perimetri e aree servono a non buttare le assi, e un taglio corto si vede subito: il cassetto non chiude.
-- **Leve e Carrucole**: in un porticciolo c'è da sollevare di tutto con la forza di una sola persona. Sposti il fulcro, aggiungi una carrucola, e scopri che si fa meno fatica ma si tira più corda.
-- **Il Viaggio di un Boccone**: segui un pezzo di pane dalla bocca all'intestino e fai lavorare tu ogni organo. Alla fine si vede dove finisce l'energia di una merenda.
-- **Lo Scalpellino di Roma**: incidi i numeri romani su cippi, meridiane e archi. Il marmo costa, quindi prima si fa il conto, e un ordine sbagliato lo leggono tutti.
 - **Il Capotreno dei Verbi**: ogni vagone è un tempo e ogni passeggero è una persona. Metti la voce giusta al posto giusto, e il racconto del viaggio cambia dal passato al futuro.
+- **La Virgola del Re**: il banditore legge i proclami esattamente come li hai punteggiati. Sposti una virgola, e una grazia diventa una condanna: poi si corre a rimediare prima che il paese obbedisca.
+- **Il Piastrellista**: bagni, cortili e fontane da coprire senza sprecare. Aree, perimetri e angoli si imparano tagliando le mattonelle: con gli esagoni il pavimento si chiude, coi pentagoni no, e si vede perché.
+- **La Goccia che Torna**: segui una goccia dal mare alla nuvola, dalla neve alla falda, fino al rubinetto. Scaldi, raffreddi e scegli la strada, e ogni giro del ciclo dell'acqua è diverso.
+- **Lo Stagno in Equilibrio**: alghe, girini, libellule, aironi. Aggiungi o togli un abitante e guardi che cosa succede a tutti gli altri, anche a quelli che non c'entravano niente.
+- **Lo Scavo**: un campo, quattro picchetti e tanti strati. Più scendi più vai indietro nel tempo, tranne dove qualcuno ha scavato prima di te. Disegni, dati e ricostruisci chi ci abitava.
+- **La Meteorologa del Paese**: barometro, banderuola e nuvole. Fai la previsione in percentuale, il paese decide se stendere il bucato, e alla lunga si vede se il tuo «70 per cento» voleva dire davvero 70.
 
 ### 🥊 Picchiaduro
 - **Il Fioretto**: scherma in punta di piedi, con finta, parata e risposta. Conta la distanza più della velocità.
@@ -119,22 +124,43 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 ### 🧭 Avventura
 - **Il Golem di Creta**: un gigante d'argilla che rimodelli tu: braccia lunghe per arrampicarsi, mani a pala per scavare. L'argilla è sempre quella, quindi ogni forma toglie qualcosa a un'altra.
 - **L'Isola che Respira**: naufraghi su un'isola che sale, scende e si gira nel sonno: è una tartaruga enorme. Esplori grotte che si aprono solo quando espira, e devi convincerla a portarti a casa.
+- **Il Paese in Fondo al Lago**: un borgo sommerso da una diga, che riaffiora quando l'acqua scende. Alzi e abbassi il livello: a piedi arrivi in cantina, in barca al campanile, e certe porte si aprono solo sott'acqua.
 
 ### 🌀 Labirinti
 - **Il Labirinto di Mais**: visto dall'alto è facile, ma tu lo vedi solo da dentro. Hai una torretta per sbirciare, un gomitolo e il sole che si sposta con le ombre.
 - **La Biblioteca che si Sposta**: gli scaffali scorrono su binari. Per arrivare al libro richiesto sposti i corridoi, e ogni passaggio che apri ne chiude un altro.
+- **Gemelli allo Specchio**: due labirinti affiancati e un comando solo: quando uno va a destra, l'altro va a sinistra. Usi i muri per sfasarli e li porti all'uscita insieme.
 
 ### 🏎️ Corse
 - **La Mille Colline**: gara di regolarità con auto d'epoca. Non vince chi va più forte: vince chi passa ai controlli al secondo giusto, leggendo le note di chi gli siede accanto.
 - **Carretti in Discesa**: costruisci un carretto di legno coi pezzi trovati in cantina e lo butti giù per il paese. Peso, ruote e freno a pantofola si sentono in ogni curva.
+- **La Corsa dei Letti**: la gara di mezza estate coi letti a rotelle: quattro spingono, uno sta sotto le coperte. Dài il cambio agli stanchi, pieghi in curva e non svegli chi dorme.
 
 ### 🦘 Piattaforme
 - **L'Ombra di Sotto**: due mondi sullo stesso schermo: sopra cammini sulle cose, sotto sulle loro ombre. Spostando la lampada le ombre si allungano e si apre la strada.
+- **Il Vento in Tasca**: raccogli folate in un sacchetto e le liberi quando servono: per saltare più in alto, spingere una barca o spegnere una candela. Ce ne stanno solo tre.
+- **La Casa di Bambola**: stanze come cassetti da sfilare e girare. Il pavimento di una diventa la parete dell'altra, e la bambola attraversa la casa mentre tu la rimonti.
 
 ### 🤖 Capire l'intelligenza artificiale
 - **Il Bibliotecario Smemorato**: risponde benissimo, ma nel taccuino gli stanno poche righe. Decidi che cosa tenere, riassumere o buttare di una lunga conversazione, e poi arrivano le domande.
 - **Sicuro e Sbagliato**: un aiutante risponde sempre con la stessa sicurezza, anche quando inventa. Hai poche verifiche da spendere: scegli quali frasi controllare prima di firmare.
 - **Lo Specchio Storto**: prepari gli esempi per insegnare a una macchina a riconoscere le mele. Se gliene mostri solo di rosse impara la cosa sbagliata, e te ne accorgi quando va al mercato.
+- **Chi Guarda Chi?**: in una frase ogni parola tende un filo verso quelle che l'aiutano a farsi capire. Tendi i fili giusti e scopri a chi si riferisce quel «lo», come fa un modello linguistico.
+- **Il Consigliere di Videoteca**: suggerisci un film a ogni cliente in base a quelli già visti. Se consigli sempre le stesse cose tornano contenti, ma il negozio si restringe: trovi l'equilibrio fra sicuro e nuovo.
+
+### ♟️ Strategia
+- **L'Assemblea di Condominio**: devi far approvare l'ascensore nuovo. Ascolti i vicini, scambi favori e scegli l'ordine del giorno, perché cambiare l'ordine dei voti cambia il risultato.
+- **Lo Spazzaneve**: una notte di neve, due mezzi e tutto il paese da aprire. Prima l'ospedale, poi il forno, poi la scuola, ma la neve continua a scendere dove sei già passato.
+- **Battaglia sulla Scrivania**: due eserciti di cancelleria: puntine di guardia, righelli per ponte, gomme che cancellano le strade. Il terreno lo disegni a matita un turno alla volta.
+
+### 🧩 Rompicapo
+- **Il Film al Rovescio**: vedi la fine della scena, coi cocci già per terra, e mandi indietro la pellicola. Rimetti le azioni nell'ordine giusto, dall'ultima alla prima, finché la tazza torna sul tavolo.
+- **Posta Pneumatica**: un palazzo pieno di tubi e capsule che corrono nell'aria compressa. Apri e chiudi le valvole, e una sola spinta deve bastare a portare tutte le lettere al loro piano.
+- **La Credenza della Nonna**: tazze, zuppiere e statuine da rimettere a posto. Non ti dicono le regole: la nonna storce il naso, e tu capisci quali sono dai suoi «mah».
+
+### 🚀 Sparatutto senza guerra
+- **Semi al Vento**: un dirigibile sopra un deserto. Spari semi e nuvole invece di colpi: dove centri nasce un prato, e le tempeste di sabbia provano a riprenderselo.
+- **La Notte degli Spauracchi**: uno spaventapasseri con la fionda e un frutteto da difendere fino all'alba. Tiri torsoli e campanelli per far scappare gli uccelli golosi, senza fare male a nessuno.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
@@ -167,6 +193,7 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - *La Palla di Zia Berta* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Dentista dei Draghi* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Divano non Passa* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
+- *Chiudi Quella Valigia!* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Cruciverba* (Parole, parole crociate con 30 schemi)
 - *Lettere dal Faro* (Storie, racconto per lettere con sette finali)
 - *L'Apicoltore* (Idle e gestione, un anno di arnie, fiori e miele)
@@ -207,3 +234,7 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - *I Pianeti in Cortile* (Impara giocando e Simulazione, il sistema solare in scala con semi e passi)
 - *Il Gomitolo* (Piattaforme e Rompicapo, il filo che usi diventa ponte e liana ma ti rimpicciolisce)
 - *La Baita al Buio* (Impara giocando e Rompicapo, circuiti veri con pile, fili e lampadine)
+- *Il Metro del Falegname* (Impara giocando e Rompicapo, misuri e monti mobili veri al millimetro)
+- *Leve e Carrucole* (Impara giocando e Rompicapo, monti macchine semplici e sollevi un porticciolo)
+- *Il Viaggio di un Boccone* (Impara giocando e Rompicapo, fai lavorare gli organi dalla bocca all'intestino)
+- *Lo Scalpellino di Roma* (Impara giocando e Rompicapo, fai i conti e incidi i numeri romani nel marmo)

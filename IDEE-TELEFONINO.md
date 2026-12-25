@@ -1,14 +1,383 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Dieci giochi per la scheda Telefonino: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Quindici giochi per la scheda Telefonino, undici già fatti e quattro da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi* e *Il Divano non Passa*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa* e *Chiudi Quella Valigia!*.
 
 ## Le cinque idee nuove
 
+*Chiudi Quella Valigia!* è già un gioco della raccolta. Le altre quattro non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
+
+![Le cinque scene nuove e i modelli](modelli-3d/anteprima-3.jpg)
+
+- ✅ **Chiudi Quella Valigia!** ([fatto](games/chiudi-quella-valigia/)): Tiri la cerniera di una valigia che scoppia e ricacci dentro calzini e salami prima che s'incastri.
+- **La Corda la Giri Tu**: Giri la corda col pollice e la fai passare sotto le zampe proprio mentre tutti sono in aria.
+- **Biscotti col Bungee**: Fai saltare biscotti spericolati nella tazza e li tiri su quando sono inzuppati al punto giusto.
+- **Coda di Mucca**: Sei la coda di una mucca nervosa: la fai schioccare per scacciare le mosche senza colpire il fattore.
+- **Il Gran Crollo**: Disegni col dito una fila di tessere in piedi sui tavoli della biblioteca, poi la fai cadere tutta.
+
+## Chiudi Quella Valigia!
+
+**✅ È diventato un gioco:** [games/chiudi-quella-valigia](games/chiudi-quella-valigia/) (scheda Telefonino della Sala Giochi).
+
+**Genere**: Forza e riflessi: cerniera da tirare su una valigia strapiena · **id**: `chiudi-quella-valigia` · **modelli**: [modelli-3d/chiudi-quella-valigia](modelli-3d/chiudi-quella-valigia/)
+
+![Scena di Chiudi Quella Valigia!](modelli-3d/chiudi-quella-valigia/scena.png)
+
+### Gancio
+Il taxi suona sotto casa e la famiglia Strabordi ha messo in valigia tutto, salame compreso. Tu tiri il laccio della cerniera, dente dopo dente, mentre dalla fessura spuntano maniche, ciabatte e un'anatra di gomma. Se tiri con la stoffa in mezzo s'incastra; se insisti dove la pancia è gonfia, la valigia ESPLODE e le mutande a cuori finiscono sul lampadario.
+
+Nella raccolta «Parole in Valigia» usa la valigia per imparare l'inglese e «Il Divano non Passa» fa passare un mobile rigido in un corridoio. «Martella la Talpa» si ferma al toccare ciò che spunta: qui quel tocco interrompe il lavoro vero, cioè tirare senza superare la tenuta della stoffa. «Tratto Unico» e «Il Sarto» seguono una linea senza forze contrarie. Nessun gioco ha una cerniera né qualcosa di gonfio da chiudere.
+
+### Come si gioca (verticale, un pollice)
+La valigia sta nei due terzi alti dello schermo, il **laccio** della cerniera pende nel terzo basso. Che cosa fa il dito dipende da dove parte.
+- **Tirare** (parte dal terzo basso): scorri verso il basso e il cursore corre lungo il bordo della valigia, qualunque curva faccia. Risalire col dito appoggiato non fa niente: si può andare su e giù come con una corda, senza staccare. Un colpo pieno di 180 punti chiude 180 punti di cerniera.
+- **Ricacciare** (tocco nei due terzi alti): un tocco sulla roba che spunta la rispinge dentro. L'area è larga almeno 56 punti. Il dito però ha lasciato il laccio, e dopo 1,5 secondi senza tirare la cerniera comincia a riaprirsi piano, di 30 punti al secondo.
+- **Liberare** (solo se è incastrata): uno scorrimento verso l'alto dal terzo basso fa tornare indietro il cursore di 40 punti e scioglie l'inceppo. Una freccia lampeggia sul laccio.
+- **In orizzontale** la valigia occupa i due terzi di sinistra a tutta altezza e il laccio pende nel terzo destro; la stanza resta una fascia dietro la valigia.
+- **Tastiera**: freccia giù tenuta tira a colpi (con Maiuscolo più piano), freccia sinistra o destra ricaccia la roba che spunta da quel lato, freccia su libera.
+
+### La tensione, cioè il rischio
+Ogni tratto di bordo ha una velocità che la stoffa sopporta: **piatto** 600 punti al secondo, **gonfio** 300, **angolo** 200. Finché resti sotto non succede niente; sopra, la tensione sale in proporzione all'eccesso, e quando rallenti scende di 40 al secondo. A 100 la valigia esplode. Si legge senza numeri: le cuciture passano da crema ad ambra a rosso, la pancia si gonfia e trema. I tratti gonfi si vedono già da prima. Non c'è sorte: con le stesse mosse succede sempre la stessa cosa, quindi un bot può giocare migliaia di valigie.
+
+### Che cosa spunta
+Ogni oggetto fa capolino almeno 1,2 secondi prima di arrivare a metà dei denti, sempre davanti al cursore.
+- **Calzino e ciabatta**: un tocco.
+- **Manica**: due tocchi, perché torna fuori una volta.
+- **Anatra di gomma**: ricacciata, rispunta 120 punti più avanti, dove un rigonfiamento si sposta con lei.
+- **Salame**: lungo; il primo tocco lo spinge a metà e alza la tensione di 15, quindi va fatto con la cerniera calma.
+- **Muso del cane**: non si tocca. Annusa, ti guarda e rientra da solo dopo 1,2 secondi; se tiri intanto, abbaia e la tensione sale di 30.
+
+### Ciclo di una partita (circa 2 minuti)
+Il taxi aspetta 120 secondi e ci sono **6 bagagli**, da 12-20 secondi l'uno: beauty, trolley, baule della nonna, zaino da campeggio, custodia del contrabbasso, borsone col cane. Il bagaglio dopo scivola sul letto mentre quello chiuso vola via dalla finestra, in mezzo secondo. Chi finisce i sei bagagli continua con valigie sempre più piene finché dura il taxi.
+
+L'esplosione costa 5 secondi, sparge per la stanza proprio gli oggetti ricacciati e fa ripartire il cursore da metà, non da zero. Alla **terza esplosione** la famiglia rinuncia e parte in pigiama: fine partita.
+
+### Punteggio
+- Cerniera chiusa: 1 punto ogni 5 punti di percorso (circa 200 a bagaglio), contata una volta sola anche se si riapre.
+- Bagaglio chiuso: +200.
+- **Zip!**: 300 punti di cerniera senza fermarsi, +100; ogni altro Zip nello stesso bagaglio +50 in più.
+- Oggetto ricacciato all'ultimo, con i denti a meno di 50 punti: +40; altrimenti +15.
+- Bagaglio senza inceppi: +150. Bagaglio senza che la tensione superi 50: +100.
+- Tempo del taxi avanzato dopo il sesto bagaglio: si gioca, non si converte.
+- Una partita discreta a Normale vale circa 3.500-4.500 punti, da confermare con il bot.
+- Record in `strabordi-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: velocità sopportate +25%, preavviso di 1,8 secondi, un oggetto per volta, 4 esplosioni, la cerniera non si riapre.
+- **Normale**: i valori scritti sopra, fino a due oggetti insieme.
+- **Difficile**: velocità sopportate −15%, preavviso di 0,9 secondi, fino a tre oggetti insieme, tratti gonfi che si spostano, 2 esplosioni.
+
+### Progressione e imprese
+Le valigie chiuse in totale aprono quattro partenze: Mare (sabbia e pinne), Montagna (scarponi, molti tratti gonfi), Matrimonio (il vestito non si può sgualcire: niente inceppi), Capodanno a casa degli zii (panettoni e cane). Ogni partenza regala adesivi da viaggio da attaccare sulla valigia, solo estetici.
+
+Imprese possibili: «Tutta d'un fiato» (un bagaglio chiuso con una sola tirata), «Buono, bello» (il borsone chiuso senza che il cane abbai), «Nemmeno un calzino» (sei bagagli senza inceppi), «Biancheria sul lampadario» (la prima esplosione), «Il taxi può aspettare» (otto bagagli in una partita a Difficile).
+
+### Perché diverte
+La cerniera che corre è un gesto che dà piacere da sola, e sotto c'è un dilemma continuo: tiro ancora o mollo per quel calzino? Tirare forte rende, ma si vede la stoffa arrossire. L'esplosione è la parte più buffa e costa poco, così si riparte subito. A volume spento parlano le cuciture, il tremolio e la nonna seduta sul baule.
+
+### Direzione artistica 3D low-poly
+Valigia vista dall'alto a 60° sul letto, grande quanto la larghezza dello schermo; attorno solo un bordo di coperta e, in alto, una fascia bassa di camera con lampadario e finestra. Luce di prima mattina dalla finestra a destra, ombre verde acqua. I denti della cerniera, le cuciture e la fessura li disegna il canvas lungo una curva; il gonfiore è una deformazione dello sprite, con due soli stati renderizzati per bagaglio (chiuso e aperto). Gli oggetti che spuntano sono gli stessi sprite interi, tagliati dal bordo.
+
+### Modelli 3D
+
+- **Famiglia Strabordi**: Tre mezzi busti alti 0,9 dietro il letto, corpo a campana e testa tonda grande. Nonna Fernanda: larga quanto alta, crocchia grigia #C9CED1, vestaglia corallo #F2705A a pois crema, occhiali tondi; pose: tranquilla, seduta sul bagaglio a braccia conserte, mani sulla testa, saluta col fazzoletto. Papà: magro e lungo, camicia hawaiana turchese #2BB5AE con fiori gialli, cappello di paglia #E8C66B; pose: guarda l'orologio, si dispera, pollice in su. Bambina: codini castani #6B4433, salopette gialla #FFC94D, maschera da sub in fronte; pose: tranquilla, ride, si copre gli occhi. Tassista alla finestra: baffi e berretto blu #2F4C7A, due pose (aspetta, suona).
+- **Bagagli**: Sei bagagli visti dall'alto, ognuno chiuso e aperto col coperchio alzato, angoli arrotondati e bordo spesso crema #FFF6E5 dove corre la cerniera. Beauty: 1,2 x 0,9, rosa confetto #F7A8B8. Trolley: 1,6 x 2,2, corallo #F2705A con ruote e tre nervature. Baule: 2,2 x 1,6, cuoio #A8643C con angolari ottone #D9A441. Zaino: a goccia, 1,5 x 2,3, verde bosco #3F8F6B con cinghie gialle. Custodia di contrabbasso: a otto, 1,5 x 3, blu notte #2F4C7A. Borsone del cane: ovale 2 x 1,4, turchese #2BB5AE con reti d'aria e zampette stampate. Cursore ottone con anello e laccio rosso annodato, sprite separato.
+- **Roba che spunta**: Dodici oggetti da 0,3-0,7 unità, sagome inconfondibili, un solo sprite ciascuno da ruotare nel canvas: calzino a righe corallo e crema, ciabatta blu, manica di camicia turchese col polsino, costume giallo, anatra di gomma #FFC94D col becco arancio #F58B3C, salame bordeaux #8E3B46 con rete e spago, mutande crema a cuori corallo, phon rosa, orsetto #B9825A, cappello da sole, spazzolone, racchetta. Cane bassotto #9A5B34: muso che annusa, muso che abbaia, testa fuori con la lingua, intero che salta via con un calzino in bocca.
+- **Camera da letto e partenze**: Letto con coperta trapuntata verde acqua #A9DDD3 a rombi, larga più dello schermo e poco contrastata. Fascia di fondo alta 1: carta da parati crema con righe menta, finestra col taxi giallo, comò. Lampadario a tre bracci, anche con le mutande appese. Quattro varianti con pochi oggetti: pinne e secchiello, scarponi e sci, abito da sposa sulla gruccia, panettone e festoni. Nuvola di scoppio in 4 fotogrammi e sei adesivi da viaggio.
+
+**Palette**: «Partenza delle sette», fresca, chiara e vacanziera: verde acqua #A9DDD3, turchese #2BB5AE, corallo #F2705A, giallo sole #FFC94D, rosa confetto #F7A8B8, crema #FFF6E5, blu tassista #2F4C7A, cuoio #A8643C, ottone #D9A441, verde bosco #3F8F6B, inchiostro #2B3440. Il rosso vivo #E02D3C è riservato alle cuciture che stanno per cedere.
+
+## La Corda la Giri Tu
+
+**Genere**: Ritmo al contrario: giri la corda per animali che saltano a modo loro · **id**: `la-corda-la-giri-tu` · **modelli**: [modelli-3d/la-corda-la-giri-tu](modelli-3d/la-corda-la-giri-tu/)
+
+![Scena di La Corda la Giri Tu](modelli-3d/la-corda-la-giri-tu/scena.png)
+
+### Gancio
+In cortile tutti sanno saltare, ma nessuno sa farlo a tempo. La rana resta su un'eternità, la papera fa saltini minuscoli, l'ippopotamo si carica e poi fa tremare le pozzanghere. Sono loro a decidere quando; tu tieni un capo della corda e devi farla passare nell'istante in cui sono in aria tutti. Se sbagli, la fila cade come un domino e si ritrova annodata in un fiocco.
+
+Nella raccolta il gesto in tondo c'è in «L'Organetto di Barberia», dove si tiene una velocità regolare: qui bisogna cambiarla di continuo, fermare la corda in alto e buttarla giù. «Il Campanaro Matto» e gli altri giochi di ritmo seguono note già scritte, «Domatore di Pulci» fa caricare il salto al giocatore, «Tiro alla Fune» è una gara di forza. Nessun gioco ha la corda per saltare.
+
+### Come si gioca (verticale, un pollice)
+Il cortile con la fila sta nella metà alta, il cerchio del pollice in quella bassa.
+- **Girare**: muovi il dito in tondo in un punto qualsiasi della metà bassa. Conta solo l'angolo, non quanto è bello il cerchio: il centro si aggiusta da solo sotto il dito e basta un raggio di 24 punti. La corda segue con un ritardo di 50 millisecondi, sempre nello stesso verso; se torni indietro resta ferma, senza punizioni.
+- **Tenere in alto**: fermi il dito e la corda resta dov'è. È la mossa più importante: aspetti e poi dai la sferzata.
+- **La fetta di terra**: attorno al pollice un anello leggero segna in giallo i 40 gradi in cui la corda striscia a terra. Lo stesso arco è disegnato nel cortile, quindi si può guardare soltanto la fila.
+- **Doppio giro**: sotto un salto lungo, segnato da un'ombra bordata d'oro, si può passare due volte.
+- **Dito alzato**: la corda si ferma dov'è; se è a terra, si appoggia dopo mezzo secondo e chi ci atterra sopra inciampa.
+- **In orizzontale** la fila si allarga a sinistra e l'anello sta a destra, sotto il pollice; il palazzo di fondo si abbassa a una striscia.
+- **Tastiera**: freccia giù tenuta fa girare, lasciata ferma la corda; Maiuscolo raddoppia la velocità.
+
+### Come saltano
+Ogni animale si accuccia sempre nello stesso modo prima di staccare, e sotto di lui un'ombra si restringe finché è in aria. Accucciata e volo, in secondi:
+- **Rana**: 0,5 e 1,1. Alta e comoda, è quella dei doppi giri.
+- **Papera**: 0,25 e 0,45, tre volte di fila; il salto buono è quello col becco aperto.
+- **Coniglio**: 0,3 e 0,7, ma ogni tanto drizza le orecchie e parte in ritardo.
+- **Capra**: 0,35 e 0,8, e ricade scalciando.
+- **Ippopotamo**: 0,9 e 0,55; atterrando scuote tutti e dà un segnale chiaro per il giro dopo.
+- **Tartaruga**: 0,6 e 0,6, si chiude nel guscio in volo.
+
+I salti di gruppo si costruiscono partendo da una **finestra comune garantita**: il gioco fissa l'istante, poi fa partire ognuno in tempo per esserci. Quindi c'è sempre una soluzione, e un bot può misurare le soglie. Fra un salto di gruppo e l'altro c'è qualche **saltello a vuoto** di uno solo, da non seguire: gli altri restano coi piedi per terra e non si accucciano.
+
+### Ciclo di una partita (60-120 secondi)
+Si comincia con la rana da sola, un salto ogni 1,8 secondi: due giri e si è capito tutto. Ogni 8 giri buoni entra un altro animale, fino a quattro insieme; poi uno esce e ne entra uno diverso. L'intervallo scende piano fino a 1,1 secondi.
+
+Se la corda passa mentre uno è a terra c'è un **groviglio**; se tutti saltano e la corda non passa è solo un salto sprecato, che azzera la serie, ma tre sprecati di fila contano come un groviglio perché la fila si annoia e se ne va a merenda. Dopo un groviglio la fila si rialza in un secondo. Al **terzo groviglio** la partita finisce, con il fiocco in primo piano. Dopo 120 secondi la mamma chiama per cena: gli ultimi cinque salti valgono doppio e si chiude.
+
+### Punteggio
+- Giro buono: 10 punti per ogni animale in aria.
+- Serie: ×2 dopo 8 giri di fila, ×3 dopo 16, ×4 dopo 28; un salto sprecato o un groviglio la azzera.
+- **Al volo**: corda passata entro 60 millisecondi dal centro della finestra, +10 per la serie.
+- Doppio giro: il secondo passaggio vale tre volte il primo.
+- Arrivo alla cena: +300, più 150 per ogni groviglio non fatto.
+- Una partita discreta a Normale vale circa 2.500-3.500 punti, da confermare con il bot.
+- Record in `saltacorda-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: finestra comune di 420 millisecondi, al massimo 3 animali, niente saltelli a vuoto, 4 grovigli.
+- **Normale**: 320 millisecondi, fino a 4 animali, un saltello a vuoto ogni 5 salti.
+- **Difficile**: 240 millisecondi, fino a 5 animali, saltelli a vuoto frequenti, intervallo minimo di 0,9 secondi, 2 grovigli.
+
+### Progressione e imprese
+I giri totali aprono quattro cortili: Casa di ringhiera, Scuola (campanella e gessi), Spiaggia (sulla sabbia le ombre sono più nette), Tetto di sera con le lucine. Si sbloccano corde diverse, solo estetiche: a strisce, di lana, di salsicce, di bandierine.
+
+Imprese possibili: «Tutti su» (cinque animali in aria nello stesso giro), «Doppia sotto la rana» (tre doppi giri in una partita), «Non ci casco» (dieci saltelli a vuoto ignorati di fila), «Terremoto» (un giro buono subito dopo l'atterraggio dell'ippopotamo), «È pronto!» (arriva a cena senza grovigli).
+
+### Perché diverte
+Rovescia un gioco che tutti conoscono: non salti, ti arrangi con saltatori impossibili. Il gesto è rilassato e di colpo diventa un aspetta, aspetta, ORA. Leggere tre animali insieme è un piccolo rompicapo risolto col corpo, e ogni nodo finale è diverso. Il tempo si legge da accucciate e ombre, non dalla musica.
+
+### Direzione artistica 3D low-poly
+Cortile visto di fronte con la telecamera appena rialzata, dopo un temporale: asfalto lilla lucido, pozzanghere che riflettono, colori da caramella. La corda è una curva spessa disegnata nel canvas in due passate, dietro e davanti alla fila, con una scia chiara quando è veloce. Ogni animale ha 4 sprite soltanto (fermo, accucciato, in aria, gambe all'aria); respiro, schiacciamento e rotazione li fa il canvas. Il nodo finale è un fiocco disegnato sopra gli sprite caduti.
+
+### Modelli 3D
+
+- **Bettolina e il paletto**: La bambina che regge la corda: alta 1,3, impermeabile giallo limone #FFE14A con cappuccio abbassato, stivali di gomma rossi #EF476F, caschetto blu notte #2B2D5B, guance rosa. Braccio destro separato, con perno alla spalla, ruotato dal canvas. Corpo in 4 pose: attenta, esulta, si copre la bocca, annodata nel fiocco. All'altro capo un paletto a righe bianche e viola #8E6BD8 alto 1,2 con un secchio per cappello e due occhi disegnati col gesso, in due pose (dritto, storto).
+- **Saltatori**: Sei animali tondi a tre quarti, teste grandi, ognuno in 4 pose (fermo, accucciato, in aria, gambe all'aria). Rana 0,7, verde lime #8FD14F, pancia crema, zampe lunghissime in volo. Papera 0,6, bianca #FFFDF5, becco arancio #FF9A3C aperto in volo. Coniglio 0,8, celeste #9FD8F5, orecchie che seguono il salto. Capra 1, bianco sporco #EFE6DA, corna corte viola, barbetta. Ippopotamo 1,4 x 1,5, lilla #B79CED, piedini minuscoli, occhi strizzati in volo. Tartaruga 0,7, guscio turchese #3EC6C0 a spicchi, in volo solo il guscio con due occhi.
+- **Oggetti e segnali**: Ombra tonda neutra e ombra bordata d'oro #FFC83D, spruzzo di pozzanghera in 3 fotogrammi, nuvoletta di polvere, stelline. Quattro teste di corda: manopole di legno, gomitoli, salsicce, bandierine. Merendine per lo sfondo: fetta di pane e marmellata, borraccia, cartelle di scuola colorate. Gessi e disegni di campana sull'asfalto, come piani sottili.
+- **Quattro cortili**: Fondali bassi e poco contrastati con il terreno separato. Casa di ringhiera: facciata rosa antico #F3B6C4, ballatoi, panni stesi, pozzanghere. Scuola: muro celeste, finestre alte, orologio, aiuola. Spiaggia: cabine a righe, mare verde menta, sabbia chiara. Tetto di sera: comignoli, antenne, lucine a sfera, cielo pervinca. Ogni terreno ha una striscia chiara dove salta la fila e l'arco giallo della fetta di terra. Finestra con la mamma che chiama, due pose.
+
+**Palette**: «Dopo il temporale», umida e da caramella: asfalto lilla #8C86B5, cielo pervinca #A9B8F0, rosa antico #F3B6C4, giallo limone #FFE14A, rosso stivale #EF476F, verde lime #8FD14F, celeste #9FD8F5, turchese #3EC6C0, viola #8E6BD8, lilla #B79CED, bianco #FFFDF5, blu notte #2B2D5B. L'oro #FFC83D è riservato alla fetta di terra e ai doppi giri.
+
+## Biscotti col Bungee
+
+**Genere**: Tempismo con l'elastico: tuffi di biscotti nel cappuccino · **id**: `biscotti-col-bungee` · **modelli**: [modelli-3d/biscotti-col-bungee](modelli-3d/biscotti-col-bungee/)
+
+![Scena di Biscotti col Bungee](modelli-3d/biscotti-col-bungee/scena.png)
+
+### Gancio
+Sulla mensola del bar una fila di biscotti con gli occhialini e l'imbracatura aspetta il suo turno: si buttano a testa in giù verso il cappuccino, legati a un elastico. L'inzuppo perfetto arriva alla cintura. Troppo corto e il biscotto resta asciutto e deluso, troppo lungo e picchia sul fondo, troppo a lungo e si ammolla, si stacca dalle gambe e affonda facendo ciao.
+
+Nella raccolta «Riccio Goloso» taglia corde per far cadere una caramella: qui la corda non si taglia, si blocca e si tiene. «Gara di Tuffi» giudica le acrobazie, «Lancio Libero» è un paracadute con bersaglio a terra, «Pendolo Matto» e «Il Ragno Tessitore» dondolano per avanzare. «Il Pasticcere» e «Il Fornaio del Borgo» i dolci li preparano. Nessun gioco ha un salto con l'elastico né un inzuppo.
+
+### Come si gioca (verticale, un pollice)
+Un solo comando, in qualunque punto del terzo basso dello schermo: **premere e lasciare**, due volte. La caduta si vede tutta sopra il dito.
+- **Premi**: il biscotto salta e la corda scorre libera.
+- **Lascia**: la corda si blocca, l'elastico si tende e il biscotto scende ancora un po' prima di fermarsi. Quanto, dipende dalla velocità e dal peso: bisogna lasciare in anticipo.
+- **Premi di nuovo e tieni**, quando è nella tazza: resta giù a inzupparsi. Se non premi entro 0,4 secondi l'elastico lo riporta su così com'è.
+- **Lascia**: schizza fuori e finisce in bocca al cliente.
+- **Prima del salto** si può aspettare: le tazze scorrono sul bancone e bisogna partire quando quella giusta è sotto. Un riflesso sulla mensola mostra dove cadrà il biscotto.
+- **In orizzontale** la vista si stringe sulla tazza, la mensola è più bassa e la caduta più corta ma più lenta, così i tempi restano uguali; il bancone occupa la larghezza e i clienti stanno a destra.
+- **Tastiera**: Spazio, premuto e lasciato allo stesso modo.
+
+### Le due letture
+**La profondità**: il punto più basso è l'altezza a cui lasci meno l'allungo dell'elastico, che cresce con la velocità e con la radice del peso. È sempre calcolabile, quindi un bot sa fare centro e le soglie si misurano. Sulla corda una perlina mostra dove si fermerebbe il biscotto se lasciassi adesso.
+**L'ammollo**: dentro la tazza il colore sale lungo il biscotto, da chiaro a caramello a bruno. A caramello è perfetto; poi compaiono le crepe, poi le briciole, poi si rompe. Ogni biscotto ha i suoi tempi, sempre gli stessi.
+- **Savoiardo**: leggero, si allunga poco, perfetto a 0,6 secondi e rotto a 1,3.
+- **Frollino**: il campione di prova, 0,9 e 2.
+- **Cantuccio**: cade come un sasso e allunga molto, 1,6 e 3,2.
+- **Wafer**: a strati, ne perde uno ogni 0,5 secondi dopo il punto giusto.
+- **Pan di zenzero**: ha paura e si aggrappa alla mensola; salta 0,3 secondi dopo la pressione, sempre.
+- **Occhio di bue**: raro, con la marmellata; va inzuppato due volte, una per metà.
+
+### Ciclo di una partita (circa 2 minuti)
+Una colazione è fatta di **14 biscotti**, da 6-9 secondi l'uno; il successivo è già sul bordo mentre il cliente mastica. Ogni due o tre tuffi cambia qualcosa, e si vede prima: tazza che si svuota, panna montata che frena la caduta, cioccolata densa che ammolla in metà tempo, bicchiere di latte stretto, carrellino che passa, cucchiaino che gira e va evitato aspettando.
+
+Il biscotto asciutto torna in fila una volta sola, offeso. Un biscotto che affonda va sul fondo della tazza accanto a una piccola lapide di zolletta: al **terzo affogato** il barista chiude la colazione. Anche il colpo sul fondo costa: mezzo biscotto e un cliente schizzato.
+
+### Punteggio
+- Profondità, sulla cintura disegnata sul biscotto: *Alla cintura* 100, *Quasi* 60, *Piedi bagnati* 20, asciutto 0.
+- Ammollo: *Caramello* 100, prima 40, con le crepe 70, con le briciole 30.
+- **Tuffo perfetto** (cintura e caramello insieme): +100 e un cuore; ogni perfetto di fila aggiunge altri 50, fino a +300.
+- **Al limite**: tirato su con le crepe, a meno di 0,2 secondi dalla rottura, +120.
+- Seconda metà dell'occhio di bue: vale doppio.
+- Tuffo entro 2 secondi dal turno: +20.
+- Una partita discreta a Normale vale circa 2.800-3.600 punti, da confermare con il bot.
+- Record in `biscbungee-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: perlina sempre visibile, cintura larga un terzo del biscotto, ammollo più lento del 30%, tazze quasi ferme, 4 affogati.
+- **Normale**: perlina visibile solo nel primo salto di ogni tipo di biscotto, cintura larga un quarto, una novità per volta.
+- **Difficile**: niente perlina, cintura larga un sesto, tazze mobili, due novità insieme, 2 affogati.
+
+### Progressione e imprese
+I tuffi perfetti aprono quattro colazioni: Bar all'angolo, Tè della zia, Rifugio in montagna (cioccolata), Colazione in treno (la tazza oscilla a ritmo regolare). Ogni biscotto riempie la sua figurina nell'album dei temerari con altezza, peso e frase d'addio.
+
+Imprese possibili: «Fino alla cintura» (cinque profondità giuste di fila), «Ultima briciola» (tre «Al limite» in una partita), «Coraggio, zenzero» (un tuffo perfetto col pan di zenzero), «Metà e metà» (occhio di bue inzuppato bene da entrambe le parti), «Nessuno resta sul fondo» (14 biscotti senza affogati a Difficile).
+
+### Perché diverte
+Il salto dura tre secondi e tiene col fiato sospeso: la corda si tende, il biscotto sfiora la schiuma, PLUF. Poi c'è la tentazione di lasciarlo giù ancora mezzo secondo. Con un dito solo si fanno due scelte diverse, una di mira e una di coraggio. Sbagliare fa ridere sempre, e senza audio bastano il colore, le crepe e la faccia del biscotto.
+
+### Direzione artistica 3D low-poly
+Bancone di bar visto di lato, all'altezza della tazza, con la telecamera che scende insieme al biscotto e si ferma sul bordo. Luce bassa e ambrata da sinistra, vapore chiaro, fondo sfocato e scuro perché la tazza sia la cosa più luminosa. La tazza ha il davanti tagliato: si vede il caffellatte in sezione e il biscotto dentro. Corda, colore dell'ammollo, crepe e briciole li disegna il canvas: ogni biscotto ha solo 4 sprite.
+
+### Modelli 3D
+
+- **Biscotti temerari**: Sei biscotti alti 0,8-1,1 con occhialini tondi da aviatore ottone #D8A24A, imbracatura rossa #C8323C, braccine e gambe a fil di ferro crema. Ognuno in 4 pose: pronto sul bordo, in tuffo a testa in giù, felice, molle che si piega. Savoiardo: ovale lungo #F0C987 con zucchero. Frollino: tondo spesso, bordo ondulato #D99A54. Cantuccio: fetta storta #B87333 con mandorle #F5E3C3. Wafer: mattoncino a cinque strati alterni #E8B873 e #5A2E1C. Pan di zenzero: omino #A65E2E con bottoni di glassa, occhi spalancati. Occhio di bue: doppio disco #E9BE80 con marmellata #C8323C al centro.
+- **Tazze e pericoli**: Cinque contenitori con parete anteriore separata e trasparente, larghi 1,3-1,8: tazza da cappuccino crema #FBEFD9 con filo rosso, tazza da tè verde salvia #7E9B76 con fiorellini, bicchiere di latte alto e stretto, tazzona di cioccolata bruna #6B3A24, tazza da treno smaltata col manico. Schiuma con cuore di cacao, ciuffo di panna in tre altezze, cucchiaino d'acciaio #C9C3BA, carrellino di ottone, zolletta-lapide. Schizzo in 4 fotogrammi e ricciolo di vapore.
+- **Clienti e barista**: Quattro clienti a mezzo busto di 1,2 a lato della tazza, testa grande, tre pose ciascuno: bocca chiusa, bocca aperta enorme, soddisfatto. Signora col colletto di pelliccia finta e cappellino verde #3F5B4C; vigile notturno assonnato in blu #34435E; ragazzina con lo zaino e i capelli rossi #B5522B; nonno coi baffi che si sporcano di schiuma. Barista Medardo: alto, gilet bordeaux #7A2233, papillon, strofinaccio in spalla; pose: lucida un bicchiere, applaude, si toglie il cappello per gli affogati.
+- **Bar e colazioni**: Mensola in noce #4A2A1C con bordo ottone e sei posti in fila, asta snodata a cui è legato l'elastico, zuccheriera, vetrina dei dolci. Bancone di marmo caldo #E6D3B8. Quattro fondali scuri e sfumati: bar con macchina del caffè cromata e lampade a globo #FFC46B; salotto col servizio da tè; rifugio con stube e finestra innevata; vagone ristorante con tendine. In orizzontale restano una fascia dietro il bancone.
+
+**Palette**: «Bar delle sette», calda, scura e profumata: espresso #2A1712, noce #4A2A1C, cioccolata #6B3A24, caramello #B87333, biscotto #E8B873, crema #FBEFD9, marmo #E6D3B8, ottone #D8A24A, luce ambra #FFC46B, bordeaux #7A2233, verde bottiglia #3F5B4C, rosso marmellata #C8323C. Il rosso segna l'imbracatura e la cintura da raggiungere; il bianco pieno #FFFFFF è riservato alle crepe.
+
+## Coda di Mucca
+
+**Genere**: Azione e fisica della frusta: schiocchi la coda e scacci le mosche · **id**: `coda-di-mucca` · **modelli**: [modelli-3d/coda-di-mucca](modelli-3d/coda-di-mucca/)
+
+![Scena di Coda di Mucca](modelli-3d/coda-di-mucca/scena.png)
+
+### Gancio
+Quaranta gradi all'ombra e Marchesa, mucca da concorso, vuole solo ruminare in pace. Tu sei la sua coda. Muovi l'attaccatura col pollice e il ciuffo in fondo arriva un attimo dopo, molto più veloce: se inverti il gesto al momento giusto SCHIOCCA e spazza via tre mosche in fila. Se sbagli finisce in faccia al fattore, che stava mungendo.
+
+Nella raccolta «Martella la Talpa» chiede di toccare il bersaglio dove spunta e «Affettafrutta» taglia dove passa il dito: qui dito e colpo sono in punti e tempi diversi. «La Palla di Zia Berta» fa crescere piano un pendolo con spinte a tempo; qui si inverte di scatto e si colpiscono bersagli vivi. «Il Collo del Brontosauro» allunga un collo senza inerzia. La frusta di «Il Galoppo d'Oro» è solo un pulsante per accelerare. Nessun gioco ha una coda da far schioccare.
+
+### Come si gioca (verticale, un pollice)
+Marchesa si vede da dietro, grande, nella parte centrale; la coda sta su dritta come una frusta e le mosche volano nella metà alta. Il pollice lavora nel terzo basso, sulla paglia.
+- **Muovere la coda**: tieni e trascina a destra o a sinistra. L'attaccatura segue il dito e si piega fino a 70 gradi per parte; il resto è una catena di 11 segmenti che ritarda e accelera verso la punta. Contano gli spostamenti, non il punto toccato: si comincia dove si vuole.
+- **Schiocco**: inverti di colpo la direzione mentre il ciuffo è ancora in viaggio. Lampo bianco, punta larga il doppio per un ottavo di secondo e tutto ciò che è lì vicino vola via.
+- **Coda ferma**: dito fermo o alzato, la coda si calma in mezzo secondo e non colpisce nessuno. È la mossa di sicurezza quando il fattore si alza.
+- **In orizzontale** la groppa sta in basso al centro, larga metà schermo, e la coda si apre a ventaglio più largo che alto; fattore e secchio a sinistra, il pollice a destra.
+- **Tastiera**: frecce sinistra e destra muovono l'attaccatura; passare dall'una all'altra fa schioccare.
+
+### Che cosa può colpire
+Una scia sottile fa vedere dove sta passando il ciuffo. Sotto una certa velocità la punta scansa soltanto le mosche, sopra le manda via. La fisica è a passi fissi e uguale su ogni telefono, così un bot può provare migliaia di mungiture.
+- **Mosca pigra**: si avvicina in due secondi, si posa su una macchia del mantello e resta.
+- **Tafano**: torna una volta, dallo stesso lato.
+- **Zanzare**: nuvola di cinque, per le file lunghe.
+- **Mosca d'oro**: vola via solo con uno schiocco; passa sempre in cerchio, quindi si può anticipare.
+- **Da non toccare**: il cappello del fattore, il secchio, più tardi i giurati e le lucciole. Quando uno di questi entra nel raggio della coda ha un contorno chiaro per almeno 1 secondo prima.
+
+### Ciclo di una partita (circa 2 minuti)
+Quattro **secchi** da riempire, 25-30 secondi l'uno. Il fattore Firmino munge da solo; ogni mosca posata per più di 1,5 secondi fa scendere la **pazienza** di Marchesa, 8 punti al secondo su 100. La pazienza si legge dalle orecchie, dagli occhi e dalla coda che trema, e risale di 5 a ogni mosca scacciata.
+
+A zero Marchesa dà un **calcio al secchio**: il secchio si svuota a metà e la pazienza torna a 60. Anche tre colpi al fattore fanno rovesciare il secchio. Al **terzo secchio rovesciato** Firmino se ne va zuppo e la partita finisce. Le mosche arrivano una ogni 1,2 secondi all'inizio e ogni 0,6 alla fine, a gruppi disposti lungo archi: così c'è sempre qualcosa da fare e sempre una fila da aspettare.
+
+### Punteggio
+- Mosca 20 punti, tafano 40, zanzara 10, mosca d'oro 150.
+- **Fila**: più insetti nello stesso colpo moltiplicano la somma, ×2 con due, ×3 con tre, fino a ×5.
+- Schiocco a segno: +30, e altri 10 per ogni schiocco a segno consecutivo, fino a +100. Uno schiocco a vuoto azzera la serie ma non toglie niente.
+- Secchio pieno: 200, più la pazienza rimasta (fino a 100).
+- Secchio pieno senza sfiorare Firmino: +100.
+- Colpo al cappello: −50, e il cappello vola.
+- Una partita discreta a Normale vale circa 3.000-4.000 punti, da confermare con il bot.
+- Record in `codamucca-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: la pazienza cala di 5 al secondo, schiocco più tollerante, ciuffo largo 22 punti, Firmino sta fermo, 4 secchi rovesciati.
+- **Normale**: i valori scritti sopra, ciuffo largo 16, Firmino si alza ogni tanto a cambiare posizione.
+- **Difficile**: 11 al secondo, ciuffo largo 12, mosche più fitte e tafani a coppie, Firmino e il gatto si muovono, 2 secchi rovesciati.
+
+### Progressione e imprese
+I litri di latte aprono quattro posti: Stalla, Prato con le farfalle (da lasciare stare), Fiera del bestiame con la giuria in prima fila, Notte di lucciole, che fanno luce e si spengono se colpite. Marchesa colleziona campanacci e fiocchi per la coda, solo estetici.
+
+Imprese possibili: «Cinque in un colpo» (una nuvola di zanzare intera), «Domatrice di fruste» (dieci schiocchi a segno di fila), «Giù il cappello» (la prima cappellata), «Coccarda blu» (la fiera senza sporcare un giurato), «Chiaro di lucciola» (la notte senza colpirne una).
+
+### Perché diverte
+Il ritardo fra dito e ciuffo si capisce subito ed è un piacere anche senza bersagli, come far schioccare un canovaccio. Poi si impara ad anticipare, e la seconda partita va già meglio della prima. C'è sempre la tentazione di aspettare la quarta mosca in fila mentre Marchesa perde la calma. A volume spento bastano il lampo, le stelline e l'occhiata offesa della mucca.
+
+### Direzione artistica 3D low-poly
+Groppa di Marchesa vista da dietro con la telecamera poco rialzata, larga quasi quanto lo schermo e poco contrastata; il cielo cobalto dietro fa risaltare insetti e coda. Luce gialla di primo pomeriggio quasi a piombo, ombre corte terra bruciata. La coda è fatta di uno sprite di segmento e uno di ciuffo, ripetuti e ruotati nel canvas; scia, lampo e contorni sono disegnati. Il corpo è diviso in pochi pezzi mossi separatamente, senza animazioni a fotogrammi.
+
+### Modelli 3D
+
+- **Marchesa la mucca**: Vista da dietro a tre quarti alti, corpo a botte largo 2,4 e alto 1,8, mantello panna #FFF3D6 con macchie ruggine #A8481E a poligoni grandi (i punti dove si posano le mosche), mammella rosa #F2A08F, zoccoli #5B3420, campanaccio ottone #D99A1C con nastro azzurro. Pezzi separati: corpo, zampa posteriore (a terra e che scalcia), due orecchie, testa girata all'indietro in 5 espressioni (rumina, infastidita, furiosa, offesa, beata). Segmento di coda ruggine lungo 0,25 e ciuffo a pennello #5B3420 lungo 0,5, morbido e schiacciato dallo schiocco.
+- **Fattore, secchio e gatto**: Firmino: tondo, 1,1 da seduto su uno sgabello a tre gambe, salopette denim #2D5DA8, camicia a quadri rossa e panna, baffoni paglia, cappello di paglia #E9B93A separato che può volare. Pose: munge (2 fotogrammi), si ripara, colpito, zuppo di latte, pollice in su. Secchio di zinco #A9B4BA in 3 livelli di latte e rovesciato con pozza. Gatto rosso #E07B2A: seduto che aspetta uno spruzzo, scappa.
+- **Insetti e giuria**: Insetti ingranditi e buffi, 0,2-0,35, due pose d'ala ciascuno: mosca blu notte #1F2A4D con occhi rossi enormi, tafano a righe #6B4A2A con le sopracciglia, zanzara sottile con le gambe lunghe, mosca d'oro #FFD23F con coroncina, farfalla bianca, lucciola con pancia luminosa #E8FF7A. Versione stordita con la spirale negli occhi per mosca e tafano. Tre giurati a mezzo busto col taccuino: signora col cappello a tesa larga, professore col monocolo, sindaco con la fascia; pose tranquillo e schizzato.
+- **Stalla, prato, fiera, notte**: Quattro fondali a strati bassi, con almeno il 60% di cielo o parete liscia. Stalla: assi #8A5128 con lame di luce e balle di fieno. Prato: colline dorate, staccionata, un albero solo, cielo cobalto #1E6FD0. Fiera: tendone panna e rosso, bandierine, coccarde. Notte: colline blu, luna, erba alta. Primo piano di paglia #F3CE63 sotto la mucca, comune a tutti. Coccarde, quattro campanacci e quattro fiocchi da coda.
+
+**Palette**: «Controra», abbagliante e secca, da primo pomeriggio d'agosto: cielo cobalto #1E6FD0, azzurro caldo #7DB9F0, grano #F3CE63, paglia #E9B93A, panna #FFF3D6, ruggine #A8481E, terra bruciata #5B3420, legno #8A5128, denim #2D5DA8, rosa mammella #F2A08F, zinco #A9B4BA, blu mosca #1F2A4D. Il giallo oro #FFD23F è riservato alla mosca d'oro; il contorno bianco segna solo ciò che non va colpito.
+
+## Il Gran Crollo
+
+**Genere**: Costruzione rapida: file di tessere tracciate col dito e fatte cadere · **id**: `il-gran-crollo` · **modelli**: [modelli-3d/il-gran-crollo](modelli-3d/il-gran-crollo/)
+
+![Scena di Il Gran Crollo](modelli-3d/il-gran-crollo/scena.png)
+
+### Gancio
+Di giorno Medusa Silenzi, bibliotecaria severissima, zittisce anche le mosche. Di notte tira fuori dal cassetto le sue tessere di legno e fa una fila lunghissima fra libri, lampade verdi e mappamondi. Tu disegni il percorso col dito e le tessere si alzano in piedi una dopo l'altra. Poi un soffio alla prima e tic, tic, tic, la curva, il ponte di dizionari, e in fondo il gong, nel posto dove non si può fare rumore.
+
+Nella raccolta «Domino» è il gioco da tavolo a punti, senza tessere in piedi. «Notte dei Fuochi» ha una reazione a catena, ma si sceglie solo dove sparare il razzo. «Sabbia Magica» disegna rampe, «Tratto Unico» e «Il Tosaerba» coprono un tracciato già dato. In IDEE.md «La Biblioteca che si Sposta» è un labirinto di scaffali. Nessuno fa costruire la fila, né usa la velocità del dito come distanza fra i pezzi.
+
+### Come si gioca (verticale, un pollice)
+Il tavolo visto dall'alto occupa quasi tutto lo schermo; il terzo basso resta libero da bersagli ed è lo spazio del pollice.
+- **Tracciare**: trascina da qualunque punto. La mano di Medusa si muove insieme al dito ma parte dall'ultima tessera, quindi il pollice non copre mai la fila. Piano le tessere vengono **fitte** (14 punti), a velocità normale **giuste** (22), veloce **rade** (30). Più lontane di così non si mettono.
+- **Fare un bivio**: tocca una tessera già posata; il tratto nuovo parte da lì. Il tocco e il trascinamento non si confondono, perché il bivio scatta solo lasciando il dito entro 8 punti.
+- **Annulla**: pulsante in basso a sinistra, ritira l'ultimo tratto e restituisce le tessere.
+- **Soffia!**: pulsante grande in basso a destra; fa partire il crollo. Allo scadere del tempo parte da solo.
+- **Durante il crollo** un tocco in qualunque punto è un **colpetto**. Dato quando l'onda passa su una tessera d'oro la fa brillare e vale punti; se la fila si è fermata, la fa ripartire. I colpetti che fanno ripartire sono contati, quelli sull'oro no.
+- **In orizzontale** il tavolo si allarga e i pulsanti passano sul bordo destro, uno sopra l'altro; i bersagli si ridispongono, non si rimpiccioliscono.
+- **Tastiera**: frecce per muovere la mano, 1-2-3 per la distanza, Invio per il bivio, Backspace per annullare, Spazio per soffiare e per il colpetto.
+
+### La spinta, cioè il rischio
+L'onda parte con **100 di spinta** e la fila la consuma: una tessera giusta toglie 2, una rada toglie 7 ma copre più strada, una fitta ne restituisce 3 ma mangia le scorte. Una curva stretta (oltre 30 gradi fra due tessere) toglie 4, uno scalino di libri 8, il tappetino di feltro 1 in più per tessera. A zero la fila si ferma. Un **filo colorato** sotto le tessere mostra già mentre costruisci la spinta che resterà, da verde ad ambra a rosso. Niente sorte: il conto è esatto e un bot può cercare percorsi e misurare le soglie. Le tessere sono poche apposta: una fila tutta fitta non arriva, una tutta rada si ferma.
+
+### Bersagli e fastidi
+- **Campanella**: suona al passaggio.
+- **Mappamondo**: gira e dà 25 di spinta.
+- **Grammofono**: allunga la musica; vale di più se è toccato dopo la campanella.
+- **Ponte di dizionari**: passaggio obbligato e stretto.
+- **Gong**: la meta; chiude la sala.
+- **Topo di biblioteca**: percorre sempre lo stesso giro, segnato dalle orme. Se la fila taglia il giro, al suo passaggio il crollo comincia lì. Bisogna girarci attorno, finire prima o farlo passare sotto il ponte.
+
+### Ciclo di una partita (2-3 minuti)
+**Cinque tavoli**. Per ognuno ci sono 22 secondi per costruire, misurati dalla lampada che si abbassa, poi 5-8 secondi di crollo con le tessere d'oro da colpire, poi si passa subito al tavolo dopo: le tessere cadute scivolano da sole nel cassetto. Chi è svelto soffia prima e tiene i secondi per il punteggio.
+
+I tavoli aggiungono una cosa per volta: curve, tessere d'oro, ponte, topo, due file che devono suonare insieme. Se il gong non suona, Medusa perde uno dei **3 timbri** e si prosegue; finiti i timbri arriva l'alba, il direttore apre la porta e la partita si chiude.
+
+### Punteggio
+- Tessera caduta: 5 punti.
+- Campanella 80, mappamondo 100, grammofono 120 (200 dopo la campanella).
+- Gong: 250.
+- Tessera d'oro presa a tempo, entro 120 millisecondi: 60; ogni altra di fila 20 in più.
+- **Ultimo soffio**: gong raggiunto con meno di 10 di spinta, +150.
+- Tessera non usata: 4. Secondo avanzato: 10, contati solo se il gong suona.
+- Due file che arrivano al gong a meno di 0,3 secondi: +300.
+- Tavolo senza colpetti di ripartenza: +100.
+- Una partita discreta a Normale vale circa 3.500-4.500 punti, da confermare con il bot.
+- Record in `grancrollo-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: 30 secondi e 70 tessere per tavolo, 130 di spinta, 3 colpetti di ripartenza, niente topo, 4 timbri.
+- **Normale**: 22 secondi, 55 tessere, 100 di spinta, un colpetto di ripartenza.
+- **Difficile**: 16 secondi, 45 tessere, 90 di spinta, nessun colpetto di ripartenza, filo colorato visibile solo sulle ultime cinque tessere, topo e feltro quasi sempre, 2 timbri.
+
+Ogni tavolo pescato viene controllato dal bot prima di essere proposto: con le tessere date deve esserci almeno un percorso che arriva al gong con un margine del 15%.
+
+### Progressione e imprese
+I gong suonati aprono quattro sale: Sala di lettura, Sala delle mappe (carte stese, molti mappamondi), Osservatorio (tavolo tondo e telescopio), Archivio (passaggi stretti fra le scatole). Si sbloccano serie di tessere, solo estetiche: legno, avorio finto, dorsi di libro, tasti di pianoforte.
+
+Imprese possibili: «Silenzio!» (il primo gong), «Mille tessere» (mille cadute in totale), «Fiato corto» (gong con meno di 5 di spinta), «A quattro mani» (due file insieme sul gong), «Il topo ringrazia» (il topo passa sotto il ponte e non tocca niente).
+
+### Perché diverte
+Si costruisce con un gesto solo e poi arriva la ricompensa lunga: vedere cadere tutto è bello anche quando va storto. La velocità del dito è insieme fretta, risparmio e pericolo, e mentre tutto crolla c'è ancora da colpire l'oro a tempo. L'onda si segue con gli occhi, il filo e le stelline dicono il resto: l'audio è solo un regalo.
+
+### Direzione artistica 3D low-poly
+Tavolo visto dall'alto a 70°, quasi in pianta, così i percorsi si leggono; ai bordi, libri e lampade incorniciano senza invadere. È notte: buio verde attorno e pozze di luce calda sotto le lampade, con la luna dalla vetrata. Le tessere non sono sprite: il canvas disegna piccoli prismi con tre facce, ombra e angolo di caduta, quindi vanno in ogni direzione e costano zero nella pagina. Gli sprite servono per bersagli, arredi, mano e Medusa, che commenta da un angolo in alto.
+
+### Modelli 3D
+
+- **Medusa Silenzi, la bibliotecaria**: Alta 1,7 e sottile come un segnalibro, chioma nera #1C1A22 in riccioli a serpentina raccolti da una matita, occhiali a mezzaluna ottone #C9973F, abito verde bottiglia #1F5B45 abbottonato, colletto avorio #F4E9CF, pantofole a forma di gatto. Mezzo busto in 6 pose: dito sulle labbra, concentrata con la lingua fuori, soffia sulla tessera, si tappa le orecchie felice, esulta in silenzio a braccia alzate, disperata. Mano separata vista dall'alto con la manica verde: posa la tessera e aperta. Direttore in pigiama a righe con la lanterna, due pose, per la fine partita.
+- **Bersagli**: Oggetti visti dall'alto a 70°, 0,5-1 unità, due stati ciascuno (fermo e attivo) e bordo chiaro. Gong: disco ottone #D9A94A di 1 in cornice di mogano, col batacchio alzato e colpito. Campanella da banco lucida. Mappamondo di 0,8, mari petrolio #2F7F86 e terre ocra #C98F3E, con la sfera separata da ruotare. Grammofono con tromba a petalo bordeaux #8C2F39. Tessera d'oro come segnaposto brillante #FFD466. Timbro della biblioteca, intero e consumato.
+- **Ostacoli e topo**: Ponte fatto di due pile di dizionari bordeaux e petrolio con un'asse sopra, scalino di tre libri, tappetino di feltro verde scuro #1B4A3A, pile di volumi in tre altezze, calamaio, tazza di camomilla, scatola d'archivio in cartone #A98558, telescopio in ottone. Topo di biblioteca: 0,4, grigio caldo #A79C93, occhialini, un segnalibro rosso come sciarpa; cammina in 4 direzioni con 2 fotogrammi, sorpreso, addormentato su un libro. Orme come piccoli segni chiari.
+- **Tavoli e sale di notte**: Piani di tavolo in mogano #5A2A22 con intarsio chiaro sul bordo: rettangolare, lungo, tondo, stretto fra le scatole, ognuno con la superficie liscia e poco disegnata. Lampade da studio con cappello di vetro verde #2FA36B e stelo d'ottone, accese in tre intensità come orologio. Contorno tagliato dal bordo dello schermo: sedie, scaffali #2B1512, scala a pioli, vetrata con luna, carte geografiche. Pozza di luce calda #FFE3A1 come strato sfumato del canvas.
+
+**Palette**: «Lampada verde», notturna, raccolta e lucida: notte #0E1F1B, verde bottiglia #1F5B45, vetro verde #2FA36B, feltro #1B4A3A, mogano #5A2A22, scaffale #2B1512, ottone #D9A94A, avorio #F4E9CF, luce calda #FFE3A1, bordeaux #8C2F39, petrolio #2F7F86, nero inchiostro #1C1A22. Il giallo brillante #FFD466 è riservato alle tessere d'oro; il filo di spinta va da #5FD08A ad ambra #F2A33A a rosso #E5483F.
+
+## Le seconde cinque, già diventate giochi
+
 *Via la Tovaglia!*, *La Palla di Zia Berta*, *Etciù, Zenzero!*, *Il Dentista dei Draghi* e *Il Divano non Passa*: ormai sono tutte e cinque giochi della raccolta.
 
-![Le cinque scene nuove e i modelli](modelli-3d/anteprima-2.jpg)
+![Le seconde cinque scene e i modelli](modelli-3d/anteprima-2.jpg)
 
 - ✅ **Via la Tovaglia!** ([fatto](games/via-la-tovaglia/)): Con uno scatto del pollice sfili la tovaglia da una tavola già apparecchiata, senza far cadere niente.
 - ✅ **La Palla di Zia Berta** ([fatto](games/la-palla-di-zia-berta/)): Fai dondolare a tempo la palla d'acciaio di una gru per buttare giù vecchi edifici, senza toccare le cose da salvare.
