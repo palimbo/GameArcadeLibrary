@@ -577,6 +577,24 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Salvare e condividere la GIF, dalla Sala Giochi sul telefono.
 - [ ] Ascoltare la musica del cinema e il rumore della carta: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: Il Dentista dei Draghi
+
+- [ ] Si capisce subito che si tiene il dito giù per strofinare e lo si alza per salvarsi?
+- [ ] Lo strumento sopra il dito è comodo anche per i denti di sotto, o il pollice copre qualcosa?
+- [ ] Strofinare è piacevole? Il tartaro viene via alla velocità giusta, senza stancare il pollice?
+- [ ] I segnali si riconoscono dal muso (narici, occhi, lingua) mentre si guarda il dente, o si guarda solo il bordo colorato?
+- [ ] In verticale il fumo delle narici copre in parte gli occhi: disturba?
+- [ ] La finta (fuma una narice sola) si distingue dallo starnuto vero in tempo, a Normale e a Difficile?
+- [ ] Uscire sul filo di fumo viene voglia di provarci? A Difficile il momento buono dura solo 0,15 secondi: è troppo poco?
+- [ ] Tirare gli oggetti con la pinza: si capisce che bisogna andare piano?
+- [ ] Le carezze sul naso servono davvero, o ci si dimentica di farle?
+- [ ] Con un secondo dito appoggiato per sbaglio, alzando quello che lavora la mano esce sempre?
+- [ ] I trofei (3.000 / 12.000 / 24.000) sono giusti? Il bot bravo prende l'oro in poco più di metà delle partite a Difficile, ma ha riflessi molto regolari.
+- [ ] Il gioco resta fluido sul telefono, anche quando entra un paziente nuovo?
+- [ ] Su iPhone, con Safari, si gioca bene?
+- [ ] Girando il telefono a metà paziente si riprende senza problemi?
+- [ ] Spazzolone, starnuti, morsi e musichette vanno bene? L'audio nessuno l'ha ancora sentito.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

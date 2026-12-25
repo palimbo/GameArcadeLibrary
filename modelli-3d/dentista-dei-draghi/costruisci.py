@@ -962,6 +962,21 @@ def schiuma(seme=4, n=20, larg=0.6):
 A, B = 3.9, 2.6          # mezza larghezza e profondità dell'arcata
 ZU = 10.0                # quota della gengiva di sopra, al centro
 HZ = 0.45                # il mento sta sotto z = 0: si alza tutto di HZ all'esportazione
+# Due formati del muso: «v» è quello dei .glb e del telefono in verticale; «o» (orizzontale) ha la bocca quasi
+# doppia e gli occhi scesi ai lati delle narici. testa: mezza larghezza, quota e mezza altezza della fronte;
+# guancia: x delle guance forti e x (punte, centro) della pelle elastica; corna: spostamento di corna, orecchie e creste.
+FORMATI = {
+    "v": dict(A=3.9, ZU=10.0, testa=(4.55, 13.5, 2.55), guancia=4.0, pelle=(3.75, 4.68), occhio=(2.35, -1.55, 14.05), dorso=2.6, corna=(0.0, 0.0)),
+    "o": dict(A=7.6, ZU=7.75, testa=(8.1, 10.75, 2.0), guancia=7.5, pelle=(7.3, 8.3), occhio=(4.75, -2.3, 10.4), dorso=1.7, corna=(3.7, -3.4)),
+}
+F = FORMATI["v"]
+
+
+def formato(nome):
+    """Sceglie il formato del muso per i pezzi costruiti da qui in poi."""
+    global A, ZU, F
+    F = FORMATI[nome]
+    A, ZU = F["A"], F["ZU"]
 
 DRAGHI = {
     "verdone": dict(pelle="giada", scuro="#2F8263", ventre="ventre", muso=1.0, occhio=1.02, iride="giallo",
@@ -1028,10 +1043,18 @@ def _per_fascia(profilo_n, scelte):
 
 
 def _posto_occhio(D, sx):
-    return Vector((sx * (2.35 + 0.18 * (D["occhio"] - 1)), -1.55, 14.05 + 0.25 * (D["occhio"] - 1)))
+    x, y, z = F["occhio"]
+    return Vector((sx * (x + 0.18 * (D["occhio"] - 1)), y, z + 0.25 * (D["occhio"] - 1)))
 
 
-def _cranio(nome, D, arco):
+def _guancia_forte(nome, D, sx):
+    c = Costruttore()
+    vs, fs = ico(2, 1.0)
+    c.aggiungi(vs, fs, _toni(nome, D)[0], M=T((sx * F["guancia"] * D["muso"], 1.6, ZU + 0.2)) @ Sc(0.95, 1.9, 2.3))
+    return c
+
+
+def _cranio(nome, D, arco, guance=True):
     c = Costruttore()
     pelle, scuro, ventre = _toni(nome, D)
     geng, pal = materiale("gengiva", "gengiva", rough=0.5), materiale("palato", "#8C3158", rough=0.6)
@@ -1043,12 +1066,13 @@ def _cranio(nome, D, arco):
     c.aggiungi(vs, fs, _per_fascia(len(prof), [pal, pal, geng, geng, geng, scuro, scuro, pelle, pelle, pelle, pelle]))
     # fronte e nuca
     vs, fs = ico(2, 1.0)
-    vs = [(4.55 * pot(x, 0.9) * D["muso"], 2.3 + 3.0 * y, 13.5 + 2.55 * z) for x, y, z in vs]
+    tx, tz, th = F["testa"]
+    vs = [(tx * pot(x, 0.9) * D["muso"], 2.3 + 3.0 * y, tz + th * z) for x, y, z in vs]
     c.aggiungi(vs, fs, pelle)
     # guance forti ai lati, che nascondono la cerniera
     for sx in (-1, 1):
-        vs, fs = ico(2, 1.0)
-        c.aggiungi(vs, fs, pelle, M=T((sx * 4.0 * D["muso"], 1.6, 10.2)) @ Sc(0.95, 1.9, 2.3))
+        if guance:
+            c.unisci(_guancia_forte(nome, D, sx))
         # orbite
         p, r = _posto_occhio(D, sx), D["occhio"]
         vs, fs = ico(2, 1.0)
@@ -1058,7 +1082,7 @@ def _cranio(nome, D, arco):
         t = i / 4
         vs, fs = tornio([(-0.12, 0.8), (0.1, 0.72), (0.22, 0.0)], 4, sfasa=0.0)
         k = 0.62 - 0.1 * abs(t - 0.4)
-        y, z = -1.75 + 1.05 * t, 12.72 + 2.6 * t ** 1.5
+        y, z = -1.75 + 1.05 * t, ZU + 2.72 + F["dorso"] * t ** 1.5
         c.aggiungi(vs, fs, scuro, M=T((0, y - 0.25, z + 0.05)) @ Rx(38 + 30 * t) @ Sc(k, k * 1.2, 1))
     for sx in (-1, 1):
         for a, h in ((52, 1.75), (70, 1.45), (62, 2.25)):
@@ -1066,22 +1090,23 @@ def _cranio(nome, D, arco):
             z = ZU + h - arco * 0.5 * min(1, abs(x) / A) ** 2
             vs, fs = tornio([(-0.08, 0.3), (0.06, 0.26), (0.12, 0.0)], 6)
             c.aggiungi(vs, fs, scuro, M=T((x * 1.0, y, z)) @ Rz(sx * a * 0.8) @ Rx(90) @ Sc(0.95, 1.1, 1))
+    dx, dz = F["corna"]
     if D["corna"] == "corte":                      # Verdone: cornetti corti e orecchie a foglia
         for sx in (-1, 1):
             vs, fs = tubo([(sx * 3.0, 1.6, 15.0), (sx * 3.35, 1.4, 15.75), (sx * 3.5, 1.1, 16.4), (sx * 3.45, 0.8, 16.8)],
                           [0.55, 0.46, 0.28, 0.06], 7)
-            c.aggiungi(vs, fs, osso)
+            c.aggiungi(vs, fs, osso, M=T((sx * dx, 0, dz)))
             vs, fs = goccia(0.62, 1.9, 6)
-            c.aggiungi(vs, fs, scuro, M=T((sx * 3.75, 0.9, 13.1)) @ Ry(sx * 68) @ Sc(1, 0.35, 1))
+            c.aggiungi(vs, fs, scuro, M=T((sx * (3.75 + dx), 0.9, 13.1 + dz)) @ Ry(sx * 68) @ Sc(1, 0.35, 1))
             vs, fs = goccia(0.36, 1.35, 6)
-            c.aggiungi(vs, fs, ventre, M=T((sx * 3.95, 0.66, 13.15)) @ Ry(sx * 68) @ Sc(1, 0.3, 1))
+            c.aggiungi(vs, fs, ventre, M=T((sx * (3.95 + dx), 0.66, 13.15 + dz)) @ Ry(sx * 68) @ Sc(1, 0.3, 1))
         for i, x in enumerate((-0.9, 0.0, 0.9)):   # ciuffo di spine tonde
             vs, fs = goccia(0.38, 1.25 if i == 1 else 0.95, 5)
-            c.aggiungi(vs, fs, scuro, M=T((x, 1.2, 15.55 if i == 1 else 15.35)) @ Ry(x * 18))
+            c.aggiungi(vs, fs, scuro, M=T((x, 1.2, (15.55 if i == 1 else 15.35) + dz)) @ Ry(x * 18))
     elif D["corna"] == "ventaglio":                # Violetta: creste a ventaglio e cresta a corona
         mag = sfumature("cresta_violetta", "magenta", 0.08, seme=5)
         for sx in (-1, 1):
-            orig = Vector((sx * 3.7, 0.9, 12.6))
+            orig = Vector((sx * (3.7 + dx), 0.9, 12.6 + dz))
             raggi = [(20, 2.7), (46, 2.55), (72, 2.15), (98, 1.7), (122, 1.3)]
             punte = [orig + Vector((sx * math.sin(rad(a)), 0, math.cos(rad(a)))) * l for a, l in raggi]
             for i in range(4):
@@ -1096,46 +1121,50 @@ def _cranio(nome, D, arco):
         for i in range(5):
             x = (i - 2) * 0.75
             vs, fs = goccia(0.36, 1.75 - 0.32 * abs(i - 2), 5)
-            c.aggiungi(vs, fs, mag, M=T((x, 1.1, 15.35 - 0.08 * abs(i - 2))) @ Ry(x * 15) @ Sc(1, 0.5, 1))
+            c.aggiungi(vs, fs, mag, M=T((x, 1.1, 15.35 + dz - 0.08 * abs(i - 2))) @ Ry(x * 15) @ Sc(1, 0.5, 1))
     else:                                          # Nonno Tizzone: corna lunghe e ritorte, muschio
         mus = sfumature("muschio", "muschio", 0.09, rough=0.95, seme=6)
         for sx in (-1, 1):
             vs, fs = tubo([(sx * 2.9, 1.9, 14.9), (sx * 3.7, 1.7, 15.6), (sx * 4.55, 1.3, 15.7), (sx * 4.95, 0.7, 15.0),
                            (sx * 4.85, 0.1, 14.1), (sx * 4.5, -0.4, 13.7)], [0.68, 0.62, 0.52, 0.4, 0.26, 0.06], 7)
-            c.aggiungi(vs, fs, osso)
+            c.aggiungi(vs, fs, osso, M=T((sx * dx, 0, dz)))
         rnd = random.Random(12)
         for i in range(9):                         # ciuffo di muschio sulla fronte
             vs, fs = ico(1, rnd.uniform(0.36, 0.55))
-            c.aggiungi(vs, fs, mus, M=T(((i - 4) * 0.42, 0.7 + rnd.uniform(-0.2, 0.3), 15.95 + rnd.uniform(-0.1, 0.35) - 0.05 * abs(i - 4))))
+            c.aggiungi(vs, fs, mus, M=T(((i - 4) * 0.42, 0.7 + rnd.uniform(-0.2, 0.3), 15.95 + dz + rnd.uniform(-0.1, 0.35) - 0.05 * abs(i - 4))))
         for sx in (-1, 1):                         # baffi di muschio ai lati del naso
             for i in range(6):
                 vs, fs = ico(1, 0.5 - 0.045 * i)
-                x, y = arco_pianta(sx * (5 + 9 * i), 1.15, 1.13)
+                x, y = arco_pianta(sx * (5 + 9 * i) * (1 if A < 5 else 0.5), 1.15, 1.13)
                 z = ZU + 1.0 - 0.05 * i - arco * 0.9 * (x / A) ** 2 - (0.12 * (i - 3) if i > 3 else 0)
                 c.aggiungi(vs, fs, mus, M=T((x, y, z)) @ Rz(25 * i) @ Sc(1.2, 0.8, 0.85))
     return c
 
 
-def _mandibola(nome, D, z0, arco, arco_sopra):
+def _mandibola(nome, D, z0, arco, arco_sopra, mento=True, guance=(-1, 1)):
+    """mento e guance (la pelle elastica) si possono chiedere da soli: negli sprite sono pezzi diversi."""
     c = Costruttore()
     pelle, scuro, ventre = _toni(nome, D)
     geng, pal = materiale("gengiva", "gengiva", rough=0.5), materiale("palato", "#8C3158", rough=0.6)
     prof = [(0.05, 0.2, -0.9), (0.55, 0.6, -0.6), (0.84, 1, -0.1), (0.88, 1, 0.12), (1.0, 1, 0.14), (1.1, 1, -0.1),
             (1.12, 0.95, -0.5), (1.08, 0.75, -1.05), (0.98, 0.5, -1.7), (0.78, 0.3, -2.3), (0.45, 0.1, -2.65), (0.05, 0, -2.75)]
     vs, fs = _labbro(D, prof, z0, -arco)
-    c.aggiungi(vs, fs, _per_fascia(len(prof), [pal, pal, geng, geng, geng, scuro, scuro, pelle, ventre, ventre, ventre]))
+    if mento:
+        c.aggiungi(vs, fs, _per_fascia(len(prof), [pal, pal, geng, geng, geng, scuro, scuro, pelle, ventre, ventre, ventre]))
     # guance: la pelle elastica fra i due angoli della bocca
     zb, zt = z0 + arco * 1.0, ZU - arco_sopra * 1.0
-    for sx in (-1, 1):
+    for sx in guance:
         anelli = []
         for i in range(7):
             t = i / 6
             z = (zb - 1.35) + (zt + 1.35 - zb + 1.35) * t
             gonf = math.sin(math.pi * t) ** 0.6          # le punte rientrano sotto le labbra
-            cx, rx, ry = 3.75 * D["muso"] + (4.68 - 3.75 * D["muso"]) * gonf, 0.2 + 0.34 * gonf, 0.7 + 0.65 * gonf
+            cx, rx, ry = F["pelle"][0] * D["muso"] + (F["pelle"][1] - F["pelle"][0] * D["muso"]) * gonf, 0.2 + 0.34 * gonf, 0.7 + 0.65 * gonf
             anelli.append([(sx * (cx + rx * math.cos(2 * math.pi * k / 8)), 1.35 + ry * math.sin(2 * math.pi * k / 8), z) for k in range(8)])
         vs, fs = raddrizza(*loft(anelli, tappo_inizio=True, tappo_fine=True))
         c.aggiungi(vs, fs, pelle)
+    if not mento:
+        return c
     # tre placche sul mento
     for x in (-1.3, 0, 1.3):
         vs, fs = tornio([(-0.1, 0.42), (0.06, 0.36), (0.12, 0.0)], 6)
@@ -1143,8 +1172,9 @@ def _mandibola(nome, D, z0, arco, arco_sopra):
     if D["corna"] == "lunghe":                     # barba di muschio
         mus = sfumature("muschio", "muschio", 0.09, rough=0.95, seme=6)
         rnd = random.Random(21)
-        for i in range(17):
-            u = (i / 16) * 2 - 1
+        n = round(17 * (A / 3.9) ** 0.8)
+        for i in range(n):
+            u = (i / (n - 1)) * 2 - 1
             x, y = arco_pianta(u * 58, 1.05, 1.08)
             vs, fs = goccia(rnd.uniform(0.42, 0.58), rnd.uniform(1.3, 1.9) * (1.15 - 0.45 * abs(u)), 5)
             c.aggiungi(vs, fs, mus, M=T((x, y + 0.02, z0 - 0.95 + arco * 0.75 * (x / A) ** 2 - 0.35 * (i % 2))) @ Ry(180 - u * 14))
@@ -1609,8 +1639,190 @@ def guanto_di_ferro():
     return c.contorna(SPESS)
 
 
+def _fascia(c, z, r, h, mat, y=1.0, seg=12):
+    """Cerchio pieno di metallo attorno a un corpo tondo."""
+    vs, fs = cilindro(seg, r, None, h)
+    c.aggiungi(vs, fs, mat, M=T((0, 0, z)) @ Sc(1, y, 1), contorno=False)
+
+
+def botte():
+    c = Costruttore()
+    toni = sfumature("doghe", "#A56A3E", 0.12, rough=0.8, seme=3)
+    fer = materiale("elmo_scuro", "#6F8496", rough=0.4, metal=0.35)
+    c.aggiungi(*tornio([(0.0, 0.0), (0.0, 0.36), (0.3, 0.46), (0.6, 0.5), (0.9, 0.46), (1.2, 0.36), (1.2, 0.0)], 12), toni)
+    for z, r in ((0.16, 0.44), (0.42, 0.5), (0.78, 0.5), (1.04, 0.44)):
+        _fascia(c, z, r, 0.08, fer)
+    c.aggiungi(*cilindro(8, 0.09, None, 0.12), materiale("legno_scuro", "#6A4028", rough=0.8), M=T((0, -0.5, 0.6)) @ Rx(90))
+    return c.contorna(SPESS)
+
+
+def lanterna():
+    c = Costruttore()
+    ott = materiale("ottone", "ottone", rough=0.35, metal=0.3)
+    luce_m, fiam = materiale("vetro_lanterna", "#FFF0B8", rough=0.3, emis=0.7), materiale("cera", "oro", rough=0.4, emis=0.8)
+    c.aggiungi(*tornio([(0.0, 0.0), (0.0, 0.36), (0.12, 0.34), (0.12, 0.0)], 8), ott)
+    c.aggiungi(*tornio([(0.12, 0.0), (0.12, 0.25), (0.75, 0.25), (0.75, 0.0)], 8), luce_m, contorno=False)
+    c.aggiungi(*goccia(0.09, 0.34, 6), fiam, M=T((0, -0.24, 0.2)), contorno=False)
+    for k in range(6):
+        a = 2 * math.pi * (k + 0.5) / 6
+        p = Vector((0.29 * math.cos(a), 0.29 * math.sin(a), 0.1))
+        c.aggiungi(*asta(p, p + Vector((0, 0, 0.67)), 0.035, 5), ott)
+    c.aggiungi(*tornio([(0.75, 0.0), (0.75, 0.37), (0.98, 0.13), (1.04, 0.0)], 8), ott)
+    c.aggiungi(*tubo([(0.17 * math.cos(rad(a)), 0, 1.12 + 0.16 * math.sin(rad(a))) for a in range(-50, 231, 40)], 0.035, 5), ott)
+    return c.contorna(SPESS)
+
+
+def _anello(c, mat, x, z, r1, r2, d, seg=12):
+    v, f = [], []
+    for k in range(seg):
+        a = 2 * math.pi * k / seg
+        for r, y in ((r1, -d / 2), (r2, -d / 2), (r2, d / 2), (r1, d / 2)):
+            v.append((x + r * math.cos(a), y, z + r * math.sin(a)))
+    for k in range(seg):
+        o, q = 4 * k, 4 * ((k + 1) % seg)
+        for j in range(4):
+            f.append([o + j, o + (j + 1) % 4, q + (j + 1) % 4, q + j])
+    c.aggiungi(*raddrizza(v, f), mat)
+
+
+def chiave():
+    """La chiave del portone di un castello: anello in alto, ingegno in basso."""
+    c = Costruttore()
+    oro_, sc = materiale("ottone", "ottone", rough=0.35, metal=0.3), materiale("ottone_scuro", "#B07F33", rough=0.4, metal=0.3)
+    _anello(c, oro_, 0, 1.18, 0.16, 0.34, 0.14)
+    c.aggiungi(*asta((0, 0, 0.0), (0, 0, 0.9), 0.085, 8), oro_)
+    for z, l in ((0.12, 0.34), (0.36, 0.26)):
+        c.aggiungi(*scatola(l, 0.13, 0.15), oro_, M=T((l / 2, 0, z)))
+    _fascia(c, 0.82, 0.14, 0.09, sc, seg=8)
+    return c.contorna(SPESS)
+
+
+def teiera():
+    c = Costruttore()
+    sm, or_ = materiale("teiera", "acqua", rough=0.35), materiale("oro_teiera", "oro", rough=0.35, metal=0.2)
+    bia = materiale("teiera_b", "avorio", rough=0.4)
+    c.aggiungi(*tornio([(0.0, 0.0), (0.0, 0.28), (0.12, 0.42), (0.38, 0.5), (0.62, 0.4), (0.74, 0.24), (0.74, 0.0)], 12), sm)
+    c.aggiungi(*tornio([(0.74, 0.0), (0.74, 0.27), (0.84, 0.18), (0.88, 0.0)], 10), or_)
+    c.aggiungi(*ico(1, 0.08), or_, M=T((0, 0, 0.94)))
+    c.aggiungi(*tubo([(0.4, 0, 0.3), (0.62, 0, 0.42), (0.7, 0, 0.62), (0.82, 0, 0.76)], [0.14, 0.1, 0.075, 0.07], 7), sm)
+    c.aggiungi(*tubo([(-0.38, 0, 0.6), (-0.62, 0, 0.66), (-0.74, 0, 0.46), (-0.62, 0, 0.24), (-0.42, 0, 0.2)], 0.05, 6), or_)
+    for x in (-0.24, 0.0, 0.24):
+        c.aggiungi(*ico(1, 0.075), bia, M=T((x, -0.46 + 0.25 * abs(x), 0.4)) @ Sc(1, 0.4, 1), contorno=False)
+    return c.contorna(SPESS)
+
+
+def sgabello():
+    c = Costruttore()
+    l1, l2, cu = materiale("legno", "legno", rough=0.8), materiale("legno_scuro", "#6A4028", rough=0.8), materiale("cuscino_rosso", "rosso", rough=0.8)
+    for sx in (-1, 1):
+        for y in (-0.2, 0.22):
+            c.aggiungi(*asta((sx * 0.42, y * 1.3, 0.0), (sx * 0.28, y, 0.8), 0.06, 6), l1)
+    c.aggiungi(*asta((-0.38, -0.24, 0.3), (0.38, -0.24, 0.3), 0.045, 5), l2)
+    c.aggiungi(*tornio([(0.8, 0.0), (0.8, 0.46), (0.92, 0.46), (0.92, 0.0)], 12), l1, M=Sc(1, 0.8, 1))
+    c.aggiungi(*tornio([(0.92, 0.0), (0.92, 0.42), (1.04, 0.36), (1.08, 0.0)], 12), cu, M=Sc(1, 0.8, 1))
+    return c.contorna(SPESS)
+
+
+def ancora():
+    c = Costruttore()
+    fer, oro_ = materiale("elmo_scuro", "#6F8496", rough=0.4, metal=0.35), materiale("ottone", "ottone", rough=0.35, metal=0.3)
+    c.aggiungi(*asta((0, 0, 0.12), (0, 0, 1.12), 0.09, 7), fer)
+    giro = [(0.55 * math.cos(rad(a)), 0, 0.62 + 0.55 * math.sin(rad(a))) for a in range(190, 351, 20)]
+    c.aggiungi(*tubo(giro, [0.06, 0.08, 0.1, 0.11, 0.12, 0.11, 0.1, 0.08, 0.06], 6), fer)
+    for sx in (-1, 1):
+        c.aggiungi(*prisma([(sx * x, z) for x, z in ((0.72, 0.42), (0.36, 0.5), (0.58, 0.82))][::sx], 0.12), fer)
+    c.aggiungi(*asta((-0.36, 0, 0.98), (0.36, 0, 0.98), 0.065, 6), oro_)
+    _anello(c, oro_, 0, 1.27, 0.09, 0.18, 0.09, 10)
+    return c.contorna(SPESS)
+
+
+def liuto():
+    c = Costruttore()
+    cassa, tavola = materiale("legno", "legno", rough=0.6), materiale("tavola", "#E0AE6A", rough=0.6)
+    scuro, corda = materiale("legno_scuro", "#6A4028", rough=0.8), materiale("corda", "avorio", rough=0.6)
+    c.aggiungi(*tornio([(0.0, 0.0), (0.05, 0.24), (0.3, 0.42), (0.55, 0.34), (0.8, 0.14), (0.86, 0.0)], 12), cassa, M=Sc(1, 0.55, 1))
+    vs, fs = tornio([(0.05, 0.0), (0.09, 0.2), (0.3, 0.35), (0.54, 0.28), (0.76, 0.11), (0.8, 0.0)], 12)
+    c.aggiungi(vs, fs, tavola, M=T((0, -0.17, 0)) @ Sc(1, 0.24, 1), contorno=False)
+    c.aggiungi(*cilindro(10, 0.105, None, 0.03), scuro, M=T((0, -0.255, 0.42)) @ Rx(90), contorno=False)
+    c.aggiungi(*scatola(0.13, 0.12, 0.66), scuro, M=T((0, -0.1, 1.05)))
+    c.aggiungi(*scatola(0.2, 0.12, 0.2), cassa, M=T((0, -0.06, 1.42)) @ Rx(-18))
+    c.aggiungi(*scatola(0.22, 0.04, 0.04), scuro, M=T((0, -0.25, 0.18)), contorno=False)
+    for x in (-0.036, 0.036):
+        c.aggiungi(*scatola(0.018, 0.02, 1.2), corda, M=T((x, -0.27, 0.78)) @ Rx(-4), contorno=False)
+    return c.contorna(SPESS)
+
+
+def libro():
+    """Un librone di ricette, chiuso, col segnalibro."""
+    c = Costruttore()
+    cop, pag = materiale("copertina", "viola", rough=0.7), materiale("carta", "avorio", rough=0.9)
+    ott, seg = materiale("ottone", "ottone", rough=0.35, metal=0.3), materiale("segnalibro", "rosso", rough=0.7)
+    c.aggiungi(*scatola(0.86, 0.34, 1.08), pag, M=T((0.03, 0, 0.58)))
+    for y in (-0.19, 0.19):
+        c.aggiungi(*scatola(0.96, 0.06, 1.16), cop, M=T((0, y, 0.58)))
+    c.aggiungi(*scatola(0.1, 0.4, 1.16), cop, M=T((-0.46, 0, 0.58)))
+    for x in (-0.36, 0.4):
+        for z in (0.1, 1.06):
+            c.aggiungi(*scatola(0.17, 0.03, 0.17), ott, M=T((x, -0.23, z)), contorno=False)
+    c.aggiungi(*_stella_piatta(5, 0.24, 0.11, 0.04), ott, M=T((0.02, -0.24, 0.6)), contorno=False)
+    c.aggiungi(*scatola(0.12, 0.03, 0.34), seg, M=T((0.24, -0.02, 1.22)))
+    return c.contorna(SPESS)
+
+
+def sveglia():
+    c = Costruttore()
+    corpo_m, qua = materiale("sveglia", "rosso", rough=0.4), materiale("quadrante", "avorio", rough=0.5)
+    ott, nero = materiale("ottone", "ottone", rough=0.35, metal=0.3), materiale("nero_morbido", "ombra", rough=0.7)
+    c.aggiungi(*cilindro(14, 0.46, None, 0.32), corpo_m, M=T((0, 0, 0.56)) @ Rx(90))
+    c.aggiungi(*cilindro(14, 0.36, None, 0.04), qua, M=T((0, -0.17, 0.56)) @ Rx(90), contorno=False)
+    for a, l, w in ((0, 0.26, 0.045), (110, 0.19, 0.055)):
+        c.aggiungi(*scatola(w, 0.03, l), nero, M=T((0, -0.2, 0.56)) @ Ry(a) @ T((0, 0, l / 2)), contorno=False)
+    for k in range(4):
+        c.aggiungi(*ico(0, 0.035), nero, M=T((0, -0.2, 0.56)) @ Ry(90 * k) @ T((0, 0, 0.3)), contorno=False)
+    for sx in (-1, 1):
+        c.aggiungi(*tornio([(0.0, 0.0), (0.0, 0.2), (0.1, 0.17), (0.17, 0.0)], 8), ott, M=T((sx * 0.27, 0, 0.98)) @ Ry(sx * 32))
+        c.aggiungi(*asta((sx * 0.24, 0, 0.22), (sx * 0.36, 0, 0.0), 0.055, 6), ott)
+    c.aggiungi(*tubo([(-0.1, 0, 1.14), (-0.07, 0, 1.28), (0.07, 0, 1.28), (0.1, 0, 1.14)], 0.035, 5), ott)
+    return c.contorna(SPESS)
+
+
+def corno():
+    """Corno da richiamo, con la bocca in ottone e la cinghia."""
+    c = Costruttore()
+    oss, ott = materiale("corno_chiaro", "#E9DDB8", rough=0.5), materiale("ottone", "ottone", rough=0.35, metal=0.3)
+    nero, cu = materiale("nero_morbido", "ombra", rough=0.7), materiale("cuoio", "cuoio", rough=0.7)
+    per = [(-0.62, 0, 0.95), (-0.5, 0, 0.58), (-0.24, 0, 0.32), (0.1, 0, 0.3), (0.38, 0, 0.5), (0.52, 0, 0.8)]
+    c.aggiungi(*tubo(per, [0.05, 0.09, 0.14, 0.2, 0.27, 0.34], 9), oss)
+    d = (Vector(per[5]) - Vector(per[4])).normalized()
+    M = T(Vector(per[5])) @ verso(d)
+    c.aggiungi(*tornio([(-0.06, 0.0), (-0.06, 0.37), (0.07, 0.4), (0.07, 0.0)], 10), ott, M=M)
+    c.aggiungi(*cilindro(10, 0.3, None, 0.03), nero, M=M @ T((0, 0, 0.07)), contorno=False)
+    c.aggiungi(*ico(1, 0.085), ott, M=T((-0.63, 0, 1.0)))
+    c.aggiungi(*tubo([(-0.42, -0.08, 0.5), (-0.2, -0.1, 0.12), (0.12, -0.12, 0.06), (0.3, -0.16, 0.34)], 0.032, 5), cu)
+    return c.contorna(SPESS)
+
+
+def lisca():
+    """L'avanzo della cena: una lisca di pesce, testa in su."""
+    c = Costruttore()
+    o1, o2, nero = materiale("osso", "#EFE6CC", rough=0.6), materiale("squama", "#7FA8C9", rough=0.5), materiale("nero_morbido", "ombra", rough=0.7)
+    c.aggiungi(*asta((0, 0, 0.2), (0, 0, 1.05), 0.05, 6), o1)
+    for i, l in enumerate((0.2, 0.3, 0.36, 0.38)):
+        z = 0.38 + 0.18 * i
+        c.aggiungi(*tubo([(-l, 0, z - 0.1), (0, 0, z), (l, 0, z - 0.1)], [0.02, 0.045, 0.02], 5), o1)
+    c.aggiungi(*prisma([(0, 0.34), (-0.32, 0.0), (0, 0.1), (0.32, 0.0)], 0.1), o2)
+    c.aggiungi(*tornio([(0.98, 0.0), (1.02, 0.28), (1.2, 0.3), (1.42, 0.15), (1.5, 0.0)], 9), o2, M=Sc(1, 0.6, 1))
+    for sx in (-1, 1):
+        c.aggiungi(*cilindro(8, 0.075, None, 0.05), o1, M=T((sx * 0.13, -0.17, 1.2)) @ Rx(90), contorno=False)
+        c.aggiungi(*scatola(0.1, 0.03, 0.028), nero, M=T((sx * 0.13, -0.2, 1.2)) @ Ry(45), contorno=False)
+        c.aggiungi(*scatola(0.1, 0.03, 0.028), nero, M=T((sx * 0.13, -0.2, 1.2)) @ Ry(-45), contorno=False)
+    return c.contorna(SPESS)
+
+
 OGGETTI = {"elmo": elmo, "scudo": scudo, "ruota": ruota_carro, "stivale": stivale, "alberello": alberello,
-           "campana": campana, "ombrello": ombrello, "corazza": corazza, "guanto-di-ferro": guanto_di_ferro}
+           "campana": campana, "ombrello": ombrello, "corazza": corazza, "guanto-di-ferro": guanto_di_ferro,
+           "botte": botte, "lanterna": lanterna, "chiave": chiave, "teiera": teiera, "sgabello": sgabello, "ancora": ancora,
+           "liuto": liuto, "libro": libro, "sveglia": sveglia, "corno": corno, "lisca": lisca}
 # Pose degli oggetti: matrice rispetto al punto della gengiva fra i due denti (incastrato), o alla base
 POSE_OGGETTI = {
     "incastrato": T((0, -0.1, -0.5)) @ Rx(-6) @ Ry(16),     # metà sotto il filo della gengiva
@@ -1986,7 +2198,8 @@ def render_modelli():
          + [(strumento("pinza", 0.0), 0.56), (dottoressa_al_lavoro(gradi=25), 0.62)]),
         (1.7, [(dente(t, v), 0.72) for t in ("incisivo", "canino", "molare") for v in ("lucido", "tartaro", "oro")]
          + [(dente("molare", "tartaro", pulito=lambda p: p.x < 0.05), 0.72), (dente_giudizio(), 0.66), (schiuma(), 0.8)]),
-        (1.65, [(f(), 0.84) for f in OGGETTI.values()] + [(incastrato("elmo"), 0.62)]),
+        (1.65, [(f(), 0.84) for f in list(OGGETTI.values())[:9]] + [(incastrato("elmo"), 0.62)]),
+        (1.65, [(f(), 0.84) for f in list(OGGETTI.values())[9:]]),
         (1.35, [(fumo(i), 0.42) for i in range(6)] + [(fiammata(i), 0.21) for i in range(8)]
          + [(vapore(), 0.45), (stella_luccichio(), 0.62), (lampo_sorriso(), 0.3)]),
         (2.05, [(cornice_roccia(), 0.068), (poltrona(), 0.5), (lampada(), 0.52), (catino(), 0.52), (cristalli("acqua"), 0.75),
