@@ -94,7 +94,6 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - **Il Treno in Quattro Quarti**: scambi, bielle e fischio suonano insieme: ogni comando della locomotiva è uno strumento, e il viaggio diventa la canzone.
 
 ### 📚 Impara giocando
-- **La Baita al Buio**: pile, fili, lampadine e interruttori per riportare la luce in una baita. Provi i circuiti in serie e in parallelo, e se sbagli vedi dove la corrente si ferma.
 - **Il Metro del Falegname**: misuri, tagli e monti mobili veri. Decimali, perimetri e aree servono a non buttare le assi, e un taglio corto si vede subito: il cassetto non chiude.
 - **Leve e Carrucole**: in un porticciolo c'è da sollevare di tutto con la forza di una sola persona. Sposti il fulcro, aggiungi una carrucola, e scopri che si fa meno fatica ma si tira più corda.
 - **Il Viaggio di un Boccone**: segui un pezzo di pane dalla bocca all'intestino e fai lavorare tu ogni organo. Alla fine si vede dove finisce l'energia di una merenda.
@@ -207,3 +206,4 @@ Le dieci idee per la scheda Telefonino con i modelli 3D fatti in Blender sono di
 - *Parole in Valigia* (Impara giocando e Parole, un viaggio in inglese in dodici tappe)
 - *I Pianeti in Cortile* (Impara giocando e Simulazione, il sistema solare in scala con semi e passi)
 - *Il Gomitolo* (Piattaforme e Rompicapo, il filo che usi diventa ponte e liana ma ti rimpicciolisce)
+- *La Baita al Buio* (Impara giocando e Rompicapo, circuiti veri con pile, fili e lampadine)

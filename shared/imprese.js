@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "baita-best-": [   // la-baita-al-buio
+      { id: "nemmeno-un-filo", name: "Nemmeno un filo sprecato", desc: "in una partita a Normale o Difficile finisci cinque lavori al primo colpo, senza aiuti e senza usare un filo in più del necessario" },
+      { id: "naso-fino", name: "Naso fino", desc: "in una partita a Difficile trova al primo colpo e senza aiuti tutti e due i guasti della notte" },
+      { id: "baita-in-festa", name: "La baita in festa", desc: "nel Banco libero tieni accese insieme sei lampadine piccole, tutte a luce piena e senza corto circuito" },
+    ],
     "gomitolo-best-": [   // il-gomitolo
       { id: "trapezista", name: "Trapezista", desc: "aggancia il filo tre volte di fila senza mai toccare terra" },
       { id: "bottoniera", name: "La bottoniera", desc: "trova tutti e tre i bottoni in sei livelli dello stesso viaggio" },

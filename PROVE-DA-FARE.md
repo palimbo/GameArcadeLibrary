@@ -704,6 +704,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Un viaggio di dodici tappe dura 6–12 minuti?
 - [ ] Gli ascensori dell'orto e della soffitta fanno scatti strani?
 
+## Gioco nuovo: La Baita al Buio
+
+- [ ] I fili si tendono bene col dito da un morsetto all'altro? Si sposta mai un pezzo per sbaglio?
+- [ ] Quando un circuito non va, si capisce dal disegno dove si ferma la corrente?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] La lampadina di prova si capisce, nei lavori col guasto nascosto?
+- [ ] Una notte di dieci lavori dura 5–8 minuti?
+- [ ] Sul telefono è fluido? La stanza che si illumina si vede bene?
+- [ ] Nel Banco libero, mettendo due pile affiancate, si apre la scheda «Pile affiancate» del taccuino?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
