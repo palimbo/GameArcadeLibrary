@@ -586,6 +586,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Salvare un telo come immagine dalla Sala Giochi sul telefono.
 - [ ] Ascoltare i suoni di pedale, navetta e pettine: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: Burraco
+
+- [ ] Sul telefono con tante carte in mano: si leggono e si toccano bene, anche in orizzontale?
+- [ ] La mano guidata basta a chi non ha mai giocato? Provarla con una persona vera.
+- [ ] Le regole sono quelle che si usano a casa? In particolare pozzetto, chiusura e una sola combinazione per valore.
+- [ ] Una partita di tre smazzate dura 9-13 minuti?
+- [ ] Gli avversari a Difficile sono all'altezza, e il compagno aiuta davvero?
+- [ ] Ascoltare i suoni delle carte: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

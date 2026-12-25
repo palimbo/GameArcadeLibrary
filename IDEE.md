@@ -38,7 +38,6 @@ Due idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - **La Bottega delle Maschere**: cartapesta, colori, piume e nastri per il carnevale. Poi la maschera sfila in piazza.
 
 ### 🃏 Carte e 🎲 Giochi da tavolo
-- **Burraco**: a coppie contro il computer, con pozzetto, pinelle e la prova guidata per chi non l'ha mai giocato.
 - **Scopone Scientifico**: la scopa in quattro a coppie, tutte le carte in mano, dove conta ricordarsi che cosa è uscito.
 - **Chiudi la Scatola**: due dadi e nove sportelli numerati da abbassare. Una partita dura due minuti.
 
@@ -109,3 +108,4 @@ Due idee nuove per la scheda Telefonino, già con i modelli 3D fatti in Blender,
 - *Il Diario Strappato* (Storie e Rompicapo, pagine staccate da rimettere in ordine, e la storia cambia a seconda di dove le metti)
 - *Il Cinema di Carta* (Crea e Relax, pochi fogli disegnati o ritagliati che si sfogliano col pollice e diventano un cartone animato)
 - *Il Telaio* (Crea e disegna, Relax)
+- *Burraco* (Carte, Giochi da tavolo)

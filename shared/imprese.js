@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "burraco-best-": [   // burraco
+      { id: "al-volo", name: "Al volo", desc: "prendi tu il pozzetto al volo, calando tutte le carte senza scartare" },
+      { id: "pulito", name: "Mani pulite", desc: "porti tu un gioco a burraco pulito, senza matte" },
+      { id: "a-secco", name: "Restano a secco", desc: "chiudi tu la smazzata prima che gli avversari prendano il pozzetto" },
+    ],
     "iltelaio-best-": [   // il-telaio
       { id: "primo", name: "Al primo colpo", desc: "a Normale o a Difficile, consegna un tessuto perfetto senza disfare niente e senza aiuti (le riparazioni non contano)" },
       { id: "gallina", name: "Zampa di gallina", desc: "fai nascere il pied-de-poule sul telaio libero" },
