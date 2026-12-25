@@ -667,6 +667,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] I palloncini dei numeri col meno sono chiari?
 - [ ] Ascoltare l'ottone, i sacchetti e la campanella: nessuno li ha ancora sentiti davvero.
 
+## Gioco nuovo: Il Resto Giusto
+
+- [ ] Un bambino di 7-8 anni, a Facile, riesce a fare il resto da solo dopo la prova guidata?
+- [ ] La scala del resto si capisce? E chiedere gli spiccioli?
+- [ ] Le monete si toccano bene col dito, in verticale?
+- [ ] Una giornata di dieci clienti dura 4-7 minuti?
+- [ ] A Difficile, chi segue sempre gli aiuti prende il bronzo troppo facilmente?
+- [ ] Ascoltare monete, cassetto e campanella: nessuno li ha ancora sentiti davvero.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

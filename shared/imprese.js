@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "resto-best-": [   // il-resto-giusto
+      { id: "mano-leggera", name: "Mano leggera", desc: "in una giornata a Normale o Difficile rendi tutti i resti al primo colpo e col minor numero di pezzi possibile" },
+      { id: "tondo-tondo", name: "Fa cifra tonda", desc: "in una giornata a Normale o Difficile, per due volte, chiedi gli spiccioli giusti e rendi il resto con un pezzo solo" },
+      { id: "ci-si-arrangia", name: "Ci si arrangia", desc: "a Normale o Difficile, quando i pezzi più comodi sono finiti, rendi al primo colpo e senza aiuti il resto col minor numero di pezzi possibile, almeno due in più di quelli che basterebbero a cassetto pieno" },
+    ],
     "divano-best-": [   // il-divano-non-passa
       { id: "comenuovo", name: "Come nuovo", desc: "finisci tre piani senza un graffio nella stessa partita" },
       { id: "permesso", name: "Permesso, signora Pina", desc: "prendi tutte e due le scorciatoie in una partita (a Normale o Difficile)" },
