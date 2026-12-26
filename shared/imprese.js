@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "scavo-best-": [   // lo-scavo
+      { id: "dal-basso-in-alto", name: "Dal basso in alto", desc: "in una campagna a Difficile metti in ordine un campo di almeno sette unità senza errori e senza aiuti" },
+      { id: "mano-ferma", name: "Mano ferma", desc: "in una campagna a Normale o Difficile ricalca il bordo di un taglio senza mai uscire dalla linea e senza aiuti" },
+      { id: "vetrina-piena", name: "La vetrina piena", desc: "porta al museo trenta reperti diversi" },
+    ],
     "pneumatica-best-": [   // posta-pneumatica
       { id: "tutto-al-contrario", name: "Tutto al contrario", desc: "con una sola spinta fai arrivare tutte le capsule, almeno due, e nessuna alla persona giusta" },
       { id: "cinque-soffi", name: "Cinque soffi, cinque consegne", desc: "in un turno a Normale o Difficile consegna cinque palazzi di fila alla prima spinta e senza aiuti" },

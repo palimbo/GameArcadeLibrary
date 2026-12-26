@@ -100,7 +100,6 @@ Per la scheda Telefonino restano due idee nuove, con i modelli 3D già fatti in 
 - **Il Piastrellista**: bagni, cortili e fontane da coprire senza sprecare. Aree, perimetri e angoli si imparano tagliando le mattonelle: con gli esagoni il pavimento si chiude, coi pentagoni no, e si vede perché.
 - **La Goccia che Torna**: segui una goccia dal mare alla nuvola, dalla neve alla falda, fino al rubinetto. Scaldi, raffreddi e scegli la strada, e ogni giro del ciclo dell'acqua è diverso.
 - **Lo Stagno in Equilibrio**: alghe, girini, libellule, aironi. Aggiungi o togli un abitante e guardi che cosa succede a tutti gli altri, anche a quelli che non c'entravano niente.
-- **Lo Scavo**: un campo, quattro picchetti e tanti strati. Più scendi più vai indietro nel tempo, tranne dove qualcuno ha scavato prima di te. Disegni, dati e ricostruisci chi ci abitava.
 - **La Meteorologa del Paese**: barometro, banderuola e nuvole. Fai la previsione in percentuale, il paese decide se stendere il bucato, e alla lunga si vede se il tuo «70 per cento» voleva dire davvero 70.
 
 ### 🥊 Picchiaduro
@@ -240,3 +239,4 @@ Per la scheda Telefonino restano due idee nuove, con i modelli 3D già fatti in 
 - *La Virgola del Re* (Impara giocando e Parole, metti i segni al proclama e il paese obbedisce alla lettera)
 - *Il Film al Rovescio* (Rompicapo, rimanda indietro la pellicola fino all'inizio della scena)
 - *Posta Pneumatica* (Rompicapo, prepara valvole e scambi e con un soffio solo manda ogni lettera al suo piano)
+- *Lo Scavo* (Impara giocando e Rompicapo, scava gli strati, mettili in ordine e scopri chi ci abitava)
