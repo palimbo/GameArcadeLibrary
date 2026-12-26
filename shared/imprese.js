@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "codamucca-best-": [   // coda-di-mucca
+      { id: "cinque", name: "Cinque in un colpo", desc: "scaccia una nuvola di zanzare intera con un colpo solo" },
+      { id: "fruste", name: "Domatrice di fruste", desc: "fai dieci schiocchi a segno di fila" },
+      { id: "cappello", name: "Giù il cappello", desc: "fai volare il cappello di Firmino" },
+    ],
     "saltacorda-best-": [   // la-corda-la-giri-tu
       { id: "cena", name: "È pronto!", desc: "arriva alla fine della cena senza consumare nemmeno un groviglio" },
       { id: "doppia", name: "Doppia sotto la rana", desc: "fai tre doppi giri in una partita, sotto le ombre d'oro" },

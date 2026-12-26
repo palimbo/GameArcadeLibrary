@@ -851,6 +851,33 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Ci sono scene in cui un altro ordine ti sembrava giusto e il gioco non l'ha accettato?
 - [ ] Rumori e musichetta della moviola sono piacevoli?
 
+## Gioco nuovo: Coda di Mucca
+
+- [ ] Muovere la coda è un piacere anche senza mosche? Il ritardo del ciuffo si capisce subito?
+- [ ] La coda segue il dito senza ritardo in più, e arriva in fondo da tutte e due le parti senza che il dito esca dallo schermo?
+- [ ] Lo schiocco (tirare e tornare indietro di colpo) riesce col pollice vero? Dopo quante prove? Il tempo che rallenta nella lezione aiuta o confonde? La seconda mosca d'oro, a velocità vera, basta per imparare il tempo giusto? «Troppo tardi!» si capisce?
+- [ ] Ogni tanto parte uno schiocco senza volerlo, o non parte quando sembrava giusto?
+- [ ] Si capisce che conviene aspettare la fila? E che i trattini in testa vogliono dire «ti ha vista»?
+- [ ] Il colpo fino in fondo per le mosche posate viene naturale, o si continua a menare la coda in alto?
+- [ ] Il contorno bianco di Firmino, gatto, giurati, farfalle e lucciole si nota in tempo?
+- [ ] La pazienza si legge guardando Marchesa, o serve tenere d'occhio la barra?
+- [ ] In verticale la bolla sul bordo, quando il ciuffo esce dallo schermo, aiuta a preparare il colpo di ritorno?
+- [ ] Gli insetti arrivano al ritmo giusto, o ci sono ancora attese vuote (o troppa folla)?
+- [ ] La coda che si stanca sembra giusta o una punizione?
+- [ ] Il pollice in basso copre qualcosa che serve vedere? Dopo due minuti è stanco?
+- [ ] In orizzontale il pollice destro sta comodo? Va bene anche per i mancini? Il cartello copre Firmino o il giurato quando servono?
+- [ ] Una partita dura poco meno di 2 minuti: è la durata giusta?
+- [ ] I trofei (6.500 / 9.500 / 13.000) sono giusti? I bot sbagliano sempre allo stesso modo, una persona impara e si distrae.
+- [ ] A Difficile, con due soli secchi rovesciati, finisce troppo presto?
+- [ ] Nel Prato e di Notte si fanno meno punti: si accetta volentieri, o viene voglia di tornare nella Stalla?
+- [ ] L'impresa *Domatrice di fruste* (dieci schiocchi di fila) è alla portata di una persona? E *Cinque in un colpo* è troppo facile?
+- [ ] I 320 litri per aprire la Notte (almeno 8 partite) sono troppi?
+- [ ] Il gioco resta fluido anche su un telefono non recente? La nitidezza che cala da sola si nota?
+- [ ] Su iPhone, con Safari, trascinare vicino al bordo fa tornare indietro la pagina? E girando il telefono a metà di un colpo?
+- [ ] La vibrazione è piacevole o troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Schiocco, fruscio, ronzii e muggiti vanno bene? I ronzii danno fastidio alla lunga? L'audio nessuno l'ha ancora sentito.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
