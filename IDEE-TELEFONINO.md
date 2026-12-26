@@ -1,12 +1,12 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Quindici giochi per la scheda Telefonino, quattordici già fatti e uno da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Quindici giochi per la scheda Telefonino, tutti e quindici già fatti, nessuno da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu* e *Coda di Mucca*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca* e *Il Gran Crollo*.
 
 ## Le cinque idee nuove
 
-*Chiudi Quella Valigia!*, *La Corda la Giri Tu*, *Biscotti col Bungee* e *Coda di Mucca* sono già giochi della raccolta. L'ultima, *Il Gran Crollo*, non è ancora un gioco: ha la scheda di progetto e i modelli 3D pronti.
+*Chiudi Quella Valigia!*, *La Corda la Giri Tu*, *Biscotti col Bungee*, *Coda di Mucca* e *Il Gran Crollo*: ormai sono tutte e cinque giochi della raccolta.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-3.jpg)
 
@@ -14,7 +14,7 @@ Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto 
 - ✅ **La Corda la Giri Tu** ([fatto](games/la-corda-la-giri-tu/)): Giri la corda col pollice e la fai passare sotto le zampe proprio mentre tutti sono in aria.
 - ✅ **Biscotti col Bungee** ([fatto](games/biscotti-col-bungee/)): Fai saltare biscotti spericolati nella tazza e li tiri su quando sono inzuppati al punto giusto.
 - ✅ **Coda di Mucca** ([fatto](games/coda-di-mucca/)): Sei la coda di una mucca nervosa: la fai schioccare per scacciare le mosche senza colpire il fattore.
-- **Il Gran Crollo**: Disegni col dito una fila di tessere in piedi sui tavoli della biblioteca, poi la fai cadere tutta.
+- ✅ **Il Gran Crollo** ([fatto](games/il-gran-crollo/)): Disegni col dito una fila di tessere in piedi sui tavoli della biblioteca, poi la fai cadere tutta.
 
 ## Chiudi Quella Valigia!
 
@@ -307,6 +307,8 @@ Groppa di Marchesa vista da dietro con la telecamera poco rialzata, larga quasi 
 
 ## Il Gran Crollo
 
+**✅ È diventato un gioco:** [games/il-gran-crollo](games/il-gran-crollo/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Costruzione rapida: file di tessere tracciate col dito e fatte cadere · **id**: `il-gran-crollo` · **modelli**: [modelli-3d/il-gran-crollo](modelli-3d/il-gran-crollo/)
 
 ![Scena di Il Gran Crollo](modelli-3d/il-gran-crollo/scena.png)
@@ -319,52 +321,52 @@ Nella raccolta «Domino» è il gioco da tavolo a punti, senza tessere in piedi.
 ### Come si gioca (verticale, un pollice)
 Il tavolo visto dall'alto occupa quasi tutto lo schermo; il terzo basso resta libero da bersagli ed è lo spazio del pollice.
 - **Tracciare**: trascina da qualunque punto. La mano di Medusa si muove insieme al dito ma parte dall'ultima tessera, quindi il pollice non copre mai la fila. Piano le tessere vengono **fitte** (14 punti), a velocità normale **giuste** (22), veloce **rade** (30). Più lontane di così non si mettono.
-- **Fare un bivio**: tocca una tessera già posata; il tratto nuovo parte da lì. Il tocco e il trascinamento non si confondono, perché il bivio scatta solo lasciando il dito entro 8 punti.
+- **Fare un bivio**: trascina da una tessera già posata, di lato: il tratto nuovo parte da lì. Chi trascina lungo la fila invece la allunga. Oppure tocca la tessera, anche tenendo premuto, e poi trascina da dove vuoi: il tocco vale lasciando il dito entro 8 punti.
 - **Annulla**: pulsante in basso a sinistra, ritira l'ultimo tratto e restituisce le tessere.
 - **Soffia!**: pulsante grande in basso a destra; fa partire il crollo. Allo scadere del tempo parte da solo.
-- **Durante il crollo** un tocco in qualunque punto è un **colpetto**. Dato quando l'onda passa su una tessera d'oro la fa brillare e vale punti; se la fila si è fermata, la fa ripartire. I colpetti che fanno ripartire sono contati, quelli sull'oro no.
-- **In orizzontale** il tavolo si allarga e i pulsanti passano sul bordo destro, uno sopra l'altro; i bersagli si ridispongono, non si rimpiccioliscono.
+- **Durante il crollo** un tocco in qualunque punto è un **colpetto**. Dato quando l'onda passa su una tessera d'oro la fa brillare e vale punti; se la fila si è fermata, la fa ripartire con 30 di spinta. A vuoto, anche a colpetti finiti, azzera la serie d'oro e indolenzisce la mano per 0,6 secondi: così i tocchi a raffica non servono. I colpetti che fanno ripartire sono contati, quelli sull'oro no.
+- **In orizzontale** il tavolo è lo stesso, girato di un quarto: partenza a sinistra e gong a destra. I pulsanti passano sul bordo destro, uno sopra l'altro. I conti sono identici, così il punteggio è lo stesso nei due versi.
 - **Tastiera**: frecce per muovere la mano, 1-2-3 per la distanza, Invio per il bivio, Backspace per annullare, Spazio per soffiare e per il colpetto.
 
 ### La spinta, cioè il rischio
-L'onda parte con **100 di spinta** e la fila la consuma: una tessera giusta toglie 2, una rada toglie 7 ma copre più strada, una fitta ne restituisce 3 ma mangia le scorte. Una curva stretta (oltre 30 gradi fra due tessere) toglie 4, uno scalino di libri 8, il tappetino di feltro 1 in più per tessera. A zero la fila si ferma. Un **filo colorato** sotto le tessere mostra già mentre costruisci la spinta che resterà, da verde ad ambra a rosso. Niente sorte: il conto è esatto e un bot può cercare percorsi e misurare le soglie. Le tessere sono poche apposta: una fila tutta fitta non arriva, una tutta rada si ferma.
+L'onda parte con **100 di spinta** (a Normale) e la fila la consuma: una tessera giusta toglie 7, una rada toglie 12 ma copre più strada, una fitta ne restituisce 3 ma mangia le scorte. Una curva stretta (oltre 30 gradi fra due tessere) toglie 5, uno scalino di libri 8, il tappetino di feltro 1 in più per tessera, l'inizio di un ramo 10. A zero la fila si ferma. Un **filo colorato** sotto le tessere mostra già mentre costruisci la spinta che resterà, da verde ad ambra a rosso. Niente sorte: il conto è esatto e un bot può cercare percorsi e misurare le soglie. Le tessere sono poche apposta: una fila tutta fitta non arriva, una tutta rada si ferma.
 
 ### Bersagli e fastidi
 - **Campanella**: suona al passaggio.
 - **Mappamondo**: gira e dà 25 di spinta.
 - **Grammofono**: allunga la musica; vale di più se è toccato dopo la campanella.
-- **Ponte di dizionari**: passaggio obbligato e stretto.
-- **Gong**: la meta; chiude la sala.
+- **Ponte di dizionari**: passaggio obbligato e stretto. Il suo tavolo, il terzo, è il più lungo e parte con il 15% di spinta in più.
+- **Gong**: la meta; chiude la sala. Suona se una tessera gli cade dentro il cerchio, o se cadendo arriva a toccarlo.
 - **Topo di biblioteca**: percorre sempre lo stesso giro, segnato dalle orme. Se la fila taglia il giro, al suo passaggio il crollo comincia lì. Bisogna girarci attorno, finire prima o farlo passare sotto il ponte.
 
-### Ciclo di una partita (2-3 minuti)
-**Cinque tavoli**. Per ognuno ci sono 22 secondi per costruire, misurati dalla lampada che si abbassa, poi 5-8 secondi di crollo con le tessere d'oro da colpire, poi si passa subito al tavolo dopo: le tessere cadute scivolano da sole nel cassetto. Chi è svelto soffia prima e tiene i secondi per il punteggio.
+### Ciclo di una partita (da poco più di un minuto a due minuti e mezzo)
+**Cinque tavoli**. Per ognuno ci sono 22 secondi per costruire, misurati dalla lampada che si abbassa, poi circa 4 secondi di crollo (8 al massimo) con le tessere d'oro da colpire, poi si passa subito al tavolo dopo: le tessere cadute scivolano da sole nel cassetto. Chi è svelto soffia prima e tiene i secondi per il punteggio.
 
 I tavoli aggiungono una cosa per volta: curve, tessere d'oro, ponte, topo, due file che devono suonare insieme. Se il gong non suona, Medusa perde uno dei **3 timbri** e si prosegue; finiti i timbri arriva l'alba, il direttore apre la porta e la partita si chiude.
 
 ### Punteggio
 - Tessera caduta: 5 punti.
 - Campanella 80, mappamondo 100, grammofono 120 (200 dopo la campanella).
-- Gong: 250.
-- Tessera d'oro presa a tempo, entro 120 millisecondi: 60; ogni altra di fila 20 in più.
+- Gong: 250, a Difficile 350. Al quinto tavolo metà per ogni fila che arriva: 125 (175).
+- Tessera d'oro presa a tempo, entro 120 millisecondi (150 a Facile, 90 a Difficile): 60; ogni altra di fila 20 in più, fino a 140.
 - **Ultimo soffio**: gong raggiunto con meno di 10 di spinta, +150.
-- Tessera non usata: 4. Secondo avanzato: 10, contati solo se il gong suona.
+- Tessera non usata: 4. Secondo avanzato: 5, se si soffia prima della fine del tempo. Contano solo se il gong suona.
 - Due file che arrivano al gong a meno di 0,3 secondi: +300.
 - Tavolo senza colpetti di ripartenza: +100.
-- Una partita discreta a Normale vale circa 3.500-4.500 punti, da confermare con il bot.
+- Una partita discreta a Normale vale circa 3.500-4.000 punti, misurati con il bot. Trofei a 3.200, 4.000 e 4.600.
 - Record in `grancrollo-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: 30 secondi e 70 tessere per tavolo, 130 di spinta, 3 colpetti di ripartenza, niente topo, 4 timbri.
-- **Normale**: 22 secondi, 55 tessere, 100 di spinta, un colpetto di ripartenza.
-- **Difficile**: 16 secondi, 45 tessere, 90 di spinta, nessun colpetto di ripartenza, filo colorato visibile solo sulle ultime cinque tessere, topo e feltro quasi sempre, 2 timbri.
+- **Facile**: 30 secondi e fino a 70 tessere per tavolo (sono contate sulla strada da fare), 130 di spinta, 3 colpetti di ripartenza, niente topo, 4 timbri.
+- **Normale**: 22 secondi, fino a 55 tessere, 100 di spinta, un colpetto di ripartenza, 3 timbri.
+- **Difficile**: 16 secondi, fino a 45 tessere, 95 di spinta, nessun colpetto di ripartenza, filo colorato visibile solo sulle ultime cinque tessere, più feltro, 2 timbri. Il topo c'è al quarto tavolo, come a Normale.
 
 Ogni tavolo pescato viene controllato dal bot prima di essere proposto: con le tessere date deve esserci almeno un percorso che arriva al gong con un margine del 15%.
 
 ### Progressione e imprese
-I gong suonati aprono quattro sale: Sala di lettura, Sala delle mappe (carte stese, molti mappamondi), Osservatorio (tavolo tondo e telescopio), Archivio (passaggi stretti fra le scatole). Si sbloccano serie di tessere, solo estetiche: legno, avorio finto, dorsi di libro, tasti di pianoforte.
+I gong suonati aprono quattro sale: Sala di lettura, Sala delle mappe (3 gong: carte stese, un mappamondo in più dal terzo tavolo), Osservatorio (8: tavolo tondo e telescopio), Archivio (15: passaggi stretti fra le scatole). C'è anche la notte del giorno, con gli stessi tavoli per tutti. Si sbloccano serie di tessere, solo estetiche: legno, avorio finto, dorsi di libro, tasti di pianoforte.
 
-Imprese possibili: «Silenzio!» (il primo gong), «Mille tessere» (mille cadute in totale), «Fiato corto» (gong con meno di 5 di spinta), «A quattro mani» (due file insieme sul gong), «Il topo ringrazia» (il topo passa sotto il ponte e non tocca niente).
+Imprese del gioco: «Mille tessere» (mille cadute in totale), «Fiato corto» (gong con meno di 5 di spinta), «A quattro mani» (due file insieme sul gong). Rimaste fuori: «Silenzio!» (il primo gong), «Il topo ringrazia» (il topo passa sotto il ponte e non tocca niente).
 
 ### Perché diverte
 Si costruisce con un gesto solo e poi arriva la ricompensa lunga: vedere cadere tutto è bello anche quando va storto. La velocità del dito è insieme fretta, risparmio e pericolo, e mentre tutto crolla c'è ancora da colpire l'oro a tempo. L'onda si segue con gli occhi, il filo e le stelline dicono il resto: l'audio è solo un regalo.

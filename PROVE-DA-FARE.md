@@ -895,6 +895,29 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Su un telefono non nuovissimo c'è uno scatto quando comincia un campo?
 - [ ] Cazzuola, pennello e cicale sono suoni piacevoli?
 
+## Gioco nuovo: Il Gran Crollo
+
+- [ ] Tracciare la fila è un piacere? La mano di Medusa segue il dito come te lo aspetti, anche se parte da un'altra parte del tavolo?
+- [ ] Piano, normale e veloce: riesci a fare apposta le tessere fitte, giuste e rade col pollice vero? La parola accanto alla mano serve o disturba?
+- [ ] Il filo colorato basta a capire dove si fermerà l'onda? A Difficile, con le sole ultime cinque tessere, è una sfida o un tirare a indovinare?
+- [ ] Si capisce perché la fila si è fermata? Il cartello con il motivo aiuta a rifarla meglio?
+- [ ] Trascinare da una tessera (o toccarla) per far partire un ramo riesce al primo colpo, o nasce un ramo per sbaglio mentre volevi allungare la fila? Viene voglia di fare i rami, o si va dritti al gong?
+- [ ] Le tessere d'oro: il cerchio che si chiude dà il tempo giusto? Il tocco a vuoto, con la mano indolenzita, sembra giusto?
+- [ ] Il tavolo si vede tutto mentre tracci, o il pollice e la mano coprono l'ultima tessera e i bersagli?
+- [ ] 22 secondi a tavolo a Normale sono giusti? E i 16 di Difficile? Quanto dura davvero una partita? (coi bot da poco più di un minuto a poco più di due)
+- [ ] Il topo si nota in tempo? L'avviso lascia il tempo di decidere, o arriva sempre quando è tardi?
+- [ ] Al quinto tavolo si capisce che servono due file, e come farle arrivare insieme?
+- [ ] La lezione (tre tavolini) basta? È troppo lunga? Il secondo, col muro, fa capire quando servono le fitte e quando le rade? Il tempo che rallenta sull'oro aiuta o confonde?
+- [ ] ANNULLA e SOFFIA! si raggiungono col pollice senza sbagliare pulsante? In orizzontale va bene anche per i mancini?
+- [ ] I trofei (3.200 / 4.000 / 4.600) sono giusti? A Difficile i bot medi suonano circa due gong su cinque e i bravi quattro: il salto da Normale è troppo netto?
+- [ ] L'impresa *Fiato corto* si può cercare apposta, o capita solo per caso? *A quattro mani* è alla portata?
+- [ ] I 15 gong per aprire l'Archivio sono pochi o troppi? Nell'Archivio in verticale si vede dove passare?
+- [ ] Il gioco resta fluido anche su un telefono non recente, soprattutto mentre cade tutto? La nitidezza che cala da sola si nota?
+- [ ] Su iPhone, con Safari, trascinare vicino al bordo fa tornare indietro la pagina? E girando il telefono a metà di un tratto?
+- [ ] La vibrazione a ogni tessera è piacevole o troppa? Consuma la batteria?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Il ticchettio delle tessere, il grammofono e il gong vanno bene? L'audio nessuno l'ha ancora sentito.
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
