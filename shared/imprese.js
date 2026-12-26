@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "biscbungee-best-": [   // biscotti-col-bungee
+      { id: "zenzero", name: "Coraggio, zenzero", desc: "fai un tuffo perfetto col pan di zenzero, che esita prima di saltare" },
+      { id: "cintura", name: "Fino alla cintura", desc: "azzecca la profondità cinque volte di fila" },
+      { id: "briciola", name: "Ultima briciola", desc: "fai tre «Al limite» in una partita, alla cintura o quasi" },
+    ],
     "strabordi-best-": [   // chiudi-quella-valigia
       { id: "unfiato", name: "Tutta d'un fiato", desc: "chiudi un bagaglio, dopo il beauty, senza mai fermarti più di un secondo" },
       { id: "calzino", name: "Nemmeno un calzino", desc: "chiudi sei bagagli in una partita senza incastrare mai la cerniera" },

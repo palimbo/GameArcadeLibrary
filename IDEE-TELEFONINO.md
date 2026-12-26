@@ -1,18 +1,18 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Quindici giochi per la scheda Telefonino, undici già fatti e quattro da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Quindici giochi per la scheda Telefonino, dodici già fatti e tre da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa* e *Chiudi Quella Valigia!*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!* e *Biscotti col Bungee*.
 
 ## Le cinque idee nuove
 
-*Chiudi Quella Valigia!* è già un gioco della raccolta. Le altre quattro non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
+*Chiudi Quella Valigia!* e *Biscotti col Bungee* sono già giochi della raccolta. Le altre tre non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-3.jpg)
 
 - ✅ **Chiudi Quella Valigia!** ([fatto](games/chiudi-quella-valigia/)): Tiri la cerniera di una valigia che scoppia e ricacci dentro calzini e salami prima che s'incastri.
 - **La Corda la Giri Tu**: Giri la corda col pollice e la fai passare sotto le zampe proprio mentre tutti sono in aria.
-- **Biscotti col Bungee**: Fai saltare biscotti spericolati nella tazza e li tiri su quando sono inzuppati al punto giusto.
+- ✅ **Biscotti col Bungee** ([fatto](games/biscotti-col-bungee/)): Fai saltare biscotti spericolati nella tazza e li tiri su quando sono inzuppati al punto giusto.
 - **Coda di Mucca**: Sei la coda di una mucca nervosa: la fai schioccare per scacciare le mosche senza colpire il fattore.
 - **Il Gran Crollo**: Disegni col dito una fila di tessere in piedi sui tavoli della biblioteca, poi la fai cadere tutta.
 
@@ -160,6 +160,8 @@ Cortile visto di fronte con la telecamera appena rialzata, dopo un temporale: as
 **Palette**: «Dopo il temporale», umida e da caramella: asfalto lilla #8C86B5, cielo pervinca #A9B8F0, rosa antico #F3B6C4, giallo limone #FFE14A, rosso stivale #EF476F, verde lime #8FD14F, celeste #9FD8F5, turchese #3EC6C0, viola #8E6BD8, lilla #B79CED, bianco #FFFDF5, blu notte #2B2D5B. L'oro #FFC83D è riservato alla fetta di terra e ai doppi giri.
 
 ## Biscotti col Bungee
+
+**✅ È diventato un gioco:** [games/biscotti-col-bungee](games/biscotti-col-bungee/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Tempismo con l'elastico: tuffi di biscotti nel cappuccino · **id**: `biscotti-col-bungee` · **modelli**: [modelli-3d/biscotti-col-bungee](modelli-3d/biscotti-col-bungee/)
 
