@@ -8,6 +8,7 @@
       const m = at(b.x, y, b.z, a); mT(m, -0.54 + 0.36 * (i % 4), i < 4 ? 0.6 : 1.25, 0.03);
       if (q.k === "piece") { mT(m, 0, 0.16, 0); mRY(m, t * 0.6 + i); mS(m, 0.17, 0.17, 0.17); draw(ME["piece" + q.q], m, 1, 1, 1, 1, 0.1); }
       else if (q.k === "boss") { const c = PLCOL[q.q] || PLCOL[0]; mT(m, 0, 0.2, 0); mRY(m, t * 0.8); mS(m, 0.55, 0.55, 0.55); draw(ME.orb, m, c[0], c[1], c[2], 1, 0.7 + Math.sin(t * 2 + i) * 0.2); }
+      else if (q.k === "eco") { const c = PLCOL[q.q] || PLCOL[0]; mT(m, 0, 0.12, 0); mRY(m, t * 1.4 + i); mS(m, 0.42, 0.42, 0.42); draw(ME.cry, m, c[0] * 0.55, c[1] * 0.45, c[2] * 0.7, 1, 0.9 + Math.sin(t * 3 + i) * 0.3); } // a secret zone: a big crystal of the planet, darker and brighter
       else if (q.k === "q") { mT(m, 0, 0.22, 0); mRY(m, t * 0.7 + i); mS(m, 0.3, 0.3, 0.3); draw(ME.cry, m, q.c[0], q.c[1], q.c[2], 1, 0.6 + Math.sin(t * 2 + i) * 0.2); } // a side mission: a crystal of its colour
       else if (/^shr/.test(q.id)) { const s = Z.shrines && Z.shrines.find((o) => "shr" + o.k === q.id); mT(m, 0, 0.2, 0); mRY(m, t * 0.5 + i); mS(m, 0.28, 0.28, 0.28); glyphM(s ? s.g : +q.id[3], m, 0.8 + Math.sin(t * 2 + i) * 0.15); }
       else { mT(m, 0, 0.02, 0); mRY(m, t * 0.5 + i); mS(m, 0.16, 0.16, 0.16); const k = q.id === "meteore" ? MI.am : q.id === "carovana" ? MI.ti : MI.qz; draw(ME.vein[0][k], m, q.id === "carovana" ? 1.1 : 1, q.id === "carovana" ? 0.9 : 1, q.id === "carovana" ? 0.5 : 1, 1, 0.35 + Math.sin(t * 2 + i) * 0.15); }
