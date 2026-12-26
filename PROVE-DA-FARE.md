@@ -851,6 +851,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Ci sono scene in cui un altro ordine ti sembrava giusto e il gioco non l'ha accettato?
 - [ ] Rumori e musichetta della moviola sono piacevoli?
 
+## Gioco nuovo: Posta Pneumatica
+
+- [ ] Guardando i tubi riesci a prevedere dove andranno le capsule, o finisci per provare a caso?
+- [ ] Le spiegazioni dopo una spinta sbagliata bastano a capire che cosa cambiare?
+- [ ] Sul telefono le maniglie si toccano senza sbagliare?
+- [ ] La difficoltà del palazzo sale bene, o c'è un livello in cui ci si blocca?
+- [ ] Soffio, tonfi e campanello sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

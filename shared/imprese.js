@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pneumatica-best-": [   // posta-pneumatica
+      { id: "tutto-al-contrario", name: "Tutto al contrario", desc: "con una sola spinta fai arrivare tutte le capsule, almeno due, e nessuna alla persona giusta" },
+      { id: "cinque-soffi", name: "Cinque soffi, cinque consegne", desc: "in un turno a Normale o Difficile consegna cinque palazzi di fila alla prima spinta e senza aiuti" },
+      { id: "trenta-finestre", name: "Trenta finestre", desc: "accendi trenta finestre nel palazzo" },
+    ],
     "saltacorda-best-": [   // la-corda-la-giri-tu
       { id: "cena", name: "È pronto!", desc: "arriva alla fine della cena senza consumare nemmeno un groviglio" },
       { id: "doppia", name: "Doppia sotto la rana", desc: "fai tre doppi giri in una partita, sotto le ombre d'oro" },
