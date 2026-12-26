@@ -1,17 +1,17 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Quindici giochi per la scheda Telefonino, dodici già fatti e tre da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Quindici giochi per la scheda Telefonino, tredici già fatti e due da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!* e *Biscotti col Bungee*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee* e *La Corda la Giri Tu*.
 
 ## Le cinque idee nuove
 
-*Chiudi Quella Valigia!* e *Biscotti col Bungee* sono già giochi della raccolta. Le altre tre non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
+*Chiudi Quella Valigia!*, *La Corda la Giri Tu* e *Biscotti col Bungee* sono già giochi della raccolta. Le altre due non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-3.jpg)
 
 - ✅ **Chiudi Quella Valigia!** ([fatto](games/chiudi-quella-valigia/)): Tiri la cerniera di una valigia che scoppia e ricacci dentro calzini e salami prima che s'incastri.
-- **La Corda la Giri Tu**: Giri la corda col pollice e la fai passare sotto le zampe proprio mentre tutti sono in aria.
+- ✅ **La Corda la Giri Tu** ([fatto](games/la-corda-la-giri-tu/)): Giri la corda col pollice e la fai passare sotto le zampe proprio mentre tutti sono in aria.
 - ✅ **Biscotti col Bungee** ([fatto](games/biscotti-col-bungee/)): Fai saltare biscotti spericolati nella tazza e li tiri su quando sono inzuppati al punto giusto.
 - **Coda di Mucca**: Sei la coda di una mucca nervosa: la fai schioccare per scacciare le mosche senza colpire il fattore.
 - **Il Gran Crollo**: Disegni col dito una fila di tessere in piedi sui tavoli della biblioteca, poi la fai cadere tutta.
@@ -90,6 +90,8 @@ Valigia vista dall'alto a 60° sul letto, grande quanto la larghezza dello scher
 
 ## La Corda la Giri Tu
 
+**✅ È diventato un gioco:** [games/la-corda-la-giri-tu](games/la-corda-la-giri-tu/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Ritmo al contrario: giri la corda per animali che saltano a modo loro · **id**: `la-corda-la-giri-tu` · **modelli**: [modelli-3d/la-corda-la-giri-tu](modelli-3d/la-corda-la-giri-tu/)
 
 ![Scena di La Corda la Giri Tu](modelli-3d/la-corda-la-giri-tu/scena.png)
@@ -101,7 +103,7 @@ Nella raccolta il gesto in tondo c'è in «L'Organetto di Barberia», dove si ti
 
 ### Come si gioca (verticale, un pollice)
 Il cortile con la fila sta nella metà alta, il cerchio del pollice in quella bassa.
-- **Girare**: muovi il dito in tondo in un punto qualsiasi della metà bassa. Conta solo l'angolo, non quanto è bello il cerchio: il centro si aggiusta da solo sotto il dito e basta un raggio di 24 punti. La corda segue con un ritardo di 50 millisecondi, sempre nello stesso verso; se torni indietro resta ferma, senza punizioni.
+- **Girare**: muovi il dito in tondo in un punto qualsiasi della metà bassa. Conta solo l'angolo, non quanto è bello il cerchio: il centro si aggiusta da solo sotto il dito e basta un raggio di 24 punti. La corda sta sempre all'altezza del dito, senza ritardo: in cima è in alto, in fondo è a terra. Vanno bene il cerchio nei due versi e anche il su e giù; per un nuovo passaggio il dito deve tornare in cima.
 - **Tenere in alto**: fermi il dito e la corda resta dov'è. È la mossa più importante: aspetti e poi dai la sferzata.
 - **La fetta di terra**: attorno al pollice un anello leggero segna in giallo i 40 gradi in cui la corda striscia a terra. Lo stesso arco è disegnato nel cortile, quindi si può guardare soltanto la fila.
 - **Doppio giro**: sotto un salto lungo, segnato da un'ombra bordata d'oro, si può passare due volte.

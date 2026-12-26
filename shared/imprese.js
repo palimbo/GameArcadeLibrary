@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "saltacorda-best-": [   // la-corda-la-giri-tu
+      { id: "cena", name: "È pronto!", desc: "arriva alla fine della cena senza consumare nemmeno un groviglio" },
+      { id: "doppia", name: "Doppia sotto la rana", desc: "fai tre doppi giri in una partita, sotto le ombre d'oro" },
+      { id: "finta", name: "Non ci casco", desc: "lascia perdere sei saltelli a vuoto di fila, a Normale o Difficile" },
+    ],
     "biscbungee-best-": [   // biscotti-col-bungee
       { id: "zenzero", name: "Coraggio, zenzero", desc: "fai un tuffo perfetto col pan di zenzero, che esita prima di saltare" },
       { id: "cintura", name: "Fino alla cintura", desc: "azzecca la profondità cinque volte di fila" },

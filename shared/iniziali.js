@@ -355,7 +355,7 @@
     if (!impReady) { impQueue.push(id); return; }
     const f = window.SalaImprese.unlock(BASE, id);
     if (!f) return;
-    toast(`🏅 Impresa: ${f.name}!`, "imp");
+    toast(`🏅 Impresa: ${f.name}${/[!?]$/.test(f.name) ? "" : "!"}`, "imp");
     const ov = document.getElementById("overlay"); if (ov) showImprese(ov);
   }
   window.addEventListener("sala:impresa", (e) => gotFeat(String(e.detail)));
