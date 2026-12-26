@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "saltacorda-best-": [   // la-corda-la-giri-tu
+      { id: "cena", name: "È pronto!", desc: "arriva alla fine della cena senza consumare nemmeno un groviglio" },
+      { id: "doppia", name: "Doppia sotto la rana", desc: "fai tre doppi giri in una partita, sotto le ombre d'oro" },
+      { id: "finta", name: "Non ci casco", desc: "lascia perdere sei saltelli a vuoto di fila, a Normale o Difficile" },
+    ],
     "rovescio-best-": [   // il-film-al-rovescio
       { id: "buona-la-prima", name: "Buona la prima!", desc: "finisci una giornata a Normale o Difficile senza inceppare mai la pellicola e senza aiuti" },
       { id: "due-montaggi", name: "Due montaggi, un film", desc: "in cineteca monta lo stesso film in due ordini diversi, tutti e due giusti" },

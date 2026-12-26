@@ -808,6 +808,30 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] C'è qualche frase che suona strana? (scrivila qui)
 - [ ] Fischio, ruote e campanella sono gradevoli?
 
+## Gioco nuovo: La Corda la Giri Tu
+
+- [ ] Girare il dito in tondo e fermarsi in alto viene naturale? I primi due salti guidati bastano, e il tempo che rallenta aiuta o confonde?
+- [ ] La corda segue il dito senza ritardo, anche con cerchi piccoli o storti?
+- [ ] Se il centro del cerchio si sposta sotto il dito, si continua a sapere dov'è la corda senza guardare l'anello?
+- [ ] Giù e su per la stessa strada, o alzando il dito e riappoggiandolo in cima, la corda fa quello che ci si aspetta?
+- [ ] Si riesce a guardare la fila e non il pollice? Dopo due minuti il pollice è stanco?
+- [ ] Si capisce quando sono in aria tutti insieme, con quattro o cinque animali?
+- [ ] I saltini finti della papera e le orecchie dritte del coniglio si riconoscono in tempo?
+- [ ] I saltelli a vuoto si distinguono dai salti veri (ombre spente), o sembrano ingiusti?
+- [ ] Le ombre d'oro si notano? Il doppio giro si riesce a fare?
+- [ ] Dopo un groviglio la scritta fa capire lo sbaglio?
+- [ ] In verticale, con cinque animali in fila, i più piccoli si vedono abbastanza?
+- [ ] In orizzontale il pollice destro sta comodo sull'anello? Va bene anche per i mancini?
+- [ ] I trofei (2.000 / 5.000 / 8.500) sono giusti? I bot sbagliano sempre allo stesso modo, una persona impara e si distrae.
+- [ ] A Difficile ce la si fa ad arrivare a cena, o con due soli grovigli finisce troppo presto?
+- [ ] L'impresa *Non ci casco* (sei saltelli a vuoto ignorati di fila) si prende giocando bene, senza cercarla?
+- [ ] Una partita dura circa 2 minuti? È la durata giusta?
+- [ ] Il gioco resta fluido anche su un telefono non recente? La nitidezza che cala da sola si nota?
+- [ ] Su iPhone, con Safari, girare il dito vicino al bordo fa tornare indietro la pagina? E girando il telefono a metà di un salto?
+- [ ] La vibrazione è piacevole o troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Schiocco della corda, fruscio e voci degli animali vanno bene? Si riesce a giocare a orecchio? L'audio nessuno l'ha ancora sentito.
+
 ## Gioco nuovo: La Virgola del Re
 
 - [ ] Si capisce subito che cosa vuole il re, dal fumetto e dalla frase?
