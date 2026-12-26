@@ -5,7 +5,7 @@
   const CELL = 2;
   let HALF = 72, NG = 72, NV = NG + 1, WN = 145;
   let WG = new Float32Array(WN * WN), HG = new Float32Array(NV * NV), CG = new Float32Array(NV * NV);
-  let Z = ZONES[0], ZI = 0, PAL = null;
+  let Z = ZONES[0], ZI = 0, ZK = 0, PAL = null; // ZK: the zone whose look and sounds this one borrows (a secret zone: its boss zone)
   const cols = []; // colliders: { x, z, r, h, on }
   let CH = 6, CSZ = (HALF * 2) / CH; // 6×6 chunks (12×12 on the open planet)
   const chunks = []; let farMesh = null, ceilOn = false;
@@ -322,7 +322,7 @@
       const a = (i / 34) * TAU + rr(-0.05, 0.05), d = rr(HALF + 23, HALF + 68) * (Z.open ? 1.05 : 1), x = Math.cos(a) * d, z = Math.sin(a) * d, s = rr(8, 22) * (Z.open ? 1.8 : 1);
       b.at(x, -2, z, rr(0, TAU), s, s * rr(0.8, 2.2), s);
       if (ZI === 1) { b.prism(0.12, 0.08, 1, 6, c2); b.at(x, -2 + s * 2, z, 0, s * 0.9, s * 0.5, s * 0.9); b.sphere(1, 0.6, 1, 8, 3, mixc(c, hex("#3a1a5a"), 0.4), 0.3, 0, i, 0, null, true); }
-      else if (ZI === 4) b.prism(1, 0.12, 1.4, 6, c2, 0, 0, rr(0, 1), c);
+      else if (ZK === 4) b.prism(1, 0.12, 1.4, 6, c2, 0, 0, rr(0, 1), c);
       else if (Z.sky) { b.at(x, rr(-8, 20), z, rr(0, TAU), s * 0.55, s * rr(0.4, 0.6), s * 0.55); b.model(RG.skyRk, mixc(c, hex(PAL.r1), 0.4)); }
       else if (Z.sea) { b.at(x, -9, z, rr(0, TAU), s * 0.55, s * rr(0.9, 2.4), s * 0.55); b.prism(1, 0.7, 1, 7, c, 0, 0, rr(0, 1), mixc(c, [1, 1, 1], 0.15)); b.at(x, -9 + s * 0.9, z, rr(0, TAU), s * 0.9, s * 0.25, s * 0.9); b.sphere(1, 1, 1, 7, 3, mixc(hex(PAL.top), c, 0.5), 0, 0.3, i, 0, null, true); }
       else { b.prism(1, 0.75, 0.8, 7, c, 0, 0, rr(0, 1), mixc(c, [1, 1, 1], 0.15)); b.at(x, -2 + s * 0.8 * rr(0.8, 2.2), z, rr(0, TAU), s * 0.7, s * 0.4, s * 0.7); }
