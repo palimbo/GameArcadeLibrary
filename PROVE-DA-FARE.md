@@ -831,6 +831,7 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La vibrazione è piacevole o troppa?
 - [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
 - [ ] Schiocco della corda, fruscio e voci degli animali vanno bene? Si riesce a giocare a orecchio? L'audio nessuno l'ha ancora sentito.
+
 ## Gioco nuovo: La Virgola del Re
 
 - [ ] Si capisce subito che cosa vuole il re, dal fumetto e dalla frase?
