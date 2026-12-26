@@ -157,7 +157,7 @@
     SND.beacon(); b.talk = 1.2; say(rep + tips[OW.oraK], true);
   }
   // the planets seen so far, for the picture: Vesper, then one more for each planet reached
-  const planetsSeen = () => Math.max(1, PLANETS.indexOf(planetOf(ZI)) + 1);
+  const planetsSeen = () => Math.max(1, PLANETS.indexOf(planetOf(ZI)) + 1, (OW.reach || 0) + 1);
   const cmfTier = () => { const c = comfort(); let k = 0; for (const t of CMF) if (c >= t.n) k++; return k; };
   // ---------- the eras of the base: from the first shelter to a master base (OW.era, 0 to 4) ----------
   // maxL: the highest level of the machines in that era; need: what the base must have to move on; cost: to move on

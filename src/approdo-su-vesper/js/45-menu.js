@@ -136,20 +136,25 @@
   function finishAdventure() {
     if (state !== "play") return;
     ending = 0;
-    addScore(lives * 400);
+    const pl0 = planetOf(ZI), bossNew = !(OW.tro || []).includes("boss" + PLANETS.indexOf(pl0));
+    if (bossNew) addScore(lives * 400); // the reserves count once, the first time the planet is won
+    if (ZI === 4 && !OW.done.includes(4)) OW.done.push(4);
     state = "end"; keysUp(); if (document.pointerLockElement) document.exitPointerLock();
     const record = saveRecord();
     const pl = planetOf(ZI), next = PLANETS[PLANETS.indexOf(pl) + 1];
     { const id = "boss" + PLANETS.indexOf(pl); OW.tro = OW.tro || []; if (!OW.tro.includes(id)) OW.tro.push(id); } // a trophy for the case
     if (!next) {
-      unstore(SAVE_KEY);
+      // the end of the journey: the save goes back to Vesper, base and all, so the adventure can go on from there
+      OW.reach = Math.max(OW.reach || 0, PLANETS.indexOf(pl));
+      store(SAVE_KEY, JSON.stringify({ z: OWI, up, cr: cur, sc: score, lv: diff.lives, b: -1, st: 0, d: difficulty, ow: OW, got: OW.got, fl: OW.fl }));
       menu = () => showOverlay(
         `<h3>${pl.bye.h3}</h3><h2>${pl.bye.h2}</h2>
          <p>${pl.bye.text}</p>
          <p>Punti finali: <b>${nf(score)}</b> · ${diff.label} (con ${lives} riserve rimaste)</p>
          ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
          ${difficultyHTML()}
-         <button class="start" data-start data-mode="new">NUOVA AVVENTURA</button>`);
+         <div class="row"><button class="start" data-start data-mode="resume">TORNA SU VESPER</button><button class="alt" type="button" data-start data-mode="new">NUOVA AVVENTURA</button></div>
+         <p class="muted">La base ti aspetta. Dalla navetta puoi tornare su ogni pianeta che hai visitato.</p>`);
     } else {
       // the journey goes on to the next planet, with the points, upgrades and crystals (and fresh reserves)
       store(SAVE_KEY, JSON.stringify({ z: next.zones[0], up, cr: cur, sc: score, lv: diff.lives, b: -1, st: 0, d: difficulty, ow: OW }));
@@ -180,7 +185,9 @@
   overlay.addEventListener("click", (e) => {
     const q = (s) => e.target.closest(s); let el;
     if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
-    if ((el = q("[data-start]"))) { startGame(el.dataset.mode || "new"); return; }
+    if ((el = q("[data-start]"))) { const md = el.dataset.mode || "new"; if (md === "new" && saveHasBase()) confirmNew(); else startGame(md === "new!" ? "new" : md); return; }
+    if (q("[data-keep]")) { keepJourney(); return; }
+    if ((el = q("[data-travel]"))) { travelTo(+el.dataset.travel); return; }
     if (q("[data-resume]")) { togglePause(); return; }
     if (q("[data-music]") || q("[data-sfx]")) { if (q("[data-music]")) setMusic(!musicOn); else setSfx(!sfxOn); if (state === "paused") showPause(); else if (menu) menu(); return; }
     if ((el = q("[data-upg]"))) { buy(el.dataset.upg); return; }
@@ -198,6 +205,14 @@
     if ((el = q("[data-zone]"))) { startGame("z" + el.dataset.zone); return; }
     if (q("[data-back]")) { showTitle(); return; }
   });
+  // the world picker and "VAI SU NEREA" start a new run of points, but keep the journey of the save: the base, the
+  // camps, the side missions, the trophies and the planets reached (and the upgrades, if they were better)
+  function keepSaved(sv) {
+    if (!sv || !sv.ow) return;
+    const done = OW.done; OW = Object.assign({}, sv.ow, { done: [...new Set([...(sv.ow.done || []), ...done])], got: [], fl: null, b: -1 });
+    if (sv.up) for (const k in up) up[k] = Math.max(up[k], sv.up[k] || 0);
+    cur = Math.max(cur, sv.cr || 0);
+  }
   function startGame(mode) {
     if (!gl) return;
     audioOn();
@@ -214,11 +229,13 @@
       const z = +mode.slice(1), pl = planetOf(z), kit = (pl && pl.kit[z]) || [1, 1, 1, 0];
       up = { dmg: kit[0], rate: kit[1], hp: kit[2], gren: kit[3], sh: 0 }; cur = z ? 30 : 0; score = 0; lives = diff.lives;
       OW = { done: z === 4 || z === OWI ? [0, 1, 2, 3].filter((k) => z === 4 || k < 1) : [], day: 0.2, got: [], fl: null, b: -1 };
+      keepSaved(sv);
       startZone(z, null); zoneSave({});
     } else if (mode === "nerea") {
       // straight to Nerea from the title: a little kit to make up for the upgrades of Vesper
       up = { dmg: 1, rate: 0, hp: 1, gren: 0, sh: 0 }; cur = 30; score = 0; lives = diff.lives;
       OW = { done: [], day: 0.2, got: [], fl: null, b: -1 };
+      keepSaved(sv);
       startZone(NEI, null); zoneSave({});
     } else {
       up = { dmg: 0, rate: 0, hp: 0, gren: 0, sh: 0 }; cur = 0; score = 0; lives = diff.lives;

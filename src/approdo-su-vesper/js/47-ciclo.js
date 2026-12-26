@@ -101,6 +101,13 @@
       rover() { return { here: ROV.here, on: ROV.on, x: ROV.x, z: ROV.z, v: ROV.v, nos: ROV.nos, up: Object.assign({}, OW.rovUp || {}) }; },
       rovUp(o) { OW.rovUp = Object.assign({}, o); ROV.nos = rovS("nos") ? rovS("nos").tank : 0; },
       ship() { return Z.ship ? [Z.ship[0], Z.ship[1]] : null; },
+      journey(o = {}) {
+        if (o.reach !== undefined) OW.reach = o.reach;
+        if (o.zone !== undefined) { startZone(o.zone, null); titleT = 9; }
+        if (o.to !== undefined) travelTo(o.to);
+        const a = nearestAct();
+        return { reach: OW.reach || 0, zi: ZI, open: !!Z.open, base: (OW.base || []).length, done: [...OW.done], here: travelHere(), act: a ? a.kind : null, state };
+      },
       roofTop(x, z) { return roofTop(x, z); },
       comfort() { return { n: comfort(), tier: cmfTier(), maxHp: maxHp() }; },
       tro(id) { if (id) addTrophy(id); return trophies().map((q) => q.id); },

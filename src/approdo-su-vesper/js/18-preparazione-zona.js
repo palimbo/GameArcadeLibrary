@@ -3,7 +3,7 @@
   // =====================================================================
   function startZone(i, sv) {
     if (MAP.fog) mapSave();
-    buildZone(i); mapBuild();
+    buildZone(i); mapBuild(); reachNote();
     storm.on = false; storm.k = 0; storm.t = rr(70, 120);
     zoneT = sv && sv.t ? sv.t : 0; zoneHurt = !!(sv && sv.hurt); zoneKills = 0; zoneCr = 0; msgQ.length = 0; msgCur = ""; msgT = 0; msgDur = 0;
     for (const e of EN) e.on = false; for (const b of BO) b.on = false; for (const b of ES) b.on = false; for (const g of GR) g.on = false;
