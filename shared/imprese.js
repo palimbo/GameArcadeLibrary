@@ -393,6 +393,7 @@
       { id: "colono", name: "Colono di Vesper", desc: "costruisci dieci oggetti della base sul pianeta aperto, pavimenti esclusi" },
       { id: "tuttofare", name: "Braccio destro di ORA", desc: "completa cinque incarichi di ORA sul pianeta aperto" },
       { id: "cercatore", name: "Amico di ORA", desc: "completa le cinque missioni secondarie di Vesper" },
+      { id: "equipaggio", name: "Nessuno resta indietro", desc: "porta alla base i tre superstiti del Pellicano, sul pianeta aperto di Vesper" },
       { id: "pellicano", name: "Sulle tracce del Pellicano", desc: "ritrova le boe del Pellicano su tutti e sei gli altri pianeti" },
       { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" }, { id: "divoradune", name: "Signore delle dune", desc: "sconfiggi il Divoradune su Arenia" }, { id: "colosso", name: "Cuore di luce", desc: "sconfiggi il Colosso di Cristallo su Ialina" },
     ],

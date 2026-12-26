@@ -6,12 +6,12 @@ import { apri, vesper, chiudiBrowser } from './aiuto.mjs';
 after(chiudiBrowser);
 
 // plays the side mission of this zone to the end, step by step, as a player would (going there, clearing the swarm,
-// taking things, holding the place); gives back what happened at each step
-const GIOCA = (V) => {
+// taking things, holding the place); gives back what happened at each step. With solo, it stops at a mission not in it
+const GIOCA = (V, solo) => {
   const log = [];
   V.sqIntro(); V.sim(0.5);
   for (let n = 0; n < 40; n++) {
-    const s = V.sq(); if (!s.cur) break;
+    const s = V.sq(); if (!s.cur || (solo && !solo.includes(s.cur))) break;
     const st = s.st; if (!st) { V.sqIntro(); V.sim(0.3); continue; }
     const id = s.cur, step = st.s, at = V.sqAt(id, step);
     log.push(s.label);
@@ -105,7 +105,7 @@ test('tutte e cinque le missioni di Vesper si giocano fino in fondo', async () =
   const r = await g.V((V, src) => {
     const gioca = (0, eval)('(' + src + ')');
     V.ow([0, 1, 2, 3]); V.day(0.3); V.evSet({ next: 1e9 });
-    const out = gioca(V);
+    const out = gioca(V, ['sonda', 'spore', 'pellicano', 'custodi', 'uova']);
     return { out, lines: V.sq().lines, bon: V.sq().bon, tro: V.tro() };
   }, GIOCA.toString());
   for (const id of ['sonda', 'spore', 'pellicano', 'custodi', 'uova']) assert.ok(r.out.sq.all[id] && r.out.sq.all[id].done, id + ' compiuta: ' + r.out.log.join(' | '));

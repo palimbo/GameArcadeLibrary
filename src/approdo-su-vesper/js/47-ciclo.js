@@ -61,6 +61,8 @@
       sqSet(o) { OW.sq = o; QRT.id = null; },
       sqAt(id, s) { const q = QI[id], st = q.steps[s]; return st.t === "raccogli" ? st.at.map(qAt) : qAt(st.at); },
       sqMine() { return EN.filter((e) => e.on && !e.dead && e.sq).map((e) => ({ type: e.type, x: e.x, z: e.z, sq: e.sq })); },
+      crew() { const o = {}; for (const id in CRT) { const c = CRT[id]; o[id] = { mode: c.mode, x: c.x, z: c.z, hx: c.hx, hz: c.hz, wait: c.wait, inRov: c.inRov, label: c.mode === "home" ? crewLabel(c) : "" }; } return o; },
+      crewTalk(id) { crewTalk(CRT[id]); return msgQ.length ? msgQ[msgQ.length - 1] : msgCur; },
       sqIntro() { const q = qCur(); QRT.id = q && q.id; QRT.s = -1; QRT.introT = 0; msgQ.length = 0; },
       zdata() { return { half: HALF, start: Z.start, ship: Z.ship, cr: Z.crystals.map((c) => [c[0], c[1], c[2], walkAt(c[0], c[1]), Math.round(heightAt(c[0], c[1]) * 10) / 10, Z.open ? bioAt(c[0], c[1]) : -1]), rares: Z.rares, beacons: Z.beacons, sites: Z.sites && Z.sites.map((q) => [q.z, q.x, q.zz]), shrines: Z.shrines && Z.shrines.map((q) => [q.x, q.z]), steps: Z.steps.map((q) => q.t) }; },
       mouse(nx, ny) { mouseNX = nx; mouseNY = ny; mouseIn = true; },
