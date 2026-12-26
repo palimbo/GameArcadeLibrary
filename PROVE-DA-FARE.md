@@ -918,6 +918,24 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
 - [ ] Il ticchettio delle tessere, il grammofono e il gong vanno bene? L'audio nessuno l'ha ancora sentito.
 
+## Gioco nuovo: Il Piastrellista
+
+- [ ] La guida basta a capire che una mattonella tagliata dà due metà da usare tutte e due?
+- [ ] Trascinare e girare i pezzi col dito è comodo, e il dito non li copre?
+- [ ] Il pezzo che si sposta fa capire da dove viene «base per altezza»?
+- [ ] A un bambino di 8 anni Facile va bene, o qualche richiesta è scritta difficile?
+- [ ] Quanto dura una settimana intera? (l'idea è 5-8 minuti)
+- [ ] Ceramica, taglio e spugna sono suoni piacevoli?
+
+## Gioco nuovo: Lo Spazzaneve
+
+- [ ] La prima notte guidata basta a capire che pulire troppo presto non serve?
+- [ ] Sul telefono si toccano bene gli incroci e si leggono i centimetri sulle strade?
+- [ ] La barra del bollettino, trascinata col dito, fa capire come sarà la neve più tardi?
+- [ ] A Difficile bisogna aspettare troppo prima della prima notte?
+- [ ] Quanto dura una stagione intera? (l'idea è 6-9 minuti)
+- [ ] Motore, campanile e lama nella neve sono suoni piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
