@@ -97,7 +97,6 @@ Per la scheda Telefonino restano due idee nuove, con i modelli 3D già fatti in 
 - **Tip Tap sul Pianerottolo**: ogni asse del pavimento suona in modo diverso. Balli sul motivo del grammofono, ma piano sull'asse sopra il vicino che dorme.
 
 ### 📚 Impara giocando
-- **La Virgola del Re**: il banditore legge i proclami esattamente come li hai punteggiati. Sposti una virgola, e una grazia diventa una condanna: poi si corre a rimediare prima che il paese obbedisca.
 - **Il Piastrellista**: bagni, cortili e fontane da coprire senza sprecare. Aree, perimetri e angoli si imparano tagliando le mattonelle: con gli esagoni il pavimento si chiude, coi pentagoni no, e si vede perché.
 - **La Goccia che Torna**: segui una goccia dal mare alla nuvola, dalla neve alla falda, fino al rubinetto. Scaldi, raffreddi e scegli la strada, e ogni giro del ciclo dell'acqua è diverso.
 - **Lo Stagno in Equilibrio**: alghe, girini, libellule, aironi. Aggiungi o togli un abitante e guardi che cosa succede a tutti gli altri, anche a quelli che non c'entravano niente.
@@ -153,7 +152,6 @@ Per la scheda Telefonino restano due idee nuove, con i modelli 3D già fatti in 
 - **Battaglia sulla Scrivania**: due eserciti di cancelleria: puntine di guardia, righelli per ponte, gomme che cancellano le strade. Il terreno lo disegni a matita un turno alla volta.
 
 ### 🧩 Rompicapo
-- **Il Film al Rovescio**: vedi la fine della scena, coi cocci già per terra, e mandi indietro la pellicola. Rimetti le azioni nell'ordine giusto, dall'ultima alla prima, finché la tazza torna sul tavolo.
 - **Posta Pneumatica**: un palazzo pieno di tubi e capsule che corrono nell'aria compressa. Apri e chiudi le valvole, e una sola spinta deve bastare a portare tutte le lettere al loro piano.
 - **La Credenza della Nonna**: tazze, zuppiere e statuine da rimettere a posto. Non ti dicono le regole: la nonna storce il naso, e tu capisci quali sono dai suoi «mah».
 
@@ -240,3 +238,5 @@ Per la scheda Telefonino restano due idee nuove, con i modelli 3D già fatti in 
 - *Il Viaggio di un Boccone* (Impara giocando e Rompicapo, fai lavorare gli organi dalla bocca all'intestino)
 - *Lo Scalpellino di Roma* (Impara giocando e Rompicapo, fai i conti e incidi i numeri romani nel marmo)
 - *Il Capotreno dei Verbi* (Impara giocando e Parole, metti la voce giusta al posto giusto e il racconto va da ieri a domani)
+- *La Virgola del Re* (Impara giocando e Parole, metti i segni al proclama e il paese obbedisce alla lettera)
+- *Il Film al Rovescio* (Rompicapo, rimanda indietro la pellicola fino all'inizio della scena)

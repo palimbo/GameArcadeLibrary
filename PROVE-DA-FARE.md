@@ -831,6 +831,24 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La vibrazione è piacevole o troppa?
 - [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
 - [ ] Schiocco della corda, fruscio e voci degli animali vanno bene? Si riesce a giocare a orecchio? L'audio nessuno l'ha ancora sentito.
+## Gioco nuovo: La Virgola del Re
+
+- [ ] Si capisce subito che cosa vuole il re, dal fumetto e dalla frase?
+- [ ] Mettere e togliere una virgola fra due parole è facile col dito?
+- [ ] Le scenette in piazza si capiscono e fanno ridere?
+- [ ] C'è una punteggiatura che secondo te va bene e il gioco ha respinto? (scrivi la frase qui)
+- [ ] Quando si sbaglia, la spiegazione basta per capire?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] Nella staffetta, in verticale, le scenette piccole si vedono bene?
+- [ ] La «prova di voce» aiuta a sentire le pause?
+
+## Gioco nuovo: Il Film al Rovescio
+
+- [ ] Quando la pellicola si inceppa, la spiegazione e il cerchio fanno capire che cosa non torna?
+- [ ] Le azioni viste al contrario si capiscono e fanno sorridere, o vanno troppo in fretta?
+- [ ] Sul telefono in orizzontale le schede piccole delle due bobine si leggono bene?
+- [ ] Ci sono scene in cui un altro ordine ti sembrava giusto e il gioco non l'ha accettato?
+- [ ] Rumori e musichetta della moviola sono piacevoli?
 
 ## Ancora da decidere
 
