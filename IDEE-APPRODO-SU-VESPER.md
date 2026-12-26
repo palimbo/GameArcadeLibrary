@@ -4,7 +4,9 @@ Le idee per far crescere [Approdo su Vesper](games/approdo-su-vesper/), nell'ord
 
 ## In ordine
 
-1. **Suoni e musica.** Passi diversi per ogni terreno, versi per ogni creatura e un tema musicale per ogni zona.
+1. **Motivi per tornare sui pianeti** (F3). Dopo il boss si aprono una zona segreta e una versione più forte del boss; ci si arriva col viaggio dalla navetta.
+2. **Un finale comune** (F4). Un ultimo capitolo che lega Vesper e gli altri sei pianeti.
+3. **Cristalli da spendere.** Nelle partite simulate si arriva all'era Maestra con circa 1.200 cristalli avanzati (più della metà dagli incarichi di ORA): serve qualcosa su cui spenderli, o incarichi che ne diano meno.
 
 ## Senza priorità
 
@@ -67,12 +69,14 @@ L'utente ha scelto questo ordine (dicembre 2026).
 ### F. La storia (proposte di dicembre 2026)
 
 1. **Missioni secondarie legate alla storia** (fatte, vedi «Fatte»).
-2. **Personaggi da incontrare.** Superstiti da salvare (per esempio l'equipaggio del Pellicano), che poi vivono alla base e affidano altre missioni.
+2. **Personaggi da incontrare** (fatti, vedi «Fatte»). Superstiti da salvare (l'equipaggio del Pellicano), che poi vivono alla base e affidano altre missioni.
 3. **Motivi per tornare sui pianeti.** Dopo il boss si aprono una zona segreta e una versione più forte del boss.
 4. **Un finale comune.** Un ultimo capitolo che lega Vesper e gli altri sei pianeti (le boe del Pellicano dicono già «chi trova questa boa, ci segua»).
 
 ## Fatte
 
+- Il viaggio fra i pianeti: dopo Vesper la navetta del pianeta aperto, e quella della prima zona di ogni altro pianeta, apre il menu del viaggio («Navetta: viaggio»): si torna su Vesper, con la base, i superstiti e la bacheca, o si va su un pianeta già raggiunto. Finito Ialina il salvataggio non si cancella più: torna su Vesper con tutta la base. «Scegli il mondo» e «Vai su Nerea» tengono base, campi, missioni e trofei, e una nuova avventura chiede conferma prima di cancellarli. Le riserve danno punti solo la prima volta che si batte il boss di un pianeta. Sul telefono in verticale i minerali dello zaino non coprono più bussola e obiettivo.
+- I superstiti del Pellicano (F2): Mira, Bruno e Tea da svegliare e scortare alla base, dove vivono e affidano una missione ciascuno (pull request 53).
 - Missioni secondarie (F1): una alla volta, segnate in verde sulla bussola, sulla minimappa e sulla mappa grande, raccontate da ORA e scritte nel diario (J; sugli altri pianeti J apre solo le missioni secondarie). Su Vesper ogni missione principale ne apre una (la sonda perduta, le spore che curano, il relitto del Pellicano, le lanterne dei custodi; le uova della Madre con tutti e quattro i pezzi); su ogni altro pianeta, dopo il primo faro della prima zona, una boa del Pellicano. I passi sono di cinque tipi (raggiungi, caccia lo sciame, prendi o accendi, raccogli, resisti mentre ORA lavora) in una tabella in `js/19b-missioni-secondarie.js`. Ogni missione dà un premio che resta (mappa intera, salute, granata, lente dei segreti, corazza, scudo, danni, maschera, scatto, caldo più lento, salute che torna da sola), 25 cristalli, punti e un trofeo per la bacheca; imprese *Amico di ORA* e *Sulle tracce del Pellicano*.
 - Ialina, il pianeta di cristallo (C6): la Foresta di Cristallo (pozzi di luce e prismi da girare sparando per portare il raggio agli occhi delle porte, la risonanza dei cristalli che fa scoppiare anelli di schegge dal terreno, ragni e falene di vetro che si scheggiano a ogni colpo e si spaccano nella luce), le Caverne di Luce (al buio con la torcia, con un punto aperto nel soffitto da cui cade la luce del sole che fa il raggio per due porte, e il cristallo puro in fondo) e il Cuore della Geode col Colosso di Cristallo; la foresta, con la navetta e il campo, resta all'aperto con archi di cristallo sopra i passaggi; campo con lanterna di cristallo e smorzatore; impresa *Cuore di luce*; modelli in Blender ([`tools/vesper-modelli/cristallo.py`](tools/vesper-modelli/cristallo.py)).
 - Arenia, il deserto delle dune (C5): il Mare delle Dune (caldo e ombra, giorno e notte, tempeste di sabbia che spengono la bussola, dune molli che camminano col vento, tre specchi solari da dissotterrare, vermi delle sabbie e scorpioni delle dune) e la Conca delle Ossa col Divoradune; campo con tenda d'ombra e specchio solare; impresa *Signore delle dune*; modelli in Blender ([`tools/vesper-modelli/dune.py`](tools/vesper-modelli/dune.py)).
