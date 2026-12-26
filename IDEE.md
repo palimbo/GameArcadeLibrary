@@ -152,7 +152,6 @@ Per la scheda Telefonino restano tre idee nuove, con i modelli 3D già fatti in 
 - **Battaglia sulla Scrivania**: due eserciti di cancelleria: puntine di guardia, righelli per ponte, gomme che cancellano le strade. Il terreno lo disegni a matita un turno alla volta.
 
 ### 🧩 Rompicapo
-- **Il Film al Rovescio**: vedi la fine della scena, coi cocci già per terra, e mandi indietro la pellicola. Rimetti le azioni nell'ordine giusto, dall'ultima alla prima, finché la tazza torna sul tavolo.
 - **Posta Pneumatica**: un palazzo pieno di tubi e capsule che corrono nell'aria compressa. Apri e chiudi le valvole, e una sola spinta deve bastare a portare tutte le lettere al loro piano.
 - **La Credenza della Nonna**: tazze, zuppiere e statuine da rimettere a posto. Non ti dicono le regole: la nonna storce il naso, e tu capisci quali sono dai suoi «mah».
 
@@ -239,3 +238,4 @@ Per la scheda Telefonino restano tre idee nuove, con i modelli 3D già fatti in 
 - *Lo Scalpellino di Roma* (Impara giocando e Rompicapo, fai i conti e incidi i numeri romani nel marmo)
 - *Il Capotreno dei Verbi* (Impara giocando e Parole, metti la voce giusta al posto giusto e il racconto va da ieri a domani)
 - *La Virgola del Re* (Impara giocando e Parole, metti i segni al proclama e il paese obbedisce alla lettera)
+- *Il Film al Rovescio* (Rompicapo, rimanda indietro la pellicola fino all'inizio della scena)

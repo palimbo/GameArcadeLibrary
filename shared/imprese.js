@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "rovescio-best-": [   // il-film-al-rovescio
+      { id: "buona-la-prima", name: "Buona la prima!", desc: "finisci una giornata a Normale o Difficile senza inceppare mai la pellicola e senza aiuti" },
+      { id: "due-montaggi", name: "Due montaggi, un film", desc: "in cineteca monta lo stesso film in due ordini diversi, tutti e due giusti" },
+      { id: "ventiquattro-al-secondo", name: "Ventiquattro al secondo", desc: "guarda fino in fondo ventiquattro film diversi della cineteca" },
+    ],
     "virgola-best-": [   // la-virgola-del-re
       { id: "due-paesi", name: "Due paesi, una frase", desc: "a Normale o a Difficile scrivi al primo colpo e senza aiuti tutti i cartelli doppi di una giornata" },
       { id: "staffetta-lampo", name: "Staffetta lampo", desc: "a Normale o a Difficile spedisci i tre cartelli della staffetta in tempo, al primo colpo e senza aiuti" },

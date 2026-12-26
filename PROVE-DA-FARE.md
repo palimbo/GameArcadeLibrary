@@ -819,6 +819,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Nella staffetta, in verticale, le scenette piccole si vedono bene?
 - [ ] La «prova di voce» aiuta a sentire le pause?
 
+## Gioco nuovo: Il Film al Rovescio
+
+- [ ] Quando la pellicola si inceppa, la spiegazione e il cerchio fanno capire che cosa non torna?
+- [ ] Le azioni viste al contrario si capiscono e fanno sorridere, o vanno troppo in fretta?
+- [ ] Sul telefono in orizzontale le schede piccole delle due bobine si leggono bene?
+- [ ] Ci sono scene in cui un altro ordine ti sembrava giusto e il gioco non l'ha accettato?
+- [ ] Rumori e musichetta della moviola sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
