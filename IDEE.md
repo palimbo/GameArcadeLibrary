@@ -97,7 +97,6 @@ Per la scheda Telefonino resta una sola idea nuova, con i modelli 3D già fatti 
 - **Tip Tap sul Pianerottolo**: ogni asse del pavimento suona in modo diverso. Balli sul motivo del grammofono, ma piano sull'asse sopra il vicino che dorme.
 
 ### 📚 Impara giocando
-- **Il Piastrellista**: bagni, cortili e fontane da coprire senza sprecare. Aree, perimetri e angoli si imparano tagliando le mattonelle: con gli esagoni il pavimento si chiude, coi pentagoni no, e si vede perché.
 - **La Goccia che Torna**: segui una goccia dal mare alla nuvola, dalla neve alla falda, fino al rubinetto. Scaldi, raffreddi e scegli la strada, e ogni giro del ciclo dell'acqua è diverso.
 - **Lo Stagno in Equilibrio**: alghe, girini, libellule, aironi. Aggiungi o togli un abitante e guardi che cosa succede a tutti gli altri, anche a quelli che non c'entravano niente.
 - **La Meteorologa del Paese**: barometro, banderuola e nuvole. Fai la previsione in percentuale, il paese decide se stendere il bucato, e alla lunga si vede se il tuo «70 per cento» voleva dire davvero 70.
@@ -147,7 +146,6 @@ Per la scheda Telefonino resta una sola idea nuova, con i modelli 3D già fatti 
 
 ### ♟️ Strategia
 - **L'Assemblea di Condominio**: devi far approvare l'ascensore nuovo. Ascolti i vicini, scambi favori e scegli l'ordine del giorno, perché cambiare l'ordine dei voti cambia il risultato.
-- **Lo Spazzaneve**: una notte di neve, due mezzi e tutto il paese da aprire. Prima l'ospedale, poi il forno, poi la scuola, ma la neve continua a scendere dove sei già passato.
 - **Battaglia sulla Scrivania**: due eserciti di cancelleria: puntine di guardia, righelli per ponte, gomme che cancellano le strade. Il terreno lo disegni a matita un turno alla volta.
 
 ### 🧩 Rompicapo
@@ -241,3 +239,5 @@ Per la scheda Telefonino resta una sola idea nuova, con i modelli 3D già fatti 
 - *Il Film al Rovescio* (Rompicapo, rimanda indietro la pellicola fino all'inizio della scena)
 - *Posta Pneumatica* (Rompicapo, prepara valvole e scambi e con un soffio solo manda ogni lettera al suo piano)
 - *Lo Scavo* (Impara giocando e Rompicapo, scava gli strati, mettili in ordine e scopri chi ci abitava)
+- *Il Piastrellista* (Impara giocando e Rompicapo, misura, taglia e posa: aree, perimetri e angoli fatti con le mani)
+- *Lo Spazzaneve* (Strategia, una notte di neve, due mezzi e tutto il paese da aprire all'ora giusta)
