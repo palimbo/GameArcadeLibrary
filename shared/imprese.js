@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "virgola-best-": [   // la-virgola-del-re
+      { id: "due-paesi", name: "Due paesi, una frase", desc: "a Normale o a Difficile scrivi al primo colpo e senza aiuti tutti i cartelli doppi di una giornata" },
+      { id: "staffetta-lampo", name: "Staffetta lampo", desc: "a Normale o a Difficile spedisci i tre cartelli della staffetta in tempo, al primo colpo e senza aiuti" },
+      { id: "archivio-storto", name: "L'archivio storto", desc: "raccogli venti ordinanze andate storte diverse: sbagliando s'impara, e si ride" },
+    ],
     "biscbungee-best-": [   // biscotti-col-bungee
       { id: "zenzero", name: "Coraggio, zenzero", desc: "fai un tuffo perfetto col pan di zenzero, che esita prima di saltare" },
       { id: "cintura", name: "Fino alla cintura", desc: "azzecca la profondità cinque volte di fila" },

@@ -808,6 +808,17 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] C'è qualche frase che suona strana? (scrivila qui)
 - [ ] Fischio, ruote e campanella sono gradevoli?
 
+## Gioco nuovo: La Virgola del Re
+
+- [ ] Si capisce subito che cosa vuole il re, dal fumetto e dalla frase?
+- [ ] Mettere e togliere una virgola fra due parole è facile col dito?
+- [ ] Le scenette in piazza si capiscono e fanno ridere?
+- [ ] C'è una punteggiatura che secondo te va bene e il gioco ha respinto? (scrivi la frase qui)
+- [ ] Quando si sbaglia, la spiegazione basta per capire?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] Nella staffetta, in verticale, le scenette piccole si vedono bene?
+- [ ] La «prova di voce» aiuta a sentire le pause?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

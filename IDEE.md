@@ -97,7 +97,6 @@ Per la scheda Telefonino restano tre idee nuove, con i modelli 3D già fatti in 
 - **Tip Tap sul Pianerottolo**: ogni asse del pavimento suona in modo diverso. Balli sul motivo del grammofono, ma piano sull'asse sopra il vicino che dorme.
 
 ### 📚 Impara giocando
-- **La Virgola del Re**: il banditore legge i proclami esattamente come li hai punteggiati. Sposti una virgola, e una grazia diventa una condanna: poi si corre a rimediare prima che il paese obbedisca.
 - **Il Piastrellista**: bagni, cortili e fontane da coprire senza sprecare. Aree, perimetri e angoli si imparano tagliando le mattonelle: con gli esagoni il pavimento si chiude, coi pentagoni no, e si vede perché.
 - **La Goccia che Torna**: segui una goccia dal mare alla nuvola, dalla neve alla falda, fino al rubinetto. Scaldi, raffreddi e scegli la strada, e ogni giro del ciclo dell'acqua è diverso.
 - **Lo Stagno in Equilibrio**: alghe, girini, libellule, aironi. Aggiungi o togli un abitante e guardi che cosa succede a tutti gli altri, anche a quelli che non c'entravano niente.
@@ -239,3 +238,4 @@ Per la scheda Telefonino restano tre idee nuove, con i modelli 3D già fatti in 
 - *Il Viaggio di un Boccone* (Impara giocando e Rompicapo, fai lavorare gli organi dalla bocca all'intestino)
 - *Lo Scalpellino di Roma* (Impara giocando e Rompicapo, fai i conti e incidi i numeri romani nel marmo)
 - *Il Capotreno dei Verbi* (Impara giocando e Parole, metti la voce giusta al posto giusto e il racconto va da ieri a domani)
+- *La Virgola del Re* (Impara giocando e Parole, metti i segni al proclama e il paese obbedisce alla lettera)
