@@ -14,6 +14,16 @@
       { id: "cintura", name: "Fino alla cintura", desc: "azzecca la profondità cinque volte di fila" },
       { id: "briciola", name: "Ultima briciola", desc: "fai tre «Al limite» in una partita, alla cintura o quasi" },
     ],
+    "capotreno-best-": [   // il-capotreno-dei-verbi
+      { id: "andata-e-ritorno", name: "Andata e ritorno", desc: "in un turno a Normale riscrivi tutti e due i racconti al primo fischio e senza aiuti" },
+      { id: "coincidenza-perfetta", name: "Coincidenza perfetta", desc: "in un turno a Difficile prendi tutte e due le coincidenze dei «se» al primo fischio e senza aiuti" },
+      { id: "museo-dei-pasticci", name: "Il museo dei pasticci", desc: "combina sei pasticci diversi in stazione: sbagliando s'impara" },
+    ],
+    "scalpellino-best-": [   // lo-scalpellino-di-roma
+      { id: "mano-ferma", name: "Mano ferma", desc: "in una giornata a Normale o Difficile finisci tre scritte giuste con la mano almeno al 90% e centrate alla perfezione" },
+      { id: "neanche-una-scheggia", name: "Neanche una scheggia", desc: "chiudi una giornata a Normale o Difficile con dieci ordini giusti al primo colpo e il marmo di scorta intatto" },
+      { id: "quindici-segni", name: "Quindici segni", desc: "nella Lastra libera incidi il numero più lungo che si possa scrivere con la regola di scuola" },
+    ],
     "strabordi-best-": [   // chiudi-quella-valigia
       { id: "unfiato", name: "Tutta d'un fiato", desc: "chiudi un bagaglio, dopo il beauty, senza mai fermarti più di un secondo" },
       { id: "calzino", name: "Nemmeno un calzino", desc: "chiudi sei bagagli in una partita senza incastrare mai la cerniera" },
@@ -388,6 +398,7 @@
       { id: "colono", name: "Colono di Vesper", desc: "costruisci dieci oggetti della base sul pianeta aperto, pavimenti esclusi" },
       { id: "tuttofare", name: "Braccio destro di ORA", desc: "completa cinque incarichi di ORA sul pianeta aperto" },
       { id: "cercatore", name: "Amico di ORA", desc: "completa le cinque missioni secondarie di Vesper" },
+      { id: "equipaggio", name: "Nessuno resta indietro", desc: "porta alla base i tre superstiti del Pellicano, sul pianeta aperto di Vesper" },
       { id: "pellicano", name: "Sulle tracce del Pellicano", desc: "ritrova le boe del Pellicano su tutti e sei gli altri pianeti" },
       { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" }, { id: "divoradune", name: "Signore delle dune", desc: "sconfiggi il Divoradune su Arenia" }, { id: "colosso", name: "Cuore di luce", desc: "sconfiggi il Colosso di Cristallo su Ialina" },
     ],

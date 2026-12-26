@@ -56,7 +56,7 @@
     if (lastBeacon >= 0 && beacons[lastBeacon] && !(sv && sv.from !== undefined)) { sx = beacons[lastBeacon].x - 1.5; sz = beacons[lastBeacon].z + 2; }
     Object.assign(P, { x: sx, z: sz, y: heightAt(sx, sz), vx: 0, vz: 0, vy: 0, yaw: syaw, hp: maxHp(), sh: shMax(), heat: 0, over: false, fireT: 0, gren: grenMax(), charge: 0, charging: false, dodgeT: 0, dodgeCd: 0, inv: 1, hurtT: 0, dead: false, deadT: 0, recoil: 0, airT: 0, airW: 0, landT: 9, dodgeA: 9 });
     cam.yaw = syaw; cam.snap = true; cam.pitch = 0.2;
-    startBuddy();
+    startBuddy(); startCrew();
     if (Z.boss) { boss.intro = 0; }
     if (!(sv && sv.st > 0)) { stepEnter(); }
     else { const s = Z.steps[stepI]; if (s && s.t === "kill" && groups[s.g] && !groups[s.g].cleared) activateGroup(s.g); say(`Riprendiamo: ${Z.name}.`); }

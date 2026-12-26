@@ -787,6 +787,27 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
 - [ ] Tuffo, note del caramello, crepe e colpo sul fondo vanno bene? L'audio nessuno l'ha ancora sentito.
 
+## Gioco nuovo: Lo Scalpellino di Roma
+
+- [ ] Seguire il solco col dito è piacevole, o stanca con le lettere lunghe?
+- [ ] È più comodo il solco o il pulsante COLPO?
+- [ ] Sul tavolo dei conti si capisce quando e perché cambiare i segni?
+- [ ] La meridiana e la scelta della lastra sono chiare senza rileggere?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] Una giornata di dieci ordini dura 5–8 minuti?
+- [ ] Il suono dello scalpello è gradevole, anche dopo molti colpi?
+
+## Gioco nuovo: Il Capotreno dei Verbi
+
+- [ ] Si capisce subito che ogni vagone è un tempo e ogni passeggero una persona?
+- [ ] Trascinare le voci col dito è comodo, o è meglio toccare la voce e poi il posto?
+- [ ] Le parole lunghe sui vagoni si leggono bene sul telefono?
+- [ ] Dopo un errore, la spiegazione basta per capire?
+- [ ] Le scenette dei pasticci fanno ridere, e non stancano?
+- [ ] Un bambino di 8–10 anni ce la fa da solo a Facile?
+- [ ] C'è qualche frase che suona strana? (scrivila qui)
+- [ ] Fischio, ruote e campanella sono gradevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

@@ -69,7 +69,7 @@
     for (const c of chunks) if (c.n && Math.hypot(c.x - cx, c.z - cz) < R2) draw(c, IDM);
     drawProps();
     useProgram(PSK); gl.uniformMatrix4fv(PSK.u.uVP, false, VP);
-    const keepDt = animDt; animDt = 0; drawEnemies(); drawAnimals(); drawBoss(); drawLev(); drawAstro(); animDt = keepDt;
+    const keepDt = animDt; animDt = 0; drawEnemies(); drawAnimals(); drawBoss(); drawLev(); drawCrew(); drawAstro(); animDt = keepDt;
     SHP = false; PM = keepPM; PSK = keepPSK; VP.set(keepVP);
     gl.disable(gl.POLYGON_OFFSET_FILL); curMode = -1;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -179,7 +179,7 @@
     drawProps();
     // the characters, with their skeletons
     useProgram(PSK); frameUniforms(PSK); gl.uniform1f(PSK.u.uMode, 0); gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL);
-    drawEnemies(); drawAnimals(); drawBoss(); drawLev(); drawNembo(); drawGorgo(); drawVelara(); drawDivo(); drawColosso(); drawAstro();
+    drawEnemies(); drawAnimals(); drawBoss(); drawLev(); drawNembo(); drawGorgo(); drawVelara(); drawDivo(); drawColosso(); drawCrew(); drawAstro();
     useProgram(PM); curMode = -1;
     drawShadows();
     if (Z.sea && waterMesh) { const m = mIdent(PM2); mT(m, 0, SEA.lv, 0); draw(waterMesh, m, 1, 1, 1, 1, 0, 0, 3); }
