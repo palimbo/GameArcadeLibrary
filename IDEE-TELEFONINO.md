@@ -1,19 +1,19 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Quindici giochi per la scheda Telefonino, tredici già fatti e due da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Quindici giochi per la scheda Telefonino, quattordici già fatti e uno da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee* e *La Corda la Giri Tu*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu* e *Coda di Mucca*.
 
 ## Le cinque idee nuove
 
-*Chiudi Quella Valigia!*, *La Corda la Giri Tu* e *Biscotti col Bungee* sono già giochi della raccolta. Le altre due non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
+*Chiudi Quella Valigia!*, *La Corda la Giri Tu*, *Biscotti col Bungee* e *Coda di Mucca* sono già giochi della raccolta. L'ultima, *Il Gran Crollo*, non è ancora un gioco: ha la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-3.jpg)
 
 - ✅ **Chiudi Quella Valigia!** ([fatto](games/chiudi-quella-valigia/)): Tiri la cerniera di una valigia che scoppia e ricacci dentro calzini e salami prima che s'incastri.
 - ✅ **La Corda la Giri Tu** ([fatto](games/la-corda-la-giri-tu/)): Giri la corda col pollice e la fai passare sotto le zampe proprio mentre tutti sono in aria.
 - ✅ **Biscotti col Bungee** ([fatto](games/biscotti-col-bungee/)): Fai saltare biscotti spericolati nella tazza e li tiri su quando sono inzuppati al punto giusto.
-- **Coda di Mucca**: Sei la coda di una mucca nervosa: la fai schioccare per scacciare le mosche senza colpire il fattore.
+- ✅ **Coda di Mucca** ([fatto](games/coda-di-mucca/)): Sei la coda di una mucca nervosa: la fai schioccare per scacciare le mosche senza colpire il fattore.
 - **Il Gran Crollo**: Disegni col dito una fila di tessere in piedi sui tavoli della biblioteca, poi la fai cadere tutta.
 
 ## Chiudi Quella Valigia!
@@ -236,6 +236,8 @@ Bancone di bar visto di lato, all'altezza della tazza, con la telecamera che sce
 
 ## Coda di Mucca
 
+**✅ È diventato un gioco:** [games/coda-di-mucca](games/coda-di-mucca/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Azione e fisica della frusta: schiocchi la coda e scacci le mosche · **id**: `coda-di-mucca` · **modelli**: [modelli-3d/coda-di-mucca](modelli-3d/coda-di-mucca/)
 
 ![Scena di Coda di Mucca](modelli-3d/coda-di-mucca/scena.png)
@@ -249,42 +251,44 @@ Nella raccolta «Martella la Talpa» chiede di toccare il bersaglio dove spunta 
 Marchesa si vede da dietro, grande, nella parte centrale; la coda sta su dritta come una frusta e le mosche volano nella metà alta. Il pollice lavora nel terzo basso, sulla paglia.
 - **Muovere la coda**: tieni e trascina a destra o a sinistra. L'attaccatura segue il dito e si piega fino a 70 gradi per parte; il resto è una catena di 11 segmenti che ritarda e accelera verso la punta. Contano gli spostamenti, non il punto toccato: si comincia dove si vuole.
 - **Schiocco**: inverti di colpo la direzione mentre il ciuffo è ancora in viaggio. Lampo bianco, punta larga il doppio per un ottavo di secondo e tutto ciò che è lì vicino vola via.
-- **Coda ferma**: dito fermo o alzato, la coda si calma in mezzo secondo e non colpisce nessuno. È la mossa di sicurezza quando il fattore si alza.
-- **In orizzontale** la groppa sta in basso al centro, larga metà schermo, e la coda si apre a ventaglio più largo che alto; fattore e secchio a sinistra, il pollice a destra.
+- **Fino in fondo**: portando il dito tutto da una parte, con la rincorsa, la coda sbatte sul fianco e manda via le mosche posate da quel lato.
+- **Coda ferma**: dito fermo o alzato, la coda si calma in mezzo secondo e non colpisce nessuno. È la mossa di sicurezza quando il fattore si alza o passa una farfalla.
+- **Fiato**: i colpi a vuoto stancano la coda; sfinita, si affloscia per due secondi. Serve a non premiare chi si dimena.
+- **In orizzontale** la groppa sta in basso al centro; fattore e secchio a sinistra, il pollice a destra. La coda ha le stesse misure che in verticale, così il punteggio è lo stesso nei due versi.
 - **Tastiera**: frecce sinistra e destra muovono l'attaccatura; passare dall'una all'altra fa schioccare.
 
 ### Che cosa può colpire
 Una scia sottile fa vedere dove sta passando il ciuffo. Sotto una certa velocità la punta scansa soltanto le mosche, sopra le manda via. La fisica è a passi fissi e uguale su ogni telefono, così un bot può provare migliaia di mungiture.
-- **Mosca pigra**: si avvicina in due secondi, si posa su una macchia del mantello e resta.
+- **Mosca pigra**: si avvicina in un secondo e mezzo, si mette in fila con le altre, poi si posa su una macchia del mantello e resta. Se la coda passa mentre sta ancora arrivando, la vede e la scansa.
 - **Tafano**: torna una volta, dallo stesso lato.
 - **Zanzare**: nuvola di cinque, per le file lunghe.
-- **Mosca d'oro**: vola via solo con uno schiocco; passa sempre in cerchio, quindi si può anticipare.
-- **Da non toccare**: il cappello del fattore, il secchio, più tardi i giurati e le lucciole. Quando uno di questi entra nel raggio della coda ha un contorno chiaro per almeno 1 secondo prima.
+- **Mosca d'oro**: vola via solo con uno schiocco; passa sempre in cerchio, quindi si può anticipare, e non si posa.
+- **Da non toccare**: il cappello del fattore e il gatto quando si alzano, i giurati alla Fiera, le farfalle nel Prato, le lucciole di notte. Quando uno di questi entra nel raggio della coda ha un contorno chiaro per almeno 1 secondo prima.
 
 ### Ciclo di una partita (circa 2 minuti)
-Quattro **secchi** da riempire, 25-30 secondi l'uno. Il fattore Firmino munge da solo; ogni mosca posata per più di 1,5 secondi fa scendere la **pazienza** di Marchesa, 8 punti al secondo su 100. La pazienza si legge dalle orecchie, dagli occhi e dalla coda che trema, e risale di 5 a ogni mosca scacciata.
+Quattro **secchi** da riempire, 27 secondi l'uno. Il fattore Firmino munge da solo; ogni mosca posata per più di 1,5 secondi fa scendere la **pazienza** di Marchesa, a Normale 15 punti al secondo su 100 (due o più insieme, 30). Quando mancano meno di due secondi un cartello avvisa. La pazienza si legge dalla barra, dalle orecchie e dagli occhi, e risale di 4 a ogni mosca scacciata in volo.
 
-A zero Marchesa dà un **calcio al secchio**: il secchio si svuota a metà e la pazienza torna a 60. Anche tre colpi al fattore fanno rovesciare il secchio. Al **terzo secchio rovesciato** Firmino se ne va zuppo e la partita finisce. Le mosche arrivano una ogni 1,2 secondi all'inizio e ogni 0,6 alla fine, a gruppi disposti lungo archi: così c'è sempre qualcosa da fare e sempre una fila da aspettare.
+A zero Marchesa dà un **calcio al secchio**: il secchio si svuota a metà e la pazienza torna a 60. Anche tre colpi a chi non va toccato fanno rovesciare il secchio. Al **terzo secchio rovesciato** (a Normale) Firmino se ne va zuppo e la partita finisce. Un gruppo nuovo arriva circa ogni secondo e mezzo a Normale, disposto lungo l'arco della coda: le attese senza niente da colpire durano di solito meno di un secondo. La prima partita comincia con una lezione breve: una mosca, due in fila, la mosca d'oro col rallentatore e una seconda mosca d'oro a velocità vera.
 
 ### Punteggio
-- Mosca 20 punti, tafano 40, zanzara 10, mosca d'oro 150.
+- Mosca 20 punti, tafano 20 e altri 20 quando torna (40 subito con lo schiocco), zanzara 10, mosca d'oro 150. Insetto posato 10, fuori dalla fila.
 - **Fila**: più insetti nello stesso colpo moltiplicano la somma, ×2 con due, ×3 con tre, fino a ×5.
-- Schiocco a segno: +30, e altri 10 per ogni schiocco a segno consecutivo, fino a +100. Uno schiocco a vuoto azzera la serie ma non toglie niente.
+- Schiocco a segno: +30, e altri 10 per ogni schiocco a segno consecutivo, fino a +100. Uno schiocco a vuoto azzera la serie ma non toglie niente; la azzerano anche un colpo a chi ha il contorno bianco e la coda sfinita.
 - Secchio pieno: 200, più la pazienza rimasta (fino a 100).
-- Secchio pieno senza sfiorare Firmino: +100.
-- Colpo al cappello: −50, e il cappello vola.
-- Una partita discreta a Normale vale circa 3.000-4.000 punti, da confermare con il bot.
+- Secchio pieno senza colpire nessuno col contorno bianco: +100. Secchio rovesciato e poi salvato: 50.
+- Colpo a chi ha il contorno bianco: −100 (e il cappello vola). Secchio rovesciato: −200.
+- Una partita discreta a Normale vale circa 8.400 punti, misurati con il bot. Trofei a 6.500, 9.500 e 13.000.
 - Record in `codamucca-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: la pazienza cala di 5 al secondo, schiocco più tollerante, ciuffo largo 22 punti, Firmino sta fermo, 4 secchi rovesciati.
+- **Facile**: la pazienza cala di 8 al secondo, schiocco più tollerante, ciuffo largo 22 punti, Firmino si alza solo dal secondo secchio, 4 secchi rovesciati.
 - **Normale**: i valori scritti sopra, ciuffo largo 16, Firmino si alza ogni tanto a cambiare posizione.
-- **Difficile**: 11 al secondo, ciuffo largo 12, mosche più fitte e tafani a coppie, Firmino e il gatto si muovono, 2 secchi rovesciati.
+- **Difficile**: 18 al secondo, ciuffo largo 12, mosche più fitte e tafani a coppie, si alzano Firmino e il gatto, 2 secchi rovesciati.
 
 ### Progressione e imprese
-I litri di latte aprono quattro posti: Stalla, Prato con le farfalle (da lasciare stare), Fiera del bestiame con la giuria in prima fila, Notte di lucciole, che fanno luce e si spengono se colpite. Marchesa colleziona campanacci e fiocchi per la coda, solo estetici.
+I litri di latte aprono quattro posti: Stalla, Prato con le farfalle (da lasciare stare), Fiera del bestiame con la giuria in prima fila, Notte di lucciole, che si spengono se colpite. Le regole dei punti non cambiano, ma nel Prato e di notte se ne fanno in genere da un quinto a due quinti in meno. Marchesa colleziona campanacci e fiocchi per la coda, solo estetici.
 
-Imprese possibili: «Cinque in un colpo» (una nuvola di zanzare intera), «Domatrice di fruste» (dieci schiocchi a segno di fila), «Giù il cappello» (la prima cappellata), «Coccarda blu» (la fiera senza sporcare un giurato), «Chiaro di lucciola» (la notte senza colpirne una).
+Imprese del gioco: «Cinque in un colpo» (una nuvola di zanzare intera), «Domatrice di fruste» (dieci schiocchi a segno di fila), «Giù il cappello» (la prima cappellata). Rimaste fuori: «Coccarda blu» (la fiera senza sporcare un giurato), «Chiaro di lucciola» (la notte senza colpirne una).
 
 ### Perché diverte
 Il ritardo fra dito e ciuffo si capisce subito ed è un piacere anche senza bersagli, come far schioccare un canovaccio. Poi si impara ad anticipare, e la seconda partita va già meglio della prima. C'è sempre la tentazione di aspettare la quarta mosca in fila mentre Marchesa perde la calma. A volume spento bastano il lampo, le stelline e l'occhiata offesa della mucca.
