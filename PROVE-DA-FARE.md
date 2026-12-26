@@ -765,6 +765,28 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Un pasto intero dura 5–8 minuti?
 - [ ] I suoni sono gradevoli, compresi tosse e ruttino?
 
+## Gioco nuovo: Biscotti col Bungee
+
+- [ ] I primi due tuffi guidati bastano a capire premi, lascia, ripremi e tieni, lascia? Il tempo che rallenta aiuta o confonde?
+- [ ] Si capisce che bisogna lasciare in anticipo, perché l'elastico si allunga ancora?
+- [ ] Ripremere appena il biscotto è nella tazza viene naturale, o si fa tardi? (Il tempo per farlo è circa mezzo secondo.)
+- [ ] La perlina sulla corda si nota mentre il biscotto cade? E a Difficile, senza, si riesce a imparare a occhio?
+- [ ] Il color caramello si riconosce sullo schermo del telefono, anche con cantuccio e pan di zenzero che sono già scuri, e dentro la cioccolata? L'anello che si stringe aiuta a lasciare in tempo, o distrae dal biscotto?
+- [ ] Le tacche rosse si vedono bene su tutte le tazze, soprattutto sul bicchiere di latte?
+- [ ] Con carrellino, tazze che scorrono e cucchiaino si capisce quando saltare?
+- [ ] L'esitazione del pan di zenzero fa ridere o sembra un ritardo del telefono?
+- [ ] La seconda metà dell'occhio di bue si capisce?
+- [ ] Il pollice copre la tazza o i pulsanti? In orizzontale si gioca comodi?
+- [ ] I trofei (1.700 / 2.900 / 3.000) sono giusti? I bot sbagliano sempre allo stesso modo, una persona impara e si distrae.
+- [ ] L'impresa *Ultima briciola* (tre «Al limite») mette voglia di rischiare? Ai bot riesce quasi sempre, se la cercano.
+- [ ] In verticale il carrellino a fine corsa che copre in parte cliente e zuccheriera, e la tazza davanti a Medardo, danno fastidio?
+- [ ] Una partita dura 1,5–2 minuti? È la durata giusta?
+- [ ] Il gioco resta fluido anche su un telefono non recente? La nitidezza che cala da sola si nota?
+- [ ] Su iPhone, con Safari, si gioca bene? E girando il telefono con il biscotto a mezz'aria?
+- [ ] La vibrazione è piacevole o troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Tuffo, note del caramello, crepe e colpo sul fondo vanno bene? L'audio nessuno l'ha ancora sentito.
+
 ## Gioco nuovo: Lo Scalpellino di Roma
 
 - [ ] Seguire il solco col dito è piacevole, o stanca con le lettere lunghe?

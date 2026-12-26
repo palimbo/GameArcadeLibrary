@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "biscbungee-best-": [   // biscotti-col-bungee
+      { id: "zenzero", name: "Coraggio, zenzero", desc: "fai un tuffo perfetto col pan di zenzero, che esita prima di saltare" },
+      { id: "cintura", name: "Fino alla cintura", desc: "azzecca la profondità cinque volte di fila" },
+      { id: "briciola", name: "Ultima briciola", desc: "fai tre «Al limite» in una partita, alla cintura o quasi" },
+    ],
     "capotreno-best-": [   // il-capotreno-dei-verbi
       { id: "andata-e-ritorno", name: "Andata e ritorno", desc: "in un turno a Normale riscrivi tutti e due i racconti al primo fischio e senza aiuti" },
       { id: "coincidenza-perfetta", name: "Coincidenza perfetta", desc: "in un turno a Difficile prendi tutte e due le coincidenze dei «se» al primo fischio e senza aiuti" },
