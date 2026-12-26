@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "piastrelle-best-": [   // il-piastrellista
+      { id: "tre-forme-un-punto", name: "Tre forme, un punto", desc: "chiudi un giro d'angolo con almeno tre forme diverse al primo colpo, senza aiuti e senza togliere pezzi" },
+      { id: "nemmeno-un-ritaglio", name: "Nemmeno un ritaglio", desc: "finisci una settimana a Normale o Difficile con il massimo di «poco spreco» in tutti e sette i lavori" },
+      { id: "pavimento-firmato", name: "Pavimento firmato", desc: "nel pavimento libero inventa un modulo senza buchi con almeno quattro forme e tre colori, poi guardalo in una stanza" },
+    ],
     "codamucca-best-": [   // coda-di-mucca
       { id: "cinque", name: "Cinque in un colpo", desc: "scaccia una nuvola di zanzare intera con un colpo solo" },
       { id: "fruste", name: "Domatrice di fruste", desc: "fai dieci schiocchi a segno di fila" },
