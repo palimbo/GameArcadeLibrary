@@ -146,7 +146,6 @@ Per la scheda Telefonino resta una sola idea nuova, con i modelli 3D già fatti 
 
 ### ♟️ Strategia
 - **L'Assemblea di Condominio**: devi far approvare l'ascensore nuovo. Ascolti i vicini, scambi favori e scegli l'ordine del giorno, perché cambiare l'ordine dei voti cambia il risultato.
-- **Lo Spazzaneve**: una notte di neve, due mezzi e tutto il paese da aprire. Prima l'ospedale, poi il forno, poi la scuola, ma la neve continua a scendere dove sei già passato.
 - **Battaglia sulla Scrivania**: due eserciti di cancelleria: puntine di guardia, righelli per ponte, gomme che cancellano le strade. Il terreno lo disegni a matita un turno alla volta.
 
 ### 🧩 Rompicapo
@@ -241,3 +240,4 @@ Per la scheda Telefonino resta una sola idea nuova, con i modelli 3D già fatti 
 - *Posta Pneumatica* (Rompicapo, prepara valvole e scambi e con un soffio solo manda ogni lettera al suo piano)
 - *Lo Scavo* (Impara giocando e Rompicapo, scava gli strati, mettili in ordine e scopri chi ci abitava)
 - *Il Piastrellista* (Impara giocando e Rompicapo, misura, taglia e posa: aree, perimetri e angoli fatti con le mani)
+- *Lo Spazzaneve* (Strategia, una notte di neve, due mezzi e tutto il paese da aprire all'ora giusta)
