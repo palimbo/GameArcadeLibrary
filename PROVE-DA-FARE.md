@@ -878,6 +878,23 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
 - [ ] Schiocco, fruscio, ronzii e muggiti vanno bene? I ronzii danno fastidio alla lunga? L'audio nessuno l'ha ancora sentito.
 
+## Gioco nuovo: Posta Pneumatica
+
+- [ ] Guardando i tubi riesci a prevedere dove andranno le capsule, o finisci per provare a caso?
+- [ ] Le spiegazioni dopo una spinta sbagliata bastano a capire che cosa cambiare?
+- [ ] Sul telefono le maniglie si toccano senza sbagliare?
+- [ ] La difficoltà del palazzo sale bene, o c'è un livello in cui ci si blocca?
+- [ ] Soffio, tonfi e campanello sono piacevoli?
+
+## Gioco nuovo: Lo Scavo
+
+- [ ] La guida basta a capire che chi sta sopra è più recente e che un taglio viene dopo quello che attraversa?
+- [ ] Strofinare la terra e ricalcare i bordi col dito è piacevole, o bisogna insistere troppo?
+- [ ] Sul telefono i numeri delle unità e i reperti piccoli si vedono bene?
+- [ ] Quanto dura una campagna intera? (l'idea è 5-8 minuti)
+- [ ] Su un telefono non nuovissimo c'è uno scatto quando comincia un campo?
+- [ ] Cazzuola, pennello e cicale sono suoni piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

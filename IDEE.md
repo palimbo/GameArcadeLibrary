@@ -100,7 +100,6 @@ Per la scheda Telefonino resta una sola idea nuova, con i modelli 3D già fatti 
 - **Il Piastrellista**: bagni, cortili e fontane da coprire senza sprecare. Aree, perimetri e angoli si imparano tagliando le mattonelle: con gli esagoni il pavimento si chiude, coi pentagoni no, e si vede perché.
 - **La Goccia che Torna**: segui una goccia dal mare alla nuvola, dalla neve alla falda, fino al rubinetto. Scaldi, raffreddi e scegli la strada, e ogni giro del ciclo dell'acqua è diverso.
 - **Lo Stagno in Equilibrio**: alghe, girini, libellule, aironi. Aggiungi o togli un abitante e guardi che cosa succede a tutti gli altri, anche a quelli che non c'entravano niente.
-- **Lo Scavo**: un campo, quattro picchetti e tanti strati. Più scendi più vai indietro nel tempo, tranne dove qualcuno ha scavato prima di te. Disegni, dati e ricostruisci chi ci abitava.
 - **La Meteorologa del Paese**: barometro, banderuola e nuvole. Fai la previsione in percentuale, il paese decide se stendere il bucato, e alla lunga si vede se il tuo «70 per cento» voleva dire davvero 70.
 
 ### 🥊 Picchiaduro
@@ -152,7 +151,6 @@ Per la scheda Telefonino resta una sola idea nuova, con i modelli 3D già fatti 
 - **Battaglia sulla Scrivania**: due eserciti di cancelleria: puntine di guardia, righelli per ponte, gomme che cancellano le strade. Il terreno lo disegni a matita un turno alla volta.
 
 ### 🧩 Rompicapo
-- **Posta Pneumatica**: un palazzo pieno di tubi e capsule che corrono nell'aria compressa. Apri e chiudi le valvole, e una sola spinta deve bastare a portare tutte le lettere al loro piano.
 - **La Credenza della Nonna**: tazze, zuppiere e statuine da rimettere a posto. Non ti dicono le regole: la nonna storce il naso, e tu capisci quali sono dai suoi «mah».
 
 ### 🚀 Sparatutto senza guerra
@@ -241,3 +239,5 @@ Per la scheda Telefonino resta una sola idea nuova, con i modelli 3D già fatti 
 - *Il Capotreno dei Verbi* (Impara giocando e Parole, metti la voce giusta al posto giusto e il racconto va da ieri a domani)
 - *La Virgola del Re* (Impara giocando e Parole, metti i segni al proclama e il paese obbedisce alla lettera)
 - *Il Film al Rovescio* (Rompicapo, rimanda indietro la pellicola fino all'inizio della scena)
+- *Posta Pneumatica* (Rompicapo, prepara valvole e scambi e con un soffio solo manda ogni lettera al suo piano)
+- *Lo Scavo* (Impara giocando e Rompicapo, scava gli strati, mettili in ordine e scopri chi ci abitava)
