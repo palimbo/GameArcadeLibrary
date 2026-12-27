@@ -957,6 +957,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Sul telefono, trascinare la cartolina nello spazio giusto è comodo o preferisci toccare e premere APPENDI?
 - [ ] La sfida a due funziona bene passandosi il telefono?
 
+## Gioco nuovo: La Casa di Cent'Anni
+
+- [ ] Si capisce subito chi fruga dove, e perché un desiderio non si è avverato?
+- [ ] «Un secolo in una sera» dura il giusto (dovrebbe stare fra 6 e 9 minuti)?
+- [ ] A Facile il bronzo (300 punti) arriva entro le prime due o tre sere?
+- [ ] Le storie fanno venire voglia di cercare anche il secondo finale?
+- [ ] Sul telefono in orizzontale si leggono bene i nomi delle cose sul tavolo?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

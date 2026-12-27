@@ -85,7 +85,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 ### 📖 Storie
 - **La Pensione Miramare**: una stagione da portiere di notte: chiavi, telefonate e confidenze. Chi metti accanto a chi, nelle stanze, cambia le storie di tutti.
 - **Il Cane del Capitano**: una storia di mare vista dal cane di bordo. Capisci gli odori e i toni di voce ma non le parole, e scegli a chi credere.
-- **La Casa di Cent'Anni**: la stessa casa in cinque epoche. Quello che nascondi, pianti o rompi nel 1920 lo ritrova chi ci abita dopo, e cambia la sua storia.
 - **L'Arena d'Estate**: l'ultima stagione di un cinema all'aperto. Scegli i film, ascolti chi viene a vederli, e la sera della chiusura dipende da chi hai fatto incontrare.
 - **L'Ufficio Oggetti Smarriti**: arriva un ombrello, poi qualcuno che cerca tutt'altro. Dagli oggetti capisci le persone, e a volte la cosa giusta non è restituirli subito.
 
@@ -242,3 +241,4 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - *Lo Stagno in Equilibrio* (Impara giocando e Simulazione, si dice chi crescerà e chi calerà e poi il cambiamento corre lungo i fili dello stagno, uno per stagione)
 - *L'Assemblea di Condominio* (Strategia, si ascoltano i vicini, si scambiano favori e si sceglie l'ordine dei voti, perché quello che si decide prima cambia chi vota dopo)
 - *La Linea del Tempo* (Quiz e Impara giocando, cartoline illustrate senza data da appendere al posto giusto su un filo lungo la storia: 321 cartoline, 43 album, sfida a due)
+- *La Casa di Cent'Anni* (Storie e Rompicapo, la stessa casa in cinque epoche: quello che nascondi, pianti o ripari lo ritrova chi ci abita dopo; 30 storie con 41 finali e case sempre nuove)
