@@ -6,7 +6,8 @@
 // parte (camminare, raccogliere, le missioni), senza far girare i fotogrammi, quindi una partita di ore dura
 // pochi secondi.
 //
-//   node tools/vesper-bilancia.mjs [partite]      (5 se non si dice; ogni partita ha un seme diverso)
+//   node tools/vesper-bilancia.mjs [partite] [--senza-bottega]      (5 se non si dice; ogni partita ha un seme diverso;
+//   --senza-bottega: il bot non compra titanio e ambra da ORA)
 //
 // Stampa per ogni partita i minuti a cui arriva ogni era, e in fondo la media, con dove va il tempo
 // (raccolta per minerale, cammino, missioni, eventi, attese) e cosa ha frenato di più.
@@ -25,7 +26,7 @@ export function bot(V, o) {
   R.clear(); V.done([0]); V.era(0); V.tro(); V.evSet({ next: 1e9 });
   const S = { t: 0, x: 0, z: 0, inv: { fe: 0, cu: 0, qz: 0, ic: 0, ti: 0, am: 0 }, cr: 0, tro: [], done: [0], rov: {}, nestsDone: 0 };
   const T = { mine: {}, walk: 0, miss: 0, ev: 0, nest: 0, shr: 0, wait: 0, task: 0 }, stuck = {}, CR = { missioni: 0, raffineria: 0, incarichi: 0, eventi: 0, santuari: 0 };
-  const earn = (k, n) => { S.cr += n; CR[k] += n; };
+  const earn = (k, n) => { S.cr += n; CR[k] += n; }, SPESO = { minerali: 0 };
   const COMMON = ["fe", "cu", "qz", "ic"];
   const veins = R.veins.map((v) => ({ x: v.x, z: v.z, m: R.MIN[v.m].id, max: v.max, hp: v.max, back: 0 }));
   const nests = R.nests.filter(Boolean).map((q) => ({ x: q[0], z: q[1], done: false }));
@@ -76,6 +77,7 @@ export function bot(V, o) {
       let best = null, bd = 1e9; for (const v of veins) { if (v.m !== m || v.hp <= 0) continue; const d = Math.hypot(v.x - S.x, v.z - S.z); if (d < bd) { bd = d; best = v; } }
       if (!best) { // every vein of it is spent: wait for the first one to grow back
         let soon = 1e9; for (const v of veins) if (v.m === m) soon = Math.min(soon, v.back);
+        if (m === "ti" && buy("ti")) continue;
         stuck["vene di " + m + " finite"] = (stuck["vene di " + m + " finite"] || 0) + 1; pass(Math.max(5, soon - S.t), "wait"); continue;
       }
       walkTo(best.x, best.z);
@@ -84,12 +86,19 @@ export function bot(V, o) {
     }
     return false;
   }
+  // ORA's shop at the beacon: rare minerals for crystals, when there is no other way and the crystals are not needed elsewhere
+  // (a crystal reserve is kept for the era costs); --senza-bottega leaves it out
+  function buy(m) {
+    const q = R.SHOP_MIN.find((x) => x.id === m); if (!q || o.noShop || S.cr < q.cost + 60 || S.inv[m] + q.n > cap()) return false;
+    S.cr -= q.cost; S.inv[m] += q.n; SPESO.minerali += q.cost; pass(10, "task"); return true;
+  }
   // amber: the nests (three each, they stay clean), then the meteor showers
   function getAmber(n) {
     while (Math.floor(S.inv.am) < n) {
       const nest = nests.filter((q) => !q.done).sort((a, b) => Math.hypot(a.x - S.x, a.z - S.z) - Math.hypot(b.x - S.x, b.z - S.z))[0];
       if (nest) { walkTo(nest.x, nest.z); pass(45, "nest"); nest.done = true; S.inv.am = Math.min(cap(), S.inv.am + 3); S.nestsDone++; if (task && task.k === "nido") finishTask(); continue; }
       const shr = shrines.find((q) => !q.done && R.SHRINE.rw[q.k].am); if (shr) { shrine(shr); continue; }
+      if (buy("am")) continue;
       stuck["ambra: si aspetta la pioggia di meteoriti"] = (stuck["ambra: si aspetta la pioggia di meteoriti"] || 0) + 1;
       if (!waitEvent()) return false;
     }
@@ -207,7 +216,7 @@ export function bot(V, o) {
   const mins = (s) => +(s / 60).toFixed(1);
   out.tempo = { cammino: mins(T.walk), missioni: mins(T.miss), eventi: mins(T.ev), nidi: mins(T.nest), santuari: mins(T.shr), attese: mins(T.wait), incarichi: mins(T.task) };
   for (const k in T.mine) out.tempo["raccolta " + k] = mins(T.mine[k]);
-  out.fine = mins(S.t); out.cristalli = CR; out.stuck = stuck; out.nidi = S.nestsDone; out.macchine = built().filter(R.isMachine).length; out.comodita = R.comfort();
+  out.fine = mins(S.t); out.cristalli = CR; out.speso = SPESO; out.tute = R.SUITS.reduce((a, q) => a + q.cost, 0); out.stuck = stuck; out.nidi = S.nestsDone; out.macchine = built().filter(R.isMachine).length; out.comodita = R.comfort();
   return out;
 }
 
@@ -217,7 +226,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (let s = 1; s <= n; s++) {
     const g = await apri();
     await g.V((V) => { V.go(5); V.ow([0]); });
-    const r = await g.V(bot, { seed: s });
+    const r = await g.V(bot, { seed: s, noShop: process.argv.includes('--senza-bottega') });
     if (g.errori.length) console.log('errori nella pagina:', g.errori);
     await g.chiudi(); all.push(r);
     console.log(`partita ${s}: ` + Object.entries(r.eras).map(([k, v]) => `${k} ${v}′`).join(' · ') + ` (fine a ${r.fine}′)`);
@@ -235,6 +244,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (Object.keys(st).length) console.log('  cosa ha frenato: ' + Object.entries(st).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} (${v})`).join(', '));
   console.log('  cristalli guadagnati: ' + Object.keys(all[0].cristalli).map((k) => `${k} ${avg((r) => r.cristalli[k])}`).join(', '));
   console.log('  avanzo al cambio di era: ' + Object.keys(OBIETTIVI).map((e) => `${e} ${avg((r) => r.resto[e] && r.resto[e].cr)}◆ ${avg((r) => r.resto[e] && r.resto[e].ti)} ti ${avg((r) => r.resto[e] && r.resto[e].am)} am`).join(' · '));
+  const tute = all[0].tute;
+  console.log(`  spesi alla bottega di ORA in minerali: ${avg((r) => r.speso.minerali)}◆ (le tute costano ${tute}◆ in tutto)`);
   console.log(`  alla fine: ${avg((r) => r.macchine)} macchine, comodità ${avg((r) => r.comodita)}, ${avg((r) => r.nidi)} nidi ripuliti`);
   if (process.argv.includes('--log')) console.log(all[0].log.join('\n'));
 }

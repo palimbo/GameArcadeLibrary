@@ -4,7 +4,7 @@ Le idee per far crescere [Approdo su Vesper](games/approdo-su-vesper/), nell'ord
 
 ## In ordine
 
-1. **Cristalli da spendere.** Nelle partite simulate si arriva all'era Maestra con circa 1.200 cristalli avanzati (più della metà dagli incarichi di ORA): serve qualcosa su cui spenderli, o incarichi che ne diano meno.
+- Per ora niente: le idee in ordine sono state fatte.
 
 ## Senza priorità
 
@@ -73,6 +73,7 @@ L'utente ha scelto questo ordine (dicembre 2026).
 
 ## Fatte
 
+- I cristalli da spendere: al faro, accanto ai potenziamenti, la Bottega di ORA vende sette tute colorate (da 80 a 450 cristalli, 1.330 in tutto: si comprano una volta e poi si cambiano gratis), titanio e ambra a pacchi di 5 sul pianeta aperto (50 e 60 cristalli) e una riserva persa (40). Nelle partite simulate le ere arrivano negli stessi tempi: il bot non resta mai senza titanio né ambra, e all'era Maestra ha circa 1.190 cristalli, quasi quanto costano le tute.
 - Il finale comune (F4), Astrea, il faro delle stelle: battuti i boss dei sette pianeti, il menu del viaggio apre «La rotta delle stelle». Le boe del Pellicano portavano tutte qui: sulla Piana delle Lenti c'è la scialuppa del Pellicano, col registro del capitano Dario Conti, e sette pozzi di luce, uno per pianeta, ognuno sorvegliato dagli echi delle creature del suo mondo; accesi tutti, si sale sulla Cima del Faro contro il Cuore del Faro: sette lenti che girano attorno al nucleo e sparano raggi che le colonne fermano, poi colonne di luce dal cielo, poi il nucleo che si stanca e si apre. Vinto, l'equipaggio della scialuppa (il capitano Dario, Livia, Irene e Nico) torna su Vesper e vive alla base con Mira, Bruno e Tea; epilogo «Tutti a casa», trofei per la bacheca, 150 cristalli e impresa *La rotta delle stelle*. Codice in `js/30d-faro.js` e in fondo a `js/09-zone.js`.
 - Le zone segrete (F3), i motivi per tornare sui pianeti: battuto il boss di un pianeta, il menu del viaggio apre la sua zona segreta, fatta dalla tana del boss a un'ora più buia con due grotte accanto all'approdo (guardiani, cristalli, due segreti e una cassa) e poi il boss più forte: la Madre Antica, il Leviatano Abissale, il Nembo Nero, il Gorgo Antico, la Velàra della Tempesta, il Divoradune Nero e il Colosso d'Ombra. Guardiani e boss hanno 1,6 volte la salute e 1,3 volte i danni della difficoltà scelta, i boss vanno il 18% più svelti; la prima vittoria dà punti, 60 cristalli e un trofeo per la bacheca, e si torna su Vesper. Dalla navetta della zona segreta si può sempre ripartire. Imprese *Eco nel buio* e *Sette echi*. Tabella in fondo a `js/09-zone.js`.
 - Il viaggio fra i pianeti: dopo Vesper la navetta del pianeta aperto, e quella della prima zona di ogni altro pianeta, apre il menu del viaggio («Navetta: viaggio»): si torna su Vesper, con la base, i superstiti e la bacheca, o si va su un pianeta già raggiunto. Finito Ialina il salvataggio non si cancella più: torna su Vesper con tutta la base. «Scegli il mondo» e «Vai su Nerea» tengono base, campi, missioni e trofei, e una nuova avventura chiede conferma prima di cancellarli. Le riserve danno punti solo la prima volta che si batte il boss di un pianeta. Sul telefono in verticale i minerali dello zaino non coprono più bussola e obiettivo.
