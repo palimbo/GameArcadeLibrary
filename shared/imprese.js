@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "grancrollo-best-": [   // il-gran-crollo
+      { id: "mille", name: "Mille tessere", desc: "fai cadere mille tessere in tutto, contando tutte le partite" },
+      { id: "fiato", name: "Fiato corto", desc: "fai suonare il gong con meno di 5 di spinta rimasta" },
+      { id: "quattro", name: "A quattro mani", desc: "fai arrivare due file sul gong nello stesso istante" },
+    ],
     "spazzaneve-best-": [   // lo-spazzaneve
       { id: "fresca-di-lama", name: "Fresca di lama", desc: "in una stagione a Normale o Difficile fai passare qualcuno su una strada pulita da due minuti al massimo" },
       { id: "paese-sveglio", name: "Il paese è sveglio", desc: "in una stagione a Normale o Difficile arriva alle 7 con almeno l'85% delle strade aperte" },
