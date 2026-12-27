@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "gattogrembo-best-": [   // il-gatto-in-grembo
+      { id: "fusa", name: "Fusa", desc: "chiudi una serata con almeno sette faccende senza svegliare mai Budino" },
+      { id: "sogno", name: "Corri nel sogno", desc: "finisci una faccenda muovendo la mano solo mentre Budino sogna" },
+      { id: "nove", name: "Tutto a portata di mano", desc: "finisci nove faccende in una serata" },
+    ],
     "centanni-best-": [   // la-casa-di-cent-anni
       { id: "da-un-secolo-all-altro", name: "Da un secolo all'altro", desc: "esaudisci un desiderio del 2020 grazie a qualcosa che hai fatto nel 1920" },
       { id: "sera-senza-sospiri", name: "Sera senza sospiri", desc: "in una sera a Normale o Difficile esaudisci tutti i desideri di tutte e quattro le case" },

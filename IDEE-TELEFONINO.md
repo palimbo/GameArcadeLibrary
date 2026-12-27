@@ -1,12 +1,12 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venti giochi per la scheda Telefonino, quindici già fatti e cinque da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venti giochi per la scheda Telefonino, sedici già fatti e quattro da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca* e *Il Gran Crollo*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo* e *Il Gatto in Grembo*.
 
 ## Le cinque idee nuove
 
-*Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese* e *Il Gatto in Grembo*: ancora tutte da fare.
+*Il Gatto in Grembo* è già un gioco della raccolta. Le altre quattro non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-4.jpg)
 
@@ -14,7 +14,7 @@ Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto 
 - **L'Idrante Imbizzarrito**: Agguanti una manichetta impazzita, miri il getto e la molli prima che ti scappi di mano.
 - **Tutti a Letto al Grand Hotel**: Dai una scrollata al tappeto del corridoio e l'onda fa volare ogni ospite addormentato nel suo letto.
 - **Doccia Scozzese**: Giri la manopola della doccia sapendo che l'acqua calda arriverà soltanto fra due secondi.
-- **Il Gatto in Grembo**: Hai il gatto che dorme sulle ginocchia: allunghi un braccio lunghissimo e prendi tutto senza svegliarlo.
+- ✅ **Il Gatto in Grembo** ([fatto](games/il-gatto-in-grembo/)): Hai il gatto che dorme sulle ginocchia: allunghi un braccio lunghissimo e prendi tutto senza svegliarlo.
 
 ## Lecca Prima che Coli
 
@@ -320,6 +320,8 @@ Bagno d'epoca visto di fronte, piastrelle verde giada e rosa cipria, luce morbid
 
 ## Il Gatto in Grembo
 
+**✅ È diventato un gioco:** [games/il-gatto-in-grembo](games/il-gatto-in-grembo/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Mano leggera: allunghi un braccio di gomma per tutta la stanza senza svegliare il gatto · **id**: `il-gatto-in-grembo` · **prefisso**: `gattogrembo` · **modelli**: [modelli-3d/il-gatto-in-grembo](modelli-3d/il-gatto-in-grembo/)
 
 ![Scena di Il Gatto in Grembo](modelli-3d/il-gatto-in-grembo/scena.png)
@@ -330,58 +332,58 @@ Il gatto Budino si è finalmente addormentato sulle tue ginocchia, quindi non pu
 Nella raccolta «Gatto Ladro» e «Il Fantasma Timido» muovono un personaggio furtivo fra sguardi e guardie. «La Soffitta della Zia» ferma i giocattoli guardandoli. «Il Collo del Brontosauro» allunga un collo per mangiare e «Serpentone» cresce mangiando, senza ritirarsi. «Il Dentista dei Draghi» fa scappare la mano davanti a un segnale. Fra le idee, «Tip Tap sul Pianerottolo» ha un vicino che dorme, ma è un gioco di ritmo. Nessun gioco lascia seduti a raggiungere tutta la stanza, con la velocità del dito che diventa rumore.
 
 ### Come si gioca (verticale, un pollice)
-La stanza si vede dall'alto a tre quarti. Poltrona e Budino stanno in basso, a tre quarti dello schermo, e la stanza riempie i due terzi sopra. La mano sta **70 punti sopra il dito**; il pollice può lavorare ovunque, perché conta lo spostamento e non il punto toccato.
-- **Allungare**: trascini e la mano va dove vai tu, una volta e mezza lo spostamento del dito. La manica la segue lungo la strada fatta. Se la mano ripassa sulla manica, il giro in più si riavvolge da solo.
+La stanza si vede dall'alto a tre quarti. Poltrona e Budino stanno in basso, a tre quarti dello schermo, e la stanza riempie i due terzi sopra. La mano parte dalla poltrona e copia il dito; il pollice può lavorare ovunque, perché conta lo spostamento e non il punto toccato, e così non la copre.
+- **Allungare**: trascini e la mano va dove vai tu, 0,8 punti per ogni punto di dito: un po' meno del dito, così si riesce ad andare piano. La manica la segue lungo la strada fatta. Se la mano ripassa sulla manica, il giro in più si riavvolge da solo; a fine manica si torna indietro lungo il braccio.
 - **Prendere**: la mano afferra da sola l'oggetto della lista quando gli arriva sopra. Il resto della stanza non si prende per sbaglio.
 - **Tirare a sé**: con l'oggetto in mano basta trascinare verso il basso, come per tirare una corda, anche a più riprese. Il braccio torna per la strada dell'andata e l'oggetto finisce sul tavolino.
-- **Fermarsi**: alzi il dito. La mano resta dov'è e l'altra accarezza Budino: è l'unico modo di calmarlo e viene naturale.
+- **Fermarsi**: alzi il dito. La mano resta dov'è e l'altra accarezza Budino (solo il telefono, col suo filo, torna indietro): è l'unico modo di calmarlo e viene naturale.
 - **In orizzontale** la poltrona sta a sinistra e la stanza si apre a destra per quattro quinti; si tira a sé trascinando verso sinistra. Le pareti restano un bordo sottile.
-- **Tastiera**: frecce, con Maiuscolo per andare piano; Spazio tira a sé.
+- **Tastiera**: frecce a colpetti (tenute premute accelerano), con Maiuscolo per andare pianissimo; Spazio tira a sé.
 
 ### Il rumore, cioè il rischio
 Attorno alla mano c'è un cerchio che si allarga con la velocità. Un secondo cerchio tratteggiato è la **soglia** di Budino in quel momento: finché il primo sta dentro il secondo si è silenziosi. Se esce diventa rosso e il gatto si sveglia un poco alla volta, tanto più in fretta quanto più si esagera. Il risveglio va da 0 a 100 e si legge dal gatto: occhi chiusi, una fessura, mezzo aperti, spalancati. Accarezzandolo cala di 20 al secondo.
 
-La soglia segue il sonno. Ogni cambio è annunciato per 0,8 secondi:
-- **Respira**: soglia normale, 260 punti al secondo.
-- **Sogna**: le zampe corrono; per 3 secondi la soglia sale a 520 e si può volare.
-- **Orecchio dritto**: l'orecchio si gira prima, poi per 1,6 secondi la soglia scende a 70. Meglio fermarsi.
+La soglia segue il sonno. Ogni cambio è annunciato per 0,8 secondi a Normale:
+- **Respira**: soglia normale, 74 punti della stanza al secondo.
+- **Sogna**: le zampe corrono; per 2,6 secondi la soglia sale a 160 e si può volare.
+- **Orecchio dritto**: l'orecchio si gira prima, poi per 1,6 secondi la soglia scende a 16. Meglio fermarsi.
 
-Sogni e orecchi si alternano in ordine sempre diverso ma mai due orecchi di fila. Le regole sono tutte misurabili, quindi un bot può giocare migliaia di serate.
+Sogni e orecchi si alternano in ordine sempre diverso ma mai due orecchi di fila, nemmeno dopo un risveglio. Le regole sono tutte misurabili, quindi un bot può giocare migliaia di serate.
 
 ### La stanza
-- **Vaso, pila di libri, pianta**: se la mano li sfiora dondolano per un secondo e fanno 15 di risveglio; se ci si passa sopra di corsa cadono e ne fanno 40. Hanno un'ombra larga che segna dove cominciano a dondolare.
-- **Campanello e giradischi**: basta sfiorarli, 30.
-- **Topo a molla**: gira su un percorso fisso, e la manica stesa lo fa deviare.
-- **Lunghezza del braccio**: 1,6 volte la distanza diretta dall'oggetto. La manica si assottiglia e cambia righe quando sta per finire, così un giro inutile si paga.
+- **Vaso, pila di libri, pianta**: se la mano li sfiora dondolano per un secondo e fanno 30 di risveglio; al centro, o di corsa, cadono e ne fanno 60. Hanno un'ombra larga che segna dove cominciano a dondolare. Al ritorno, con l'oggetto in mano, gli ostacoli non contano.
+- **Campanello, giradischi e pentole**: basta entrare nel loro bordo a onde, anche pianissimo, 40. Conta il puntino disegnato al centro della mano, non le dita.
+- **Topo a molla**: gira su un percorso fisso segnato dalle orme; davanti alla manica stesa o alla mano ferma torna indietro. Toccarlo fa 25.
+- **Lunghezza del braccio**: 1,6 volte la strada più lunga fra quelle delle due faccende in vista. La manica si assottiglia e cambia righe quando sta per finire, così un giro inutile si paga.
 - **Oggetti delicati**: la tazza di tè trabocca oltre la soglia normale anche se il gatto sogna; il gomitolo rotola via se si tira a scatti; il telefono ha il filo e torna indietro da solo se lo si lascia.
 
 ### Ciclo di una partita (circa 2 minuti)
-Una **serata** è di 120 secondi con una lista di faccende disegnate, due visibili alla volta, da 12-16 secondi l'una: si sceglie quale fare prima. Alcune hanno fretta: il bollitore fischia sempre più forte e dopo 14 secondi abbassa la soglia di un quarto finché non lo si spegne; lo stesso fa il telefono. I primi oggetti sono vicini e liberi, poi si allontanano e fra loro e la poltrona ci sono più ostacoli, uno in più ogni due faccende. Disposizione, lista e sonno cambiano a ogni partita.
+Una **serata** è di 120 secondi con una lista di faccende disegnate, due visibili alla volta, da 12-16 secondi l'una per chi è bravo: si sceglie quale fare prima. Alcune hanno fretta: il bollitore fischia sempre più forte e dopo 14 secondi abbassa la soglia di un quarto finché non lo si spegne; lo stesso fa il telefono. I primi oggetti sono vicini e liberi, poi si allontanano e fra loro e la poltrona ci sono più ostacoli, uno in più ogni due faccende. Disposizione, lista e sonno cambiano a ogni partita, e nessuna cosa da prendere resta nascosta dietro a un mobile o a un ostacolo.
 
-A 100 Budino si sveglia: si stiracchia, dà una zampata alla manica, il braccio torna indietro di colpo e l'oggetto cade a metà strada. Dopo 2 secondi si riaddormenta. Al **terzo risveglio** se ne va offeso su un'altra poltrona e la serata finisce. Allo scadere arriva la **coperta**: 15 secondi per prenderla e metterla su Budino, a doppio punteggio, senza rischio di perdere quello già fatto.
+A 100 Budino si sveglia: si stiracchia, dà una zampata alla manica, il braccio torna indietro di colpo e l'oggetto cade a metà strada. Dopo 2 secondi si riaddormenta. Al **terzo risveglio** se ne va offeso su un'altra poltrona e la serata finisce. Allo scadere, con 6 secondi in più per chi ha già un oggetto in mano, arriva la **coperta**: 15 secondi per prenderla e metterla su Budino, senza rischio di perdere quello già fatto.
 
 ### Punteggio
-- Faccenda finita: 150 punti, 200 se l'oggetto è delicato, 250 se è lontano.
-- **Passi di velluto**: risveglio mai sopra 30 durante la faccenda, +100.
-- **Nel sogno**: ogni 100 punti di strada fatti oltre la soglia normale mentre sogna, +10.
-- **Statua**: mano ferma entro mezzo secondo dall'orecchio dritto, +40; di fila vale 20 in più ogni volta, fino a 100.
+- Faccenda finita: 150 punti, 200 se l'oggetto è delicato, 250 se è molto lontano. La tazza che trabocca e il gomitolo che scappa perdono il premio di delicati.
+- **Passi di velluto**: risveglio mai sopra 30 durante la faccenda e niente urti, +100.
+- **Nel sogno**: ogni 100 punti di strada utile fatti oltre la soglia normale mentre sogna, +10.
+- **Statua**: mano ferma entro mezzo secondo dall'orecchio dritto, +40; di fila vale 20 in più ogni volta, fino a 100. La mano dev'essere stata in cammino; al massimo due per faccenda. I punti si segnano subito; un risveglio azzera solo la fila.
 - Faccenda urgente chiusa prima che disturbi: +60.
-- Oggetto della stanza rovesciato: −50.
-- Coperta: 300, più 100 per ogni risveglio non avuto.
-- Una partita discreta a Normale dovrebbe valere 2.500-3.500 punti, da confermare con il bot.
+- Oggetto della stanza rovesciato: −80.
+- Coperta: 300, più 100 per ogni risveglio non usato (non più delle faccende finite) e 10 per ogni secondo avanzato, se c'è almeno una faccenda.
+- Una partita discreta a Normale vale circa 2.300-3.000 punti, misurati con il bot. Trofei a 2.400, 3.200 e 3.600.
 - Record in `gattogrembo-best-<difficoltà>`.
 
-Andare sempre pianissimo è sicuro ma fa finire tre o quattro faccende su nove; correre sempre sveglia il gatto in venti secondi.
+Andare sempre pianissimo, senza mai fermarsi sull'orecchio, fa finire quattro o cinque faccende a Normale e vale circa 800 punti; correre sempre sveglia il gatto in pochi secondi. Coi bot chi gioca così così ne finisce sette o otto, chi è bravo una decina.
 
 ### Difficoltà
-- **Facile**: soglie +30%, orecchio annunciato per 1,2 secondi, braccio lungo il doppio della distanza, 4 risvegli.
+- **Facile**: soglie +30%, orecchio annunciato per 1,2 secondi, manica lunga il doppio della strada, 4 risvegli.
 - **Normale**: i valori scritti sopra, 3 risvegli.
-- **Difficile**: soglie −20%, annuncio di 0,5 secondi, finti orecchi (se ne muove la punta soltanto), due topi a molla, 2 risvegli.
+- **Difficile**: soglie −25%, annuncio di 0,5 secondi, finti orecchi (se ne muove la punta soltanto), due topi a molla, 2 risvegli.
 
 ### Progressione e imprese
-Le faccende finite aprono quattro stanze: Salotto, Cucina (piastrelle, le pentole tintinnano), Veranda sotto la pioggia (i tuoni coprono ogni rumore per un secondo, e il lampo li annuncia), Baita col camino. Si collezionano cuscini e collari per Budino, solo estetici.
+Le faccende finite aprono quattro stanze: Salotto, Cucina (6 faccende: piastrelle, le pentole tintinnano), Veranda sotto la pioggia (16: i tuoni coprono ogni rumore per un secondo, e il lampo li annuncia, ma prima del tuono Budino sente come sempre), Baita col camino (30). C'è anche la serata del giorno, con stanza, lista e sonni uguali per tutti; i posti, dopo i primi due, dipendono anche dall'ordine delle faccende. Si collezionano cuscini e collari per Budino, solo estetici.
 
-Imprese possibili: «Fusa» (una serata senza risvegli), «Corri nel sogno» (una faccenda intera in un solo sogno), «Tuono amico» (prendere il campanello durante un tuono), «Non ero io» (il primo vaso rotto), «Tutto a portata di mano» (nove faccende in una serata).
+Imprese del gioco: «Fusa» (una serata senza risvegli, con almeno sette faccende), «Corri nel sogno» (una faccenda muovendo la mano solo mentre Budino sogna), «Tutto a portata di mano» (nove faccende in una serata). Rimaste fuori: «Tuono amico» (prendere il campanello durante un tuono), «Non ero io» (il primo vaso rotto).
 
 ### Perché diverte
 Chi ha avuto un gatto addosso ride subito, gli altri capiscono in un attimo. È un gioco in cui il pollice impara a essere leggero: si va svelti, si vede l'orecchio, ci si blocca col telefono in mano. La lista mette fretta, il gatto chiede calma, e i sogni sono l'attimo di libertà in cui si recupera tutto. Suoni non ne servono: il rumore qui si vede.
