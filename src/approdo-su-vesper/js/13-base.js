@@ -117,6 +117,7 @@
   const PLCOL = [[1, 0.72, 0.5], [0.5, 0.94, 1], [0.72, 0.66, 1], [0.72, 0.88, 0.38], [0.6, 0.85, 1], [1, 0.75, 0.42], [0.8, 0.65, 1]];
   function trophies() {
     const o = [];
+    if ((OW.tro || []).includes("faro")) o.push({ id: "faro", name: "la lente del faro di Astrea", k: "faro" }); // the end of the journey, first in the case
     for (let q = 0; q <= 3; q++) if (OW.done.includes(q)) o.push({ id: "m" + q, name: ZONES[q].name, k: "piece", q });
     for (const id of OW.tro || []) {
       if (TRO_EV[id]) o.push({ id, name: TRO_EV[id], k: "ev" });
@@ -145,6 +146,7 @@
     const got = OW.tro || [], ev = Object.keys(TRO_EV).filter((k) => !got.includes(k));
     if (ev.length) o.push(`Nella bacheca manca il trofeo per ${TRO_EV[ev[0]]}: ${{ meteore: "resisti fino alla fine a una pioggia di meteoriti, di notte", carovana: "porta a destinazione almeno quattro brucatori della carovana", capsula: "apri una capsula di rifornimento", shr0: "fra le rovine dell'altopiano c'è una tavola da decifrare", shr1: "fra le rovine dell'altopiano c'è un braciere da accendere al momento giusto", shr2: "fra le rovine dell'altopiano c'è un anello da girare sul segno di un enigma" }[ev[0]]}${/^shr/.test(ev[0]) && shrines[+ev[0][3]] ? `, a ${dirName(shrines[+ev[0][3]].x - P.x, shrines[+ev[0][3]].z - P.z)}` : ""}.`);
     { const k = SECRET.findIndex((q, i) => i <= (OW.reach || 0) && secretOpen(i) && !secretWon(i)); if (k >= 0 && (OW.reach || 0) >= 1) o.push(`Dalla navetta, nel menu del viaggio, c'è una zona segreta che ti aspetta: ${SECRET[k].name}, su ${PLANETS[k].name}, con ${SECRET[k].boss}.`); }
+    if (astOpen() && !astWon()) o.push("Tea ha trovato la fine della rotta delle stelle: Astrea, il faro dei custodi. Dalla navetta, nel menu del viaggio: la scialuppa del Pellicano è lì.");
     if (!o.length) o.push("Qui va tutto bene. Riposati, ogni tanto: la branda ti aspetta.");
     return o;
   }
@@ -666,6 +668,8 @@
     if (Z.shelters) for (const q of Z.shelters) keep.push([q[0], q[1], 3.2]);
     if (Z.lux) for (const q of Z.lux) { if (q.src) keep.push([q.src[0], q.src[1], 2.5]); for (const p of q.prisms) keep.push([p[0], p[1], 2.2]); if (q.gate) keep.push([q.gate[0], q.gate[1], 5]); for (const b of q.blocks || []) keep.push([b[0], b[1], b[2] + 1]); }
     if (Z.heart) keep.push([Z.heart[0], Z.heart[1], 3]);
+    if (Z.lenses) { keep.push([0, 0, 8]); keep.push([-37, 48, 6]); for (const q of Z.lenses) keep.push([q[0], q[1], 3]); }
+    if (Z.faroPil) { keep.push([0, 0, 5]); for (const q of Z.faroPil) keep.push([q[0], q[1], 2.2]); }
     if (Z.mouth) keep.push([Z.mouth[0], Z.mouth[1], 6]);
     if (Z.ship) keep.push([Z.ship[0], Z.ship[1], liftShip() ? 13 : 7]); // more room around the ship that takes off, for the camera of the scene
     for (const b of chunkB) b.reset();

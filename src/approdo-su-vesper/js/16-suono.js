@@ -66,6 +66,7 @@
   // ---------- footsteps: each ground has its own ----------
   // the ground of each zone (by index in ZONES); the open planet takes the one of the biome under your feet
   const STEP_ZONE = ["cristallo", "muschio", "ghiaccio", "pietra", "ghiaia", "sabbia", "sabbia", "sabbia", "ferro", "ferro", "muschio", "muschio", "erba", "erba", "sabbia", "sabbia", "cristallo", "cristallo", "cristallo"];
+  STEP_ZONE[AST_Z[0]] = STEP_ZONE[AST_Z[1]] = "pietra"; // Astrea
   function stepKind(p = P) {
     if (Z.sea && SEA.lv > p.y + 0.02) return Z.swamp ? "fango" : "acqua";
     if (p.y - heightAt(p.x, p.z) > 0.12) return Z.open ? "metallo" : "pietra"; // on something built: floors, bridges, platforms
@@ -118,6 +119,7 @@
     nembo() { noise(1.8, 0.16, 180, 0.6); noise(0.5, 0.08, 3000, 0.5, 0, "highpass"); tone(55, 1.4, "sawtooth", 0.04, 0, 0.7); },
     gorgo() { noise(1.2, 0.1, 260, 3); for (let i = 0; i < 6; i++) tone(90 + Math.random() * 60, 0.1, "sine", 0.03, i * 0.12, 2); tone(70, 1.1, "sawtooth", 0.05, 0, 0.6); },
     velara() { tone(700, 0.9, "sine", 0.04, 0, 1.6); tone(1050, 0.7, "triangle", 0.02, 0.1, 0.7); noise(1.2, 0.06, 1400, 0.6, 0, "bandpass"); },
+    faro() { tone(98, 1.8, "sine", 0.07, 0, 0.6); tone(147, 1.6, "triangle", 0.03, 0.05, 0.6); for (let i = 0; i < 7; i++) tone([523, 659, 784, 988, 1175, 1319, 1568][i], 0.9, "sine", 0.014, 0.15 + i * 0.09, 0.8); noise(1.0, 0.05, 500, 0.8); },
     colosso() { tone(110, 1.6, "sawtooth", 0.05, 0, 0.6); tone(220, 1.2, "square", 0.015, 0.1, 0.7); for (let i = 0; i < 7; i++) tone(1200 + Math.random() * 2400, 0.5, "sine", 0.015, 0.2 + i * 0.08, 0.7); noise(1.2, 0.08, 300, 0.7); },
     divo() { noise(1.8, 0.14, 160, 0.7); tone(48, 1.6, "sawtooth", 0.06, 0, 0.5); tone(72, 1.2, "square", 0.02, 0.15, 0.6); noise(0.8, 0.06, 900, 1.2, 0.3, "bandpass"); },
   };
@@ -160,7 +162,7 @@
     tele(e) { tone(500, 0.18, "sawtooth", 0.012, 0, 1.6); if (e && VOICE[e.type]) at(e.x, e.y, e.z, VOICE[e.type].warn, 34, 1.4); },
     ora() { tone(1320, 0.05, "sine", 0.02); tone(990, 0.06, "sine", 0.02, 0.06); },
     piece() { [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, 0.4, "triangle", 0.04, i * 0.1)); },
-    roar() { (Z.lev ? ROARS.lev : Z.nembo ? ROARS.nembo : Z.gorgo ? ROARS.gorgo : Z.velara ? ROARS.velara : Z.divo ? ROARS.divo : Z.colosso ? ROARS.colosso : ROARS.madre)(); },
+    roar() { (Z.lev ? ROARS.lev : Z.nembo ? ROARS.nembo : Z.gorgo ? ROARS.gorgo : Z.velara ? ROARS.velara : Z.divo ? ROARS.divo : Z.colosso ? ROARS.colosso : Z.faro ? ROARS.faro : ROARS.madre)(); },
     throw() { noise(0.15, 0.03, 900, 1, 0, "bandpass"); },
     // a footstep on the ground under the astronaut (kind: one of STEPS), k louder for a landing
     step(kind, k = 1) { if (clock - stepT < 0.08) return; stepT = clock; lastStep = kind || stepKind(); STEPS[lastStep](k); },
@@ -218,6 +220,9 @@
     z17: { bpm: 66, root: 47, sc: "dor", prog: [0, 3, 5, 4], pad: "sine", padV: 0.018, bass: B_SLOW, lead: "sine", leadV: 0.013, dens: 0.28, arp: "sine", bell: 0.55, echo: 0.65, swell: [1800, 0.01], drums: "soft", seed: 21 },
     z18: { ...BOSS, root: 50, bpm: 128, sc: "min", prog: [0, 6, 5, 4], swell: [2000, 0.015], seed: 19 },
   };
+  // Astrea: the plain of the lenses, still and bright with bells; the top of the lighthouse, the last fight
+  THEMES["z" + AST_Z[0]] = { bpm: 70, root: 47, sc: "lyd", prog: [0, 4, 5, 3], pad: "sine", padV: 0.018, bass: B_SLOW, lead: "sine", leadV: 0.015, dens: 0.32, arp: "sine", bell: 0.45, echo: 0.6, swell: [1800, 0.01], drums: "soft", seed: 22 };
+  THEMES["z" + AST_Z[1]] = { ...BOSS, root: 47, bpm: 132, sc: "min", prog: [0, 5, 3, 6], bell: 0.3, swell: [1800, 0.012], seed: 23 };
   // which theme fits the moment
   function musicWant() {
     if (state === "menu") return "titolo";
@@ -227,7 +232,7 @@
   }
   // fight: drums when creatures hunt you nearby (or a boss is out)
   function musicFight() {
-    if (boss.on || LEV.on || NB.on || GG.on || VL.on || DV.on || CO.on) return true;
+    if (boss.on || LEV.on || NB.on || GG.on || VL.on || DV.on || CO.on || FA.on) return true;
     for (const e of EN) if (e.on && !e.dead && !hidden(e) && e.st !== "flee" && Math.abs(e.x - P.x) < 22 && Math.abs(e.z - P.z) < 22) return true;
     return false;
   }

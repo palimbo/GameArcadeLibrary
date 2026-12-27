@@ -14,7 +14,7 @@
   const travelZone = (k) => (k === 0 ? OWI : PLANETS[k].zones[0]);
   // from the ship of the open planet, of the first zone of a planet, or of a secret zone (to give up and go home)
   function travelHere() { return !!Z.ship && (Z.open || Z.seq === 1 || Z.secret !== undefined) && (OW.reach || 0) >= 1 && !LIFT.on && !ROV.on; }
-  const travelFrom = () => (Z.secret !== undefined ? -1 : plIdx(ZI)); // in a secret zone even its own planet is a journey away
+  const travelFrom = () => (Z.secret !== undefined || Z.finale ? -1 : plIdx(ZI)); // from Astrea every planet is a journey away // in a secret zone even its own planet is a journey away
   function travelBusy() {
     if (EN.some((e) => e.on && !e.dead && e.type !== "nest" && Math.hypot(e.x - P.x, e.z - P.z) < 18)) return "Prima scaccia lo sciame qui intorno: non si decolla sotto attacco.";
     if (Object.values(CRT).some((c) => c.mode === "follow")) return "Prima porta alla base chi ti segue: non lo lasciamo qui.";
@@ -35,8 +35,11 @@
         secret.push(`<button type="button" class="upg" data-secret="${k}" ${now ? "disabled" : ""}>${S.name.toUpperCase()}${now ? " · SEI QUI" : ""}<span>${pl.name}, zona segreta · ${S.boss}${won ? (S.f ? " già sconfitta" : " già sconfitto") : ", più forte"}</span></button>`);
       }
       const more = secret.length ? `<h3>ZONE SEGRETE</h3><div class="upgs">${secret.join("")}</div><p class="muted">Guardiani e boss sono più forti della difficoltà scelta.</p>` : "";
+      // the end of the journey: Astrea, once the seven bosses are down
+      const now = AST_Z.includes(ZI);
+      const fin = astOpen() ? `<h3>LA ROTTA DELLE STELLE</h3><div class="upgs"><button type="button" class="upg" data-astrea ${now ? "disabled" : ""} style="--c:#ffe6a0">ASTREA${now ? " · SEI QUI" : ""}<span>il faro dei custodi, alla fine della rotta${astWon() ? " · l'equipaggio è già a casa" : ": la scialuppa del Pellicano è lì"}</span></button></div>` : "";
       showOverlay(`<h2>VIAGGIO</h2><p>ORA: «Dove andiamo? Punti, potenziamenti e cristalli vengono con noi; la base e i campi restano dove li hai lasciati.»</p>
-        <div class="upgs">${list.join("")}</div><p class="muted">Sui pianeti si riparte dalla prima zona.</p>${more}<button class="start" data-close>RESTA QUI</button>`, true);
+        <div class="upgs">${list.join("")}</div><p class="muted">Sui pianeti si riparte dalla prima zona.</p>${fin}${more}<button class="start" data-close>RESTA QUI</button>`, true);
     };
     menu(); syncControls();
   }
@@ -55,6 +58,10 @@
     const S = SECRET[k];
     if (!S || !secretOpen(k) || k > (OW.reach || 0) || ZI === S.z) { closeShop(); return; }
     travelGo(S.z, null);
+  }
+  function travelAstrea() {
+    if (!astOpen() || AST_Z.includes(ZI)) { closeShop(); return; }
+    travelGo(AST_Z[0], null);
   }
   // the stronger boss of a secret zone is down: a trophy, a feat, and home to Vesper
   function secretDone() {

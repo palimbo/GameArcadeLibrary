@@ -11,6 +11,7 @@
     if (s.t === "velara") VL.intro = 0.01;
     if (s.t === "divo") DV.intro = 0.01;
     if (s.t === "colosso") CO.intro = 0.01;
+    if (s.t === "faro") FA.intro = 0.01;
     if (s.t === "crystals") s.cr0 = zoneCr;
   }
   function stepDone() { stepI++; stepEnter(); }
@@ -44,6 +45,8 @@
     else if (s.t === "gate") { const g = lgates[s.g], w = lwells[g.k]; const near = Math.hypot(P.x - w.x, P.z - w.z) < 6 || prisms.some((p) => p.k === g.k && Math.hypot(P.x - p.x, P.z - p.z) < 6); o.x = near ? g.x : w.x; o.z = near ? g.z : w.z; o.label = near ? s.obj + ": gira i prismi" : s.obj; }
     else if (s.t === "heart") { o.x = heartC.x; o.z = heartC.z; }
     else if (s.t === "colosso") { o.x = CO.x; o.z = CO.z; if (!CO.on) o.on = false; }
+    else if (s.t === "lenses") { let best = 1e9; for (const q of alens) { if (q.on) continue; const d = Math.hypot(q.x - P.x, q.z - P.z) - (q.charging ? 100 : 0); if (d < best) { best = d; o.x = q.x; o.z = q.z; } } o.label = alens.some((q) => q.charging) ? `Resta vicino alla lente (${lensesLit()}/7)` : `Riaccendi le sette lenti (${lensesLit()}/7)`; }
+    else if (s.t === "faro") { o.x = 0; o.z = 0; if (!FA.on) o.on = false; }
     // in a sandstorm the compass loses the signal
     if (Z.dune && DES.storm) o.on = false;
     return o;
@@ -69,6 +72,7 @@
     else if (s.t === "mirrors") done = mirrors.every((m) => m.st === "on");
     else if (s.t === "gate") done = lgates[s.g].open;
     else if (s.t === "heart") done = !heartC.on;
+    else if (s.t === "lenses") done = alens.length > 0 && alens.every((q) => q.on);
     else if (s.t === "home" && !P.dead && Math.hypot(P.x - Z.ship[0], P.z - Z.ship[1]) < 7.5) { addScore(500, P.x, P.y + 2.5, P.z); SND.piece(); zoneComplete(); return; }
     // on Ialina the forest ends at the mouth of the caverns, and the caverns with the pure crystal
     if (done && stepI === Z.steps.length - 1 && (s.t === "reach" || s.t === "heart")) { zoneComplete(); return; }

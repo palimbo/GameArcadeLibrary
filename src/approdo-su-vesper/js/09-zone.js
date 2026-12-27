@@ -601,7 +601,7 @@
       bye: { h3: "ARENIA TACE", h2: "ADDIO, ARENIA", text: "La navetta si alza in un vortice di sabbia dorata, e sotto di noi le dune tornano ferme. ORA: «Sei pianeti! Celle piene di sole. Però la lente del motore si è incrinata. Il segnale più vicino brilla come il vetro: Ialina, un pianeta di cristallo.»" } },
     { name: "Ialina", sub: "il pianeta di cristallo", col: "#c8a0ff", zones: [16, 17, 18], kit: { 16: [3, 3, 3, 2], 17: [3, 3, 3, 2], 18: [3, 3, 3, 3] },
       done: { 16: "Hai aperto le tre porte di luce della foresta. ORA: «Il cristallo puro è sotto di noi, nelle caverne. Accendo la torcia del casco.»", 17: "Hai preso il cristallo puro: la lente del motore brilla come nuova. ORA: «Ti vengo a prendere con la navetta nel cratere della geode… Aspetta. Laggiù i cristalli si stanno alzando in piedi.»" },
-      bye: { h3: "IALINA BRILLA", h2: "ADDIO, IALINA", text: "La navetta sale fra mille riflessi viola, e la geode sotto di noi si accende come una lanterna. ORA: «Sette pianeti! Lente nuova, motore che canta. Il prossimo segnale… lo cerchiamo insieme, quando vuoi tu.»" } },
+      bye: { h3: "IALINA BRILLA", h2: "ADDIO, IALINA", text: "La navetta sale fra mille riflessi viola, e la geode sotto di noi si accende come una lanterna. ORA: «Sette pianeti! Lente nuova, motore che canta. Adesso possiamo tornare a casa, su Vesper. E poi… le boe del Pellicano dicevano: chi trova questa boa, ci segua.»" } },
   ];
   // ---------- the secret zones: a reason to go back to the planets already won ----------
   // once the boss of a planet is down, the journey menu of the ship opens its secret zone: the lair of the boss at a
@@ -674,8 +674,66 @@
     return Z2;
   }
   SECRET.forEach((S, k) => { S.z = ZONES.length; ZONES.push(secretZone(k, S)); });
-  // the planet of a zone (the secret zones too)
-  const planetOf = (z) => PLANETS.find((pl) => pl.zones.includes(z)) || (ZONES[z] && PLANETS[ZONES[z].secret]);
+  // ---------- the end of the journey: Astrea, the lighthouse of the keepers (see 30d-faro.js) ----------
+  // the route of the stars ends on Astrea, a small moon where the keepers (the builders of the ruins of Vesper) raised a
+  // lighthouse with a lens for each of the seven worlds. The lifeboat of the Pellicano landed there and the broken
+  // lighthouse shut its four people inside. It opens once the bosses of all seven planets are down. Two zones, played in
+  // a row like a planet: the plain of the lenses (light the seven lenses again, each one calls the echoes of its world)
+  // and the top of the lighthouse (the Heart of the Lighthouse). They come after the secret zones, so the saves of
+  // before still point at the same zones.
+  const AST_LENS = [ // the seven lenses: the world each one looks at, its colour, and the echoes it calls when it lights up
+    { pl: 0, col: [1, 0.72, 0.42], t: { swarm: 3, spit: 1 } }, { pl: 1, col: [0.45, 0.95, 1], t: { crab: 3, jelly: 1 } },
+    { pl: 2, col: [0.7, 0.64, 1], t: { spark: 3, beetle: 1 } }, { pl: 3, col: [0.72, 0.9, 0.35], t: { toad: 2, plant: 1 } },
+    { pl: 4, col: [0.62, 0.86, 1], t: { ray: 2, puffer: 1 } }, { pl: 5, col: [1, 0.76, 0.4], t: { scorp: 2, worm: 1 } },
+    { pl: 6, col: [0.82, 0.62, 1], t: { gspider: 2, gmoth: 1 } },
+  ];
+  const AST_R = 30, astLensAt = (k) => { const a = ((k + 0.5) / 7) * TAU; return [Math.sin(a) * AST_R, Math.cos(a) * AST_R]; };
+  const AST_PAL = {
+    skyTop: "#05061a", fog: "#3a3a6a", fogSun: "#b8a0e0", fogDen: 0.0095, sunDir: [-0.35, 0.5, -0.7], sunCol: "#e8e0ff", sunK: 0.85,
+    skyAmb: "#6a6aa8", skyAmbK: 0.6, gndAmb: "#5a5068", gndAmbK: 0.45, sun2: [0.5, 0.2, 0.7],
+    planet: [0.3, 0.32, -1, 0.75], plCol: "#c86a48", plCol2: "#ffd0a0", stars: 1,
+    g1: "#a8a4c0", g2: "#8e8aaa", top: "#c4c0d8", r1: "#6e6a8a", r2: "#4a4664", far: "#3e3a5a",
+    dust: [0.85, 0.85, 1], torch: 0.3, rip: 0, clouds: 0, wind: 0.15,
+    fx: { rays: 0.4, bloom: 0.9, thr: 0.8, sat: 1.08, con: 1.06, vig: 0.32, tint: [1.0, 0.98, 1.04] },
+  };
+  const AST_Z = [ZONES.length, ZONES.length + 1];
+  {
+    const L = AST_LENS.map((q, k) => astLensAt(k));
+    const halls = [[0, 52, 0, 26, 7], [0, 52, -32, 44, 6], [0, 27, 0, 7, 7]];
+    for (let k = 0; k < 7; k++) { const a = L[k], b = L[(k + 1) % 7]; halls.push([a[0], a[1], b[0], b[1], 7]); }
+    ZONES.push({
+      // the plain of the lenses: the lighthouse in the middle, the seven lenses on a ring around it, the lifeboat to the west of the landing
+      name: "Piana delle Lenti", faro: 1, finale: true, seq: 1, seed: 811, wallH: 11, terrace: false, par: 480, pal: AST_PAL,
+      rooms: [[0, 54, 12], [-33, 45, 9], [0, 0, 13]].concat(L.map((p) => [p[0], p[1], 8])),
+      halls, start: [0, 50, Math.PI], ship: [7, 59, 0.6, false], beacons: [[-5, 49], [0, 22]],
+      crystals: [[-3, 38, 3], [-26, 40, 2], L[1].concat([3]), L[3].concat([3]), L[5].concat([2]), [8, 12, 2], [-8, 12, 2]],
+      rares: [[-40, 50], [L[3][0] * 1.17, L[3][1] * 1.17]], crate: [L[4][0] * 1.15, L[4][1] * 1.15],
+      groups: [{ id: "g1", x: -30, z: 42, trig: 12, t: { swarm: 2, gmoth: 1, scorp: 1 } }].concat(AST_LENS.map((q, k) => ({ id: "L" + k, x: L[k][0], z: L[k][1], t: q.t }))),
+      lenses: L, piece: null,
+      steps: [
+        { t: "reach", x: -31, z: 44, r: 8, obj: "Raggiungi la scialuppa del Pellicano", say: ["Astrea. Niente vento e niente rumori: c'è solo il faro dei custodi, alto come una montagna.", "La scialuppa del Pellicano è atterrata qui vicino, a ovest. Andiamo a vedere."] },
+        { t: "kill", g: "g1", obj: "Scaccia le eco dalla scialuppa", say: ["Ma quelli… sono sciamini? E un ragno di vetro, e uno scorpione delle dune. Qui non dovrebbero esserci!", "Sono eco: il faro ricorda le creature di ogni mondo che illumina, e ne fa delle copie di luce. Scacciale."] },
+        { t: "lenses", obj: "Riaccendi le sette lenti", say: ["Registro della scialuppa, il capitano Dario Conti: «Il faro si è acceso appena siamo scesi, e ci ha chiusi dentro. Le sue sette lenti si stanno spegnendo una a una…»", "Sette lenti, una per ogni mondo della rotta. Riaccendile con @act e resta vicino finché si caricano: ogni lente richiamerà le eco del suo mondo."] },
+        { t: "reach", x: 0, z: 10, r: 3.5, obj: "Entra nel faro", say: ["Sette su sette! Il faro si è svegliato del tutto, e la sua porta si è aperta.", "Il capitano risponde alla radio: sono vivi, in cima al faro. Entra: io ti raggiungo lassù con la navetta."] },
+      ],
+    });
+    ZONES.push({
+      // the top of the lighthouse: a round terrace open to the stars, seven low pillars, the Heart in the middle; the ship to the south
+      name: "Cima del Faro", faro: 2, finale: true, seq: 2, last: true, seed: 823, wallH: 16, terrace: false, par: 480, pal: Object.assign({}, AST_PAL, { fogDen: 0.008, skyTop: "#03031a", sunK: 0.7 }),
+      rooms: [[0, 0, 24], [0, 38, 8]], halls: [[0, 32, 0, 20, 7]],
+      start: [1.5, 36, Math.PI], ship: [-4, 41, Math.PI * 0.8, false], beacons: [[5, 38]],
+      faroPil: AST_LENS.map((q, k) => { const a = ((k + 0.5) / 7) * TAU; return [Math.sin(a) * 15.5, Math.cos(a) * 15.5]; }),
+      crystals: [[-14, 12, 2], [14, -8, 2], [-12, -14, 2], [10, 16, 2]], rares: [], crate: null, groups: [], piece: null,
+      steps: [{ t: "faro", obj: "Ferma il Cuore del Faro", say: ["La cima del faro. E lassù, sopra di noi… quella luce non è una lampada. È viva.", "È il Cuore del Faro, il guardiano dei custodi! Le sette lenti che gli girano intorno lo proteggono: rompile. E stai lontano dal suo raggio, o dietro un pilastro."] }],
+    });
+  }
+  // Astrea in the lists that want a planet (the tally, the title of the zone): it is not one of the seven
+  const AST_PL = { name: "Astrea", sub: "il faro delle stelle", col: "#ffe6a0", zones: AST_Z, kit: {},
+    done: { [AST_Z[0]]: "Le sette lenti brillano di nuovo, e la porta del faro è aperta. ORA: «Il capitano dice che lassù il Cuore del Faro si è svegliato. Sbrigati: ti aspetto in cima.»" } };
+  const astOpen = () => [0, 1, 2, 3, 4, 5, 6].every((k) => (OW.tro || []).includes("boss" + k)); // the route opens after the seven bosses
+  const astWon = () => !!OW.fin;
+  // the planet of a zone (the secret zones and Astrea too)
+  const planetOf = (z) => PLANETS.find((pl) => pl.zones.includes(z)) || (ZONES[z] && (ZONES[z].finale ? AST_PL : PLANETS[ZONES[z].secret]));
   // the secret zones open after the boss of their planet (Vesper's also with the Crater done, for the saves of before)
   const secretOpen = (k) => (OW.tro || []).includes("boss" + k) || (k === 0 && (OW.done || []).includes(4));
   const secretWon = (k) => (OW.tro || []).includes("eco" + k);

@@ -192,6 +192,7 @@
     if (Z.storm) { stormDecor(); return; }
     if (Z.dune) { duneDecor(); return; }
     if (Z.crystal) { crystalDecor(); return; }
+    if (Z.faro) { faroDecor(); return; }
     const p = PAL;
     const crysA = hex(z === 2 ? "#7ad8ff" : z === 4 ? "#ff5a5a" : "#4ff0e0"), crysB = hex(z === 2 ? "#c8f0ff" : z === 4 ? "#ffa040" : "#ff6ad5");
     const rockA = hex(p.r1), rockB = hex(p.r2);
