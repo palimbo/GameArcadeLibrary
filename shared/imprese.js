@@ -14,6 +14,11 @@
       { id: "tripla", name: "Tre in una", desc: "prendi una goccia tripla nell'ultimo mezzo secondo" },
       { id: "pianista", name: "Mano da pianista", desc: "finisci tre coni senza una macchia" },
     ],
+    "occhioecroce-best-": [   // a-occhio-e-croce
+      { id: "ago-fermo", name: "L'ago non si muove", desc: "alla fiera, dai tre stime giuste di fila con tre strumenti diversi" },
+      { id: "occhio-per-tutto", name: "Occhio per tutto", desc: "in una sola fiera dai una stima giusta con sei strumenti diversi" },
+      { id: "senza-appigli", name: "Tutto di testa tua", desc: "finisci una fiera a Normale o Difficile senza aprire appigli, con almeno otto stime buone" },
+    ],
     "arenaestate-best-": [   // l-arena-d-estate
       { id: "sette-anni", name: "Sette anni", desc: "nell'Ultima estate fai tornare a parlarsi Cesira e Gualtiero, fino in fondo" },
       { id: "nessuno-zitto", name: "Nessuno zitto", desc: "in una settimana a Normale o Difficile, chiudi una sera in cui ogni spettatore ha parlato con qualcuno" },
