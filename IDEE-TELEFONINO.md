@@ -1,14 +1,408 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Quindici giochi per la scheda Telefonino, tutti e quindici già fatti, nessuno da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venti giochi per la scheda Telefonino, quindici già fatti e cinque da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
 Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca* e *Il Gran Crollo*.
 
 ## Le cinque idee nuove
 
+*Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese* e *Il Gatto in Grembo*: ancora tutte da fare.
+
+![Le cinque scene nuove e i modelli](modelli-3d/anteprima-4.jpg)
+
+- **Lecca Prima che Coli**: Giri il cono e lecchi le gocce prima che arrivino alla mano, senza far cadere la torre di palline.
+- **L'Idrante Imbizzarrito**: Agguanti una manichetta impazzita, miri il getto e la molli prima che ti scappi di mano.
+- **Tutti a Letto al Grand Hotel**: Dai una scrollata al tappeto del corridoio e l'onda fa volare ogni ospite addormentato nel suo letto.
+- **Doccia Scozzese**: Giri la manopola della doccia sapendo che l'acqua calda arriverà soltanto fra due secondi.
+- **Il Gatto in Grembo**: Hai il gatto che dorme sulle ginocchia: allunghi un braccio lunghissimo e prendi tutto senza svegliarlo.
+
+## Lecca Prima che Coli
+
+**Genere**: Riflessi e gestione lampo: un gelato gigante che si scioglie da tutte le parti · **id**: `lecca-prima-che-coli` · **prefisso**: `leccacono` · **modelli**: [modelli-3d/lecca-prima-che-coli](modelli-3d/lecca-prima-che-coli/)
+
+![Scena di Lecca Prima che Coli](modelli-3d/lecca-prima-che-coli/scena.png)
+
+### Gancio
+Ferragosto, quaranta gradi, tre palline in bilico su un cono solo. Le gocce scendono da tutte le parti e tu hai una lingua sola: giri il cono col dito, lecchi la goccia un attimo prima che tocchi la mano e intanto tieni dritta la torre. Se lecchi sempre dallo stesso lato il pistacchio s'inclina, scivola e finisce in testa al bassotto Ottavio, che è lì apposta.
+
+Nella raccolta «Corsa al Gelato» è una battaglia di cibo in piazza e il cono è solo il traguardo. «Piatti Roteanti» fa correre da un palo all'altro, ma lì l'intervento non rovina niente: qui ogni leccata sposta il peso. «Torta a Piani» e «Palazzo in Bilico» impilano dall'alto, «Il Topiario» toglie materia per copiare una sagoma. Fra le idee, «Goccioloni» è un gioco di ritmo con le perdite del soffitto. Nessun gioco ha un oggetto da girare e consumare mentre si scioglie.
+
+### Come si gioca (verticale, un pollice)
+Il cono sta nei due terzi alti. La mano che lo regge è a tre quarti dello schermo e il pollice lavora sotto, sulla ringhiera: non copre mai una goccia. Il gesto può partire da qualunque punto; dopo 16 punti di movimento il gioco guarda solo se va più di lato o più in su, e resta su quella scelta finché il dito si alza.
+- **Girare**: scorri a destra o a sinistra. Il cono ha 8 spicchi e gira di uno ogni 60 punti di dito; quando lasci si ferma sullo spicchio più vicino. Anche uno scorrimento corto gira almeno di uno spicchio.
+- **Leccare**: scorri verso l'alto, corto o lungo è uguale. La lingua sale lungo lo spicchio davanti e raccoglie tutte le gocce che ci sono sopra.
+- **Vedere dietro**: in alto un anellino mostra il cono visto da sopra, con gli 8 spicchi, le gocce e il lato al sole. Una goccia nascosta ormai vicina alla mano fa tremare il bordo del cono dalla sua parte.
+- **In orizzontale** il cono sta al centro a sinistra, a tutta altezza e con la mano tagliata dal bordo; il pollice lavora a destra. Le gocce ci mettono gli stessi secondi, il lungomare resta una striscia dietro.
+- **Tastiera**: frecce sinistra e destra girano, freccia su lecca.
+
+### Le tre regole che contano
+- **Il sole sta sempre in alto a destra.** I tre spicchi rivolti al sole colano il doppio degli altri. Girando il cono si decide quale lato si scioglie.
+- **La torre pende.** Ogni leccata toglie gelato da un lato e sposta la torre di 8 verso il lato opposto; a 60 la pallina in cima cade. Non c'è una barra: l'inclinazione disegnata è proprio quel numero, e da 40 in poi Ottavio si mette sotto a bocca aperta, dal lato giusto. Finita una pallina, l'inclinazione si dimezza.
+- **Il freddo.** Una leccata senza gocce serve a raddrizzare la torre, ma vale 25 di freddo su 100, che cala di 8 al secondo. A 100 il cervello si congela e la lingua resta ferma per 1,5 secondi. La faccia riflessa negli occhiali del sole passa da rosa a blu. Così leccare a raffica non rende.
+
+Le gocce rallentano per 0,8 secondi sull'orlo della cialda: se intanto ne arriva un'altra sullo stesso spicchio si uniscono, valgono di più e corrono il 35% più svelte.
+
+### I gusti
+Ogni gusto si comporta sempre nello stesso modo; i numeri sono i secondi dalla pallina alla mano.
+- **Limone**: 3,2, il più svelto.
+- **Crema**: 5, lenta, ma ogni leccata sposta la torre di 11.
+- **Pistacchio**: 4, il gusto normale.
+- **Stracciatella**: 4, con scaglie che valgono 15 punti.
+- **Fragola**: 4, cola a coppie sullo stesso spicchio.
+- **Granita di menta**: 4,5, dà freddo doppio.
+
+### Ciclo di una partita (circa 2 minuti)
+Tre coni, uno per tappa del lungomare: chiosco, cabine, molo. Ogni cono ha 3 palline da 12 leccate, cioè 35-40 secondi. Finite le palline si dà il morso alla cialda e il cono dopo entra mentre si mastica, in un secondo.
+
+Le gocce nascono ogni 1,4 secondi all'inizio e ogni 0,9 alla fine del terzo cono, con una discesa regolare. Una **nuvola** toglie il sole per 4 secondi, una **vespa** si posa su uno spicchio per 3 secondi (ronza a vista per un secondo prima): leccarla gonfia la lingua per 1,5 secondi, girare il cono di due spicchi la manda via. Gusti, nuvole e vespe cambiano a ogni partita.
+
+Ogni goccia sulla mano è una **macchia**, una pallina caduta ne vale due. Alla sesta macchia la mano è così appiccicosa che il cono resta incollato e il gabbiano se lo porta via: fine.
+
+### Punteggio
+- Goccia leccata: 20 punti. Goccia doppia 60, tripla 120.
+- **All'ultimo**: goccia presa nell'ultimo mezzo secondo, +25.
+- **Giro pulito**: 10 gocce di fila senza macchie, +100; ogni altro giro pulito di fila vale 50 in più.
+- Pallina finita: 100. Cono finito: 250.
+- Cono finito con la torre sempre sotto 40: +150. Cono senza macchie: +200.
+- Pallina caduta: niente punti per le leccate che restavano; Ottavio dà una stellina di consolazione da 10.
+- Una partita discreta a Normale dovrebbe valere 3.500-4.500 punti, da confermare con il bot.
+- Record in `leccacono-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: gocce ogni 1,8-1,3 secondi e più lente del 20%, torre che cade a 80, niente vespe, 8 macchie.
+- **Normale**: i valori scritti sopra, 6 macchie.
+- **Difficile**: gocce ogni 1,1-0,7 secondi, torre che cade a 50, coni da 4 palline più piccole (9 leccate l'una), vespe a coppie, 4 macchie.
+
+### Progressione e imprese
+Le palline finite in totale aprono quattro posti: Lungomare, Luna park (il sole passa da destra a sinistra a metà cono), Rifugio in montagna (poco sole, ma il vento spinge piano la torre) e Festa di notte, dove a sciogliere è il faro della pista. Si raccolgono ombrellini di carta, solo estetici.
+
+Imprese possibili: «Mano da pianista» (tre coni senza macchie), «Tre in una» (una goccia tripla presa all'ultimo), «Dritta come un fuso» (un cono senza mai superare 25 di inclinazione), «Buon appetito, Ottavio» (la prima pallina in testa al bassotto), «Cervello d'acciaio» (una partita senza mai congelarsi).
+
+### Perché diverte
+Si capisce senza una parola e mette subito fretta. Poi arriva il dubbio: la goccia più urgente è dal lato già scavato, e leccarla storta la torre. Aspettare che due gocce si uniscano rende il triplo, ma poi corrono. Chi gira sempre nello stesso verso resta in piedi ma guadagna poco, chi ammassa le gocce al sole rischia e fa punti. A volume spento bastano gocce, inclinazione e bassotto.
+
+### Direzione artistica 3D low-poly
+Cono enorme in primo piano, largo metà schermo, davanti a un mare liscio e chiaro: tutto lo sfondo sta sotto il 30% di contrasto. Luce forte da destra in alto, ombre color lavanda. Il cono è un solo sprite per rotazione; le palline sono sfere irregolari sovrapposte e l'inclinazione la fa il canvas spostandole. Scavi, colature e gocce sono disegnati nel canvas sopra gli sprite, con un lucido bianco. La lingua è un nastro del canvas con la sola punta renderizzata.
+
+### Modelli 3D
+
+- **Cono, palline e lingua**: Cono di cialda alto 2,4 e largo 1,3 all'orlo, a tronco di piramide con 16 facce, waffle inciso color biscotto #E3A857 con solchi #B87A33, tovagliolino bianco a punta: 2 rotazioni (0 e 22,5 gradi, bastano perché il disegno si ripete ogni 45) e versione morsa. Palline larghe 1,5, sfere schiacciate con gonna irregolare, un solo sprite grande per gusto: limone #FFF07A, crema #FFE2A8, pistacchio #A9D47F, stracciatella #FFF9EC con scaglie #5A3A2E, fragola #FF8FA8, granita di menta #7FE0C8 a cristalli; più uno sprite di pallina spiaccicata da tingere. Punta della lingua rosa corallo #FF6B7A larga 0,5 in 3 pose (dritta, arricciata, gonfia). Mano abbronzata #D99A6C chiusa a pugno, pulita e appiccicosa. Ombrellino, ciliegia, cialdina.
+- **Ottavio e i disturbatori**: Bassotto Ottavio, lungo 1,6 e alto 0,6, corpo a salsiccia caramello #A85B2E, orecchie lunghe #7A3D1E, collare turchese. 5 pose: seduto che guarda in su, a bocca aperta, in salto, con la pallina in testa, beato che si lecca. Vespa tonda 0,35 a righe gialle #FFC21A e inchiostro #34304A con occhiali da sole, 2 pose d'ala. Gabbiano bianco 0,9 con becco arancio #FF8A3D, 3 pose (appostato, in volo, col cono nel becco). Gelataio al chiosco: mezzo busto, baffi, bustina bianca, giacca a righe, pose normale e applauso.
+- **Sole, nuvola e segnali**: Sole low-poly a 20 facce giallo #FFD84A con raggi a cono e occhiali da sole blu grandi in cui si riflette la faccia del giocatore, in 3 stati (rosa, freddo, congelato con ghiaccioli). Nuvola soffice in 2 blocchi #FFFDF8 che passa davanti al sole. Stellina, scaglia di cioccolato, schizzo di goccia in 3 fotogrammi da tingere. Anellino con gli 8 spicchi e gocce sono disegnati nel canvas.
+- **Lungomare e altri tre posti**: Fondali a tre strati bassi con almeno metà cielo o mare liscio. Lungomare: ringhiera bianca in primo piano, cabine a righe corallo e panna, ombrelloni aperti visti da lontano, chiosco turchese a tettuccio smerlato, molo di pali. Luna park: ruota panoramica e tendoni confetto. Rifugio: monti celesti, larici, panca di legno. Festa di notte: mare blu #2E3F8F, file di lampadine, faro da pista che fa da sole. La ringhiera, larga quanto lo schermo, è il posto del pollice in tutti e quattro.
+
+**Palette**: «Ferragosto alle tre», pastello abbagliante e zuccherata: mare acquamarina #5FD3D0, cielo pesca #FFD9BF, panna #FFF9EC, corallo #FF6B7A, fragola #FF8FA8, pistacchio #A9D47F, limone #FFF07A, menta #7FE0C8, cialda #E3A857, caramello #A85B2E, ombra lavanda #A79AD6, inchiostro #34304A. L'arancio #FF8A3D è riservato alle gocce ormai vicine alla mano.
+
+## L'Idrante Imbizzarrito
+
+**Genere**: Azione e mira: afferri una manichetta che si dimena e spegni i guai della piazza · **id**: `idrante-imbizzarrito` · **prefisso**: `imbizzarrito` · **modelli**: [modelli-3d/idrante-imbizzarrito](modelli-3d/idrante-imbizzarrito/)
+
+![Scena di L'Idrante Imbizzarrito](modelli-3d/idrante-imbizzarrito/scena.png)
+
+### Gancio
+I pompieri di Borgo Fumetto sono a pranzo e hanno lasciato l'idrante aperto. La manichetta si è alzata come un cobra e balla in mezzo alla sagra. Tu l'agguanti con due guantoni, spegni la griglia del parroco, riempi la fontana, e intanto i guanti scivolano centimetro dopo centimetro verso la bocca. Se arrivano in fondo, il tubo schizza via e la parrucca della contessa atterra sulla statua.
+
+Nella raccolta «Fuoco nel Bosco» spegne incendi da un elicottero, con i rifornimenti da pianificare e nessun getto da reggere. «Idraulico Lampo», «Tubi e Topi» e «Posta Pneumatica» usano i tubi come percorsi. «Etciù, Zenzero!» sfrutta il rinculo per volare: qui il rinculo consuma la presa mentre si mira. «Tiro a Segno» e «Tiro ai Barattoli» sparano un colpo alla volta. Nessun gioco fa agguantare qualcosa che si dimena né dirigere un getto continuo che arriva in ritardo.
+
+### Come si gioca (verticale, un pollice)
+La piazza sta nei due terzi alti, su tre file (vicina, media, lontana). La manichetta sbuca dal basso con la bocca a due terzi dello schermo e il pollice lavora nel terzo basso, sul selciato vuoto. Un gesto solo: **tenere e trascinare**.
+- **Agguantare**: appoggi il dito. I guanti saltano sulla bocca del tubo ovunque sia: se balla proprio sopra il pollice (entro 70 punti) la presa è **al volo**, immediata; altrimenti ci mettono 0,35 secondi. Non si può mancare.
+- **Mirare**: trascini e il punto d'arrivo dell'acqua si sposta nella stessa direzione, 1,6 volte più del dito: di lato cambia direzione, in su va più lontano. Riparte da dov'era, quindi conta lo spostamento e non il punto toccato. Un anello d'ombra a terra mostra dove l'acqua sta cadendo davvero, 0,4 secondi dopo il gesto.
+- **Mollare**: alzi il dito. La manichetta torna a ballare e i guanti si riposano.
+- **In orizzontale** la piazza si allarga a sinistra e occupa quattro quinti, il tubo sbuca in basso al centro e il pollice sta a destra; case e campanile restano una striscia in alto.
+- **Tastiera**: Spazio tenuto agguanta, frecce mirano.
+
+### La presa, cioè il rischio
+Non c'è una barra: la distanza fra i guanti e la bocca d'ottone **è** la presa, e il tubo lì ha tre tacche, verde, gialla e rossa. A presa piena sono 100 unità. Il getto vicino ne consuma 20 al secondo, quello medio 26, quello lontano 32; quindi si regge da 3 a 5 secondi. Quando si molla se ne recuperano 70 al secondo, e una presa al volo ne regala altre 20.
+- **Mollata pulita**: si lascia prima che finisca. Per 2 secondi il tubo balla in alto e l'acqua ricade vicino all'idrante, senza danni. Poi comincia a frustare le file vicine.
+- **Scappata**: i guanti arrivano alla bocca. Il tubo frusta tutta la piazza per 2 secondi, bagna chi trova e costa un reclamo.
+
+Toccare a raffica non serve, perché l'acqua impiega 0,3 secondi a riprendere pressione; tenere sempre premuto finisce in una scappata; restare fermi fa bruciare le griglie. Non c'è sorte nella fisica, e un bot può provare migliaia di turni.
+
+### Che cosa chiede la piazza
+Le richieste compaiono con un fumetto disegnato e hanno un tempo che si vede sull'oggetto stesso.
+- **Griglia che fuma**: 0,9 secondi d'acqua. Il fumo passa da bianco a nero in 9 secondi, poi va a fuoco: un reclamo.
+- **Aiuola secca**: 0,6 secondi, sboccia subito. Spesso ce ne sono tre in fila, da bagnare con una passata.
+- **Fontana vuota**: 2,5 secondi, anche in più volte: il livello resta.
+- **Giostrina ferma**: 1,2 secondi sul bordo e gira da sola.
+- **Gatto sul campanile**: il getto lontano gli fa da ascensore. Vanno tenuti 1,5 secondi filati, altrimenti risale.
+- **Da non bagnare**: contessa con la parrucca, gelataio, sposi in posa. Attraversano la piazza a passo costante, con un contorno bianco. Dopo un quarto di secondo di getto si voltano; dopo mezzo secondo è un reclamo.
+
+### Ciclo di una partita (100 secondi)
+Il pranzo dei pompieri si vede in un angolo: antipasto, primo, secondo, dolce, 25 secondi l'uno. Le richieste sono 1-2 insieme all'antipasto e salgono di poco a ogni portata fino a 3-4, mentre i passanti vanno da uno a tre. Posizioni e ordine cambiano a ogni partita; la prima richiesta arriva entro un secondo ed è sempre una griglia vicina.
+
+Al **quarto reclamo** il sindaco chiude l'acqua e la partita finisce. Al caffè la pressione cala, i pompieri tornano e trovano la piazza com'è ridotta: è la foto finale, con ogni parrucca dove è caduta.
+
+### Punteggio
+- Griglia 120 punti, aiuola 40, fontana 200, giostrina 120, gatto 250.
+- **In tempo**: richiesta esaudita nella prima metà del suo tempo, +50%.
+- **Passata**: due o più richieste con la stessa presa, +60 dalla seconda in poi, crescente di 30.
+- **Al volo**: +20. **Per un pelo**: mollare in zona rossa (sotto 15) senza scappata, +50.
+- Reclamo: −100 e la serie di passate si azzera.
+- Fine pranzo: +150 per ogni reclamo non ricevuto.
+- Una partita discreta a Normale dovrebbe valere 3.000-4.000 punti, da confermare con il bot.
+- Record in `imbizzarrito-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: consumo della presa −30%, un passante per volta, griglie da 12 secondi, 5 reclami.
+- **Normale**: i valori scritti sopra, 4 reclami.
+- **Difficile**: consumo +20%, passanti che si fermano a chiacchierare, griglie da 7 secondi, colpi di pressione annunciati dall'idrante che si gonfia un secondo prima, 3 reclami.
+
+### Progressione e imprese
+Le richieste esaudite in totale aprono quattro piazze: Sagra della salsiccia, Mercato (tendoni che fermano il getto e lo fanno colare ai lati), Matrimonio (tanti passanti e poche griglie), Notte dei falò. Si sbloccano bocche d'ottone diverse, solo estetiche: cobra, papera, drago, trombone.
+
+Imprese possibili: «Pollice verde» (tre aiuole in una passata), «Ascensore per gatti» (tre gatti in una partita), «Domatore» (cinque prese al volo di fila), «Aria nuova» (la prima parrucca sulla statua), «Pranzo tranquillo» (nessun reclamo a Difficile).
+
+### Perché diverte
+Agguantare un serpente impazzito dà un brivido immediato, e puntare il getto dà potenza. Poi viene l'avidità: la fontana è quasi piena, i guanti sono sul rosso, ancora mezzo secondo. L'acqua fa cose divertenti a tutto quello che tocca, anche quando si sbaglia. A volume spento si guardano i guanti, il fumo e i contorni.
+
+### Direzione artistica 3D low-poly
+Piazza di mattoni vista da davanti e dall'alto a 50 gradi, luce ambrata di ottobre, ombre color prugna. Il selciato è liscio e poco contrastato perché si leggano l'anello d'ombra e l'acqua, che è il colore più chiaro della scena. Il tubo è una curva del canvas con uno sprite di anello ripetuto; getto, spruzzi, fumo e bagnato a terra sono disegnati. Le persone hanno 2 pose e il passo lo fa il canvas con un dondolio.
+
+### Modelli 3D
+
+- **Manichetta, guanti e idrante**: Bocca d'ottone #D8A032 a tronco di cono lunga 0,8 con labbro spesso, due occhietti a bottone e sopracciglia: 5 inclinazioni da specchiare e 2 espressioni (dispettosa, domata). Segmento di tubo tela panna #EADFC8 con riga rossa, 0,3 x 0,35, da ripetere nella curva. Tratto finale con tre tacche verde #5C8F4A, gialla #E8B53A e rossa. Coppia di guantoni da pompiere cuoio #8A4B2A con polsino giallo, 2 pose (stretti, che scivolano). Idrante tozzo alto 1,2 vermiglio #D8402B con cappello a cupola e due bocchettoni, normale e gonfio. Quattro bocche estetiche: cobra, papera, drago, trombone.
+- **Gente della sagra**: Figure a birillo alte 1,1 con testa grande, 2 pose ciascuna (cammina, zuppo coi vestiti incollati). Contessa: abito prugna #6E3B5E, parrucca a torre argento #D9D3CC come sprite separato. Gelataio: carretto a mano e divisa a righe verdi. Sposi in un blocco solo, bianco e carbone. Parroco tondo in tonaca vicino alla griglia: agitato e benedicente. Sindaco con fascia tricolore: applaude, chiude la valvola. Tavolata dei tre pompieri col tovagliolo, larga 2, in 4 varianti di portata. Gatto grigio #7E7C86: aggrappato, seduto sul getto, a terra che si scrolla.
+- **Richieste da esaudire**: Oggetti alti 0,8-1,5, ognuno in 2-3 stati. Griglia a mezzo bidone con salsicce: che fuma, in fiamme, spenta con vapore. Aiuola in cassetta di mattoni: secca #B58A55 e fiorita con tulipani arancio e viola. Fontana ottagonale di pietra #C9B79C con vasca vuota e piena, il livello lo disegna il canvas. Giostrina a tre cavallini con tettuccio a spicchi, base e tettuccio separati per farla girare. Statua del fondatore a cavallo di un'oca, base per le parrucche. Fumetti con icona per ogni richiesta.
+- **Quattro piazze**: Selciato di mattoni #B8623F a spina larga con almeno il 70% libero, cornice di case ocra #D99A4E con persiane verde bottiglia #2F5D46 alta un quinto dello schermo, campanile a sinistra con cornicione per il gatto. Sagra: festoni di foglie, balle di paglia, banco delle salsicce. Mercato: tre tendoni a righe da mettere in campo. Matrimonio: arco di fiori, sedie. Notte dei falò: stesso selciato virato a prugna, lanterne e braci. Fondale e terreno sono due immagini separate.
+
+**Palette**: «Mezzogiorno di sagra», autunnale, terrosa e calda: mattone #B8623F, ocra #D99A4E, vermiglio #D8402B, ottone #D8A032, senape #E8B53A, verde bottiglia #2F5D46, verde vite #5C8F4A, prugna #6E3B5E, pietra #C9B79C, tela #EADFC8, cuoio #8A4B2A, carbone #2C2326. L'azzurro ghiaccio #BFEFFF è riservato all'acqua; il contorno bianco segna solo chi non va bagnato.
+
+## Tutti a Letto al Grand Hotel
+
+**Genere**: Rompicapo d'azione: scrolli il tappeto e un'onda lancia gli ospiti addormentati nelle loro stanze · **id**: `tutti-a-letto-grand-hotel` · **prefisso**: `tappetone` · **modelli**: [modelli-3d/tutti-a-letto-grand-hotel](modelli-3d/tutti-a-letto-grand-hotel/)
+
+![Scena di Tutti a Letto al Grand Hotel](modelli-3d/tutti-a-letto-grand-hotel/scena.png)
+
+### Gancio
+Dopo il veglione gli ospiti del Grand Hotel Sbadiglio si sono addormentati tutti sul tappeto rosso del corridoio. Il facchino Ambrogio non ha voglia di portarli in braccio: prende un capo del tappeto e dà una scrollata. L'onda corre lungo il corridoio, passa sotto la contessa e la lancia, sempre russando, dalla porta della sua stanza. Se esageri finisce appesa al lampadario.
+
+Nella raccolta «Via la Tovaglia!» sfila un tessuto con uno strappo e tutto deve restare fermo: qui la stoffa resta e trasporta un'onda che deve far volare. «Lanterne sul Fiume» spinge lanterne con piccole onde, piano e senza lanci. «Il Gran Crollo» propaga una caduta lungo una fila disegnata. «L'Ascensorista» lavora in un albergo ma ordina le fermate. «Domatore di Pulci» carica il salto di un personaggio solo. Fra le idee, «La Corsa dei Letti» è una gara. Nessun gioco ha onde che si consumano o si sommano.
+
+### Come si gioca (verticale, un pollice)
+Il corridoio sale verso l'alto dello schermo. Il bordo del tappeto è a tre quarti, nelle mani di Ambrogio, e il pollice lavora sotto. Un gesto solo.
+- **Scrollare**: scorri verso l'alto e lascia. Mentre il dito sale, il bordo del tappeto si alza davvero e si ferma su una di tre tacche dorate, alte 50 punti l'una: onda **bassa, media, alta** (1, 2, 3). Quando lasci, l'onda parte. Va bene sia il colpo secco sia il gesto lento: conta solo quanto è alto. Tornando in fondo prima di lasciare si annulla.
+- **Vedere prima**: a tappeto alzato, sul primo ospite che l'onda incontrerà appare una piccola freccia: stanza, avanti, indietro o lampadario. A Facile compare su tutti.
+- **Due onde**: l'onda alta va più svelta (due file al secondo) di quella media (una e mezza) e di quella bassa (una). Se una ne raggiunge un'altra si sommano, fino a 4.
+- **In orizzontale** il corridoio corre da sinistra a destra, Ambrogio sta a sinistra e il pollice in basso a destra; si scorre ancora verso l'alto. Le file sono le stesse e le pareti diventano due strisce sottili.
+- **Tastiera**: 1, 2 e 3 per le tre altezze, oppure freccia su tenuta e lasciata.
+
+### La regola dell'onda
+Il tappeto ha 6 file, e accanto a ogni fila c'è una porta con un simbolo e un colore. Ogni ospite ha lo stesso simbolo sul pigiama e un peso che si vede dalla stazza: **leggero 1, medio 2, pesante 3**. Quando l'onda gli arriva sotto:
+- **onda uguale al peso**: vola nella porta accanto. Se è la sua, è a letto; se è di un altro, si sente un urlo e lui torna sul tappeto;
+- **onda più alta di 1**: salta alla fila dopo e continua a dormire;
+- **onda più bassa di 1**: gli scivola sotto e lo lascia una fila più indietro;
+- **più alta di 2 o più**: lampadario;
+- **più bassa di 2**: passa sotto senza muoverlo.
+
+Ogni ospite che un'onda sposta o lancia le toglie 1 di altezza. Un'onda alta può quindi mandare a letto un pesante, poi un medio, poi un leggero: il colpo perfetto. Niente è a sorte, e ogni disposizione è controllata da un risolutore che garantisce una strada in poche scrollate.
+
+### Perché bisogna sbrigarsi
+Gli ospiti **si girano nel sonno**: ogni 6 secondi uno borbotta, mostra per 1,2 secondi da che parte sta per rotolare e cambia fila. Può rovinare un colpo o prepararlo, se si aspetta. Chi supera l'ultima fila rotola sul pianerottolo delle scale: un guaio. Intanto dall'ascensore, in fondo, ne arrivano altri: non ce ne sono mai meno di due sul tappeto, quindi c'è sempre qualcosa da fare. Un'onda che non tocca nessuno torna indietro e ribalta Ambrogio per un secondo: scrollare a raffica non conviene.
+
+### Ciclo di una partita (circa 2 minuti)
+Quattro **piani** da 28 secondi: velluto rosso, verde palma, blu notte, attico dorato. Ogni piano ha 5 ospiti al primo e uno in più a ogni salita. Chi finisce prima aggiunge al piano dopo i secondi avanzati, fino a 10. L'ascensore porta su Ambrogio in un secondo, e intanto si vede già il corridoio nuovo.
+
+Lampadario, stanza sbagliata e scale sono **guai** e accendono una delle cinque spie del portiere di notte; un piano finito in tempo ne spegne una. Chi resta sul tappeto a tempo scaduto è un guaio soltanto, anche se sono in tre. Alla quinta spia si accendono tutte le luci, si svegliano tutti e la partita finisce.
+
+### Punteggio
+- Ospite nel suo letto: 100 punti; pesante 150.
+- **Stessa onda**: due ospiti a letto con un'onda sola ×2 su entrambi, tre ×3.
+- **Onda sommata** che manda a letto qualcuno: +100.
+- Piano vuoto: 200, più 10 per ogni secondo rimasto.
+- Piano senza guai: +150.
+- Una partita discreta a Normale dovrebbe valere 4.000-5.000 punti, da confermare con il bot.
+- Record in `tappetone-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: solo ospiti leggeri e medi nei primi due piani, frecce su tutti, uno si gira ogni 9 secondi, 7 spie.
+- **Normale**: i valori scritti sopra, 5 spie.
+- **Difficile**: si girano ogni 4 secondi, fino a 5 ospiti insieme, un carrello delle colazioni che abbassa di 1 le onde che lo toccano, piani da 24 secondi, 4 spie.
+
+### Progressione e imprese
+Gli ospiti messi a letto riempiono il registro dell'albergo e aprono quattro ali: Corridoio, Terme (tappeto di spugna, onde tutte più lente), Transatlantico (ogni 10 secondi il rollio fa scivolare tutti di una fila, con l'orizzonte che avvisa), Castello. Ambrogio cambia berretto, solo estetica.
+
+Imprese possibili: «Tre in un'onda» (tre a letto insieme), «Onda su onda» (due onde sommate per il baritono), «Buonanotte, eccellenza» (il primo ospite sul lampadario), «Mani in tasca» (approfittare di uno che si gira da solo per metterlo a letto con la scrollata dopo), «Silenzio di velluto» (quattro piani senza guai).
+
+### Perché diverte
+Scrollare un tappeto è un piacere anche a vuoto, e l'effetto arriva dopo, con quell'attimo di fiato sospeso. Nei primi dieci secondi si lancia una contessa a letto; al terzo piano ci si accorge che un'onda sola può sistemarne tre. Gli sbagli sono da comiche e si spiegano da soli, perché l'ospite finisce proprio dove l'ha mandato quell'altezza. A volume spento parlano tacche, frecce e simboli.
+
+### Direzione artistica 3D low-poly
+Corridoio art déco visto dall'alto a 55 gradi, in prospettiva leggera: la fila più lontana resta almeno al 75% della più vicina, così si leggono i simboli. Luce ambrata dalle applique, pareti scure e quasi piatte, tappeto rosso come zona più viva. Il tappeto è un'immagine tagliata a strisce orizzontali che il canvas alza e schiarisce al passaggio dell'onda, con l'ombra sotto. Ogni ospite ha 3 sprite soltanto (disteso, in volo, appeso); la rotazione in aria e il respiro li fa il canvas. A letto si vede dalla porta aperta solo il piumone che si gonfia.
+
+### Modelli 3D
+
+- **Ambrogio il facchino**: Magro e lungo, alto 1,5, visto da dietro a tre quarti dall'alto. Giacca corta verde petrolio #1F5E63 con bottoni oro, tamburello in testa, baffetti #3B2430, borse sotto gli occhi. 5 pose: regge il bordo in basso, braccia a metà, braccia in alto (le tre tacche usano le ultime due con uno spostamento), ribaltato a gambe all'aria, dito sulle labbra soddisfatto. Mani guantate bianche che stringono il bordo dorato del tappeto. Tre berretti estetici separati.
+- **Sei ospiti addormentati**: Tutti a occhi chiusi, 3 pose ciascuno: disteso sul tappeto, in volo a stella, appeso. Leggeri (0,7): bambino in marinara celeste, ballerina sottile col tutù rosa cipria #E8B7B0. Medi (1 x 0,6): contessa in abito malva #9A6BA8 con diadema, cuoco col cappello alto. Pesanti (1,4 x 1): baritono in frac teso sulla pancia, generale tondo con medaglie e giacca bordeaux #7A1F35. Le stazze si devono riconoscere anche in nero: stretto, medio, a botte. Il simbolo della stanza (luna, stella, quadri, foglia, corona, goccia) sta su un distintivo tondo disegnato dal canvas.
+- **Porte, letti e oggetti**: Porta a due pannelli alta 1,6 in noce #4A2A2C con cornice a ventaglio oro #D9AE55, 3 stati: chiusa, aperta con luce calda, occupata con piumone gonfio che si intravede. Targa tonda per simbolo e colore. Lampadario a gocce largo 1,4, normale e piegato dal peso. Carrello delle colazioni con cloche, vaso con palma, armatura per il Castello, salvagente per il Transatlantico. Quadro del portiere con cinque spie, spente e accese. Porta dell'ascensore a freccia, aperta e chiusa.
+- **Corridoi e tappeti**: Quattro tappeti larghi 3,2 con bordo oro e motivo a ventagli molto tenue, in immagini piatte da deformare: rosso velluto #A3263A, verde palma #2F6B57, blu notte #27386E, oro spento #B08A45. Pareti laterali in strisce ripetibili con applique a conchiglia e boiserie scura, pavimento a scacchi appena visibile. Fondo con ascensore, orologio e pianerottolo delle scale. Varianti: piastrelle e vapore per le Terme, oblò per il Transatlantico, pietra e stendardi per il Castello.
+
+**Palette**: «Dopo il veglione», notturna, vellutata e art déco: rosso velluto #A3263A, bordeaux #7A1F35, noce #4A2A2C, verde petrolio #1F5E63, blu notte #27386E, malva #9A6BA8, rosa cipria #E8B7B0, avorio #F6E9D2, ambra applique #F2B866, nero caffè #21161B. L'oro #D9AE55 è riservato alle tacche, ai simboli e alla cresta dell'onda; il verde menta #8FE3B5 compare solo nella freccia «è la sua stanza».
+
+## Doccia Scozzese
+
+**Genere**: Tempismo e anticipo: una manopola sola e tubi pieni di ritardo · **id**: `doccia-scozzese` · **prefisso**: `docciascoz` · **modelli**: [modelli-3d/doccia-scozzese](modelli-3d/doccia-scozzese/)
+
+![Scena di Doccia Scozzese](modelli-3d/doccia-scozzese/scena.png)
+
+### Gancio
+Pensione Tubi Storti, ore sette, una doccia sola e la fila in accappatoio. Il cliente grida «più calda!», tu giri la manopola, non succede niente, giri ancora... e due secondi dopo arriva la lava. L'acqua che esce adesso è quella che hai deciso prima: impari a guardare dentro i tubi di vetro, dove i tratti rossi e blu viaggiano piano verso la testa del malcapitato.
+
+Nella raccolta «Il Fabbro», «Il Frantoio» e «Il Soffiatore di Vetro» hanno una temperatura da tenere, ma come passaggio di un mestiere e con effetto immediato. «La Temperatura Giusta» parla di modelli linguistici, «Radio Notturna» cerca una frequenza che risponde subito, «Il Passo Giusto» regola due valori e poi guarda. «Tubi e Topi» e «Idraulico Lampo» usano condotti da percorrere o costruire. «Il Campanaro Matto» è il più vicino per l'anticipo, ma lì si dà uno strappo a tempo su note scritte: qui si regola di continuo un flusso già in viaggio.
+
+### Come si gioca (verticale, un pollice)
+In alto il cliente sotto il soffione, al centro il tubo di vetro che scende a serpentina, in basso la grande manopola d'ottone. Un gesto solo.
+- **Girare**: trascini a destra per scaldare e a sinistra per raffreddare, in qualunque punto del terzo basso. Conta lo spostamento, non il punto toccato, e la manopola resta dove la lasci: 220 punti di dito vanno da 0 a 100 gradi «di pensione». Per i gradi si guarda il primo tratto di tubo, che esce sopra la manopola e non sotto il dito.
+- **Leggere il tubo**: l'acqua viaggia a velocità costante e ci mette **2,2 secondi** dalla manopola al soffione. Il colore va dal blu al rosso passando per il panna, e in più cambia la trama: fiocchi per il freddo, niente per il tiepido, bollicine per il caldo.
+- **Leggere il cliente**: accanto alla sua testa c'è un termometro corto con una fascia verde (quello che vuole) e una goccia (quello che riceve). Quando la goccia è nella fascia lui è beato, e la faccia lo dice prima del termometro.
+- **In orizzontale** il cliente sta a sinistra, il tubo corre in alto da destra a sinistra e la manopola occupa l'angolo destro; il muro di piastrelle è una sola tinta.
+- **Tastiera**: frecce sinistra e destra, più svelte se tenute.
+
+### Il ritardo è leale
+Tutto ciò che cambia si vede arrivare prima, con almeno 2,8 secondi di anticipo: più del tempo del tubo. Un errore è quindi sempre una lettura mancata, mai sfortuna, e un bot che conosce il ritardo può misurare le soglie.
+- **Nuova voglia**: un fumetto mostra la prossima fascia, con un cerchietto che si chiude. Quando è chiuso, la fascia si sposta. Bisogna girare un po' dopo averlo visto, non subito: chi ha fretta rovina la fine della voglia di prima.
+- **Lavatrice della vicina**: a metà tubo c'è una valvola. La lavatrice lampeggia e poi, per 3 secondi, l'acqua che passa di lì perde 25 gradi. Si compensa mandando in anticipo un tratto più caldo, e quel tratto si vede incontrare quello gelido e diventare giusto.
+- **Caldaia che rutta**: la valvola aggiunge 25 gradi per 2 secondi; la caldaia prima gonfia le guance.
+- **Tubo lungo**: dalla seconda metà della partita un'ansa in più si aggancia fra un cliente e l'altro, 0,3 secondi alla volta fino a 2,8. È disegnata: il tubo è davvero più lungo. Anche gli avvisi si allungano della stessa misura.
+
+### Ciclo di una partita (circa 2 minuti)
+**Sei clienti** su otto possibili, in ordine sempre diverso. Mentre la goccia è nella fascia la **schiuma** sale di 8 al secondo, e a 100 il cliente esce cantando: con buona mano ci vogliono 16-18 secondi. Fuori dalla fascia la schiuma si ferma; se la goccia è lontana più di 25 gradi per un secondo intero arriva un **urlo**, poi ci sono 2 secondi di tregua. Dopo 30 secondi il cliente se ne va comunque, insaponato a metà.
+
+Il cambio dura 1,5 secondi e non è una pausa: il cliente dopo tiene in mano un cartello con la sua fascia, quindi conviene riempire il tubo per lui mentre quello prima si asciuga. Al **quarto urlo** la padrona chiude il rubinetto generale e la partita finisce.
+
+### I clienti
+Ognuno ha una fascia, larga 18 gradi a Normale, e un modo di cambiare idea.
+- **Pinguino**: 10-28, quasi mai la cambia.
+- **Cuoca**: 72-90, la abbassa ogni tanto di colpo.
+- **Cantante**: cambia a ogni strofa, ogni 5 secondi, caldo e freddo alternati.
+- **Vichingo**: vuole la doccia scozzese vera, da un estremo all'altro, ma con fascia larga 26.
+- **Nonna**: 46-60, stretta 14, e non perdona.
+- **Pecora**: la fascia si sposta piano verso il freddo mentre la lana si gonfia.
+- **Robot di latta**: due fasce a gradino, con conto alla rovescia sul petto.
+- **Sub**: 30-48, e ogni tanto chiude gli occhi: il termometro si appanna per 2 secondi e resta solo il tubo da leggere.
+
+### Punteggio
+- Ogni secondo nella fascia: 15 punti; nei 6 gradi centrali 25.
+- **Beatitudine**: 5 secondi filati nella fascia ×2, 10 secondi ×3; si azzera uscendo.
+- **Cambio pulito**: nuova voglia raggiunta senza uscire dalla fascia per più di mezzo secondo, +80.
+- **Compensata**: lavatrice o caldaia passata senza che il cliente se ne accorga, +120.
+- Cliente pulito: 200, più 10 per ogni secondo sotto i 24.
+- **Pronta all'arrivo**: goccia già nella fascia quando il cliente entra, +100.
+- Una partita discreta a Normale dovrebbe valere 4.000-5.500 punti, da confermare con il bot.
+- Record in `docciascoz-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: ritardo di 1,6 secondi senza anse, fasce larghe 26, un solo disturbo per cliente, 6 urli.
+- **Normale**: i valori scritti sopra, 4 urli.
+- **Difficile**: ritardo da 2,6 a 3,4 secondi, fasce larghe 13, lavatrice e caldaia anche insieme, 3 urli.
+
+Tenere la manopola ferma a metà va bene soltanto per la nonna, e solo finché la vicina non fa il bucato.
+
+### Progressione e imprese
+I clienti puliti aprono quattro bagni: Pensione, Palestra (due docce sullo stesso tubo, da accontentare con la zona in cui le fasce si toccano), Nave (il tubo è una spirale e l'acqua rallenta in salita, a vista), Terme romane. Si sbloccano manopole estetiche: timone, ciambella, girasole, volante.
+
+Imprese possibili: «Tutta la strofa» (la cantante pulita senza uscire dalla fascia), «Bucato? Quale bucato?» (tre lavatrici compensate in una partita), «Acqua in bocca» (sei clienti senza un urlo), «Bollito misto» (il primo urlo per troppo caldo), «Doccia vichinga» (tre cambi puliti di fila col vichingo).
+
+### Perché diverte
+È una scenetta che tutti hanno vissuto, e il primo errore fa ridere perché è colpa della fretta. Poi scatta qualcosa: si smette di guardare la faccia e si guarda il tubo, e si comincia a mandare acqua a qualcuno che non è ancora arrivato. Far incontrare a metà strada un tratto bollente e uno gelido, e vedere uscire un tiepido perfetto, è una piccola magia. Brividi, vapore e canto si leggono tutti a volume spento.
+
+### Direzione artistica 3D low-poly
+Bagno d'epoca visto di fronte, piastrelle verde giada e rosa cipria, luce morbida e vapore: allegro ma ordinato, con il tubo di vetro come unica cosa satura. Il cliente è un mezzo busto da dietro la tenda, grande un terzo dello schermo, con corpo unico e facce separate. Acqua nel tubo, getto, schiuma, vapore e termometro sono disegnati nel canvas; il tubo è fatto di tre pezzi ripetuti. La manopola è uno sprite solo che ruota.
+
+### Modelli 3D
+
+- **Otto clienti con la cuffia**: Mezzi busti alti 1,2, spalle nude o pelose e cuffia da doccia a pallini. Un corpo per ciascuno e 4 facce sovrapponibili: gelata, beata, bollente, che urla. Pinguino inchiostro e panna col becco #F2A03D. Cuoca robusta con guance rosse. Cantante lirica con ciglia lunghe e braccio alzato. Vichingo con barba arancio #D9743A e cuffia con le corna. Nonna minuta con bigodini. Pecora lana #F4EFE3, in 2 volumi (normale, gonfia). Robot di latta #A9B8BD con quadrante sul petto. Sub con maschera e boccaglio. Versione in accappatoio per la fila: una sagoma comune e testa cambiata, più il cartello.
+- **Manopola e tubi**: Manopola d'ottone #C9983F larga 2,2 a cinque razze arrotondate con pomello di ceramica e freccia, vista di fronte. Tubo di vetro con raccordi d'ottone in 3 pezzi modulari larghi 0,5: dritto, curva a 90 gradi, valvola con volantino. Il vetro è uno sprite semitrasparente con riflesso, da mettere sopra l'acqua disegnata. Soffione a girasole largo 1. Quattro manopole estetiche: timone, ciambella, girasole, volante.
+- **Caldaia, lavatrice e padrona**: Caldaia a pancia tonda alta 1,6, smalto carta da zucchero #6F93A8 con sportello come bocca e due manometri come occhi: tranquilla, guance gonfie, che rutta vapore. Lavatrice della vicina che spunta da una finestrella nel muro, bianca con oblò: ferma, lampeggiante, che balla. Padrona signora Tubina: alta e stretta, grembiule a fiori, chiave inglese; pose braccia conserte, che chiude il rubinetto, applauso. Paperella, saponetta, spugna, asciugamano arrotolato.
+- **Quattro bagni**: Muri quasi piatti, in due tinte vicine. Pensione: piastrelle verde giada #9CCDB4 con fascia rosa #EDB9B4, vasca a zampe di leone, tenda crema su anello, scaldasalviette. Palestra: piastrelle lilla, armadietti, due soffioni. Nave: lamiera panna con rivetti, oblò, tubo a spirale. Terme romane: marmo, mosaico con delfini, colonnine. Ogni bagno ha pavimento e tenda separati e, di lato, il corridoio con la fila in accappatoio.
+
+**Palette**: «Pensione Tubi Storti», retrò, lattea e vaporosa: verde giada #9CCDB4, verde piastrella scuro #4F8F7B, rosa cipria #EDB9B4, crema smalto #FAF3E3, carta da zucchero #6F93A8, ottone #C9983F, lilla #C5B5DC, legno di pino #C99B6B, inchiostro verde #24403C. Il blu gelo #2E7BD6 e il rosso bollore #E5402F sono riservati all'acqua; il verde vivo #37C46B alla fascia da centrare.
+
+## Il Gatto in Grembo
+
+**Genere**: Mano leggera: allunghi un braccio di gomma per tutta la stanza senza svegliare il gatto · **id**: `il-gatto-in-grembo` · **prefisso**: `gattogrembo` · **modelli**: [modelli-3d/il-gatto-in-grembo](modelli-3d/il-gatto-in-grembo/)
+
+![Scena di Il Gatto in Grembo](modelli-3d/il-gatto-in-grembo/scena.png)
+
+### Gancio
+Il gatto Budino si è finalmente addormentato sulle tue ginocchia, quindi non puoi più alzarti. Ma il bollitore fischia, il telefono squilla, il telecomando è sul tappeto e fuori piove sul bucato. Dalla poltrona allunghi un braccio di gomma lungo quanto la stanza, fra vasi e campanelli, mentre un orecchio peloso si gira piano verso di te.
+
+Nella raccolta «Gatto Ladro» e «Il Fantasma Timido» muovono un personaggio furtivo fra sguardi e guardie. «La Soffitta della Zia» ferma i giocattoli guardandoli. «Il Collo del Brontosauro» allunga un collo per mangiare e «Serpentone» cresce mangiando, senza ritirarsi. «Il Dentista dei Draghi» fa scappare la mano davanti a un segnale. Fra le idee, «Tip Tap sul Pianerottolo» ha un vicino che dorme, ma è un gioco di ritmo. Nessun gioco lascia seduti a raggiungere tutta la stanza, con la velocità del dito che diventa rumore.
+
+### Come si gioca (verticale, un pollice)
+La stanza si vede dall'alto a tre quarti. Poltrona e Budino stanno in basso, a tre quarti dello schermo, e la stanza riempie i due terzi sopra. La mano sta **70 punti sopra il dito**; il pollice può lavorare ovunque, perché conta lo spostamento e non il punto toccato.
+- **Allungare**: trascini e la mano va dove vai tu, una volta e mezza lo spostamento del dito. La manica la segue lungo la strada fatta. Se la mano ripassa sulla manica, il giro in più si riavvolge da solo.
+- **Prendere**: la mano afferra da sola l'oggetto della lista quando gli arriva sopra. Il resto della stanza non si prende per sbaglio.
+- **Tirare a sé**: con l'oggetto in mano basta trascinare verso il basso, come per tirare una corda, anche a più riprese. Il braccio torna per la strada dell'andata e l'oggetto finisce sul tavolino.
+- **Fermarsi**: alzi il dito. La mano resta dov'è e l'altra accarezza Budino: è l'unico modo di calmarlo e viene naturale.
+- **In orizzontale** la poltrona sta a sinistra e la stanza si apre a destra per quattro quinti; si tira a sé trascinando verso sinistra. Le pareti restano un bordo sottile.
+- **Tastiera**: frecce, con Maiuscolo per andare piano; Spazio tira a sé.
+
+### Il rumore, cioè il rischio
+Attorno alla mano c'è un cerchio che si allarga con la velocità. Un secondo cerchio tratteggiato è la **soglia** di Budino in quel momento: finché il primo sta dentro il secondo si è silenziosi. Se esce diventa rosso e il gatto si sveglia un poco alla volta, tanto più in fretta quanto più si esagera. Il risveglio va da 0 a 100 e si legge dal gatto: occhi chiusi, una fessura, mezzo aperti, spalancati. Accarezzandolo cala di 20 al secondo.
+
+La soglia segue il sonno. Ogni cambio è annunciato per 0,8 secondi:
+- **Respira**: soglia normale, 260 punti al secondo.
+- **Sogna**: le zampe corrono; per 3 secondi la soglia sale a 520 e si può volare.
+- **Orecchio dritto**: l'orecchio si gira prima, poi per 1,6 secondi la soglia scende a 70. Meglio fermarsi.
+
+Sogni e orecchi si alternano in ordine sempre diverso ma mai due orecchi di fila. Le regole sono tutte misurabili, quindi un bot può giocare migliaia di serate.
+
+### La stanza
+- **Vaso, pila di libri, pianta**: se la mano li sfiora dondolano per un secondo e fanno 15 di risveglio; se ci si passa sopra di corsa cadono e ne fanno 40. Hanno un'ombra larga che segna dove cominciano a dondolare.
+- **Campanello e giradischi**: basta sfiorarli, 30.
+- **Topo a molla**: gira su un percorso fisso, e la manica stesa lo fa deviare.
+- **Lunghezza del braccio**: 1,6 volte la distanza diretta dall'oggetto. La manica si assottiglia e cambia righe quando sta per finire, così un giro inutile si paga.
+- **Oggetti delicati**: la tazza di tè trabocca oltre la soglia normale anche se il gatto sogna; il gomitolo rotola via se si tira a scatti; il telefono ha il filo e torna indietro da solo se lo si lascia.
+
+### Ciclo di una partita (circa 2 minuti)
+Una **serata** è di 120 secondi con una lista di faccende disegnate, due visibili alla volta, da 12-16 secondi l'una: si sceglie quale fare prima. Alcune hanno fretta: il bollitore fischia sempre più forte e dopo 14 secondi abbassa la soglia di un quarto finché non lo si spegne; lo stesso fa il telefono. I primi oggetti sono vicini e liberi, poi si allontanano e fra loro e la poltrona ci sono più ostacoli, uno in più ogni due faccende. Disposizione, lista e sonno cambiano a ogni partita.
+
+A 100 Budino si sveglia: si stiracchia, dà una zampata alla manica, il braccio torna indietro di colpo e l'oggetto cade a metà strada. Dopo 2 secondi si riaddormenta. Al **terzo risveglio** se ne va offeso su un'altra poltrona e la serata finisce. Allo scadere arriva la **coperta**: 15 secondi per prenderla e metterla su Budino, a doppio punteggio, senza rischio di perdere quello già fatto.
+
+### Punteggio
+- Faccenda finita: 150 punti, 200 se l'oggetto è delicato, 250 se è lontano.
+- **Passi di velluto**: risveglio mai sopra 30 durante la faccenda, +100.
+- **Nel sogno**: ogni 100 punti di strada fatti oltre la soglia normale mentre sogna, +10.
+- **Statua**: mano ferma entro mezzo secondo dall'orecchio dritto, +40; di fila vale 20 in più ogni volta, fino a 100.
+- Faccenda urgente chiusa prima che disturbi: +60.
+- Oggetto della stanza rovesciato: −50.
+- Coperta: 300, più 100 per ogni risveglio non avuto.
+- Una partita discreta a Normale dovrebbe valere 2.500-3.500 punti, da confermare con il bot.
+- Record in `gattogrembo-best-<difficoltà>`.
+
+Andare sempre pianissimo è sicuro ma fa finire tre o quattro faccende su nove; correre sempre sveglia il gatto in venti secondi.
+
+### Difficoltà
+- **Facile**: soglie +30%, orecchio annunciato per 1,2 secondi, braccio lungo il doppio della distanza, 4 risvegli.
+- **Normale**: i valori scritti sopra, 3 risvegli.
+- **Difficile**: soglie −20%, annuncio di 0,5 secondi, finti orecchi (se ne muove la punta soltanto), due topi a molla, 2 risvegli.
+
+### Progressione e imprese
+Le faccende finite aprono quattro stanze: Salotto, Cucina (piastrelle, le pentole tintinnano), Veranda sotto la pioggia (i tuoni coprono ogni rumore per un secondo, e il lampo li annuncia), Baita col camino. Si collezionano cuscini e collari per Budino, solo estetici.
+
+Imprese possibili: «Fusa» (una serata senza risvegli), «Corri nel sogno» (una faccenda intera in un solo sogno), «Tuono amico» (prendere il campanello durante un tuono), «Non ero io» (il primo vaso rotto), «Tutto a portata di mano» (nove faccende in una serata).
+
+### Perché diverte
+Chi ha avuto un gatto addosso ride subito, gli altri capiscono in un attimo. È un gioco in cui il pollice impara a essere leggero: si va svelti, si vede l'orecchio, ci si blocca col telefono in mano. La lista mette fretta, il gatto chiede calma, e i sogni sono l'attimo di libertà in cui si recupera tutto. Suoni non ne servono: il rumore qui si vede.
+
+### Direzione artistica 3D low-poly
+Sera di pioggia: finestre blu, una lampada ambrata vicino alla poltrona e il resto in penombra morbida, con pavimento e tappeto poco contrastati. Gli oggetti della lista hanno un filo di luce sul bordo. Manica e cerchi del rumore sono disegnati nel canvas lungo il percorso; mano e polsino sono sprite ruotati. Budino è il punto più caldo dello schermo, sempre ben visibile sotto la stanza, e respira con una deformazione dello sprite.
+
+### Modelli 3D
+
+- **Budino e la poltrona**: Gatto rosso #E08A3C tondissimo, a ciambella, largo 1,2, con righe #B9622A, pancia crema e naso rosa. 8 sprite: dorme, sogna con le zampe tese, orecchio dritto, occhi a fessura, occhi mezzi aperti, sveglio che si stiracchia, offeso di spalle, beato sotto la coperta. Orecchio separato da ruotare. Poltrona bassa larga 2,2 verde muschio #5E7A4C a fiori, braccioli tondi, vista dall'alto a tre quarti; gambe in pigiama a righe e pantofole a forma di coniglio. Mano sinistra che accarezza, sprite a parte.
+- **Braccio e oggetti della lista**: Mano destra paffuta 0,5, carnagione #E2B08C, vista dall'alto in 3 pose (aperta, che stringe, dito sulle labbra) con polsino di maglia #C8553D e panna; la manica a righe è disegnata dal canvas. Dodici oggetti da 0,4-0,7, uno sprite ciascuno: tazza fumante, bollitore smaltato, telecomando, telefono a disco bordeaux, scatola di biscotti, occhiali, gomitolo, libro, ombrello, ciotola, lettera, coperta a quadri piegata. Il bollitore ha anche la versione che fischia. Icone della lista ricavate dagli stessi sprite.
+- **Ostacoli rumorosi**: Oggetti visti dall'alto a tre quarti, 2 stati (in piedi, caduto o rotto), il dondolio lo fa il canvas. Vaso alto di ceramica turchese spento #4F8C8A, pila di cinque libri storti, pianta con foglie larghe in vaso di coccio, campanello da portineria in ottone #C79A45, giradischi a valigetta con braccetto, pentole impilate. Topo a molla grigio lavanda con chiave sulla schiena, 2 pose. Tavolino tondo accanto alla poltrona dove si accumulano le cose prese.
+- **Quattro stanze di sera**: Stanze a scatola senza parete frontale, pavimento libero almeno al 65%. Salotto: parquet noce #7A5238, tappeto ovale ocra, libreria e finestra con gocce sul fondo, lampada a stelo con cono di luce. Cucina: piastrelle salvia, credenza, fornelli. Veranda: vetrate, bucato steso, lampo in lontananza. Baita: assi grezze, camino acceso, sci alla parete. Mobili bassi fissi inclusi nel fondale, mobili da girare come sprite separati: divanetto, tavolo da tè, pouf, attaccapanni.
+
+**Palette**: «Sera di pioggia in poltrona», raccolta, in penombra e lanosa: blu finestra #2D4262, ardesia #475872, noce #7A5238, muschio #5E7A4C, ocra tappeto #C28F3E, ambra lampada #F4C67A, crema lana #F1E3C6, mattone maglia #C8553D, arancio gatto #E08A3C, turchese spento #4F8C8A, lavanda grigia #9C93AE, ombra #231F2B. Il rosso #FF4D4D è riservato al cerchio del rumore che esce dalla soglia.
+
+## Le terze cinque, già diventate giochi
+
 *Chiudi Quella Valigia!*, *La Corda la Giri Tu*, *Biscotti col Bungee*, *Coda di Mucca* e *Il Gran Crollo*: ormai sono tutte e cinque giochi della raccolta.
 
-![Le cinque scene nuove e i modelli](modelli-3d/anteprima-3.jpg)
+![Le terze cinque scene e i modelli](modelli-3d/anteprima-3.jpg)
 
 - ✅ **Chiudi Quella Valigia!** ([fatto](games/chiudi-quella-valigia/)): Tiri la cerniera di una valigia che scoppia e ricacci dentro calzini e salami prima che s'incastri.
 - ✅ **La Corda la Giri Tu** ([fatto](games/la-corda-la-giri-tu/)): Giri la corda col pollice e la fai passare sotto le zampe proprio mentre tutti sono in aria.
