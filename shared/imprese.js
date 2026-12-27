@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "assemblea-best-": [   // l-assemblea-di-condominio
+      { id: "basta-l-ordine", name: "Basta l'ordine", desc: "in un anno a Normale o Difficile raggiungi due obiettivi senza favori e senza aiuti" },
+      { id: "cinque-su-cinque", name: "Cinque su cinque", desc: "raggiungi tutti e cinque gli obiettivi di un anno a Normale o Difficile" },
+      { id: "verbali-immacolati", name: "Verbali immacolati", desc: "prendi tre stelle in tutti i cinque verbali di uno stesso capitolo del libro" },
+    ],
     "stagno-best-": [   // lo-stagno-in-equilibrio
       { id: "fin-laggiu", name: "Fin laggiù", desc: "in un anno a Difficile prevedi senza sbagli e senza aiuti una catena che arriva ad almeno quattro fili di distanza" },
       { id: "occhio-lungo", name: "Occhio lungo", desc: "finisci un anno a Normale o Difficile senza una previsione sbagliata e senza aiuti" },

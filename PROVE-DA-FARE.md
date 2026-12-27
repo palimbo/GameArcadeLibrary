@@ -943,6 +943,13 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Un anno di otto sfide dura il giusto, o è troppo lungo?
 - [ ] «Il mio stagno» è piacevole anche solo da guardare?
 
+## Gioco nuovo: L'Assemblea di Condominio
+
+- [ ] Si capisce il bollino sulla mano, cioè perché un vicino cambia voto?
+- [ ] A Difficile la tabella con nove vicini e cinque punti si legge bene sul telefono in verticale?
+- [ ] La previsione aiuta il giusto, o basta provare gli ordini a caso?
+- [ ] Un anno di cinque assemblee dura il giusto?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

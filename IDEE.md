@@ -144,7 +144,6 @@ Le idee nuove per la scheda Telefonino sono finite: sono diventate tutte e quind
 - **Il Consigliere di Videoteca**: suggerisci un film a ogni cliente in base a quelli già visti. Se consigli sempre le stesse cose tornano contenti, ma il negozio si restringe: trovi l'equilibrio fra sicuro e nuovo.
 
 ### ♟️ Strategia
-- **L'Assemblea di Condominio**: devi far approvare l'ascensore nuovo. Ascolti i vicini, scambi favori e scegli l'ordine del giorno, perché cambiare l'ordine dei voti cambia il risultato.
 - **Battaglia sulla Scrivania**: due eserciti di cancelleria: puntine di guardia, righelli per ponte, gomme che cancellano le strade. Il terreno lo disegni a matita un turno alla volta.
 
 ### 🧩 Rompicapo
@@ -242,3 +241,4 @@ Le idee nuove per la scheda Telefonino sono finite: sono diventate tutte e quind
 - *Il Piastrellista* (Impara giocando e Rompicapo, misura, taglia e posa: aree, perimetri e angoli fatti con le mani)
 - *Lo Spazzaneve* (Strategia, una notte di neve, due mezzi e tutto il paese da aprire all'ora giusta)
 - *Lo Stagno in Equilibrio* (Impara giocando e Simulazione, si dice chi crescerà e chi calerà e poi il cambiamento corre lungo i fili dello stagno, uno per stagione)
+- *L'Assemblea di Condominio* (Strategia, si ascoltano i vicini, si scambiano favori e si sceglie l'ordine dei voti, perché quello che si decide prima cambia chi vota dopo)
