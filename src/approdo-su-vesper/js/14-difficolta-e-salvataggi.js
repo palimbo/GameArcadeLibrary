@@ -31,17 +31,28 @@
     { id: "cosmo", name: "Cosmo", cost: 300, t: [0.85, 0.55, 1.2], c: "#b07af0" },
     { id: "astrea", name: "Oro di Astrea", cost: 450, t: [1.3, 1.08, 0.5], c: "#ffd060" },
   ];
+  // Bruno's workshop (19d): the gear of the astronaut improved with minerals, three levels each, level k needs the era k - 1;
+  // the cost of level k is k times "cost". The levels are in OW.bru, so they count in the missions and on the other planets too.
+  const BRU = [
+    { id: "canna", name: "Canna rinforzata", k: "dmg", lv: [{ v: 0.08, txt: "il blaster fa l'8% di danni in più" }, { v: 0.16, txt: "il 16% di danni in più" }, { v: 0.25, txt: "il 25% di danni in più" }], cost: { fe: 4, cu: 4, ti: 1 } },
+    { id: "freddo", name: "Raffreddamento", k: "heat", lv: [{ v: 0.12, txt: "il blaster si scalda il 12% in meno" }, { v: 0.22, txt: "si scalda il 22% in meno" }, { v: 0.3, txt: "si scalda il 30% in meno" }], cost: { cu: 4, ic: 5 } },
+    { id: "piastre", name: "Piastre della tuta", k: "hp", lv: [{ v: 10, txt: "+10 di salute massima" }, { v: 20, txt: "+20 di salute massima" }, { v: 30, txt: "+30 di salute massima" }], cost: { fe: 6, qz: 2, am: 1 } },
+    { id: "bombole", name: "Bombole grandi", k: "o2", lv: [{ v: 0.15, txt: "su Vesper l'ossigeno dura il 15% in più" }, { v: 0.3, txt: "dura il 30% in più" }, { v: 0.5, txt: "dura la metà in più" }], cost: { ic: 4, qz: 3 } },
+  ];
+  const BRUI = {}; BRU.forEach((u) => (BRUI[u.id] = u));
+  const bruL = (id) => Math.min(BRUI[id].lv.length, (OW.bru || {})[id] || 0);
+  const bruV = (id) => (bruL(id) ? BRUI[id].lv[bruL(id) - 1].v : 0); // what the level gives, 0 without it
   const SHOP_MIN = [{ id: "ti", n: 5, cost: 50 }, { id: "am", n: 5, cost: 60 }];
   const LIFE_COST = 40;
   const suitOf = () => SUITS.find((q) => q.id === OW.suit) || SUITS[0];
   const suitHas = (id) => id === "bianca" || (OW.suits || []).includes(id);
-  const boltDmg = () => 10 * (1 + 0.32 * up.dmg) * (1 + qB("dmg"));
+  const boltDmg = () => 10 * (1 + 0.32 * up.dmg) * (1 + qB("dmg")) * (1 + bruV("canna"));
   const fireInt = () => 1 / (6.5 + 1.6 * up.rate);
-  const heatPer = () => 0.072 * (1 - 0.13 * up.rate);
+  const heatPer = () => 0.072 * (1 - 0.13 * up.rate) * (1 - bruV("freddo"));
   // the side missions (19b) add their rewards to these: health, grenades, shield, damage
   // the base helps everywhere: greenhouses give health, a store one more grenade, the workbench cheaper upgrades, the radar shows the secrets
   const baseN = (id) => (OW.base || []).filter((o) => o.t === id).length;
-  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0) + (era() >= 4 ? 15 : 0) + qB("hp");
+  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0) + (era() >= 4 ? 15 : 0) + qB("hp") + bruV("piastre");
   const grenMax = () => 3 + up.gren + (baseN("store") ? 1 : 0) + qB("gren");
   const upCost = (u, lv) => Math.ceil(u.cost[lv] * (baseN("bench") ? 0.8 : 1));
   const grenR = () => 4.6 + 0.7 * up.gren;
