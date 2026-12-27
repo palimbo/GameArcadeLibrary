@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "leccacono-best-": [   // lecca-prima-che-coli
+      { id: "ottavio", name: "Buon appetito, Ottavio", desc: "fai cadere una pallina in testa al bassotto" },
+      { id: "tripla", name: "Tre in una", desc: "prendi una goccia tripla nell'ultimo mezzo secondo" },
+      { id: "pianista", name: "Mano da pianista", desc: "finisci tre coni senza una macchia" },
+    ],
     "arenaestate-best-": [   // l-arena-d-estate
       { id: "sette-anni", name: "Sette anni", desc: "nell'Ultima estate fai tornare a parlarsi Cesira e Gualtiero, fino in fondo" },
       { id: "nessuno-zitto", name: "Nessuno zitto", desc: "in una settimana a Normale o Difficile, chiudi una sera in cui ogni spettatore ha parlato con qualcuno" },

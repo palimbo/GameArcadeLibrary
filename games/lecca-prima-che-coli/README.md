@@ -1,0 +1,25 @@
+# Lecca Prima che Coli
+
+Un gelato gigante si scioglie da tutte le parti e tu hai una lingua sola. Tre coni da finire, circa due minuti. Modelli 3D low-poly fatti in Blender e renderizzati in sprite: vedi [modelli-3d/lecca-prima-che-coli](../../modelli-3d/lecca-prima-che-coli/).
+
+- **Come si gioca:** **striscia di lato** per girare il cono, uno spicchio alla volta (ne ha otto), e **verso l'alto** per leccare lo spicchio davanti: la lingua raccoglie tutte le gocce che ci sono sopra. Il gesto può partire da qualunque punto dello schermo, così il pollice non copre le gocce, e si può passare dall'uno all'altro anche senza alzare il dito
+- **Vedere dietro:** il **cerchio in alto** è il cono visto da sopra, con le gocce, il lato al sole e un pallino che dice da che parte pende la torre; in basso, in rosso, c'è il davanti. Quando una goccia nascosta sta per arrivare, una freccia arancio dice da che lato è
+- **Sole:** i tre spicchi rivolti verso il sole colano di più. Girando il cono decidi tu quale lato si scioglie. Una **nuvola** ogni tanto lo copre per 4 secondi
+- **Torre:** ogni leccata toglie gelato da un lato e fa pendere la torre dall'altro. Per raddrizzarla **lecca dalla parte che pende**. Da due terzi della soglia in poi Ottavio si mette sotto a bocca aperta, dal lato giusto; se la pallina cade gli finisce in testa e vale due macchie. Finita una pallina, la pendenza si dimezza
+- **Freddo:** una leccata a vuoto raddrizza la torre ma gela la lingua. Dopo quattro o cinque di fila (con la granita di menta due o tre) si congela e sta ferma un secondo e mezzo: la faccia riflessa negli occhiali del sole ti avvisa prima
+- **Gocce unite:** prima di scendere sulla cialda ogni goccia si ferma un attimo sull'orlo. Se ne arriva un'altra sullo stesso spicchio si uniscono: la **doppia** e la **tripla** valgono molto di più, ma corrono, e sulla mano fanno due macchie
+- **Vespa:** se è posata davanti non leccarla, o la lingua si gonfia e resta ferma un secondo e mezzo. Gira di due spicchi e se ne va
+- **Macchie:** una goccia sulla mano è una macchia. Finite le macchie, il gabbiano ruba il cono e la partita finisce
+- **Gusti:** cola solo la pallina in cima. Pistacchio normale; stracciatella con scaglie da 15 punti; fragola quasi sempre a coppie; limone svelto; crema lenta, ma sposta di più la torre; granita di menta che gela il doppio. Nelle prime partite entrano uno alla volta
+- **Difficoltà:** Facile gocce più lente e più rade, torre più salda, niente vespe, 8 macchie; Normale una vespa per volta, 6 macchie; Difficile quattro palline per cono, gocce fitte, torre che cade prima, vespe a coppie, 4 macchie
+- **Punti:** goccia 20, doppia 80, tripla 180; scaglia +15; *All'ultimo* +15 (presa nell'ultimo mezzo secondo). *Giro pulito* ogni 15 gocce senza macchie: 100, poi 150, 200 e 250 di fila. Pallina finita 100, cono finito 250, senza una macchia +200, con la torre mai in allarme e senza cadute +150. Le gocce portate via dal morso finale 20 l'una, la pallina in testa a Ottavio 10. Record separati per ogni difficoltà
+- **Posti:** Lungomare, poi Luna park (9 palline finite in tutto: a metà di ogni cono il sole passa dall'altra parte), Rifugio (24: sole più debole, ma il vento spinge piano la torre, senza mai farla cadere da solo) e Festa di notte (45: scioglie il faro della pista, solo due spicchi ma il triplo). **I punti sono uguali in tutti** e le soglie dei trofei anche: coi bot bravi e medi le mediane fra un posto e l'altro restano entro circa 200 punti a Facile e Normale; a Difficile cambiano di più, fino a circa 900 per chi gioca così così
+- **Oggi:** il cono del giorno, con posto, gusti, nuvole e vespe uguali per tutti a parità di difficoltà. Le gocce hanno gli stessi tempi finché in cima c'è la stessa pallina; lo spicchio dipende da come giri il cono. Si gioca anche se quel posto è ancora chiuso, vale per il record e il menu ricorda il punteggio migliore di oggi
+- **Ottavio:** quattro ombrellini di carta (4, 15, 32 e 60 palline). Cambiano solo l'aspetto
+- **Prima partita:** una lezione breve in quattro passi: una goccia di lato, una dietro (col tempo a metà), due a velocità vera, poi la torre che pende. Chi sbaglia vede la macchia o la pallina che cade e riprova. Non dà punti, si può saltare dalla pausa e rifare dal riquadro I PUNTI
+- **Imprese:** *Buon appetito, Ottavio* (una pallina gli cade in testa), *Tre in una* (una goccia tripla presa nell'ultimo mezzo secondo), *Mano da pianista* (tre coni finiti senza una macchia)
+- **Comandi:** dito, oppure mouse tenuto premuto e trascinato, pulsante di pausa col tocco. Tastiera: **← →** girano di uno spicchio, **↑** (o Spazio) lecca, P o Esc pausa. In pausa il cono è coperto, e si riprende dopo un secondo: i gesti fatti prima che si scopra non contano. Su uno schermo orizzontale il cono sta a sinistra, con gli stessi tempi
+
+Per giocare apri [`index.html`](index.html) nel browser, oppure scegli il gioco dalla Sala Giochi (`index.html` nella cartella principale).
+
+[← Tutti i giochi](../../README.md)
