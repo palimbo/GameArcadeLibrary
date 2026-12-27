@@ -238,6 +238,13 @@
       hc.fillStyle = "rgba(255,255,255,0.75)"; for (const q of [0.5, 0.5 * DV_PH3]) hc.fillRect(Math.round(cxm - bw / 2 + bw * q) - 1, yy + 8, 2, 11);
       hc.font = "700 11px system-ui, sans-serif"; textS(DV.open > 0 ? "gola scoperta!" : DV_PH[DV.phase], cxm, yy + 31, DV.open > 0 ? "#ffe0a0" : "#fff0d8"); yy += 42;
     }
+    if (FA.on && !FA.dead) {
+      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`IL CUORE DEL FARO · FASE ${FA.phase} DI 3`, cxm, yy + 2, "#ffe6a0");
+      let tot = 0, mx = 0; for (const q of FA.lens) { tot += Math.max(0, q.hp); mx += q.max; }
+      const k = FA.phase < 3 ? 0.5 + 0.5 * (tot / mx) : 0.5 * (FA.heart / FA.heartMax);
+      bar(cxm - bw / 2, yy + 10, bw, 7, k, FA.phase >= 3 ? "#ff9a5a" : FA.phase === 2 ? "#ffd070" : "#fff0b0");
+      hc.font = "700 11px system-ui, sans-serif"; textS(FA.open > 0 ? "cuore scoperto!" : FA.phase < 3 ? `${FA_PH[FA.phase]}: ${lensLeft()} su 7` : FA_PH[3], cxm, yy + 24, FA.open > 0 ? "#ffe0a0" : "#f8f0e0"); yy += 36;
+    }
     if (CO.on && !CO.dead) {
       const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`${bossBar("IL COLOSSO DI CRISTALLO")} · FASE ${CO.phase} DI 3`, cxm, yy + 2, "#e0c8ff");
       let tot = 0, mx = 0; for (const q of CO.plates) { tot += Math.max(0, q.hp); mx += q.max; }

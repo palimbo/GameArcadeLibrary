@@ -46,6 +46,7 @@
       if (!hit && VL.on) hit = vlBolt(ox, oy, oz, b);
       if (!hit && DV.on) hit = dvBolt(ox, oy, oz, b);
       if (!hit && CO.on) hit = coBolt(ox, oy, oz, b);
+      if (!hit && FA.on) hit = faBolt(ox, oy, oz, b);
       if (!hit && prisms.length) hit = prismBolt(ox, oy, oz, b);
       if (!hit && fires.length) hit = fireBolt(ox, oy, oz, b);
       if (!hit && shrines.length) hit = shrineBolt(ox, oy, oz, b);
@@ -143,7 +144,7 @@
       if (p.on || p.charging) light(p.x, heightAt(p.x, p.z) + 4.5, p.z, 10, 0.3, 1.3 * Math.max(p.charge, 0.3), 1.1 * Math.max(p.charge, 0.3));
     }
     if (barrier) { barrier.fade = damp(barrier.fade, barrier.on ? 1 : 0, 2, dt); if (barrier.fade > 0.05) light(barrier.x, heightAt(barrier.x, barrier.z) + 2, barrier.z + 1, 8, 0.8 * barrier.fade, 0.4 * barrier.fade, 1.4 * barrier.fade); }
-    updateDrone(dt); updateBuddy(dt); mapReveal(dt);
+    updateDrone(dt); updateBuddy(dt); mapReveal(dt); updateLenses(dt);
     for (const w of ice) if (w.on || w.melt < 1) light(w.x, heightAt(w.x, w.z) + 2, w.z, 6, 0.2, 0.6, 1.0);
     if (pads.length) {
       for (let i = 0; i < pads.length; i++) {

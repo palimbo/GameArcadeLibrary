@@ -58,6 +58,8 @@
     // the four symbols of the sanctuary (the Sun, the Wave, the Moon, the Eye): flat, about 1 across, facing +z
     ME.glyph = [0, 1, 2, 3].map((g) => mesh((b) => glyphInto(b, g)));
     ME.flash = mesh((b) => { b.at(0, 0, 0, 0, 1, 1, 1, Math.PI / 2); b.prism(0.16, 0, 0.6, 5, WHITE, 0, 0, 0, WHITE, false); b.at(0, 0, 0, 0, 1, 1, 1, -Math.PI / 2); b.prism(0.16, 0, 0.1, 5, WHITE, 0, 0, 0, WHITE, false); });
+    // Astrea: the lenses of the lighthouse (the lens of the light wells of Ialina) and the Heart of the Lighthouse
+    ME.faroLens = mesh((b) => b.model(RG.lens)); ME.faroCore = mesh((b) => b.sphere(1, 1, 1, 14, 9, WHITE, 1.4));
     ME.cone = mesh((b) => { b.at(0, 0, 0, 0, 1, 1, 1, Math.PI / 2); b.prism(0.0, 1, 1, 10, WHITE, 0, 0, 0, WHITE, false); });
   }
 

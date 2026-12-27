@@ -48,6 +48,7 @@
     // the pieces never built
     const never = BLD.filter((d) => canHere(d) && !have(d.id) && !CMF_DECO.includes(d.id) && !(d.bench && !have("bench")) && d.id !== "bench" && d.id !== "garage");
     if (never.length) add(`Pezzi che non hai mai costruito: ${names(never)}.`);
+    if (astOpen() && !astWon()) add("La rotta delle stelle è aperta: dalla navetta, nel menu del viaggio, si va ad Astrea, dove è atterrata la scialuppa del Pellicano.");
     return o;
   }
   function diaryMenu() {

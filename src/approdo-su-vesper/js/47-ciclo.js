@@ -191,6 +191,13 @@
       co() { const V = CO; return { on: V.on, dead: V.dead, phase: V.phase, st: V.st, open: V.open, charge: V.charge, x: V.x, z: V.z, plates: V.plates.map((q) => (q.on ? Math.round(q.hp) : 0)), heart: Math.round(V.heart), parts: (() => { const o = []; coParts((i, p) => o.push([i, p[0], p[1], p[2]])); return o; })() }; },
       coSet(o) { Object.assign(CO, o); },
       hitCo(i, d) { hurtColosso(i, d); },
+      // Astrea: the lenses of the plain, the Heart of the Lighthouse and the end of the journey
+      ast() { return { z: AST_Z, open: astOpen(), won: astWon(), zone: ZI, name: Z.name, step: stepI, steps: Z.steps.map((q) => q.t), lenses: alens.map((q) => ({ x: q.x, z: q.z, on: q.on, charging: q.charging, charge: q.charge })), obj: OBJ.label }; },
+      lightLenses(n) { for (const q of alens.slice(0, n === undefined ? 7 : n)) { q.on = true; q.charging = false; q.charge = 1; } },
+      fa() { const V = FA; return { on: V.on, dead: V.dead, phase: V.phase, st: V.st, open: V.open, y: V.y, beams: V.beams, bw: V.bw, bk: V.bk, lens: V.lens.map((q) => (q.on ? Math.round(q.hp) : 0)), heart: Math.round(V.heart), heartMax: Math.round(V.heartMax), strikes: V.strikes.length, len: V.beams ? faBeamLen(faBeamA(0)) : 0, parts: (() => { const o = []; faParts((i, p) => o.push([i, p[0], p[1], p[2]])); return o; })() }; },
+      faSet(o) { Object.assign(FA, o); },
+      hitFa(i, d) { hurtFaro(i, d); },
+      beamLen(a) { return faBeamLen(a); },
       swamp() { return { o2: P.o2, gas: gasAt(P.x, P.z), pods: pods.map((q) => q.t), bulbs: bulbs.map((q) => Math.round(q.hp)) }; },
       // no creatures: removes those around (with no drops) and the groups that would still come, for tests that must not be pushed about
       calm() { for (const e of EN) if (e.on && !e.dead) { e.on = false; e.dead = true; } for (const id in groups) groups[id].cleared = true; },

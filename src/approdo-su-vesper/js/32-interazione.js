@@ -14,6 +14,7 @@
     for (const q of anchors) if (!q.on && !(q.wall && q.wall.on)) test(q.x, q.z, "anchor", q);
     for (const m of mirrors) if (m.st === "buried") test(m.x, m.z, "mirror", m);
     for (const p of prisms) test(p.x, p.z, "prism", p);
+    for (const q of alens) if (!q.on && !q.charging) test(q.x, q.z, "alens", q);
     if (heartC && heartC.on && Z.steps[stepI] && Z.steps[stepI].t === "heart") test(heartC.x, heartC.z, "heart", heartC);
     for (const q of shells) if (!q.open) { const d = Math.hypot(P.x - q.x, P.z - q.z) - 1.2; if (d < bd) { bd = d; best = { kind: "shell", o: q }; } }
     if (Z.open) for (const b of built) if (b.d.id === "tele") test(b.x, b.z, "tele", b); else if (b.d.id === "bed") test(b.x, b.z, "bed", b); else if (b.d.id === "ant") test(b.x, b.z, "ant", b);
@@ -39,6 +40,7 @@
     if (a.kind === "anchor") return "Riaccendi l'ancora";
     if (a.kind === "mirror") return "Dissotterra lo specchio";
     if (a.kind === "prism") return "Gira il prisma";
+    if (a.kind === "alens") return "Riaccendi la lente di " + lensName(a.o);
     if (a.kind === "heart") return "Prendi il cristallo puro";
     if (a.kind === "shell") return shellWet(a.o) ? "Conchiglia chiusa: alta marea" : "Apri la conchiglia";
     if (a.kind === "tele") return "Teletrasporto";
@@ -70,6 +72,7 @@
     } else if (a.kind === "anchor") { lightAnchor(a.o);
     } else if (a.kind === "mirror") { digMirror(a.o);
     } else if (a.kind === "prism") { turnPrism(a.o);
+    } else if (a.kind === "alens") { lensStart(a.o);
     } else if (a.kind === "heart") {
       heartC.on = false; SND.piece(); const y = heightAt(heartC.x, heartC.z); burst(heartC.x, y + 1.6, heartC.z, 60, 5, 1.2, 0.5, [0.9, 0.7, 1.2], 1, -1);
       addScore(500, heartC.x, y + 2.5, heartC.z); zoneSave({});

@@ -11,6 +11,21 @@
       talk: ["Bruno: «Il Pellicano era una vecchia carretta, ma la volevo bene. L'ho rattoppata così tante volte…»", "Bruno: «Le tue macchine fanno un bel ronzio. Quella raffineria però perde: gliela sistemo io, stanotte.»", "Bruno: «Quando torna la scialuppa, la prima cosa che faccio è un caffè vero. Qui c'è solo la polvere rossa.»"] },
     tea: { name: "Tea", full: "Tea Valli", role: "la pilota", tint: [0.62, 0.86, 1.35], near: ["garage", "ant", "tele"], off: [6, -5],
       talk: ["Tea: «La rotta delle stelle l'ho tracciata io. Sei salti, sei pianeti, e poi oltre: chissà fin dove sono arrivati.»", "Tea: «La tua navetta è piccola, ma è agile. Quando parti, tienila bassa sulle maree di Nerea.»", "Tea: «Il capitano diceva sempre: nessuno resta indietro. Hai fatto quello che avrebbe fatto lui.»"] },
+    // the four of the lifeboat, at the base once the lighthouse of Astrea is quiet (fin: they come with the end of the journey)
+    dario: { name: "Dario", full: "Dario Conti", role: "il capitano", fin: true, tint: [1.3, 1.12, 0.55], near: ["troph", "flag"], off: [-5, -6],
+      talk: ["Dario: «Un capitano dovrebbe salvare il suo equipaggio. Stavolta è andata al contrario: grazie.»", "Dario: «Nessuno resta indietro. L'ho detto per anni: è bello vederlo fare da qualcun altro.»", "Dario: «Questa base è meglio del Pellicano. Non dirlo a Bruno.»"] },
+    livia: { name: "Livia", full: "Livia Marchetti", role: "la navigatrice", fin: true, tint: [1.2, 0.7, 1.25], near: ["radar", "ant"], off: [8, 1],
+      talk: ["Livia: «Tea ha tracciato la rotta, io l'ho seguita. Le boe le ho piantate tutte io, una per pianeta.»", "Livia: «Di notte, verso est, si vede una stella che lampeggia piano. È il faro di Astrea: adesso tiene la rotta accesa per tutti.»", "Livia: «Sette mondi, una luce sola. I custodi sapevano il fatto loro.»"] },
+    irene: { name: "Irene", full: "Irene Bassi", role: "la biologa", fin: true, tint: [0.6, 1.25, 1.1], near: ["pen", "green"], off: [-8, -1],
+      talk: ["Irene: «I brucatori di Vesper hanno quattro stomaci. Lo sapevi? Io ancora non ci credo.»", "Irene: «Le eco del faro erano copie di luce, ma perfette: ogni scaglia, ogni zampa. I custodi studiavano ogni creatura dei loro mondi.»", "Irene: «Domani vado a contare le lanterne del cielo. Vieni anche tu?»"] },
+    nico: { name: "Nico", full: "Nico Sartori", role: "il cuoco", fin: true, tint: [1.3, 0.9, 0.82], near: ["table", "store"], off: [1, 8],
+      talk: ["Nico: «Ho salvato una sola cosa dalla scialuppa: il caffè. Bruno mi ha abbracciato.»", "Nico: «I funghi della giungla, cotti piano, sanno di nocciola. Quelli che brillano no: quelli lasciali stare.»", "Nico: «Stasera si mangia tutti insieme, sette più uno. Anzi, sette più due: c'è anche ORA.»"] },
+  };
+  // what the three of Vesper say once the whole crew is home, in place of the line where they still wait (k)
+  const CREW_FIN = {
+    mira: "Mira: «Sette su sette. Stasera conto le stelle con tutti quanti, e la più luminosa è il faro.»", miraK: 2,
+    bruno: "Bruno: «Nico mi ha fatto un caffè vero. Valeva la pena aspettare tutto questo tempo.»", brunoK: 2,
+    tea: "Tea: «La rotta l'ho tracciata io, ma l'hai finita tu. Mettiamoci d'accordo: era di tutti e due.»", teaK: 0,
   };
   // where each one is now: x, z, yaw; hx, hz the place they live; walk the phase of the steps; wait true when left behind
   const CRT = {};
@@ -20,6 +35,7 @@
   function startCrew() { crewReady = false; for (const id in CRT) CRT[id].mode = "none"; }
   // the rescue mission of a survivor, and what they are doing: "none" (asleep, or not found yet), "follow", "home"
   function crewMode(id) {
+    if (CREW[id].fin) return Z.open && OW.fin ? "home" : "none"; // the lifeboat: at home after Astrea
     const q = QI[id]; if (!Z.open || !q) return "none";
     if (qDone(q)) return "home";
     const st = qSt(q); return st && q.steps[st.s] && q.steps[st.s].t === "scorta" ? "follow" : "none";
@@ -98,7 +114,7 @@
       if (startEvent("capsula")) { OW.crew.tea = day; say("Tea: «Con la radio della scialuppa posso guidare un lancio dall'orbita: uno al giorno. Corri a prenderlo!»"); zoneSave({}); return; }
     }
     // otherwise a word about themselves, a different one each time
-    const lines = d.talk.concat(qDone(QI.radio) ? [`${d.name}: «Da quando Tea li ha sentiti alla radio, dormo meglio. Prima o poi ci rivedremo tutti.»`] : []);
+    const lines = d.fin ? d.talk : OW.fin ? d.talk.map((l, i) => (i === CREW_FIN[c.id + "K"] ? CREW_FIN[c.id] : l)) : d.talk.concat(qDone(QI.radio) ? [`${d.name}: «Da quando Tea li ha sentiti alla radio, dormo meglio. Prima o poi ci rivedremo tutti.»`] : []);
     const k = OW.crew[c.id + "K"] = ((OW.crew[c.id + "K"] || 0) + 1) % lines.length;
     crewSay(c, lines[k], true);
   }
