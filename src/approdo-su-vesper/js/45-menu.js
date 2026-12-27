@@ -53,15 +53,46 @@
     else if (state === "shop") closeShop();
     syncControls();
   }
-  let shopB = 0;
-  function openShop(bi) { state = "shop"; shopB = bi; keysUp(); if (document.pointerLockElement) document.exitPointerLock(); menu = shopMenu; shopMenu(); syncControls(); }
+  let shopB = 0, shopTab = "up";
+  function openShop(bi) { state = "shop"; shopB = bi; shopTab = "up"; keysUp(); if (document.pointerLockElement) document.exitPointerLock(); menu = shopMenu; shopMenu(); syncControls(); }
   function shopMenu() {
+    const tab = (id, label) => `<button type="button" data-shop-tab="${id}" class="${shopTab === id ? "on" : ""}" style="--c:var(--gold)">${label}</button>`;
+    const head = `<h2>FARO</h2><div class="diff">${tab("up", "POTENZIAMENTI")}${tab("bot", "BOTTEGA DI ORA")}</div>`;
+    if (shopTab === "bot") { showOverlay(head + oraShopHTML() + `<button class="start" data-close>TORNA ALL'AVVENTURA</button>`, true); return; }
     const items = UPG.map((u) => {
       const lv = up[u.id], maxed = lv >= u.max, cost = maxed ? 0 : upCost(u, lv), can = !maxed && cur >= cost;
       const dots = "●".repeat(lv) + "○".repeat(u.max - lv);
       return `<button type="button" class="upg" data-upg="${u.id}" ${can ? "" : "disabled"}>${u.name.toUpperCase()} <i>${dots}</i><span>${u.desc} · ${maxed ? "al massimo" : "◆ " + cost}</span></button>`;
     }).join("");
-    showOverlay(`<h2>FARO</h2><p>Cristalli: <b style="color:var(--gold)">◆ ${cur}</b> · i potenziamenti restano per tutta la partita${baseN("bench") ? " · il banco di lavoro della base li fa costare meno" : ""}.</p><div class="upgs">${items}</div><button class="start" data-close>TORNA ALL'AVVENTURA</button>`, true);
+    showOverlay(`${head}<p>Cristalli: <b style="color:var(--gold)">◆ ${cur}</b> · i potenziamenti restano per tutta la partita${baseN("bench") ? " · il banco di lavoro della base li fa costare meno" : ""}.</p><div class="upgs">${items}</div><button class="start" data-close>TORNA ALL'AVVENTURA</button>`, true);
+  }
+  // ORA's shop: a reserve back, rare minerals (only on the open planet, where the minerals are), the suits
+  function oraShopHTML() {
+    const btn = (attr, ok, title, sub) => `<button type="button" class="upg" ${attr} ${ok ? "" : "disabled"}>${title}<span>${sub}</span></button>`;
+    const lifeMax = diff.lives, lifeOk = lives < lifeMax && cur >= LIFE_COST;
+    let h = btn("data-life", lifeOk, `RISERVA <i>${"●".repeat(Math.min(lives, lifeMax))}${"○".repeat(Math.max(0, lifeMax - lives))}</i>`, lives >= lifeMax ? "riserve al completo" : `torna una riserva persa · ◆ ${LIFE_COST}`);
+    if (Z.open) for (const m of SHOP_MIN) {
+      const mn = MIN.find((q) => q.id === m.id), full = (OW.inv[m.id] || 0) + m.n > cap();
+      h += btn(`data-shop-min="${m.id}"`, !full && cur >= m.cost, `${m.n} ${mn.name.toUpperCase()}`, full ? "lo zaino è pieno" : `ne hai ${OW.inv[m.id] || 0} · ◆ ${m.cost}`);
+    }
+    const suits = SUITS.map((t) => {
+      const got = suitHas(t.id), on = suitOf().id === t.id;
+      return btn(`data-suit="${t.id}"`, !on && (got || cur >= t.cost), `${t.name.toUpperCase()} <i style="color:${t.c}">●</i>`, on ? "la indossi" : got ? "indossala" : `tuta nuova · ◆ ${t.cost}`);
+    }).join("");
+    return `<p>Cristalli: <b style="color:var(--gold)">◆ ${cur}</b> · ORA: «Hai i potenziamenti? Allora ti procuro il resto.»</p><div class="upgs">${h}</div>
+      <p class="muted">Tute: le compri una volta, poi le cambi quando vuoi.</p><div class="upgs">${suits}</div>`;
+  }
+  function shopBuy(kind, id) {
+    if (kind === "life") { if (lives >= diff.lives || cur < LIFE_COST) return; cur -= LIFE_COST; lives++; say("ORA: «Riserva pronta. Cerca di non usarla subito.»"); }
+    else if (kind === "min") {
+      const m = SHOP_MIN.find((q) => q.id === id); if (!m || !Z.open || cur < m.cost || (OW.inv[m.id] || 0) + m.n > cap()) return;
+      cur -= m.cost; OW.inv[m.id] = (OW.inv[m.id] || 0) + m.n;
+    } else if (kind === "suit") {
+      const t = SUITS.find((q) => q.id === id); if (!t) return;
+      if (!suitHas(t.id)) { if (cur < t.cost) return; cur -= t.cost; OW.suits = (OW.suits || []).concat(t.id); logDiary("suit:" + t.id, `Tuta nuova dalla bottega di ORA: ${t.name}.`); }
+      OW.suit = t.id;
+    } else return;
+    SND.beacon(); zoneSave({}); shopMenu();
   }
   function buy(id) {
     const u = UPG.find((q) => q.id === id); if (!u) return; const lv = up[id]; if (lv >= u.max || cur < upCost(u, lv)) return;
@@ -201,6 +232,10 @@
     if (q("[data-resume]")) { togglePause(); return; }
     if (q("[data-music]") || q("[data-sfx]")) { if (q("[data-music]")) setMusic(!musicOn); else setSfx(!sfxOn); if (state === "paused") showPause(); else if (menu) menu(); return; }
     if ((el = q("[data-upg]"))) { buy(el.dataset.upg); return; }
+    if ((el = q("[data-shop-tab]"))) { shopTab = el.dataset.shopTab; shopMenu(); return; }
+    if (q("[data-life]")) { shopBuy("life"); return; }
+    if ((el = q("[data-shop-min]"))) { shopBuy("min", el.dataset.shopMin); return; }
+    if ((el = q("[data-suit]"))) { shopBuy("suit", el.dataset.suit); return; }
     if (q("[data-close]")) { closeShop(); return; }
     if ((el = q("[data-build]"))) { chooseBuild(el.dataset.build); return; }
     if (q("[data-dismantle]")) { dismantle(); return; }
