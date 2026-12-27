@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "stagno-best-": [   // lo-stagno-in-equilibrio
+      { id: "fin-laggiu", name: "Fin laggiù", desc: "in un anno a Difficile prevedi senza sbagli e senza aiuti una catena che arriva ad almeno quattro fili di distanza" },
+      { id: "occhio-lungo", name: "Occhio lungo", desc: "finisci un anno a Normale o Difficile senza una previsione sbagliata e senza aiuti" },
+      { id: "porta-aperta", name: "Uno stagno che si regge", desc: "nel tuo stagno tieni almeno dodici abitanti in equilibrio per otto stagioni di fila" },
+    ],
     "grancrollo-best-": [   // il-gran-crollo
       { id: "mille", name: "Mille tessere", desc: "fai cadere mille tessere in tutto, contando tutte le partite" },
       { id: "fiato", name: "Fiato corto", desc: "fai suonare il gong con meno di 5 di spinta rimasta" },

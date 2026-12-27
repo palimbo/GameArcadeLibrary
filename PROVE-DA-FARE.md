@@ -936,6 +936,13 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Quanto dura una stagione intera? (l'idea è 6-9 minuti)
 - [ ] Motore, campanile e lama nella neve sono suoni piacevoli?
 
+## Gioco nuovo: Lo Stagno in Equilibrio
+
+- [ ] La rete con tanti abitanti (Difficile) si legge bene sul telefono in verticale?
+- [ ] Dopo un errore si capisce la catena che lo spiega?
+- [ ] Un anno di otto sfide dura il giusto, o è troppo lungo?
+- [ ] «Il mio stagno» è piacevole anche solo da guardare?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

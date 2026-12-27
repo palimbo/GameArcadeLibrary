@@ -98,7 +98,6 @@ Le idee nuove per la scheda Telefonino sono finite: sono diventate tutte e quind
 
 ### 📚 Impara giocando
 - **La Goccia che Torna**: segui una goccia dal mare alla nuvola, dalla neve alla falda, fino al rubinetto. Scaldi, raffreddi e scegli la strada, e ogni giro del ciclo dell'acqua è diverso.
-- **Lo Stagno in Equilibrio**: alghe, girini, libellule, aironi. Aggiungi o togli un abitante e guardi che cosa succede a tutti gli altri, anche a quelli che non c'entravano niente.
 - **La Meteorologa del Paese**: barometro, banderuola e nuvole. Fai la previsione in percentuale, il paese decide se stendere il bucato, e alla lunga si vede se il tuo «70 per cento» voleva dire davvero 70.
 
 ### 🥊 Picchiaduro
@@ -242,3 +241,4 @@ Le idee nuove per la scheda Telefonino sono finite: sono diventate tutte e quind
 - *Lo Scavo* (Impara giocando e Rompicapo, scava gli strati, mettili in ordine e scopri chi ci abitava)
 - *Il Piastrellista* (Impara giocando e Rompicapo, misura, taglia e posa: aree, perimetri e angoli fatti con le mani)
 - *Lo Spazzaneve* (Strategia, una notte di neve, due mezzi e tutto il paese da aprire all'ora giusta)
+- *Lo Stagno in Equilibrio* (Impara giocando e Simulazione, si dice chi crescerà e chi calerà e poi il cambiamento corre lungo i fili dello stagno, uno per stagione)
