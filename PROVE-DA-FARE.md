@@ -950,6 +950,13 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La previsione aiuta il giusto, o basta provare gli ordini a caso?
 - [ ] Un anno di cinque assemblee dura il giusto?
 
+## Gioco nuovo: La Linea del Tempo
+
+- [ ] A Facile, indovini almeno metà delle cartoline ragionando, anche senza sapere le date?
+- [ ] Gli «agganci» dopo un errore ti aiutano a ricordare la data quando la cartolina torna?
+- [ ] Sul telefono, trascinare la cartolina nello spazio giusto è comodo o preferisci toccare e premere APPENDI?
+- [ ] La sfida a due funziona bene passandosi il telefono?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

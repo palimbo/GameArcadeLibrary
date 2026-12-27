@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "lineatempo-best-": [   // la-linea-del-tempo
+      { id: "filo-intero", name: "Bucato steso", desc: "arriva in fondo a un filo lungo con almeno una molletta rimasta" },
+      { id: "per-un-soffio", name: "Per un soffio", desc: "senza indizi, appendi la cartolina giusta fra due vicine distanti meno di 25 anni (a Normale o Difficile)" },
+      { id: "cento-cartoline", name: "Cento cartoline", desc: "raccogli cento cartoline diverse nel cassetto" },
+    ],
     "assemblea-best-": [   // l-assemblea-di-condominio
       { id: "basta-l-ordine", name: "Basta l'ordine", desc: "in un anno a Normale o Difficile raggiungi due obiettivi senza favori e senza aiuti" },
       { id: "cinque-su-cinque", name: "Cinque su cinque", desc: "raggiungi tutti e cinque gli obiettivi di un anno a Normale o Difficile" },

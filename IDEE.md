@@ -19,7 +19,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 
 ### ❓ Quiz
 - **Vero, Falso o Quasi**: affermazioni strane su animali, corpo umano e invenzioni. La terza risposta, «quasi», chiede di trovare la parola sbagliata.
-- **La Linea del Tempo**: inserisci invenzioni, opere e scoperte al posto giusto fra quelle già messe. Più la linea si allunga, più è difficile.
 - **A Occhio e Croce**: quanto pesa un elefante, quanto è lungo il Po? Vince chi ci va più vicino. Si gioca da soli o in due.
 - **Il Giro dei Piatti**: dal disegno e dagli ingredienti indovini la regione di un piatto tradizionale, e la cartina si apparecchia.
 - **Chi Canta all'Alba?**: un bosco dipinto e gli uccelli che si svegliano uno alla volta. Ascolti il canto, scegli fra le sagome sui rami, e a poco a poco li riconosci tutti insieme.
@@ -242,3 +241,4 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - *Lo Spazzaneve* (Strategia, una notte di neve, due mezzi e tutto il paese da aprire all'ora giusta)
 - *Lo Stagno in Equilibrio* (Impara giocando e Simulazione, si dice chi crescerà e chi calerà e poi il cambiamento corre lungo i fili dello stagno, uno per stagione)
 - *L'Assemblea di Condominio* (Strategia, si ascoltano i vicini, si scambiano favori e si sceglie l'ordine dei voti, perché quello che si decide prima cambia chi vota dopo)
+- *La Linea del Tempo* (Quiz e Impara giocando, cartoline illustrate senza data da appendere al posto giusto su un filo lungo la storia: 321 cartoline, 43 album, sfida a due)
