@@ -943,6 +943,31 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Un anno di otto sfide dura il giusto, o è troppo lungo?
 - [ ] «Il mio stagno» è piacevole anche solo da guardare?
 
+## Gioco nuovo: Il Gatto in Grembo
+
+- [ ] Guidare la mano è un piacere? Copia il dito come te lo aspetti, anche se parte da un'altra parte dello schermo? Il dito fa un po' più strada della mano: quante volte devi riappoggiarlo?
+- [ ] Col pollice vero riesci ad andare piano apposta e a tenere il cerchio pieno dentro il tratteggio?
+- [ ] I due cerchi si capiscono da soli? Si vedono bene sul pavimento di tutte e quattro le stanze?
+- [ ] L'orecchio che si drizza si nota mentre guardi la mano? Gli 0,8 secondi di avviso a Normale bastano? E il mezzo secondo di Difficile, con le finte, è una sfida o una cattiveria?
+- [ ] Quando sogna viene voglia di correre? I 2,6 secondi bastano a fare qualcosa?
+- [ ] Tirare a te verso il basso (in orizzontale verso sinistra) viene naturale, anche a più riprese?
+- [ ] Quando si sveglia si capisce perché? Il cartello con la causa si legge in tempo?
+- [ ] Le ombre di vaso, libri e pianta e i bordi a onde di campanello, giradischi e pentole dicono bene dove non passare? Si capisce che conta il puntino al centro della mano e non le dita? Il topo a molla si schiva o si subisce?
+- [ ] A manica finita si capisce che bisogna tornare indietro? Il braccio si riavvolge senza incastrarsi?
+- [ ] Tazza, gomitolo e telefono si comportano come te lo aspetti? Il telefono che torna indietro diverte o irrita?
+- [ ] La lezione (quattro passi) basta? È troppo lunga? L'orecchio al rallentatore aiuta o confonde? Chi corre troppo sveglia Budino anche lì, e dopo quattro volte si va avanti lo stesso: insegna ad andare piano o scoraggia?
+- [ ] Quante faccende finisci in una serata? (coi bot a Normale sette o otto chi è medio, una decina chi è bravo: con le persone potrebbero essere meno) La serata dura il giusto?
+- [ ] I 15 secondi della coperta sono un bel finale o un'ansia inutile?
+- [ ] I trofei (2.400 / 3.200 / 3.600) sono giusti? Vengono dai bot, non da persone
+- [ ] *Corri nel sogno* si riesce a cercare apposta? *Fusa* e *Tutto a portata di mano* sono troppo facili a Facile?
+- [ ] Le 30 faccende per aprire la Baita sono poche o troppe?
+- [ ] Il gioco resta fluido anche su un telefono non recente? La nitidezza che cala da sola si nota?
+- [ ] Su iPhone, con Safari, trascinare vicino al bordo fa tornare indietro la pagina? E girando il telefono a metà di un gesto?
+- [ ] In orizzontale su un telefono basso i riquadri «I punti» e «Nella stanza» si scorrono bene?
+- [ ] La vibrazione quando l'orecchio si muove e quando si urta qualcosa aiuta o è troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro, anche col lampo della Veranda?
+- [ ] Fusa, tuono, bollitore e telefono sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

@@ -595,9 +595,12 @@ def orecchio():
     return c.contorna(0.013)
 
 
-def gatto(posa="dorme", orecchio=True):
+def gatto(posa="dorme", orecchio=True, parte=None, cambia=None):
+    """parte: None = tutto, "corpo" = senza la testa, "testa" = solo la testa (per gli sprite a pezzi, stessa origine).
+    cambia: dizionario che ritocca i dati della posa (zampe che corrono, zampata)."""
     c = Costruttore()
     d = _dati_gatto(posa)
+    d.update(cambia or {})
     ro, sc, cr, ne = mat("gatto", 0.85), mat("righe", 0.85), mat("crema", 0.85), mat("ombra", 0.4)
     # corpo: anelli lungo la spina, col riferimento che tiene conto di dove sta la pancia
     pts, rr = [], []
@@ -651,6 +654,10 @@ def gatto(posa="dorme", orecchio=True):
         m = a.lerp(b, 0.55) + Vector((0, 0, 0.02))
         c.aggiungi(*tubo([a, m, b], [0.095, 0.078, 0.07], 7), ro)
         c.aggiungi(*sfera(8, 5, 0.085), cr, M=T(b + (b - a).normalized() * 0.02) @ Sc(1, 1.1, 0.82))
+    if parte == "corpo":
+        return c.contorna(0.016)
+    if parte == "testa":
+        c = Costruttore()
     # testa, guance, muso
     Mt = _testa_gatto(posa)
     c.aggiungi(*sfera(14, 9, 1.0), ro, M=Mt @ Sc(*R_TESTA))
@@ -679,7 +686,7 @@ def gatto(posa="dorme", orecchio=True):
     # occhi: palpebra ad arco (chiusi) oppure iride con la palpebra che scende
     ap = d["occhi"]
     for s in (-1, 1):
-        x0, z0, r = s * 0.118, 0.035, 0.066
+        x0, z0, r = s * 0.118, 0.035, 0.066 * d.get("grandi", 1.0)
         chiuso = ap == 0.0
         arco = []
         for i in range(7):
@@ -841,15 +848,16 @@ SPALLA = (0.50, -0.60, 1.06)
 FINE_BRACCIO = (0.90, 0.46, 0.93)     # qui comincia la manica disegnata dal canvas
 
 
-def persona():
+def persona(piede=1.74):
     """Chi sta seduto: gambe in pigiama e pantofole, busto in maglia sdraiato sullo schienale, testa di
-    spalle con la crocchia, attacco del braccio destro. Il sinistro è a parte. Origine della poltrona."""
+    spalle con la crocchia, attacco del braccio destro. Il sinistro è a parte. Origine della poltrona.
+    piede: fin dove arrivano le gambe (negli sprite in orizzontale sono più raccolte)."""
     c = Costruttore()
     for s in (-1, 1):
-        g = curva([(s * 0.22, -0.30, SEDUTA + 0.14), (s * 0.27, 0.35, SEDUTA + 0.13), (s * 0.29, 0.98, SEDUTA + 0.12), (s * 0.29, 1.40, 0.40), (s * 0.29, 1.74, 0.16)], 4)
+        g = curva([(s * 0.22, -0.30, SEDUTA + 0.14), (s * 0.27, 0.35, SEDUTA + 0.13), (s * 0.29, 0.98 * piede / 1.74, SEDUTA + 0.12), (s * 0.29, 1.40 * piede / 1.74, 0.40), (s * 0.29, piede, 0.16)], 4)
         n = len(g)
         _tubo_a_righe(c, g, [0.20 - 0.075 * i / (n - 1) for i in range(n)], ["ardesia", "lavanda"], 9)
-        _pantofola(c, T((s * 0.32, 1.92, 0.15)) @ Rz(-s * 10) @ Rx(12))
+        _pantofola(c, T((s * 0.32, piede + 0.18, 0.15)) @ Rz(-s * 10) @ Rx(12))
     # busto a righe larghe
     b = curva([(0, -0.24, 0.62), (0, -0.40, 0.80), (0, -0.55, 0.98), (0, -0.64, 1.12), (0, -0.68, 1.20)], 2)
     rr = [0.36, 0.385, 0.40, 0.41, 0.415, 0.41, 0.38, 0.28, 0.13]
@@ -1752,7 +1760,7 @@ def cucina(W=LARGA, D=FONDA):
     return c
 
 
-def veranda(W=LARGA, D=FONDA):
+def veranda(W=LARGA, D=FONDA, cesta=True):
     """Assi grigioazzurre, vetrata su tutta la parete, fili col bucato, fioriere, lampo in lontananza."""
     c = Costruttore()
     ce = mat("crema", 0.7)
@@ -1819,6 +1827,8 @@ def veranda(W=LARGA, D=FONDA):
         c.aggiungi(*blocco(0.90, 0.22, 0.22, 0.02), mat("coccio", 0.8), M=T((x, D - 0.12, 0.11)))
         for i in range(5):
             _foglia(c, T((x - 0.34 + 0.17 * i, D - 0.12, 0.21)) @ Rz(160 + 40 * (i % 2)) @ Rx(48), 0.26, 0.075, "foglia" if i % 2 else "foglia_scura")
+    if not cesta:                                                 # negli sprite del gioco ingombrerebbe il pavimento
+        return c
     M = T((h - 0.42, D - 0.78, 0))
     c.aggiungi(*tornio([(0, 0.22), (0.26, 0.28), (0.26, 0.245), (0.12, 0.22), (0.12, 0)], 12), mat("ocra", 0.9), M=M)
     c.aggiungi(*sfera(8, 5, 0.19), mat("crema", 0.95), M=M @ T((-0.03, 0, 0.20)) @ Sc(1, 1, 0.55), contorno=False)

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "gattogrembo-best-": [   // il-gatto-in-grembo
+      { id: "fusa", name: "Fusa", desc: "chiudi una serata con almeno sette faccende senza svegliare mai Budino" },
+      { id: "sogno", name: "Corri nel sogno", desc: "finisci una faccenda muovendo la mano solo mentre Budino sogna" },
+      { id: "nove", name: "Tutto a portata di mano", desc: "finisci nove faccende in una serata" },
+    ],
     "stagno-best-": [   // lo-stagno-in-equilibrio
       { id: "fin-laggiu", name: "Fin laggiù", desc: "in un anno a Difficile prevedi senza sbagli e senza aiuti una catena che arriva ad almeno quattro fili di distanza" },
       { id: "occhio-lungo", name: "Occhio lungo", desc: "finisci un anno a Normale o Difficile senza una previsione sbagliata e senza aiuti" },
