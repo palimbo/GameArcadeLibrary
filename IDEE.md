@@ -19,7 +19,6 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 
 ### ❓ Quiz
 - **Vero, Falso o Quasi**: affermazioni strane su animali, corpo umano e invenzioni. La terza risposta, «quasi», chiede di trovare la parola sbagliata.
-- **A Occhio e Croce**: quanto pesa un elefante, quanto è lungo il Po? Vince chi ci va più vicino. Si gioca da soli o in due.
 - **Il Giro dei Piatti**: dal disegno e dagli ingredienti indovini la regione di un piatto tradizionale, e la cartina si apparecchia.
 - **Chi Canta all'Alba?**: un bosco dipinto e gli uccelli che si svegliano uno alla volta. Ascolti il canto, scegli fra le sagome sui rami, e a poco a poco li riconosci tutti insieme.
 - **A Che Cosa Serviva?**: oggetti di cent'anni fa, dal ferro a brace al macinino. Scegli l'uso, e se sbagli il nonno prova a usarli come hai detto tu.
@@ -243,3 +242,4 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 - *La Linea del Tempo* (Quiz e Impara giocando, cartoline illustrate senza data da appendere al posto giusto su un filo lungo la storia: 321 cartoline, 43 album, sfida a due)
 - *La Casa di Cent'Anni* (Storie e Rompicapo, la stessa casa in cinque epoche: quello che nascondi, pianti o ripari lo ritrova chi ci abita dopo; 30 storie con 41 finali e case sempre nuove)
 - *L'Arena d'Estate* (Storie, Simulazione, l'ultima stagione di un cinema all'aperto nel 1988: scegli il film, decidi chi siede accanto a chi e scopri chi si parla; dodici sere con 17 legami e 12 chiusure, settimane sempre diverse col record e 32 serate preparate)
+- *A Occhio e Croce* (Quiz e Impara giocando, alla fiera delle stime vince chi ci va più vicino: 256 cose da pesare, misurare e contare, sette strumenti, sfida a due, 36 prove)

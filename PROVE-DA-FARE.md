@@ -999,6 +999,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Le melodie dei film e i suoni del cortile piacciono, o dopo un po' stancano?
 - [ ] La settimana a Facile è abbastanza semplice e a Difficile abbastanza impegnativa?
 
+## Gioco nuovo: A Occhio e Croce
+
+- [ ] La prima stima si capisce da sola, con le due mosse di guida?
+- [ ] I campioni sulla stadera e il nastro si usano bene col dito, anche per ritocchi piccoli?
+- [ ] «Hai detto circa il doppio» e la bilancina sotto si capiscono al volo?
+- [ ] Il ragionamento «Come ci si arriva» aiuta davvero per la volta dopo?
+- [ ] La sfida a due sullo stesso telefono è divertente? E con un bambino, gli appigli già aperti bastano?
+- [ ] I suoni e la musica piacciono?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
