@@ -194,7 +194,7 @@
       else if (Z.sea) emit(x, Math.max(heightAt(x, z), SEA.lv) + fr(0.2, 1.5), z, fr(0.2, 0.6), fr(-0.05, 0.1), fr(-0.2, 0.2), 5, 0.1, Z.swamp ? 0.8 : 0.5, 1, Z.swamp ? 0.35 : 0.95, 0.6, 1, 0);
       else emit(x, y, z, fr(0.2, 0.6), fr(-0.05, 0.1), fr(-0.2, 0.2), 6, 0.16, c[0], c[1], c[2], 0.5, 0, 0);
     }
-    if (ZI === 4 && Z.ship) { const s = Z.ship; emit(s[0] + fr(-1, 1), heightAt(s[0], s[1]) + 1.5, s[1] - 4.5, fr(-0.4, 0.4), fr(0.5, 1), fr(-1.5, -0.5), 0.9, 0.5, 0.4, 0.9, 1, 1, 1, 0); }
+    if (ZK === 4 && Z.ship) { const s = Z.ship; emit(s[0] + fr(-1, 1), heightAt(s[0], s[1]) + 1.5, s[1] - 4.5, fr(-0.4, 0.4), fr(0.5, 1), fr(-1.5, -0.5), 0.9, 0.5, 0.4, 0.9, 1, 1, 1, 0); }
     if ((ZI === 0 || Z.open) && Z.ship && Math.random() < 0.4) { const s = Z.ship; emit(s[0] - 2 + fr(-1, 1), heightAt(s[0], s[1]) + 1.5, s[1] - 2, fr(-0.3, 0.3), fr(1.5, 2.5), fr(-0.3, 0.3), 3, 1.6, 0.3, 0.27, 0.27, 0.5, 0, -0.3); }
   }
 

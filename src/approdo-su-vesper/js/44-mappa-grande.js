@@ -206,7 +206,7 @@
     for (const p of pylons) if (p.charging) { bar(cxm - 60, yy, 120, 6, p.charge, "#5ae8c8"); hc.font = "700 12px system-ui, sans-serif"; textS("pilone in carica", cxm, yy + 14, "#b0fff0"); yy += 28; }
     if (drone && drone.st !== "done") { bar(cxm - 50, yy, 100, 5, drone.st === "down" ? drone.t / 6 : drone.hp / drone.max, drone.st === "down" ? "#ffb35a" : "#7ad8ff"); hc.font = "700 12px system-ui, sans-serif"; textS(drone.st === "down" ? "drone: riavvio" : "drone", cxm, yy + 13, "#c8e8ff"); yy += 26; }
     if (boss.on && !boss.dead) {
-      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`MADRE DELLO SCIAME · FASE ${boss.phase} DI 4`, cxm, yy + 2, "#ff9ac8");
+      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`${bossBar("MADRE DELLO SCIAME")} · FASE ${boss.phase} DI 4`, cxm, yy + 2, "#ff9ac8");
       let tot = 0, mx = 0; for (const s of boss.sacs) { tot += Math.max(0, s.hp); mx += s.max; }
       const k = boss.phase === 1 ? 0.5 + 0.5 * (tot / mx) : 0.5 * (boss.core / boss.coreMax);
       bar(cxm - bw / 2, yy + 10, bw, 7, k, boss.phase >= 4 ? "#ff3a6a" : boss.phase === 3 ? "#ff7a4a" : "#ff5ab0");
@@ -215,7 +215,7 @@
       hc.font = "700 11px system-ui, sans-serif"; textS(PH_NAME[boss.phase], cxm, yy + 31, "#ffc8e4"); yy += 42;
     }
     if (LEV.on && !LEV.dead) {
-      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`LEVIATANO DELLE MAREE · FASE ${LEV.phase} DI 3`, cxm, yy + 2, "#9ae8ff");
+      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`${bossBar("LEVIATANO DELLE MAREE")} · FASE ${LEV.phase} DI 3`, cxm, yy + 2, "#9ae8ff");
       let tot = 0, mx = 0; for (const g of LEV.gills) { tot += Math.max(0, g.hp); mx += g.max; }
       const k = LEV.phase === 1 ? 0.5 + 0.5 * (tot / mx) : 0.5 * (LEV.core / LEV.coreMax);
       bar(cxm - bw / 2, yy + 10, bw, 7, k, LEV.phase >= 3 ? "#3a8aff" : LEV.phase === 2 ? "#4ac0ff" : "#5ae8e0");
@@ -223,7 +223,7 @@
       hc.font = "700 11px system-ui, sans-serif"; textS(LEV_PH[LEV.phase], cxm, yy + 31, "#c8f4ff"); yy += 42;
     }
     if (VL.on && !VL.dead) {
-      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`LA VELÀRA · FASE ${VL.phase} DI 3`, cxm, yy + 2, "#a8e8ff");
+      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`${bossBar("LA VELÀRA")} · FASE ${VL.phase} DI 3`, cxm, yy + 2, "#a8e8ff");
       let tot = 0, mx = 0; for (const q of VL.lan) { tot += Math.max(0, q.hp); mx += q.max; }
       const k = VL.phase === 1 ? 0.5 + 0.5 * (tot / mx) : 0.5 * (VL.heart / VL.heartMax);
       bar(cxm - bw / 2, yy + 10, bw, 7, k, VL.phase >= 3 ? "#e0a040" : VL.phase === 2 ? "#60b8ff" : "#80e8ff");
@@ -231,7 +231,7 @@
       hc.font = "700 11px system-ui, sans-serif"; textS(VL.open > 0 ? "cuore scoperto!" : VL_PH[VL.phase], cxm, yy + 31, VL.open > 0 ? "#ffe0a0" : "#d8f4ff"); yy += 42;
     }
     if (DV.on && !DV.dead) {
-      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`IL DIVORADUNE · FASE ${DV.phase} DI 3`, cxm, yy + 2, "#ffd090");
+      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`${bossBar("IL DIVORADUNE")} · FASE ${DV.phase} DI 3`, cxm, yy + 2, "#ffd090");
       let tot = 0, mx = 0; for (const q of DV.sacs) { tot += Math.max(0, q.hp); mx += q.max; }
       const k = DV.phase === 1 ? 0.5 + 0.5 * (tot / mx) : 0.5 * (DV.core / DV.coreMax);
       bar(cxm - bw / 2, yy + 10, bw, 7, k, DV.phase >= 3 ? "#ff6a3a" : DV.phase === 2 ? "#ff9a4a" : "#ffc060");
@@ -239,7 +239,7 @@
       hc.font = "700 11px system-ui, sans-serif"; textS(DV.open > 0 ? "gola scoperta!" : DV_PH[DV.phase], cxm, yy + 31, DV.open > 0 ? "#ffe0a0" : "#fff0d8"); yy += 42;
     }
     if (CO.on && !CO.dead) {
-      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`IL COLOSSO DI CRISTALLO · FASE ${CO.phase} DI 3`, cxm, yy + 2, "#e0c8ff");
+      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`${bossBar("IL COLOSSO DI CRISTALLO")} · FASE ${CO.phase} DI 3`, cxm, yy + 2, "#e0c8ff");
       let tot = 0, mx = 0; for (const q of CO.plates) { tot += Math.max(0, q.hp); mx += q.max; }
       const k = CO.phase === 1 ? 0.5 + 0.5 * (tot / mx) : 0.5 * (CO.heart / CO.heartMax);
       bar(cxm - bw / 2, yy + 10, bw, 7, k, CO.phase >= 3 ? "#ff6ad5" : CO.phase === 2 ? "#c890ff" : "#9ae8ff");
@@ -255,7 +255,7 @@
       hc.beginPath(); hc.moveTo(0, -11); hc.lineTo(8, 2); hc.lineTo(3, 2); hc.lineTo(3, 11); hc.lineTo(-3, 11); hc.lineTo(-3, 2); hc.lineTo(-8, 2); hc.closePath(); hc.stroke(); hc.fill(); hc.restore(); yy += 40;
     }
     if (GG.on && !GG.dead) {
-      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`IL GORGO · FASE ${GG.phase} DI 3`, cxm, yy + 2, "#c8f080");
+      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`${bossBar("IL GORGO")} · FASE ${GG.phase} DI 3`, cxm, yy + 2, "#c8f080");
       let tot = 0, mx = 0; for (const q of GG.sacs) { tot += Math.max(0, q.hp); mx += q.max; }
       const k = GG.phase === 1 ? 0.5 + 0.5 * (tot / mx) : 0.5 * (GG.core / GG.coreMax);
       bar(cxm - bw / 2, yy + 10, bw, 7, k, GG.phase >= 3 ? "#e0a020" : GG.phase === 2 ? "#c8d040" : "#8ad040");
@@ -263,7 +263,7 @@
       hc.font = "700 11px system-ui, sans-serif"; textS(GG.open > 0 ? "bocca aperta!" : GG_PH[GG.phase], cxm, yy + 31, GG.open > 0 ? "#ffc0c8" : "#e8f8c8"); yy += 42;
     }
     if (NB.on && !NB.dead) {
-      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`IL NEMBO · FASE ${NB.phase} DI 3`, cxm, yy + 2, "#c8b8ff");
+      const bw = portrait ? 220 : 260; hc.font = "900 12px system-ui, sans-serif"; textS(`${bossBar("IL NEMBO")} · FASE ${NB.phase} DI 3`, cxm, yy + 2, "#c8b8ff");
       let tot = 0, mx = 0; for (const c of NB.cores) { tot += Math.max(0, c.hp); mx += c.max; }
       bar(cxm - bw / 2, yy + 10, bw, 7, tot / mx, NB.open > 0 ? "#ffe07a" : "#9a8aff");
       hc.fillStyle = "rgba(255,255,255,0.75)"; for (const q of [1 / 3, 2 / 3]) hc.fillRect(Math.round(cxm - bw / 2 + bw * q) - 1, yy + 8, 2, 11);
@@ -312,7 +312,7 @@
     // --- zone title, death
     if (titleT < 4.5) {
       const a = clamp(Math.min(titleT * 2, (4.5 - titleT) * 1.5), 0, 1); hc.globalAlpha = a; hc.textAlign = "center";
-      hc.font = "800 13px system-ui, sans-serif"; textS(Z.boss ? "SCONTRO FINALE" : Z.seq ? (Z.last ? planetOf(ZI).name.toUpperCase() + " · SCONTRO FINALE" : (planetOf(ZI).name + ", " + planetOf(ZI).sub).toUpperCase()) : Z.open ? "ESPLORAZIONE LIBERA" : `ZONA ${ZI + 1} DI 4`, W / 2, H * 0.36, "#ffb35a");
+      hc.font = "800 13px system-ui, sans-serif"; textS(Z.secret !== undefined ? planetOf(ZI).name.toUpperCase() + " · ZONA SEGRETA" : Z.boss ? "SCONTRO FINALE" : Z.seq ? (Z.last ? planetOf(ZI).name.toUpperCase() + " · SCONTRO FINALE" : (planetOf(ZI).name + ", " + planetOf(ZI).sub).toUpperCase()) : Z.open ? "ESPLORAZIONE LIBERA" : `ZONA ${ZI + 1} DI 4`, W / 2, H * 0.36, "#ffb35a");
       hc.font = `900 ${portrait ? 26 : 30}px system-ui, sans-serif`; textS(Z.name.toUpperCase(), W / 2, H * 0.36 + 26, "#ffffff");
       hc.globalAlpha = 1;
     }

@@ -136,6 +136,7 @@
   function finishAdventure() {
     if (state !== "play") return;
     ending = 0;
+    if (Z.secret !== undefined) { secretDone(); return; }
     const pl0 = planetOf(ZI), bossNew = !(OW.tro || []).includes("boss" + PLANETS.indexOf(pl0));
     if (bossNew) addScore(lives * 400); // the reserves count once, the first time the planet is won
     if (ZI === 4 && !OW.done.includes(4)) OW.done.push(4);
@@ -143,6 +144,8 @@
     const record = saveRecord();
     const pl = planetOf(ZI), next = PLANETS[PLANETS.indexOf(pl) + 1];
     { const id = "boss" + PLANETS.indexOf(pl); OW.tro = OW.tro || []; if (!OW.tro.includes(id)) OW.tro.push(id); } // a trophy for the case
+    const S = SECRET[PLANETS.indexOf(pl)], open = bossNew && S && !secretWon(PLANETS.indexOf(pl))
+      ? `<p class="muted">Nel menu del viaggio della navetta si è aperta una zona segreta: <b>${S.name}</b>, con ${S.boss}.</p>` : "";
     if (!next) {
       // the end of the journey: the save goes back to Vesper, base and all, so the adventure can go on from there
       OW.reach = Math.max(OW.reach || 0, PLANETS.indexOf(pl));
@@ -154,7 +157,7 @@
          ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
          ${difficultyHTML()}
          <div class="row"><button class="start" data-start data-mode="resume">TORNA SU VESPER</button><button class="alt" type="button" data-start data-mode="new">NUOVA AVVENTURA</button></div>
-         <p class="muted">La base ti aspetta. Dalla navetta puoi tornare su ogni pianeta che hai visitato.</p>`);
+         ${open}<p class="muted">La base ti aspetta. Dalla navetta puoi tornare su ogni pianeta che hai visitato.</p>`);
     } else {
       // the journey goes on to the next planet, with the points, upgrades and crystals (and fresh reserves)
       store(SAVE_KEY, JSON.stringify({ z: next.zones[0], up, cr: cur, sc: score, lv: diff.lives, b: -1, st: 0, d: difficulty, ow: OW }));
@@ -164,7 +167,7 @@
          <p>Punti finora: <b>${nf(score)}</b> · ${diff.label}</p>
          ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
          <div class="row"><button class="start" data-start data-mode="resume">VERSO ${next.name.toUpperCase()}</button><button class="alt" type="button" data-start data-mode="new">NUOVA AVVENTURA</button></div>
-         <p class="muted">Su ${next.name} porti punti, potenziamenti e cristalli; le riserve tornano piene.</p>`);
+         ${open}<p class="muted">Su ${next.name} porti punti, potenziamenti e cristalli; le riserve tornano piene.</p>`);
     }
     menu(); syncControls();
   }
@@ -188,6 +191,7 @@
     if ((el = q("[data-start]"))) { const md = el.dataset.mode || "new"; if (md === "new" && saveHasBase()) confirmNew(); else startGame(md === "new!" ? "new" : md); return; }
     if (q("[data-keep]")) { keepJourney(); return; }
     if ((el = q("[data-travel]"))) { travelTo(+el.dataset.travel); return; }
+    if ((el = q("[data-secret]"))) { travelSecret(+el.dataset.secret); return; }
     if (q("[data-resume]")) { togglePause(); return; }
     if (q("[data-music]") || q("[data-sfx]")) { if (q("[data-music]")) setMusic(!musicOn); else setSfx(!sfxOn); if (state === "paused") showPause(); else if (menu) menu(); return; }
     if ((el = q("[data-upg]"))) { buy(el.dataset.upg); return; }

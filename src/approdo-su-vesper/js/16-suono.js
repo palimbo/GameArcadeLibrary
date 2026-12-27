@@ -70,7 +70,7 @@
     if (Z.sea && SEA.lv > p.y + 0.02) return Z.swamp ? "fango" : "acqua";
     if (p.y - heightAt(p.x, p.z) > 0.12) return Z.open ? "metallo" : "pietra"; // on something built: floors, bridges, platforms
     if (Z.open) { const bk = bioAt(p.x, p.z); return bk ? STEP_ZONE[BIO[bk].z] : "sabbia"; }
-    return STEP_ZONE[ZI] || "sabbia";
+    return STEP_ZONE[ZK] || "sabbia";
   }
   const STEPS = {
     sabbia(k) { noise(0.08 * k, 0.016 * k, 1500 * jit(), 0.7, 0, "bandpass"); noise(0.05, 0.012 * k, 260); },
@@ -223,7 +223,7 @@
     if (state === "menu") return "titolo";
     if (state === "over" || state === "end" || !Z) return "";
     if (Z.open) { const bk = bioAt(P.x, P.z); return bk ? (BIO[bk].z === 4 ? "z4q" : "z" + BIO[bk].z) : "vesper"; }
-    return THEMES["z" + ZI] ? "z" + ZI : "vesper";
+    return THEMES["z" + ZK] ? "z" + ZK : "vesper";
   }
   // fight: drums when creatures hunt you nearby (or a boss is out)
   function musicFight() {

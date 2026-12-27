@@ -603,7 +603,83 @@
       done: { 16: "Hai aperto le tre porte di luce della foresta. ORA: «Il cristallo puro è sotto di noi, nelle caverne. Accendo la torcia del casco.»", 17: "Hai preso il cristallo puro: la lente del motore brilla come nuova. ORA: «Ti vengo a prendere con la navetta nel cratere della geode… Aspetta. Laggiù i cristalli si stanno alzando in piedi.»" },
       bye: { h3: "IALINA BRILLA", h2: "ADDIO, IALINA", text: "La navetta sale fra mille riflessi viola, e la geode sotto di noi si accende come una lanterna. ORA: «Sette pianeti! Lente nuova, motore che canta. Il prossimo segnale… lo cerchiamo insieme, quando vuoi tu.»" } },
   ];
-  const planetOf = (z) => PLANETS.find((pl) => pl.zones.includes(z));
+  // ---------- the secret zones: a reason to go back to the planets already won ----------
+  // once the boss of a planet is down, the journey menu of the ship opens its secret zone: the lair of the boss at a
+  // darker hour, two grottoes beside the landing with guardians and treasure, then the boss again, stronger
+  // (SECRET_K: more health, harder hits, more guardians, a quicker step). Each one is built from the boss zone (src)
+  // and added after the other zones, so the saves of before still point at the same zones.
+  const SECRET_K = { ehp: 1.6, edmg: 1.3, count: 1.2, spd: 1.18 };
+  const SECRET = [
+    { src: 4, name: "Nido Profondo", boss: "la Madre Antica", f: true, bar: "LA MADRE ANTICA", foes: [{ swarm: 3, spit: 2 }, { armor: 2, fly: 2 }],
+      pal: { skyTop: "#0a0414", fog: "#4a1a30", fogSun: "#c0503a", sunCol: "#ff6a4a", sunK: 0.7, skyAmb: "#5a2a6a", stars: 1 },
+      intro: ["Il Cratere, di notte, è un altro posto. ORA: «Sento uno sciame sotto la sabbia: più vecchio, e più grosso, di quello che abbiamo battuto.»", "«Ai lati dell'approdo ci sono due grotte, e qualcosa le sorveglia. Comincia da quella a ovest.»"],
+      fight: ["La sabbia dell'arena si gonfia… È la Madre Antica, la madre della Madre!", "Ha le stesse sacche luminose, ma colpisce più forte e si muove più in fretta. Non restare fermo."],
+      bye: "La Madre Antica si spegne sotto la sabbia, e il Cratere resta zitto. ORA: «Adesso lo sciame di Vesper non ha più una regina. Torniamo alla base: questa la raccontiamo a tutti.»" },
+    { src: 7, name: "Abisso delle Maree", boss: "il Leviatano Abissale", bar: "IL LEVIATANO ABISSALE", foes: [{ crab: 3, eel: 1 }, { crab: 2, jelly: 2, eel: 1 }],
+      pal: { skyTop: "#0a0a2a", fog: "#4a4a80", fogSun: "#a080c0", sunCol: "#b0a8ff", sunK: 0.6, skyAmb: "#6a68b0", stars: 0.9 },
+      intro: ["La laguna, sotto la luna, è nera come l'inchiostro. ORA: «Il Leviatano che abbiamo battuto era giovane. Qualcosa di più vecchio respira laggiù.»", "«Sulle due isole accanto alla spiaggia ci sono dei guardiani. Prima quella a ovest.»"],
+      fight: ["L'acqua si alza in un'onda sola… È il Leviatano Abissale!", "Le branchie brillano ancora sul collo, ma ogni colpo pesa il doppio: tieniti lontano dall'acqua alta."],
+      bye: "Il Leviatano Abissale affonda piano, e la laguna torna a specchiare la luna. ORA: «Nerea adesso è davvero tranquilla. Riportiamo a casa le perle e la storia.»" },
+    { src: 9, name: "Occhio Nero", boss: "il Nembo Nero", bar: "IL NEMBO NERO", foes: [{ spark: 3, beetle: 2 }, { beetle: 3, spark: 2 }],
+      pal: { skyTop: "#06060f", fog: "#2a2440", fogSun: "#6a4a8a", sunCol: "#a08aff", sunK: 0.6, skyAmb: "#4a4070", stars: 0.4 },
+      intro: ["Il cielo sopra il ciclone è nero, senza una stella. ORA: «Il Nembo ha lasciato un fratello maggiore. Lo sento crepitare dietro le nuvole.»", "«Accanto all'approdo ci sono due grotte di ferro sorvegliate. Ripuliscile, a cominciare da ovest.»"],
+      fight: ["Le nuvole si stringono in un pugno… È il Nembo Nero!", "Funziona come prima: un parafulmine acceso gli rimanda il fulmine e scopre i nuclei. Ma i nuclei reggono di più, e la tempesta è più fitta."],
+      bye: "Il Nembo Nero si strappa in mille brandelli, e per la prima volta sopra Brontea si vedono le stelle. ORA: «Bellissimo. Ora però torniamo a casa, prima che cambi idea.»" },
+    { src: 11, name: "Fango Antico", boss: "il Gorgo Antico", bar: "IL GORGO ANTICO", foes: [{ toad: 3, plant: 2 }, { plant: 3, toad: 2 }],
+      pal: { skyTop: "#0a140a", fog: "#3a4a2a", fogSun: "#8a9a40", sunCol: "#c8d080", sunK: 0.6, skyAmb: "#4a5a3a", stars: 0.6 },
+      intro: ["Il fango ribolle più forte di prima. ORA: «Il Gorgo che abbiamo battuto era solo il figlio. Il padre dorme qui sotto da secoli.»", "«Due isolotti accanto all'approdo, con dei guardiani. Comincia da ovest; ho messo una sacca d'aria su ciascuno.»"],
+      fight: ["Il fango si apre in una bocca enorme… È il Gorgo Antico!", "Le tre sacche di gas sono sulla gobba come prima, ma la lingua arriva prima e fa più male."],
+      bye: "Il Gorgo Antico sprofonda per sempre, e il fango si fa liscio come uno stagno. ORA: «Limora respira meglio di noi, adesso. Torniamo alla base a lavarci la tuta.»" },
+    { src: 13, name: "Cielo Spezzato", boss: "la Velàra della Tempesta", f: true, bar: "LA VELÀRA DELLA TEMPESTA", foes: [{ ray: 3, puffer: 1 }, { puffer: 3, ray: 2 }],
+      pal: { skyTop: "#1a1030", fog: "#6a5080", fogSun: "#ff9a70", sunCol: "#ffa080", sunK: 0.75, skyAmb: "#7a6aa0", stars: 0.5 },
+      intro: ["Il tramonto, quassù, ha il colore di un livido. ORA: «Fra le nuvole vola qualcosa di più grande della Velàra. Le ali fanno vento fin qui.»", "«Due isole accanto all'approdo, sorvegliate. Prima quella a ovest, e attento al vuoto.»"],
+      fight: ["Un'ombra copre il sole… È la Velàra della Tempesta!", "Le lanterne sono ancora in punta alle ali e sulla coda, ma vola più svelta e picchia più forte."],
+      bye: "La Velàra della Tempesta si lascia cadere fra le nuvole, e il vento di Zefira si fa una brezza. ORA: «Mai visto un cielo così calmo. Andiamo a casa, finché dura.»" },
+    { src: 15, name: "Conca d'Ombra", boss: "il Divoradune Nero", bar: "IL DIVORADUNE NERO", foes: [{ scorp: 3, worm: 1 }, { worm: 2, scorp: 2 }],
+      pal: { skyTop: "#140a06", fog: "#6a3a20", fogSun: "#ff7a30", sunCol: "#ff8a40", sunK: 0.8, skyAmb: "#7a4a3a", stars: 0.7 },
+      intro: ["Una luna copre metà del sole e la conca è color rame. ORA: «Il Divoradune aveva una madre. È lunga il doppio, e ha fame.»", "«Due grotte accanto all'approdo, con dei guardiani e un po' d'ombra. Comincia da ovest.»"],
+      fight: ["La sabbia della conca si mette a girare… È il Divoradune Nero!", "Le sacche d'ambra sono sulla schiena come prima, ma salta più spesso e morde più forte."],
+      bye: "Il Divoradune Nero si arrotola sotto la sabbia e non si muove più. ORA: «Arenia adesso è solo sabbia e sole. Torniamo alla base: ho bisogno di ombra.»" },
+    { src: 18, name: "Geode Oscura", boss: "il Colosso d'Ombra", bar: "IL COLOSSO D'OMBRA", foes: [{ gspider: 3, gmoth: 1 }, { gmoth: 3, gspider: 2 }],
+      pal: { skyTop: "#08041a", fog: "#3a2060", fogSun: "#a060ff", sunCol: "#c090ff", sunK: 0.6, skyAmb: "#5a3a8a", stars: 1 },
+      intro: ["La geode, al buio, brilla solo dove la tocca la luce. ORA: «I cristalli si sono rimessi in piedi, e questa volta sono neri.»", "«Due grotte accanto all'approdo, sorvegliate da ragni e falene di vetro. Comincia da ovest.»"],
+      fight: ["Il cratere trema… È il Colosso d'Ombra!", "La luce dei prismi lo apre ancora, ma ha più piastre da rompere e cammina più svelto."],
+      bye: "Il Colosso d'Ombra va in pezzi, e ogni pezzo si accende di viola. ORA: «Sette echi, uno per mondo… se li hai presi tutti. Torniamo a casa.»" },
+  ];
+  // the secret zone of a planet: the boss zone, darker, with two grottoes west and east of the landing room
+  function secretZone(k, S) {
+    const b = ZONES[S.src], Z2 = structuredClone(b);
+    // the landing room: the one where the zone starts
+    const e = b.rooms.reduce((a, r) => (Math.hypot(r[0] - b.start[0], r[1] - b.start[1]) < Math.hypot(a[0] - b.start[0], a[1] - b.start[1]) ? r : a)), ex = e[0], ez = e[1], er = e[2];
+    const top = e[3] || 0, hh = b.sea ? 0.5 : 0, gx = 31, gr = 9;
+    Object.assign(Z2, { name: S.name, secret: k, src: S.src, seed: b.seed + 900, par: b.par + 120 });
+    Object.assign(Z2.pal, S.pal); Z2.pal.fx = Object.assign({}, b.pal.fx, { vig: (b.pal.fx.vig || 0.3) + 0.08 });
+    for (const s of [-1, 1]) {
+      Z2.rooms.push([ex + s * gx, ez, gr, top]);
+      Z2.halls.push([ex + s * (er - 1.5), ez, ex + s * (gx - gr + 1.5), ez, 5.5, hh, hh]);
+    }
+    Z2.groups = [{ id: "e1", x: ex - gx, z: ez, t: S.foes[0] }, { id: "e2", x: ex + gx, z: ez, t: S.foes[1] }];
+    Z2.crystals = b.crystals.concat([[ex - gx + 3, ez - 4, 3], [ex + gx - 3, ez + 4, 3]]);
+    Z2.rares = [[ex - gx - 5, ez + 3], [ex + gx + 5, ez - 3]]; Z2.crate = [ex - gx - 4, ez - 4];
+    if (b.pods) Z2.pods = b.pods.concat([[ex - gx, ez + 5], [ex + gx, ez - 5]]); // Limora: air for the mask
+    if (b.shelters) Z2.shelters = b.shelters.concat([[ex - gx, ez - 5, 0], [ex + gx, ez + 5, 0]]); // Brontea: canopies from the lightning
+    if (b.dune) Z2.shades = (b.shades || []).concat([[ex - gx + 1, ez + 4], [ex + gx - 1, ez - 4]]); // Arenia: shade
+    const fight = b.steps[b.steps.length - 1];
+    Z2.steps = [
+      { t: "kill", g: "e1", obj: "Sconfiggi i guardiani della grotta a ovest", say: S.intro },
+      { t: "kill", g: "e2", obj: "Sconfiggi i guardiani della grotta a est", say: ["Una grotta ripulita. Ora quella a est, dall'altra parte dell'approdo."] },
+      { t: "reach", x: ex, z: ez - er - (b.sea ? 6 : 10), r: 5, obj: "Entra nell'arena", say: ["Le grotte sono libere. Senti? Nell'arena qualcosa si è svegliato. Entra, quando sei pronto."] },
+      { t: fight.t, obj: "Sconfiggi " + S.boss, say: S.fight },
+    ];
+    return Z2;
+  }
+  SECRET.forEach((S, k) => { S.z = ZONES.length; ZONES.push(secretZone(k, S)); });
+  // the planet of a zone (the secret zones too)
+  const planetOf = (z) => PLANETS.find((pl) => pl.zones.includes(z)) || (ZONES[z] && PLANETS[ZONES[z].secret]);
+  // the secret zones open after the boss of their planet (Vesper's also with the Crater done, for the saves of before)
+  const secretOpen = (k) => (OW.tro || []).includes("boss" + k) || (k === 0 && (OW.done || []).includes(4));
+  const secretWon = (k) => (OW.tro || []).includes("eco" + k);
+  const bossBar = (name) => (Z.secret !== undefined ? SECRET[Z.secret].bar : name); // the name over the boss bar
   // the biomes of the open planet: each borrows the look (rocks, plants, colours) of a mission zone
   const BIO = [{ z: 0, x: 0, zz: 0, r: 100 }, { z: 1, x: -112, zz: 38, r: 72 }, { z: 2, x: 18, zz: -124, r: 72 }, { z: 3, x: 110, zz: 72, r: 72 }, { z: 4, x: 112, zz: -98, r: 64 }];
   const BW = [0, 0, 0, 0, 0];

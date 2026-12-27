@@ -4,9 +4,8 @@ Le idee per far crescere [Approdo su Vesper](games/approdo-su-vesper/), nell'ord
 
 ## In ordine
 
-1. **Motivi per tornare sui pianeti** (F3). Dopo il boss si aprono una zona segreta e una versione più forte del boss; ci si arriva col viaggio dalla navetta.
-2. **Un finale comune** (F4). Un ultimo capitolo che lega Vesper e gli altri sei pianeti.
-3. **Cristalli da spendere.** Nelle partite simulate si arriva all'era Maestra con circa 1.200 cristalli avanzati (più della metà dagli incarichi di ORA): serve qualcosa su cui spenderli, o incarichi che ne diano meno.
+1. **Un finale comune** (F4). Un ultimo capitolo che lega Vesper e gli altri sei pianeti.
+2. **Cristalli da spendere.** Nelle partite simulate si arriva all'era Maestra con circa 1.200 cristalli avanzati (più della metà dagli incarichi di ORA): serve qualcosa su cui spenderli, o incarichi che ne diano meno.
 
 ## Senza priorità
 
@@ -70,11 +69,12 @@ L'utente ha scelto questo ordine (dicembre 2026).
 
 1. **Missioni secondarie legate alla storia** (fatte, vedi «Fatte»).
 2. **Personaggi da incontrare** (fatti, vedi «Fatte»). Superstiti da salvare (l'equipaggio del Pellicano), che poi vivono alla base e affidano altre missioni.
-3. **Motivi per tornare sui pianeti.** Dopo il boss si aprono una zona segreta e una versione più forte del boss.
+3. **Motivi per tornare sui pianeti** (fatti, vedi «Fatte»). Dopo il boss si aprono una zona segreta e una versione più forte del boss.
 4. **Un finale comune.** Un ultimo capitolo che lega Vesper e gli altri sei pianeti (le boe del Pellicano dicono già «chi trova questa boa, ci segua»).
 
 ## Fatte
 
+- Le zone segrete (F3), i motivi per tornare sui pianeti: battuto il boss di un pianeta, il menu del viaggio apre la sua zona segreta, fatta dalla tana del boss a un'ora più buia con due grotte accanto all'approdo (guardiani, cristalli, due segreti e una cassa) e poi il boss più forte: la Madre Antica, il Leviatano Abissale, il Nembo Nero, il Gorgo Antico, la Velàra della Tempesta, il Divoradune Nero e il Colosso d'Ombra. Guardiani e boss hanno 1,6 volte la salute e 1,3 volte i danni della difficoltà scelta, i boss vanno il 18% più svelti; la prima vittoria dà punti, 60 cristalli e un trofeo per la bacheca, e si torna su Vesper. Dalla navetta della zona segreta si può sempre ripartire. Imprese *Eco nel buio* e *Sette echi*. Tabella in fondo a `js/09-zone.js`.
 - Il viaggio fra i pianeti: dopo Vesper la navetta del pianeta aperto, e quella della prima zona di ogni altro pianeta, apre il menu del viaggio («Navetta: viaggio»): si torna su Vesper, con la base, i superstiti e la bacheca, o si va su un pianeta già raggiunto. Finito Ialina il salvataggio non si cancella più: torna su Vesper con tutta la base. «Scegli il mondo» e «Vai su Nerea» tengono base, campi, missioni e trofei, e una nuova avventura chiede conferma prima di cancellarli. Le riserve danno punti solo la prima volta che si batte il boss di un pianeta. Sul telefono in verticale i minerali dello zaino non coprono più bussola e obiettivo.
 - I superstiti del Pellicano (F2): Mira, Bruno e Tea da svegliare e scortare alla base, dove vivono e affidano una missione ciascuno (pull request 53).
 - Missioni secondarie (F1): una alla volta, segnate in verde sulla bussola, sulla minimappa e sulla mappa grande, raccontate da ORA e scritte nel diario (J; sugli altri pianeti J apre solo le missioni secondarie). Su Vesper ogni missione principale ne apre una (la sonda perduta, le spore che curano, il relitto del Pellicano, le lanterne dei custodi; le uova della Madre con tutti e quattro i pezzi); su ogni altro pianeta, dopo il primo faro della prima zona, una boa del Pellicano. I passi sono di cinque tipi (raggiungi, caccia lo sciame, prendi o accendi, raccogli, resisti mentre ORA lavora) in una tabella in `js/19b-missioni-secondarie.js`. Ogni missione dà un premio che resta (mappa intera, salute, granata, lente dei segreti, corazza, scudo, danni, maschera, scatto, caldo più lento, salute che torna da sola), 25 cristalli, punti e un trofeo per la bacheca; imprese *Amico di ORA* e *Sulle tracce del Pellicano*.

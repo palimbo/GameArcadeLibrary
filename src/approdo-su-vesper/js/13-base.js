@@ -122,6 +122,7 @@
       if (TRO_EV[id]) o.push({ id, name: TRO_EV[id], k: "ev" });
       else if (/^q:/.test(id) && QI[id.slice(2)]) o.push({ id, name: QI[id.slice(2)].tro, k: "q", c: QI[id.slice(2)].col });
       else if (/^boss\d$/.test(id)) { const i = +id[4]; o.push({ id, name: BOSSN[i] || "un boss", k: "boss", q: i }); }
+      else if (/^eco\d$/.test(id) && SECRET[+id[3]]) { const i = +id[3]; o.push({ id, name: SECRET[i].boss + " (zona segreta)", k: "eco", q: i }); }
     }
     return o;
   }
@@ -143,6 +144,7 @@
     const ck = cmfTier(); if (CMF[ck]) o.push(`La casa ha comodità ${comfort()}. A ${CMF[ck].n}: ${CMF[ck].give}. Conta l'arredo di tipi diversi.`);
     const got = OW.tro || [], ev = Object.keys(TRO_EV).filter((k) => !got.includes(k));
     if (ev.length) o.push(`Nella bacheca manca il trofeo per ${TRO_EV[ev[0]]}: ${{ meteore: "resisti fino alla fine a una pioggia di meteoriti, di notte", carovana: "porta a destinazione almeno quattro brucatori della carovana", capsula: "apri una capsula di rifornimento", shr0: "fra le rovine dell'altopiano c'è una tavola da decifrare", shr1: "fra le rovine dell'altopiano c'è un braciere da accendere al momento giusto", shr2: "fra le rovine dell'altopiano c'è un anello da girare sul segno di un enigma" }[ev[0]]}${/^shr/.test(ev[0]) && shrines[+ev[0][3]] ? `, a ${dirName(shrines[+ev[0][3]].x - P.x, shrines[+ev[0][3]].z - P.z)}` : ""}.`);
+    { const k = SECRET.findIndex((q, i) => i <= (OW.reach || 0) && secretOpen(i) && !secretWon(i)); if (k >= 0 && (OW.reach || 0) >= 1) o.push(`Dalla navetta, nel menu del viaggio, c'è una zona segreta che ti aspetta: ${SECRET[k].name}, su ${PLANETS[k].name}, con ${SECRET[k].boss}.`); }
     if (!o.length) o.push("Qui va tutto bene. Riposati, ogni tanto: la branda ti aspetta.");
     return o;
   }
@@ -625,7 +627,7 @@
   }
   let AZ = 0; // the zone whose look is around the player: the biome on the open planet
   function buildZone(i) {
-    ZI = i; Z = ZONES[i]; R = mulberry(Z.seed * 97 + 5);
+    ZI = i; Z = ZONES[i]; ZK = Z.src !== undefined ? Z.src : i; R = mulberry(Z.seed * 97 + 5);
     sizeGrids(Z.half || 72, Z.chunks || 6); AZ = Z.open ? 0 : ZI;
     const P = Z.pal; PAL = P;
     ceilOn = !!Z.cave; cols.length = 0;
