@@ -85,7 +85,6 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 ### 📖 Storie
 - **La Pensione Miramare**: una stagione da portiere di notte: chiavi, telefonate e confidenze. Chi metti accanto a chi, nelle stanze, cambia le storie di tutti.
 - **Il Cane del Capitano**: una storia di mare vista dal cane di bordo. Capisci gli odori e i toni di voce ma non le parole, e scegli a chi credere.
-- **L'Arena d'Estate**: l'ultima stagione di un cinema all'aperto. Scegli i film, ascolti chi viene a vederli, e la sera della chiusura dipende da chi hai fatto incontrare.
 - **L'Ufficio Oggetti Smarriti**: arriva un ombrello, poi qualcuno che cerca tutt'altro. Dagli oggetti capisci le persone, e a volte la cosa giusta non è restituirli subito.
 
 ### 🎵 Ritmo
@@ -243,3 +242,4 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 - *L'Assemblea di Condominio* (Strategia, si ascoltano i vicini, si scambiano favori e si sceglie l'ordine dei voti, perché quello che si decide prima cambia chi vota dopo)
 - *La Linea del Tempo* (Quiz e Impara giocando, cartoline illustrate senza data da appendere al posto giusto su un filo lungo la storia: 321 cartoline, 43 album, sfida a due)
 - *La Casa di Cent'Anni* (Storie e Rompicapo, la stessa casa in cinque epoche: quello che nascondi, pianti o ripari lo ritrova chi ci abita dopo; 30 storie con 41 finali e case sempre nuove)
+- *L'Arena d'Estate* (Storie, Simulazione, l'ultima stagione di un cinema all'aperto nel 1988: scegli il film, decidi chi siede accanto a chi e scopri chi si parla; dodici sere con 17 legami e 12 chiusure, settimane sempre diverse col record e 32 serate preparate)

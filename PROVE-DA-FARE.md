@@ -990,6 +990,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Le storie fanno venire voglia di cercare anche il secondo finale?
 - [ ] Sul telefono in orizzontale si leggono bene i nomi delle cose sul tavolo?
 
+## Gioco nuovo: L'Arena d'Estate
+
+- [ ] Dopo la prima sera è chiaro perché due vicini si sono parlati e altri no?
+- [ ] Toccare due sedie (o trascinare una persona) è comodo col dito quando gli spettatori sono otto?
+- [ ] Il taccuino basta per ragionare, o bisogna ricordarsi troppe cose?
+- [ ] Le dodici sere della storia durano il giusto, e viene voglia di rigiocarle per un'altra chiusura?
+- [ ] Le melodie dei film e i suoni del cortile piacciono, o dopo un po' stancano?
+- [ ] La settimana a Facile è abbastanza semplice e a Difficile abbastanza impegnativa?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

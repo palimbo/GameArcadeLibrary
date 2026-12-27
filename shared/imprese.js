@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "arenaestate-best-": [   // l-arena-d-estate
+      { id: "sette-anni", name: "Sette anni", desc: "nell'Ultima estate fai tornare a parlarsi Cesira e Gualtiero, fino in fondo" },
+      { id: "nessuno-zitto", name: "Nessuno zitto", desc: "in una settimana a Normale o Difficile, chiudi una sera in cui ogni spettatore ha parlato con qualcuno" },
+      { id: "tutto-esaurito", name: "Tutto esaurito", desc: "risolvi senza aiuti le quattro serate dell'ultimo capitolo del quaderno" },
+    ],
     "gattogrembo-best-": [   // il-gatto-in-grembo
       { id: "fusa", name: "Fusa", desc: "chiudi una serata con almeno sette faccende senza svegliare mai Budino" },
       { id: "sogno", name: "Corri nel sogno", desc: "finisci una faccenda muovendo la mano solo mentre Budino sogna" },
