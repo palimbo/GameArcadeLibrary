@@ -1008,6 +1008,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La sfida a due sullo stesso telefono è divertente? E con un bambino, gli appigli già aperti bastano?
 - [ ] I suoni e la musica piacciono?
 
+## Gioco nuovo: La Pensione Miramare
+
+- [ ] La prima notte di prova basta per capire come si danno le chiavi?
+- [ ] Si capisce che cosa passa da una stanza all'altra: muro, tubo, finestra, balcone e scala?
+- [ ] Trascinare lo spinotto del centralino col dito viene bene?
+- [ ] Le storie degli ospiti prendono? Viene voglia di rifare la stagione per un'altra chiusura?
+- [ ] Nelle notti d'agosto l'alba ha troppe pagine?
+- [ ] Quanto dura davvero una stagione? E una settimana di turno?
+- [ ] I suoni e la musica piacciono?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
