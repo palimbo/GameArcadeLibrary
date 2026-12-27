@@ -4,6 +4,8 @@
   function startZone(i, sv) {
     if (MAP.fog) mapSave();
     buildZone(i); mapBuild(); reachNote();
+    // a secret zone: the guardians and the boss are stronger than the difficulty chosen
+    diff = Z.secret !== undefined ? Object.assign({}, DIFFICULTIES[difficulty], { ehp: DIFFICULTIES[difficulty].ehp * SECRET_K.ehp, edmg: DIFFICULTIES[difficulty].edmg * SECRET_K.edmg, count: DIFFICULTIES[difficulty].count * SECRET_K.count }) : DIFFICULTIES[difficulty];
     storm.on = false; storm.k = 0; storm.t = rr(70, 120);
     zoneT = sv && sv.t ? sv.t : 0; zoneHurt = !!(sv && sv.hurt); zoneKills = 0; zoneCr = 0; msgQ.length = 0; msgCur = ""; msgT = 0; msgDur = 0;
     for (const e of EN) e.on = false; for (const b of BO) b.on = false; for (const b of ES) b.on = false; for (const g of GR) g.on = false;

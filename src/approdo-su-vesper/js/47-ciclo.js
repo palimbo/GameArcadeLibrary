@@ -156,6 +156,7 @@
       levParts() { const o = []; levParts((i, p) => o.push([i, p[0], p[1], p[2]])); return o; },
       hitLev(i, d) { hurtLev(i, d); },
       end() { finishAdventure(); },
+      secret(k) { const S = SECRET[k]; return { z: S.z, open: secretOpen(k), won: secretWon(k), n: SECRET.length, zone: ZI, name: Z.name, step: stepI, steps: Z.steps.map((q) => q.t), reach: Z.secret !== undefined ? [Z.steps[2].x, Z.steps[2].z] : null, ehp: diff.ehp, edmg: diff.edmg, count: diff.count }; },
       lift() { return { on: LIFT.on, t: LIFT.t, y: LIFT.y, gy: LIFT.gy, pitch: LIFT.pitch, ship: !!liftShip(), astro: !(LIFT.on && LIFT.t > LT.cut) }; },
       skip() { liftSkip(); },
       ruins() { return { runes: runes.map((r) => ({ x: r.x, z: r.z, read: r.read, dec: r.dec })), fires: fires.map((f) => ({ x: f.x, z: f.z, g: f.g, lit: f.lit })), firesN, fireMiss, rings: rings.map((r, k) => ({ x: r.x, z: r.z, i: r.i, top: ringTop(k) })), portal: portal && { x: portal.x, z: portal.z, open: portal.open }, step: Z.steps[stepI] && Z.steps[stepI].t, door: door && door.open }; },
