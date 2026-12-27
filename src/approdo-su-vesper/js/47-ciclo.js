@@ -75,7 +75,7 @@
       fullRes() { resK = 1; NOADAPT = true; resize(); },
       pitch(p) { cam.lock = p !== null; if (p !== null) cam.pitch = p; },
       resetStats() { STATS.n = 0; STATS.js = 0; STATS.jsMax = 0; STATS.upd = 0; STATS.rnd = 0; STATS.gap = 0; },
-      give(o) { Object.assign(up, o.up || {}); if (o.cur !== undefined) cur = o.cur; if (o.hp !== undefined) P.hp = o.hp; if (o.inv) P.inv = o.inv; },
+      give(o) { Object.assign(up, o.up || {}); if (o.cur !== undefined) cur = o.cur; if (o.lives !== undefined) lives = o.lives; if (o.hp !== undefined) P.hp = o.hp; if (o.inv) P.inv = o.inv; },
       setLives(n) { lives = n; },
       touch(on) { touchMode = on; },
       zoom(k) { camZoom = k; cam.snap = true; },
@@ -90,6 +90,7 @@
       inv() { return Object.assign({}, OW.inv); },
       mining(on) { mining = on; },
       give2(inv) { OW.inv = Object.assign(OW.inv || {}, inv); },
+      shop(tab) { openShop(0); if (tab) { shopTab = tab; shopMenu(); } return { suit: suitOf().id, suits: [...(OW.suits || [])], inv: Object.assign({}, OW.inv), lives, cur }; },
       build(t, x, z, r, o) { addBuilt(Object.assign({ t, x, z, r: r || 0 }, o || {})); saveBase(); },
       built() { return built.map((b) => ({ t: b.d.id, x: b.x, z: b.z, on: b.on, l: b.l, u: b.u })); },
       upgrade() { upgrade(); },
@@ -117,7 +118,7 @@
       // the rules of the economy, for the simulated games of tools/vesper-bilancia.mjs (the bot reads the real tables and calls the real checks)
       rules() {
         return {
-          BLD, BI, MLV, ERE, ROVUP, CMF, CAP, DAY, TASK_MIN, FIX, MIN, MI, ROMAN, EV_KINDS, CAPSULE, MET,
+          BLD, BI, MLV, ERE, ROVUP, CMF, CAP, DAY, TASK_MIN, FIX, MIN, MI, ROMAN, EV_KINDS, CAPSULE, MET, SHOP_MIN, SUITS,
           veins: Z.veins || [], sites: (Z.sites || []).map((q) => ({ z: q.z, x: q.x, zz: q.zz, par: ZONES[q.z].par, cr: (ZONES[q.z].crystals || []).reduce((a, c) => a + c[2], 0) })),
           nests: (Z.nests || []).map((id) => groups[id] && [groups[id].def.x, groups[id].def.z]),
           shrines: (Z.shrines || []).map((q) => ({ k: q.k, x: q.x, z: q.z })), SHRINE,

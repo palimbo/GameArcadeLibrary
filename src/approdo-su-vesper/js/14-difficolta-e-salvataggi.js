@@ -19,6 +19,22 @@
     { id: "sh", name: "Scudo", desc: "uno scudo che si ricarica", max: 2, cost: [18, 36] },
   ];
   let up = { dmg: 0, rate: 0, hp: 0, gren: 0, sh: 0 };
+  // ORA's shop, the second page of the beacon (45-menu): where the crystals go once the upgrades are full.
+  // Suits to wear (bought once, then worn for free, kept in OW.suits), rare minerals on the open planet, a lost reserve back.
+  // t: the colour the astronaut's rig is multiplied by; c: the swatch in the menu
+  const SUITS = [
+    { id: "bianca", name: "Bianca", cost: 0, t: [1, 1, 1], c: "#e8eef0" },
+    { id: "ambra", name: "Ambra", cost: 80, t: [1.15, 0.78, 0.42], c: "#f0a050" },
+    { id: "corallo", name: "Corallo", cost: 120, t: [1.2, 0.58, 0.52], c: "#f07a6a" },
+    { id: "smeraldo", name: "Smeraldo", cost: 160, t: [0.5, 1.05, 0.68], c: "#5ed08a" },
+    { id: "notte", name: "Notte", cost: 220, t: [0.42, 0.48, 0.72], c: "#4a5a9a" },
+    { id: "cosmo", name: "Cosmo", cost: 300, t: [0.85, 0.55, 1.2], c: "#b07af0" },
+    { id: "astrea", name: "Oro di Astrea", cost: 450, t: [1.3, 1.08, 0.5], c: "#ffd060" },
+  ];
+  const SHOP_MIN = [{ id: "ti", n: 5, cost: 50 }, { id: "am", n: 5, cost: 60 }];
+  const LIFE_COST = 40;
+  const suitOf = () => SUITS.find((q) => q.id === OW.suit) || SUITS[0];
+  const suitHas = (id) => id === "bianca" || (OW.suits || []).includes(id);
   const boltDmg = () => 10 * (1 + 0.32 * up.dmg) * (1 + qB("dmg"));
   const fireInt = () => 1 / (6.5 + 1.6 * up.rate);
   const heatPer = () => 0.072 * (1 - 0.13 * up.rate);

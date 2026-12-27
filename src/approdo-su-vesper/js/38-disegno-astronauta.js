@@ -67,5 +67,5 @@
         drawRigid(RG.gun, gn, 1 + p.heat * 0.8, 1 - p.heat * 0.3, 1 - p.heat * 0.6, heatGlow);
       }
     }
-    drawRig(RG.astro, hr, hg, hb);
+    const st = suitOf().t; drawRig(RG.astro, hr * st[0], hg * st[1], hb * st[2]);
   }

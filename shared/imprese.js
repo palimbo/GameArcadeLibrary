@@ -14,6 +14,21 @@
       { id: "sogno", name: "Corri nel sogno", desc: "finisci una faccenda muovendo la mano solo mentre Budino sogna" },
       { id: "nove", name: "Tutto a portata di mano", desc: "finisci nove faccende in una serata" },
     ],
+    "centanni-best-": [   // la-casa-di-cent-anni
+      { id: "da-un-secolo-all-altro", name: "Da un secolo all'altro", desc: "esaudisci un desiderio del 2020 grazie a qualcosa che hai fatto nel 1920" },
+      { id: "sera-senza-sospiri", name: "Sera senza sospiri", desc: "in una sera a Normale o Difficile esaudisci tutti i desideri di tutte e quattro le case" },
+      { id: "due-verita", name: "Due verità", desc: "trova tutti e due i finali di cinque storie" },
+    ],
+    "lineatempo-best-": [   // la-linea-del-tempo
+      { id: "filo-intero", name: "Bucato steso", desc: "arriva in fondo a un filo lungo con almeno una molletta rimasta" },
+      { id: "per-un-soffio", name: "Per un soffio", desc: "senza indizi, appendi la cartolina giusta fra due vicine distanti meno di 25 anni (a Normale o Difficile)" },
+      { id: "cento-cartoline", name: "Cento cartoline", desc: "raccogli cento cartoline diverse nel cassetto" },
+    ],
+    "assemblea-best-": [   // l-assemblea-di-condominio
+      { id: "basta-l-ordine", name: "Basta l'ordine", desc: "in un anno a Normale o Difficile raggiungi due obiettivi senza favori e senza aiuti" },
+      { id: "cinque-su-cinque", name: "Cinque su cinque", desc: "raggiungi tutti e cinque gli obiettivi di un anno a Normale o Difficile" },
+      { id: "verbali-immacolati", name: "Verbali immacolati", desc: "prendi tre stelle in tutti i cinque verbali di uno stesso capitolo del libro" },
+    ],
     "stagno-best-": [   // lo-stagno-in-equilibrio
       { id: "fin-laggiu", name: "Fin laggiù", desc: "in un anno a Difficile prevedi senza sbagli e senza aiuti una catena che arriva ad almeno quattro fili di distanza" },
       { id: "occhio-lungo", name: "Occhio lungo", desc: "finisci un anno a Normale o Difficile senza una previsione sbagliata e senza aiuti" },

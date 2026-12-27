@@ -968,6 +968,28 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Con la riduzione del movimento attiva il gioco resta chiaro, anche col lampo della Veranda?
 - [ ] Fusa, tuono, bollitore e telefono sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
 
+## Gioco nuovo: L'Assemblea di Condominio
+
+- [ ] Si capisce il bollino sulla mano, cioè perché un vicino cambia voto?
+- [ ] A Difficile la tabella con nove vicini e cinque punti si legge bene sul telefono in verticale?
+- [ ] La previsione aiuta il giusto, o basta provare gli ordini a caso?
+- [ ] Un anno di cinque assemblee dura il giusto?
+
+## Gioco nuovo: La Linea del Tempo
+
+- [ ] A Facile, indovini almeno metà delle cartoline ragionando, anche senza sapere le date?
+- [ ] Gli «agganci» dopo un errore ti aiutano a ricordare la data quando la cartolina torna?
+- [ ] Sul telefono, trascinare la cartolina nello spazio giusto è comodo o preferisci toccare e premere APPENDI?
+- [ ] La sfida a due funziona bene passandosi il telefono?
+
+## Gioco nuovo: La Casa di Cent'Anni
+
+- [ ] Si capisce subito chi fruga dove, e perché un desiderio non si è avverato?
+- [ ] «Un secolo in una sera» dura il giusto (dovrebbe stare fra 6 e 9 minuti)?
+- [ ] A Facile il bronzo (300 punti) arriva entro le prime due o tre sere?
+- [ ] Le storie fanno venire voglia di cercare anche il secondo finale?
+- [ ] Sul telefono in orizzontale si leggono bene i nomi delle cose sul tavolo?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

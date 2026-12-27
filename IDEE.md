@@ -19,7 +19,6 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 
 ### ❓ Quiz
 - **Vero, Falso o Quasi**: affermazioni strane su animali, corpo umano e invenzioni. La terza risposta, «quasi», chiede di trovare la parola sbagliata.
-- **La Linea del Tempo**: inserisci invenzioni, opere e scoperte al posto giusto fra quelle già messe. Più la linea si allunga, più è difficile.
 - **A Occhio e Croce**: quanto pesa un elefante, quanto è lungo il Po? Vince chi ci va più vicino. Si gioca da soli o in due.
 - **Il Giro dei Piatti**: dal disegno e dagli ingredienti indovini la regione di un piatto tradizionale, e la cartina si apparecchia.
 - **Chi Canta all'Alba?**: un bosco dipinto e gli uccelli che si svegliano uno alla volta. Ascolti il canto, scegli fra le sagome sui rami, e a poco a poco li riconosci tutti insieme.
@@ -86,7 +85,6 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 ### 📖 Storie
 - **La Pensione Miramare**: una stagione da portiere di notte: chiavi, telefonate e confidenze. Chi metti accanto a chi, nelle stanze, cambia le storie di tutti.
 - **Il Cane del Capitano**: una storia di mare vista dal cane di bordo. Capisci gli odori e i toni di voce ma non le parole, e scegli a chi credere.
-- **La Casa di Cent'Anni**: la stessa casa in cinque epoche. Quello che nascondi, pianti o rompi nel 1920 lo ritrova chi ci abita dopo, e cambia la sua storia.
 - **L'Arena d'Estate**: l'ultima stagione di un cinema all'aperto. Scegli i film, ascolti chi viene a vederli, e la sera della chiusura dipende da chi hai fatto incontrare.
 - **L'Ufficio Oggetti Smarriti**: arriva un ombrello, poi qualcuno che cerca tutt'altro. Dagli oggetti capisci le persone, e a volte la cosa giusta non è restituirli subito.
 
@@ -144,7 +142,6 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 - **Il Consigliere di Videoteca**: suggerisci un film a ogni cliente in base a quelli già visti. Se consigli sempre le stesse cose tornano contenti, ma il negozio si restringe: trovi l'equilibrio fra sicuro e nuovo.
 
 ### ♟️ Strategia
-- **L'Assemblea di Condominio**: devi far approvare l'ascensore nuovo. Ascolti i vicini, scambi favori e scegli l'ordine del giorno, perché cambiare l'ordine dei voti cambia il risultato.
 - **Battaglia sulla Scrivania**: due eserciti di cancelleria: puntine di guardia, righelli per ponte, gomme che cancellano le strade. Il terreno lo disegni a matita un turno alla volta.
 
 ### 🧩 Rompicapo
@@ -243,3 +240,6 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 - *Il Piastrellista* (Impara giocando e Rompicapo, misura, taglia e posa: aree, perimetri e angoli fatti con le mani)
 - *Lo Spazzaneve* (Strategia, una notte di neve, due mezzi e tutto il paese da aprire all'ora giusta)
 - *Lo Stagno in Equilibrio* (Impara giocando e Simulazione, si dice chi crescerà e chi calerà e poi il cambiamento corre lungo i fili dello stagno, uno per stagione)
+- *L'Assemblea di Condominio* (Strategia, si ascoltano i vicini, si scambiano favori e si sceglie l'ordine dei voti, perché quello che si decide prima cambia chi vota dopo)
+- *La Linea del Tempo* (Quiz e Impara giocando, cartoline illustrate senza data da appendere al posto giusto su un filo lungo la storia: 321 cartoline, 43 album, sfida a due)
+- *La Casa di Cent'Anni* (Storie e Rompicapo, la stessa casa in cinque epoche: quello che nascondi, pianti o ripari lo ritrova chi ci abita dopo; 30 storie con 41 finali e case sempre nuove)
