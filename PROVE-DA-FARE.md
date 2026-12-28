@@ -1054,6 +1054,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La sfida a due diverte, passandosi il telefono?
 - [ ] Suoni: il timbro, la tessera staccata e la teca che si apre sono piacevoli?
 
+## Gioco nuovo: L'Ufficio Oggetti Smarriti
+
+- [ ] I gesti sull'oggetto (girare, scuotere, aprire trascinando) vengono bene col dito?
+- [ ] Si capisce dalla guida che una cosa che non torna può essere memoria, e due no?
+- [ ] La storia intera quanto dura? Dovrebbe stare fra 25 e 35 minuti.
+- [ ] Le spiegazioni dopo un errore ti convincono, o qualche volta sembra ingiusto?
+- [ ] Nella settimana le frasi delle persone si ripetono troppo?
+- [ ] Suoni: timbro, oggetti scossi e oca sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

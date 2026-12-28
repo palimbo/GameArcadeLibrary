@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "smarriti-best-": [   // l-ufficio-oggetti-smarriti
+      { id: "guanti-appaiati", name: "Guanti appaiati", desc: "nell'Anno allo sportello, fai tornare a casa insieme il guanto destro e il sinistro" },
+      { id: "giornata-muta", name: "Giornata muta", desc: "in una settimana a Normale o Difficile, chiudi una giornata da almeno due visite tutte giuste senza fare nemmeno una domanda" },
+      { id: "ultimo-scaffale", name: "L'ultimo scaffale", desc: "risolvi il caso 32 al primo colpo e senza aiuti" },
+    ],
     "veroquasi-best-": [   // vero-falso-o-quasi
       { id: "non-ci-casco-piu", name: "Non ci casco più", desc: "in una visita, controlla bene una meraviglia che la volta prima avevi sbagliato" },
       { id: "parola-di-troppo", name: "La parola di troppo", desc: "finisci una visita con almeno tre quasi e stacca sempre la tessera giusta" },
