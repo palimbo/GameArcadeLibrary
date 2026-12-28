@@ -246,6 +246,7 @@
     if ((el = q("[data-rov]"))) { rovUpgrade(el.dataset.rov); return; }
     if ((el = q("[data-ricicla]"))) { recycle(el.dataset.ricicla); return; }
     if ((el = q("[data-bru]"))) { bruUpgrade(el.dataset.bru); return; }
+    if (q("[data-bru-fix]")) { bruRepair(); return; }
     if ((el = q("[data-tp]"))) { teleport(+el.dataset.tp); return; }
     if (q("[data-next]")) { nextZone(); return; }
     if (q("[data-worlds]")) { showWorlds(); return; }

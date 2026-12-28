@@ -47,7 +47,11 @@
       const l = bruL(u.id) + 1, nx = u.lv[l - 1], c = nx && bruCost(u, l), eraOk = era() >= l - 1;
       return `<button type="button" class="upg" data-bru="${u.id}" ${nx && eraOk && has(c) ? "" : "disabled"}>${u.name.toUpperCase()} ${nx ? "· LIVELLO " + ROMAN[l - 1] : "· AL MASSIMO"}<span>${nx ? (eraOk ? nx.txt : "serve l'era " + ERE[l - 1].name) + " · " + costStr(c) : u.lv[u.lv.length - 1].txt}</span></button>`;
     }).join("");
-    showOverlay(`<h2>OFFICINA DI BRUNO</h2><p>Bruno: «${bruFix ? "Granate al completo e scudo ricaricato. " : ""}${bruLine}»</p><p class="muted">Nello zaino: ${inv} (al massimo ${cap()} per tipo) · con l'officina, smontando dal menu della base ti torna tutto</p>
+    const broken = brokenList(), worn = built.filter((b) => !b.broken && b.hp < MHP), fc = bruRepairCost();
+    const names = broken.map((b) => lc(b.d.name)).join(", ");
+    const fix = broken.length || worn.length ? `<div class="upgs"><button type="button" class="upg" style="grid-column: 1 / -1" data-bru-fix ${has(fc) ? "" : "disabled"}>RIPARA TUTTO${broken.length ? ` · ${broken.length} ${broken.length === 1 ? "MACCHINA ROTTA" : "MACCHINE ROTTE"}` : ""}<span>${broken.length ? names + " · " + costStr(fc) : "qualche graffio dello sciame: lo sistema gratis"}</span></button></div>` : "";
+    const line = broken.length ? `Lo sciame mi ha lasciato del lavoro: ${broken.length === 1 ? "una macchina rotta" : broken.length + " macchine rotte"}. Le rimetto in piedi per un quarto di quello che costano.` : bruLine;
+    showOverlay(`<h2>OFFICINA DI BRUNO</h2><p>Bruno: «${bruFix ? "Granate al completo e scudo ricaricato. " : ""}${line}»</p>${fix}<p class="muted">Nello zaino: ${inv} (al massimo ${cap()} per tipo) · con l'officina, smontando dal menu della base ti torna tutto</p>
       <p class="muted"><b>Ricicla</b>: la pressa prende il minerale che ti avanza di più e lo cambia con quello che ti manca</p><div class="upgs">${rec}</div>
       <p class="muted"><b>Migliora</b>: blaster e tuta, anche nelle missioni e sugli altri pianeti</p><div class="upgs">${ups}</div>
       <div class="row"><button class="start" data-close>TORNA ALL'AVVENTURA</button></div>`, true);

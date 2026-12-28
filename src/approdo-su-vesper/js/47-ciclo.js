@@ -98,6 +98,11 @@
       bru(id) { if (id) bruUpgrade(id); return { up: Object.assign({}, OW.bru || {}), shop: bruShop(), dmg: boltDmg(), heat: heatPer(), maxHp: maxHp(), inv: Object.assign({}, OW.inv) }; },
       recycle(to) { recycle(to); return Object.assign({}, OW.inv); },
       openBruno() { openBruno(); return state; },
+      machines() { return built.map((b) => ({ t: b.d.id, x: b.x, z: b.z, hp: b.hp, broken: !!b.broken, on: b.on })); },
+      hurtMachine(i, n) { hurtMachine(built[i], n); },
+      bruFix() { bruRepair(); return Object.assign({}, OW.inv); },
+      raidNow() { raidT = 0; },
+
       zones() { return ZONES.length; },
       event(k) { return startEvent(k); },
       ev() { return { k: EV.k, t: EV.t, next: EV.next, x: EV.x, z: EV.z, landed: EV.landed, open: EV.open, herd: EV.herd.filter((g) => g.hp > 0).length, meteors: EV.meteors.length, hunts: EV.hunts }; },
