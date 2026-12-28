@@ -14,6 +14,11 @@
       { id: "tripla", name: "Tre in una", desc: "prendi una goccia tripla nell'ultimo mezzo secondo" },
       { id: "pianista", name: "Mano da pianista", desc: "finisci tre coni senza una macchia" },
     ],
+    "miramare-best-": [   // la-pensione-miramare
+      { id: "finestra-delle-tre", name: "La finestra delle tre", desc: "nella Stagione porta fino in fondo la storia della lampada accesa e del treno di notte" },
+      { id: "notte-perfetta", name: "Notte perfetta", desc: "in una settimana a Normale o Difficile, chiudi una notte con almeno tre incontri e tutti gli ospiti sereni" },
+      { id: "tutta-la-casa", name: "Tutta la casa", desc: "risolvi senza aiuti l'ultimo foglio del quadro delle chiavi" },
+    ],
     "occhioecroce-best-": [   // a-occhio-e-croce
       { id: "ago-fermo", name: "L'ago non si muove", desc: "alla fiera, dai tre stime giuste di fila con tre strumenti diversi" },
       { id: "occhio-per-tutto", name: "Occhio per tutto", desc: "in una sola fiera dai una stima giusta con sei strumenti diversi" },

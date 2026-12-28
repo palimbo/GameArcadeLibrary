@@ -82,7 +82,6 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - **Nebbia in Laguna**: una barca, un lume e campane che suonano da isole che non sono sulla carta. Si naviga a orecchio, e non tutte le campane vogliono aiutarti.
 
 ### 📖 Storie
-- **La Pensione Miramare**: una stagione da portiere di notte: chiavi, telefonate e confidenze. Chi metti accanto a chi, nelle stanze, cambia le storie di tutti.
 - **Il Cane del Capitano**: una storia di mare vista dal cane di bordo. Capisci gli odori e i toni di voce ma non le parole, e scegli a chi credere.
 - **L'Ufficio Oggetti Smarriti**: arriva un ombrello, poi qualcuno che cerca tutt'altro. Dagli oggetti capisci le persone, e a volte la cosa giusta non è restituirli subito.
 
@@ -244,3 +243,4 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - *La Casa di Cent'Anni* (Storie e Rompicapo, la stessa casa in cinque epoche: quello che nascondi, pianti o ripari lo ritrova chi ci abita dopo; 30 storie con 41 finali e case sempre nuove)
 - *L'Arena d'Estate* (Storie, Simulazione, l'ultima stagione di un cinema all'aperto nel 1988: scegli il film, decidi chi siede accanto a chi e scopri chi si parla; dodici sere con 17 legami e 12 chiusure, settimane sempre diverse col record e 32 serate preparate)
 - *A Occhio e Croce* (Quiz e Impara giocando, alla fiera delle stime vince chi ci va più vicino: 256 cose da pesare, misurare e contare, sette strumenti, sfida a due, 36 prove)
+- *La Pensione Miramare* (Storie e Simulazione, il portiere di notte di una pensione sul mare nel 1971: dai le chiavi, e suoni, odori e luci passano da una stanza all'altra; stagione di 12 notti con 10 chiusure, settimane col record e 32 notti preparate)

@@ -4,7 +4,7 @@
 # stable, ship workshop, frost and laser turrets, shock trap, the garage and its rover with the wheels apart;
 # and the pieces of the camps on the other planets: stilt hut and tide pump (Nerea), camp lightning rod (Brontea),
 # air filter and gas still (Limora), wind anchor and wind turbine with its rotor apart (Zefira); and for the base
-# that grows: the upper floor (a 2 x 2 slab on four posts, walkable on top), the stairs and the badge of level II; the tower of the eras, one segment per era, and its top; more furniture: rug, floor lamp, picture of the planets, trophy case, ORA's antenna). Same style as the ship: white panels, orange
+# that grows: the upper floor (a 2 x 2 slab on four posts, walkable on top), the stairs and the badge of level II; the tower of the eras, one segment per era, and its top; more furniture: rug, floor lamp, picture of the planets, trophy case, ORA's antenna); and Bruno's workshop (a recycling press and a workbench with a welding arm). Same style as the ship: white panels, orange
 # stripes, cyan lights. Each one is a single piece ("obj" bone); the turret head and the radar dish are
 # separate pieces because the game turns them, and the door's two leaves are separate because they slide.
 # Sizes: most machines stand on a 2 × 2 m square centred on the origin, facing +z.
@@ -687,3 +687,44 @@ if want('b_ant'):
     tip = cyl('feed', (0, 3.3, -0.3), (0, 3.75, -0.3), 0.02, 0.02, metal, seg=4); xform(tip, rot=(0.7, 0, 0), pivot=(0, 3.3, -0.3)); smooth(tip, 0)
     led = ellipsoid('led', (0, 3.78, -0.3), (0.05, 0.05, 0.05), amber, seg=6, rings=4); xform(led, rot=(0.7, 0, 0), pivot=(0, 3.3, -0.3)); smooth(led, 0)
     finish('b_ant', 240, ao=0.3, prev={'dist': 6, 'target': (0, 1.8, 0)})
+
+# Bruno's workshop: a recycling press with a hopper on top and a chute that drops the sorted minerals into a tray,
+# a workbench with a vise and a welding arm, a scrap bin and a sign with a gear; about 2.6 × 1.8 m, facing +z
+if want('b_bruno'):
+    reset(); mats(); scr = mat('scrB', '#7ef0d8', emit=1.0); hot = mat('weld', '#ffd070', emit=2.0)
+    # the press (left): a body, the hopper, two rollers seen through a window, the chute and the tray
+    smooth(box('press', (-0.75, 0.75, -0.1), (1.0, 1.5, 0.9), hull, bevel=0.04, seg=1), 35)
+    smooth(box('pressS', (-0.75, 0.25, 0.36), (0.9, 0.08, 0.02), stripe), 0)
+    smooth(box('hopper', (-0.75, 1.72, -0.1), (0.9, 0.45, 0.8), hullD, bevel=0.02, seg=1, taper=(1.25, 1.25)), 35)
+    smooth(box('win', (-0.75, 1.05, 0.36), (0.6, 0.35, 0.02), dark), 0)
+    for k in (-1, 1): smooth(cyl('roll%d' % k, (-1.0, 1.05 + 0.08 * k, 0.37), (-0.5, 1.05 + 0.08 * k, 0.37), 0.06, 0.06, metal, seg=8), 40)
+    smooth(box('chute', (-0.75, 0.62, 0.5), (0.4, 0.06, 0.4), metal), 0); xform(OBJS[-1], rot=(0.5, 0, 0), pivot=(-0.75, 0.62, 0.5))
+    smooth(box('tray', (-0.75, 0.2, 0.72), (0.6, 0.18, 0.4), dark, bevel=0.02, seg=1), 35)
+    for k, (c, col) in enumerate((((-0.92, 0.33, 0.7), '#a8b4c4'), ((-0.75, 0.34, 0.78), '#f0904a'), ((-0.6, 0.33, 0.68), '#e888ff'))):
+        smooth(ellipsoid('ore%d' % k, c, (0.08, 0.06, 0.08), mat('ore%d' % k, col, emit=0.25), seg=6, rings=3), 0)
+    smooth(ellipsoid('lampP', (-0.75, 1.98, 0.25), (0.07, 0.05, 0.07), amber, seg=6, rings=3), 180)
+    # the workbench (right): top, legs, shelf, a vise, a screen and the welding arm with a hot tip
+    smooth(box('top', (0.65, 0.92, 0), (1.3, 0.1, 0.8), hullD, bevel=0.02, seg=1), 35)
+    for sx in (0.05, 1.25):
+        for sz in (-0.33, 0.33): smooth(box('leg%.0f%.0f' % (sx * 10, sz * 10), (sx, 0.44, sz), (0.08, 0.88, 0.08), metal), 0)
+    smooth(box('shelf', (0.65, 0.28, 0), (1.2, 0.05, 0.7), dark), 0)
+    smooth(box('vise', (1.05, 1.04, 0.15), (0.24, 0.14, 0.2), stripe, bevel=0.02, seg=1), 35)
+    smooth(box('scrF', (0.45, 1.32, -0.33), (0.6, 0.42, 0.05), dark), 0)
+    smooth(box('scr', (0.45, 1.32, -0.3), (0.5, 0.32, 0.02), scr), 0)
+    smooth(cyl('armA', (0.95, 0.97, -0.25), (0.95, 1.6, -0.25), 0.04, 0.035, metal, seg=6), 40)
+    smooth(cyl('armB', (0.95, 1.6, -0.25), (0.6, 1.35, 0.12), 0.035, 0.03, metal, seg=6), 40)
+    smooth(ellipsoid('joint', (0.95, 1.6, -0.25), (0.07, 0.07, 0.07), stripe, seg=6, rings=4), 180)
+    smooth(ellipsoid('tip', (0.58, 1.33, 0.14), (0.035, 0.035, 0.035), hot, seg=6, rings=3), 180)
+    smooth(box('plate', (0.55, 0.99, 0.12), (0.35, 0.03, 0.25), metal), 0)
+    for k in range(3): smooth(box('box%d' % k, (0.3 + k * 0.35, 0.4, 0.05), (0.28, 0.18, 0.4), (stripe, hull, hullD)[k], bevel=0.02, seg=1), 35)
+    # the scrap bin (front right) and the sign with a gear on a pole (back)
+    smooth(cyl('bin', (1.55, 0, 0.55), (1.55, 0.55, 0.55), 0.24, 0.27, dark, seg=10), 40)
+    smooth(torus('binR', (1.55, 0.55, 0.55), 0.26, 0.03, stripe, seg=10, rseg=3), 180)
+    for k in range(3): smooth(box('scrap%d' % k, (1.5 + 0.08 * k, 0.6, 0.5 + 0.05 * k), (0.25, 0.04, 0.1), metal), 0); xform(OBJS[-1], rot=(0.3 * k, 0.8 * k, 0.4), pivot=(1.5 + 0.08 * k, 0.6, 0.5 + 0.05 * k))
+    smooth(cyl('pole', (0, 0, -0.62), (0, 2.5, -0.62), 0.05, 0.045, metal, seg=6), 40)
+    smooth(torus('gear', (0, 2.55, -0.6), 0.28, 0.07, stripe, seg=16, rseg=4, axis='Z'), 180)
+    for k in range(8):
+        a = k / 8 * math.tau
+        smooth(box('tooth%d' % k, (math.cos(a) * 0.37, 2.55 + math.sin(a) * 0.37, -0.6), (0.1, 0.1, 0.1), stripe), 0)
+    smooth(ellipsoid('hub', (0, 2.55, -0.58), (0.09, 0.09, 0.06), amber, seg=8, rings=4), 180)
+    finish('b_bruno', 520, ao=0.5, prev={'dist': 6, 'target': (0, 1.2, 0)})
