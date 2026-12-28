@@ -102,6 +102,11 @@
       hurtMachine(i, n) { hurtMachine(built[i], n); },
       bruFix() { bruRepair(); return Object.assign({}, OW.inv); },
       raidNow() { raidT = 0; },
+      raid(t) { if (t !== undefined) raidT = t; return { t: raidT, a: raidA, pin: MAP.pin && [MAP.pin.x, MAP.pin.z] }; },
+      fin(on) { OW.fin = on ? 1 : 0; },
+      post(id) { postAct(id); return { msg: msgQ.length ? msgQ[msgQ.length - 1] : msgCur, pin: MAP.pin && [MAP.pin.x, MAP.pin.z], post: Object.assign({}, OW.post || {}), inv: Object.assign({}, OW.inv), state }; },
+      meal(id) { cookMeal(id); return { meal: OW.meal && Object.assign({}, OW.meal), maxHp: maxHp(), dmg: boltDmg() }; },
+      defK() { return defK(); },
 
       zones() { return ZONES.length; },
       event(k) { return startEvent(k); },

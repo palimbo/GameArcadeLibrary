@@ -24,6 +24,11 @@
     { id: "laser", camp: true, name: "Torretta laser", m: "b_laser", cost: { fe: 4, cu: 3, ti: 2 }, r: 0.85, use: 2, bench: true, desc: "un raggio continuo che brucia un nemico alla volta, anche da lontano (2 energia)" },
     { id: "shop", name: "Officina della navetta", m: "b_shop", cost: { fe: 6, cu: 3, ti: 1 }, r: 1.4, bench: true, one: true, desc: "una sola, vicino alla navetta: monta sulla navetta i pezzi recuperati, e alla navetta ti ripara anche la tuta (salute)" },
     { id: "bruno", name: "Officina di Bruno", m: "b_bruno", cost: { fe: 6, cu: 4, qz: 2 }, r: 1.4, one: true, crew: "bruno", desc: "Bruno ci lavora: ricicla i minerali che avanzano, ti rende tutto quello che smonti e migliora blaster e tuta" },
+    // the posts of the four of the lifeboat (19e), once they live at the base after Astrea
+    { id: "cmd", name: "Posto di comando", m: "b_cmd", cost: { fe: 6, cu: 4, qz: 2 }, r: 1.2, one: true, crew: "dario", desc: "Dario coordina la difesa: torrette, trappole e laser fanno il 20% di danni in più, e ti avvisa prima di ogni incursione" },
+    { id: "maps", name: "Sala delle mappe", m: "b_maps", cost: { fe: 4, cu: 2, qz: 4 }, r: 1.1, one: true, crew: "livia", desc: "una volta al giorno Livia ti segna sulla mappa un posto da vedere: un santuario, un nido dello sciame o una vena rara" },
+    { id: "lab", name: "Laboratorio di Irene", m: "b_lab", cost: { fe: 4, ic: 4, qz: 3 }, r: 1.2, one: true, crew: "irene", desc: "i brucatori della stalla scavano il doppio, e una volta al giorno Irene ti dà 2 di titanio o d'ambra dai suoi studi" },
+    { id: "cook", name: "Cucina di Nico", m: "b_cook", cost: { fe: 5, cu: 2, ic: 3 }, r: 1.1, one: true, crew: "nico", desc: "una volta al giorno Nico ti cucina un piatto che dura fino a domani: più salute, più danni o più ossigeno" },
     { id: "garage", name: "Garage e rover", m: "b_garage", cost: { fe: 8, cu: 4, ti: 2 }, r: 2.0, bench: true, one: true, desc: "un rover a sei ruote per girare Vesper in fretta: dentro l'ossigeno non cala, e chi dello sciame gli finisce davanti si fa male" },
     // the camps on the other planets: their own pieces, paid in crystals
     { id: "stilt", only: "nerea", name: "Palafitta", m: "b_stilt", cost: { cr: 6 }, r: 1.5, flat: true, deck: true, desc: "una casetta sui pali: ci sali e resti all'asciutto anche con l'alta marea, e lì la salute torna piano" },
@@ -249,8 +254,8 @@
   function buildMenu() {
     const bench = built.some((b) => b.d.id === "bench");
     const items = BLD.filter(canHere).map((d) => {
-      const c = costOf(d), lock = d.bench && !bench, who = d.crew && !crewSafe().includes(d.crew), twice = d.one && built.some((b) => b.d === d), can = !lock && !who && !twice && has(c);
-      return `<button type="button" class="upg" data-build="${d.id}" ${can ? "" : "disabled"}>${d.name.toUpperCase()}<span>${lock ? "serve il banco di lavoro" : who ? "prima salva " + CREW[d.crew].name + ", " + CREW[d.crew].role + " del Pellicano" : twice ? "l'hai già costruita" : (!Z.open && d.descC) || d.desc} · ${costStr(c)}</span></button>`;
+      const c = costOf(d), lock = d.bench && !bench, who = d.crew && !crewOk(d.crew), twice = d.one && built.some((b) => b.d === d), can = !lock && !who && !twice && has(c);
+      return `<button type="button" class="upg" data-build="${d.id}" ${can ? "" : "disabled"}>${d.name.toUpperCase()}<span>${lock ? "serve il banco di lavoro" : who ? (CREW[d.crew].fin ? `${CREW[d.crew].name}, ${CREW[d.crew].role}, arriva a Vesper alla fine della rotta` : "prima salva " + CREW[d.crew].name + ", " + CREW[d.crew].role + " del Pellicano") : twice ? "l'hai già costruita" : (!Z.open && d.descC) || d.desc} · ${costStr(c)}</span></button>`;
     }).join("");
     const inv = Z.open ? MIN.map((m) => `${m.name} <b>${OW.inv[m.id] || 0}</b>`).join(" · ") : `cristalli <b>◆ ${cur}</b>`;
     const near = nearestBuilt(4), upg = near && nextLv(near) ? near : null, uc = upg && lvCost(upg.d, upg.l + 1), upOk = upg && upg.l + 1 <= maxLv();
@@ -318,7 +323,7 @@
     else if (d.id !== "floor" && !d.flat && Math.hypot(P.x - x, P.z - z) < (d.r || 0.3) + 0.6) no("ti stai sopra");
     else if (d.vein && !veins.some((v) => v.hp > 0 && Math.hypot(v.x - x, v.z - z) < 4.5)) no("serve una vena qui accanto");
     else if (d.one && built.some((b) => b.d === d)) no("ne puoi costruire una sola");
-    else if (d.crew && !crewSafe().includes(d.crew)) no("prima salva " + CREW[d.crew].name);
+    else if (d.crew && !crewOk(d.crew)) no(CREW[d.crew].fin ? CREW[d.crew].name + " non è ancora a Vesper" : "prima salva " + CREW[d.crew].name);
     else if (d.id === "shop" && Math.hypot(x, z) > 16) no("l'officina va vicino alla navetta");
   }
   function updatePlacing() {
@@ -339,7 +344,9 @@
       else if (b && b.d.id === "bench") say("Banco di lavoro pronto: ora puoi costruire estrattori, serre, torrette (anche a gelo e laser), radar, teletrasporti, l'officina della navetta e il garage col rover.");
       if (b && b.d.id === "pen") say("Stalla pronta: i brucatori più vicini la troveranno da soli. Dagli un po' di tempo.");
       if (b && b.d.id === "batt") sayOnce("batt", "Batteria posata: di giorno si carica con l'energia che i pannelli non usano, di notte la restituisce.");
-      if (b && b.d.id === "bruno") { CRT.bruno.home = false; say("Bruno: «Un'officina tutta mia! Passa quando vuoi: ricicliamo quello che ti avanza, smontiamo senza buttare niente e ti sistemo blaster e tuta.»"); }
+      if (b && b.d.crew) CRT[b.d.crew].home = false; // the survivor moves next to their post
+      if (b && POST_SAY[b.d.id]) say(POST_SAY[b.d.id]);
+      if (b && b.d.id === "bruno") { say("Bruno: «Un'officina tutta mia! Passa quando vuoi: ricicliamo quello che ti avanza, smontiamo senza buttare niente e ti sistemo blaster e tuta.»"); }
       if (b && b.d.id === "garage") { parkRover(b); say(touchMode ? "Garage pronto, con il rover dentro! Avvicinati e tocca AZIONE per salire." : "Garage pronto, con il rover dentro! Avvicinati e premi E per salire."); }
       if (b && b.d.id === "shop") say(OW.done.some((q) => q >= 0 && q < 4) ? "Officina pronta: monto subito sulla navetta i pezzi che hai recuperato." : "Officina pronta: ogni pezzo che recuperi nelle missioni lo monto sulla navetta.");
       if (b && b.d.use && energy.make < energy.use + b.d.use) sayOnce("power", "Questa macchina ha bisogno di energia: costruisci pannelli solari o un generatore.");
@@ -393,7 +400,7 @@
         if (tgt) {
           b.yaw = b.yaw + angDiff(b.yaw, Math.atan2(tgt.x - b.x, tgt.z - b.z)) * Math.min(1, dt * 6);
           if (Math.random() < 0.5) { const sx = b.x + Math.sin(b.yaw) * 1.0, sz = b.z + Math.cos(b.yaw) * 1.0; emit(sx, y + 1.23, sz, (tgt.x - sx) * fr(0.8, 1.3), fr(-0.3, 0.6), (tgt.z - sz) * fr(0.8, 1.3), 0.9, 0.35, 0.75, 0.95, 1, 0.7, 1, 0); }
-          if (b.shot <= 0) { b.shot = 1.2; SPK[0] = tgt.x; SPK[1] = tgt.y + 0.6; SPK[2] = tgt.z; hurtEnemy(tgt, S.dmg * (1 + 0.1 * up.dmg), 0, 0, SPK); if (Math.hypot(b.x - P.x, b.z - P.z) < 40) noise(0.25, 0.012, 2400, 1.5, 0, "highpass"); }
+          if (b.shot <= 0) { b.shot = 1.2; SPK[0] = tgt.x; SPK[1] = tgt.y + 0.6; SPK[2] = tgt.z; hurtEnemy(tgt, S.dmg * (1 + 0.1 * up.dmg) * defK(), 0, 0, SPK); if (Math.hypot(b.x - P.x, b.z - P.z) < 40) noise(0.25, 0.012, 2400, 1.5, 0, "highpass"); }
           light(tgt.x, tgt.y + 1, tgt.z, 4, 0.4, 0.8, 1.2);
         } else b.yaw += dt * 0.3;
       }
@@ -404,7 +411,7 @@
           const want = Math.atan2(tgt.x - b.x, tgt.z - b.z); b.yaw = b.yaw + angDiff(b.yaw, want) * Math.min(1, dt * 5);
           if (Math.abs(angDiff(b.yaw, want)) < 0.12) {
             b.beam = [tgt.x, tgt.y + Math.min(1.2, tgt.T.h * 0.5), tgt.z]; b.shot -= dt;
-            if (b.shot <= 0) { b.shot = 0.1; hurtEnemy(tgt, S.dmg * (1 + 0.1 * up.dmg), 0, 0, null); }
+            if (b.shot <= 0) { b.shot = 0.1; hurtEnemy(tgt, S.dmg * (1 + 0.1 * up.dmg) * defK(), 0, 0, null); }
             if (Math.random() < 0.4) emit(b.beam[0], b.beam[1], b.beam[2], fr(-2, 2), fr(0.5, 2.5), fr(-2, 2), 0.3, 0.12, 1, 0.35, 0.3, 1, 1, 6);
             light(b.beam[0], b.beam[1], b.beam[2], 5, 1.6, 0.3, 0.3);
             if (Math.random() < 0.15 && Math.hypot(b.x - P.x, b.z - P.z) < 40) tone(fr(1500, 1700), 0.05, "sawtooth", 0.008);
@@ -416,7 +423,7 @@
         if (b.cd <= 0) for (const e of EN) {
           if (!e.on || e.dead || e.type === "fly" || e.type === "gmoth" || e.type === "ray" || e.type === "jelly" || e.type === "eel" || e.type === "worm" || e.type === "nest" || e.y - y > 0.8) continue;
           if (Math.hypot(e.x - b.x, e.z - b.z) > 1.1 + e.T.r * 0.5) continue;
-          b.cd = S.cd; SPK[0] = e.x; SPK[1] = y + 0.5; SPK[2] = e.z; hurtEnemy(e, S.dmg * (1 + 0.1 * up.dmg), 0, 0, SPK); slowEnemy(e, 0.05, 1.8);
+          b.cd = S.cd; SPK[0] = e.x; SPK[1] = y + 0.5; SPK[2] = e.z; hurtEnemy(e, S.dmg * (1 + 0.1 * up.dmg) * defK(), 0, 0, SPK); slowEnemy(e, 0.05, 1.8);
           burst(b.x, y + 0.4, b.z, 24, 4, 0.4, 0.25, [0.5, 1, 1], 1, 6); light(b.x, y + 1, b.z, 8, 0.6, 1.6, 1.8);
           if (Math.hypot(b.x - P.x, b.z - P.z) < 40) noise(0.3, 0.03, 1800, 2, 0, "bandpass");
           break;
@@ -430,7 +437,7 @@
           b.yaw = b.yaw + angDiff(b.yaw, Math.atan2(tgt.x - b.x, tgt.z - b.z)) * Math.min(1, dt * 8);
           if (b.shot <= 0 && Math.abs(angDiff(b.yaw, Math.atan2(tgt.x - b.x, tgt.z - b.z))) < 0.25) {
             b.shot = S.cd; b.tx = tgt.x; b.ty = tgt.y + 0.6; b.tz = tgt.z; b.flash = 0.07;
-            SPK[0] = tgt.x; SPK[1] = tgt.y + 0.6; SPK[2] = tgt.z; hurtEnemy(tgt, S.dmg * (1 + 0.1 * up.dmg), Math.sin(b.yaw) * 0.6, Math.cos(b.yaw) * 0.6, SPK);
+            SPK[0] = tgt.x; SPK[1] = tgt.y + 0.6; SPK[2] = tgt.z; hurtEnemy(tgt, S.dmg * (1 + 0.1 * up.dmg) * defK(), Math.sin(b.yaw) * 0.6, Math.cos(b.yaw) * 0.6, SPK);
             if (Math.hypot(b.x - P.x, b.z - P.z) < 40) tone(fr(700, 800), 0.05, "square", 0.015);
           }
         } else b.yaw += dt * 0.4;
@@ -444,7 +451,7 @@
       const nearShip = ROV.on || Math.hypot(P.x, P.z) < 11 || beacons.some((q) => q.on && Math.hypot(q.x - P.x, q.z - P.z) < 4);
       if (nearShip) P.o2 = Math.min(100, P.o2 + 30 * dt);
       if (Math.hypot(P.x, P.z) < 11 && baseN("shop")) P.hp = Math.min(maxHp(), P.hp + 4 * dt);
-      else P.o2 = Math.max(0, P.o2 - dt * 100 / (difficulty === "facile" ? 480 : difficulty === "difficile" ? 260 : 340) / (cmfTier() >= 2 ? 1.25 : 1) / (1 + bruV("bombole")));
+      else P.o2 = Math.max(0, P.o2 - dt * 100 / (difficulty === "facile" ? 480 : difficulty === "difficile" ? 260 : 340) / (cmfTier() >= 2 ? 1.25 : 1) / (1 + bruV("bombole") + mealV("tisana")));
       if (P.o2 < 25 && P.o2 > 0) sayOnce("o2low", "Ossigeno basso! Torna alla navetta, a un faro acceso o a una serra.");
       if (P.o2 <= 0) { hurtPlayerDot(5 * dt); sayOnce("o2out", "Ossigeno finito: la tuta va in riserva e ti fa male. Corri a ricaricarlo!"); }
     }
@@ -452,13 +459,14 @@
     const machines = built.filter((b) => b.d.id !== "floor" && !b.d.deco && b.d.id !== "wall").length;
     if (machines >= 3 && Math.hypot(P.x, P.z) < 80) {
       raidT -= dt;
+      if (raidT <= RAID_WARN && raidA === null && baseN("cmd")) raidWarn();
       if (raidT <= 0) {
-        raidT = rr(160, 230);
+        raidT = rr(160, 230); const a0 = raidA; raidA = null;
         for (let t = 0; t < 40; t++) {
-          const a = R() * TAU, x = Math.cos(a) * 34, z = Math.sin(a) * 34; if (walkAt(x, z) < 3) continue;
+          const a = t === 0 && a0 !== null ? a0 : R() * TAU, x = Math.cos(a) * 34, z = Math.sin(a) * 34; if (walkAt(x, z) < 3) continue;
           const id = "raid" + Math.floor(clock), e = era(), g = { id, x, z, t: { swarm: 4 + e, spit: 1 + (e >> 1), armor: (machines >= 8 ? 1 : 0) + Math.max(0, e - 1) } };
           groups[id] = { def: g, active: false, alive: 0, cleared: false }; activateGroup(id);
-          say("Lo sciame attacca la base! Arriva da " + dirName(x, z) + ".", true);
+          say("Lo sciame attacca la base! Arriva da " + dirName(x, z) + ".", true); if (a0 !== null) MAP.pin = null;
           break;
         }
       }
@@ -614,7 +622,7 @@
     }
     for (const a of ANI) {
       if (a.pen !== b || Math.hypot(a.x - b.x, a.z - b.z) > 9) continue;
-      a.pt -= dt; if (a.pt > 0) continue; a.pt = 60;
+      a.pt -= dt; if (a.pt > 0) continue; a.pt = baseN("lab") ? 30 : 60; // with Irene's lab they dig twice as often
       const m = MIN[MI[["fe", "cu", "qz", "ic"][(Math.random() * 4) | 0]]];
       if ((OW.inv[m.id] || 0) < cap()) { OW.inv[m.id] = (OW.inv[m.id] || 0) + 1; if (Math.hypot(a.x - P.x, a.z - P.z) < 30) popup(a.x, a.y + 2.2, a.z, "+1 " + m.name); }
     }
