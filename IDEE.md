@@ -18,7 +18,6 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - **La Banda dei Barattoli**: pentole, cucchiai e barattoli di cucina. Si batte dove si vuole, ogni oggetto ha il suo suono, e un orsetto ripete a modo suo quello che ha sentito.
 
 ### ❓ Quiz
-- **Vero, Falso o Quasi**: affermazioni strane su animali, corpo umano e invenzioni. La terza risposta, «quasi», chiede di trovare la parola sbagliata.
 - **Il Giro dei Piatti**: dal disegno e dagli ingredienti indovini la regione di un piatto tradizionale, e la cartina si apparecchia.
 - **Chi Canta all'Alba?**: un bosco dipinto e gli uccelli che si svegliano uno alla volta. Ascolti il canto, scegli fra le sagome sui rami, e a poco a poco li riconosci tutti insieme.
 - **A Che Cosa Serviva?**: oggetti di cent'anni fa, dal ferro a brace al macinino. Scegli l'uso, e se sbagli il nonno prova a usarli come hai detto tu.
@@ -244,3 +243,4 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - *L'Arena d'Estate* (Storie, Simulazione, l'ultima stagione di un cinema all'aperto nel 1988: scegli il film, decidi chi siede accanto a chi e scopri chi si parla; dodici sere con 17 legami e 12 chiusure, settimane sempre diverse col record e 32 serate preparate)
 - *A Occhio e Croce* (Quiz e Impara giocando, alla fiera delle stime vince chi ci va più vicino: 256 cose da pesare, misurare e contare, sette strumenti, sfida a due, 36 prove)
 - *La Pensione Miramare* (Storie e Simulazione, il portiere di notte di una pensione sul mare nel 1971: dai le chiavi, e suoni, odori e luci passano da una stanza all'altra; stagione di 12 notti con 10 chiusure, settimane col record e 32 notti preparate)
+- *Vero, Falso o Quasi* (Quiz e Impara giocando, i cartellini di un piccolo museo delle meraviglie da controllare: tutto vero, falso, o quasi, con una parola sola da staccare e cambiare)

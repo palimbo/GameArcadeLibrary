@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "veroquasi-best-": [   // vero-falso-o-quasi
+      { id: "non-ci-casco-piu", name: "Non ci casco più", desc: "in una visita, controlla bene una meraviglia che la volta prima avevi sbagliato" },
+      { id: "parola-di-troppo", name: "La parola di troppo", desc: "finisci una visita con almeno tre quasi e stacca sempre la tessera giusta" },
+      { id: "a-mani-vuote", name: "A mani vuote", desc: "finisci una visita a Normale o Difficile senza lente e senza custode, con almeno nove risposte giuste" },
+    ],
     "leccacono-best-": [   // lecca-prima-che-coli
       { id: "ottavio", name: "Buon appetito, Ottavio", desc: "fai cadere una pallina in testa al bassotto" },
       { id: "tripla", name: "Tre in una", desc: "prendi una goccia tripla nell'ultimo mezzo secondo" },

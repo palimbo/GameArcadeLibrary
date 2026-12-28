@@ -1045,6 +1045,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Quanto dura davvero una stagione? E una settimana di turno?
 - [ ] I suoni e la musica piacciono?
 
+## Gioco nuovo: Vero, Falso o Quasi
+
+- [ ] Al dito, la tessera giusta si stacca al primo colpo o se ne prende un'altra per sbaglio?
+- [ ] La regola «nessuna, una o due tessere sbagliate» si capisce dalla guida?
+- [ ] Su uno schermo piccolo si leggono bene le tessere e la spiegazione?
+- [ ] C'è qualche cartellino che sembra ingiusto o su cui avresti da ridire?
+- [ ] La sfida a due diverte, passandosi il telefono?
+- [ ] Suoni: il timbro, la tessera staccata e la teca che si apre sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
