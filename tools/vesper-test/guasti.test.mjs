@@ -15,8 +15,12 @@ test("guasti: in un'incursione lo sciame va contro le macchine più vicine di te
     V.evSet({ next: 1e9 }); V.day(0.3);
     V.build('solar', 26, 4); V.build('gen', 26, -2); V.build('store', 30, 1); V.build('refin', 22, 8);
     V.place(-40, 0, 0); V.sim(0.2);
-    V.raidNow(); const out = [];
-    for (let i = 0; i < 90; i++) { V.give({ hp: 999 }); V.sim(1); const m = V.machines(); if (m.some((q) => q.broken)) break; }
+    V.raidNow(); V.sim(0.1);
+    // the raid comes from a random side: you stand beyond the machines, on the far side from the swarm, so they are closer
+    for (let i = 0; i < 90; i++) {
+      const en = V.enemies(); if (en.length) { let cx = 0, cz = 0; for (const e of en) { cx += e.x; cz += e.z; } cx /= en.length; cz /= en.length; const dx = 26 - cx, dz = 2 - cz, l = Math.hypot(dx, dz) || 1; V.place(26 + dx / l * 30, 2 + dz / l * 30, 0); }
+      V.give({ hp: 999 }); V.sim(1); if (V.machines().some((q) => q.broken)) break;
+    }
     return { m: V.machines(), msg: V.msg(), enemies: V.enemies().length };
   });
   const hit = r.m.filter((q) => q.hp < 100);
