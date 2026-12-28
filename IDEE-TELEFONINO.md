@@ -1,22 +1,24 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venti giochi per la scheda Telefonino, sedici già fatti e quattro da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venti giochi per la scheda Telefonino, diciassette già fatti e tre da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo* e *Il Gatto in Grembo*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo* e *Lecca Prima che Coli*.
 
 ## Le cinque idee nuove
 
-*Il Gatto in Grembo* è già un gioco della raccolta. Le altre quattro non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
+*Lecca Prima che Coli* e *Il Gatto in Grembo* sono già giochi della raccolta. Le altre tre non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-4.jpg)
 
-- **Lecca Prima che Coli**: Giri il cono e lecchi le gocce prima che arrivino alla mano, senza far cadere la torre di palline.
+- ✅ **Lecca Prima che Coli** ([fatto](games/lecca-prima-che-coli/)): Giri il cono e lecchi le gocce prima che arrivino alla mano, senza far cadere la torre di palline.
 - **L'Idrante Imbizzarrito**: Agguanti una manichetta impazzita, miri il getto e la molli prima che ti scappi di mano.
 - **Tutti a Letto al Grand Hotel**: Dai una scrollata al tappeto del corridoio e l'onda fa volare ogni ospite addormentato nel suo letto.
 - **Doccia Scozzese**: Giri la manopola della doccia sapendo che l'acqua calda arriverà soltanto fra due secondi.
 - ✅ **Il Gatto in Grembo** ([fatto](games/il-gatto-in-grembo/)): Hai il gatto che dorme sulle ginocchia: allunghi un braccio lunghissimo e prendi tutto senza svegliarlo.
 
 ## Lecca Prima che Coli
+
+**✅ È diventato un gioco:** [games/lecca-prima-che-coli](games/lecca-prima-che-coli/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Riflessi e gestione lampo: un gelato gigante che si scioglie da tutte le parti · **id**: `lecca-prima-che-coli` · **prefisso**: `leccacono` · **modelli**: [modelli-3d/lecca-prima-che-coli](modelli-3d/lecca-prima-che-coli/)
 
@@ -28,58 +30,58 @@ Ferragosto, quaranta gradi, tre palline in bilico su un cono solo. Le gocce scen
 Nella raccolta «Corsa al Gelato» è una battaglia di cibo in piazza e il cono è solo il traguardo. «Piatti Roteanti» fa correre da un palo all'altro, ma lì l'intervento non rovina niente: qui ogni leccata sposta il peso. «Torta a Piani» e «Palazzo in Bilico» impilano dall'alto, «Il Topiario» toglie materia per copiare una sagoma. Fra le idee, «Goccioloni» è un gioco di ritmo con le perdite del soffitto. Nessun gioco ha un oggetto da girare e consumare mentre si scioglie.
 
 ### Come si gioca (verticale, un pollice)
-Il cono sta nei due terzi alti. La mano che lo regge è a tre quarti dello schermo e il pollice lavora sotto, sulla ringhiera: non copre mai una goccia. Il gesto può partire da qualunque punto; dopo 16 punti di movimento il gioco guarda solo se va più di lato o più in su, e resta su quella scelta finché il dito si alza.
-- **Girare**: scorri a destra o a sinistra. Il cono ha 8 spicchi e gira di uno ogni 60 punti di dito; quando lasci si ferma sullo spicchio più vicino. Anche uno scorrimento corto gira almeno di uno spicchio.
-- **Leccare**: scorri verso l'alto, corto o lungo è uguale. La lingua sale lungo lo spicchio davanti e raccoglie tutte le gocce che ci sono sopra.
-- **Vedere dietro**: in alto un anellino mostra il cono visto da sopra, con gli 8 spicchi, le gocce e il lato al sole. Una goccia nascosta ormai vicina alla mano fa tremare il bordo del cono dalla sua parte.
+Il cono sta nei due terzi alti. La mano che lo regge è a tre quarti dello schermo e il pollice lavora sotto, sulla ringhiera: non copre mai una goccia. Il gesto può partire da qualunque punto; dopo 13 punti di movimento il gioco guarda solo se va più di lato o più in su. Per cambiare gesto non serve alzare il dito: basta una svolta netta.
+- **Girare**: scorri a destra o a sinistra. Il cono ha 8 spicchi e gira di uno ogni 56 punti di dito; quando lasci si ferma sullo spicchio più vicino. Anche uno scorrimento corto gira almeno di uno spicchio.
+- **Leccare**: scorri verso l'alto, corto o lungo è uguale. La lingua sale lungo lo spicchio davanti e raccoglie tutte le gocce che ci sono sopra; vicino alla mano, dove il cono è stretto, prende anche quelle degli spicchi accanto.
+- **Vedere dietro**: in alto un anellino mostra il cono visto da sopra, con gli 8 spicchi, le gocce, il lato al sole e un pallino che dice da che parte pende la torre. Una goccia nascosta ormai vicina alla mano fa tremare il cono e mostra una freccia arancio dalla sua parte, 1,8 secondi prima. Nella lezione la freccia c'è da subito.
 - **In orizzontale** il cono sta al centro a sinistra, a tutta altezza e con la mano tagliata dal bordo; il pollice lavora a destra. Le gocce ci mettono gli stessi secondi, il lungomare resta una striscia dietro.
-- **Tastiera**: frecce sinistra e destra girano, freccia su lecca.
+- **Tastiera**: frecce sinistra e destra girano di uno spicchio, freccia su (o Spazio) lecca.
 
 ### Le tre regole che contano
-- **Il sole sta sempre in alto a destra.** I tre spicchi rivolti al sole colano il doppio degli altri. Girando il cono si decide quale lato si scioglie.
-- **La torre pende.** Ogni leccata toglie gelato da un lato e sposta la torre di 8 verso il lato opposto; a 60 la pallina in cima cade. Non c'è una barra: l'inclinazione disegnata è proprio quel numero, e da 40 in poi Ottavio si mette sotto a bocca aperta, dal lato giusto. Finita una pallina, l'inclinazione si dimezza.
+- **Il sole sta sempre in alto a destra.** I tre spicchi rivolti al sole colano il doppio degli altri al Lungomare e al Luna park; negli altri posti cambia. Girando il cono si decide quale lato si scioglie.
+- **La torre pende.** Ogni leccata toglie gelato da un lato e sposta la torre di 10 verso il lato opposto; a 60 la pallina in cima cade. Non c'è una barra: l'inclinazione disegnata è proprio quel numero, e da due terzi della soglia (40 a Normale) in poi Ottavio si mette sotto a bocca aperta, dal lato giusto. Finita una pallina, l'inclinazione si dimezza.
 - **Il freddo.** Una leccata senza gocce serve a raddrizzare la torre, ma vale 25 di freddo su 100, che cala di 8 al secondo. A 100 il cervello si congela e la lingua resta ferma per 1,5 secondi. La faccia riflessa negli occhiali del sole passa da rosa a blu. Così leccare a raffica non rende.
 
-Le gocce rallentano per 0,8 secondi sull'orlo della cialda: se intanto ne arriva un'altra sullo stesso spicchio si uniscono, valgono di più e corrono il 35% più svelte.
+Le gocce rallentano per 0,8 secondi sull'orlo della cialda: se intanto ne arriva un'altra sullo stesso spicchio si uniscono, fino a tre, valgono di più, corrono il 35% più svelte e sulla mano fanno due macchie. Spesso una seconda goccia segue la prima dallo stesso punto, proprio in tempo per unirsi.
 
 ### I gusti
 Ogni gusto si comporta sempre nello stesso modo; i numeri sono i secondi dalla pallina alla mano.
 - **Limone**: 3,2, il più svelto.
-- **Crema**: 5, lenta, ma ogni leccata sposta la torre di 11.
+- **Crema**: 5, lenta, ma ogni leccata sposta la torre di 13.
 - **Pistacchio**: 4, il gusto normale.
 - **Stracciatella**: 4, con scaglie che valgono 15 punti.
-- **Fragola**: 4, cola a coppie sullo stesso spicchio.
+- **Fragola**: 4, cola quasi sempre a coppie sullo stesso spicchio.
 - **Granita di menta**: 4,5, dà freddo doppio.
 
 ### Ciclo di una partita (circa 2 minuti)
-Tre coni, uno per tappa del lungomare: chiosco, cabine, molo. Ogni cono ha 3 palline da 12 leccate, cioè 35-40 secondi. Finite le palline si dà il morso alla cialda e il cono dopo entra mentre si mastica, in un secondo.
+Tre coni nello stesso posto. A Normale ogni cono ha 3 palline da 20 bocconi, cioè 35-40 secondi: consuma un boccone ogni leccata e anche ogni goccia che cola. Finite le palline si dà il morso alla cialda, che si porta via anche le gocce rimaste, e il cono dopo entra mentre si mastica, in un secondo. Coi bot una partita intera dura circa 150 secondi a Facile, 110 a Normale e 95 a Difficile.
 
-Le gocce nascono ogni 1,4 secondi all'inizio e ogni 0,9 alla fine del terzo cono, con una discesa regolare. Una **nuvola** toglie il sole per 4 secondi, una **vespa** si posa su uno spicchio per 3 secondi (ronza a vista per un secondo prima): leccarla gonfia la lingua per 1,5 secondi, girare il cono di due spicchi la manda via. Gusti, nuvole e vespe cambiano a ogni partita.
+Le gocce nascono ogni 1,1 secondi all'inizio e ogni 0,7 alla fine del terzo cono, con una discesa regolare, e mai dove una mano umana non farebbe in tempo ad arrivare. Una **nuvola** toglie il sole per 4 secondi, una **vespa** si posa su uno spicchio per 3 secondi (ronza a vista per un secondo e mezzo prima): leccarla gonfia la lingua per 1,5 secondi, girare il cono di due spicchi la manda via. Gusti, nuvole e vespe cambiano a ogni partita.
 
-Ogni goccia sulla mano è una **macchia**, una pallina caduta ne vale due. Alla sesta macchia la mano è così appiccicosa che il cono resta incollato e il gabbiano se lo porta via: fine.
+Ogni goccia sulla mano è una **macchia**; una goccia doppia o tripla e una pallina caduta ne valgono due. Alla sesta macchia la mano è così appiccicosa che il cono resta incollato e il gabbiano se lo porta via: fine.
 
 ### Punteggio
-- Goccia leccata: 20 punti. Goccia doppia 60, tripla 120.
-- **All'ultimo**: goccia presa nell'ultimo mezzo secondo, +25.
-- **Giro pulito**: 10 gocce di fila senza macchie, +100; ogni altro giro pulito di fila vale 50 in più.
-- Pallina finita: 100. Cono finito: 250.
-- Cono finito con la torre sempre sotto 40: +150. Cono senza macchie: +200.
-- Pallina caduta: niente punti per le leccate che restavano; Ottavio dà una stellina di consolazione da 10.
-- Una partita discreta a Normale dovrebbe valere 3.500-4.500 punti, da confermare con il bot.
+- Goccia leccata: 20 punti. Goccia doppia 80, tripla 180. Scaglia +15.
+- **All'ultimo**: goccia presa nell'ultimo mezzo secondo, +15.
+- **Giro pulito**: 15 gocce di fila senza macchie, +100; ogni altro giro pulito di fila vale 50 in più, fino a 250.
+- Pallina finita: 100. Cono finito: 250. Gocce prese col morso finale: 20 l'una.
+- Cono finito con la torre mai in allarme e senza cadute: +150. Cono senza macchie: +200.
+- Pallina caduta: niente premio della pallina; Ottavio dà 10 punti di consolazione.
+- Una partita discreta a Normale vale circa 5.000-7.500 punti, misurati con il bot; chi lecca senza girare o a caso resta sotto i 1.100. Trofei a 4.000, 6.800 e 7.800.
 - Record in `leccacono-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: gocce ogni 1,8-1,3 secondi e più lente del 20%, torre che cade a 80, niente vespe, 8 macchie.
+- **Facile**: gocce ogni 1,8-1,3 secondi e più lente del 20%, palline da 17 bocconi, torre che cade a 80, niente vespe, 8 macchie.
 - **Normale**: i valori scritti sopra, 6 macchie.
-- **Difficile**: gocce ogni 1,1-0,7 secondi, torre che cade a 50, coni da 4 palline più piccole (9 leccate l'una), vespe a coppie, 4 macchie.
+- **Difficile**: gocce ogni 0,9-0,5 secondi, torre che cade a 50, coni da 4 palline più piccole (16 bocconi l'una), vespe a coppie, 4 macchie.
 
 ### Progressione e imprese
-Le palline finite in totale aprono quattro posti: Lungomare, Luna park (il sole passa da destra a sinistra a metà cono), Rifugio in montagna (poco sole, ma il vento spinge piano la torre) e Festa di notte, dove a sciogliere è il faro della pista. Si raccolgono ombrellini di carta, solo estetici.
+Le palline finite in totale aprono quattro posti: Lungomare, Luna park (9 palline: il sole passa da destra a sinistra a metà cono), Rifugio in montagna (24: sole più debole, ma il vento spinge piano la torre, senza mai farla cadere da solo) e Festa di notte (45: a sciogliere è il faro della pista, solo due spicchi ma il triplo). I punti sono uguali in tutti. C'è anche il cono del giorno, con posto, gusti, nuvole e vespe uguali per tutti. Si raccolgono quattro ombrellini di carta per Ottavio (4, 15, 32 e 60 palline), solo estetici.
 
-Imprese possibili: «Mano da pianista» (tre coni senza macchie), «Tre in una» (una goccia tripla presa all'ultimo), «Dritta come un fuso» (un cono senza mai superare 25 di inclinazione), «Buon appetito, Ottavio» (la prima pallina in testa al bassotto), «Cervello d'acciaio» (una partita senza mai congelarsi).
+Imprese del gioco: «Buon appetito, Ottavio» (una pallina in testa al bassotto), «Tre in una» (una goccia tripla presa nell'ultimo mezzo secondo), «Mano da pianista» (tre coni senza una macchia). Rimaste fuori: «Dritta come un fuso» (un cono senza mai superare 25 di inclinazione), «Cervello d'acciaio» (una partita senza mai congelarsi).
 
 ### Perché diverte
-Si capisce senza una parola e mette subito fretta. Poi arriva il dubbio: la goccia più urgente è dal lato già scavato, e leccarla storta la torre. Aspettare che due gocce si uniscano rende il triplo, ma poi corrono. Chi gira sempre nello stesso verso resta in piedi ma guadagna poco, chi ammassa le gocce al sole rischia e fa punti. A volume spento bastano gocce, inclinazione e bassotto.
+Si capisce senza una parola e mette subito fretta. Poi arriva il dubbio: la goccia più urgente è dal lato già scavato, e leccarla storta la torre. Aspettare che due gocce si uniscano rende il doppio che prenderle una alla volta, ma poi corrono e sporcano di più. Chi gira sempre nello stesso verso senza guardare non arriva in fondo. A volume spento bastano gocce, inclinazione e bassotto.
 
 ### Direzione artistica 3D low-poly
 Cono enorme in primo piano, largo metà schermo, davanti a un mare liscio e chiaro: tutto lo sfondo sta sotto il 30% di contrasto. Luce forte da destra in alto, ombre color lavanda. Il cono è un solo sprite per rotazione; le palline sono sfere irregolari sovrapposte e l'inclinazione la fa il canvas spostandole. Scavi, colature e gocce sono disegnati nel canvas sopra gli sprite, con un lucido bianco. La lingua è un nastro del canvas con la sola punta renderizzata.

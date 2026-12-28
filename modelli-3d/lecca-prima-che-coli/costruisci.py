@@ -53,7 +53,7 @@ COL = {
     "caramello": "#A85B2E", "orecchie": "#7A3D1E", "lavanda": "#A79AD6", "inchiostro": "#34304A",
     "allarme": "#FF8A3D", "pelle": "#F0B48A", "pelle_scura": "#D99A6C", "unghia": "#FFDCC4",   # più chiara: resa dalla luce torna #D99A6C
     "sole": "#FFD84A", "raggi": "#FFB938", "nuvola": "#FFFDF8", "vespa": "#FFC21A",
-    "turchese": "#2FB8B5", "lente": "#3F78E0", "notte": "#2E3F8F", "bianco": "#FFFFFF",
+    "turchese": "#2FB8B5", "becco": "#F6C044", "lente": "#3F78E0", "notte": "#2E3F8F", "bianco": "#FFFFFF",
     "legno": "#C08A5A", "sabbia": "#FFE9C4", "ghiaccio": "#CDEBFF",
 }
 
@@ -834,13 +834,13 @@ def ottavio(posa="seduto"):
 # VESPA, GABBIANO, GELATAIO
 # ---------------------------------------------------------------------------
 def vespa(posa="ali-su"):
-    """Vespa tonda larga 0,35 con gli occhiali da sole (guarda verso +x)."""
+    """Vespa larga 0,35, col vitino e l'addome appuntito, con gli occhiali da sole (guarda verso +x)."""
     c = Costruttore()
     g, n = mat("vespa", 0.45), mat("inchiostro", 0.4)
-    v, f = tornio([(-0.21, 0), (-0.17, 0.075), (-0.11, 0.135), (-0.05, 0.168), (0.02, 0.172), (0.08, 0.145), (0.12, 0.09), (0.13, 0)], 12)
-    fasce = [n, n, g, n, g, g, g]
-    c.agg((v, f), [fasce[min(i // 12, 6)] for i in range(len(f))], T((0, 0, 0.20)) @ Ry(90))
-    c.agg(tubo([(-0.20, 0, 0.19), (-0.27, 0, 0.17)], [0.022, 0.006], 5), n)
+    v, f = tornio([(-0.30, 0), (-0.235, 0.050), (-0.165, 0.092), (-0.095, 0.105), (-0.035, 0.078), (0.005, 0.038), (0.055, 0.092), (0.11, 0.088), (0.14, 0)], 12)
+    fasce = [n, n, g, n, g, g, g, g]        # addome appuntito a righe, vitino e torace: una vespa, non un'ape
+    c.agg((v, f), [fasce[min(i // 12, 7)] for i in range(len(f))], T((0, 0, 0.20)) @ Ry(90))
+    c.agg(tubo([(-0.29, 0, 0.198), (-0.35, 0, 0.18)], [0.018, 0.005], 5), n)
     H = T((0.17, 0, 0.235))
     c.agg(ico(2, 0.105), g, H)
     for s in (-1, 1):
@@ -852,11 +852,11 @@ def vespa(posa="ali-su"):
         su = 58 if posa == "ali-su" else -4
         for x, l, w in ((0.02, 0.32, 0.075), (-0.07, 0.22, 0.055)):
             d = Vector((-0.35, s * math.cos(rad(su)), math.sin(rad(su)))).normalized()
-            o = Vector((x, s * 0.06, 0.345))
+            o = Vector((x + 0.045, s * 0.045, 0.278))
             nn = d.cross(Vector((1, 0, 0)))
             c.agg(nastro([o, o + d * l * 0.45, o + d * l * 0.8, o + d * l], [w * 0.35, w * 0.9, w, w * 0.45], [0.008] * 4, norm=nn), mat("#EAF6FF", 0.2, 0.25))
-        for x in (-0.05, 0.03, 0.10):
-            c.agg(tubo([(x, s * 0.08, 0.10), (x + 0.02, s * 0.12, 0.03)], [0.011, 0.009], 4), n)
+        for x in (0.02, 0.06, 0.10):
+            c.agg(tubo([(x, s * 0.05, 0.135), (x * 1.6 - 0.05, s * 0.115, 0.03)], [0.011, 0.009], 4), n)
     c.agg(anello(0.014, 0.005, 8, 4), n, H @ T((0.105, 0, 0.025)) @ Ry(90))
     c.agg(tubo([(0.262, -0.035, 0.185), (0.272, 0, 0.172), (0.262, 0.035, 0.185)], [0.007] * 3, 4), n)
     return c
@@ -876,8 +876,8 @@ def gabbiano(posa="appostato"):
     hx, hz = (0.33, 0.56) if vola else (0.24, 0.71)
     c.agg(tubo([(0.16, 0, 0.47), (hx - 0.03, 0, hz - 0.04)], [0.12, 0.095], 8), b)
     c.agg(ico(2, 0.118), b, T((hx, 0, hz)))
-    c.agg(tubo([(hx + 0.08, 0, hz - 0.005), (hx + 0.19, 0, hz - 0.01), (hx + 0.245, 0, hz - 0.045)], [0.046, 0.036, 0.014], 6), mat("allarme", 0.4))
-    c.agg(tubo([(hx + 0.08, 0, hz - 0.045), (hx + 0.18, 0, hz - 0.075 if posa == "col-cono" else hz - 0.05)], [0.032, 0.016], 6), mat("#E8702A", 0.4))
+    c.agg(tubo([(hx + 0.08, 0, hz - 0.005), (hx + 0.19, 0, hz - 0.01), (hx + 0.245, 0, hz - 0.045)], [0.046, 0.036, 0.014], 6), mat("becco", 0.4))
+    c.agg(tubo([(hx + 0.08, 0, hz - 0.045), (hx + 0.18, 0, hz - 0.075 if posa == "col-cono" else hz - 0.05)], [0.032, 0.016], 6), mat("#D9962E", 0.4))
     for s in (-1, 1):
         c.agg(ico(2, 0.032), mat("bianco", 0.3), T((hx + 0.055, s * 0.088, hz + 0.035)))
         c.agg(ico(1, 0.02), n, T((hx + 0.072, s * 0.108, hz + 0.036)))
@@ -894,12 +894,12 @@ def gabbiano(posa="appostato"):
         c.agg((v, f), [n if 16 <= i < 24 or i == 25 else gr for i in range(len(f))])
         # zampe
         if vola:
-            c.agg(tubo([(-0.08, s * 0.06, 0.32), (-0.20, s * 0.06, 0.29), (-0.30, s * 0.06, 0.29)], [0.016, 0.014, 0.014], 5), mat("allarme", 0.4))
+            c.agg(tubo([(-0.08, s * 0.06, 0.32), (-0.20, s * 0.06, 0.29), (-0.30, s * 0.06, 0.29)], [0.016, 0.014, 0.014], 5), mat("becco", 0.4))
             M = T((-0.33, s * 0.06, 0.29)) @ Ry(-20)
         else:
-            c.agg(tubo([(0.02, s * 0.06, 0.30), (0.01, s * 0.07, 0.15), (0.02, s * 0.07, 0.03)], [0.016, 0.014, 0.014], 5), mat("allarme", 0.4))
+            c.agg(tubo([(0.02, s * 0.06, 0.30), (0.01, s * 0.07, 0.15), (0.02, s * 0.07, 0.03)], [0.016, 0.014, 0.014], 5), mat("becco", 0.4))
             M = T((0.05, s * 0.07, 0.012))
-        c.agg(da_scala(cilindro(3, 0.075, h=0.022), (1, 0.8, 1)), mat("allarme", 0.4), M @ Rz(180))
+        c.agg(da_scala(cilindro(3, 0.075, h=0.022), (1, 0.8, 1)), mat("becco", 0.4), M @ Rz(180))
     # il cono rubato, nel becco
     M = T((hx + 0.27, 0, hz - 0.165)) @ Ry(14) if posa == "col-cono" else T((0.05, 0, 0.42)) @ NULLA
     v, f = tornio([(-0.42, 0), (-0.41, 0.022), (0.0, 0.115), (0.0, 0)], 8)

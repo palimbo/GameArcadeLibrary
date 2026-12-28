@@ -999,6 +999,33 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Le melodie dei film e i suoni del cortile piacciono, o dopo un po' stancano?
 - [ ] La settimana a Facile è abbastanza semplice e a Difficile abbastanza impegnativa?
 
+## Gioco nuovo: Lecca Prima che Coli
+
+- [ ] Strisciare di lato gira e strisciare in su lecca, sempre? Quante volte col pollice vero il gioco capisce l'uno per l'altro, soprattutto tenendo il telefono con una mano sola?
+- [ ] Girare e poi leccare senza mai alzare il dito riesce sempre? Capita che parta una leccata non voluta alla fine di un giro lungo?
+- [ ] Uno spicchio ogni 56 punti di dito è la misura giusta? Riesci a girare di uno solo quando vuoi, e di quattro in un colpo?
+- [ ] Il cerchio in alto si capisce da solo? Riesci a guardarlo mentre segui le gocce davanti, o te lo scordi?
+- [ ] La freccia arancio per le gocce dietro arriva in tempo? Si capisce da che parte girare?
+- [ ] Si capisce che la torre pende e da che parte leccare per raddrizzarla? Ottavio che si sposta a bocca aperta si nota?
+- [ ] Le gocce arancioni con il punto esclamativo si vedono bene su tutti i gusti e in tutti e quattro i posti, anche alla Festa di notte?
+- [ ] Le leccate a vuoto che gelano la lingua sembrano giuste o una punizione? La faccia negli occhiali del sole la guarda qualcuno?
+- [ ] Viene voglia di aspettare che le gocce si uniscano, o si prende sempre la prima che capita?
+- [ ] La vespa si riconosce in tempo? Si capisce che bisogna girare di due spicchi e non leccarla?
+- [ ] Quando arriva una macchia si capisce perché? Il cartello si legge in tempo?
+- [ ] La lezione (quattro passi) basta? Quella a metà velocità aiuta? È troppo lunga?
+- [ ] Quanti coni finisci? (coi bot chi è medio li finisce tutti e tre quasi sempre a Facile e a Normale, ma solo una volta su cinque a Difficile, contro nove su dieci per chi è bravo) Difficile è una sfida o una cattiveria?
+- [ ] Facile è troppo lento, e la partita di due minuti e mezzo troppo lunga?
+- [ ] I trofei (4.000 / 6.800 / 7.800) sono giusti? Vengono dai bot, non da persone
+- [ ] *Tre in una* si riesce a cercare apposta? *Mano da pianista* è troppo facile a Facile? *Buon appetito, Ottavio* fa ridere?
+- [ ] Le 45 palline per aprire la Festa di notte sono poche o troppe?
+- [ ] Nel Luna park si nota che il sole cambia lato? E nel Rifugio il vento si sente senza dare fastidio?
+- [ ] Il gioco resta fluido anche su un telefono non recente? La nitidezza che cala da sola si nota? (con il processore rallentato quattro volte andava fra 24 e 42 fotogrammi al secondo, il minimo alla Festa di notte a Difficile)
+- [ ] Su iPhone, con Safari, strisciare vicino al bordo fa tornare indietro la pagina, e strisciare in su dal basso chiude il browser? E girando il telefono a metà di un gesto?
+- [ ] In orizzontale su un telefono basso il cono e il cerchio in alto si leggono bene, e il pollice destro non copre Ottavio o i punti?
+- [ ] La vibrazione a ogni goccia presa e a ogni macchia aiuta o è troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Leccate, vespa, gabbiano e applauso sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
+
 ## Gioco nuovo: A Occhio e Croce
 
 - [ ] La prima stima si capisce da sola, con le due mosse di guida?

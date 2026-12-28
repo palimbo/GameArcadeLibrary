@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "leccacono-best-": [   // lecca-prima-che-coli
+      { id: "ottavio", name: "Buon appetito, Ottavio", desc: "fai cadere una pallina in testa al bassotto" },
+      { id: "tripla", name: "Tre in una", desc: "prendi una goccia tripla nell'ultimo mezzo secondo" },
+      { id: "pianista", name: "Mano da pianista", desc: "finisci tre coni senza una macchia" },
+    ],
     "miramare-best-": [   // la-pensione-miramare
       { id: "finestra-delle-tre", name: "La finestra delle tre", desc: "nella Stagione porta fino in fondo la storia della lampada accesa e del treno di notte" },
       { id: "notte-perfetta", name: "Notte perfetta", desc: "in una settimana a Normale o Difficile, chiudi una notte con almeno tre incontri e tutti gli ospiti sereni" },
