@@ -7,7 +7,7 @@
   const CREW = {
     mira: { name: "Mira", full: "Mira Solari", role: "il medico", tint: [0.72, 1.15, 0.78], near: ["green", "bed"], off: [5, 6],
       talk: ["Mira: «Prima del viaggio facevo il medico in una stazione su Titano. Lì almeno lo sciame non c'era.»", "Mira: «Le piante della serra mi ricordano casa. Annaffiale, ogni tanto. Anzi, lo faccio io.»", "Mira: «Ogni sera conto le stelle che vedo da qui. Una di quelle è la scialuppa, me lo sento.»"] },
-    bruno: { name: "Bruno", full: "Bruno Ferri", role: "l'ingegnere", tint: [1.3, 0.86, 0.5], near: ["shop", "bench", "gen"], off: [-6, 5],
+    bruno: { name: "Bruno", full: "Bruno Ferri", role: "l'ingegnere", tint: [1.3, 0.86, 0.5], near: ["bruno", "shop", "bench", "gen"], off: [-6, 5],
       talk: ["Bruno: «Il Pellicano era una vecchia carretta, ma la volevo bene. L'ho rattoppata così tante volte…»", "Bruno: «Le tue macchine fanno un bel ronzio. Quella raffineria però perde: gliela sistemo io, stanotte.»", "Bruno: «Quando torna la scialuppa, la prima cosa che faccio è un caffè vero. Qui c'è solo la polvere rossa.»"] },
     tea: { name: "Tea", full: "Tea Valli", role: "la pilota", tint: [0.62, 0.86, 1.35], near: ["garage", "ant", "tele"], off: [6, -5],
       talk: ["Tea: «La rotta delle stelle l'ho tracciata io. Sei salti, sei pianeti, e poi oltre: chissà fin dove sono arrivati.»", "Tea: «La tua navetta è piccola, ma è agile. Quando parti, tienila bassa sulle maree di Nerea.»", "Tea: «Il capitano diceva sempre: nessuno resta indietro. Hai fatto quello che avrebbe fatto lui.»"] },
@@ -32,7 +32,7 @@
   for (const id in CREW) CRT[id] = { id, x: 0, z: 0, y: 0, yaw: 0, spd: 0, walk: 0, hx: 0, hz: 0, home: false, mode: "none", wx: 0, wz: 0, wt: 0, wait: false, inRov: false, sayT: 0, talk: 0 };
   let crewReady = false;
   const crewTurn = (a, b, k) => a + clamp(angDiff(a, b), -k, k);
-  function startCrew() { crewReady = false; for (const id in CRT) CRT[id].mode = "none"; }
+  function startCrew() { crewReady = false; for (const id in CRT) { CRT[id].mode = "none"; CRT[id].home = false; } } // the home is found again with the base of this visit
   // the rescue mission of a survivor, and what they are doing: "none" (asleep, or not found yet), "follow", "home"
   function crewMode(id) {
     if (CREW[id].fin) return Z.open && OW.fin ? "home" : "none"; // the lifeboat: at home after Astrea
@@ -108,6 +108,7 @@
     if (q) { crewSay(c, `${d.name}: «${qLabel(q)}: conto su di te.»`, true); return; }
     // what each one does for you
     if (c.id === "mira" && (P.hp < maxHp() || P.o2 < 100)) { P.hp = maxHp(); P.o2 = 100; burst(P.x, P.y + 1.2, P.z, 24, 2, 0.6, 0.4, [0.6, 1, 0.7], 1, -1); crewSay(c, "Mira: «Fermo lì, fammi vedere… Ecco fatto: come nuovo. La prossima volta schivali, eh.»", true); zoneSave({}); return; }
+    if (c.id === "bruno" && bruShop()) { const fix = P.gren < grenMax() || P.sh < shMax(); P.gren = grenMax(); P.sh = shMax(); if (fix) zoneSave({}); openBruno(fix); return; }
     if (c.id === "bruno" && (P.gren < grenMax() || P.sh < shMax())) { P.gren = grenMax(); P.sh = shMax(); crewSay(c, "Bruno: «Granate al completo e scudo ricaricato. Cerca di riportarmeli interi, ogni tanto.»", true); zoneSave({}); return; }
     const day = Math.floor(OW.day);
     if (c.id === "tea" && qDone(QI.radio) && OW.crew.tea !== day && !EV.k) {

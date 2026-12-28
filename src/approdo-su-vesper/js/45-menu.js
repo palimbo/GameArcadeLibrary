@@ -244,6 +244,8 @@
     if (q("[data-diary]")) { openDiary(); return; }
     if (q("[data-build-menu]")) { menu = buildMenu; buildMenu(); return; }
     if ((el = q("[data-rov]"))) { rovUpgrade(el.dataset.rov); return; }
+    if ((el = q("[data-ricicla]"))) { recycle(el.dataset.ricicla); return; }
+    if ((el = q("[data-bru]"))) { bruUpgrade(el.dataset.bru); return; }
     if ((el = q("[data-tp]"))) { teleport(+el.dataset.tp); return; }
     if (q("[data-next]")) { nextZone(); return; }
     if (q("[data-worlds]")) { showWorlds(); return; }

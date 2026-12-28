@@ -23,6 +23,7 @@
     { id: "frost", camp: true, name: "Torretta a gelo", m: "b_frost", cost: { fe: 4, ic: 4, qz: 2 }, r: 0.8, use: 1, bench: true, desc: "rallenta lo sciame qui attorno e lo colpisce piano (1 energia)" },
     { id: "laser", camp: true, name: "Torretta laser", m: "b_laser", cost: { fe: 4, cu: 3, ti: 2 }, r: 0.85, use: 2, bench: true, desc: "un raggio continuo che brucia un nemico alla volta, anche da lontano (2 energia)" },
     { id: "shop", name: "Officina della navetta", m: "b_shop", cost: { fe: 6, cu: 3, ti: 1 }, r: 1.4, bench: true, one: true, desc: "una sola, vicino alla navetta: monta sulla navetta i pezzi recuperati, e alla navetta ti ripara anche la tuta (salute)" },
+    { id: "bruno", name: "Officina di Bruno", m: "b_bruno", cost: { fe: 6, cu: 4, qz: 2 }, r: 1.4, one: true, crew: "bruno", desc: "Bruno ci lavora: ricicla i minerali che avanzano, ti rende tutto quello che smonti e migliora blaster e tuta" },
     { id: "garage", name: "Garage e rover", m: "b_garage", cost: { fe: 8, cu: 4, ti: 2 }, r: 2.0, bench: true, one: true, desc: "un rover a sei ruote per girare Vesper in fretta: dentro l'ossigeno non cala, e chi dello sciame gli finisce davanti si fa male" },
     // the camps on the other planets: their own pieces, paid in crystals
     { id: "stilt", only: "nerea", name: "Palafitta", m: "b_stilt", cost: { cr: 6 }, r: 1.5, flat: true, deck: true, desc: "una casetta sui pali: ci sali e resti all'asciutto anche con l'alta marea, e lì la salute torna piano" },
@@ -57,7 +58,7 @@
   // in a camp the Vesper pieces are paid in crystals; "cr" in a cost means crystals
   const costOf = (d) => { if (Z.open || d.cost.cr) return d.cost; let n = 0; for (const k in d.cost) n += d.cost[k]; return { cr: Math.max(1, Math.ceil(n * 0.6)) }; };
   const haveOf = (k) => (k === "cr" ? cur : OW.inv[k] || 0);
-  function pay(cost, k2 = 1) { for (const k in cost) { const n = k2 < 0 ? -Math.floor(cost[k] / 2) : cost[k]; if (k === "cr") cur -= n; else OW.inv[k] = Math.min(k2 < 0 ? cap() + 20 : 1e9, (OW.inv[k] || 0) - n); } }
+  function pay(cost, k2 = 1) { for (const k in cost) { const n = k2 === -2 ? -cost[k] : k2 < 0 ? -Math.floor(cost[k] / 2) : cost[k]; if (k === "cr") cur -= n; else OW.inv[k] = Math.min(k2 < 0 ? cap() + 20 : 1e9, (OW.inv[k] || 0) - n); } }
   // how much it is day on the open planet (0 night, 1 day): day from 0 to 0.66 of OW.day, then night
   const dayAt = (d) => { const t = ((d % 1) + 1) % 1; return smooth(0.0, 0.06, t) * (1 - smooth(0.62, 0.7, t)); };
   let baseSaveT = 10, built = [], placing = null, placeR = 0, placeReq = false, prevFire = false, energy = { make: 0, use: 0 }, OWDAY = 1, raidT = 200;
@@ -247,8 +248,8 @@
   function buildMenu() {
     const bench = built.some((b) => b.d.id === "bench");
     const items = BLD.filter(canHere).map((d) => {
-      const c = costOf(d), lock = d.bench && !bench, twice = d.one && built.some((b) => b.d === d), can = !lock && !twice && has(c);
-      return `<button type="button" class="upg" data-build="${d.id}" ${can ? "" : "disabled"}>${d.name.toUpperCase()}<span>${lock ? "serve il banco di lavoro" : twice ? "l'hai già costruita" : (!Z.open && d.descC) || d.desc} · ${costStr(c)}</span></button>`;
+      const c = costOf(d), lock = d.bench && !bench, who = d.crew && !crewSafe().includes(d.crew), twice = d.one && built.some((b) => b.d === d), can = !lock && !who && !twice && has(c);
+      return `<button type="button" class="upg" data-build="${d.id}" ${can ? "" : "disabled"}>${d.name.toUpperCase()}<span>${lock ? "serve il banco di lavoro" : who ? "prima salva " + CREW[d.crew].name + ", " + CREW[d.crew].role + " del Pellicano" : twice ? "l'hai già costruita" : (!Z.open && d.descC) || d.desc} · ${costStr(c)}</span></button>`;
     }).join("");
     const inv = Z.open ? MIN.map((m) => `${m.name} <b>${OW.inv[m.id] || 0}</b>`).join(" · ") : `cristalli <b>◆ ${cur}</b>`;
     const near = nearestBuilt(4), upg = near && nextLv(near) ? near : null, uc = upg && lvCost(upg.d, upg.l + 1), upOk = upg && upg.l + 1 <= maxLv();
@@ -258,7 +259,7 @@
     showOverlay(`<h2>${Z.open ? "BASE" : "CAMPO SU " + campZ().toUpperCase()}</h2><p class="muted">${Z.open ? `Nello zaino: ${inv} (al massimo ${cap()} per tipo)` : `Qui si costruisce coi ${inv}`}</p><p class="muted">Energia: ${energy.make} prodotta${energy.bat ? `, ${energy.bat} dalle batterie` : ""}, ${energy.use} usata${OWDAY < 0.5 ? " · di notte i pannelli non vanno" : ""}${batts().length ? ` · batterie cariche al ${Math.round(100 * batts().reduce((a, b) => a + b.ch, 0) / batts().length)}%` : ""}</p>${cmf}
       ${eraBox}${rovMenu()}${upg ? `<div class="upgs"><button type="button" class="upg" style="grid-column: 1 / -1" data-upgrade ${upOk && has(uc) ? "" : "disabled"}>MIGLIORA ${upg.d.name.toUpperCase()} · LIVELLO ${ROMAN[upg.l]}<span>${upOk ? nextLv(upg).txt : "serve l'era " + ERE[eraFor(upg.l + 1)].name} · ${costStr(uc)}</span></button></div>` : ""}
       <div class="upgs">${items}</div>
-      <div class="row">${Z.open ? `<button class="alt" type="button" data-diary>DIARIO DELLA BASE</button>` : ""}${near ? `<button class="alt" type="button" data-dismantle>SMONTA ${near.d.name.toUpperCase()} (metà dei minerali indietro)</button>` : ""}<button class="start" data-close>TORNA ALL'AVVENTURA</button></div>`, true);
+      <div class="row">${Z.open ? `<button class="alt" type="button" data-diary>DIARIO DELLA BASE</button>` : ""}${near ? `<button class="alt" type="button" data-dismantle>SMONTA ${near.d.name.toUpperCase()} (${bruShop() ? "Bruno ti rende tutti i minerali" : "metà dei minerali indietro"})</button>` : ""}<button class="start" data-close>TORNA ALL'AVVENTURA</button></div>`, true);
   }
   const batts = () => built.filter((b) => b.d.id === "batt");
   function nearestBuilt(r) { let best = null, bd = r; for (const b of built) { const d = Math.hypot(b.x - P.x, b.z - P.z) + Math.abs((b.top !== undefined ? b.top : yOf(b)) - P.y) * 0.6; if (d < bd) { bd = d; best = b; } } return best; }
@@ -275,12 +276,14 @@
   function cancelPlace() { placing = null; syncControls(); }
   function dismantle() {
     const b = nearestBuilt(4); if (!b) return;
-    if (b.d.id === "roof") for (const q of built.slice()) if (q !== b && q.u !== undefined && Math.abs(q.x - b.x) < 1.0 && Math.abs(q.z - b.z) < 1.0 && roofTops(q, b)) { built.splice(built.indexOf(q), 1); pay(costOf(q.d), -1); }
+    const back = bruShop() ? -2 : -1; // with Bruno's workshop everything comes back, otherwise half
+    if (b.d.id === "roof") for (const q of built.slice()) if (q !== b && q.u !== undefined && Math.abs(q.x - b.x) < 1.0 && Math.abs(q.z - b.z) < 1.0 && roofTops(q, b)) { built.splice(built.indexOf(q), 1); pay(costOf(q.d), back); }
     for (const c of b.cols) c.on = false; built.splice(built.indexOf(b), 1);
-    for (let l = 2; l <= b.l; l++) pay(lvCost(b.d, l), -1); // half of the levels too
+    for (let l = 2; l <= b.l; l++) pay(lvCost(b.d, l), back); // the levels too
     for (const a of ANI) if (a.pen === b) freeGrazer(a);
     if (b.d.id === "garage") { if (ROV.on) leaveRover(); ROV.here = false; ROV.col.on = false; OW.rover = null; }
-    pay(costOf(b.d), -1);
+    if (b.d.crew) CRT[b.d.crew].home = false; // the survivor goes back to the place they had before
+    pay(costOf(b.d), back);
     burst(b.x, yOf(b) + 0.8, b.z, 20, 3, 0.8, 0.4, [0.9, 0.9, 1], 0, 4); saveBase(); zoneSave({}); buildMenu();
   }
   // a piece up there loses its roof when no other roof holds it
@@ -314,6 +317,7 @@
     else if (d.id !== "floor" && !d.flat && Math.hypot(P.x - x, P.z - z) < (d.r || 0.3) + 0.6) no("ti stai sopra");
     else if (d.vein && !veins.some((v) => v.hp > 0 && Math.hypot(v.x - x, v.z - z) < 4.5)) no("serve una vena qui accanto");
     else if (d.one && built.some((b) => b.d === d)) no("ne puoi costruire una sola");
+    else if (d.crew && !crewSafe().includes(d.crew)) no("prima salva " + CREW[d.crew].name);
     else if (d.id === "shop" && Math.hypot(x, z) > 16) no("l'officina va vicino alla navetta");
   }
   function updatePlacing() {
@@ -334,6 +338,7 @@
       else if (b && b.d.id === "bench") say("Banco di lavoro pronto: ora puoi costruire estrattori, serre, torrette (anche a gelo e laser), radar, teletrasporti, l'officina della navetta e il garage col rover.");
       if (b && b.d.id === "pen") say("Stalla pronta: i brucatori più vicini la troveranno da soli. Dagli un po' di tempo.");
       if (b && b.d.id === "batt") sayOnce("batt", "Batteria posata: di giorno si carica con l'energia che i pannelli non usano, di notte la restituisce.");
+      if (b && b.d.id === "bruno") { CRT.bruno.home = false; say("Bruno: «Un'officina tutta mia! Passa quando vuoi: ricicliamo quello che ti avanza, smontiamo senza buttare niente e ti sistemo blaster e tuta.»"); }
       if (b && b.d.id === "garage") { parkRover(b); say(touchMode ? "Garage pronto, con il rover dentro! Avvicinati e tocca AZIONE per salire." : "Garage pronto, con il rover dentro! Avvicinati e premi E per salire."); }
       if (b && b.d.id === "shop") say(OW.done.some((q) => q >= 0 && q < 4) ? "Officina pronta: monto subito sulla navetta i pezzi che hai recuperato." : "Officina pronta: ogni pezzo che recuperi nelle missioni lo monto sulla navetta.");
       if (b && b.d.use && energy.make < energy.use + b.d.use) sayOnce("power", "Questa macchina ha bisogno di energia: costruisci pannelli solari o un generatore.");
@@ -437,7 +442,7 @@
       const nearShip = ROV.on || Math.hypot(P.x, P.z) < 11 || beacons.some((q) => q.on && Math.hypot(q.x - P.x, q.z - P.z) < 4);
       if (nearShip) P.o2 = Math.min(100, P.o2 + 30 * dt);
       if (Math.hypot(P.x, P.z) < 11 && baseN("shop")) P.hp = Math.min(maxHp(), P.hp + 4 * dt);
-      else P.o2 = Math.max(0, P.o2 - dt * 100 / (difficulty === "facile" ? 480 : difficulty === "difficile" ? 260 : 340) / (cmfTier() >= 2 ? 1.25 : 1));
+      else P.o2 = Math.max(0, P.o2 - dt * 100 / (difficulty === "facile" ? 480 : difficulty === "difficile" ? 260 : 340) / (cmfTier() >= 2 ? 1.25 : 1) / (1 + bruV("bombole")));
       if (P.o2 < 25 && P.o2 > 0) sayOnce("o2low", "Ossigeno basso! Torna alla navetta, a un faro acceso o a una serra.");
       if (P.o2 <= 0) { hurtPlayerDot(5 * dt); sayOnce("o2out", "Ossigeno finito: la tuta va in riserva e ti fa male. Corri a ricaricarlo!"); }
     }
