@@ -47,7 +47,8 @@ test('Astrea: si apre dal viaggio dopo i sette boss, e le lenti chiamano le eco 
   }
   const fine = await g.V((V) => { V.place(0, 11, Math.PI); V.sim(0.5); return V.s.state; });
   assert.equal(fine, 'tally', 'con le sette lenti si entra nel faro');
-  await g.page.waitForTimeout(1200);
+  // the tally comes after the closing words: on a slow machine it can take a few seconds
+  await g.page.waitForFunction(() => /ASTREA · ZONA 1 COMPLETATA/.test(document.querySelector('#overlay').innerText), null, { timeout: 15000 }).catch(() => {});
   assert.match(await g.page.locator('#overlay').innerText(), /ASTREA · ZONA 1 COMPLETATA/);
   await clic(g, '[data-next]');
   const cima = await g.V((V) => V.ast());

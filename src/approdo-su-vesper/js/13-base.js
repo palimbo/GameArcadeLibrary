@@ -205,7 +205,8 @@
   const baseY = (d, x, z) => heightAt(x, z) + (d.id !== "floor" && floorAt(x, z) ? 0.12 : 0);
   function addBuilt(o) {
     const d = BI[o.t]; if (!d) return null;
-    const b = { d, x: o.x, z: o.z, r: o.r || 0, t: Math.random() * 5, on: true, yaw: 0, cols: [], m: o.m, shot: 0, tx: 0, ty: 0, tz: 0, ch: o.c || 0, pt: 0, beam: null, cd: 0, l: o.l || 1 };
+    const b = { d, x: o.x, z: o.z, r: o.r || 0, t: Math.random() * 5, on: true, yaw: 0, cols: [], m: o.m, shot: 0, tx: 0, ty: 0, tz: 0, ch: o.c || 0, pt: 0, beam: null, cd: 0, l: o.l || 1, hp: o.h !== undefined ? o.h : MHP };
+    b.broken = b.hp <= 0;
     if (o.u !== undefined) b.u = o.u; // on the upper floor: drawn up there, and no collisions down here
     if (d.id === "roof") b.top = baseY(d, b.x, b.z) + ROOF_H;
     if (d.id === "stairs") b.base = baseY(d, b.x, b.z);
@@ -238,7 +239,7 @@
   }
   // Vesper's base, or the camp of this planet
   function baseList() { if (Z.open) return (OW.base = OW.base || []); OW.camps = OW.camps || {}; return (OW.camps[ZI] = OW.camps[ZI] || []); }
-  const saveBase = () => { if (!baseZ()) return; const list = built.map((b) => { const o = { t: b.d.id, x: Math.round(b.x * 100) / 100, z: Math.round(b.z * 100) / 100, r: b.r, m: b.m }; if (b.d.id === "batt") o.c = Math.round(b.ch * 100) / 100; if (b.l > 1) o.l = b.l; if (b.u !== undefined) o.u = Math.round(b.u * 100) / 100; return o; }); if (Z.open) OW.base = list; else (OW.camps = OW.camps || {})[ZI] = list; if (Z.open && ROV.here) OW.rover = { x: Math.round(ROV.x * 100) / 100, z: Math.round(ROV.z * 100) / 100, yaw: Math.round(ROV.yaw * 100) / 100 }; };
+  const saveBase = () => { if (!baseZ()) return; const list = built.map((b) => { const o = { t: b.d.id, x: Math.round(b.x * 100) / 100, z: Math.round(b.z * 100) / 100, r: b.r, m: b.m }; if (b.d.id === "batt") o.c = Math.round(b.ch * 100) / 100; if (b.l > 1) o.l = b.l; if (b.hp < MHP) o.h = Math.max(0, Math.round(b.hp)); if (b.u !== undefined) o.u = Math.round(b.u * 100) / 100; return o; }); if (Z.open) OW.base = list; else (OW.camps = OW.camps || {})[ZI] = list; if (Z.open && ROV.here) OW.rover = { x: Math.round(ROV.x * 100) / 100, z: Math.round(ROV.z * 100) / 100, yaw: Math.round(ROV.yaw * 100) / 100 }; };
   // the build menu
   function openBuild() {
     if (!baseZ() || state !== "play") { if (state === "play" && !baseZ()) say("Qui si combatte: la base si costruisce su Vesper, e sugli altri pianeti nel campo della prima zona.", true); return; }
@@ -352,11 +353,11 @@
     if (!baseZ()) return;
     if (Z.open) OWDAY = dayAt(OW.day); // here too, not only when drawing, so the base works the same without frames
     let make = 0, use = 0, need = 0, bat = 0;
-    for (const b of built) if (b.d.en && (!b.d.day || !Z.open || OWDAY > 0.5)) make += enOf(b);
-    for (const b of built) if (b.d.use) need += b.d.use;
+    for (const b of built) if (b.d.en && !b.broken && (!b.d.day || !Z.open || OWDAY > 0.5)) make += enOf(b);
+    for (const b of built) if (b.d.use && !b.broken) need += b.d.use;
     // the batteries: they give what is missing (up to 3 each) and charge with what is left over
     if (need > make) for (const b of built) { if (b.d.id !== "batt" || b.ch <= 0) continue; const g = Math.min(lvOf(b).out, need - make - bat); if (g <= 0) break; bat += g; b.ch = Math.max(0, b.ch - g * dt / 360); }
-    for (const b of built) { if (!b.d.use) continue; b.on = use + b.d.use <= make + bat; if (b.on) use += b.d.use; }
+    for (const b of built) { if (!b.d.use) continue; if (b.broken) { b.on = false; continue; } b.on = use + b.d.use <= make + bat; if (b.on) use += b.d.use; }
     if (make > use) for (const b of built) if (b.d.id === "batt") b.ch = Math.min(1, b.ch + (make - use) * dt / 240);
     energy.make = make; energy.use = use; energy.bat = bat;
     baseSaveT -= dt; if (baseSaveT <= 0) { baseSaveT = 10; saveBase(); }
@@ -372,6 +373,7 @@
       if (d.id === "plant" && night) light(b.x, y + 1.2, b.z, 4, 1.0, 0.45, 0.9);
       if (d.id === "flamp" && night) light(b.x, y + 1.5, b.z, 6, 1.5, 1.05, 0.6);
       if (d.id === "lamp" && night) light(b.x + Math.sin(b.r * Math.PI / 2) * 0.5, y + 2.8, b.z + Math.cos(b.r * Math.PI / 2) * 0.5, 11, 1.5, 1.25, 0.8);
+      if (b.broken) { brokenFx(b, y, dt); continue; } // a broken machine does nothing until it is repaired (13d)
       if (!b.on && d.use) continue;
       if (d.id === "refin" && b.t > S.every) {
         b.t = 0; let best = null; for (const m of MIN) if (m.id !== "am" && m.id !== "ti" && (OW.inv[m.id] || 0) >= 3 && (!best || OW.inv[m.id] > OW.inv[best.id])) best = m;

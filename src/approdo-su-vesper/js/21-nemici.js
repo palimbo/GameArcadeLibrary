@@ -84,12 +84,18 @@
     if (e.type === "armor") sayOnce("armorDead", "Ottimo! Alle spalle i corazzati sono tenerissimi.");
     enemyGone(e);
   }
+  // what an enemy goes for: you; the drone it was sent against; or, in a raid on the base, the nearest working machine
+  // when it is closer than you (o.d: false for you, "drone", or the machine; o.y the height to hit)
   function targetOf(e, o) {
-    if (e.drone && drone && drone.st !== "down" && drone.st !== "done" && Math.hypot(drone.x - e.x, drone.z - e.z) < Math.hypot(P.x - e.x, P.z - e.z) * 1.4) { o.x = drone.x; o.z = drone.z; o.d = true; }
-    else { o.x = P.x; o.z = P.z; o.d = false; }
+    const dp = Math.hypot(P.x - e.x, P.z - e.z);
+    if (e.drone && drone && drone.st !== "down" && drone.st !== "done" && Math.hypot(drone.x - e.x, drone.z - e.z) < dp * 1.4) { o.x = drone.x; o.z = drone.z; o.y = drone.y; o.d = "drone"; return o; }
+    const b = typeof e.group === "string" && e.group.startsWith("raid") ? raidMachine(e, dp) : null;
+    if (b) { const a = Math.atan2(e.x - b.x, e.z - b.z), r = b.d.r + 0.2; o.x = b.x + Math.sin(a) * r; o.z = b.z + Math.cos(a) * r; o.y = yOf(b) + 0.8; o.d = b; return o; }
+    o.x = P.x; o.z = P.z; o.y = P.y + 1; o.d = false;
     return o;
   }
-  const TG = { x: 0, z: 0, d: false };
+  const TG = { x: 0, z: 0, y: 0, d: false };
+  const hurtTG = (n) => (TG.d === "drone" ? hurtDrone(n) : hurtMachine(TG.d, n));
   function updateEnemies(dt0) {
     let dt = dt0;
     attackers = 0;
@@ -118,7 +124,7 @@
         } else if (e.st === "tele") { e.tele = e.t / (crab ? 0.55 : 0.45); if (e.t > (crab ? 0.55 : 0.45)) { e.st = "lunge"; e.t = 0; e.lx = ux; e.lz = uz; } }
         else if (e.st === "lunge") {
           mx = e.lx; mz = e.lz; spd = 13; face = Math.atan2(e.lx, e.lz);
-          if (dist < 1.1 && !e.bit) { e.bit = true; if (TG.d) hurtDrone(T.dmg * diff.edmg); else hurtPlayer(T.dmg * diff.edmg, e.x, e.z); }
+          if (dist < 1.1 && !e.bit) { e.bit = true; if (TG.d) hurtTG(T.dmg * diff.edmg); else hurtPlayer(T.dmg * diff.edmg, e.x, e.z); }
           if (e.t > 0.28) { e.st = "back"; e.t = 0; e.bit = false; e.cd = fr(1.2, 2.2); }
         } else if (e.st === "back") { mx = -ux; mz = -uz; spd = 4; if (e.t > 0.5) { e.st = "chase"; e.t = 0; } }
       } else if (e.type === "armor") {
@@ -127,7 +133,7 @@
         else if (e.st === "tele") { e.tele = e.t / 0.85; mx = 0; mz = 0; if (e.t > 0.85) { e.st = "charge"; e.t = 0; e.lx = Math.sin(e.yaw); e.lz = Math.cos(e.yaw); e.bit = false; } }
         else if (e.st === "charge") {
           mx = e.lx; mz = e.lz; spd = 13; face = e.yaw;
-          if (dist < 1.9 && !e.bit) { e.bit = true; if (TG.d) hurtDrone(T.dmg * diff.edmg); else hurtPlayer(T.dmg * diff.edmg, e.x, e.z, 9); }
+          if (dist < 1.9 && !e.bit) { e.bit = true; if (TG.d) hurtTG(T.dmg * diff.edmg); else hurtPlayer(T.dmg * diff.edmg, e.x, e.z, 9); }
           const ox = e.x, oz = e.z; moveBody(e, mx * spd * dt, mz * spd * dt, T.r); mx = 0; mz = 0;
           if (e.t > 1.15 || Math.hypot(e.x - ox, e.z - oz) < spd * dt * 0.4) { e.st = "stun"; e.t = 0; shake = Math.max(shake, 0.25); burst(e.x + e.lx, e.y + 0.6, e.z + e.lz, 12, 3, 0.6, 0.5, hex(PAL.g1), 0, 5); }
         } else if (e.st === "stun") { e.tele = -1; if (e.t > 1.6) { e.st = "chase"; e.t = 0; e.cd = fr(1.5, 2.5); } }
@@ -149,11 +155,11 @@
           mx = gdx / gd; mz = gdz / gd; spd *= Math.min(1, gd / 3);
           e.y = damp(e.y, Math.min(gy + 3.4 + Math.sin(e.anim * 2) * 0.4, ceilAt(e.x, e.z) - 1.2), 3, dt);
           if (e.cd <= 0 && dist < 9 && attackers < 3 && !P.dead) { e.st = "tele"; e.t = 0; SND.tele(e); }
-        } else if (e.st === "tele") { e.tele = e.t / 0.6; e.y += dt * 1.5; if (e.t > 0.6) { e.st = "dive"; e.t = 0; const ty = (TG.d ? drone.y : P.y + 1) - e.y; const l = Math.hypot(dx, ty, dz); e.lx = dx / l; e.ly = ty / l; e.lz = dz / l; e.bit = false; } }
+        } else if (e.st === "tele") { e.tele = e.t / 0.6; e.y += dt * 1.5; if (e.t > 0.6) { e.st = "dive"; e.t = 0; const ty = (TG.d ? TG.y : P.y + 1) - e.y; const l = Math.hypot(dx, ty, dz); e.lx = dx / l; e.ly = ty / l; e.lz = dz / l; e.bit = false; } }
         else if (e.st === "dive") {
           spd = 0; e.x += e.lx * 14 * dt; e.z += e.lz * 14 * dt; e.y += e.ly * 14 * dt; face = Math.atan2(e.lx, e.lz);
-          const ty = TG.d ? drone.y : P.y + 1;
-          if (!e.bit && dist < 1.3 && Math.abs(e.y - ty) < 1.4) { e.bit = true; if (TG.d) hurtDrone(T.dmg * diff.edmg); else hurtPlayer(T.dmg * diff.edmg, e.x, e.z); }
+          const ty = TG.d ? TG.y : P.y + 1;
+          if (!e.bit && dist < 1.3 && Math.abs(e.y - ty) < 1.4) { e.bit = true; if (TG.d) hurtTG(T.dmg * diff.edmg); else hurtPlayer(T.dmg * diff.edmg, e.x, e.z); }
           if (e.t > 0.55 || e.y < gy + 0.6) { e.st = "climb"; e.t = 0; e.cd = fr(1.8, 3); }
           resolve(e, T.r);
         } else if (e.st === "climb") { mx = -ux; mz = -uz; e.y = damp(e.y, gy + 3.6, 2.5, dt); if (e.t > 0.9) { e.st = "chase"; e.t = 0; } }
@@ -194,7 +200,7 @@
           const gy = heightAt(e.x, e.z); e.y = damp(e.y, gy, 8, dt);
           if (e.t > 0.55 && !e.shot && !P.dead) {
             e.shot = true; e.tele = 0;
-            if (dist < 3.2) { e.bit = true; if (TG.d) hurtDrone(T.dmg * diff.edmg); else hurtPlayer(T.dmg * diff.edmg, e.x, e.z, 6); SND.dodge(); }
+            if (dist < 3.2) { e.bit = true; if (TG.d) hurtTG(T.dmg * diff.edmg); else hurtPlayer(T.dmg * diff.edmg, e.x, e.z, 6); SND.dodge(); }
             else { const sh = lob(e.x, e.y + 2.2, e.z, TG.x + P.vx * 0.4, TG.z + P.vz * 0.4, false); if (sh) sh.sand = true; noise(0.2, 0.04, 700); }
           } else if (!e.shot) e.tele = 0.5 + e.t;
           if (e.t > 2.3) { e.st = "sink"; e.t = 0; }
@@ -209,7 +215,7 @@
         } else if (e.st === "tele") { spd = 0; e.tele = e.t / 0.6; turn = 10; if (e.t > 0.6) { e.st = "sting"; e.t = 0; e.bit = false; SND.dodge(); } }
         else if (e.st === "sting") {
           spd = 2; mx = ux; mz = uz; turn = 2;
-          if (!e.bit && e.t > 0.1) { e.bit = true; const fx = e.x + Math.sin(e.yaw) * 1.2, fz = e.z + Math.cos(e.yaw) * 1.2; if (Math.hypot(TG.x - fx, TG.z - fz) < 1.5 && !P.dead) { if (TG.d) hurtDrone(T.dmg * diff.edmg); else hurtPlayer(T.dmg * diff.edmg, e.x, e.z, 6); } }
+          if (!e.bit && e.t > 0.1) { e.bit = true; const fx = e.x + Math.sin(e.yaw) * 1.2, fz = e.z + Math.cos(e.yaw) * 1.2; if (Math.hypot(TG.x - fx, TG.z - fz) < 1.5 && !P.dead) { if (TG.d) hurtTG(T.dmg * diff.edmg); else hurtPlayer(T.dmg * diff.edmg, e.x, e.z, 6); } }
           if (e.t > 0.45) { e.st = "back"; e.t = 0; e.cd = fr(1.4, 2.4); }
         } else if (e.st === "back") { mx = -ux; mz = -uz; spd = 3.5; if (e.t > 0.6) { e.st = "chase"; e.t = 0; } }
         else e.st = "chase";
