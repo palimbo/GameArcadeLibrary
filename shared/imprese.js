@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "imbizzarrito-best-": [   // idrante-imbizzarrito
+      { id: "fiori", name: "Pollice verde", desc: "fai fiorire tre aiuole con la stessa presa" },
+      { id: "domatore", name: "Domatore", desc: "agguanta il tubo al volo cinque volte di fila" },
+      { id: "tranquillo", name: "Pranzo tranquillo", desc: "finisci un pranzo a Difficile senza reclami" },
+    ],
     "leccacono-best-": [   // lecca-prima-che-coli
       { id: "ottavio", name: "Buon appetito, Ottavio", desc: "fai cadere una pallina in testa al bassotto" },
       { id: "tripla", name: "Tre in una", desc: "prendi una goccia tripla nell'ultimo mezzo secondo" },

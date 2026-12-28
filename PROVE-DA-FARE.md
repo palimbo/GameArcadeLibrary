@@ -1045,6 +1045,38 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Quanto dura davvero una stagione? E una settimana di turno?
 - [ ] I suoni e la musica piacciono?
 
+## Gioco nuovo: L'Idrante Imbizzarrito
+
+- [ ] Tenere il dito giù per agguantare e alzarlo per mollare viene naturale col pollice vero, tenendo il telefono con una mano sola?
+- [ ] L'acqua che si sposta più del dito (1,6 volte, 2 in orizzontale) è precisa o scappa via? Riesci a fermarti su un'aiuola?
+- [ ] Il ritardo dell'acqua (0,4 secondi) si capisce? Il mirino e l'anello a terra si distinguono, o si confondono?
+- [ ] I guanti che scivolano sulle tacche verde, gialla e rossa si guardano davvero mentre si mira, o te ne accorgi solo quando il tubo scappa?
+- [ ] Il pollice copre i guanti, la bocca del tubo o la fila di oggetti più vicina?
+- [ ] L'avviso dei guanti che scivolano arriva in tempo per mollare?
+- [ ] Il cerchio bianco della presa al volo si capisce? Viene voglia di provarla, e ci si riesce col dito vero?
+- [ ] Il bordo bianco di chi non va bagnato si riconosce subito in tutte e quattro le piazze, anche nella Notte dei falò?
+- [ ] Quando arriva un reclamo si capisce perché? Il cartello si legge in tempo?
+- [ ] Il tubo libero che frusta dopo 2 secondi sembra giusto? L'avviso, che arriva solo un secondo prima, basta?
+- [ ] Si capisce che le aiuole vanno bagnate tutte con la stessa presa, e che la fontana si può riempire in più volte?
+- [ ] Il gatto sul campanile si vede? Tenerlo un secondo e mezzo senza smettere è divertente o frustrante?
+- [ ] Al Mercato si capisce perché l'acqua non passa sotto i tendoni e cola ai lati?
+- [ ] A Difficile l'idrante che si gonfia si nota prima del colpo di pressione?
+- [ ] La lezione (tre parti) basta? È troppo lunga? I consigli per chi mette il dito sulla griglia o trascina dalla parte sbagliata si capiscono? Dopo un po' di tentativi va avanti da sola: è troppo presto o troppo tardi?
+- [ ] Quando la contessa si volta fai in tempo ad alzare il dito? (ci sono circa sei decimi di secondo, prima erano meno di quattro)
+- [ ] Riesci a finire il pranzo? (coi bot chi è alle prime armi lo finisce quasi sempre a Facile ma solo una volta su otto a Normale; chi è medio quasi sempre a Normale e due volte su tre a Difficile) Il salto da Facile a Normale è troppo grande?
+- [ ] I trofei (3.500 / 5.500 / 6.000) sono giusti? Vengono dai bot, non da persone. L'oro così vicino all'argento, ma a Difficile, sembra strano?
+- [ ] A Difficile viene voglia di cercare le passate, o conviene giocare prudenti?
+- [ ] *Domatore* è troppo facile? Si può fare anche solo prendendo e mollando il tubo, senza spegnere niente
+- [ ] Le 130 richieste per aprire la Notte dei falò sono poche o troppe?
+- [ ] Appoggiando un secondo dito mentre si tiene il tubo e poi alzando il primo, il tubo si molla? (provato solo con tocchi simulati)
+- [ ] Il gioco resta fluido anche su un telefono non recente? La nitidezza che cala da sola si nota? (nei momenti più pieni, con il processore rallentato, andava a 40-50 fotogrammi al secondo a un quarto della velocità e a circa 25 a un sesto; il primo secondo, prima che la nitidezza cali, è più lento)
+- [ ] Su iPhone, con Safari, trascinare vicino al bordo fa tornare indietro la pagina o chiude il browser? E girando il telefono mentre tieni il tubo?
+- [ ] In orizzontale su un telefono basso i fumetti e il tubo si leggono bene? Su uno schermo molto piccolo il pulsante di pausa dà fastidio?
+- [ ] La vibrazione quando agguanti, sul rosso e quando il tubo scappa aiuta o è troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Getto, scappata, contessa e gatto sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
+- [ ] La foto finale con le parrucche sulla statua fa ridere?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
