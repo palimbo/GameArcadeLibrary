@@ -54,7 +54,7 @@
       draw(ME.pyGlow, at(p.x, y, p.z), lerp(0.6, 0.35, k), lerp(0.35, 1, k), lerp(0.9, 0.95, k), 1, 0.2 + k * 1.2 + (p.charging ? Math.sin(t * 10) * 0.3 : 0));
     }
     for (const b of built) {
-      const d = b.d, y = d.deck ? b.deck - 1.6 : yOf(b), k = d.use && !b.on || d.id === "trap" && b.cd > 0 ? 0.72 : 1, m = at(b.x, y, b.z, (b.r * Math.PI) / 2);
+      const d = b.d, y = d.deck ? b.deck - 1.6 : yOf(b), k = b.broken ? 0.42 : d.use && !b.on || d.id === "trap" && b.cd > 0 ? 0.72 : 1, m = at(b.x, y, b.z, (b.r * Math.PI) / 2);
       const LK = Z.open ? ERA_LOOK[era()] : ERA_LOOK[0]; draw(ME[d.m], m, k * LK[0], k * LK[1], k * LK[2], 1, LK[3]);
       if (b.l > 1) { const c = LVCOL[Math.min(b.l, 5) - 2]; draw(ME.b_lvl, at(b.x, y + ({ turret: 1.75, frost: 1.75, laser: 1.95 }[d.id] || TOPH[d.m] || 2) + 0.35 + Math.sin(t * 2 + b.x) * 0.08, b.z, t * 1.5, 1.6 + (b.l - 2) * 0.15), c[0], c[1], c[2], 1, 0.7 + (b.l - 2) * 0.15); }
       if (d.id === "turret") draw(ME.b_turretH, at(b.x, y + 1.05, b.z, b.yaw), k, k, k, 1, b.flash > 0 ? 0.6 : 0);

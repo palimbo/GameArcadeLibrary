@@ -14,6 +14,16 @@
       { id: "domatore", name: "Domatore", desc: "agguanta il tubo al volo cinque volte di fila" },
       { id: "tranquillo", name: "Pranzo tranquillo", desc: "finisci un pranzo a Difficile senza reclami" },
     ],
+    "smarriti-best-": [   // l-ufficio-oggetti-smarriti
+      { id: "guanti-appaiati", name: "Guanti appaiati", desc: "nell'Anno allo sportello, fai tornare a casa insieme il guanto destro e il sinistro" },
+      { id: "giornata-muta", name: "Giornata muta", desc: "in una settimana a Normale o Difficile, chiudi una giornata da almeno due visite tutte giuste senza fare nemmeno una domanda" },
+      { id: "ultimo-scaffale", name: "L'ultimo scaffale", desc: "risolvi il caso 32 al primo colpo e senza aiuti" },
+    ],
+    "veroquasi-best-": [   // vero-falso-o-quasi
+      { id: "non-ci-casco-piu", name: "Non ci casco più", desc: "in una visita, controlla bene una meraviglia che la volta prima avevi sbagliato" },
+      { id: "parola-di-troppo", name: "La parola di troppo", desc: "finisci una visita con almeno tre quasi e stacca sempre la tessera giusta" },
+      { id: "a-mani-vuote", name: "A mani vuote", desc: "finisci una visita a Normale o Difficile senza lente e senza custode, con almeno nove risposte giuste" },
+    ],
     "leccacono-best-": [   // lecca-prima-che-coli
       { id: "ottavio", name: "Buon appetito, Ottavio", desc: "fai cadere una pallina in testa al bassotto" },
       { id: "tripla", name: "Tre in una", desc: "prendi una goccia tripla nell'ultimo mezzo secondo" },
