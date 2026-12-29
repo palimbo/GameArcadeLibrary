@@ -1,12 +1,386 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venti giochi per la scheda Telefonino, nati qui come idee e ormai fatti tutti e venti: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venticinque giochi per la scheda Telefonino, venti già fatti e cinque da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Di ognuno qui resta la scheda di progetto con il link al gioco, che sta anche fra i «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel* e *Doccia Scozzese*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel* e *Doccia Scozzese*.
 
-## Le ultime cinque, già diventate giochi
+## Le cinque idee nuove
 
-Anche queste cinque sono giochi della raccolta: l'ultima arrivata è *Doccia Scozzese*. Restano le schede di progetto, con le regole aggiornate a come funzionano davvero, e i modelli 3D.
+*Sottile, per Favore!*, *La Coperta è Corta*, *Balla sul Tronco*, *Tieni l'Ombrello!* e *Incarta e Rotola*: ancora tutte da fare.
+
+![Le cinque scene nuove e i modelli](modelli-3d/anteprima-5.jpg)
+
+- **Sottile, per Favore!**: Fai andare la lama avanti e indietro col pollice: se passi svelto viene un velo, se aspetti viene una bistecca, e ogni cliente ha i suoi gusti.
+- **La Coperta è Corta**: Trascini una coperta troppo piccola su un lettone pieno di gente che si gira, decidendo ogni momento chi può restare al freddo ancora un po'.
+- **Balla sul Tronco**: Fai girare il tronco in un verso o nell'altro finché chi ci sta sopra con te sbraccia, balla e fa splash.
+- **Tieni l'Ombrello!**: Tieni premuto per planare con l'ombrello, lascia per cadere in picchiata, e riaprilo prima che la velocità lo rovesci.
+- **Incarta e Rotola**: Fai rotolare una scatola appiccicosa sui ritagli di carta: ogni lato nudo che si appoggia si prende il suo pezzo, e i ritagli sono contati.
+
+## Sottile, per Favore!
+
+**Genere**: Ritmo e tempismo: un'affettatrice a mano, un salame che scende sempre e clienti pignoli · **id**: `sottile-per-favore` · **prefisso**: `finefetta` · **modelli**: [modelli-3d/sottile-per-favore](modelli-3d/sottile-per-favore/)
+
+![Scena di Sottile, per Favore!](modelli-3d/sottile-per-favore/scena.png)
+
+### Gancio
+La vecchia affettatrice rossa della salumeria Orsolina ha un difetto: il salame scende da solo e non si ferma mai. Tu fai andare la lama di qua e di là col pollice. Passi svelto e la fetta è un velo che plana sulla carta, aspetti e viene giù un mattone con un tonfo. «Sottile, per favore», dice la contessa. «Fammi una soletta da scarpone», dice il muratore. E sotto il banco il cane Etto spera che tu sbagli.
+
+Nella raccolta «Affettafrutta» taglia al volo frutta lanciata, con fendenti liberi: qui il taglio è sempre lo stesso e il gioco sta nel **tempo fra un taglio e l'altro**. «Boscaiolo» tocca a destra o a sinistra per schivare i rami, «Il Fabbro» batte a ritmo su un ferro caldo, «Fermati in Tempo» chiede un solo arresto per volta. «Pizze a Fette» insegna le frazioni, «Il Metro del Falegname» misura senza fretta, «Pizzeria Svelta» e «Sushi Girevole» sono gestione di ordini. Fra le idee e le venti schede già scritte nessuna affetta qualcosa. Qui ogni taglio finisce una fetta e nello stesso istante comincia quella dopo, quindi il ritmo lo scrive il giocatore.
+
+### Come si gioca (verticale, un pollice)
+L'affettatrice sta nei due terzi alti. Il salame scende in verticale dalla tramoggia, la lama è orizzontale al centro e la fetta che si sta formando sporge sotto la lama, di profilo e ingrandita. Il pollice lavora nel terzo basso, sul marmo vuoto: non copre mai la fetta. C'è **un gesto solo**.
+- **Tagliare**: scorri di lato, in un verso o nell'altro. La lama passa e la fetta cade. Bastano 10 punti di dito, e il taglio vale da quell'istante, senza ritardi. Se non alzi il dito, ogni cambio di verso è un altro taglio; continuare nello stesso verso non taglia due volte. Il gesto naturale è un va e vieni.
+- **Leggere lo spessore**: accanto alla fetta che cresce c'è una **fascia colorata**, ferma, disegnata alla stessa scala. Se tagli mentre il bordo basso del salame è dentro la fascia, la fetta è buona. È tutta lì la regola: quello che si vede è quello che conta.
+- **Leggere l'ordine**: sulla carta sono disegnate le sagome delle fette chieste, nell'ordine. Si vede sempre anche quella dopo, perché la fascia cambia posto appena tagli.
+- La consegna è automatica quando l'ordine è completo: niente pulsanti.
+- **In orizzontale** la macchina occupa il centro a tutta altezza, il cliente sta a sinistra e il pollice lavora a destra; della bottega resta una striscia.
+- **Tastiera**: frecce sinistra e destra tagliano, Spazio anche.
+- **Prima partita**: lezione di circa 30 secondi con tre cose: quattro veli, una fetta grossa, uno spago.
+
+### Le regole che contano
+Il salame scende di 9,5 unità al secondo all'inizio del turno e di 12,5 alla fine, a Normale; la crescita è regolare, cliente dopo cliente. Un'unità vale circa 5 punti di schermo, quindi la fascia più stretta è alta una ventina di punti.
+- **Velo**: da 3,5 a 7,5 unità, cioè circa mezzo secondo di attesa.
+- **Fetta giusta**: da 9 a 13,5, circa un secondo.
+- **Bistecca**: da 17 a 22,5, circa due secondi.
+- A 28 unità il pezzo si stacca da solo e fa tonfo: è una fetta sbagliata. Stare fermi quindi non conviene.
+- **Fetta sbagliata**: se è troppo sottile la prende il ventilatore e finisce in faccia al cliente; se è troppo grossa sfonda la carta e la mangia Etto. La scena dice da che parte si è sbagliato. L'ordine non avanza e la stessa sagoma resta da fare.
+- **Spago**: dal quarto cliente, nel salame si vede scendere un giro di spago con largo anticipo. Quando sta per entrare nella fetta, la fascia dell'ordine diventa **a righe** e chiede due tagli fuori ordine: il **pareggio**, appena prima che lo spago arrivi alla lama, e lo **scarto**, appena dopo che è passato. Se lo spago è già vicinissimo alla lama il pareggio si salta. Un pareggio tagliato in anticipo non è un errore: la fascia a righe ricompare e si rifà. Lo scarto va al cane e vale un premio. Uno spago preso nel pezzo sbagliato, o uno scarto fuori fascia, è una fetta sbagliata. Poi torna la sagoma che c'era.
+
+Tre fette sbagliate nello stesso ordine e il cliente se ne va offeso: un **reclamo**. Al terzo reclamo Orsolina abbassa la saracinesca.
+
+### Ciclo di una partita (circa due minuti)
+Un turno di **12 clienti**: sei fette ai primi tre, otto ai quattro dopo, nove agli ultimi cinque. Fra un cliente e l'altro passano 1,2 secondi: il salume nuovo entra già in discesa, e la sua prima fascia è già disegnata. Non c'è un tempo che scade, perché il ritmo lo dà il salame: un turno completo dura circa 130 secondi a Normale e 150 a Facile.
+
+Otto clienti possibili, ognuno con un disegno di fette da riconoscere: la **contessa** (tutti veli), il **muratore** (giuste e bistecche), le **gemelle** (velo e bistecca alternati), il **bambino** (sempre più grandi, poi daccapo), il **farmacista** (tutte giuste), la **nonna** (tre uguali e una diversa), il **turista** (mescolato), il **vigile** (coppie). Quattro salumi cambiano passo in modo visibile: salame normale, mortadella larga e lenta (−12%), speck piccolo e svelto (+12%), coppa normale ma con due spaghi. Clienti, disegni e salumi si mescolano a ogni partita.
+
+### Punteggio
+- Fetta buona: 20 punti. Nel terzo centrale della fascia: 35.
+- **Ventaglio**: ogni quattro fette buone di fila si aprono a ventaglio sulla carta: +60, poi 20 in più per volta fino a 120. Una fetta sbagliata lo azzera; il cambio di cliente e gli spaghi no.
+- Spago isolato: +40.
+- Cliente servito: 100. Senza una fetta sbagliata: altri 100.
+- In una simulazione veloce delle regole, spaghi compresi, a Normale un giocatore scarso fa circa 5.200 punti, uno medio 7.500 e uno bravo 8.500. Trofei di partenza: 3.500, 6.500 e 8.000, da ricontrollare con il bot del gioco vero.
+- Record in `finefetta-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: discesa da 8 a 9,5 unità al secondo, fasce più larghe del 25%, quattro sbagli per ordine e quattro reclami, spaghi solo dall'ottavo cliente.
+- **Normale**: i valori scritti sopra. Nella simulazione il giocatore scarso finisce il turno poco più di una volta su due.
+- **Difficile**: discesa da 11 a 14, fasce più strette del 22%, spaghi dal secondo cliente. Chi è alle prime armi serve circa tre clienti prima dei tre reclami, un giocatore medio finisce nove volte su dieci.
+
+Nella stessa simulazione le strategie pigre non rendono: chi scorre a raffica, a ritmo fisso, a caso o sta fermo serve in media meno di un cliente a tutte le difficoltà.
+
+### Progressione e imprese
+I clienti serviti in totale aprono quattro posti: Salumeria Orsolina, Mercato coperto (20 clienti), Sagra del salame (60), Vagone ristorante (120, dove il vagone dondola attorno ma macchina e fascia restano ferme). I punti sono uguali in tutti. C'è il turno del giorno, uguale per tutti. Si sbloccano quattro volani estetici: smalto rosso, ottone, margherita, pizza.
+
+Imprese: «Ci si legge il giornale» (dodici veli di fila nel terzo centrale, anche con altre fette in mezzo), «Niente per Etto» (un turno intero senza una fetta sbagliata; pareggi e scarti di spago non contano), «Di spago buono» (cinque spaghi isolati nella stessa partita).
+
+### Perché diverte
+Il va e vieni prende il pollice in due secondi, e ogni passata lascia qualcosa: una fetta che si arriccia, vola, si posa. La sorpresa viene dopo: la parte difficile non è correre, è **aspettare**. Dopo sei veli la mano vuole andare, e proprio lì il muratore chiede una bistecca. Gli sbagli sono sempre più buffi dei successi, ma il ventaglio che si apre fa venire voglia di non sbagliare. A volume spento bastano il bordo del salame e la fascia.
+
+### Direzione artistica 3D low-poly
+Bottega degli anni Cinquanta vista di fronte: marmo bianco, smalto rosso, ottone, luce piena di mezzogiorno. La macchina è l'unica cosa lucida e satura, il fondo resta chiaro e poco contrastato. Il salume che scende è uno sprite lungo tagliato dal canvas alla quota della lama, quindi serve una sola immagine per tipo; la fetta in formazione e la fascia sono disegnate alla stessa scala. Il mucchio sulla carta usa sempre gli stessi sprite di fetta, al massimo nove. Nessun effetto a tutto schermo.
+
+### Modelli 3D
+
+- **Affettatrice e mani di Orsolina**: Macchina a gravità larga 2,6 e alta 3, smalto rosso #C62828 con filetti crema #FFF3DC, base di ghisa #3A3F45, tramoggia verticale aperta davanti. Lama tonda d'acciaio #D5DDE2 di diametro 1,7, separata, in 4 fotogrammi di riflesso (gira nel canvas). Carrello come sprite a parte che scorre di lato. Volano a cinque razze di diametro 1,2 in 4 versioni estetiche (rosso, ottone #C9983F, margherita, pizza). Mano di Orsolina con guanto bianco sulla manopola, 2 pose (ferma, spinta). Righello d'ottone accanto alla fetta; la fascia colorata, piena o a righe, la disegna il canvas.
+- **Salumi, fette e carta**: Quattro salumi lunghi da far scendere, un solo sprite verticale ciascuno, alto 4: salame bordeaux #9E2B3A con grasso #F4D9CF, largo 0,9; mortadella rosa #F2A7A0 con pistacchi #8DB255, larga 1,4; speck #B5483F con bordo scuro #5A2A22, largo 0,7 e squadrato; coppa marmorizzata, larga 0,8. Giro di spago #E8D3A0 come anello separato. Fette di profilo in 3 spessori per tipo e fette viste dall'alto in 2 pose (piana, arricciata), fetta in volo in 2 pose, scarto con lo spago. Carta oleata #F7EED8 aperta, sfondata e pacchetto chiuso con spago.
+- **Clienti ed Etto il cane**: Otto clienti a mezzo busto alti 1,3, un corpo e 3 facce sovrapponibili ciascuno (attesa, felice, offeso con la fetta in faccia): contessa con collo di pelliccia lilla, muratore col cappello di carta, gemelle con un solo cappotto a quadri, bambino che spunta dal banco, farmacista in camice, nonna col fazzoletto, turista col cappello di paglia, vigile col fischietto. Etto: bastardino tozzo lungo 1,1, pelo miele #C98B4A con macchia bianca e orecchio piegato, 4 pose (spera, salta, mastica, pancia all'aria). Orsolina a mezzo busto, robusta, chignon grigio e grembiule, 3 pose (applauso, braccia conserte, saracinesca).
+- **Bottega e altri tre posti**: Fondali quasi piatti con metà alta libera. Salumeria: banco di marmo #F3F1EC con vene grigie #D5D3CE, piastrelle bianche con una fila rossa, ganci con pochi salumi in ombra, ventilatore da soffitto. Mercato coperto: arcate di ferro verde bottiglia e luce dall'alto. Sagra: tendone a righe, festoni, balle di paglia. Vagone ristorante: finestrini con campagna che scorre lenta, lampade d'ottone. Il piano di marmo in primo piano, dove lavora il pollice, è comune a tutti e quattro. Saracinesca per il finale.
+
+**Palette**: «Mezzogiorno in bottega», smalto lucido anni Cinquanta: rosso smalto #C62828, crema #FFF3DC, marmo #F3F1EC, venatura #D5D3CE, rosa mortadella #F2A7A0, bordeaux salame #9E2B3A, verde bottiglia #1F4D3A, ottone #C9983F, acciaio #D5DDE2, ghisa #3A3F45. Il giallo senape #F5B700 è riservato alla fascia dello spessore.
+
+## La Coperta è Corta
+
+**Genere**: Equilibrio buffo e scelte lampo: una coperta sola per tutto il lettone · **id**: `la-coperta-e-corta` · **prefisso**: `copertacorta` · **modelli**: [modelli-3d/la-coperta-e-corta](modelli-3d/la-coperta-e-corta/)
+
+![Scena di La Coperta è Corta](modelli-3d/la-coperta-e-corta/scena.png)
+
+### Gancio
+In baita la stufa si è spenta. Nel lettone dormono il nonno lunghissimo, la zia coi bigodini, la bambina, il papà e il cane, e la coperta è una sola. La tiri su e spuntano i piedi, la tiri a destra e la zia resta fuori. Ogni pezzo scoperto diventa lilla, poi azzurro, poi trema, e quando non ne può più qualcuno si sveglia e starnutisce. Devi arrivare all'alba prima che accendano la luce.
+
+Nella raccolta «Piatti Roteanti» è il più vicino per le cose che peggiorano tutte insieme, ma lì si aiuta un palo alla volta e aiutarne uno non toglie niente agli altri: qui ogni spostamento **scopre qualcuno**. «Tutti a Letto al Grand Hotel» lancia gli ospiti con l'onda di un tappeto, «Battaglia di Cuscini» è una lotta sul lettone, «Il Gatto in Grembo» allunga un braccio senza svegliare un gatto. «Stendi il Bucato» appende i panni, «Teatro d'Ombre» copre sagome da fermo e senza fretta. Fra le idee «La Corsa dei Letti» è una gara di spinta. Nessun gioco fa spostare una superficie troppo piccola sopra corpi che si muovono.
+
+### Come si gioca (verticale, un pollice)
+Il lettone è visto dall'alto e occupa quasi tutta la larghezza, con i cuscini in alto e la pediera in basso. **Un gesto solo: trascinare la coperta.**
+- **Prendere e tirare**: appoggi il dito in un punto qualunque e trascini. La coperta si sposta di quanto si sposta il dito, dritta, senza girare. Vale anche se il dito è fuori dalla coperta, quindi il pollice può restare in basso e un tocco non è mai a vuoto.
+- **Girarla**: ai quattro angoli c'è una **nappa** grande, con una zona di presa di 44 punti. Se prendi una nappa la coperta la segue e intanto gira, come una coperta vera tirata per un angolo, fino a 35 gradi. Quando passa vicino allo zero si raddrizza da sola. Solo le nappe fanno girare: non succede mai per sbaglio.
+- **Il dito non nasconde niente**: sta sopra la coperta o sul bordo basso del letto, e quello che conta è ciò che resta fuori.
+- **Leggere il freddo**: di ogni dormiente contano due parti, **spalle** e **piedi**, disegnate grandi. Coperta vuol dire che il centro di quella parte è sotto la stoffa: un bordino chiaro lo segna, e sparisce sotto la coperta proprio in quel momento. Il colore dice quanto freddo ha: rosa, lilla, azzurro. Da due terzi in su la parte trema.
+- **In orizzontale** il letto sta di traverso, con i cuscini a sinistra: le misure sono le stesse, la stanza diventa una striscia ai lati e il pollice può trascinare da qualunque punto.
+- **Tastiera**: frecce per spostare, Q ed E per girare.
+- **Prima partita**: lezione di circa 35 secondi con tre cose: coprire un piede, girare la coperta da una nappa per coprirne due lontani, spostarsi quando qualcuno cambia posa.
+
+### Le regole che contano
+- **Il freddo** va da 0 a 100: scoperti sale di 9,5 al secondo all'inizio della notte e di 14 verso l'alba, coperti scende di 24. Un piede dimenticato resiste da sette a dieci secondi, e per riscaldarlo del tutto ce ne vogliono quattro: passare di corsa sopra tutti non basta.
+- **La coperta** copre poco più di un terzo del letto (2,2 x 1,8 su 3 x 3,6), quindi non c'è una posizione buona per tutti: conta l'ordine in cui si fanno i torti.
+- **Le pose cambiano**: ogni 6 secondi circa qualcuno si gira. Lo dice **1,2 secondi prima**: borbotta e una sagoma tratteggiata mostra esattamente dove finiranno spalle e piedi. Le pose sono tre: disteso, rannicchiato (spalle e piedi vicini, comodissimo) e di traverso, coi piedi in casa del vicino.
+- **I caratteri** si vedono dal corpo: il nonno è lunghissimo e quando è disteso non ci sta mai tutto, ma ha i calzettoni (freddo più lento del 20%); il cane è corto e freddoloso (+25%); la bambina è corta; papà e zia sono di misura normale e distesi ci stanno appena.
+- **Lo strattone**: due volte per notte qualcuno tira la coperta dalla sua parte. Un secondo e mezzo prima un lembo si alza e una freccia di pieghe mostra dove arriverà; la coperta si sposta proprio di quel tanto. Non si può impedire, si può prevedere e correggere.
+
+Quando una parte arriva a 100 il dormiente si sveglia offeso, starnutisce e si riaddormenta con quella parte a 30: è una **svegliata**. Alla quinta accendono la luce e la notte finisce.
+
+### Ciclo di una partita (90 secondi)
+Una notte, con la finestra che passa dal blu all'alba e fa da orologio. Si comincia in **tre**, già un po' infreddoliti, così c'è subito qualcosa da coprire: al secondo 15 si infila nel letto il quarto, al secondo 40 il cane. Ognuno arriva da un lato del letto con 3 secondi di preavviso e il posto già segnato. Chi c'è, in che ordine, quali pose e quali strattoni cambiano a ogni partita. All'inizio basta uno spostamento ogni tanto, alla fine si muove la coperta quasi di continuo: la difficoltà sale un gradino alla volta. Se si arriva all'alba, la foto finale mostra il letto com'è finito.
+
+### Punteggio
+- Ogni secondo, 10 punti per ogni dormiente con spalle e piedi tutti e due coperti.
+- **In extremis**: una parte che ha superato 80 e viene riscaldata fino a tornare rosa (sotto 20) senza svegliare nessuno: +40. Coprirla per un attimo non basta, così non conviene lasciarla gelare apposta.
+- **Tutti rosa**: nessuna parte oltre 60 per 5 secondi di fila: +80, e il conto riparte.
+- Ospite nuovo accolto sotto la coperta entro 3 secondi dall'arrivo: +60.
+- Alba: 300, più 200 per ogni svegliata non usata.
+- In una simulazione veloce, a Normale, un giocatore scarso fa circa 1.100 punti, uno medio 3.300 e uno bravo 4.300. Trofei di partenza: 1.000, 2.800 e 4.000, da ricontrollare con il bot del gioco vero.
+- Record in `copertacorta-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: coperta più grande del 10%, freddo da 8 a 11 al secondo e riscaldamento a 26, pose ogni 8 secondi, al massimo quattro nel letto, 6 svegliate.
+- **Normale**: i valori scritti sopra, 5 svegliate.
+- **Difficile**: coperta più piccola dell'8%, freddo da 10 a 15,5 al secondo, pose ogni 5 secondi, 5 svegliate.
+
+Nella simulazione un giocatore medio arriva all'alba sempre a Facile, nove volte su dieci a Normale e una su due a Difficile; uno scarso ci arriva sempre a Facile, una volta su dieci a Normale, e a Difficile regge una cinquantina di secondi. A Normale stare fermi fa accendere la luce dopo 12 secondi, andare su e giù a tempo dopo 25, e spostare la coperta a caso non arriva mai all'alba.
+
+### Progressione e imprese
+Le albe viste aprono quattro letti: Baita, Tenda da campeggio (3 albe), Cuccetta della nave (8: a ogni onda, annunciata dall'oblò, la coperta scivola piano di lato), Castello con baldacchino (16: spiffero da una finestra, e il lato vicino si raffredda di più, segnato sul lenzuolo). I punti sono uguali in tutti. C'è la notte del giorno, uguale per tutti. Si sbloccano quattro coperte estetiche: a rombi, a quadri, a pecore, a spicchi d'agrume.
+
+Imprese: «Sogni d'oro» (un'alba senza svegliate), «Per un piede» (tre salvataggi in extremis nella stessa notte), «Tutti sotto» (quattro dormienti coperti da capo a piedi per due secondi di fila: con cinque non ci si riesce, la coperta è corta davvero).
+
+### Perché diverte
+È un proverbio che tutti hanno vissuto, e si capisce in un secondo. Poi si scopre che è un gioco di decisioni: il nonno può aspettare, il cane no, e se la zia si rannicchia si libera mezzo letto. Il momento migliore è trovare l'angolo storto che salva due piedi lontani con la stessa punta di stoffa. Ogni errore si vede arrivare, colore dopo colore, e la foto dell'alba è ogni volta un disastro diverso. Funziona tutto a volume spento.
+
+### Direzione artistica 3D low-poly
+Notte di montagna vista dall'alto: tutto è blu e quieto, tranne la coperta patchwork e i corpi rosa. Una lama di luce tiepida entra dalla porta. La coperta è uno sprite rigido ruotato e spostato dal canvas, con un'ombra e i soli bordi mossi da poche curve: niente stoffa simulata né grandi superfici ricalcolate. Il tremolio è un piccolo spostamento, il colore del freddo una tinta su spalle e piedi, che sono sprite separati. La finestra cambia colore con una dissolvenza.
+
+### Modelli 3D
+
+- **Coperta e lettone**: Coperta patchwork vista dall'alto, 2,2 x 1,8, spessa 0,08 con bordi bombati e una nappa grossa zafferano a ognuno dei quattro angoli, rombi corallo #E8604C, zafferano #F2B33D, crema #FBEBD0 e petrolio #1F7A83; 4 fantasie estetiche con la stessa forma. Lembo alzato per lo strattone come pezzetto separato. Lettone di larice #8A5A3B largo 3 e lungo 3,6 con testiera scolpita a cuori, pediera bassa, lenzuolo azzurro notte #3C5A94 liscio e senza motivi, cinque cuscini panna.
+- **I dormienti**: Cinque dormienti visti dall'alto, ognuno in 3 pose di tronco (disteso, rannicchiato, di traverso) da specchiare, più testa separata con 3 facce (dorme, brivido, sveglio e offeso); spalle e piedi sono sprite a parte da tingere. Nonno lungo 2,6, baffi bianchi, berretto da notte e calzettoni verdi #5E8C61. Zia coi bigodini #F08A9B, 2,1. Papà tondo in pigiama a righe, 2. Bambina con le trecce, 1,4. Cane bassotto peloso color nocciola #B9804E, 1,2, con copertina arrotolata in bocca all'arrivo. Pelle rosa #F6B9A6; il freddo va verso lilla #A99BE0 e azzurro #5FB4F0.
+- **Disturbi e segnali**: Mano che afferra il lembo in 2 pose (prende, tira), starnuto a fumetto in 2 fotogrammi, bolla di sogno con quattro disegnini (pecora, dolce, barca, osso), lampada da comodino spenta e accesa, stufa di ghisa spenta con un ghiacciolo, sveglia a campanelle. Sagoma tratteggiata della posa futura, bordini, pieghe a freccia e brividi li disegna il canvas.
+- **Baita e altri tre letti**: Cornici attorno al letto viste dall'alto, basse e scure. Baita: assi di legno, tappetino, pantofole spaiate, finestra con neve in 2 stati di luce (notte, alba). Tenda da campeggio: telo arancio, zaini, lanterna, materasso gonfiabile. Cuccetta della nave: pareti panna con rivetti, oblò con l'onda in 3 posizioni. Castello: pietra, tende di velluto prugna ai quattro angoli, finestra a sesto acuto con lo spiffero. Ogni posto cambia solo cornice, testiera e lenzuolo.
+
+**Palette**: «Notte in baita», blu profondo con una sola isola di colori caldi: blu notte #16264D, blu lenzuolo #3C5A94, azzurro neve #CFE3F7, legno di larice #8A5A3B, corallo #E8604C, zafferano #F2B33D, crema #FBEBD0, petrolio #1F7A83, rosa pelle #F6B9A6, alba pesca #FFC49B. Il lilla #A99BE0 e l'azzurro gelo #5FB4F0 sono riservati al freddo.
+
+## Balla sul Tronco
+
+**Genere**: Duello di equilibrio e finte: due avversari in piedi sullo stesso tronco che gira nell'acqua · **id**: `balla-sul-tronco` · **prefisso**: `ballatronco` · **modelli**: [modelli-3d/balla-sul-tronco](modelli-3d/balla-sul-tronco/)
+
+![Scena di Balla sul Tronco](modelli-3d/balla-sul-tronco/scena.png)
+
+### Gancio
+Finale della sagra del fiume. Due avversari in piedi sullo stesso tronco che galleggia, e chi cade in acqua ha perso. Il boscaiolo Berengario, baffoni e mutandoni rossi, sfida un castoro, due gemelli in un cappotto solo e un'orsa in tutù. Il tronco gira sotto i piedi di tutti e due: tu lo lanci, lo inverti, lo rilanci, finché l'altro parte con le braccia a mulinello.
+
+Nella raccolta «Braccio di Ferro» e «Tiro alla Fune» sono duelli di forza a ritmo; qui non c'è una forza da vincere, conta **cambiare velocità quando l'altro non guarda**. «Funambolo» corregge la propria inclinazione con un'asta, senza avversari. «Trottole in Arena» e «Autoscontri» spingono fuori per urto, «Clown del Circo» salta da una palla all'altra, «Boscaiolo» usa il tronco per tagliarlo, «Rana in Fuga» ci salta sopra. Fra le idee, «Il Palio delle Botti» è una corsa di spinta. Nessun gioco ha una superficie condivisa che i due avversari fanno girare sotto i piedi dell'altro.
+
+### Come si gioca (verticale, un pollice)
+Il tronco attraversa lo schermo da sinistra a destra, a due terzi d'altezza, visto da davanti e un po' dall'alto: Berengario a sinistra, l'avversario a destra, rivolti verso di noi. Il pollice lavora sotto, sull'acqua. Due gesti, che sono lo stesso nei due versi:
+- **Scorri in su**: il tronco gira verso il fondo, come una pagina. I piedi dell'altro scappano indietro e lui pende **verso di noi**.
+- **Scorri in giù**: il tronco gira verso di noi, e lui pende **verso il fondo**.
+- Ogni scorrimento vale una **spinta** e cambia la velocità di uno scatto, da 3 in un verso a 3 nell'altro. Corto o lungo è uguale, bastano 24 punti, in qualunque punto dello schermo. Tenere fermo il dito non fa niente.
+- **In orizzontale** il tronco è più lungo e sta al centro a piena larghezza, con i due personaggi alti metà schermo; il pollice lavora in basso a destra, la riva è una striscia.
+- **Tastiera**: freccia su e freccia giù.
+- **Prima partita**: lezione di circa 35 secondi con tre cose: spingere, spingere ancora dalla parte dove l'altro pende, andare dietro alla sua mossa.
+
+### Le regole che contano
+- **L'inclinazione è tutto.** Va da 0 a 100 nei due versi e non c'è una barra: è il corpo stesso, in cinque pose, con l'ombra sull'acqua che esce dal tronco. A 100 si cade. Col tempo ci si raddrizza, piano: 5 al secondo.
+- **Conta se guarda.** L'avversario alterna occhi bassi sul tronco e saluti al pubblico. Se guarda i piedi una spinta gli dà 12 di inclinazione; se saluta 34. Quando saluta ha la testa alta e la mano in aria: si vede da lontano.
+- **Due colpi e si riprende.** Alla seconda spinta presa mentre saluta, abbassa gli occhi di scatto. Un saluto solo quindi lo porta a pendere forte ma non lo butta giù: bisogna tenerlo storto fino all'occasione dopo.
+- **Spingi dove già pende.** Due spinte nello stesso verso si sommano, due opposte si annullano. Ma il tronco ha solo tre scatti per verso: chi va sempre in su si ritrova al massimo e una spinta in più fa inciampare lui. Quindi si lavora di posizione: prima si porta il tronco da una parte, poi si affonda.
+- **Il fiato.** Tre bottoni d'ottone sui mutandoni: ogni spinta ne spegne uno, e se ne riaccende uno al secondo circa. Scorrere senza fiato non spinge, e Berengario inciampa di 22 dalla parte dove già pende. Così la raffica butta giù chi la fa.
+- **Le sue mosse.** Anche lui spinge, dalla parte dove tu già pendi. Un secondo prima smette di salutare, piega le ginocchia, il braccio indica il verso e sul tronco si accende una freccia. **Vagli dietro**: scorri nello stesso verso prima che spinga e le gambe tengono il passo (solo 8 di inclinazione, e non consuma fiato). Altrimenti ne prendi 52. Subito dopo la sua spinta resta distratto per un secondo: è il momento buono.
+- **Niente attese.** Se per due secondi nessuno dei due fa niente, il pubblico lo chiama e lui saluta.
+- **Il tronco si consuma.** Dopo 15 secondi di ripresa la corteccia si stacca, il tronco dimagrisce a vista e ogni spinta conta l'8% in più per ogni secondo che passa, per tutti e due: nessuna ripresa resta in stallo.
+
+### Ciclo di una partita (circa 2 minuti)
+Quattro avversari, scelti e ordinati ogni volta fra sei; ognuno va buttato in acqua **due volte**. Una ripresa dura di solito 5-25 secondi e la risalita 2, durante i quali si vede già chi arriva dopo e il suo cartello. Berengario può cadere tre volte; alla quarta il fiume se lo porta via e la partita finisce.
+
+Ogni avversario ha un vizio che si legge:
+- **Castoro**: spinge due volte di fila nello stesso verso, e prima alza la coda due volte; vanno seguite tutte e due.
+- **Gemelli nel cappotto**: litigano spesso, quindi si distraggono di più, ma spingono più di frequente.
+- **Orsa in tutù**: pesante, le tue spinte contano il 15% in meno, ma si raddrizza lentissima.
+- **Fornaia**: spinge sempre nel verso opposto alla volta prima.
+- **Postino**: ogni 6 secondi guarda l'orologio: distrazione lunga, a orario fisso.
+- **Nonna campionessa**: saluta poco e per poco tempo; quasi solo le sue mosse aprono un varco.
+
+### Punteggio
+- Avversario in acqua: 200 punti, più 10 per ogni secondo sotto i 20, fino a +120.
+- **Vai con lui**: mossa seguita nel verso giusto: +30.
+- **Con la sua spinta**: buttarlo giù entro 2 secondi da una sua mossa seguita: +100.
+- Avversario battuto (due tuffi): 300.
+- Fine torneo: +250 per ogni caduta non usata.
+- In una simulazione veloce delle regole, vizi compresi, a Normale un giocatore scarso fa circa 2.300 punti, uno medio 5.000 e uno bravo 5.450. Trofei di partenza: 2.000, 4.300 e 5.300, da ricontrollare con il bot del gioco vero.
+- Record in `ballatronco-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: le mosse si annunciano 1,15 secondi prima, arrivano ogni 4-5 secondi e fanno pendere di 40; saluti più lunghi; si perde alla quarta caduta.
+- **Normale**: i valori scritti sopra, una mossa ogni 3 secondi circa; si perde alla quarta caduta.
+- **Difficile**: annuncio di 0,85 secondi, una mossa ogni 2-3 secondi che fa pendere di 60, saluti brevi; si perde alla terza caduta.
+
+Nella simulazione un giocatore medio finisce il torneo quasi sempre a Facile e a Normale, in due minuti abbondanti, e quattro volte su dieci a Difficile; uno scarso lo finisce una volta su quattro a Normale e a Difficile batte il primo avversario circa una volta su due. Chi scorre sempre in su, o alterna su e giù a raffica, non batte nessuno; chi sta fermo perde sempre.
+
+### Progressione e imprese
+Gli avversari battuti aprono quattro acque: Sagra d'autunno, Segheria (8), Laghetto ghiacciato (20: tronco con una macchia di ghiaccio che gira; chi ce l'ha sotto i piedi pende di più, tu e lui), Notte delle lanterne (40). I punti sono uguali in tutte. C'è il torneo del giorno, uguale per tutti. Si sbloccano quattro mutandoni estetici: rossi, a righe, a stelle, dorati.
+
+Imprese: «Asciutto come un biscotto» (un torneo intero senza cadere), «Prego, dopo di lei» (tre avversari buttati giù con la loro spinta nella stessa partita), «Su, giù, splash» (vincere una ripresa in meno di 6 secondi).
+
+### Perché diverte
+Il gesto è quello che il pollice fa tutto il giorno, ma qui muove qualcosa che pesa. Nei primi dieci secondi si spinge e l'altro balla, e fa già ridere. Poi si capisce che è un gioco di pazienza: lo si guarda negli occhi, lo si tiene storto, si porta il tronco dove serve, e quando saluta di nuovo il pubblico un colpo e splash. Anche perdere è una scenetta. A volume spento bastano corpi, sguardi e bottoni.
+
+### Direzione artistica 3D low-poly
+Fiume d'autunno nel tardo pomeriggio, luce radente dorata, abeti scuri e larici gialli. Acqua liscia color tè, il colore più quieto della scena, così ombre e tuffi si leggono. Ogni personaggio ha poche pose intere e il canvas aggiunge passo, dondolio e piccole rotazioni. Il tronco è uno sprite con la corteccia fatta di strisce che scorrono: il giro è un ciclo di 8 fotogrammi, con una freccia di vernice bianca che dice il verso. Spruzzi in 3 fotogrammi, nessun riflesso calcolato.
+
+### Modelli 3D
+
+- **Berengario**: Boscaiolo massiccio alto 1,8, testa grande un terzo, baffoni ramati #B5522B, berretto di lana verde, mutandoni interi rossi #C8372D con tre bottoni d'ottone sul petto (accesi e spenti li disegna il canvas), piedi nudi enormi. 8 pose viste di fronte da 40 gradi dall'alto: passo A, passo B, pende verso di noi, pende molto verso di noi con le braccia a mulinello, pende verso il fondo, pende molto verso il fondo, tuffo, trionfo. I mutandoni a righe, a stelle e dorati sono ritinte della stessa forma.
+- **Sei avversari**: Tutti alti 1,3-2,2, sagome molto diverse, 8 pose ciascuno: occhi sui piedi, saluta il pubblico, ginocchia piegate col braccio che indica il fondo, ginocchia piegate col braccio che indica verso di noi, pende verso di noi, pende verso il fondo, mulinello, tuffo. Castoro #7A4A2B con coda piatta e fascia da atleta. Gemelli uno sull'altro in un cappotto cammello #C79A5B con quattro mani. Orsa bruna #5B3A29 in tutù lilla. Fornaia con cuffia bianca e grembiule infarinato. Postino blu con borsa e orologio da polso. Nonna piccola con medaglia, calze a righe e pantofole.
+- **Tronco, acqua e oggetti**: Tronco lungo 4,5 e spesso 0,9, corteccia bruna #6B4630 a scaglie, estremità con anelli chiari #E3BE86, freccia di vernice bianca, muschio #7C9A3E: 8 fotogrammi di giro. Versione sottile da 0,6 con legno scortecciato #D9A867, 8 fotogrammi; le due si sfumano. Schizzo di tuffo in 3 fotogrammi, cerchi nell'acqua, pezzi di corteccia, papera curiosa in 2 pose, due boe, cartello di legno col ritratto dell'avversario, medaglia di legno.
+- **Riva e quattro acque**: Fondali a tre strati bassi con acqua libera nella metà inferiore. Sagra d'autunno: abeti #2F5D46, larici #E0A02F, palco con bandierine, pubblico in due strisce di sagome (ferme, braccia alzate). Segheria: ruota ad acqua, cataste, tetto di scandole. Laghetto ghiacciato: neve, canne, lastre di ghiaccio e macchia azzurra per il tronco. Notte delle lanterne: abeti blu, file di lampioncini di carta, luna. Barchetta del giudice col gong come elemento comune.
+
+**Palette**: «Sagra del fiume», autunno dorato e legnoso: acqua di tè #4E7F78, acqua in ombra #2C4F4E, abete #2F5D46, larice #E0A02F, foglia ruggine #B8502A, corteccia #6B4630, legno chiaro #E3BE86, cielo miele #FBE3B0, rosso mutandoni #C8372D, inchiostro bosco #1E2A26. Il bianco #FFFFFF è riservato alla freccia sul tronco e agli spruzzi.
+
+## Tieni l'Ombrello!
+
+**Genere**: Discesa con vento: tuffi e planate fra i balconi, con un ombrello che si rovescia se lo apri troppo tardi · **id**: `tieni-l-ombrello` · **prefisso**: `tieniombr` · **modelli**: [modelli-3d/tieni-l-ombrello](modelli-3d/tieni-l-ombrello/)
+
+![Scena di Tieni l'Ombrello!](modelli-3d/tieni-l-ombrello/scena.png)
+
+### Gancio
+Borgo Appeso è un paese costruito in verticale: trentacinque piani di balconi, tende e camini, e nessun ascensore. Ogni mattina Ermengarda, postina in pensione, va in piazza nel modo più pratico: si butta giù dal terrazzo con l'ombrello. Chiuso, scende come un'incudine. Aperto, plana come una foglia. Aperto quando va troppo forte, si rovescia a tulipano, e lei precipita agitando la borsetta.
+
+Nella raccolta «Lancio Libero» apre un paracadute una volta sola, il più tardi possibile: qui si apre e si chiude di continuo, fra un balcone e l'altro. «Uomo Cannone» usa l'ombrello solo per frenare dopo un tiro, «Formichine» e «Pecore Testarde» lo assegnano come mestiere in un rompicapo. «Mongolfiere al Vento» cambia quota per cercare correnti, «Formazione in Volo» riunisce paracadutisti, «Aquilone nel Vento» corre e lascia filo. «Etciù, Zenzero!» sale a colpi di rinculo puntati; qui si scende e non si mira niente. «Rodeo dei Carrelli» prende al volo una lista in discesa sterzando, ma non ha un modo sicuro e uno veloce fra cui scegliere. Fra le idee, «Il Vento in Tasca» raccoglie folate in un gioco di piattaforme.
+
+### Come si gioca (verticale, un pollice)
+Ermengarda sta sempre a un quarto dall'alto, così si vede bene che cosa arriva da sotto. **Un gesto solo: tenere e spostare.**
+- **Tieni premuto**: l'ombrello si apre e lei plana a 80 punti al secondo. Mentre tieni, sposta il dito di lato e lei va da quella parte, 1,6 volte più del dito. Conta lo spostamento, non il punto toccato: il pollice può stare nella fascia più bassa, o in un angolo, dove copre solo quello che arriverà dopo più di un secondo.
+- **Lascia**: l'ombrello si chiude e lei cade dritta, sempre più svelta, fino a 355 punti al secondo. **Da chiuso non si sterza**: prima ci si mette in colonna, poi ci si butta.
+- **Il rischio si vede**: dopo sette decimi di caduta il manico comincia a tremare e l'ombrello diventa arancio. Finché è arancio puoi ancora aprire; quando diventa rosso è tardi. Da una planata al rosso passa **circa un secondo**, sempre lo stesso. Il colore è accompagnato da un anello che si chiude, per chi distingue male arancio e rosso.
+- **Tulipano**: se apri sul rosso l'ombrello si rovescia. Per 1,2 secondi non risponde e lei cade alla massima velocità; poi torna a posto da solo, e se stai tenendo premuto si apre. Nessuna mossa segreta per raddrizzarlo.
+- **In orizzontale** la facciata si allarga, la scala si riduce di un quarto ed Ermengarda sta a un quinto dall'alto: lì sotto si vede appena un secondo di caduta, quindi una colonnina a sinistra mostra gli ostacoli dei tre piani sotto lo schermo.
+- **Tastiera**: Spazio tiene aperto, frecce sinistra e destra spostano.
+- **Prima partita**: lezione di circa 35 secondi con tre cose: aprire e spostarsi, tuffarsi e riaprire sull'arancio, prendere l'aria calda di un camino.
+
+### Che cosa c'è lungo la discesa
+In verticale tutto entra nello schermo almeno 1,3 secondi prima, anche alla massima velocità.
+- **Ostacoli**: fili del bucato, vasi sporgenti, piccioni in fila. Toccarne uno è una **botta**: un capitombolo di mezzo secondo e poi un attimo di tregua.
+- **Varchi**: la facciata è divisa in cinque colonne e fra gli ostacoli ce n'è sempre una libera, spesso proprio lunga un secondo di caduta. È lì che ci si tuffa.
+- **Cose da prendere**: cinque per discesa fra brioche, giornali, lettere e gerani, offerte dai vicini affacciati. Si prendono passando vicino, aperti o chiusi. Stanno quasi sempre su un lato, quindi costano tempo.
+- **Camini**: soffiano una colonna d'aria calda disegnata a ricciolini. Con l'ombrello aperto riportano su di un piano e mezzo, una volta sola per camino: servono a riprendere una cosa mancata, ma costano un paio di secondi. Con l'ombrello chiuso ci si passa attraverso.
+- **Vento**: fra due vicoli i panni stesi si piegano da una parte, e mentre è aperto l'ombrello viene spinto piano da quella parte. Il pollice basta a tenerlo.
+
+### Ciclo di una partita (circa 95 secondi)
+**Tre discese** in tre quartieri, mescolati ogni volta, con pezzi di facciata combinati in modo sempre diverso: un bot percorre ogni discesa prima che cominci e garantisce che ci sia una strada senza botte. In basso la piazza ha un orologio: il mercato apre dopo **40 secondi** a Normale. Planando sempre ci vogliono circa 52 secondi, quindi bisogna tuffarsi; una discesa fatta bene ne dura 26-30, una prudente 35. Chi arriva tardi trova la piazza piena: niente premio di arrivo. Fra una picchiata e l'altra passano due o tre secondi, quindi c'è sempre una colonna da scegliere.
+
+Gli ultimi tre piani sono liberi da ostacoli e si atterra: la **panchina** accanto all'amico Sagramoro è larga come l'ombrello, il resto della piazza va bene lo stesso, la fontana fa ridere. Atterrare da chiusi vuol dire tendone del fruttivendolo: una botta. Alla **quarta botta** Ermengarda torna a casa in taxi e la partita finisce. Fra una discesa e l'altra passano due secondi: il cesto di un vicino la tira di nuovo su.
+
+### Punteggio
+- **Picchiata**: ogni tuffo chiuso sull'arancio vale 40 punti; se tocca l'ultimo quarto dell'arancio, 70. Tuffi buoni di fila: +10 per volta fino a +50. Una botta o un tulipano azzera la serie; planare in mezzo no. Un tuffo riaperto prima dell'arancio non vale punti e non rompe niente.
+- Cosa presa: 50. Tutte e cinque quelle della discesa: +150.
+- Arrivo in orario: 200, più 5 per ogni secondo d'anticipo.
+- Atterraggio sulla panchina: 150; in piazza 60; nella fontana 30.
+- Discesa senza botte: +150.
+- In una simulazione veloce, senza vento e camini, a Normale un giocatore scarso fa circa 2.800 punti, uno medio 5.100 e uno bravo 6.000. Trofei di partenza: 2.000, 4.500 e 5.800, da ricontrollare con il bot del gioco vero.
+- Record in `tieniombr-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: caduta più dolce (1,3 secondi al rosso), circa un quarto di ostacoli in meno, 55 secondi per discesa, si torna a casa alla sesta botta.
+- **Normale**: i valori scritti sopra, quarta botta.
+- **Difficile**: 0,85 secondi al rosso, più ostacoli, vento più forte, 36 secondi, terza botta. La prima discesa ha meno ostacoli, poi si stringe un poco per volta.
+
+Nella simulazione un giocatore medio finisce le tre discese quasi sempre a Facile e a Normale e sei volte su dieci a Difficile; uno scarso sei su dieci a Normale e una su otto a Difficile. Chi plana quasi sempre, scansando tutto, arriva in fondo ma quasi sempre in ritardo, e fa meno della metà dei punti; non premere mai, non spostarsi mai o toccare a raffica finisce quasi sempre in taxi alla prima discesa.
+
+### Progressione e imprese
+I piani scesi in totale aprono quattro quartieri: Balconi in fiore, Panni al vento (200 piani), Tetti e camini (600), Torre dell'orologio (1.200, con le lancette da evitare che si muovono a scatti regolari). Finché i quartieri aperti sono meno di tre, le discese ripetono quelli che ci sono con pezzi diversi. I punti sono uguali in tutti. C'è la discesa del giorno, uguale per tutti. Si sbloccano quattro ombrelli estetici: magenta, a spicchi d'arancia, coccinella, di pizzo.
+
+Imprese: «Neanche una piega» (tre discese senza botte né tulipani), «Tutto d'un fiato» (cinque picchiate di fila sull'ultimo arancio), «Posto riservato» (tre panchine nella stessa partita).
+
+### Perché diverte
+Un dito che sale e scende dà due piaceri opposti: lo stomaco che si svuota nel tuffo e lo strappo morbido dell'ombrello che si gonfia. Il rischio lo sceglie sempre il giocatore, un decimo alla volta. Presto si comincia a leggere la facciata come uno spartito: mi sposto, mi butto, apro, brioche. E quando si sbaglia, una signora a testa in giù con l'ombrello a tulipano fa ridere lo stesso. A volume spento parla il colore dell'ombrello.
+
+### Direzione artistica 3D low-poly
+Prima mattina: cielo albicocca che sfuma nel lilla, facciate color sorbetto quasi senza contrasto, ombre lunghe e azzurre. L'ombrello magenta è la macchia più viva dello schermo. Le facciate sono moduli da un piano che si ripetono e si specchiano; gli ostacoli hanno un contorno scuro, le cose da prendere uno chiaro. Il cielo è una sfumatura preparata una volta sola e il canvas sposta soltanto sprite: niente di grande viene ridisegnato da capo.
+
+### Modelli 3D
+
+- **Ermengarda e l'ombrello**: Signora tonda alta 1,2, testa un terzo del corpo, cappottino ottanio #1E6F78, cappellino con piuma, borsetta gialla #F4C430, scarponcini. 7 pose: plana dritta, plana sporta (da specchiare), picchiata a braccia strette, tulipano con gambe all'aria, capitombolo, atterrata composta, nella fontana. Ombrello separato largo 1,6 a otto spicchi magenta #D6246E, 4 stati: chiuso, mezzo aperto, aperto, a tulipano. Il tremolio, l'anello e la tinta arancio o rossa li mette il canvas. Tre fantasie in più ritingendo gli spicchi.
+- **Cose da prendere e vicini**: Brioche dorata, giornale arrotolato, lettera con ceralacca, geranio in vasetto, larghi 0,35, con contorno chiaro. Quattro vicini a mezzo busto affacciati al davanzale, 2 pose ciascuno (offre, esulta): signora coi bigodini, barbiere col pennello, bambino col cannocchiale, violinista. Sagramoro: vecchietto magro seduto sulla panchina, bastone e cappello di paglia, 3 pose (aspetta, applaude, si ripara). Cesto di vimini con corda per risalire.
+- **Ostacoli e aria**: Filo del bucato lungo 1,8 con tre gruppi di panni (lenzuolo, calzini, mutandoni), ognuno dritto e piegato dal vento. Vaso sporgente su mensola di ferro in 2 grandezze. Tre piccioni in fila #8E93B8, fermi e in volo. Comignolo di mattoni largo 0,6 con cappuccio di latta; i ricciolini d'aria calda li disegna il canvas. Tenda a righe che fa da tettoia, tendone del fruttivendolo dritto e sfondato, lancetta d'orologio lunga 2,2 per la Torre.
+- **Facciate, piazza e cielo**: Moduli di facciata larghi 4 e alti 1,2, tre per quartiere: finestra con persiane, balcone, muro liscio. Balconi in fiore: intonaco rosa cipria #F7C9C0 e ringhiere con gerani. Panni al vento: vicolo giallo burro #FBE6A9. Tetti e camini: tegole #D9805F e abbaini. Torre dell'orologio: pietra lilla con quadrante. Piazza in fondo: selciato chiaro, panchina verde, fontana a conchiglia, bancarella, orologio su palo. Profilo del paese lontano in una sola tinta lilla.
+
+**Palette**: «Alba a Borgo Appeso», sorbetto leggero e arioso: albicocca #FFCFA3, rosa cipria #F7C9C0, lilla cielo #CDB9EA, giallo burro #FBE6A9, tegola #D9805F, azzurro ombra #8FA9D6, ottanio #1E6F78, magenta ombrello #D6246E, borsetta #F4C430, inchiostro viola #3A2C52. L'arancio #FF8A1F e il rosso #E3262E sono riservati all'ombrello che sta per rovesciarsi.
+
+## Incarta e Rotola
+
+**Genere**: Rompicapo rotolante: fai capriolare la scatola sui ritagli finché è incartata da tutti i lati · **id**: `incarta-e-rotola` · **prefisso**: `incarotola` · **modelli**: [modelli-3d/incarta-e-rotola](modelli-3d/incarta-e-rotola/)
+
+![Scena di Incarta e Rotola](modelli-3d/incarta-e-rotola/scena.png)
+
+### Gancio
+Alla bottega di Calogera il nastro adesivo è finito, ma la colla no: è finita tutta sulle scatole. Basta farle rotolare sui ritagli stesi sul bancone, e ogni lato nudo che si appoggia si prende il suo pezzo di carta. Sei lati, ritagli contati, una macchia di marmellata nel posto peggiore, e dentro la scatola qualcosa che a ogni capriola protesta. Il corriere sta già suonando il campanello.
+
+Nella raccolta «Casse in Cantina» spinge casse che non si ribaltano mai, «Saltacubi» fa saltare un personaggio sui cubi, «Biglia Pazza» guida una pallina, «Pennello Svelto» colora i lati di una griglia. «Origami» piega un foglio piatto, «Il Divano non Passa» gira mobili su per le scale, «Chiudi Quella Valigia!» tira una cerniera a tempo. Nelle venti schede e fra le idee nessuna incarta niente. Il solido che si ribalta su una griglia è una meccanica nota nel genere, ma nella raccolta nessuno chiede di ragionare su **quale faccia finisce sotto**; tema, carta, marmellata e anteprima sono nuovi.
+
+### Come si gioca (verticale, un pollice)
+Il bancone sta nei due terzi alti, visto dall'alto a tre quarti, con caselle larghe almeno 56 punti. Il pollice lavora sotto o dove preferisce: **un gesto solo**.
+- **Rotolare**: scorri in una delle quattro direzioni, ovunque sullo schermo. La scatola si ribalta di una casella con un tonfo. Se tieni il dito giù e continui, ogni 44 punti rotola di un'altra; una svolta netta cambia direzione.
+- **L'anteprima**: sulle caselle accanto alla scatola un cartellino mostra **la faccia che si appoggerà lì**: cartone nudo oppure la carta che ha già. Sta in un angolo della casella, così non nasconde il ritaglio. È sempre esatta, e toglie la fatica di tenere a mente i lati nascosti.
+- **Annullare**: un pulsante grande in basso torna indietro di una capriola, quante volte si vuole, e restituisce il nastro usato. Tenendolo premuto torna indietro di continuo.
+- **In orizzontale** il bancone sta a sinistra a tutta altezza; a destra ordine, nastro e pulsante. Il fondo è una tinta unita.
+- **Tastiera**: frecce, Z per annullare.
+- **Prima partita**: lezione di circa 40 secondi con tre cose: rotolare su un ritaglio, leggere il cartellino, evitare la marmellata.
+
+### Le regole che contano
+- **Lato nudo su un ritaglio**: lo prende. Un lato già incartato ci passa sopra senza fare niente: il ritaglio resta lì.
+- **I ritagli sono quanti i lati nudi**, quindi servono tutti, ognuno con una faccia diversa. Ogni ritaglio ha la sua fantasia: si vede quale faccia l'ha preso.
+- **Marmellata**: un lato incartato che ci si appoggia perde la carta, che **torna sulla sua casella**; un lato nudo ci passa sopra e basta. I lati che la scatola aveva già all'inizio non si staccano. Si perde strada, ma non si resta chiusi: al peggio si annulla.
+- **Barattoli**: caselle occupate. Contro un barattolo o il bordo la scatola sobbalza e non si muove, e non costa niente.
+- **Il nastro**: ogni capriola ne srotola un pezzo. Ce n'è per la soluzione più corta **più otto capriole**. Quando finisce, la scatola non rotola più: si annulla e si prova un'altra strada.
+- **Il fiocco**: quando i lati sono tutti incartati si accende la casella col fiocco, che c'era fin dall'inizio. Ci si rotola sopra e il pacco è consegnato.
+
+### Ciclo di una partita (circa due minuti)
+**Quattro pacchi** prima che parta il corriere, che a Normale aspetta 150 secondi per tutti e quattro. Crescono in modo regolare:
+1. bancone di 4 x 4, tre lati già incartati, soluzione di 6-9 capriole;
+2. 4 x 5, due lati già fatti, un po' di marmellata, 9-12 capriole;
+3. 5 x 5, un lato già fatto, barattoli, 12-15 capriole;
+4. 5 x 5, scatola tutta nuda, 14-18 capriole.
+
+I banconi si preparano al momento e sono sempre nuovi. Il gioco cerca la soluzione più corta e scarta quelli troppo facili o troppo lunghi: in una prova veloce più di nove banconi a caso su dieci avevano una soluzione, e per trovarne uno della lunghezza giusta bastavano due o tre tentativi. La ricerca dura meno di un millesimo di secondo sul primo bancone e circa 50 sull'ultimo (150 nel caso peggiore, su un computer): su un telefono va più piano, quindi ogni bancone si prepara a pezzetti mentre si gioca quello prima. Il pacco dopo si vede già in fila. Alla consegna il cliente scarta tutto in un secondo e si scopre che cosa c'era dentro: papera, trombone, cactus, dentiera a molla.
+
+Se il corriere parte, i pacchi consegnati contano lo stesso e quello a metà vale i lati incartati. Passati tutti e quattro, si vince.
+
+### Punteggio
+- Lato incartato: 30 punti, contati alla consegna (o alla partenza del corriere), così marmellata e annulla non li moltiplicano.
+- Pacco consegnato: 200, 300, 400 e 500 punti, dal primo al quarto.
+- **Nastro avanzato**: 25 per ogni capriola avanzata, fino a 200. Con la soluzione più corta c'è anche **A regola d'arte**: +150. Conta il percorso finale, quindi annullare non toglie premi.
+- Corriere: 5 punti per ogni secondo rimasto, solo se i pacchi sono partiti tutti.
+- In una simulazione veloce, con giocatori che pensano poche mosse avanti, a Normale uno scarso fa circa 1.000 punti, uno medio 2.500 e uno bravo 2.900; il massimo è attorno a 3.700. Trofei di partenza: 900, 2.300 e 3.000. Quanto ci mette una persona a pensare è una stima: vanno ricontrollati giocando.
+- Record in `incarotola-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: corriere a 220 secondi, dodici capriole di scorta, niente marmellata nei primi due pacchi. Dopo 12 secondi senza un nuovo lato incartato un'orma indica la capriola giusta, calcolata dalla posizione in cui si è; seguirla non toglie premi.
+- **Normale**: i valori scritti sopra. L'orma si può chiedere toccando Calogera: costa 10 secondi di corriere, scritti sul pulsante.
+- **Difficile**: corriere ancora a 150 secondi, ma sette capriole di scorta, barattoli dal secondo pacco, soluzioni fino a 22 capriole e, nell'ultimo pacco, la carta d'oro deve stare **in su** quando si arriva al fiocco: lo mostra il disegno sul fiocco, e la soluzione più corta ne tiene conto. Il primo pacco resta alla portata di chi comincia.
+
+Nella simulazione un giocatore medio consegna tutti e quattro i pacchi tre volte su quattro a Facile, una su due a Normale e una su cinque a Difficile. Scorrere a caso finisce il nastro in pochi secondi, quasi mai con un pacco pronto; stare fermi fa partire il corriere.
+
+### Progressione e imprese
+I pacchi consegnati aprono quattro banconi: Bottega, Mercatino (12 pacchi: tappetini girevoli che, quando ci si ferma sopra, girano la scatola di un quarto, con la freccia disegnata), Ufficio postale (32: nastri che portano avanti di una casella, sempre nello stesso verso, senza ribaltarla), Soffitta dei giocattoli (60: tutti e due). L'anteprima e la ricerca della soluzione tengono conto anche di tappetini e nastri. I punti sono uguali in tutti. C'è la consegna del giorno, uguale per tutti. Le sorprese scartate riempiono una mensola di sedici oggetti.
+
+Imprese: «A regola d'arte» (quattro pacchi con la soluzione più corta), «Senza ripensamenti» (una partita vinta senza mai annullare), «Mani pulite» (una partita vinta a Normale o Difficile senza perdere un foglio nella marmellata).
+
+### Perché diverte
+Il ribaltone dà gusto da solo: tonfo, carta che si incolla, scatola sempre più bella. Dopo tre mosse nasce il dubbio: questo lato è già fatto, da dove devo arrivare perché si appoggi quell'altro? Il cartellino toglie la parte noiosa e lascia quella bella. Non si resta mai bloccati, perché si annulla quanto si vuole, ma il corriere tiene viva la mano. E in fondo c'è sempre una sorpresa. Il gioco si capisce tutto a volume spento.
+
+### Direzione artistica 3D low-poly
+Carta, cartone e colori pieni da grafica stampata: bancone kraft chiaro, ombre corte, fantasie geometriche grandi. La scatola la disegna il canvas come un cubo vero, tre facce per volta con la trama della carta sopra, quindi bastano una trama di cartone e sei di carta, e nessuna sequenza di ribaltamento da disegnare. Si ridisegna solo la zona attorno alla scatola; il bancone è un'immagine preparata a inizio pacco. Calogera e i clienti stanno in una fascia alta, fuori dal rompicapo.
+
+### Modelli 3D
+
+- **Scatola, carte e fiocco**: Scatola cubica di cartone kraft #C99A62 con spigoli smussati e linguette: per il canvas servono una trama di cartone nudo e sei carte quadrate rese in Blender con piccole pieghe e luce morbida: righe cobalto #1F4FD8, pallini vermiglio #EF3E2D, stelle menta #3CCFA3, foglie verde pino, quadri rosa #FF8FB8, oro #E9B320. Ritaglio steso sul bancone, spesso, con un angolo sollevato, uno per fantasia. Fiocco vermiglio largo 1 in 3 stati (spento, acceso, annodato sul pacco). Pacco finito visto da tre quarti.
+- **Ostacoli del bancone**: Macchia di marmellata viola #7A2E6B lucida, larga una casella, con cucchiaino, in 2 forme. Barattoli che occupano una casella: colla con pennello, matite, spago, forbici in un bicchiere, alti 0,9 perché non nascondano la casella dietro. Tappetino girevole tondo con freccia. Nastro trasportatore di una casella in 2 fotogrammi. Rocchetto di nastro che si svuota in 4 stati, per il contatore.
+- **Calogera, clienti e sorprese**: Calogera: magra, alta 1,9, capelli grigi raccolti con una matita, occhiali tondi, grembiule cobalto, 4 pose a mezzo busto (guarda, indica, esulta, mani nei capelli). Corriere col campanello e berretto menta, 3 pose (aspetta, suona, parte). Sei clienti a mezzo busto con 2 facce (attesa, meraviglia): marinaio, sposa, bambino, professore, cuoco, signora col pappagallo. Sedici sorprese piccole di una posa sola: papera, trombone, cactus, dentiera a molla, gnomo, teiera, pattini, lampada, palla di neve, ukulele e altre sei.
+- **Quattro banconi**: Piani visti a tre quarti con casella di lato 1 appena incisa, tinta unica e bordo spesso. Bottega: kraft chiaro #EBD3A9 con metro da sarta lungo il bordo, dietro una parete di rotoli di carta. Mercatino: assi bianche e tenda a righe. Ufficio postale: linoleum grigio azzurro, timbri e caselle della posta. Soffitta: tavolo di legno rosato, giocattoli in ombra e un abbaino. Mensola delle sorprese con sedici posti e fila dei pacchi in attesa su un carrellino.
+
+**Palette**: «Carta e cartone», grafica stampata, piatta e squillante: kraft #C99A62, kraft chiaro #EBD3A9, bianco carta #FFFBF2, cobalto #1F4FD8, vermiglio #EF3E2D, menta #3CCFA3, rosa confetto #FF8FB8, oro #E9B320, verde pino #1D6B4F, inchiostro tipografico #1B1B2F. Il viola marmellata #7A2E6B è riservato alla macchia che toglie la carta.
+
+## Le quarte cinque, già diventate giochi
+
+Anche queste cinque sono giochi della raccolta. Restano le schede di progetto, con le regole aggiornate a come funzionano davvero, e i modelli 3D.
 
 ![Le cinque scene e i modelli](modelli-3d/anteprima-4.jpg)
 
