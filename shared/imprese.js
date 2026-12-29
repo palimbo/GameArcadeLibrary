@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "officinaparole-best-": [   // l-officina-delle-parole
+      { id: "famiglia", name: "Tutta la famiglia", desc: "trova tutte le parole di una radice e completa un ramo dell'albero, anche in partite diverse" },
+      { id: "diploma", name: "Il diploma sopra la morsa", desc: "supera tutte e 48 le prove della Scuola dei pezzi" },
+      { id: "occhio", name: "Mai cascato", desc: "finisci una giornata rispondendo bene a tutti i falsi amici" },
+    ],
     "piselliconv-best-": [   // i-piselli-del-convento
       { id: "un-reincrocio-e-basta", name: "Un reincrocio e basta", desc: "nella stagione, scopri che cosa porta la 1 con una semina sola, incrociandola con una pianta che mostra le forme recessive, e di' «sicuro» a ragione" },
       { id: "parola-di-registro", name: "Parola di registro", desc: "finisci una stagione a Normale o a Difficile con almeno tre richieste in cui hai detto «sicuro», e nessuna sbagliata" },
