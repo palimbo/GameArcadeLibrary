@@ -18,7 +18,7 @@
     if (heartC && heartC.on && Z.steps[stepI] && Z.steps[stepI].t === "heart") test(heartC.x, heartC.z, "heart", heartC);
     for (const q of shells) if (!q.open) { const d = Math.hypot(P.x - q.x, P.z - q.z) - 1.2; if (d < bd) { bd = d; best = { kind: "shell", o: q }; } }
     if (Z.open) for (const b of built) if (b.broken) { const d = Math.hypot(P.x - b.x, P.z - b.z) - b.d.r; if (d < bd) { bd = d; best = { kind: "fix", o: b }; } }
-    if (Z.open) for (const b of built) if (b.broken) continue; else if (b.d.id === "tele") test(b.x, b.z, "tele", b); else if (b.d.id === "bed") test(b.x, b.z, "bed", b); else if (b.d.id === "ant") test(b.x, b.z, "ant", b); else if (b.d.id === "bruno") test(b.x, b.z, "bruno", b);
+    if (Z.open) for (const b of built) if (b.broken) continue; else if (b.d.id === "tele") test(b.x, b.z, "tele", b); else if (b.d.id === "bed") test(b.x, b.z, "bed", b); else if (b.d.id === "ant") test(b.x, b.z, "ant", b); else if (b.d.id === "bruno") test(b.x, b.z, "bruno", b); else if (b.d.crew) test(b.x, b.z, "post", b);
     if (Z.open) for (const st of Z.sites) { const d = Math.hypot(P.x - st.x, P.z - st.zz); if (d < 5 && d < bd + 2.2) { bd = d - 2.2; best = { kind: "site", o: st }; } }
     if (Z.open && EV.k === "capsula" && EV.landed && !EV.open) test(EV.x, EV.z, "capsule", EV);
     if (travelHere()) { const d = Math.hypot(P.x - Z.ship[0], P.z - Z.ship[1]) - 3.2; if (d < bd) { bd = d; best = { kind: "ship", o: Z.ship }; } }
@@ -50,6 +50,7 @@
     if (a.kind === "capsule") return capsuleGuard() ? "Capsula: prima via lo sciame" : "Apri la capsula";
     if (a.kind === "roverOut") return "Scendi dal rover";
     if (a.kind === "bruno") return "Officina di Bruno";
+    if (a.kind === "post") return postLabel(a.o);
     if (a.kind === "fix") return `Ripara ${lc(a.o.d.name)} (${costStr(fixCost(a.o, FIX_SELF))})`;
     if (a.kind === "ant") return a.o.on ? "Parla con ORA" : "Antenna spenta: serve energia";
     if (a.kind === "bed") return OWDAY < 0.5 ? "Dormi fino al mattino" : "Branda (si dorme di notte)";
@@ -101,6 +102,7 @@
     } else if (a.kind === "ship") { openTravel();
     } else if (a.kind === "ant") { oraTalk(a.o);
     } else if (a.kind === "bruno") { openBruno();
+    } else if (a.kind === "post") { postAct(a.o.d.crew);
     } else if (a.kind === "fix") { fixSelf(a.o);
     } else if (a.kind === "bed") {
       if (OWDAY >= 0.5) { say("È giorno: non hai sonno. Torna qui quando fa buio.", true); return; }

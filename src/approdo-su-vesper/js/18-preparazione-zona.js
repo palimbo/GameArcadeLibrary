@@ -50,7 +50,7 @@
     startTide(); resetLev(); startStorm(fl); resetNembo(); startSwamp(fl); resetGorgo(); startSky(fl); resetVelara(); startDune(fl); resetDivo(); startLux(fl); resetColosso(); startLenses(fl); resetFaro();
     boss.on = false; boss.dead = false; boss.phase = 0; boss.under = false; resetArena();
     startVeins(); if (!Z.open) mining = false;
-    startBase(); startAnimals(); P.o2 = 100; raidT = rr(150, 220);
+    startBase(); startAnimals(); P.o2 = 100; raidT = rr(150, 220); raidA = null;
     stepI = sv && typeof sv.st === "number" ? sv.st : 0;
     // the player
     let sx = Z.start[0], sz = Z.start[1], syaw = Z.start[2];

@@ -9,7 +9,12 @@ const BASE = [['solar', 3, 3], ['gen', 6, 3]];
 // next to the ship (runs in the page)
 const vicinoNavetta = (g) => g.V((V) => { const s = V.ship(); V.place(s[0] + 4.5, s[1]); return V.journey(); });
 // a click on the menu, past the card of the initials that a new record opens (it comes a moment after the record)
-const clic = async (g, sel) => { await g.page.waitForTimeout(700); await g.page.evaluate(() => { const m = document.getElementById('ai-modal'); if (m) m.remove(); }); await g.page.locator('#overlay ' + sel).click(); };
+// (it may come up to a couple of seconds late on a slow machine: wait for it, if a record is coming, before the click)
+const clic = async (g, sel) => {
+  await g.page.waitForSelector('#ai-modal', { timeout: 2500 }).catch(() => {});
+  await g.page.evaluate(() => { const m = document.getElementById('ai-modal'); if (m) m.remove(); });
+  await g.page.locator('#overlay ' + sel).click();
+};
 
 test('viaggio: da Nerea si torna su Vesper con la base, e dalla navetta di Vesper si riparte', async () => {
   const g = await apri();

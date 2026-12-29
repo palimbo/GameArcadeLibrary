@@ -4,7 +4,7 @@
 # stable, ship workshop, frost and laser turrets, shock trap, the garage and its rover with the wheels apart;
 # and the pieces of the camps on the other planets: stilt hut and tide pump (Nerea), camp lightning rod (Brontea),
 # air filter and gas still (Limora), wind anchor and wind turbine with its rotor apart (Zefira); and for the base
-# that grows: the upper floor (a 2 x 2 slab on four posts, walkable on top), the stairs and the badge of level II; the tower of the eras, one segment per era, and its top; more furniture: rug, floor lamp, picture of the planets, trophy case, ORA's antenna); and Bruno's workshop (a recycling press and a workbench with a welding arm). Same style as the ship: white panels, orange
+# that grows: the upper floor (a 2 x 2 slab on four posts, walkable on top), the stairs and the badge of level II; the tower of the eras, one segment per era, and its top; more furniture: rug, floor lamp, picture of the planets, trophy case, ORA's antenna); and Bruno's workshop (a recycling press and a workbench with a welding arm); the posts of the lifeboat crew (Dario's command desk, Livia's map room, Irene's lab, Nico's kitchen). Same style as the ship: white panels, orange
 # stripes, cyan lights. Each one is a single piece ("obj" bone); the turret head and the radar dish are
 # separate pieces because the game turns them, and the door's two leaves are separate because they slide.
 # Sizes: most machines stand on a 2 × 2 m square centred on the origin, facing +z.
@@ -728,3 +728,95 @@ if want('b_bruno'):
         smooth(box('tooth%d' % k, (math.cos(a) * 0.37, 2.55 + math.sin(a) * 0.37, -0.6), (0.1, 0.1, 0.1), stripe), 0)
     smooth(ellipsoid('hub', (0, 2.55, -0.58), (0.09, 0.09, 0.06), amber, seg=8, rings=4), 180)
     finish('b_bruno', 520, ao=0.5, prev={'dist': 6, 'target': (0, 1.2, 0)})
+
+# the posts of the four of the lifeboat, each about 2.4 × 1.8 m, facing +z
+# Dario's command post: a desk with three screens, a radio set and a tall mast with a flag and a warning light
+if want('b_cmd'):
+    reset(); mats(); scr = mat('scrC', '#7ef0d8', emit=1.2); red = mat('alarm', '#ff4a3a', emit=1.6); flag = mat('flagC', '#ffb040', rough=0.8)
+    smooth(box('desk', (0, 0.42, 0.1), (2.0, 0.84, 0.8), hull, bevel=0.04, seg=1), 35)
+    smooth(box('deskS', (0, 0.6, 0.51), (1.8, 0.06, 0.02), stripe), 0)
+    smooth(box('top', (0, 0.87, 0.1), (2.1, 0.06, 0.9), hullD, bevel=0.02, seg=1), 35)
+    for k, x in enumerate((-0.68, 0, 0.68)):
+        a = (-0.35, 0, 0.35)[k]
+        f = box('scrF%d' % k, (x, 1.3, -0.2), (0.62, 0.44, 0.05), dark); xform(f, rot=(0, a, 0), pivot=(x, 1.3, -0.2)); smooth(f, 0)
+        s = box('scr%d' % k, (x, 1.3, -0.17), (0.54, 0.36, 0.02), scr); xform(s, rot=(0, a, 0), pivot=(x, 1.3, -0.2)); smooth(s, 0)
+        smooth(cyl('arm%d' % k, (x, 0.9, -0.2), (x, 1.1, -0.2), 0.03, 0.03, metal, seg=5), 40)
+    smooth(box('radio', (0.7, 0.98, 0.3), (0.4, 0.16, 0.25), metal, bevel=0.02, seg=1), 35)
+    for k in range(3): smooth(cyl('knob%d' % k, (0.58 + k * 0.12, 0.98, 0.43), (0.58 + k * 0.12, 0.98, 0.46), 0.025, 0.025, amber, seg=6), 0)
+    smooth(cyl('mic', (-0.6, 0.9, 0.3), (-0.55, 1.15, 0.25), 0.012, 0.012, dark, seg=4), 0)
+    smooth(ellipsoid('micH', (-0.55, 1.17, 0.25), (0.04, 0.05, 0.04), dark, seg=6, rings=3), 0)
+    smooth(cyl('mast', (-1.15, 0, -0.4), (-1.15, 3.4, -0.4), 0.05, 0.04, metal, seg=6), 40)
+    smooth(box('flag', (-0.85, 3.05, -0.4), (0.55, 0.36, 0.02), flag), 0)
+    smooth(box('flagS', (-0.85, 3.05, -0.385), (0.55, 0.08, 0.01), stripe), 0)
+    smooth(ellipsoid('beacon', (-1.15, 3.48, -0.4), (0.09, 0.09, 0.09), red, seg=8, rings=4), 180)
+    smooth(box('chairS', (0, 0.48, 0.9), (0.5, 0.08, 0.45), dark, bevel=0.02, seg=1), 35)
+    smooth(box('chairB', (0, 0.8, 1.1), (0.5, 0.55, 0.06), dark, bevel=0.02, seg=1), 35)
+    smooth(cyl('chairP', (0, 0.05, 0.9), (0, 0.45, 0.9), 0.04, 0.04, metal, seg=6), 40)
+    finish('b_cmd', 600, ao=0.5, prev={'dist': 6, 'target': (0, 1.2, 0)})
+
+# Livia's map room: a round table with a glowing star map on top (the game turns the rings), a chart rack and a lamp
+if want('b_maps'):
+    reset(); mats(); holo = mat('holo', '#7ef0ff', emit=1.6); paper = mat('paper', '#f0e2b8', rough=0.9); wood = mat('woodM', '#8a5a3a', rough=0.6)
+    smooth(cyl('ped', (0, 0, 0), (0, 0.8, 0), 0.3, 0.22, hullD, seg=12), 40)
+    smooth(cyl('table', (0, 0.8, 0), (0, 0.92, 0), 0.85, 0.85, hull, seg=20), 40)
+    smooth(torus('rim', (0, 0.92, 0), 0.85, 0.03, stripe, seg=24, rseg=3), 180)
+    smooth(cyl('disk', (0, 0.93, 0), (0, 0.95, 0), 0.7, 0.7, dark, seg=20), 40)
+    for k, r in enumerate((0.25, 0.42, 0.6)): smooth(torus('orbit%d' % k, (0, 0.97, 0), r, 0.008, holo, seg=24, rseg=3), 0)
+    smooth(ellipsoid('star', (0, 1.15, 0), (0.1, 0.1, 0.1), mat('sun', '#ffe080', emit=2.2), seg=8, rings=5), 180)
+    for k, (a, r) in enumerate(((0.4, 0.25), (2.1, 0.42), (3.9, 0.6), (5.2, 0.42), (1.2, 0.6))):
+        smooth(ellipsoid('pl%d' % k, (math.cos(a) * r, 0.99, math.sin(a) * r), (0.04, 0.04, 0.04), holo, seg=6, rings=3), 0)
+    smooth(box('rack', (1.15, 0.9, -0.5), (0.5, 1.8, 0.35), wood, bevel=0.02, seg=1), 35)
+    for k in range(4): smooth(cyl('roll%d' % k, (0.95, 0.5 + k * 0.35, -0.28), (1.35, 0.5 + k * 0.35, -0.28), 0.05, 0.05, paper, seg=8), 40)
+    smooth(cyl('lampP', (-1.05, 0, -0.5), (-1.05, 1.7, -0.5), 0.03, 0.025, metal, seg=6), 40)
+    smooth(lathe('lampS', [(0.08, 1.85), (0.22, 1.6), (0.2, 1.59), (0.07, 1.84)], mat('shadeM', '#ffe2b0', emit=0.9), seg=12, c=(-1.05, 0, -0.5)), 0)
+    smooth(ellipsoid('lampB', (-1.05, 1.68, -0.5), (0.06, 0.07, 0.06), white, seg=6, rings=3), 180)
+    finish('b_maps', 600, ao=0.4, prev={'dist': 5.5, 'target': (0, 1.0, 0)})
+
+# Irene's lab: a bench with a microscope and racks of glowing specimen jars, and a tall tank with a plant of Vesper
+if want('b_lab'):
+    reset(); mats(); jar = mat('jar', '#9af0c0', emit=0.8); tank = mat('tank', '#5ad0a8', emit=0.5, rough=0.1); leaf = mat('leafL', '#4ac07a', emit=0.4)
+    smooth(box('bench', (0.2, 0.9, 0), (1.8, 0.08, 0.8), hull, bevel=0.02, seg=1), 35)
+    smooth(box('cab', (0.2, 0.44, 0), (1.7, 0.86, 0.72), hullD, bevel=0.03, seg=1), 35)
+    smooth(box('cabS', (0.2, 0.7, 0.37), (1.5, 0.05, 0.02), stripe), 0)
+    smooth(box('mBase', (0.6, 0.97, 0.1), (0.25, 0.06, 0.3), dark), 0)
+    smooth(cyl('mArm', (0.6, 0.97, -0.02), (0.6, 1.35, 0.05), 0.03, 0.03, dark, seg=6), 40)
+    smooth(cyl('mTube', (0.6, 1.4, 0.05), (0.6, 1.12, 0.16), 0.04, 0.03, metal, seg=8), 40)
+    smooth(cyl('mEye', (0.6, 1.4, 0.05), (0.6, 1.5, 0.0), 0.025, 0.025, dark, seg=6), 40)
+    for k in range(5):
+        smooth(cyl('jar%d' % k, (-0.45 + k * 0.14, 0.94, -0.25), (-0.45 + k * 0.14, 1.12, -0.25), 0.05, 0.05, jar, seg=8), 40)
+        smooth(cyl('cap%d' % k, (-0.45 + k * 0.14, 1.12, -0.25), (-0.45 + k * 0.14, 1.15, -0.25), 0.055, 0.055, metal, seg=8), 40)
+    smooth(box('shelf', (0.2, 1.65, -0.35), (1.6, 0.05, 0.3), metal), 0)
+    for k in range(4): smooth(ellipsoid('spec%d' % k, (-0.3 + k * 0.32, 1.76, -0.35), (0.07, 0.1, 0.07), mat('spec%d' % k, ('#ff9ad8', '#9ad8ff', '#ffe08a', '#a8ff9a')[k], emit=0.9), seg=6, rings=4), 0)
+    for s in (-1, 1): smooth(cyl('shelfP%d' % s, (0.2 + s * 0.75, 0.94, -0.42), (0.2 + s * 0.75, 1.7, -0.42), 0.02, 0.02, metal, seg=4), 0)
+    smooth(cyl('tankB', (-1.0, 0, 0), (-1.0, 0.2, 0), 0.36, 0.36, dark, seg=12), 40)
+    smooth(cyl('tank', (-1.0, 0.2, 0), (-1.0, 1.75, 0), 0.32, 0.32, tank, seg=12, caps=False), 40)
+    smooth(cyl('tankT', (-1.0, 1.75, 0), (-1.0, 1.85, 0), 0.36, 0.36, metal, seg=12), 40)
+    smooth(tube('stem', [(-1.0, 0.2, 0), (-0.95, 0.8, 0.05), (-1.05, 1.4, -0.02)], [0.04, 0.03, 0.02], leaf, sides=5, sub=2), 180)
+    for k in range(3): smooth(ellipsoid('lf%d' % k, (-1.0 + (k - 1) * 0.12, 0.7 + k * 0.3, 0.02), (0.12, 0.03, 0.07), leaf, seg=6, rings=3), 0)
+    smooth(ellipsoid('bulbL', (-1.05, 1.45, -0.02), (0.08, 0.08, 0.08), mat('bulbL', '#ff8ae8', emit=1.6), seg=6, rings=4), 180)
+    finish('b_lab', 600, ao=0.4, prev={'dist': 5.5, 'target': (0, 1.0, 0)})
+
+# Nico's kitchen: a stove with a pot that steams (the game adds the steam), a chimney, a counter with vegetables and a stool
+if want('b_cook'):
+    reset(); mats(); fire = mat('fireK', '#ff7a2a', emit=1.8); veg = mat('veg', '#7ac04a', rough=0.7); mush = mat('mushK', '#e8a8ff', emit=0.4); wood = mat('woodK', '#8a5a3a', rough=0.6)
+    smooth(box('stove', (-0.55, 0.45, 0), (1.0, 0.9, 0.8), metal, bevel=0.04, seg=1), 35)
+    smooth(box('door', (-0.55, 0.4, 0.41), (0.6, 0.4, 0.02), dark), 0)
+    smooth(box('glow', (-0.55, 0.4, 0.425), (0.4, 0.2, 0.01), fire), 0)
+    for k, x in enumerate((-0.78, -0.32)): smooth(torus('burn%d' % k, (x, 0.91, 0), 0.14, 0.02, fire, seg=12, rseg=3), 0)
+    smooth(cyl('pot', (-0.78, 0.92, 0), (-0.78, 1.2, 0), 0.2, 0.22, hullD, seg=12), 40)
+    smooth(torus('potR', (-0.78, 1.2, 0), 0.22, 0.02, metal, seg=12, rseg=3), 180)
+    smooth(cyl('pan', (-0.32, 0.93, 0), (-0.32, 0.98, 0), 0.18, 0.18, dark, seg=12), 40)
+    smooth(cyl('panH', (-0.32, 0.96, 0.18), (-0.32, 0.96, 0.45), 0.02, 0.02, dark, seg=4), 0)
+    smooth(cyl('chim', (-0.55, 0.9, -0.3), (-0.55, 2.8, -0.3), 0.12, 0.1, metal, seg=8), 40)
+    smooth(torus('chimR', (-0.55, 2.4, -0.3), 0.12, 0.03, stripe, seg=10, rseg=3), 180)
+    smooth(box('counter', (0.65, 0.45, 0), (1.1, 0.9, 0.7), wood, bevel=0.03, seg=1), 35)
+    smooth(box('ctop', (0.65, 0.92, 0), (1.2, 0.05, 0.78), hull, bevel=0.02, seg=1), 35)
+    smooth(box('board', (0.5, 0.96, 0.1), (0.4, 0.03, 0.28), wood), 0)
+    for k in range(3): smooth(ellipsoid('veg%d' % k, (0.95 + 0.08 * k, 1.0, -0.15 + 0.12 * k), (0.07, 0.06, 0.07), veg, seg=6, rings=3), 0)
+    for k in range(3):
+        smooth(cyl('mS%d' % k, (0.35 + 0.1 * k, 0.95, -0.2), (0.35 + 0.1 * k, 1.03, -0.2), 0.02, 0.02, white, seg=5), 0)
+        smooth(ellipsoid('mC%d' % k, (0.35 + 0.1 * k, 1.04, -0.2), (0.05, 0.03, 0.05), mush, seg=6, rings=3), 0)
+    smooth(box('bag', (1.0, 1.08, 0.18), (0.22, 0.28, 0.14), mat('bagK', '#a06a3a', rough=0.9), bevel=0.03, seg=1), 35)
+    smooth(cyl('stool', (0.7, 0, 0.75), (0.7, 0.5, 0.75), 0.04, 0.04, metal, seg=6), 40)
+    smooth(cyl('stoolS', (0.7, 0.5, 0.75), (0.7, 0.56, 0.75), 0.2, 0.2, stripe, seg=10), 40)
+    finish('b_cook', 600, ao=0.5, prev={'dist': 5.5, 'target': (0, 1.1, 0)})
