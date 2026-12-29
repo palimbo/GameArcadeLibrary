@@ -1203,6 +1203,37 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] In orizzontale, il riepilogo dopo una richiesta scorre bene fino in fondo?
 - [ ] Suoni: acqua, vento e ghiaccio sono piacevoli?
 
+## Gioco nuovo: Tieni l'Ombrello!
+
+- [ ] Tenere premuto e lasciare viene naturale col pollice vero, tenendo il telefono con una mano sola? Dopo una partita la mano si stanca?
+- [ ] Spostarsi di lato mentre si tiene premuto è preciso? Lei va quasi il doppio del dito: troppo svelta o giusta?
+- [ ] Quando alzi il dito per buttarti, lei resta nella colonna che avevi scelto o scivola di lato?
+- [ ] Si capisce presto che da chiusa non si sterza, e che prima ci si mette in colonna?
+- [ ] L'anello che si stringe e l'arancio si notano mentre guardi gli ostacoli sotto? Anche al sole?
+- [ ] Riaprire nell'ultimo quarto dell'arancio si riesce a cercare apposta, o è solo fortuna? (vale quattro volte tanto: viene voglia di rischiare?)
+- [ ] A Difficile arancio e rosso arrivano in 0,85 secondi: è una sfida o una cattiveria?
+- [ ] Il tulipano fa ridere o fa arrabbiare? Il secondo abbondante senza comandi è troppo lungo?
+- [ ] Le botte sembrano giuste? Conta il corpo di Ermengarda e non la cupola: si capisce?
+- [ ] Il cartello dopo una botta dice la causa vera?
+- [ ] Le cose offerte dai vicini si vedono in tempo? Viene voglia di prenderle o si tira dritto?
+- [ ] L'aria calda dei camini si capisce da sola? Serve davvero a riprendere una cosa mancata?
+- [ ] Il vento si sente nel pollice, o sembra che lei vada storta da sola?
+- [ ] Le lancette della Torre si riescono a prevedere?
+- [ ] La lezione (quattro parti) è troppo lunga? Il tempo rallentato nel primo tuffo aiuta o confonde?
+- [ ] Riesci ad arrivare in piazza in orario? (coi bot chi è alle prime armi finisce sempre a Facile, più di otto volte su dieci a Normale e una su sei a Difficile: con le persone potrebbe andare peggio)
+- [ ] I trofei (3.000 / 5.300 / 6.600) sono giusti? Vengono dai bot, non da persone
+- [ ] *Posto riservato* è troppo facile? (ai bot riesce quasi in ogni partita finita) *Tutto d'un fiato* è troppo difficile? (al bot medio non riesce quasi mai)
+- [ ] I 200, 500 e 1.000 piani per aprire i quartieri sono pochi o troppi? (una partita finita ne vale 105)
+- [ ] Una partita (circa un minuto e mezzo) dura il giusto?
+- [ ] In orizzontale Ermengarda e gli ostacoli sono troppo piccoli su un telefono?
+- [ ] Appoggiando un secondo dito e alzando il primo, l'ombrello resta aperto e guida il secondo? (provato solo con tocchi finti)
+- [ ] Ricevendo una chiamata, o girando il telefono a metà tuffo, si riparte bene dalla pausa?
+- [ ] Tenere premuto a lungo fa comparire menu o selezioni, specie su iPhone con Safari? E partendo dal bordo si torna alla pagina prima?
+- [ ] Il gioco resta fluido anche su un telefono non recente? La nitidezza che cala da sola si nota? (provato solo in un browser)
+- [ ] La vibrazione quando l'ombrello si gonfia e quando si sbatte aiuta o è troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Il fischio della caduta, il tonfo dell'ombrello, la campana e il taxi sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
+
 ## Gioco nuovo: I Piselli del Convento
 
 - [ ] La prima semina guidata basta per capire da soli come si incrocia e che cosa sono V e v?

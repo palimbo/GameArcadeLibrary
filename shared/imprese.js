@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tieniombr-best-": [   // tieni-l-ombrello
+      { id: "piega", name: "Neanche una piega", desc: "tre discese senza botte né tulipani" },
+      { id: "fiato", name: "Tutto d'un fiato", desc: "riapri nell'ultimo quarto dell'arancio in cinque picchiate di fila" },
+      { id: "riservato", name: "Posto riservato", desc: "atterra tre volte sulla panchina nella stessa partita" },
+    ],
     "officinaparole-best-": [   // l-officina-delle-parole
       { id: "famiglia", name: "Tutta la famiglia", desc: "trova tutte le parole di una radice e completa un ramo dell'albero, anche in partite diverse" },
       { id: "diploma", name: "Il diploma sopra la morsa", desc: "supera tutte e 48 le prove della Scuola dei pezzi" },

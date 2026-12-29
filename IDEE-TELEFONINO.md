@@ -1,19 +1,19 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venticinque giochi per la scheda Telefonino, venti già fatti e cinque da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venticinque giochi per la scheda Telefonino, ventuno già fatti e quattro da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel* e *Doccia Scozzese*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese* e *Tieni l'Ombrello!*.
 
 ## Le cinque idee nuove
 
-*Sottile, per Favore!*, *La Coperta è Corta*, *Balla sul Tronco*, *Tieni l'Ombrello!* e *Incarta e Rotola*: ancora tutte da fare.
+*Tieni l'Ombrello!* è già un gioco della raccolta. Le altre quattro non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-5.jpg)
 
 - **Sottile, per Favore!**: Fai andare la lama avanti e indietro col pollice: se passi svelto viene un velo, se aspetti viene una bistecca, e ogni cliente ha i suoi gusti.
 - **La Coperta è Corta**: Trascini una coperta troppo piccola su un lettone pieno di gente che si gira, decidendo ogni momento chi può restare al freddo ancora un po'.
 - **Balla sul Tronco**: Fai girare il tronco in un verso o nell'altro finché chi ci sta sopra con te sbraccia, balla e fa splash.
-- **Tieni l'Ombrello!**: Tieni premuto per planare con l'ombrello, lascia per cadere in picchiata, e riaprilo prima che la velocità lo rovesci.
+- ✅ **Tieni l'Ombrello!** ([fatto](games/tieni-l-ombrello/)): Tieni premuto per planare con l'ombrello, lascia per cadere in picchiata, e riaprilo prima che la velocità lo rovesci.
 - **Incarta e Rotola**: Fai rotolare una scatola appiccicosa sui ritagli di carta: ogni lato nudo che si appoggia si prende il suo pezzo, e i ritagli sono contati.
 
 ## Sottile, per Favore!
@@ -236,6 +236,8 @@ Fiume d'autunno nel tardo pomeriggio, luce radente dorata, abeti scuri e larici 
 
 ## Tieni l'Ombrello!
 
+**✅ È diventato un gioco:** [games/tieni-l-ombrello](games/tieni-l-ombrello/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Discesa con vento: tuffi e planate fra i balconi, con un ombrello che si rovescia se lo apri troppo tardi · **id**: `tieni-l-ombrello` · **prefisso**: `tieniombr` · **modelli**: [modelli-3d/tieni-l-ombrello](modelli-3d/tieni-l-ombrello/)
 
 ![Scena di Tieni l'Ombrello!](modelli-3d/tieni-l-ombrello/scena.png)
@@ -247,45 +249,45 @@ Nella raccolta «Lancio Libero» apre un paracadute una volta sola, il più tard
 
 ### Come si gioca (verticale, un pollice)
 Ermengarda sta sempre a un quarto dall'alto, così si vede bene che cosa arriva da sotto. **Un gesto solo: tenere e spostare.**
-- **Tieni premuto**: l'ombrello si apre e lei plana a 80 punti al secondo. Mentre tieni, sposta il dito di lato e lei va da quella parte, 1,6 volte più del dito. Conta lo spostamento, non il punto toccato: il pollice può stare nella fascia più bassa, o in un angolo, dove copre solo quello che arriverà dopo più di un secondo.
-- **Lascia**: l'ombrello si chiude e lei cade dritta, sempre più svelta, fino a 355 punti al secondo. **Da chiuso non si sterza**: prima ci si mette in colonna, poi ci si butta.
-- **Il rischio si vede**: dopo sette decimi di caduta il manico comincia a tremare e l'ombrello diventa arancio. Finché è arancio puoi ancora aprire; quando diventa rosso è tardi. Da una planata al rosso passa **circa un secondo**, sempre lo stesso. Il colore è accompagnato da un anello che si chiude, per chi distingue male arancio e rosso.
+- **Tieni premuto**: l'ombrello si apre e lei plana a 80 punti al secondo. Mentre tieni, sposta il dito di lato e lei va da quella parte, 1,8 volte più del dito. Conta lo spostamento, non il punto toccato: il pollice può stare nella fascia più bassa, o in un angolo, dove copre solo quello che arriverà dopo più di un secondo.
+- **Lascia**: l'ombrello si chiude e lei cade dritta, sempre più svelta, fino a 350 punti al secondo. **Da chiuso non si sterza**: prima ci si mette in colonna, poi ci si butta.
+- **Il rischio si vede**: dopo poco più di sei decimi di caduta il manico comincia a tremare e l'ombrello diventa arancio. Finché è arancio puoi ancora aprire; quando diventa rosso è tardi. Da una planata al rosso passa **circa un secondo**, sempre lo stesso, anche lasciando mentre l'aria calda porta su. Il colore è accompagnato da un anello che si chiude, per chi distingue male arancio e rosso.
 - **Tulipano**: se apri sul rosso l'ombrello si rovescia. Per 1,2 secondi non risponde e lei cade alla massima velocità; poi torna a posto da solo, e se stai tenendo premuto si apre. Nessuna mossa segreta per raddrizzarlo.
-- **In orizzontale** la facciata si allarga, la scala si riduce di un quarto ed Ermengarda sta a un quinto dall'alto: lì sotto si vede appena un secondo di caduta, quindi una colonnina a sinistra mostra gli ostacoli dei tre piani sotto lo schermo.
+- **In orizzontale** la facciata resta larga uguale, al centro, con le case lontane ai lati; la scala scende a sei decimi ed Ermengarda sta a un quinto dall'alto, così sotto di lei si vede la stessa altezza che in verticale. La colonnina a sinistra confronta la discesa con l'orologio, e i due versi danno gli stessi punti.
 - **Tastiera**: Spazio tiene aperto, frecce sinistra e destra spostano.
-- **Prima partita**: lezione di circa 35 secondi con tre cose: aprire e spostarsi, tuffarsi e riaprire sull'arancio, prendere l'aria calda di un camino.
+- **Prima partita**: lezione di quattro cose, circa un minuto al massimo anche per chi sbaglia tutto: aprire e spostarsi, tuffarsi e riaprire sull'arancio (prima rallentato, poi a velocità vera), scansare un ostacolo, prendere l'aria calda di un camino.
 
 ### Che cosa c'è lungo la discesa
 In verticale tutto entra nello schermo almeno 1,3 secondi prima, anche alla massima velocità.
-- **Ostacoli**: fili del bucato, vasi sporgenti, piccioni in fila. Toccarne uno è una **botta**: un capitombolo di mezzo secondo e poi un attimo di tregua.
+- **Ostacoli**: fili del bucato, vasi sporgenti, piccioni in fila, tende, camini, lancette. Toccarne uno è una **botta**: un capitombolo di mezzo secondo e poi un attimo di tregua.
 - **Varchi**: la facciata è divisa in cinque colonne e fra gli ostacoli ce n'è sempre una libera, spesso proprio lunga un secondo di caduta. È lì che ci si tuffa.
 - **Cose da prendere**: cinque per discesa fra brioche, giornali, lettere e gerani, offerte dai vicini affacciati. Si prendono passando vicino, aperti o chiusi. Stanno quasi sempre su un lato, quindi costano tempo.
 - **Camini**: soffiano una colonna d'aria calda disegnata a ricciolini. Con l'ombrello aperto riportano su di un piano e mezzo, una volta sola per camino: servono a riprendere una cosa mancata, ma costano un paio di secondi. Con l'ombrello chiuso ci si passa attraverso.
 - **Vento**: fra due vicoli i panni stesi si piegano da una parte, e mentre è aperto l'ombrello viene spinto piano da quella parte. Il pollice basta a tenerlo.
 
 ### Ciclo di una partita (circa 95 secondi)
-**Tre discese** in tre quartieri, mescolati ogni volta, con pezzi di facciata combinati in modo sempre diverso: un bot percorre ogni discesa prima che cominci e garantisce che ci sia una strada senza botte. In basso la piazza ha un orologio: il mercato apre dopo **40 secondi** a Normale. Planando sempre ci vogliono circa 52 secondi, quindi bisogna tuffarsi; una discesa fatta bene ne dura 26-30, una prudente 35. Chi arriva tardi trova la piazza piena: niente premio di arrivo. Fra una picchiata e l'altra passano due o tre secondi, quindi c'è sempre una colonna da scegliere.
+**Tre discese** in tre quartieri, mescolati ogni volta, con pezzi di facciata combinati in modo sempre diverso: un bot percorre ogni discesa prima che cominci e garantisce che ci sia una strada senza botte. In basso la piazza ha un orologio: il mercato apre dopo **40 secondi** a Normale. Planando sempre ci vogliono circa 47 secondi, qualcuno in più prendendo l'aria dei camini, quindi bisogna tuffarsi (a Facile, dove i secondi sono 45, basta un tuffo o due); una discesa fatta bene ne dura 26-30, una prudente 35. Chi arriva tardi trova la piazza piena: niente premio di arrivo. Fra una picchiata e l'altra passano due o tre secondi, quindi c'è sempre una colonna da scegliere.
 
 Gli ultimi tre piani sono liberi da ostacoli e si atterra: la **panchina** accanto all'amico Sagramoro è larga come l'ombrello, il resto della piazza va bene lo stesso, la fontana fa ridere. Atterrare da chiusi vuol dire tendone del fruttivendolo: una botta. Alla **quarta botta** Ermengarda torna a casa in taxi e la partita finisce. Fra una discesa e l'altra passano due secondi: il cesto di un vicino la tira di nuovo su.
 
 ### Punteggio
-- **Picchiata**: ogni tuffo chiuso sull'arancio vale 40 punti; se tocca l'ultimo quarto dell'arancio, 70. Tuffi buoni di fila: +10 per volta fino a +50. Una botta o un tulipano azzera la serie; planare in mezzo no. Un tuffo riaperto prima dell'arancio non vale punti e non rompe niente.
+- **Picchiata**: ogni tuffo partito da una planata tranquilla e riaperto sull'arancio vale 30 punti; nell'ultimo quarto dell'arancio, 120. Tuffi buoni di fila: +10 per volta fino a +30. Una botta o un tulipano azzera la serie; planare in mezzo no. Un tuffo riaperto prima dell'arancio non vale punti e non rompe niente.
 - Cosa presa: 50. Tutte e cinque quelle della discesa: +150.
 - Arrivo in orario: 200, più 5 per ogni secondo d'anticipo.
-- Atterraggio sulla panchina: 150; in piazza 60; nella fontana 30.
+- Atterraggio sulla panchina: 150; in piazza 60; nella fontana 30; nel tendone niente.
 - Discesa senza botte: +150.
-- In una simulazione veloce, senza vento e camini, a Normale un giocatore scarso fa circa 2.800 punti, uno medio 5.100 e uno bravo 6.000. Trofei di partenza: 2.000, 4.500 e 5.800, da ricontrollare con il bot del gioco vero.
+- Con il bot del gioco vero, a Normale un giocatore scarso fa circa 4.900 punti, uno medio 5.700 e uno bravo 7.000. Trofei a 3.000, 5.300 e 6.600.
 - Record in `tieniombr-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: caduta più dolce (1,3 secondi al rosso), circa un quarto di ostacoli in meno, 55 secondi per discesa, si torna a casa alla sesta botta.
+- **Facile**: caduta più dolce (1,3 secondi al rosso), meno ostacoli, 45 secondi per discesa, si torna a casa alla sesta botta.
 - **Normale**: i valori scritti sopra, quarta botta.
 - **Difficile**: 0,85 secondi al rosso, più ostacoli, vento più forte, 36 secondi, terza botta. La prima discesa ha meno ostacoli, poi si stringe un poco per volta.
 
-Nella simulazione un giocatore medio finisce le tre discese quasi sempre a Facile e a Normale e sei volte su dieci a Difficile; uno scarso sei su dieci a Normale e una su otto a Difficile. Chi plana quasi sempre, scansando tutto, arriva in fondo ma quasi sempre in ritardo, e fa meno della metà dei punti; non premere mai, non spostarsi mai o toccare a raffica finisce quasi sempre in taxi alla prima discesa.
+Coi giocatori simulati uno medio finisce le tre discese quasi sempre a Facile e a Normale e sei volte su dieci a Difficile; uno scarso sempre a Facile, più di otto su dieci a Normale e una su sei a Difficile; uno bravo a Difficile perde una volta su dieci. Chi plana quasi sempre, scansando tutto, arriva in fondo ma in ritardo, e fa circa 1.700 punti; non spostarsi mai o toccare a raffica finisce in taxi quasi sempre alla prima discesa, e chi non preme mai resta sul terrazzo.
 
 ### Progressione e imprese
-I piani scesi in totale aprono quattro quartieri: Balconi in fiore, Panni al vento (200 piani), Tetti e camini (600), Torre dell'orologio (1.200, con le lancette da evitare che si muovono a scatti regolari). Finché i quartieri aperti sono meno di tre, le discese ripetono quelli che ci sono con pezzi diversi. I punti sono uguali in tutti. C'è la discesa del giorno, uguale per tutti. Si sbloccano quattro ombrelli estetici: magenta, a spicchi d'arancia, coccinella, di pizzo.
+I piani scesi in totale aprono quattro quartieri: Balconi in fiore, Panni al vento (200 piani), Tetti e camini (500), Torre dell'orologio (1.000, con le lancette da evitare che si muovono a scatti regolari). Finché i quartieri aperti sono meno di tre, le discese ripetono quelli che ci sono con pezzi diversi. I punti sono uguali in tutti, anche se Tetti e camini ne rende un po' di più a chi si fa riportare su dall'aria calda. C'è la discesa del giorno, uguale per tutti. Si sbloccano quattro ombrelli estetici: magenta, a spicchi d'arancia (100 piani), coccinella (350), di pizzo (750).
 
 Imprese: «Neanche una piega» (tre discese senza botte né tulipani), «Tutto d'un fiato» (cinque picchiate di fila sull'ultimo arancio), «Posto riservato» (tre panchine nella stessa partita).
 
