@@ -1234,6 +1234,24 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
 - [ ] Il fischio della caduta, il tonfo dell'ombrello, la campana e il taxi sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
 
+## Gioco nuovo: I Piselli del Convento
+
+- [ ] La prima semina guidata basta per capire da soli come si incrocia e che cosa sono V e v?
+- [ ] La differenza fra «sicuro» e «forse» è chiara, e perdere punti con un «sicuro» sbagliato sembra giusto?
+- [ ] Sul telefono le piantine in fila si distinguono, anche a Difficile quando sono tante e piccole?
+- [ ] Gli aiuti fanno ragionare o si ripetono troppo?
+- [ ] La storia della Perla ha voglia di essere finita? E una seconda volta, con altre scelte?
+- [ ] I suoni (baccello, api, campanella) sono piacevoli?
+
+## Gioco nuovo: L'Officina delle Parole
+
+- [ ] Si capisce subito che prefisso, corpo, coda e desinenza vanno in quest'ordine, guardando solo colori e incastri?
+- [ ] Quando una parola non esiste, la spiegazione di Zelinda convince o sembra una scusa?
+- [ ] C'è una parola giusta che il registro non conosce, o una spiegazione che ti suona sbagliata?
+- [ ] Sul telefono i pezzi si toccano e si trascinano bene, anche quelli di una lettera sola?
+- [ ] I falsi amici e le intruse fanno sorridere o sono troppo facili?
+- [ ] La storia di Prato Radice ha voglia di essere finita? E una seconda volta, con altre parole?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
