@@ -87,7 +87,6 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 
 ### 📚 Impara giocando
 - **Il Sismografo della Maestra**: tre stazioni, tre strisce di carta che tremano. Dal ritardo fra la prima onda e la seconda ricavi la distanza, tracci tre cerchi e trovi da dove è partita la scossa. E prepari la scuola a fare la cosa giusta.
-- **La Chiave di Volta**: archi e ponti di pietra senza un filo di malta. Metti la centina, posi i conci, chiudi in cima e togli il legno: se le spinte sono in equilibrio resta su, altrimenti vedi dove ha ceduto.
 - **La Meridiana**: un bastone, un muro e il sole. Segni l'ombra ora per ora, scopri che cambia con le stagioni e disegni orologi solari per case girate da ogni parte.
 - **La Camera Oscura**: un buco in una scatola, e il mondo appare capovolto. Poi arrivano lente, diaframma e tempo di posa: ogni cliente vuole un ritratto diverso, e la foto esce proprio come l'hai preparata.
 - **Il Sentiero sulla Carta**: una collina di creta e un foglio. La tagli a fette per disegnare le curve di livello, poi fai il contrario: leggi la carta e scegli la strada che una nonna col cestino può fare davvero.
@@ -254,3 +253,4 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 - *La Goccia che Torna* (Impara giocando e Storie, scaldi e raffreddi una goccia e scegli la strada nel ciclo dell'acqua, sopra lo stesso paese dal 1810 al 2022: storia in 12 capitoli con 6 finali, giri col record, 36 prove e un diario di 114 pagine)
 - *I Piselli del Convento* (Impara giocando e Rompicapo, incroci piante di pisello col pennellino, conti le figlie e scopri che cosa portano nascosto, con la genetica vera di Mendel, una storia in 12 capitoli e 40 prove)
 - *L'Officina delle Parole* (Impara giocando e Parole, monti le parole a pezzi e la cosa sul banco cambia, con le intruse, i falsi amici, una storia in 12 capitoli e 48 prove)
+- *La Chiave di Volta* (Impara giocando e Rompicapo, scegli forma, pietra e spalle, chiudi l'arco e togli il legno: un calcolo vero delle spinte dice se sta su, con una storia in 12 capitoli, 6 finali e 39 prove)

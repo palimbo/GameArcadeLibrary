@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "chiavolta-best-": [   // la-chiave-di-volta
+      { id: "nemmeno-un-sasso-di-troppo", name: "Nemmeno un sasso di troppo", desc: "nel cantiere, a Normale o a Difficile, al primo colpo costruisci un arco che tiene con buon margine e con la spesa più bassa possibile" },
+      { id: "tutti-in-piedi", name: "Tutti in piedi", desc: "finisci un cantiere a Normale o a Difficile con ogni lavoro riuscito e nemmeno un crollo" },
+      { id: "come-pende-la-catena", name: "Come pende la catena", desc: "nella valle libera, togli il legno a una catenaria senza carichi, spessa al massimo un cinquantesimo della luce, e falla restare su" },
+    ],
     "tieniombr-best-": [   // tieni-l-ombrello
       { id: "piega", name: "Neanche una piega", desc: "tre discese senza botte né tulipani" },
       { id: "fiato", name: "Tutto d'un fiato", desc: "riapri nell'ultimo quarto dell'arancio in cinque picchiate di fila" },
