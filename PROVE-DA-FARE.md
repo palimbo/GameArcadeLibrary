@@ -1185,6 +1185,24 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Scroscio, canti, urli e rutti della caldaia sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
 - [ ] Le facce dei clienti e i due finali della padrona fanno ridere?
 
+## Gioco nuovo: La Meteorologa del Paese
+
+- [ ] Dopo la prima sera guidata è chiaro che cosa fare: strumenti, nuvola, percentuale?
+- [ ] Trascinare la goccia sul cursore col dito è preciso, anche a Difficile dove va di 5 in 5?
+- [ ] Le nuvole disegnate si distinguono sul telefono, soprattutto altostrati, cirrostrati e strati?
+- [ ] Perdere molti punti per un numero troppo sicuro sembra giusto o scoraggia?
+- [ ] I barattoli e «mano tarata» si capiscono senza rileggere le regole?
+- [ ] Suoni: pioggia, vento e gesso sono piacevoli?
+
+## Gioco nuovo: La Goccia che Torna
+
+- [ ] La guida iniziale (scaldare, prendere il granello, unirsi, piovere) si capisce alla prima?
+- [ ] Sul telefono i pulsanti delle strade si leggono bene, con la durata scritta sotto?
+- [ ] Quando arrivi tardi, la spiegazione fa capire quale strada bastava?
+- [ ] La storia fa venire voglia di arrivare al 2022, o qualche capitolo è di troppo?
+- [ ] In orizzontale, il riepilogo dopo una richiesta scorre bene fino in fondo?
+- [ ] Suoni: acqua, vento e ghiaccio sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

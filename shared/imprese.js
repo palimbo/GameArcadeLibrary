@@ -14,6 +14,16 @@
       { id: "acquainbocca", name: "Acqua in bocca", desc: "lava tutti e sei i clienti senza un urlo" },
       { id: "strofa", name: "Tutta la strofa", desc: "lava la cantante senza lasciarla mai fuori dalla fascia più di mezzo secondo (è in fila circa tre volte su quattro)" },
     ],
+    "gocciatorna-best-": [   // la-goccia-che-torna
+      { id: "salto-secco", name: "Salto secco", desc: "nel giro libero, a Normale o Difficile, accontenta una richiesta passando da ghiaccio a vapore senza diventare acqua" },
+      { id: "appuntamento", name: "Appuntamento fra sessant'anni", desc: "nella storia, entra nel ghiacciaio nel 1929 ed esci dal ghiaccio davanti ad Ada nel 1990" },
+      { id: "nessuna-sete", name: "Nessuno ha più sete", desc: "a Difficile, accontenta tutte e sette le richieste di un giro" },
+    ],
+    "meteopaese-best-": [   // la-meteorologa-del-paese
+      { id: "atlante-in-tasca", name: "L'atlante in tasca", desc: "riconosci tutti e dieci i generi di nuvole, anche in partite diverse" },
+      { id: "settanta-e-settanta", name: "Settanta e settanta", desc: "finisci le quattro feste a Normale o a Difficile con la mano tarata e almeno 8 numeri lontani dal 50 di 20 punti o più" },
+      { id: "diploma-di-nuvole", name: "Diploma di nuvole", desc: "supera tutte e 40 le prove della Scuola delle nuvole" },
+    ],
     "tappetone-best-": [   // tutti-a-letto-grand-hotel
       { id: "tris", name: "Tre in un'onda", desc: "manda a letto tre ospiti con una sola onda" },
       { id: "ondasuonda", name: "Onda su onda", desc: "manda a letto un ospite con due onde sommate" },
