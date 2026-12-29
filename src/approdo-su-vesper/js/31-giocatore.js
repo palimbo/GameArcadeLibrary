@@ -9,10 +9,11 @@
     P.hp -= d; P.hurtT = 0.35; P.inv = 0.45; flashT = 0.35; shake = Math.max(shake, 0.35);
     const dx = P.x - fx, dz = P.z - fz, l = Math.hypot(dx, dz) || 1; P.vx += (dx / l) * kb; P.vz += (dz / l) * kb;
     SND.hurt();
-    if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = 0; lives--; SND.die(); deathMsg = 0; say(lives > 0 ? "Segni vitali a zero! Ti riporto all'ultimo faro." : "Segnale perso…", true); }
+    if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = 0; if (!ARN.on) lives--; SND.die(); deathMsg = 0; say(ARN.on ? "Segni vitali a zero! Le eco hanno vinto questa volta." : lives > 0 ? "Segni vitali a zero! Ti riporto all'ultimo faro." : "Segnale perso…", true); }
     else if (P.hp < maxHp() * 0.3) sayOnce("low" + ZI, "Sei messo male! I globi verdi dei nemici ti curano, e anche i fari.");
   }
   function afterDeath() {
+    if (ARN.on) { arenaOver(); return; } // in the arena a fall ends the run, without losing a reserve
     if (lives <= 0) { gameOver(false); return; }
     const b = beacons[lastBeacon];
     const sx = b ? b.x - 1.5 : Z.start[0], sz = b ? b.z + 2 : Z.start[1];

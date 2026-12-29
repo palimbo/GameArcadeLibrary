@@ -1132,6 +1132,24 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Russate, onde, lampadario e urli sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
 - [ ] I due finali, l'alba e il risveglio generale, fanno ridere?
 
+## Gioco nuovo: Il Cane del Capitano
+
+- [ ] Dopo la guida si capisce la differenza fra guardare con gli occhi e col naso?
+- [ ] Seguire una scia col dito viene bene? E quando ce ne sono quattro o cinque insieme si distinguono?
+- [ ] Le parole nuove si capiscono, o qualche volta si tira a indovinare?
+- [ ] La storia intera quanto dura? Dovrebbe stare fra 25 e 35 minuti.
+- [ ] Le notti di guardia restano varie dopo la terza o la quarta?
+- [ ] Suoni: le voci come strumenti e il mare sono piacevoli?
+
+## Gioco nuovo: Il Giro dei Piatti
+
+- [ ] Trascinare il piatto sulla cartina viene bene, anche sulle regioni piccole (Molise, Umbria, Valle d'Aosta)?
+- [ ] Un piatto della tua zona: quello che c'è scritto è giusto? Correggi quello che non torna.
+- [ ] A Facile si indovina ragionando sugli indizi, o si va a caso?
+- [ ] «A due» funziona passandosi il telefono?
+- [ ] La spiegazione quando sbagli regione è chiara?
+- [ ] Suoni: coperchio, furgoncino e brontolii sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

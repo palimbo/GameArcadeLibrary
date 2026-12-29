@@ -14,6 +14,16 @@
       { id: "ondasuonda", name: "Onda su onda", desc: "manda a letto un ospite con due onde sommate" },
       { id: "velluto", name: "Silenzio di velluto", desc: "finisci tutti e quattro i piani senza guai" },
     ],
+    "giropiatti-best-": [   // il-giro-dei-piatti
+      { id: "a-coperchio-chiuso", name: "A coperchio chiuso", desc: "a Normale o Difficile, porta a casa un piatto col primo indizio e basta, senza aiuti" },
+      { id: "tavola-lunga", name: "La tavola lunga", desc: "in un solo giro, riconosci i piatti di almeno nove regioni diverse" },
+      { id: "pace-a-tavola", name: "Pace a tavola", desc: "in «Da noi si fa così», metti d'accordo tutti e dodici i piatti" },
+    ],
+    "canebordo-best-": [   // il-cane-del-capitano
+      { id: "i-piedi-mai", name: "I piedi mai", desc: "in una notte di guardia a Difficile, risolvi al primo colpo e con le prove annusate un caso con la giacca prestata" },
+      { id: "naso-diplomato", name: "Naso diplomato", desc: "supera tutte e 32 le prove della Scuola di fiuto" },
+      { id: "tengo-dritta", name: "Tengo dritta la nave", desc: "nella cuccia dei ricordi, capisci con certezza che cosa vuol dire il tuo nome" },
+    ],
     "imbizzarrito-best-": [   // idrante-imbizzarrito
       { id: "fiori", name: "Pollice verde", desc: "fai fiorire tre aiuole con la stessa presa" },
       { id: "domatore", name: "Domatore", desc: "agguanta il tubo al volo cinque volte di fila" },
@@ -513,6 +523,7 @@
       { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" }, { id: "divoradune", name: "Signore delle dune", desc: "sconfiggi il Divoradune su Arenia" }, { id: "colosso", name: "Cuore di luce", desc: "sconfiggi il Colosso di Cristallo su Ialina" },
       { id: "eco", name: "Eco nel buio", desc: "sconfiggi il boss più forte di una zona segreta, che si apre dal viaggio dopo il boss di un pianeta" },
       { id: "echi", name: "Sette echi", desc: "vinci tutte e sette le zone segrete, una per pianeta" },
+      { id: "gladiatore", name: "Gladiatore delle eco", desc: "supera il round 10 nell'Arena delle Eco, che si apre dal viaggio dopo la Madre dello Sciame" },
       { id: "faro", name: "La rotta delle stelle", desc: "su Astrea, alla fine della rotta, ferma il Cuore del Faro e riporta a casa la scialuppa del Pellicano" },
     ],
     "nebu-best-": [   // oltre-la-nebulosa

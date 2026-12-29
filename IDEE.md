@@ -18,7 +18,6 @@ Per la scheda Telefonino resta una sola idea nuova, con scheda di progetto e mod
 - **La Banda dei Barattoli**: pentole, cucchiai e barattoli di cucina. Si batte dove si vuole, ogni oggetto ha il suo suono, e un orsetto ripete a modo suo quello che ha sentito.
 
 ### ❓ Quiz
-- **Il Giro dei Piatti**: dal disegno e dagli ingredienti indovini la regione di un piatto tradizionale, e la cartina si apparecchia.
 - **Chi Canta all'Alba?**: un bosco dipinto e gli uccelli che si svegliano uno alla volta. Ascolti il canto, scegli fra le sagome sui rami, e a poco a poco li riconosci tutti insieme.
 - **A Che Cosa Serviva?**: oggetti di cent'anni fa, dal ferro a brace al macinino. Scegli l'uso, e se sbagli il nonno prova a usarli come hai detto tu.
 - **Che Albero È?**: foglia, corteccia, frutto e forma da lontano, un indizio alla volta. Prima lo riconosci, più punti fai, e il viale del paese si riempie.
@@ -79,9 +78,6 @@ Per la scheda Telefonino resta una sola idea nuova, con scheda di progetto e mod
 - **La Cartolina dal Lago**: una vecchia foto cambia un poco ogni volta che distogli lo sguardo. Confronti le copie e scopri chi si sta avvicinando.
 - **Il Numero Sbagliato**: squilla il telefono di una casa vuota, e la voce racconta quello che succederà fra dieci minuti. Decidi a chi credere e quale porta non aprire.
 - **Nebbia in Laguna**: una barca, un lume e campane che suonano da isole che non sono sulla carta. Si naviga a orecchio, e non tutte le campane vogliono aiutarti.
-
-### 📖 Storie
-- **Il Cane del Capitano**: una storia di mare vista dal cane di bordo. Capisci gli odori e i toni di voce ma non le parole, e scegli a chi credere.
 
 ### 🎵 Ritmo
 - **La Tammurriata**: un tamburo a cornice, con la mano che batte e il polso che scuote i sonagli. Il giro di ballo accelera se tieni il tempo.
@@ -246,3 +242,5 @@ Per la scheda Telefonino resta una sola idea nuova, con scheda di progetto e mod
 - *La Pensione Miramare* (Storie e Simulazione, il portiere di notte di una pensione sul mare nel 1971: dai le chiavi, e suoni, odori e luci passano da una stanza all'altra; stagione di 12 notti con 10 chiusure, settimane col record e 32 notti preparate)
 - *Vero, Falso o Quasi* (Quiz e Impara giocando, i cartellini di un piccolo museo delle meraviglie da controllare: tutto vero, falso, o quasi, con una parola sola da staccare e cambiare)
 - *L'Ufficio Oggetti Smarriti* (Storie e Gialli, lo sportello delle cose perse in un deposito dei tram nel 1957: guardi gli oggetti, poi le persone, e decidi chi se li riporta a casa; storia in 12 giornate con 9 chiusure, settimane col record e 32 casi preparati)
+- *Il Cane del Capitano* (Storie e Gialli, una goletta da Livorno a Napoli vista dal cane di bordo: gli odori si vedono, le parole si imparano; viaggio in 12 capitoli con 10 finali, notti di guardia col record e 32 prove di fiuto)
+- *Il Giro dei Piatti* (Quiz, Impara, dal profumo e dagli ingredienti si indovina la regione di 150 piatti tradizionali, su una tovaglia a forma d'Italia)

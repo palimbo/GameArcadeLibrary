@@ -276,6 +276,7 @@
       hc.fillStyle = "rgba(255,255,255,0.75)"; for (const q of [1 / 3, 2 / 3]) hc.fillRect(Math.round(cxm - bw / 2 + bw * q) - 1, yy + 8, 2, 11);
       hc.font = "700 11px system-ui, sans-serif"; textS(NB.open > 0 ? `nuclei scoperti! ${Math.ceil(NB.open)}` : NB_PH[NB.phase], cxm, yy + 31, NB.open > 0 ? "#ffe8a0" : "#ddd4ff"); yy += 42;
     }
+    yy = arenaHud(cxm, yy);
     // --- crosshair
     if (state === "play" && !P.dead && AIM.on) {
       let ax, ay;
@@ -319,13 +320,13 @@
     // --- zone title, death
     if (titleT < 4.5) {
       const a = clamp(Math.min(titleT * 2, (4.5 - titleT) * 1.5), 0, 1); hc.globalAlpha = a; hc.textAlign = "center";
-      hc.font = "800 13px system-ui, sans-serif"; textS(Z.secret !== undefined ? planetOf(ZI).name.toUpperCase() + " · ZONA SEGRETA" : Z.boss ? "SCONTRO FINALE" : Z.seq ? (Z.last ? planetOf(ZI).name.toUpperCase() + " · SCONTRO FINALE" : (planetOf(ZI).name + ", " + planetOf(ZI).sub).toUpperCase()) : Z.open ? "ESPLORAZIONE LIBERA" : `ZONA ${ZI + 1} DI 4`, W / 2, H * 0.36, "#ffb35a");
+      hc.font = "800 13px system-ui, sans-serif"; textS(Z.arena ? "ONDATE SENZA FINE" : Z.secret !== undefined ? planetOf(ZI).name.toUpperCase() + " · ZONA SEGRETA" : Z.boss ? "SCONTRO FINALE" : Z.seq ? (Z.last ? planetOf(ZI).name.toUpperCase() + " · SCONTRO FINALE" : (planetOf(ZI).name + ", " + planetOf(ZI).sub).toUpperCase()) : Z.open ? "ESPLORAZIONE LIBERA" : `ZONA ${ZI + 1} DI 4`, W / 2, H * 0.36, "#ffb35a");
       hc.font = `900 ${portrait ? 26 : 30}px system-ui, sans-serif`; textS(Z.name.toUpperCase(), W / 2, H * 0.36 + 26, "#ffffff");
       hc.globalAlpha = 1;
     }
     if (P.dead) {
       hc.globalAlpha = clamp(P.deadT - 0.5, 0, 1); hc.textAlign = "center"; hc.font = "900 26px system-ui, sans-serif";
-      textS(lives > 0 ? "SEGNALE DEBOLE…" : "SEGNALE PERSO", W / 2, H * 0.42, "#ff8a7a"); hc.globalAlpha = 1;
+      textS(ARN.on ? "FINE DELLE ONDATE" : lives > 0 ? "SEGNALE DEBOLE…" : "SEGNALE PERSO", W / 2, H * 0.42, "#ff8a7a"); hc.globalAlpha = 1;
     }
     if (ending > 0) { hc.fillStyle = `rgba(255,240,220,${clamp(ending - 2, 0, 1)})`; hc.fillRect(0, 0, W, H); }
   }
