@@ -85,9 +85,6 @@ Per la scheda Telefonino resta una sola idea nuova, con scheda di progetto e mod
 - **Goccioloni**: piove in soffitta e ogni perdita ha il suo ritmo. Metti sotto pentole, bicchieri e secchi, e le gocce diventano una canzone; quando un secchio è pieno cambia nota.
 - **Tip Tap sul Pianerottolo**: ogni asse del pavimento suona in modo diverso. Balli sul motivo del grammofono, ma piano sull'asse sopra il vicino che dorme.
 
-### 📚 Impara giocando
-- **La Goccia che Torna**: segui una goccia dal mare alla nuvola, dalla neve alla falda, fino al rubinetto. Scaldi, raffreddi e scegli la strada, e ogni giro del ciclo dell'acqua è diverso.
-
 ### 🥊 Picchiaduro
 - **Il Fioretto**: scherma in punta di piedi, con finta, parata e risposta. Conta la distanza più della velocità.
 - **Il Torneo dei Pupi**: duelli fra paladini di latta mossi da fili e bacchette. Il colpo arriva un attimo dopo il gesto, e la testa che vola si riavvita fra un atto e l'altro.
@@ -244,3 +241,4 @@ Per la scheda Telefonino resta una sola idea nuova, con scheda di progetto e mod
 - *Il Cane del Capitano* (Storie e Gialli, una goletta da Livorno a Napoli vista dal cane di bordo: gli odori si vedono, le parole si imparano; viaggio in 12 capitoli con 10 finali, notti di guardia col record e 32 prove di fiuto)
 - *Il Giro dei Piatti* (Quiz, Impara, dal profumo e dagli ingredienti si indovina la regione di 150 piatti tradizionali, su una tovaglia a forma d'Italia)
 - *La Meteorologa del Paese* (Impara giocando e Simulazione, leggi nuvole e strumenti e scrivi quanto è probabile che piova: ognuno in paese ha la sua soglia, e i barattoli di sassi dicono se il tuo 70 vale 70; feste col record, anno in 12 capitoli con 7 finali, 40 prove)
+- *La Goccia che Torna* (Impara giocando e Storie, scaldi e raffreddi una goccia e scegli la strada nel ciclo dell'acqua, sopra lo stesso paese dal 1810 al 2022: storia in 12 capitoli con 6 finali, giri col record, 36 prove e un diario di 114 pagine)

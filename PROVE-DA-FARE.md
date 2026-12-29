@@ -1159,6 +1159,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] I barattoli e «mano tarata» si capiscono senza rileggere le regole?
 - [ ] Suoni: pioggia, vento e gesso sono piacevoli?
 
+## Gioco nuovo: La Goccia che Torna
+
+- [ ] La guida iniziale (scaldare, prendere il granello, unirsi, piovere) si capisce alla prima?
+- [ ] Sul telefono i pulsanti delle strade si leggono bene, con la durata scritta sotto?
+- [ ] Quando arrivi tardi, la spiegazione fa capire quale strada bastava?
+- [ ] La storia fa venire voglia di arrivare al 2022, o qualche capitolo è di troppo?
+- [ ] In orizzontale, il riepilogo dopo una richiesta scorre bene fino in fondo?
+- [ ] Suoni: acqua, vento e ghiaccio sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
