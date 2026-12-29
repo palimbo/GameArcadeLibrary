@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tieniombr-best-": [   // tieni-l-ombrello
+      { id: "piega", name: "Neanche una piega", desc: "tre discese senza botte né tulipani" },
+      { id: "fiato", name: "Tutto d'un fiato", desc: "riapri nell'ultimo quarto dell'arancio in cinque picchiate di fila" },
+      { id: "riservato", name: "Posto riservato", desc: "atterra tre volte sulla panchina nella stessa partita" },
+    ],
     "docciascoz-best-": [   // doccia-scozzese
       { id: "bucato", name: "Bucato? Quale bucato?", desc: "compensa tre guasti nella stessa partita" },
       { id: "acquainbocca", name: "Acqua in bocca", desc: "lava tutti e sei i clienti senza un urlo" },
