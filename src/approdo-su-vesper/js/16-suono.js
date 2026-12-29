@@ -223,6 +223,8 @@
   // Astrea: the plain of the lenses, still and bright with bells; the top of the lighthouse, the last fight
   THEMES["z" + AST_Z[0]] = { bpm: 70, root: 47, sc: "lyd", prog: [0, 4, 5, 3], pad: "sine", padV: 0.018, bass: B_SLOW, lead: "sine", leadV: 0.015, dens: 0.32, arp: "sine", bell: 0.45, echo: 0.6, swell: [1800, 0.01], drums: "soft", seed: 22 };
   THEMES["z" + AST_Z[1]] = { ...BOSS, root: 47, bpm: 132, sc: "min", prog: [0, 5, 3, 6], bell: 0.3, swell: [1800, 0.012], seed: 23 };
+  // the Arena of the Echoes: drums and a low, steady pulse
+  THEMES["z" + AR_Z] = { ...BOSS, root: 38, bpm: 124, sc: "phr", prog: [0, 1, 5, 6], swell: [900, 0.014], seed: 24 };
   // which theme fits the moment
   function musicWant() {
     if (state === "menu") return "titolo";

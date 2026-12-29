@@ -508,6 +508,7 @@
       { id: "leviatano", name: "Domatore di maree", desc: "sconfiggi il Leviatano delle Maree su Nerea" }, { id: "nembo", name: "Cielo sereno", desc: "sconfiggi il Nembo su Brontea" }, { id: "gorgo", name: "Aria pulita", desc: "sconfiggi il Gorgo su Limora" }, { id: "velara", name: "Padrone dei venti", desc: "sconfiggi la Velàra su Zefira" }, { id: "divoradune", name: "Signore delle dune", desc: "sconfiggi il Divoradune su Arenia" }, { id: "colosso", name: "Cuore di luce", desc: "sconfiggi il Colosso di Cristallo su Ialina" },
       { id: "eco", name: "Eco nel buio", desc: "sconfiggi il boss più forte di una zona segreta, che si apre dal viaggio dopo il boss di un pianeta" },
       { id: "echi", name: "Sette echi", desc: "vinci tutte e sette le zone segrete, una per pianeta" },
+      { id: "gladiatore", name: "Gladiatore delle eco", desc: "supera il round 10 nell'Arena delle Eco, che si apre dal viaggio dopo la Madre dello Sciame" },
       { id: "faro", name: "La rotta delle stelle", desc: "su Astrea, alla fine della rotta, ferma il Cuore del Faro e riporta a casa la scialuppa del Pellicano" },
     ],
     "nebu-best-": [   // oltre-la-nebulosa

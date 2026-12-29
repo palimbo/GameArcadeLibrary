@@ -47,6 +47,7 @@
     else if (s.t === "colosso") { o.x = CO.x; o.z = CO.z; if (!CO.on) o.on = false; }
     else if (s.t === "lenses") { let best = 1e9; for (const q of alens) { if (q.on) continue; const d = Math.hypot(q.x - P.x, q.z - P.z) - (q.charging ? 100 : 0); if (d < best) { best = d; o.x = q.x; o.z = q.z; } } o.label = alens.some((q) => q.charging) ? `Resta vicino alla lente (${lensesLit()}/7)` : `Riaccendi le sette lenti (${lensesLit()}/7)`; }
     else if (s.t === "faro") { o.x = 0; o.z = 0; if (!FA.on) o.on = false; }
+    else if (s.t === "arena") arenaObj(o);
     // in a sandstorm the compass loses the signal
     if (Z.dune && DES.storm) o.on = false;
     return o;

@@ -10,6 +10,7 @@
       else if (q.k === "boss") { const c = PLCOL[q.q] || PLCOL[0]; mT(m, 0, 0.2, 0); mRY(m, t * 0.8); mS(m, 0.55, 0.55, 0.55); draw(ME.orb, m, c[0], c[1], c[2], 1, 0.7 + Math.sin(t * 2 + i) * 0.2); }
       else if (q.k === "eco") { const c = PLCOL[q.q] || PLCOL[0]; mT(m, 0, 0.12, 0); mRY(m, t * 1.4 + i); mS(m, 0.42, 0.42, 0.42); draw(ME.cry, m, c[0] * 0.55, c[1] * 0.45, c[2] * 0.7, 1, 0.9 + Math.sin(t * 3 + i) * 0.3); } // a secret zone: a big crystal of the planet, darker and brighter
       else if (q.k === "faro") { mT(m, 0, 0.24, 0); mRY(m, t * 0.6); mS(m, 0.5, 0.5, 0.5); draw(ME.prismC, m, 1.2, 1.05, 0.7, 1, 0.9 + Math.sin(t * 2 + i) * 0.2); } // the end of the journey: a lens of the lighthouse
+      else if (q.k === "arena") { mT(m, 0, 0.2, 0); mRY(m, t * 0.9 + i); mS(m, 0.4, 0.4, 0.4); draw(ME.orb, m, q.c[0], q.c[1], q.c[2], 1, 0.5 + Math.sin(t * 2 + i) * 0.2); } // the arena: a medal of bronze, silver or gold
       else if (q.k === "q") { mT(m, 0, 0.22, 0); mRY(m, t * 0.7 + i); mS(m, 0.3, 0.3, 0.3); draw(ME.cry, m, q.c[0], q.c[1], q.c[2], 1, 0.6 + Math.sin(t * 2 + i) * 0.2); } // a side mission: a crystal of its colour
       else if (/^shr/.test(q.id)) { const s = Z.shrines && Z.shrines.find((o) => "shr" + o.k === q.id); mT(m, 0, 0.2, 0); mRY(m, t * 0.5 + i); mS(m, 0.28, 0.28, 0.28); glyphM(s ? s.g : +q.id[3], m, 0.8 + Math.sin(t * 2 + i) * 0.15); }
       else { mT(m, 0, 0.02, 0); mRY(m, t * 0.5 + i); mS(m, 0.16, 0.16, 0.16); const k = q.id === "meteore" ? MI.am : q.id === "carovana" ? MI.ti : MI.qz; draw(ME.vein[0][k], m, q.id === "carovana" ? 1.1 : 1, q.id === "carovana" ? 0.9 : 1, q.id === "carovana" ? 0.5 : 1, 1, 0.35 + Math.sin(t * 2 + i) * 0.15); }
@@ -180,7 +181,7 @@
       const m = at(MZ[0], MZ[1], MZ[2], Math.atan2(dx, dz)); mRX(m, -Math.asin(clamp(dy / d, -1, 1))); mS(m, 0.05 + Math.random() * 0.03, 0.05, d); mT(m, 0, 0, 0.5);
       draw(ME.wall, m, 1, 0.85, 0.5, 1, 0, 0, 2);
     }
-    drawLevGlow(); drawStorm(); drawGasGlow(); drawGorgoGlow(); drawSkyGlow(); drawDuneGlow(); drawLuxGlow(); drawFaroGlow();
+    drawLevGlow(); drawStorm(); drawGasGlow(); drawGorgoGlow(); drawSkyGlow(); drawDuneGlow(); drawLuxGlow(); drawFaroGlow(); drawArenaGlow();
     if (P.charging && !P.dead) { const m = at(_gt[0], _gt[1] + 0.15, _gt[2]); mS(m, grenR(), 1, grenR()); draw(ME.ring, m, 1, 0.6, 0.2, 0.5, 0, 0, 2); }
     if (torchOn && !P.dead) { const m = at(TP[0], TP[1], TP[2], Math.atan2(TD[0], TD[2])); mRX(m, -Math.asin(TD[1])); mS(m, 2.2, 2.2, 7); draw(ME.cone, m, 1, 0.95, 0.8, 0.05 * torchOn, 0, 0, 2); }
   }

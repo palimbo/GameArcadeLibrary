@@ -10,7 +10,7 @@
     for (const e of EN) {
       if (!e.on) continue;
       const fl = e.hit > 0 ? 1.4 : 0, tl = Math.max(0, e.tele), die = e.dead ? smooth(0, 0.7, e.dt) : 0, rise = e.st === "rise" ? 1 - e.rise : 0;
-      const sc = 1 - die * 0.6, y = e.y - rise * 1.6 - die * 0.4;
+      const sc = (1 - die * 0.6) * (e.big || 1), y = e.y - rise * 1.6 - die * 0.4; // e.big: a champion of the arena
       const r = 1 + fl, g = 1 + fl, b = 1 + fl;
       // the gaits and the attacks are clips made in Blender (see loadAnims); squash, wind-up and death stay by hand
       const A = AN[e.type];

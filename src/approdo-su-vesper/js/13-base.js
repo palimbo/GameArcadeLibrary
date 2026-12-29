@@ -130,6 +130,7 @@
       else if (/^q:/.test(id) && QI[id.slice(2)]) o.push({ id, name: QI[id.slice(2)].tro, k: "q", c: QI[id.slice(2)].col });
       else if (/^boss\d$/.test(id)) { const i = +id[4]; o.push({ id, name: BOSSN[i] || "un boss", k: "boss", q: i }); }
       else if (/^eco\d$/.test(id) && SECRET[+id[3]]) { const i = +id[3]; o.push({ id, name: SECRET[i].boss + " (zona segreta)", k: "eco", q: i }); }
+      else if (/^arena\d+$/.test(id)) { const t = AR_TRO.find((q) => "arena" + q[0] === id); if (t) o.push({ id, name: `l'${t[1]} dell'Arena delle Eco (round ${t[0]})`, k: "arena", c: t[2] }); }
     }
     return o;
   }
@@ -152,6 +153,7 @@
     const got = OW.tro || [], ev = Object.keys(TRO_EV).filter((k) => !got.includes(k));
     if (ev.length) o.push(`Nella bacheca manca il trofeo per ${TRO_EV[ev[0]]}: ${{ meteore: "resisti fino alla fine a una pioggia di meteoriti, di notte", carovana: "porta a destinazione almeno quattro brucatori della carovana", capsula: "apri una capsula di rifornimento", shr0: "fra le rovine dell'altopiano c'è una tavola da decifrare", shr1: "fra le rovine dell'altopiano c'è un braciere da accendere al momento giusto", shr2: "fra le rovine dell'altopiano c'è un anello da girare sul segno di un enigma" }[ev[0]]}${/^shr/.test(ev[0]) && shrines[+ev[0][3]] ? `, a ${dirName(shrines[+ev[0][3]].x - P.x, shrines[+ev[0][3]].z - P.z)}` : ""}.`);
     { const k = SECRET.findIndex((q, i) => i <= (OW.reach || 0) && secretOpen(i) && !secretWon(i)); if (k >= 0 && (OW.reach || 0) >= 1) o.push(`Dalla navetta, nel menu del viaggio, c'è una zona segreta che ti aspetta: ${SECRET[k].name}, su ${PLANETS[k].name}, con ${SECRET[k].boss}.`); }
+    if (arOpen() && !arBest() && (OW.reach || 0) >= 1) o.push("Dalla navetta, nel menu del viaggio, c'è l'Arena delle Eco: ondate di creature senza fine, e un record da battere.");
     if (astOpen() && !astWon()) o.push("Tea ha trovato la fine della rotta delle stelle: Astrea, il faro dei custodi. Dalla navetta, nel menu del viaggio: la scialuppa del Pellicano è lì.");
     if (!o.length) o.push("Qui va tutto bene. Riposati, ogni tanto: la branda ti aspetta.");
     return o;
@@ -685,6 +687,7 @@
     if (Z.heart) keep.push([Z.heart[0], Z.heart[1], 3]);
     if (Z.lenses) { keep.push([0, 0, 8]); keep.push([-37, 48, 6]); for (const q of Z.lenses) keep.push([q[0], q[1], 3]); }
     if (Z.faroPil) { keep.push([0, 0, 5]); for (const q of Z.faroPil) keep.push([q[0], q[1], 2.2]); }
+    if (Z.arPil) { keep.push([0, 0, 3.5]); for (const q of Z.arPil) keep.push([q[0], q[1], 2.2]); }
     if (Z.mouth) keep.push([Z.mouth[0], Z.mouth[1], 6]);
     if (Z.ship) keep.push([Z.ship[0], Z.ship[1], liftShip() ? 13 : 7]); // more room around the ship that takes off, for the camera of the scene
     for (const b of chunkB) b.reset();

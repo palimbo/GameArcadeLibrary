@@ -727,13 +727,31 @@
       steps: [{ t: "faro", obj: "Ferma il Cuore del Faro", say: ["La cima del faro. E lassù, sopra di noi… quella luce non è una lampada. È viva.", "È il Cuore del Faro, il guardiano dei custodi! Le sette lenti che gli girano intorno lo proteggono: rompile. E stai lontano dal suo raggio, o dietro un pilastro."] }],
     });
   }
+  // ---------- the Arena of the Echoes (see 30e-arena.js) ----------
+  // a ring of the keepers on a small moon of Vesper: lit up, it remembers the creatures of the worlds already reached and
+  // sends their echoes in rounds without end. A round floor with eight low pillars for cover, the ship in a small room to
+  // the south. It opens in the journey menu once the Mother of the Swarm is down, and comes after Astrea, so the saves of
+  // before still point at the same zones.
+  const AR_R = 24, AR_Z = ZONES.length;
+  ZONES.push({
+    name: "Arena delle Eco", arena: true, seed: 907, wallH: 12, terrace: false, par: 0,
+    pal: Object.assign({}, AST_PAL, { skyTop: "#12061a", fog: "#5a2c48", fogSun: "#ff8a5a", fogDen: 0.009, sunCol: "#ffc090", sunK: 0.8, skyAmb: "#7a4a78", planet: [0.4, 0.28, -1, 0.9], plCol: "#3a8ac8", plCol2: "#a8e0ff",
+      g1: "#b8a48e", g2: "#9a8674", top: "#d0bea4", r1: "#7a6458", r2: "#54443e", far: "#4a3640", fx: Object.assign({}, AST_PAL.fx, { tint: [1.04, 0.98, 0.98], vig: 0.36 }) }),
+    rooms: [[0, 0, AR_R], [0, 38, 8]], halls: [[0, 32, 0, 20, 7]],
+    start: [1.5, 36, Math.PI], ship: [-4, 41, Math.PI * 0.8, false], beacons: [],
+    arPil: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = ((k + 0.5) / 8) * TAU; return [Math.sin(a) * 13.5, Math.cos(a) * 13.5]; }),
+    crystals: [], rares: [], crate: null, groups: [], piece: null,
+    steps: [{ t: "arena", obj: "Entra nell'arena", say: ["L'Arena delle Eco. ORA: «I custodi l'hanno costruita per allenarsi: quando entri, l'anello ricorda le creature dei mondi che abbiamo visto e ne fa delle eco di luce.»", "«Arrivano a ondate, sempre di più. Fra un round e l'altro ti preparo un dono. Quando sei stanco, torna alla navetta.»"] }],
+  });
+  // the Arena in the lists that want a planet
+  const AR_PL = { name: "Arena delle Eco", sub: "le ondate di eco", col: "#ff9a6a", zones: [AR_Z], kit: {}, done: {} };
   // Astrea in the lists that want a planet (the tally, the title of the zone): it is not one of the seven
   const AST_PL = { name: "Astrea", sub: "il faro delle stelle", col: "#ffe6a0", zones: AST_Z, kit: {},
     done: { [AST_Z[0]]: "Le sette lenti brillano di nuovo, e la porta del faro è aperta. ORA: «Il capitano dice che lassù il Cuore del Faro si è svegliato. Sbrigati: ti aspetto in cima.»" } };
   const astOpen = () => [0, 1, 2, 3, 4, 5, 6].every((k) => (OW.tro || []).includes("boss" + k)); // the route opens after the seven bosses
   const astWon = () => !!OW.fin;
   // the planet of a zone (the secret zones and Astrea too)
-  const planetOf = (z) => PLANETS.find((pl) => pl.zones.includes(z)) || (ZONES[z] && (ZONES[z].finale ? AST_PL : PLANETS[ZONES[z].secret]));
+  const planetOf = (z) => PLANETS.find((pl) => pl.zones.includes(z)) || (ZONES[z] && (ZONES[z].finale ? AST_PL : ZONES[z].arena ? AR_PL : PLANETS[ZONES[z].secret]));
   // the secret zones open after the boss of their planet (Vesper's also with the Crater done, for the saves of before)
   const secretOpen = (k) => (OW.tro || []).includes("boss" + k) || (k === 0 && (OW.done || []).includes(4));
   const secretWon = (k) => (OW.tro || []).includes("eco" + k);

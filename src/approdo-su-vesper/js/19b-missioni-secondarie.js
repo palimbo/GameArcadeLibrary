@@ -165,7 +165,7 @@
   const qDone = (q) => !!(qSt(q) && qSt(q).done);
   const qOpen = (q) => (q.need || []).every((k) => OW.done.includes(k)) && (q.needQ || []).every((k) => qDone(QI[k]));
   // the bonus of every mission done (k: hp, gren, sh, dmg, arm, o2, hot, dodge, regen, lens)
-  function qB(k) { let n = 0; if (OW.sq) for (const q of QUESTS) if (q.bon[k] && OW.sq[q.id] && OW.sq[q.id].done) n += q.bon[k]; return n; }
+  function qB(k) { let n = arB(k); if (OW.sq) for (const q of QUESTS) if (q.bon[k] && OW.sq[q.id] && OW.sq[q.id].done) n += q.bon[k]; return n; } // with the gifts of the Arena of the Echoes (30e)
   // the mission that can be played here and now: the one already begun, or else the first one open and not done
   // (the missions of the survivors wait until you talk to them)
   function qCur() {

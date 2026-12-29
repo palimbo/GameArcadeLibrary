@@ -150,6 +150,7 @@
   function gameOver(quit) {
     if (state === "over" || state === "end") return;
     state = "over"; keysUp(); if (document.pointerLockElement) document.exitPointerLock();
+    arenaLeave(); // the points made in the arena do not count
     // a quit game ("Termina partita") still counts its score, like a normal game over
     const final = score, record = saveRecord();
     // the next game can start again from this zone, with the upgrades (points from zero)
@@ -229,6 +230,9 @@
     if ((el = q("[data-travel]"))) { travelTo(+el.dataset.travel); return; }
     if ((el = q("[data-secret]"))) { travelSecret(+el.dataset.secret); return; }
     if (q("[data-astrea]")) { travelAstrea(); return; }
+    if (q("[data-arena]")) { travelArena(); return; }
+    if (q("[data-arena-again]")) { arenaAgain(); return; }
+    if ((el = q("[data-arbonus]"))) { arPick(+el.dataset.arbonus); return; }
     if (q("[data-resume]")) { togglePause(); return; }
     if (q("[data-music]") || q("[data-sfx]")) { if (q("[data-music]")) setMusic(!musicOn); else setSfx(!sfxOn); if (state === "paused") showPause(); else if (menu) menu(); return; }
     if ((el = q("[data-upg]"))) { buy(el.dataset.upg); return; }
