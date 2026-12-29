@@ -86,7 +86,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **Tip Tap sul Pianerottolo**: ogni asse del pavimento suona in modo diverso. Balli sul motivo del grammofono, ma piano sull'asse sopra il vicino che dorme.
 
 ### 📚 Impara giocando
-- **I Piselli del Convento**: fiori viola o bianchi, semi lisci o grinzosi. Scegli due piante, le incroci col pennellino, semini e conti i figli: a poco a poco capisci che cosa una pianta porta nascosto, e fai nascere quella che ti hanno chiesto.
 - **L'Officina delle Parole**: parole smontabili sul banco: radice, prefisso, desinenza. Attacchi un pezzo e l'oggetto cambia davvero: il cappello diventa cappellino, il nodo si snoda. Certi pezzi fanno parole che non esistono, e si vede subito perché.
 - **Il Sismografo della Maestra**: tre stazioni, tre strisce di carta che tremano. Dal ritardo fra la prima onda e la seconda ricavi la distanza, tracci tre cerchi e trovi da dove è partita la scossa. E prepari la scuola a fare la cosa giusta.
 - **La Chiave di Volta**: archi e ponti di pietra senza un filo di malta. Metti la centina, posi i conci, chiudi in cima e togli il legno: se le spinte sono in equilibrio resta su, altrimenti vedi dove ha ceduto.
@@ -253,3 +252,4 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - *Il Giro dei Piatti* (Quiz, Impara, dal profumo e dagli ingredienti si indovina la regione di 150 piatti tradizionali, su una tovaglia a forma d'Italia)
 - *La Meteorologa del Paese* (Impara giocando e Simulazione, leggi nuvole e strumenti e scrivi quanto è probabile che piova: ognuno in paese ha la sua soglia, e i barattoli di sassi dicono se il tuo 70 vale 70; feste col record, anno in 12 capitoli con 7 finali, 40 prove)
 - *La Goccia che Torna* (Impara giocando e Storie, scaldi e raffreddi una goccia e scegli la strada nel ciclo dell'acqua, sopra lo stesso paese dal 1810 al 2022: storia in 12 capitoli con 6 finali, giri col record, 36 prove e un diario di 114 pagine)
+- *I Piselli del Convento* (Impara giocando e Rompicapo, incroci piante di pisello col pennellino, conti le figlie e scopri che cosa portano nascosto, con la genetica vera di Mendel, una storia in 12 capitoli e 40 prove)

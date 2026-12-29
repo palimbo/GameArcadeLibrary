@@ -1203,6 +1203,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] In orizzontale, il riepilogo dopo una richiesta scorre bene fino in fondo?
 - [ ] Suoni: acqua, vento e ghiaccio sono piacevoli?
 
+## Gioco nuovo: I Piselli del Convento
+
+- [ ] La prima semina guidata basta per capire da soli come si incrocia e che cosa sono V e v?
+- [ ] La differenza fra «sicuro» e «forse» è chiara, e perdere punti con un «sicuro» sbagliato sembra giusto?
+- [ ] Sul telefono le piantine in fila si distinguono, anche a Difficile quando sono tante e piccole?
+- [ ] Gli aiuti fanno ragionare o si ripetono troppo?
+- [ ] La storia della Perla ha voglia di essere finita? E una seconda volta, con altre scelte?
+- [ ] I suoni (baccello, api, campanella) sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
