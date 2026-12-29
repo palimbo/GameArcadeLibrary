@@ -1095,6 +1095,43 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Nella settimana le frasi delle persone si ripetono troppo?
 - [ ] Suoni: timbro, oggetti scossi e oca sono piacevoli?
 
+## Gioco nuovo: Tutti a Letto al Grand Hotel
+
+- [ ] Scorrere in su e lasciare viene naturale col pollice vero, tenendo il telefono con una mano sola?
+- [ ] Riesci a fermarti sulla tacca che vuoi, soprattutto su quella di mezzo? Anche con un colpo secco?
+- [ ] La terza tacca si raggiunge comoda, senza spostare la presa sul telefono? E in orizzontale?
+- [ ] Quando alzi il dito l'altezza resta quella che volevi, o a volte scivola su quella vicina?
+- [ ] La freccia si legge in tempo mentre tieni il tappeto alzato? Il pollice la copre?
+- [ ] Il peso (uno, due o tre bottoni sul distintivo) si riconosce a colpo d'occhio, o si guarda la stazza?
+- [ ] I simboli su ospiti e porte si distinguono bene anche nella fila più lontana?
+- [ ] La regola «alta quanto il peso, una in più, una in meno» si capisce giocando, o bisogna leggere GLI OSPITI?
+- [ ] Si capisce che ogni ospite mosso abbassa l'onda di una tacca, e che così se ne possono mettere a letto due o tre?
+- [ ] Si capisce perché chi entra in una stanza vuota d'altri torna indietro, e perché in una occupata è un guaio?
+- [ ] Le porte aperte col piumone delle stanze occupate si notano, o sembrano stanze libere?
+- [ ] Quando uno borbotta e sta per girarsi, si vede da che parte? La freccia rossa verso le scale arriva in tempo?
+- [ ] Chi si rigira da solo verso la sua porta sembra un aiuto o una stranezza?
+- [ ] Sommare due onde riesce apposta? Viene voglia di provarci? (dei giocatori simulati lo fa solo quello bravo)
+- [ ] Ambrogio che finisce a gambe all'aria fa ridere, o un secondo fermo dà fastidio?
+- [ ] Il cartello d'errore si legge? Copre qualche ospite proprio quando serve?
+- [ ] In verticale il cartello delle novità in alto copre per 2-4 secondi l'ascensore: dà fastidio?
+- [ ] All'inizio di un piano il primo gesto parte con un piccolo ritardo: si nota?
+- [ ] La lezione (cinque parti) basta? È troppo lunga? I consigli per chi sbaglia tacca si capiscono?
+- [ ] Alle Terme si sente che le onde corrono più piano, o cambia solo l'arredo?
+- [ ] Sul Transatlantico l'oblò che si inclina si nota prima del rollio? Al Castello si capisce quali stanze si scambiano?
+- [ ] A Difficile il carrello delle colazioni e la sua tacca in meno si capiscono?
+- [ ] Riesci a finire i quattro piani? (coi bot chi è alle prime armi ci riesce sempre a Facile, due volte su tre a Normale e una su quattordici a Difficile; chi è medio quasi sempre a Normale e meno di una volta su due a Difficile) Il salto da Normale a Difficile è troppo grande?
+- [ ] I trofei (2.500 / 5.000 / 6.000) sono giusti? Vengono dai bot, non da persone
+- [ ] *Silenzio di velluto* a Facile è troppo facile? (al giocatore simulato medio riesce due volte su cinque)
+- [ ] Una partita (da poco più di un minuto a due) dura il giusto? I 150 ospiti per aprire il Castello sono pochi o troppi?
+- [ ] Il gioco resta fluido anche su un telefono non recente? La nitidezza che cala da sola si nota? (provato solo in un browser col processore rallentato di quattro volte)
+- [ ] Su iPhone, con Safari, scorrere in su dal fondo dello schermo chiude il browser o fa comparire le sue barre? E girando il telefono a metà gesto?
+- [ ] Appoggiando un secondo dito mentre si tiene il tappeto e poi alzando il primo, si comporta come ti aspetti? (provato solo con tocchi simulati)
+- [ ] Su uno schermo molto piccolo menu e riquadro I PUNTI si leggono? (a 568×320 il riquadro scorre)
+- [ ] Le vibrazioni sulle tacche aiutano a contarle o sono troppe?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Russate, onde, lampadario e urli sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
+- [ ] I due finali, l'alba e il risveglio generale, fanno ridere?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

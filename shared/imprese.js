@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tappetone-best-": [   // tutti-a-letto-grand-hotel
+      { id: "tris", name: "Tre in un'onda", desc: "manda a letto tre ospiti con una sola onda" },
+      { id: "ondasuonda", name: "Onda su onda", desc: "manda a letto un ospite con due onde sommate" },
+      { id: "velluto", name: "Silenzio di velluto", desc: "finisci tutti e quattro i piani senza guai" },
+    ],
     "imbizzarrito-best-": [   // idrante-imbizzarrito
       { id: "fiori", name: "Pollice verde", desc: "fai fiorire tre aiuole con la stessa presa" },
       { id: "domatore", name: "Domatore", desc: "agguanta il tubo al volo cinque volte di fila" },
