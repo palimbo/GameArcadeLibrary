@@ -42,17 +42,24 @@
   const BRUI = {}; BRU.forEach((u) => (BRUI[u.id] = u));
   const bruL = (id) => Math.min(BRUI[id].lv.length, (OW.bru || {})[id] || 0);
   const bruV = (id) => (bruL(id) ? BRUI[id].lv[bruL(id) - 1].v : 0); // what the level gives, 0 without it
+  // Nico's kitchen (19e): one dish a day, it lasts until the next morning (OW.meal = { k, d }: which one, on which day)
+  const MEALS = [
+    { id: "stufato", name: "Stufato di funghi", v: 25, txt: "+25 di salute massima fino a domani", cost: { ic: 2, qz: 2 } },
+    { id: "spiedini", name: "Spiedini piccanti", v: 0.15, txt: "il blaster fa il 15% di danni in più fino a domani", cost: { cu: 2, ic: 2 } },
+    { id: "tisana", name: "Tisana di ghiaccio", v: 0.35, txt: "su Vesper l'ossigeno dura il 35% in più fino a domani", cost: { ic: 3, fe: 1 } },
+  ];
+  const mealV = (id) => (OW.meal && OW.meal.k === id && OW.meal.d === Math.floor(OW.day || 0) ? MEALS.find((m) => m.id === id).v : 0);
   const SHOP_MIN = [{ id: "ti", n: 5, cost: 50 }, { id: "am", n: 5, cost: 60 }];
   const LIFE_COST = 40;
   const suitOf = () => SUITS.find((q) => q.id === OW.suit) || SUITS[0];
   const suitHas = (id) => id === "bianca" || (OW.suits || []).includes(id);
-  const boltDmg = () => 10 * (1 + 0.32 * up.dmg) * (1 + qB("dmg")) * (1 + bruV("canna"));
+  const boltDmg = () => 10 * (1 + 0.32 * up.dmg) * (1 + qB("dmg")) * (1 + bruV("canna")) * (1 + mealV("spiedini"));
   const fireInt = () => 1 / (6.5 + 1.6 * up.rate);
   const heatPer = () => 0.072 * (1 - 0.13 * up.rate) * (1 - bruV("freddo"));
   // the side missions (19b) add their rewards to these: health, grenades, shield, damage
   // the base helps everywhere: greenhouses give health, a store one more grenade, the workbench cheaper upgrades, the radar shows the secrets
   const baseN = (id) => (OW.base || []).filter((o) => o.t === id).length;
-  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0) + (era() >= 4 ? 15 : 0) + qB("hp") + bruV("piastre");
+  const maxHp = () => 100 + 25 * up.hp + 10 * Math.min(2, baseN("green")) + (cmfTier() >= 1 ? 15 : 0) + (era() >= 4 ? 15 : 0) + qB("hp") + bruV("piastre") + mealV("stufato");
   const grenMax = () => 3 + up.gren + (baseN("store") ? 1 : 0) + qB("gren");
   const upCost = (u, lv) => Math.ceil(u.cost[lv] * (baseN("bench") ? 0.8 : 1));
   const grenR = () => 4.6 + 0.7 * up.gren;
