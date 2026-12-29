@@ -87,7 +87,6 @@ Per la scheda Telefonino resta una sola idea nuova, con scheda di progetto e mod
 
 ### 📚 Impara giocando
 - **La Goccia che Torna**: segui una goccia dal mare alla nuvola, dalla neve alla falda, fino al rubinetto. Scaldi, raffreddi e scegli la strada, e ogni giro del ciclo dell'acqua è diverso.
-- **La Meteorologa del Paese**: barometro, banderuola e nuvole. Fai la previsione in percentuale, il paese decide se stendere il bucato, e alla lunga si vede se il tuo «70 per cento» voleva dire davvero 70.
 
 ### 🥊 Picchiaduro
 - **Il Fioretto**: scherma in punta di piedi, con finta, parata e risposta. Conta la distanza più della velocità.
@@ -244,3 +243,4 @@ Per la scheda Telefonino resta una sola idea nuova, con scheda di progetto e mod
 - *L'Ufficio Oggetti Smarriti* (Storie e Gialli, lo sportello delle cose perse in un deposito dei tram nel 1957: guardi gli oggetti, poi le persone, e decidi chi se li riporta a casa; storia in 12 giornate con 9 chiusure, settimane col record e 32 casi preparati)
 - *Il Cane del Capitano* (Storie e Gialli, una goletta da Livorno a Napoli vista dal cane di bordo: gli odori si vedono, le parole si imparano; viaggio in 12 capitoli con 10 finali, notti di guardia col record e 32 prove di fiuto)
 - *Il Giro dei Piatti* (Quiz, Impara, dal profumo e dagli ingredienti si indovina la regione di 150 piatti tradizionali, su una tovaglia a forma d'Italia)
+- *La Meteorologa del Paese* (Impara giocando e Simulazione, leggi nuvole e strumenti e scrivi quanto è probabile che piova: ognuno in paese ha la sua soglia, e i barattoli di sassi dicono se il tuo 70 vale 70; feste col record, anno in 12 capitoli con 7 finali, 40 prove)

@@ -1150,6 +1150,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La spiegazione quando sbagli regione è chiara?
 - [ ] Suoni: coperchio, furgoncino e brontolii sono piacevoli?
 
+## Gioco nuovo: La Meteorologa del Paese
+
+- [ ] Dopo la prima sera guidata è chiaro che cosa fare: strumenti, nuvola, percentuale?
+- [ ] Trascinare la goccia sul cursore col dito è preciso, anche a Difficile dove va di 5 in 5?
+- [ ] Le nuvole disegnate si distinguono sul telefono, soprattutto altostrati, cirrostrati e strati?
+- [ ] Perdere molti punti per un numero troppo sicuro sembra giusto o scoraggia?
+- [ ] I barattoli e «mano tarata» si capiscono senza rileggere le regole?
+- [ ] Suoni: pioggia, vento e gesso sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

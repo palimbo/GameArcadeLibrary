@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "meteopaese-best-": [   // la-meteorologa-del-paese
+      { id: "atlante-in-tasca", name: "L'atlante in tasca", desc: "riconosci tutti e dieci i generi di nuvole, anche in partite diverse" },
+      { id: "settanta-e-settanta", name: "Settanta e settanta", desc: "finisci le quattro feste a Normale o a Difficile con la mano tarata e almeno 8 numeri lontani dal 50 di 20 punti o più" },
+      { id: "diploma-di-nuvole", name: "Diploma di nuvole", desc: "supera tutte e 40 le prove della Scuola delle nuvole" },
+    ],
     "tappetone-best-": [   // tutti-a-letto-grand-hotel
       { id: "tris", name: "Tre in un'onda", desc: "manda a letto tre ospiti con una sola onda" },
       { id: "ondasuonda", name: "Onda su onda", desc: "manda a letto un ospite con due onde sommate" },
