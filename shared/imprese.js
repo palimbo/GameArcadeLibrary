@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "docciascoz-best-": [   // doccia-scozzese
+      { id: "bucato", name: "Bucato? Quale bucato?", desc: "compensa tre guasti nella stessa partita" },
+      { id: "acquainbocca", name: "Acqua in bocca", desc: "lava tutti e sei i clienti senza un urlo" },
+      { id: "strofa", name: "Tutta la strofa", desc: "lava la cantante senza lasciarla mai fuori dalla fascia più di mezzo secondo (è in fila circa tre volte su quattro)" },
+    ],
     "gocciatorna-best-": [   // la-goccia-che-torna
       { id: "salto-secco", name: "Salto secco", desc: "nel giro libero, a Normale o Difficile, accontenta una richiesta passando da ghiaccio a vapore senza diventare acqua" },
       { id: "appuntamento", name: "Appuntamento fra sessant'anni", desc: "nella storia, entra nel ghiacciaio nel 1929 ed esci dal ghiaccio davanti ad Ada nel 1990" },

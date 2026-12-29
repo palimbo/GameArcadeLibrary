@@ -1150,6 +1150,41 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La spiegazione quando sbagli regione è chiara?
 - [ ] Suoni: coperchio, furgoncino e brontolii sono piacevoli?
 
+## Gioco nuovo: Doccia Scozzese
+
+- [ ] Trascinare di lato viene naturale col pollice vero, tenendo il telefono con una mano sola? La corsa da tutta fredda a tutta calda è giusta o troppo lunga?
+- [ ] Riesci a fermarti dove vuoi, o la manopola scappa di qualche grado quando alzi il dito?
+- [ ] Il pollice copre la freccia della manopola o il cerchio che si chiude?
+- [ ] Girare il dito attorno alla manopola funziona, o qualche volta parte quando non vuoi? Prendendola dal basso all'inizio va dall'altra parte e poi si corregge da sola: dà fastidio?
+- [ ] Si capisce presto che l'acqua che esce l'hai decisa due secondi prima? Dopo la lezione guardi il tubo o ancora la faccia?
+- [ ] I colori e la trama nel tubo (fiocchi, bollicine) si leggono a colpo d'occhio, anche al sole?
+- [ ] «Gira quando il cerchio si chiude» si capisce? Il cerchio arriva troppo presto o troppo tardi?
+- [ ] All'inizio c'è il tempo di fare la prima girata prima che il cliente cambi idea, o si aspetta troppo?
+- [ ] La fascia a righe che arriva si distingue da quella verde di adesso?
+- [ ] Lavatrice e caldaia: si capisce da che parte compensare, e che al secondo cerchio si torna com'era?
+- [ ] Quando il tratto bollente incontra quello gelido e viene tiepido, si nota la magia?
+- [ ] Il cartello del prossimo in fila si guarda davvero? Viene da preparare il tubo per lui?
+- [ ] Quando un cliente urla, la spiegazione sulla vasca è quella giusta?
+- [ ] Il conto sul petto del robot, la pecora che si scrolla e il sub che chiude gli occhi si capiscono da soli?
+- [ ] La lezione (quattro parti) è troppo lunga? (circa mezzo minuto per chi segue i consigli, fino a un minuto per chi sbaglia spesso)
+- [ ] In Palestra si capisce la differenza fra verde scuro e verde chiaro?
+- [ ] Sulla Nave si nota che nella spirale l'acqua va più piano? È una difficoltà o solo un disegno diverso?
+- [ ] Alle Terme il braciere si riconosce come guasto?
+- [ ] Riesci a finire con almeno quattro clienti puliti? (coi bot chi è alle prime armi ci riesce nove volte su dieci a Facile, una su quattro a Normale e quasi mai a Difficile; chi è medio quasi sempre a Normale e una volta su due a Difficile) Il salto da Facile a Normale è troppo grande?
+- [ ] A Difficile ignorare la lavatrice o la caldaia di solito fa urlare: è giusto o sembra una cattiveria?
+- [ ] I trofei (3.200 / 5.500 / 8.000) sono giusti? Vengono dai bot, non da persone, e l'argento dipende da quanto si è pronti a girare
+- [ ] *Tutta la strofa* è troppo difficile? (al giocatore simulato medio riesce una volta su tre a Normale; se la cantante non è in fila non si può fare)
+- [ ] Una partita (da un minuto e mezzo a due) dura il giusto? I 45 clienti per aprire le Terme sono pochi o troppi?
+- [ ] Il gioco resta fluido anche su un telefono non recente? La nitidezza che cala da sola si nota? (provato solo in un browser)
+- [ ] Su iPhone, con Safari, trascinare di lato partendo dal bordo fa tornare alla pagina prima?
+- [ ] Appoggiando un secondo dito, o ricevendo una chiamata a metà gesto, la manopola resta dov'era? (provato solo con tocchi simulati)
+- [ ] In orizzontale la manopola a destra si raggiunge comoda col pollice?
+- [ ] Su uno schermo molto piccolo menu, risultato e riquadri si leggono?
+- [ ] Gli scatti della manopola e la vibrazione aiutano o sono troppi?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Scroscio, canti, urli e rutti della caldaia sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
+- [ ] Le facce dei clienti e i due finali della padrona fanno ridere?
+
 ## Gioco nuovo: La Meteorologa del Paese
 
 - [ ] Dopo la prima sera guidata è chiaro che cosa fare: strumenti, nuvola, percentuale?
