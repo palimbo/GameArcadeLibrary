@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "imbizzarrito-best-": [   // idrante-imbizzarrito
+      { id: "fiori", name: "Pollice verde", desc: "fai fiorire tre aiuole con la stessa presa" },
+      { id: "domatore", name: "Domatore", desc: "agguanta il tubo al volo cinque volte di fila" },
+      { id: "tranquillo", name: "Pranzo tranquillo", desc: "finisci un pranzo a Difficile senza reclami" },
+    ],
     "smarriti-best-": [   // l-ufficio-oggetti-smarriti
       { id: "guanti-appaiati", name: "Guanti appaiati", desc: "nell'Anno allo sportello, fai tornare a casa insieme il guanto destro e il sinistro" },
       { id: "giornata-muta", name: "Giornata muta", desc: "in una settimana a Normale o Difficile, chiudi una giornata da almeno due visite tutte giuste senza fare nemmeno una domanda" },

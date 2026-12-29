@@ -1,17 +1,17 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venti giochi per la scheda Telefonino, diciassette già fatti e tre da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venti giochi per la scheda Telefonino, diciotto già fatti e due da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo* e *Lecca Prima che Coli*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli* e *L'Idrante Imbizzarrito*.
 
 ## Le cinque idee nuove
 
-*Lecca Prima che Coli* e *Il Gatto in Grembo* sono già giochi della raccolta. Le altre tre non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
+*Lecca Prima che Coli*, *L'Idrante Imbizzarrito* e *Il Gatto in Grembo* sono già giochi della raccolta. Le altre due non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-4.jpg)
 
 - ✅ **Lecca Prima che Coli** ([fatto](games/lecca-prima-che-coli/)): Giri il cono e lecchi le gocce prima che arrivino alla mano, senza far cadere la torre di palline.
-- **L'Idrante Imbizzarrito**: Agguanti una manichetta impazzita, miri il getto e la molli prima che ti scappi di mano.
+- ✅ **L'Idrante Imbizzarrito** ([fatto](games/idrante-imbizzarrito/)): Agguanti una manichetta impazzita, miri il getto e la molli prima che ti scappi di mano.
 - **Tutti a Letto al Grand Hotel**: Dai una scrollata al tappeto del corridoio e l'onda fa volare ogni ospite addormentato nel suo letto.
 - **Doccia Scozzese**: Giri la manopola della doccia sapendo che l'acqua calda arriverà soltanto fra due secondi.
 - ✅ **Il Gatto in Grembo** ([fatto](games/il-gatto-in-grembo/)): Hai il gatto che dorme sulle ginocchia: allunghi un braccio lunghissimo e prendi tutto senza svegliarlo.
@@ -97,6 +97,8 @@ Cono enorme in primo piano, largo metà schermo, davanti a un mare liscio e chia
 
 ## L'Idrante Imbizzarrito
 
+**✅ È diventato un gioco:** [games/idrante-imbizzarrito](games/idrante-imbizzarrito/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Azione e mira: afferri una manichetta che si dimena e spegni i guai della piazza · **id**: `idrante-imbizzarrito` · **prefisso**: `imbizzarrito` · **modelli**: [modelli-3d/idrante-imbizzarrito](modelli-3d/idrante-imbizzarrito/)
 
 ![Scena di L'Idrante Imbizzarrito](modelli-3d/idrante-imbizzarrito/scena.png)
@@ -108,52 +110,52 @@ Nella raccolta «Fuoco nel Bosco» spegne incendi da un elicottero, con i riforn
 
 ### Come si gioca (verticale, un pollice)
 La piazza sta nei due terzi alti, su tre file (vicina, media, lontana). La manichetta sbuca dal basso con la bocca a due terzi dello schermo e il pollice lavora nel terzo basso, sul selciato vuoto. Un gesto solo: **tenere e trascinare**.
-- **Agguantare**: appoggi il dito. I guanti saltano sulla bocca del tubo ovunque sia: se balla proprio sopra il pollice (entro 70 punti) la presa è **al volo**, immediata; altrimenti ci mettono 0,35 secondi. Non si può mancare.
-- **Mirare**: trascini e il punto d'arrivo dell'acqua si sposta nella stessa direzione, 1,6 volte più del dito: di lato cambia direzione, in su va più lontano. Riparte da dov'era, quindi conta lo spostamento e non il punto toccato. Un anello d'ombra a terra mostra dove l'acqua sta cadendo davvero, 0,4 secondi dopo il gesto.
+- **Agguantare**: appoggi il dito. I guanti saltano sulla bocca del tubo ovunque sia: se premi vicino alla bocca (entro 46 punti, quando ha intorno il cerchio bianco, cioè da 0,7 secondi dopo la mollata) la presa è **al volo**, immediata; altrimenti ci mettono 0,35 secondi. Non si può mancare.
+- **Mirare**: trascini e il punto d'arrivo dell'acqua si sposta nella stessa direzione, 1,6 volte più del dito (2 in orizzontale): di lato cambia direzione, in su va più lontano. Riparte da dov'era, quindi conta lo spostamento e non il punto toccato. Un anello d'ombra a terra mostra dove l'acqua sta cadendo davvero, 0,4 secondi dopo il gesto; un mirino più leggero mostra subito dove arriverà.
 - **Mollare**: alzi il dito. La manichetta torna a ballare e i guanti si riposano.
-- **In orizzontale** la piazza si allarga a sinistra e occupa quattro quinti, il tubo sbuca in basso al centro e il pollice sta a destra; case e campanile restano una striscia in alto.
-- **Tastiera**: Spazio tenuto agguanta, frecce mirano.
+- **In orizzontale** la piazza si allarga a sinistra e occupa quattro quinti, il tubo sbuca in basso al centro e il pollice sta a destra; case e campanile restano una striscia in alto. Lì chi passa copre le cose per meno tempo, quindi la presa scivola del 7% in più: coi bot i due versi valgono uguale.
+- **Tastiera**: Spazio tenuto agguanta, frecce (o WASD) mirano.
 
 ### La presa, cioè il rischio
 Non c'è una barra: la distanza fra i guanti e la bocca d'ottone **è** la presa, e il tubo lì ha tre tacche, verde, gialla e rossa. A presa piena sono 100 unità. Il getto vicino ne consuma 20 al secondo, quello medio 26, quello lontano 32; quindi si regge da 3 a 5 secondi. Quando si molla se ne recuperano 70 al secondo, e una presa al volo ne regala altre 20.
-- **Mollata pulita**: si lascia prima che finisca. Per 2 secondi il tubo balla in alto e l'acqua ricade vicino all'idrante, senza danni. Poi comincia a frustare le file vicine.
-- **Scappata**: i guanti arrivano alla bocca. Il tubo frusta tutta la piazza per 2 secondi, bagna chi trova e costa un reclamo.
+- **Mollata pulita**: si lascia prima che finisca. Per 2 secondi il tubo balla in alto e l'acqua ricade vicino all'idrante, senza danni. Poi comincia a frustare le file vicine: bagna chi passa, ma non spegne e non riempie niente.
+- **Scappata**: i guanti arrivano alla bocca. Il tubo frusta tutta la piazza per 2 secondi, bagna chi trova e costa un reclamo, uno solo anche se inzuppa qualcuno.
 
-Toccare a raffica non serve, perché l'acqua impiega 0,3 secondi a riprendere pressione; tenere sempre premuto finisce in una scappata; restare fermi fa bruciare le griglie. Non c'è sorte nella fisica, e un bot può provare migliaia di turni.
+Toccare a raffica non serve, perché fra guanti, pressione e volo l'acqua arriva a terra quasi un secondo dopo il tocco; tenere sempre premuto finisce in una scappata; restare fermi fa bruciare le griglie. Non c'è sorte nella fisica, e un bot può provare migliaia di turni.
 
 ### Che cosa chiede la piazza
 Le richieste compaiono con un fumetto disegnato e hanno un tempo che si vede sull'oggetto stesso.
-- **Griglia che fuma**: 0,9 secondi d'acqua. Il fumo passa da bianco a nero in 9 secondi, poi va a fuoco: un reclamo.
-- **Aiuola secca**: 0,6 secondi, sboccia subito. Spesso ce ne sono tre in fila, da bagnare con una passata.
+- **Griglia che fuma**: 0,9 secondi d'acqua. Il fumo passa da bianco a nero in 9 secondi, poi va a fuoco: un reclamo. È l'unica richiesta che costa qualcosa se scade.
+- **Aiuola secca**: 0,6 secondi, sboccia subito. Sono sempre tre in fila, da bagnare con una passata.
 - **Fontana vuota**: 2,5 secondi, anche in più volte: il livello resta.
 - **Giostrina ferma**: 1,2 secondi sul bordo e gira da sola.
 - **Gatto sul campanile**: il getto lontano gli fa da ascensore. Vanno tenuti 1,5 secondi filati, altrimenti risale.
-- **Da non bagnare**: contessa con la parrucca, gelataio, sposi in posa. Attraversano la piazza a passo costante, con un contorno bianco. Dopo un quarto di secondo di getto si voltano; dopo mezzo secondo è un reclamo.
+- **Da non bagnare**: contessa con la parrucca, gelataio, sposi in posa. Attraversano la piazza a passo costante, con un contorno bianco. Dopo 0,2 secondi di getto si voltano; dopo 0,85 è un reclamo, così chi li vede voltarsi fa in tempo ad alzare il dito. Nella Notte dei falò vale anche per i due falò.
 
 ### Ciclo di una partita (100 secondi)
-Il pranzo dei pompieri si vede in un angolo: antipasto, primo, secondo, dolce, 25 secondi l'uno. Le richieste sono 1-2 insieme all'antipasto e salgono di poco a ogni portata fino a 3-4, mentre i passanti vanno da uno a tre. Posizioni e ordine cambiano a ogni partita; la prima richiesta arriva entro un secondo ed è sempre una griglia vicina.
+Il pranzo dei pompieri si vede in un angolo: antipasto, primo, secondo, dolce, 25 secondi l'uno. Le richieste sono 1-2 insieme all'antipasto e salgono di poco a ogni portata fino a 3-4, mentre i passanti vanno da uno a tre (a Facile sempre uno), a orari fissi e mai due nella stessa fila. Chi è svelto non resta senza lavoro: con una sola richiesta in piazza le altre arrivano prima, sempre nello stesso ordine e fino a pochi secondi dalla fine. Posizioni e ordine cambiano a ogni partita; la prima richiesta arriva entro un secondo ed è sempre una griglia vicina.
 
-Al **quarto reclamo** il sindaco chiude l'acqua e la partita finisce. Al caffè la pressione cala, i pompieri tornano e trovano la piazza com'è ridotta: è la foto finale, con ogni parrucca dove è caduta.
+Al **quarto reclamo** (quinto a Facile, terzo a Difficile) il sindaco chiude l'acqua e la partita finisce. Al caffè la pressione cala, i pompieri tornano e trovano la piazza com'è ridotta: è la foto finale, con ogni parrucca dove è caduta.
 
 ### Punteggio
 - Griglia 120 punti, aiuola 40, fontana 200, giostrina 120, gatto 250.
 - **In tempo**: richiesta esaudita nella prima metà del suo tempo, +50%.
-- **Passata**: due o più richieste con la stessa presa, +60 dalla seconda in poi, crescente di 30.
-- **Al volo**: +20. **Per un pelo**: mollare in zona rossa (sotto 15) senza scappata, +50.
-- Reclamo: −100 e la serie di passate si azzera.
-- Fine pranzo: +150 per ogni reclamo non ricevuto.
-- Una partita discreta a Normale dovrebbe valere 3.000-4.000 punti, da confermare con il bot.
+- **Passata**: due o più richieste con la stessa presa, +100 alla seconda, poi 50 in più ogni volta.
+- **Al volo**: +20. **Per un pelo**: mollare in zona rossa (sotto 15) senza scappata, +30. Tutti e due solo se la presa ha esaudito qualcosa.
+- Reclamo: −200, mai sotto zero, e la serie di passate si azzera.
+- Fine pranzo: +300 per ogni reclamo non ricevuto.
+- Una partita discreta a Normale vale circa 4.500-7.000 punti, misurati con il bot; chi tiene sempre premuto, tocca a raffica o spazza senza guardare quasi sempre finisce a zero. Trofei a 3.500, 5.500 e 6.000.
 - Record in `imbizzarrito-best-<difficoltà>`.
 
 ### Difficoltà
 - **Facile**: consumo della presa −30%, un passante per volta, griglie da 12 secondi, 5 reclami.
 - **Normale**: i valori scritti sopra, 4 reclami.
-- **Difficile**: consumo +20%, passanti che si fermano a chiacchierare, griglie da 7 secondi, colpi di pressione annunciati dall'idrante che si gonfia un secondo prima, 3 reclami.
+- **Difficile**: consumo +20%, passanti che si fermano a chiacchierare, griglie da 7 secondi, colpi di pressione annunciati dall'idrante che si gonfia un secondo e mezzo prima, 3 reclami.
 
 ### Progressione e imprese
-Le richieste esaudite in totale aprono quattro piazze: Sagra della salsiccia, Mercato (tendoni che fermano il getto e lo fanno colare ai lati), Matrimonio (tanti passanti e poche griglie), Notte dei falò. Si sbloccano bocche d'ottone diverse, solo estetiche: cobra, papera, drago, trombone.
+Le richieste esaudite in totale aprono quattro piazze: Sagra della salsiccia, Mercato (25: tendoni che fermano il getto e lo fanno colare ai lati), Matrimonio (70: tanti passanti e poche griglie), Notte dei falò (130). I punti sono uguali in tutte. C'è anche la piazza del giorno, uguale per tutti. Si sbloccano bocche d'ottone diverse, solo estetiche: cobra, papera, drago, trombone (15, 50, 100 e 180 richieste).
 
-Imprese possibili: «Pollice verde» (tre aiuole in una passata), «Ascensore per gatti» (tre gatti in una partita), «Domatore» (cinque prese al volo di fila), «Aria nuova» (la prima parrucca sulla statua), «Pranzo tranquillo» (nessun reclamo a Difficile).
+Imprese del gioco: «Pollice verde» (tre aiuole con la stessa presa), «Domatore» (cinque prese al volo di fila), «Pranzo tranquillo» (un pranzo intero a Difficile senza reclami). Rimaste fuori: «Ascensore per gatti» (tre gatti in una partita), «Aria nuova» (la prima parrucca sulla statua).
 
 ### Perché diverte
 Agguantare un serpente impazzito dà un brivido immediato, e puntare il getto dà potenza. Poi viene l'avidità: la fontana è quasi piena, i guanti sono sul rosso, ancora mezzo secondo. L'acqua fa cose divertenti a tutto quello che tocca, anche quando si sbaglia. A volume spento si guardano i guanti, il fumo e i contorni.
