@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "sismomaestra-best-": [   // il-sismografo-della-maestra
+      { id: "tre-cerchi-un-punto", name: "Tre cerchi, un punto", desc: "nella settimana, metti la puntina a non più di 2 km dall'epicentro vero, senza aiuti e senza rileggere" },
+      { id: "il-rullo-storto", name: "Il rullo storto", desc: "a Difficile, metti da parte la stazione col rullo storto prima di tracciare il suo cerchio, e poi segna l'epicentro" },
+      { id: "diploma-del-sismografo", name: "Il diploma del sismografo", desc: "supera tutte e 39 le prove della scuola" },
+    ],
     "chiavolta-best-": [   // la-chiave-di-volta
       { id: "nemmeno-un-sasso-di-troppo", name: "Nemmeno un sasso di troppo", desc: "nel cantiere, a Normale o a Difficile, al primo colpo costruisci un arco che tiene con buon margine e con la spesa più bassa possibile" },
       { id: "tutti-in-piedi", name: "Tutti in piedi", desc: "finisci un cantiere a Normale o a Difficile con ogni lavoro riuscito e nemmeno un crollo" },
