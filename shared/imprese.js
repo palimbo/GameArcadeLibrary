@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ballatronco-best-": [   // balla-sul-tronco
+      { id: "asciutto", name: "Asciutto come un biscotto", desc: "vinci un torneo senza cadere e seguendo tutte le loro spinte" },
+      { id: "dopo", name: "Prego, dopo di lei", desc: "sei tuffi con la loro spinta nello stesso torneo" },
+      { id: "splash", name: "Su, giù, splash", desc: "butta giù un avversario in meno di 5 secondi" },
+    ],
     "tieniombr-best-": [   // tieni-l-ombrello
       { id: "piega", name: "Neanche una piega", desc: "tre discese senza botte né tulipani" },
       { id: "fiato", name: "Tutto d'un fiato", desc: "riapri nell'ultimo quarto dell'arancio in cinque picchiate di fila" },
