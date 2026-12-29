@@ -85,6 +85,16 @@ Le venti idee per la scheda Telefonino, con i modelli 3D fatti in Blender, sono 
 - **Goccioloni**: piove in soffitta e ogni perdita ha il suo ritmo. Metti sotto pentole, bicchieri e secchi, e le gocce diventano una canzone; quando un secchio è pieno cambia nota.
 - **Tip Tap sul Pianerottolo**: ogni asse del pavimento suona in modo diverso. Balli sul motivo del grammofono, ma piano sull'asse sopra il vicino che dorme.
 
+### 📚 Impara giocando
+- **I Piselli del Convento**: fiori viola o bianchi, semi lisci o grinzosi. Scegli due piante, le incroci col pennellino, semini e conti i figli: a poco a poco capisci che cosa una pianta porta nascosto, e fai nascere quella che ti hanno chiesto.
+- **L'Officina delle Parole**: parole smontabili sul banco: radice, prefisso, desinenza. Attacchi un pezzo e l'oggetto cambia davvero: il cappello diventa cappellino, il nodo si snoda. Certi pezzi fanno parole che non esistono, e si vede subito perché.
+- **Il Sismografo della Maestra**: tre stazioni, tre strisce di carta che tremano. Dal ritardo fra la prima onda e la seconda ricavi la distanza, tracci tre cerchi e trovi da dove è partita la scossa. E prepari la scuola a fare la cosa giusta.
+- **La Chiave di Volta**: archi e ponti di pietra senza un filo di malta. Metti la centina, posi i conci, chiudi in cima e togli il legno: se le spinte sono in equilibrio resta su, altrimenti vedi dove ha ceduto.
+- **La Meridiana**: un bastone, un muro e il sole. Segni l'ombra ora per ora, scopri che cambia con le stagioni e disegni orologi solari per case girate da ogni parte.
+- **La Camera Oscura**: un buco in una scatola, e il mondo appare capovolto. Poi arrivano lente, diaframma e tempo di posa: ogni cliente vuole un ritratto diverso, e la foto esce proprio come l'hai preparata.
+- **Il Sentiero sulla Carta**: una collina di creta e un foglio. La tagli a fette per disegnare le curve di livello, poi fai il contrario: leggi la carta e scegli la strada che una nonna col cestino può fare davvero.
+- **Il Salvadanaio di Paese**: risparmi, prestiti e prezzi che salgono, in una piccola cassa rurale. Decidi quanto mettere da parte e a chi prestare, e vedi che cosa fanno pochi soldi in tanti anni.
+
 ### 🥊 Picchiaduro
 - **Il Fioretto**: scherma in punta di piedi, con finta, parata e risposta. Conta la distanza più della velocità.
 - **Il Torneo dei Pupi**: duelli fra paladini di latta mossi da fili e bacchette. Il colpo arriva un attimo dopo il gesto, e la testa che vola si riavvita fra un atto e l'altro.
