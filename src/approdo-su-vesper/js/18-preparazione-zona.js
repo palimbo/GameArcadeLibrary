@@ -2,6 +2,7 @@
   // 10. Zone setup
   // =====================================================================
   function startZone(i, sv) {
+    arenaLeave(); // leaving the arena: its points stay there
     if (MAP.fog) mapSave();
     buildZone(i); mapBuild(); reachNote();
     // a secret zone: the guardians and the boss are stronger than the difficulty chosen
@@ -58,7 +59,7 @@
     if (lastBeacon >= 0 && beacons[lastBeacon] && !(sv && sv.from !== undefined)) { sx = beacons[lastBeacon].x - 1.5; sz = beacons[lastBeacon].z + 2; }
     Object.assign(P, { x: sx, z: sz, y: heightAt(sx, sz), vx: 0, vz: 0, vy: 0, yaw: syaw, hp: maxHp(), sh: shMax(), heat: 0, over: false, fireT: 0, gren: grenMax(), charge: 0, charging: false, dodgeT: 0, dodgeCd: 0, inv: 1, hurtT: 0, dead: false, deadT: 0, recoil: 0, airT: 0, airW: 0, landT: 9, dodgeA: 9 });
     cam.yaw = syaw; cam.snap = true; cam.pitch = 0.2;
-    startBuddy(); startCrew();
+    startBuddy(); startCrew(); arenaStart();
     if (Z.boss) { boss.intro = 0; }
     if (!(sv && sv.st > 0)) { stepEnter(); }
     else { const s = Z.steps[stepI]; if (s && s.t === "kill" && groups[s.g] && !groups[s.g].cleared) activateGroup(s.g); say(`Riprendiamo: ${Z.name}.`); }
@@ -73,7 +74,7 @@
   function zoneSave(extra) {
     const fl = { ...luxSave(), al: alens.map((q) => (q.on ? 1 : 0)), mi: mirrors.map((m) => (m.st === "on" ? 1 : 0)), an: anchors.map((a) => (a.on ? 1 : 0)), bl: bulbs.map((q) => (q.hp <= 0 ? 1 : 0)), rd: rods.map((r) => (r.full ? 1 : 0)), sh: shells.map((q) => (q.open ? 1 : 0)), bc: beacons.map((b) => (b.on ? 1 : 0)), py: pylons.map((p) => (p.on ? 1 : 0)), pads: pads.map((p) => (p.lit ? 1 : 0)), door: door ? door.open : false, dr: drone ? drone.wp : 0, ...ruinsSave() };
     owKeep();
-    const s = { z: ZI, up, cr: cur, sc: score, lv: lives, b: lastBeacon, st: stepI, got: [...collected], gc: Z.open ? [] : [...cleared], fl, hurt: zoneHurt, t: zoneT, d: difficulty, ow: OW, ...extra };
+    const s = { z: ZI, up, cr: cur, sc: ARN.on ? ARN.s0 : score, lv: lives, b: lastBeacon, st: stepI, got: [...collected], gc: Z.open ? [] : [...cleared], fl, hurt: zoneHurt, t: zoneT, d: difficulty, ow: OW, ...extra };
     store(SAVE_KEY, JSON.stringify(s));
   }
 

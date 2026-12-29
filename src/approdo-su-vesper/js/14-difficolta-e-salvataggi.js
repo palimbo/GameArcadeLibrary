@@ -54,7 +54,7 @@
   const suitOf = () => SUITS.find((q) => q.id === OW.suit) || SUITS[0];
   const suitHas = (id) => id === "bianca" || (OW.suits || []).includes(id);
   const boltDmg = () => 10 * (1 + 0.32 * up.dmg) * (1 + qB("dmg")) * (1 + bruV("canna")) * (1 + mealV("spiedini"));
-  const fireInt = () => 1 / (6.5 + 1.6 * up.rate);
+  const fireInt = () => 1 / ((6.5 + 1.6 * up.rate) * (1 + qB("rate")));
   const heatPer = () => 0.072 * (1 - 0.13 * up.rate) * (1 - bruV("freddo"));
   // the side missions (19b) add their rewards to these: health, grenades, shield, damage
   // the base helps everywhere: greenhouses give health, a store one more grenade, the workbench cheaper upgrades, the radar shows the secrets

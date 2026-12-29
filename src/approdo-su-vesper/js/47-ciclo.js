@@ -109,6 +109,16 @@
       defK() { return defK(); },
 
       zones() { return ZONES.length; },
+      // the Arena of the Echoes: o sets fields of its state (round, st, t...) before reading it
+      arena(o) {
+        if (o) Object.assign(ARN, o);
+        const c = ARN.champ;
+        return { z: AR_Z, open: arOpen(), on: ARN.on, st: ARN.st, round: ARN.round, won: ARN.won, best: arBest(), b: Object.assign({}, ARN.b), gifts: [...ARN.gifts], pick: ARN.pick && ARN.pick.map((g) => g.k),
+          q: ARN.q.length, alive: ARN.on ? arAlive() : 0, cr: ARN.cr, min: Object.assign({}, ARN.min), s0: ARN.s0, champ: c && c.on && !c.dead ? { type: c.type, hp: c.hp, max: c.max, r: c.T.r } : null, label: OBJ.label };
+      },
+      arTypes(n) { return arTypes(n); },
+      arQueue(n) { return arQueue(n); },
+      arPick(i) { arPick(i); },
       event(k) { return startEvent(k); },
       ev() { return { k: EV.k, t: EV.t, next: EV.next, x: EV.x, z: EV.z, landed: EV.landed, open: EV.open, herd: EV.herd.filter((g) => g.hp > 0).length, meteors: EV.meteors.length, hunts: EV.hunts }; },
       evSet(o) { Object.assign(EV, o); },
