@@ -1095,6 +1095,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Nella settimana le frasi delle persone si ripetono troppo?
 - [ ] Suoni: timbro, oggetti scossi e oca sono piacevoli?
 
+## Gioco nuovo: Il Cane del Capitano
+
+- [ ] Dopo la guida si capisce la differenza fra guardare con gli occhi e col naso?
+- [ ] Seguire una scia col dito viene bene? E quando ce ne sono quattro o cinque insieme si distinguono?
+- [ ] Le parole nuove si capiscono, o qualche volta si tira a indovinare?
+- [ ] La storia intera quanto dura? Dovrebbe stare fra 25 e 35 minuti.
+- [ ] Le notti di guardia restano varie dopo la terza o la quarta?
+- [ ] Suoni: le voci come strumenti e il mare sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

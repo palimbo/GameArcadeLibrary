@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "canebordo-best-": [   // il-cane-del-capitano
+      { id: "i-piedi-mai", name: "I piedi mai", desc: "in una notte di guardia a Difficile, risolvi al primo colpo e con le prove annusate un caso con la giacca prestata" },
+      { id: "naso-diplomato", name: "Naso diplomato", desc: "supera tutte e 32 le prove della Scuola di fiuto" },
+      { id: "tengo-dritta", name: "Tengo dritta la nave", desc: "nella cuccia dei ricordi, capisci con certezza che cosa vuol dire il tuo nome" },
+    ],
     "imbizzarrito-best-": [   // idrante-imbizzarrito
       { id: "fiori", name: "Pollice verde", desc: "fai fiorire tre aiuole con la stessa presa" },
       { id: "domatore", name: "Domatore", desc: "agguanta il tubo al volo cinque volte di fila" },

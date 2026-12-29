@@ -80,9 +80,6 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - **Il Numero Sbagliato**: squilla il telefono di una casa vuota, e la voce racconta quello che succederà fra dieci minuti. Decidi a chi credere e quale porta non aprire.
 - **Nebbia in Laguna**: una barca, un lume e campane che suonano da isole che non sono sulla carta. Si naviga a orecchio, e non tutte le campane vogliono aiutarti.
 
-### 📖 Storie
-- **Il Cane del Capitano**: una storia di mare vista dal cane di bordo. Capisci gli odori e i toni di voce ma non le parole, e scegli a chi credere.
-
 ### 🎵 Ritmo
 - **La Tammurriata**: un tamburo a cornice, con la mano che batte e il polso che scuote i sonagli. Il giro di ballo accelera se tieni il tempo.
 - **Il Treno in Quattro Quarti**: scambi, bielle e fischio suonano insieme: ogni comando della locomotiva è uno strumento, e il viaggio diventa la canzone.
@@ -245,3 +242,4 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - *La Pensione Miramare* (Storie e Simulazione, il portiere di notte di una pensione sul mare nel 1971: dai le chiavi, e suoni, odori e luci passano da una stanza all'altra; stagione di 12 notti con 10 chiusure, settimane col record e 32 notti preparate)
 - *Vero, Falso o Quasi* (Quiz e Impara giocando, i cartellini di un piccolo museo delle meraviglie da controllare: tutto vero, falso, o quasi, con una parola sola da staccare e cambiare)
 - *L'Ufficio Oggetti Smarriti* (Storie e Gialli, lo sportello delle cose perse in un deposito dei tram nel 1957: guardi gli oggetti, poi le persone, e decidi chi se li riporta a casa; storia in 12 giornate con 9 chiusure, settimane col record e 32 casi preparati)
+- *Il Cane del Capitano* (Storie e Gialli, una goletta da Livorno a Napoli vista dal cane di bordo: gli odori si vedono, le parole si imparano; viaggio in 12 capitoli con 10 finali, notti di guardia col record e 32 prove di fiuto)
