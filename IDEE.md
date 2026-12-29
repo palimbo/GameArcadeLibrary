@@ -4,7 +4,7 @@ Le idee proposte e non ancora fatte. Quando un gioco nasce, si sposta nell'elenc
 
 Le idee per far crescere un gioco già fatto hanno un file a parte: [Approdo su Vesper](IDEE-APPRODO-SU-VESPER.md).
 
-Per la scheda Telefonino resta una sola idea nuova, con scheda di progetto e modelli 3D fatti in Blender: *Doccia Scozzese*. È in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md), insieme alle diciannove già diventate giochi.
+Le venti idee per la scheda Telefonino, con i modelli 3D fatti in Blender, sono diventate tutte giochi: le schede di progetto restano in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md).
 
 ## Idee per le categorie che hanno pochi giochi
 
@@ -182,6 +182,7 @@ Per la scheda Telefonino resta una sola idea nuova, con scheda di progetto e mod
 - *Lecca Prima che Coli* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *L'Idrante Imbizzarrito* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Tutti a Letto al Grand Hotel* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
+- *Doccia Scozzese* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Cruciverba* (Parole, parole crociate con 30 schemi)
 - *Lettere dal Faro* (Storie, racconto per lettere con sette finali)
 - *L'Apicoltore* (Idle e gestione, un anno di arnie, fiori e miele)

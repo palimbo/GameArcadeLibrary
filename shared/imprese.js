@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "docciascoz-best-": [   // doccia-scozzese
+      { id: "bucato", name: "Bucato? Quale bucato?", desc: "compensa tre guasti nella stessa partita" },
+      { id: "acquainbocca", name: "Acqua in bocca", desc: "lava tutti e sei i clienti senza un urlo" },
+      { id: "strofa", name: "Tutta la strofa", desc: "lava la cantante senza lasciarla mai fuori dalla fascia più di mezzo secondo (è in fila circa tre volte su quattro)" },
+    ],
     "tappetone-best-": [   // tutti-a-letto-grand-hotel
       { id: "tris", name: "Tre in un'onda", desc: "manda a letto tre ospiti con una sola onda" },
       { id: "ondasuonda", name: "Onda su onda", desc: "manda a letto un ospite con due onde sommate" },

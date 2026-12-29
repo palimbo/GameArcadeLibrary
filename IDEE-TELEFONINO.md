@@ -1,19 +1,19 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venti giochi per la scheda Telefonino, diciannove già fatti e uno da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venti giochi per la scheda Telefonino, nati qui come idee e ormai fatti tutti e venti: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito* e *Tutti a Letto al Grand Hotel*.
+Di ognuno qui resta la scheda di progetto con il link al gioco, che sta anche fra i «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel* e *Doccia Scozzese*.
 
-## Le cinque idee nuove
+## Le ultime cinque, già diventate giochi
 
-*Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel* e *Il Gatto in Grembo* sono già giochi della raccolta. *Doccia Scozzese* non lo è ancora: ha la scheda di progetto e i modelli 3D pronti.
+Anche queste cinque sono giochi della raccolta: l'ultima arrivata è *Doccia Scozzese*. Restano le schede di progetto, con le regole aggiornate a come funzionano davvero, e i modelli 3D.
 
-![Le cinque scene nuove e i modelli](modelli-3d/anteprima-4.jpg)
+![Le cinque scene e i modelli](modelli-3d/anteprima-4.jpg)
 
 - ✅ **Lecca Prima che Coli** ([fatto](games/lecca-prima-che-coli/)): Giri il cono e lecchi le gocce prima che arrivino alla mano, senza far cadere la torre di palline.
 - ✅ **L'Idrante Imbizzarrito** ([fatto](games/idrante-imbizzarrito/)): Agguanti una manichetta impazzita, miri il getto e la molli prima che ti scappi di mano.
 - ✅ **Tutti a Letto al Grand Hotel** ([fatto](games/tutti-a-letto-grand-hotel/)): Dai una scrollata al tappeto del corridoio e l'onda fa volare ogni ospite addormentato nel suo letto.
-- **Doccia Scozzese**: Giri la manopola della doccia sapendo che l'acqua calda arriverà soltanto fra due secondi.
+- ✅ **Doccia Scozzese** ([fatto](games/doccia-scozzese/)): Giri la manopola della doccia sapendo che l'acqua calda arriverà soltanto fra due secondi.
 - ✅ **Il Gatto in Grembo** ([fatto](games/il-gatto-in-grembo/)): Hai il gatto che dorme sulle ginocchia: allunghi un braccio lunghissimo e prendi tutto senza svegliarlo.
 
 ## Lecca Prima che Coli
@@ -247,6 +247,8 @@ Corridoio art déco visto dall'alto a 55 gradi, in prospettiva leggera: la fila 
 
 ## Doccia Scozzese
 
+**✅ È diventato un gioco:** [games/doccia-scozzese](games/doccia-scozzese/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Tempismo e anticipo: una manopola sola e tubi pieni di ritardo · **id**: `doccia-scozzese` · **prefisso**: `docciascoz` · **modelli**: [modelli-3d/doccia-scozzese](modelli-3d/doccia-scozzese/)
 
 ![Scena di Doccia Scozzese](modelli-3d/doccia-scozzese/scena.png)
@@ -258,56 +260,57 @@ Nella raccolta «Il Fabbro», «Il Frantoio» e «Il Soffiatore di Vetro» hanno
 
 ### Come si gioca (verticale, un pollice)
 In alto il cliente sotto il soffione, al centro il tubo di vetro che scende a serpentina, in basso la grande manopola d'ottone. Un gesto solo.
-- **Girare**: trascini a destra per scaldare e a sinistra per raffreddare, in qualunque punto del terzo basso. Conta lo spostamento, non il punto toccato, e la manopola resta dove la lasci: 220 punti di dito vanno da 0 a 100 gradi «di pensione». Per i gradi si guarda il primo tratto di tubo, che esce sopra la manopola e non sotto il dito.
+- **Girare**: trascini a destra per scaldare e a sinistra per raffreddare, in qualunque punto dello schermo. Conta lo spostamento, non il punto toccato, e la manopola resta dove la lasci: 240 punti di dito vanno da 0 a 100 gradi «di pensione». Per i gradi si guarda il primo tratto di tubo, che esce sopra la manopola e non sotto il dito. Chi preferisce può girare il dito attorno alla manopola: il giro si riconosce dopo un po' di strada e allora si restituisce tutto l'arco già fatto; in basso, dove girare e trascinare vanno in versi opposti, un tratto corto vale come trascinamento.
 - **Leggere il tubo**: l'acqua viaggia a velocità costante e ci mette **2,2 secondi** dalla manopola al soffione. Il colore va dal blu al rosso passando per il panna, e in più cambia la trama: fiocchi per il freddo, niente per il tiepido, bollicine per il caldo.
 - **Leggere il cliente**: accanto alla sua testa c'è un termometro corto con una fascia verde (quello che vuole) e una goccia (quello che riceve). Quando la goccia è nella fascia lui è beato, e la faccia lo dice prima del termometro.
 - **In orizzontale** il cliente sta a sinistra, il tubo corre in alto da destra a sinistra e la manopola occupa l'angolo destro; il muro di piastrelle è una sola tinta.
-- **Tastiera**: frecce sinistra e destra, più svelte se tenute.
+- **Tastiera**: frecce sinistra e destra, più svelte se tenute. Col mouse va anche la rotella.
+- **Prima partita**: una lezione in quattro parti, senza punti e a velocità vera: girare e aspettare, una voglia nuova, la lavatrice, una voglia senza aiuto.
 
 ### Il ritardo è leale
-Tutto ciò che cambia si vede arrivare prima, con almeno 2,8 secondi di anticipo: più del tempo del tubo. Un errore è quindi sempre una lettura mancata, mai sfortuna, e un bot che conosce il ritardo può misurare le soglie.
-- **Nuova voglia**: un fumetto mostra la prossima fascia, con un cerchietto che si chiude. Quando è chiuso, la fascia si sposta. Bisogna girare un po' dopo averlo visto, non subito: chi ha fretta rovina la fine della voglia di prima.
-- **Lavatrice della vicina**: a metà tubo c'è una valvola. La lavatrice lampeggia e poi, per 3 secondi, l'acqua che passa di lì perde 25 gradi. Si compensa mandando in anticipo un tratto più caldo, e quel tratto si vede incontrare quello gelido e diventare giusto.
-- **Caldaia che rutta**: la valvola aggiunge 25 gradi per 2 secondi; la caldaia prima gonfia le guance.
-- **Tubo lungo**: dalla seconda metà della partita un'ansa in più si aggancia fra un cliente e l'altro, 0,3 secondi alla volta fino a 2,8. È disegnata: il tubo è davvero più lungo. Anche gli avvisi si allungano della stessa misura.
+Tutto ciò che cambia si vede arrivare prima, con più di 3 secondi di anticipo: il tempo del tubo più 1,1-1,5 secondi, secondo la difficoltà. Un errore è quindi sempre una lettura mancata, mai sfortuna: ogni partita è provata prima da una mano simulata, che deve finirla senza un urlo.
+- **Nuova voglia**: la prossima fascia compare a righe accanto al termometro e un cerchio si chiude sulla manopola. Quando è chiuso è il momento di girare; poi una tacca viaggia nel tubo insieme all'acqua nuova, e quando arriva la fascia si sposta. Chi ha fretta rovina la fine della voglia di prima. Il primo cliente la cambia solo dopo che la prima acqua è arrivata, così c'è il tempo di fare la prima girata.
+- **Lavatrice della vicina**: a metà tubo c'è una valvola. La lavatrice lampeggia e poi, per circa 3 secondi, l'acqua che passa di lì perde 28 gradi (34 a Facile, 25 a Difficile). Un secondo cerchio dice quando tornare com'era. Si compensa mandando in anticipo un tratto più caldo, e quel tratto si vede incontrare quello gelido e diventare giusto.
+- **Caldaia che rutta**: la valvola aggiunge gli stessi gradi per lo stesso tempo; la caldaia prima gonfia le guance.
+- **Tubo lungo**: dal quarto cliente a Normale, e dal terzo a Difficile, fra un cliente e l'altro il tubo si allunga di 0,2-0,3 secondi alla volta, fino a 2,8 e a 3,4. È disegnato: il tubo è davvero più lungo. Anche gli avvisi si allungano della stessa misura.
 
-### Ciclo di una partita (circa 2 minuti)
-**Sei clienti** su otto possibili, in ordine sempre diverso. Mentre la goccia è nella fascia la **schiuma** sale di 8 al secondo, e a 100 il cliente esce cantando: con buona mano ci vogliono 16-18 secondi. Fuori dalla fascia la schiuma si ferma; se la goccia è lontana più di 25 gradi per un secondo intero arriva un **urlo**, poi ci sono 2 secondi di tregua. Dopo 30 secondi il cliente se ne va comunque, insaponato a metà.
+### Ciclo di una partita (da un minuto e mezzo a due minuti)
+**Sei clienti** su otto possibili, in ordine sempre diverso. Mentre la goccia è nella fascia la **schiuma** sale di 8 al secondo, e a 100 il cliente esce cantando: con buona mano ci vogliono 13-15 secondi. Fuori dalla fascia la schiuma si ferma; se la goccia è lontana dal bordo più di 25 gradi (18 a Difficile) per un secondo intero arriva un **urlo**, poi ci sono 2 secondi di tregua. Dopo 30-36 secondi il cliente se ne va comunque, insaponato a metà, e vale come un urlo.
 
-Il cambio dura 1,5 secondi e non è una pausa: il cliente dopo tiene in mano un cartello con la sua fascia, quindi conviene riempire il tubo per lui mentre quello prima si asciuga. Al **quarto urlo** la padrona chiude il rubinetto generale e la partita finisce.
+Il cambio dura 1,5 secondi e non è una pausa: il cliente dopo tiene in mano un cartello con la sua fascia, quindi conviene riempire il tubo per lui mentre quello prima si asciuga. Al **quarto urlo** la padrona chiude il rubinetto generale e la partita finisce. Passati tutti e sei, si finisce bene se almeno quattro sono puliti.
 
 ### I clienti
 Ognuno ha una fascia, larga 18 gradi a Normale, e un modo di cambiare idea.
-- **Pinguino**: 10-28, quasi mai la cambia.
-- **Cuoca**: 72-90, la abbassa ogni tanto di colpo.
-- **Cantante**: cambia a ogni strofa, ogni 5 secondi, caldo e freddo alternati.
+- **Pinguino**: comincia fredda, poi va da fredda a tiepida.
+- **Cuoca**: comincia calda, sopra i 70, e la cambia di colpo.
+- **Cantante**: cambia a ogni strofa, ogni 3 secondi circa, caldo e freddo alternati.
 - **Vichingo**: vuole la doccia scozzese vera, da un estremo all'altro, ma con fascia larga 26.
-- **Nonna**: 46-60, stretta 14, e non perdona.
-- **Pecora**: la fascia si sposta piano verso il freddo mentre la lana si gonfia.
+- **Nonna**: tiepida, stretta 14, e quando c'è lei la vicina fa più spesso il bucato.
+- **Pecora**: la fascia si sposta piano verso il freddo mentre la lana si gonfia; ogni tanto si scrolla e la rivuole calda.
 - **Robot di latta**: due fasce a gradino, con conto alla rovescia sul petto.
-- **Sub**: 30-48, e ogni tanto chiude gli occhi: il termometro si appanna per 2 secondi e resta solo il tubo da leggere.
+- **Sub**: a metà strada, un po' fredda, e ogni tanto chiude gli occhi: il termometro si appanna per 2 secondi e resta solo il tubo da leggere.
 
 ### Punteggio
 - Ogni secondo nella fascia: 15 punti; nei 6 gradi centrali 25.
 - **Beatitudine**: 5 secondi filati nella fascia ×2, 10 secondi ×3; si azzera uscendo.
-- **Cambio pulito**: nuova voglia raggiunta senza uscire dalla fascia per più di mezzo secondo, +80.
-- **Compensata**: lavatrice o caldaia passata senza che il cliente se ne accorga, +120.
+- **Cambio pulito**: nuova voglia raggiunta senza uscire dalla fascia per più di mezzo secondo, +80. Il premio arriva un secondo e mezzo dopo, o subito se il cliente esce prima.
+- **Compensata**: lavatrice, caldaia o braciere passati senza uscire dalla fascia per più di mezzo secondo, +120. Conta anche il ritorno: si guarda fino a un secondo e mezzo dopo la fine.
 - Cliente pulito: 200, più 10 per ogni secondo sotto i 24.
 - **Pronta all'arrivo**: goccia già nella fascia quando il cliente entra, +100.
-- Una partita discreta a Normale dovrebbe valere 4.000-5.500 punti, da confermare con il bot.
+- Coi bot una partita discreta a Normale vale da 4.500 a 6.700 punti, secondo quanto è pronto il giocatore simulato; una ottima 8.400. Trofei a 3.200, 5.500 e 8.000.
 - Record in `docciascoz-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: ritardo di 1,6 secondi senza anse, fasce larghe 26, un solo disturbo per cliente, 6 urli.
+- **Facile**: ritardo di 1,6 secondi senza anse, fasce larghe 26, di solito un solo disturbo per cliente, 6 urli.
 - **Normale**: i valori scritti sopra, 4 urli.
-- **Difficile**: ritardo da 2,6 a 3,4 secondi, fasce larghe 13, lavatrice e caldaia anche insieme, 3 urli.
+- **Difficile**: ritardo da 2,6 a 3,4 secondi, fasce larghe 13, lavatrice e caldaia anche insieme, 3 urli che arrivano già a 18 gradi dalla fascia: ignorare la lavatrice o la caldaia di solito fa urlare.
 
-Tenere la manopola ferma a metà va bene soltanto per la nonna, e solo finché la vicina non fa il bucato.
+Tenere la manopola ferma a metà va bene soltanto per la nonna, e solo finché la vicina non fa il bucato: coi bot non arriva mai al bronzo.
 
 ### Progressione e imprese
-I clienti puliti aprono quattro bagni: Pensione, Palestra (due docce sullo stesso tubo, da accontentare con la zona in cui le fasce si toccano), Nave (il tubo è una spirale e l'acqua rallenta in salita, a vista), Terme romane. Si sbloccano manopole estetiche: timone, ciambella, girasole, volante.
+I clienti puliti aprono quattro bagni: Pensione, Palestra (10 clienti: due docce sullo stesso tubo, da accontentare con la zona in cui le fasce si toccano; fuori di lì se ne accontenta uno solo e vale meno di un terzo), Nave (25: il tubo ha una spirale e l'acqua rallenta in salita, a vista, ma il tempo in tutto è lo stesso), Terme romane (45: un braciere al posto della caldaia, che scalda di meno e dura il doppio). I punti sono uguali in tutti. Si sbloccano manopole estetiche: timone, ciambella, girasole, volante. C'è anche la mattina del giorno, uguale per tutti.
 
-Imprese possibili: «Tutta la strofa» (la cantante pulita senza uscire dalla fascia), «Bucato? Quale bucato?» (tre lavatrici compensate in una partita), «Acqua in bocca» (sei clienti senza un urlo), «Bollito misto» (il primo urlo per troppo caldo), «Doccia vichinga» (tre cambi puliti di fila col vichingo).
+Imprese: «Bucato? Quale bucato?» (tre guasti compensati nella stessa partita), «Acqua in bocca» (sei clienti puliti senza un urlo), «Tutta la strofa» (la cantante pulita senza lasciarla mai fuori dalla fascia più di mezzo secondo).
 
 ### Perché diverte
 È una scenetta che tutti hanno vissuto, e il primo errore fa ridere perché è colpa della fretta. Poi scatta qualcosa: si smette di guardare la faccia e si guarda il tubo, e si comincia a mandare acqua a qualcuno che non è ancora arrivato. Far incontrare a metà strada un tratto bollente e uno gelido, e vedere uscire un tiepido perfetto, è una piccola magia. Brividi, vapore e canto si leggono tutti a volume spento.
@@ -319,7 +322,7 @@ Bagno d'epoca visto di fronte, piastrelle verde giada e rosa cipria, luce morbid
 
 - **Otto clienti con la cuffia**: Mezzi busti alti 1,2, spalle nude o pelose e cuffia da doccia a pallini. Un corpo per ciascuno e 4 facce sovrapponibili: gelata, beata, bollente, che urla. Pinguino inchiostro e panna col becco #F2A03D. Cuoca robusta con guance rosse. Cantante lirica con ciglia lunghe e braccio alzato. Vichingo con barba arancio #D9743A e cuffia con le corna. Nonna minuta con bigodini. Pecora lana #F4EFE3, in 2 volumi (normale, gonfia). Robot di latta #A9B8BD con quadrante sul petto. Sub con maschera e boccaglio. Versione in accappatoio per la fila: una sagoma comune e testa cambiata, più il cartello.
 - **Manopola e tubi**: Manopola d'ottone #C9983F larga 2,2 a cinque razze arrotondate con pomello di ceramica e freccia, vista di fronte. Tubo di vetro con raccordi d'ottone in 3 pezzi modulari larghi 0,5: dritto, curva a 90 gradi, valvola con volantino. Il vetro è uno sprite semitrasparente con riflesso, da mettere sopra l'acqua disegnata. Soffione a girasole largo 1. Quattro manopole estetiche: timone, ciambella, girasole, volante.
-- **Caldaia, lavatrice e padrona**: Caldaia a pancia tonda alta 1,6, smalto carta da zucchero #6F93A8 con sportello come bocca e due manometri come occhi: tranquilla, guance gonfie, che rutta vapore. Lavatrice della vicina che spunta da una finestrella nel muro, bianca con oblò: ferma, lampeggiante, che balla. Padrona signora Tubina: alta e stretta, grembiule a fiori, chiave inglese; pose braccia conserte, che chiude il rubinetto, applauso. Paperella, saponetta, spugna, asciugamano arrotolato.
+- **Caldaia, lavatrice e padrona**: Caldaia a pancia tonda alta 1,6, smalto carta da zucchero #6F93A8 con sportello come bocca e due manometri come occhi: tranquilla, guance gonfie, che rutta vapore. Per le Terme un braciere, fatto apposta per il gioco. Lavatrice della vicina che spunta da una finestrella nel muro, bianca con oblò: ferma, lampeggiante, che balla. Padrona signora Tubina: alta e stretta, grembiule a fiori, chiave inglese; pose braccia conserte, che chiude il rubinetto, applauso. Paperella, saponetta, spugna, asciugamano arrotolato.
 - **Quattro bagni**: Muri quasi piatti, in due tinte vicine. Pensione: piastrelle verde giada #9CCDB4 con fascia rosa #EDB9B4, vasca a zampe di leone, tenda crema su anello, scaldasalviette. Palestra: piastrelle lilla, armadietti, due soffioni. Nave: lamiera panna con rivetti, oblò, tubo a spirale. Terme romane: marmo, mosaico con delfini, colonnine. Ogni bagno ha pavimento e tenda separati e, di lato, il corridoio con la fila in accappatoio.
 
 **Palette**: «Pensione Tubi Storti», retrò, lattea e vaporosa: verde giada #9CCDB4, verde piastrella scuro #4F8F7B, rosa cipria #EDB9B4, crema smalto #FAF3E3, carta da zucchero #6F93A8, ottone #C9983F, lilla #C5B5DC, legno di pino #C99B6B, inchiostro verde #24403C. Il blu gelo #2E7BD6 e il rosso bollore #E5402F sono riservati all'acqua; il verde vivo #37C46B alla fascia da centrare.
