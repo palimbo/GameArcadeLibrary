@@ -1286,6 +1286,17 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
 - [ ] Il gong, i tonfi sul legno, l'acqua smossa e la papera sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
 
+## Gioco nuovo: La Chiave di Volta
+
+- [ ] Si capisce subito che cosa sono la centina, i conci, le spalle e la linea blu, senza leggere le regole?
+- [ ] Quando un arco cede, la spiegazione ti aiuta a scegliere che cosa cambiare?
+- [ ] La diagnosi (quale giunto si apre) è una sfida o si va a caso?
+- [ ] A Normale, dove la linea si vede solo dopo, è troppo difficile?
+- [ ] I pulsanti − e + e i giunti numerati si toccano bene su un telefono vero?
+- [ ] La storia di Petrana e Ombrana diverte? Hai voglia di vedere un altro finale?
+- [ ] La posa delle pietre e il disarmo sono belli da vedere, o sono lenti?
+- [ ] I suoni vanno bene?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
