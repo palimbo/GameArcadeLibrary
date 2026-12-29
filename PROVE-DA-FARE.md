@@ -1104,6 +1104,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Le notti di guardia restano varie dopo la terza o la quarta?
 - [ ] Suoni: le voci come strumenti e il mare sono piacevoli?
 
+## Gioco nuovo: Il Giro dei Piatti
+
+- [ ] Trascinare il piatto sulla cartina viene bene, anche sulle regioni piccole (Molise, Umbria, Valle d'Aosta)?
+- [ ] Un piatto della tua zona: quello che c'è scritto è giusto? Correggi quello che non torna.
+- [ ] A Facile si indovina ragionando sugli indizi, o si va a caso?
+- [ ] «A due» funziona passandosi il telefono?
+- [ ] La spiegazione quando sbagli regione è chiara?
+- [ ] Suoni: coperchio, furgoncino e brontolii sono piacevoli?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

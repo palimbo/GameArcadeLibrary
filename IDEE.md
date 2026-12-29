@@ -18,7 +18,6 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - **La Banda dei Barattoli**: pentole, cucchiai e barattoli di cucina. Si batte dove si vuole, ogni oggetto ha il suo suono, e un orsetto ripete a modo suo quello che ha sentito.
 
 ### ❓ Quiz
-- **Il Giro dei Piatti**: dal disegno e dagli ingredienti indovini la regione di un piatto tradizionale, e la cartina si apparecchia.
 - **Chi Canta all'Alba?**: un bosco dipinto e gli uccelli che si svegliano uno alla volta. Ascolti il canto, scegli fra le sagome sui rami, e a poco a poco li riconosci tutti insieme.
 - **A Che Cosa Serviva?**: oggetti di cent'anni fa, dal ferro a brace al macinino. Scegli l'uso, e se sbagli il nonno prova a usarli come hai detto tu.
 - **Che Albero È?**: foglia, corteccia, frutto e forma da lontano, un indizio alla volta. Prima lo riconosci, più punti fai, e il viale del paese si riempie.
@@ -243,3 +242,4 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - *Vero, Falso o Quasi* (Quiz e Impara giocando, i cartellini di un piccolo museo delle meraviglie da controllare: tutto vero, falso, o quasi, con una parola sola da staccare e cambiare)
 - *L'Ufficio Oggetti Smarriti* (Storie e Gialli, lo sportello delle cose perse in un deposito dei tram nel 1957: guardi gli oggetti, poi le persone, e decidi chi se li riporta a casa; storia in 12 giornate con 9 chiusure, settimane col record e 32 casi preparati)
 - *Il Cane del Capitano* (Storie e Gialli, una goletta da Livorno a Napoli vista dal cane di bordo: gli odori si vedono, le parole si imparano; viaggio in 12 capitoli con 10 finali, notti di guardia col record e 32 prove di fiuto)
+- *Il Giro dei Piatti* (Quiz, Impara, dal profumo e dagli ingredienti si indovina la regione di 150 piatti tradizionali, su una tovaglia a forma d'Italia)

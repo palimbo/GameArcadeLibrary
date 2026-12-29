@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "giropiatti-best-": [   // il-giro-dei-piatti
+      { id: "a-coperchio-chiuso", name: "A coperchio chiuso", desc: "a Normale o Difficile, porta a casa un piatto col primo indizio e basta, senza aiuti" },
+      { id: "tavola-lunga", name: "La tavola lunga", desc: "in un solo giro, riconosci i piatti di almeno nove regioni diverse" },
+      { id: "pace-a-tavola", name: "Pace a tavola", desc: "in «Da noi si fa così», metti d'accordo tutti e dodici i piatti" },
+    ],
     "canebordo-best-": [   // il-cane-del-capitano
       { id: "i-piedi-mai", name: "I piedi mai", desc: "in una notte di guardia a Difficile, risolvi al primo colpo e con le prove annusate un caso con la giacca prestata" },
       { id: "naso-diplomato", name: "Naso diplomato", desc: "supera tutte e 32 le prove della Scuola di fiuto" },
