@@ -1,18 +1,18 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venti giochi per la scheda Telefonino, diciotto già fatti e due da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venti giochi per la scheda Telefonino, diciannove già fatti e uno da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli* e *L'Idrante Imbizzarrito*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito* e *Tutti a Letto al Grand Hotel*.
 
 ## Le cinque idee nuove
 
-*Lecca Prima che Coli*, *L'Idrante Imbizzarrito* e *Il Gatto in Grembo* sono già giochi della raccolta. Le altre due non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
+*Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel* e *Il Gatto in Grembo* sono già giochi della raccolta. *Doccia Scozzese* non lo è ancora: ha la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-4.jpg)
 
 - ✅ **Lecca Prima che Coli** ([fatto](games/lecca-prima-che-coli/)): Giri il cono e lecchi le gocce prima che arrivino alla mano, senza far cadere la torre di palline.
 - ✅ **L'Idrante Imbizzarrito** ([fatto](games/idrante-imbizzarrito/)): Agguanti una manichetta impazzita, miri il getto e la molli prima che ti scappi di mano.
-- **Tutti a Letto al Grand Hotel**: Dai una scrollata al tappeto del corridoio e l'onda fa volare ogni ospite addormentato nel suo letto.
+- ✅ **Tutti a Letto al Grand Hotel** ([fatto](games/tutti-a-letto-grand-hotel/)): Dai una scrollata al tappeto del corridoio e l'onda fa volare ogni ospite addormentato nel suo letto.
 - **Doccia Scozzese**: Giri la manopola della doccia sapendo che l'acqua calda arriverà soltanto fra due secondi.
 - ✅ **Il Gatto in Grembo** ([fatto](games/il-gatto-in-grembo/)): Hai il gatto che dorme sulle ginocchia: allunghi un braccio lunghissimo e prendi tutto senza svegliarlo.
 
@@ -174,6 +174,8 @@ Piazza di mattoni vista da davanti e dall'alto a 50 gradi, luce ambrata di ottob
 
 ## Tutti a Letto al Grand Hotel
 
+**✅ È diventato un gioco:** [games/tutti-a-letto-grand-hotel](games/tutti-a-letto-grand-hotel/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Rompicapo d'azione: scrolli il tappeto e un'onda lancia gli ospiti addormentati nelle loro stanze · **id**: `tutti-a-letto-grand-hotel` · **prefisso**: `tappetone` · **modelli**: [modelli-3d/tutti-a-letto-grand-hotel](modelli-3d/tutti-a-letto-grand-hotel/)
 
 ![Scena di Tutti a Letto al Grand Hotel](modelli-3d/tutti-a-letto-grand-hotel/scena.png)
@@ -185,54 +187,54 @@ Nella raccolta «Via la Tovaglia!» sfila un tessuto con uno strappo e tutto dev
 
 ### Come si gioca (verticale, un pollice)
 Il corridoio sale verso l'alto dello schermo. Il bordo del tappeto è a tre quarti, nelle mani di Ambrogio, e il pollice lavora sotto. Un gesto solo.
-- **Scrollare**: scorri verso l'alto e lascia. Mentre il dito sale, il bordo del tappeto si alza davvero e si ferma su una di tre tacche dorate, alte 50 punti l'una: onda **bassa, media, alta** (1, 2, 3). Quando lasci, l'onda parte. Va bene sia il colpo secco sia il gesto lento: conta solo quanto è alto. Tornando in fondo prima di lasciare si annulla.
-- **Vedere prima**: a tappeto alzato, sul primo ospite che l'onda incontrerà appare una piccola freccia: stanza, avanti, indietro o lampadario. A Facile compare su tutti.
-- **Due onde**: l'onda alta va più svelta (due file al secondo) di quella media (una e mezza) e di quella bassa (una). Se una ne raggiunge un'altra si sommano, fino a 4.
-- **In orizzontale** il corridoio corre da sinistra a destra, Ambrogio sta a sinistra e il pollice in basso a destra; si scorre ancora verso l'alto. Le file sono le stesse e le pareti diventano due strisce sottili.
-- **Tastiera**: 1, 2 e 3 per le tre altezze, oppure freccia su tenuta e lasciata.
+- **Scrollare**: scorri verso l'alto e lascia. Mentre il dito sale, il bordo del tappeto si alza davvero e si ferma su una di tre tacche dorate: si accendono a circa 20, 60 e 120 punti di dito, più ravvicinate se si parte molto in alto. Onda **bassa, media, alta** (1, 2, 3). Quando lasci, l'onda parte. Va bene sia il colpo secco sia il gesto lento: conta solo quanto è alto. Tornando in fondo prima di lasciare si annulla.
+- **Vedere prima**: a tappeto alzato, sul primo ospite che l'onda incontrerà appare una piccola freccia: verde per la sua stanza, bianca per avanti, indietro o una stanza d'altri vuota, rossa per lampadario, scale o stanza occupata. A Facile compare su tutti quelli che l'onda sposta.
+- **Due onde**: l'onda alta va più svelta (3,2 file al secondo) di quella media (2,4) e di quella bassa (1,7). Se una ne raggiunge un'altra si sommano, fino a 4. Finito l'ultimo ospite l'onda corre via più del doppio più svelta, così non si aspetta.
+- **In orizzontale** il corridoio corre da sinistra a destra, Ambrogio sta a sinistra e il pollice in basso a destra; si scorre ancora verso l'alto. File, tempi e corsa del dito sono gli stessi, con le porte sopra e sotto: coi bot i due versi valgono uguale.
+- **Tastiera**: 1, 2 e 3 per le tre altezze, oppure freccia su (o Spazio) tenuta, che sale di una tacca ogni 0,3 secondi; vale l'ultimo tasto premuto, e freccia giù annulla.
+- **Prima partita**: una lezione in cinque parti, senza punti: un leggero, una media, un pesante da riportare indietro, una leggera da mandare avanti, e tre con un'onda sola.
 
 ### La regola dell'onda
 Il tappeto ha 6 file, e accanto a ogni fila c'è una porta con un simbolo e un colore. Ogni ospite ha lo stesso simbolo sul pigiama e un peso che si vede dalla stazza: **leggero 1, medio 2, pesante 3**. Quando l'onda gli arriva sotto:
-- **onda uguale al peso**: vola nella porta accanto. Se è la sua, è a letto; se è di un altro, si sente un urlo e lui torna sul tappeto;
-- **onda più alta di 1**: salta alla fila dopo e continua a dormire;
-- **onda più bassa di 1**: gli scivola sotto e lo lascia una fila più indietro;
+- **onda uguale al peso**: vola nella porta accanto. Se è la sua, è a letto; se è di un altro torna sul tappeto, ed è un guaio (con l'urlo) solo se dentro dorme già qualcuno;
+- **onda più alta di 1**: salta alla prima fila libera dopo e continua a dormire; dall'ultima fila finisce giù per le scale;
+- **onda più bassa di 1**: gli scivola sotto e lo lascia una fila più indietro; sulla prima fila resta dov'è;
 - **più alta di 2 o più**: lampadario;
 - **più bassa di 2**: passa sotto senza muoverlo.
 
-Ogni ospite che un'onda sposta o lancia le toglie 1 di altezza. Un'onda alta può quindi mandare a letto un pesante, poi un medio, poi un leggero: il colpo perfetto. Niente è a sorte, e ogni disposizione è controllata da un risolutore che garantisce una strada in poche scrollate.
+Ogni ospite che un'onda sposta o lancia le toglie 1 di altezza. Un'onda alta può quindi mandare a letto un pesante, poi un medio, poi un leggero: il colpo perfetto. Niente è a sorte, e ogni piano è controllato da un risolutore che trova una strada senza guai coi tempi di una persona, e almeno un colpo doppio. Chi ha passato la sua porta e con un'onda semplice non ci può tornare dopo un attimo si rigira da solo e rotola verso casa: ogni sbaglio si rimedia.
 
 ### Perché bisogna sbrigarsi
-Gli ospiti **si girano nel sonno**: ogni 6 secondi uno borbotta, mostra per 1,2 secondi da che parte sta per rotolare e cambia fila. Può rovinare un colpo o prepararlo, se si aspetta. Chi supera l'ultima fila rotola sul pianerottolo delle scale: un guaio. Intanto dall'ascensore, in fondo, ne arrivano altri: non ce ne sono mai meno di due sul tappeto, quindi c'è sempre qualcosa da fare. Un'onda che non tocca nessuno torna indietro e ribalta Ambrogio per un secondo: scrollare a raffica non conviene.
+Gli ospiti **si girano nel sonno**: ogni 6 secondi uno borbotta, mostra per 1,2 secondi da che parte sta per rotolare e cambia fila. Può rovinare un colpo o prepararlo, se si aspetta, ma non cambia mai l'esito di un'onda già partita. Se nessuna scrollata serve a niente qualcuno si gira prima, così non ci sono tempi morti. A Normale e Difficile chi supera l'ultima fila rotola giù per le scale: un guaio, annunciato 3,4 secondi prima. Intanto dall'ascensore, in fondo, ne arrivano altri, con la fila d'arrivo segnata sul tappeto: finché ce ne sono, sul tappeto restano da due a cinque ospiti, quindi c'è sempre qualcosa da fare. Un'onda che non sposta nessuno, anche se si è sommata a un'altra, torna indietro e ribalta Ambrogio per un secondo: scrollare a raffica non conviene.
 
-### Ciclo di una partita (circa 2 minuti)
-Quattro **piani** da 28 secondi: velluto rosso, verde palma, blu notte, attico dorato. Ogni piano ha 5 ospiti al primo e uno in più a ogni salita. Chi finisce prima aggiunge al piano dopo i secondi avanzati, fino a 10. L'ascensore porta su Ambrogio in un secondo, e intanto si vede già il corridoio nuovo.
+### Ciclo di una partita (da poco più di un minuto a due minuti)
+Quattro **piani** da 28 secondi: velluto rosso, verde palma, blu notte, attico dorato. Gli ospiti sono 5, 5, 6 e 6, mai due volte lo stesso nello stesso piano. Chi finisce prima aggiunge al piano dopo i secondi avanzati, fino a 10. L'ascensore porta su Ambrogio in un secondo e mezzo, e intanto si vede già il corridoio nuovo.
 
-Lampadario, stanza sbagliata e scale sono **guai** e accendono una delle cinque spie del portiere di notte; un piano finito in tempo ne spegne una. Chi resta sul tappeto a tempo scaduto è un guaio soltanto, anche se sono in tre. Alla quinta spia si accendono tutte le luci, si svegliano tutti e la partita finisce.
+Lampadario, stanza occupata e scale sono **guai** e accendono una delle cinque spie del portiere di notte; un piano finito in tempo ne spegne una, se almeno metà degli ospiti è a letto. Chi resta sul tappeto a tempo scaduto è un guaio, due se sono in tre o più; chi è ancora in ascensore non conta. Alla quinta spia si accendono tutte le luci, si svegliano tutti e la partita finisce.
 
 ### Punteggio
 - Ospite nel suo letto: 100 punti; pesante 150.
-- **Stessa onda**: due ospiti a letto con un'onda sola ×2 su entrambi, tre ×3.
+- **Stessa onda**: due ospiti a letto con un'onda sola ×3 a testa, tre ×5.
 - **Onda sommata** che manda a letto qualcuno: +100.
-- Piano vuoto: 200, più 10 per ogni secondo rimasto.
-- Piano senza guai: +150.
-- Una partita discreta a Normale dovrebbe valere 4.000-5.000 punti, da confermare con il bot.
+- Piano finito in tempo: 200, più 10 per ogni secondo rimasto e +150 se è senza guai. Vale solo se almeno metà degli ospiti è a letto.
+- Una partita discreta a Normale vale circa 4.000-6.000 punti, misurati con il bot; chi scrolla a caso, sempre uguale o a raffica resta di solito sotto i 700. Trofei a 2.500, 5.000 e 6.000.
 - Record in `tappetone-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: solo ospiti leggeri e medi nei primi due piani, frecce su tutti, uno si gira ogni 9 secondi, 7 spie.
+- **Facile**: piani da 32 secondi, 19 ospiti in tutto, solo leggeri e medi nei primi due piani, frecce su tutti, uno si gira ogni 9 secondi, niente cadute dalle scale nel sonno, 7 spie.
 - **Normale**: i valori scritti sopra, 5 spie.
-- **Difficile**: si girano ogni 4 secondi, fino a 5 ospiti insieme, un carrello delle colazioni che abbassa di 1 le onde che lo toccano, piani da 24 secondi, 4 spie.
+- **Difficile**: 24 ospiti, si girano ogni 4 secondi, fino a 5 insieme, un carrello delle colazioni che abbassa di 1 le onde che lo toccano, piani da 24 secondi, 4 spie.
 
 ### Progressione e imprese
-Gli ospiti messi a letto riempiono il registro dell'albergo e aprono quattro ali: Corridoio, Terme (tappeto di spugna, onde tutte più lente), Transatlantico (ogni 10 secondi il rollio fa scivolare tutti di una fila, con l'orizzonte che avvisa), Castello. Ambrogio cambia berretto, solo estetica.
+Gli ospiti messi a letto riempiono il registro dell'albergo e aprono quattro ali: Corridoio, Terme (30: tappeto di spugna, onde tutte più lente), Transatlantico (80: ogni 10 secondi il rollio fa scivolare tutti di una fila, con l'orizzonte che avvisa), Castello (150: ogni 10 secondi due stanze si scambiano l'insegna, dopo aver lampeggiato; se intanto qualcuno va a letto in una delle due, lo scambio salta). I punti sono uguali in tutte. C'è anche la notte del giorno, con gli stessi ospiti e le stesse stanze per tutti. Ambrogio cambia berretto, solo estetica: tamburello, turbante, marinaio, elmo (0, 15, 50 e 110 ospiti a letto).
 
-Imprese possibili: «Tre in un'onda» (tre a letto insieme), «Onda su onda» (due onde sommate per il baritono), «Buonanotte, eccellenza» (il primo ospite sul lampadario), «Mani in tasca» (approfittare di uno che si gira da solo per metterlo a letto con la scrollata dopo), «Silenzio di velluto» (quattro piani senza guai).
+Imprese del gioco: «Tre in un'onda» (tre a letto con una sola onda), «Onda su onda» (un ospite a letto con due onde sommate), «Silenzio di velluto» (quattro piani senza guai). Rimaste fuori: «Buonanotte, eccellenza» (il primo ospite sul lampadario), «Mani in tasca» (approfittare di uno che si gira da solo per metterlo a letto con la scrollata dopo).
 
 ### Perché diverte
 Scrollare un tappeto è un piacere anche a vuoto, e l'effetto arriva dopo, con quell'attimo di fiato sospeso. Nei primi dieci secondi si lancia una contessa a letto; al terzo piano ci si accorge che un'onda sola può sistemarne tre. Gli sbagli sono da comiche e si spiegano da soli, perché l'ospite finisce proprio dove l'ha mandato quell'altezza. A volume spento parlano tacche, frecce e simboli.
 
 ### Direzione artistica 3D low-poly
-Corridoio art déco visto dall'alto a 55 gradi, in prospettiva leggera: la fila più lontana resta almeno al 75% della più vicina, così si leggono i simboli. Luce ambrata dalle applique, pareti scure e quasi piatte, tappeto rosso come zona più viva. Il tappeto è un'immagine tagliata a strisce orizzontali che il canvas alza e schiarisce al passaggio dell'onda, con l'ombra sotto. Ogni ospite ha 3 sprite soltanto (disteso, in volo, appeso); la rotazione in aria e il respiro li fa il canvas. A letto si vede dalla porta aperta solo il piumone che si gonfia.
+Corridoio art déco visto dall'alto a 55 gradi, in prospettiva leggera: la fila più lontana resta almeno al 75% della più vicina, così si leggono i simboli. Luce ambrata dalle applique, pareti scure e quasi piatte, tappeto rosso come zona più viva. Il tappeto è un'immagine tagliata a strisce orizzontali che il canvas alza e schiarisce al passaggio dell'onda, con l'ombra sotto. Ogni ospite ha 5 sprite (disteso, di schiena, in volo, appeso e, per il risveglio generale, furioso in piedi); la rotazione in aria e il respiro li fa il canvas. A letto si vede dalla porta aperta solo il piumone che si gonfia.
 
 ### Modelli 3D
 

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tappetone-best-": [   // tutti-a-letto-grand-hotel
+      { id: "tris", name: "Tre in un'onda", desc: "manda a letto tre ospiti con una sola onda" },
+      { id: "ondasuonda", name: "Onda su onda", desc: "manda a letto un ospite con due onde sommate" },
+      { id: "velluto", name: "Silenzio di velluto", desc: "finisci tutti e quattro i piani senza guai" },
+    ],
     "giropiatti-best-": [   // il-giro-dei-piatti
       { id: "a-coperchio-chiuso", name: "A coperchio chiuso", desc: "a Normale o Difficile, porta a casa un piatto col primo indizio e basta, senza aiuti" },
       { id: "tavola-lunga", name: "La tavola lunga", desc: "in un solo giro, riconosci i piatti di almeno nove regioni diverse" },
