@@ -1354,6 +1354,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Un giro a Difficile dura troppo per un bambino di 6 anni (sette minuti circa)?
 - [ ] Il gatto che ha paura dell'acqua si capisce, o il bambino resta fermo?
 
+## Gioco nuovo: Pozzanghere!
+
+- [ ] Un bambino di 2-3 anni capisce da solo che deve toccare una pozza? E scopre che tenendo premuto si salta più in alto?
+- [ ] I suoni (schizzi, pioggia, note delle pozze musicali) sono piacevoli, diversi fra loro e non troppo forti? Qui non è stato possibile ascoltarli.
+- [ ] Su un telefono vero, con la pioggia forte e tanti schizzi, il gioco resta fluido?
+- [ ] A Difficile un bambino di 6 anni capisce i colori da mescolare e le cose capovolte nell'acqua?
+- [ ] Nel gioco libero, in verticale, i bottoni in alto e in basso si prendono bene col dito di un bambino?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

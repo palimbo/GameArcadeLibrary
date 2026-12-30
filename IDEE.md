@@ -10,7 +10,6 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 
 ### 🧸 Bambini piccoli (senza lettere)
 - **Buonanotte, Bosco**: spegni le luci del bosco una alla volta e metti a letto gli animali, ognuno col suo rito. Finisce piano, va bene prima di dormire.
-- **Pozzanghere!**: stivali di gomma e pioggia. Salti nelle pozzanghere, ognuna fa uno schizzo e un suono diverso, e alla fine esce l'arcobaleno dei colori che hai trovato.
 - **Di Chi È la Coda?**: dietro il cespuglio spunta un pezzetto: una coda, un orecchio, una zampa. Il bambino sceglie, l'animale salta fuori e si fa accarezzare.
 - **I Calzini Spaiati**: dalla cesta del bucato escono calzini a righe, a pallini e con gli animali. Il bambino trova il gemello, e la coppia scappa ballando nel cassetto.
 - **La Banda dei Barattoli**: pentole, cucchiai e barattoli di cucina. Si batte dove si vuole, ogni oggetto ha il suo suono, e un orsetto ripete a modo suo quello che ha sentito.
@@ -256,3 +255,4 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - *Il Sismografo della Maestra* (Impara giocando e Rompicapo, segni le due onde sulla striscia, tracci tre cerchi e trovi dove è partita la scossa, con la magnitudo, i lavoretti per una scuola sicura, una storia in 11 capitoli e 39 prove)
 - *Il Trenino Conta* (Bambini piccoli, dai 3 ai 6 anni: si caricano mele, anatre e gatti sul vagone, si fischia e in galleria si contano insieme al buio, da uno a venti)
 - *Il Bagnetto* (Bambini piccoli e Relax, animali infangati da strofinare, insaponare, sciacquare e pettinare: sotto il fango c'è sempre una sorpresa)
+- *Pozzanghere!* (Bambini piccoli e Relax, dai 2 ai 6 anni: salti in venti tipi di pozza, ognuna con il suo schizzo e il suo suono, e alla fine esce l'arcobaleno dei colori trovati)

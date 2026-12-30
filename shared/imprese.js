@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pozze-best-": [   // pozzanghere
+      { id: "altissimo", name: "Fin sopra le nuvole", desc: "tieni premuto fino in fondo e fai il salto più alto" },
+      { id: "arcobaleno", name: "Arcobaleno intero", desc: "torna a casa con tutti e sei i colori" },
+      { id: "concerto", name: "Concerto bagnato", desc: "nel gioco libero fai dodici salti di fila sulle pozze musicali" },
+    ],
     "finefetta-best-": [   // sottile-per-favore
       { id: "giornale", name: "Ci si legge il giornale", desc: "taglia 12 veli perfetti di fila, anche con altre fette in mezzo" },
       { id: "etto", name: "Niente per Etto", desc: "finisci un turno senza nemmeno una fetta troppo grossa" },
