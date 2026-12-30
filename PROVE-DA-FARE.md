@@ -1354,6 +1354,41 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Un giro a Difficile dura troppo per un bambino di 6 anni (sette minuti circa)?
 - [ ] Il gatto che ha paura dell'acqua si capisce, o il bambino resta fermo?
 
+## Gioco nuovo: Incarta e Rotola
+
+- [ ] Si capisce subito che bisogna far appoggiare un lato **nudo** sul ritaglio? Dopo quante capriole diventa chiaro?
+- [ ] Quanto ci metti a pensare a ogni mossa? È la cosa più importante da misurare: il tempo del corriere e i trofei vengono da una stima (da due a cinque secondi a scelta), mai provata con una persona
+- [ ] Il corriere mette fretta il giusto? A Facile (4:30), Normale (4:15) e Difficile (5:20) riesci a consegnare tutti e quattro i pacchi? (coi bot chi è alle prime armi ci riesce quasi sempre a Facile, meno di una volta su due a Normale e una su dieci a Difficile)
+- [ ] Una partita, da due a cinque minuti, dura il giusto o è troppo lunga per il telefono?
+- [ ] Lo scorrimento viene naturale con il pollice della mano che tiene il telefono, nelle quattro direzioni? In su e in giù è comodo quanto di lato?
+- [ ] Parte mai una capriola che non volevi, o due invece di una? Uno scorrimento lungo o calmo ne fa sempre una sola?
+- [ ] Tenendo il dito giù e trascinando, la scatola si ferma dove vuoi? Il mezzo secondo prima che riparta è troppo? Riportando indietro il dito resta ferma?
+- [ ] Se tieni il telefono con due mani, un pollice appoggiato sullo schermo dà fastidio all'altro?
+- [ ] I cartelli «Troppo di traverso», «Troppo corto» e «Troppo piano» compaiono quando servono o danno fastidio?
+- [ ] Il cartellino sulle caselle accanto si legge senza sforzo? Si capisce che mostra il lato che si appoggerà lì?
+- [ ] La scatola aperta a croce in basso serve davvero o nessuno la guarda?
+- [ ] Le sei carte si distinguono bene fra loro, anche al sole e anche per chi confonde i colori?
+- [ ] Quando la marmellata stacca un foglio si capisce che cosa è successo e dove è tornata la carta?
+- [ ] ANNULLA è facile da raggiungere? Tenendolo premuto torna indietro alla velocità giusta?
+- [ ] L'avviso che il nastro non basta più aiuta o toglie il gusto di accorgersene da soli?
+- [ ] A Facile l'orma arriva al momento giusto (12 secondi senza un lato nuovo) o troppo presto? Si capisce che toglie punti?
+- [ ] A Normale si scopre che toccando Calogera si ha un'orma? Dieci secondi sono un prezzo giusto? Il cartello col prezzo, la prima volta, si capisce (bisogna toccare ancora)?
+- [ ] A Difficile, nell'ultimo pacco, si capisce che il lato d'oro deve stare in su?
+- [ ] Al Mercatino il tappetino che gira la scatola si capisce guardandolo? E i nastri dell'Ufficio postale? Il cartellino basta a non sbagliarsi?
+- [ ] I 10, 28 e 55 pacchi consegnati per aprire i posti sono pochi o troppi? (una partita finita ne vale quattro)
+- [ ] I trofei (1.500 / 2.500 / 3.500) sono giusti? Vengono dai bot, non da persone
+- [ ] *A regola d'arte* è troppo dura? (al bot bravo riesce quasi una volta su due a Facile, una su tre a Normale, una su quattro a Difficile)
+- [ ] La lezione in tre parti è chiara? A chi ci pensa con calma lascia tempo abbastanza? Se dice «Va bene lo stesso» prima che tu abbia capito, è troppo presto?
+- [ ] In orizzontale si gioca comodi? La mano copre il bancone o i contatori?
+- [ ] Su un telefono con la tacca, in orizzontale, menu e pulsante di pausa restano fuori dalla tacca?
+- [ ] Scorrendo dal bordo dello schermo si torna alla pagina prima, invece di rotolare? Su Safari va tutto? (provato solo in Chromium)
+- [ ] Ricevendo una chiamata, o girando il telefono a metà gesto, si riparte bene dalla pausa? Il bancone coperto durante la pausa si capisce?
+- [ ] La scenetta del cliente che scarta fa ridere? Anche dopo dieci partite? Si capisce che un tocco la salta?
+- [ ] Il gioco resta fluido anche su un telefono non recente? Nei primi secondi va a scatti prima che la nitidezza cali da sola? (provato solo in un browser rallentato)
+- [ ] La vibrazione alle capriole e agli sbagli aiuta o è troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Il tonfo della scatola, la carta che si incolla, il campanello e i versi delle sorprese sono piacevoli? L'audio nessuno l'ha ancora sentito
+
 ## Gioco nuovo: Pozzanghere!
 
 - [ ] Un bambino di 2-3 anni capisce da solo che deve toccare una pozza? E scopre che tenendo premuto si salta più in alto?

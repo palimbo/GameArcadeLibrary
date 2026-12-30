@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "incarotola-best-": [   // incarta-e-rotola
+      { id: "a-regola-d-arte", name: "A regola d'arte", desc: "consegna tutti e quattro i pacchi, almeno tre con la strada più corta e senza orme" },
+      { id: "senza-ripensamenti", name: "Senza ripensamenti", desc: "consegna tutti i pacchi a Difficile senza mai annullare" },
+      { id: "mani-pulite", name: "Mani pulite", desc: "a Normale o Difficile, consegna tutti i pacchi senza perdere un foglio nella marmellata e con almeno due a regola d'arte" },
+    ],
     "nanna-best-": [   // buonanotte-bosco
       { id: "piano", name: "Piano piano", desc: "abbassa una luce con un dito solo, senza fermarti, in cinque secondi o più" },
       { id: "coro", name: "Coro di ronfi", desc: "quando dormono tutti, senti russare le cinque tane" },
