@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "bagnetto-best-": [   // il-bagnetto
+      { id: "cresta", name: "Cresta da re", desc: "ammucchia la schiuma fin sopra la testa" },
+      { id: "bolle", name: "Scoppiabolle", desc: "scoppia venti bolle in un bagnetto solo" },
+      { id: "prato", name: "Tutti al sole", desc: "scopri la sorpresa di otto animali diversi" },
+    ],
     "trenoconta-best-": [   // il-trenino-conta
       { id: "fischio", name: "In partenza!", desc: "fai partire il treno al primo fischio in quattro stazioni di fila" },
       { id: "lucciole", name: "Sveglia, lucciole", desc: "in una galleria con almeno cinque cose, accendile tutte tu" },
