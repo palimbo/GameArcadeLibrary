@@ -86,7 +86,6 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - **Tip Tap sul Pianerottolo**: ogni asse del pavimento suona in modo diverso. Balli sul motivo del grammofono, ma piano sull'asse sopra il vicino che dorme.
 
 ### 📚 Impara giocando
-- **Il Sismografo della Maestra**: tre stazioni, tre strisce di carta che tremano. Dal ritardo fra la prima onda e la seconda ricavi la distanza, tracci tre cerchi e trovi da dove è partita la scossa. E prepari la scuola a fare la cosa giusta.
 - **La Meridiana**: un bastone, un muro e il sole. Segni l'ombra ora per ora, scopri che cambia con le stagioni e disegni orologi solari per case girate da ogni parte.
 - **La Camera Oscura**: un buco in una scatola, e il mondo appare capovolto. Poi arrivano lente, diaframma e tempo di posa: ogni cliente vuole un ritratto diverso, e la foto esce proprio come l'hai preparata.
 - **Il Sentiero sulla Carta**: una collina di creta e un foglio. La tagli a fette per disegnare le curve di livello, poi fai il contrario: leggi la carta e scegli la strada che una nonna col cestino può fare davvero.
@@ -255,3 +254,4 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - *I Piselli del Convento* (Impara giocando e Rompicapo, incroci piante di pisello col pennellino, conti le figlie e scopri che cosa portano nascosto, con la genetica vera di Mendel, una storia in 12 capitoli e 40 prove)
 - *L'Officina delle Parole* (Impara giocando e Parole, monti le parole a pezzi e la cosa sul banco cambia, con le intruse, i falsi amici, una storia in 12 capitoli e 48 prove)
 - *La Chiave di Volta* (Impara giocando e Rompicapo, scegli forma, pietra e spalle, chiudi l'arco e togli il legno: un calcolo vero delle spinte dice se sta su, con una storia in 12 capitoli, 6 finali e 39 prove)
+- *Il Sismografo della Maestra* (Impara giocando e Rompicapo, segni le due onde sulla striscia, tracci tre cerchi e trovi dove è partita la scossa, con la magnitudo, i lavoretti per una scuola sicura, una storia in 11 capitoli e 39 prove)

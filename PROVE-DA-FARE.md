@@ -1297,6 +1297,17 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La posa delle pietre e il disarmo sono belli da vedere, o sono lenti?
 - [ ] I suoni vanno bene?
 
+## Gioco nuovo: Il Sismografo della Maestra
+
+- [ ] Dopo la prima scossa guidata si sa da soli dove mettere P e S, e perché servono tre cerchi?
+- [ ] Sul telefono i segni P e S si trascinano con precisione? La lente aiuta?
+- [ ] Il righello della magnitudo si capisce, o è la parte più oscura?
+- [ ] A Difficile si riesce a riconoscere il rullo storto guardando le tacche dell'orologio?
+- [ ] I consigli di sicurezza sono chiari e tranquilli, senza mettere paura a un bambino?
+- [ ] Confronta i consigli (scuola del sismografo, capitoli «Prima» e «Durante e dopo») con il sito «Io non rischio»: dicono la stessa cosa?
+- [ ] La storia della soffitta ha voglia di essere finita? E una seconda volta, per un altro finale?
+- [ ] I suoni vanno bene?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
