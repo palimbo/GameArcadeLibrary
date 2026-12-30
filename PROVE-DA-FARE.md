@@ -1308,6 +1308,13 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La storia della soffitta ha voglia di essere finita? E una seconda volta, per un altro finale?
 - [ ] I suoni vanno bene?
 
+## Gioco nuovo: Il Trenino Conta
+
+- [ ] La voce che conta in galleria: si sente bene sul telefono, dice il numero giusto e va a tempo con le cose che si accendono?
+- [ ] I suoni (note che salgono, fischio, starnuto del treno) sono piacevoli e non troppo forti per un bambino piccolo?
+- [ ] Un bambino di 3-4 anni capisce da solo, a Facile, che deve caricare le cose e toccare il fischietto?
+- [ ] Le cose sulla banchina si prendono bene col dito di un bambino, anche su un telefono piccolo?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

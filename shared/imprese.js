@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "trenoconta-best-": [   // il-trenino-conta
+      { id: "fischio", name: "In partenza!", desc: "fai partire il treno al primo fischio in quattro stazioni di fila" },
+      { id: "lucciole", name: "Sveglia, lucciole", desc: "in una galleria con almeno cinque cose, accendile tutte tu" },
+      { id: "paese", name: "Il paese si riempie", desc: "porta sei cose diverse nel paese dei binari (anche in giorni diversi)" },
+    ],
     "ballatronco-best-": [   // balla-sul-tronco
       { id: "asciutto", name: "Asciutto come un biscotto", desc: "vinci un torneo senza cadere e seguendo tutte le loro spinte" },
       { id: "dopo", name: "Prego, dopo di lei", desc: "sei tuffi con la loro spinta nello stesso torneo" },
