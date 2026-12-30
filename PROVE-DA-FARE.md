@@ -1406,6 +1406,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Su un telefono vero, in orizzontale, le tane della lontra e della rana restano fluide?
 - [ ] Con lo schermo del telefono poco luminoso le ultime tane si vedono ancora?
 
+## Gioco nuovo: Di Chi È la Coda?
+
+- [ ] Un bambino di 2-3 anni capisce da solo che deve toccare la figura, dopo la prima manina?
+- [ ] I pezzetti più piccoli, come la coda della tartaruga, si vedono bene sul telefono?
+- [ ] Quando si sceglie l'animale sbagliato, il bambino guarda la differenza fra le due code o si dispiace?
+- [ ] I versi degli animali e i suoni sono piacevoli? Nessuno li ha ancora ascoltati
+- [ ] A Difficile, orme e ombre si riconoscono senza l'aiuto di un grande?
+- [ ] Le carezze col dito vengono naturali, e si trova il punto preferito?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

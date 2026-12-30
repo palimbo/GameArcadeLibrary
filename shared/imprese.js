@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "codina-best-": [   // di-chi-e-la-coda
+      { id: "solletico", name: "Mano di piuma", desc: "in una passeggiata trova il punto preferito di quattro animali" },
+      { id: "scambio", name: "Che coda hai?", desc: "nel gioco libero scambia la coda a tre animali insieme" },
+      { id: "scodinzola", name: "Tutti scodinzolano", desc: "nella foto di spalle fai muovere almeno nove code" },
+    ],
     "incarotola-best-": [   // incarta-e-rotola
       { id: "a-regola-d-arte", name: "A regola d'arte", desc: "consegna tutti e quattro i pacchi, almeno tre con la strada più corta e senza orme" },
       { id: "senza-ripensamenti", name: "Senza ripensamenti", desc: "consegna tutti i pacchi a Difficile senza mai annullare" },
