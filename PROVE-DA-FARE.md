@@ -1252,6 +1252,40 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] I falsi amici e le intruse fanno sorridere o sono troppo facili?
 - [ ] La storia di Prato Radice ha voglia di essere finita? E una seconda volta, con altre parole?
 
+## Gioco nuovo: Balla sul Tronco
+
+- [ ] Scorrere in su e in giù viene naturale col pollice vero, tenendo il telefono con una mano sola? Dopo un torneo la mano si stanca?
+- [ ] Si capisce subito che scorrendo in su l'altro pende verso di noi, e in giù verso il fondo?
+- [ ] Le spinte partono quando le senti partire, anche con strisciate corte? Ne parte mai una che non volevi, tornando indietro col dito? E tenendo il dito sempre appoggiato, il cambio di verso viene preso (serve fermarsi un attimo)?
+- [ ] La mano in aria di chi saluta si nota mentre guardi il tronco? E quando smette, si vede in tempo?
+- [ ] La freccia bianca grande (sta per spingere lui) e quella piccola sotto i suoi piedi (rilancia da quella parte) si distinguono?
+- [ ] Andargli dietro si impara presto, o viene da spingere dalla parte opposta?
+- [ ] Le doppie spinte del castoro si capiscono (due frecce, due scorrimenti, si spegne una freccia alla volta)? E il «una volta su, una volta giù» della fornaia?
+- [ ] I bottoni dei mutandoni si leggono come fiato? Capita di spingere a bottoni spenti senza accorgersene?
+- [ ] Si capisce perché si inciampa quando il tronco gira già al massimo?
+- [ ] Il cartello dopo una botta o una caduta dice la causa vera, e si fa in tempo a leggerlo?
+- [ ] Il tronco che dimagrisce dopo 15 secondi si nota? Mette fretta o sembra ingiusto?
+- [ ] Quanto pendono i personaggi si legge dal corpo, senza una barra? Si capisce quando manca un soffio al tuffo, anche quando pendono verso il fondo?
+- [ ] A Difficile i saluti sono troppo brevi? E barcollare anche quando hai seguito bene la spinta è una sfida o una cattiveria?
+- [ ] Riesci a finire il torneo? (coi bot chi è alle prime armi lo finisce sempre a Facile, più di nove volte su dieci a Normale e una su otto a Difficile: con le persone potrebbe andare peggio)
+- [ ] A Difficile castoro, orsa e nonna sono molto più duri di postino e fornaia: si sente, e dispiace quando capitano tutti insieme?
+- [ ] I trofei (4.200 / 5.500 / 5.900) sono giusti? Vengono dai bot, non da persone. Argento e oro sono troppo vicini?
+- [ ] *Asciutto come un biscotto* è troppo facile a Facile? (al bot medio riesce più di due volte su cinque) *Su, giù, splash* si riesce a cercare apposta o è solo fortuna?
+- [ ] Gli 8, 20 e 40 avversari battuti per aprire le acque sono pochi o troppi? (un torneo vinto ne vale 4)
+- [ ] Sul laghetto le lastre di ghiaccio si vedono, e si capisce chi ce le ha sotto i piedi?
+- [ ] Di notte, con le lanterne, si legge ancora tutto? E all'aperto, al sole?
+- [ ] La lezione (quattro parti) è chiara? Se il gesto non riesce, dopo sei tentativi va avanti da sola: è troppo presto o troppo tardi?
+- [ ] Un torneo (circa un minuto e mezzo, due per chi è alle prime armi) dura il giusto?
+- [ ] Su un telefono con la tacca, in orizzontale, menu e pulsante di pausa restano fuori dalla tacca?
+- [ ] In orizzontale il gioco è comodo? La mano copre il tronco o i personaggi?
+- [ ] Le facce, i tuffi e i commenti fanno ridere? Anche dopo dieci partite?
+- [ ] Ricevendo una chiamata, o girando il telefono a metà ripresa, si riparte bene dalla pausa?
+- [ ] Scorrere in giù fa ricaricare la pagina o abbassa le notifiche, specie partendo dall'alto? E partendo dal bordo si torna alla pagina prima?
+- [ ] Il gioco resta fluido anche su un telefono non recente? Nei primi secondi va a scatti prima che la nitidezza cali da sola? Il calo si nota? (provato solo in un browser rallentato)
+- [ ] La vibrazione alle spinte e ai tuffi aiuta o è troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Il gong, i tonfi sul legno, l'acqua smossa e la papera sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
+
 ## Gioco nuovo: La Chiave di Volta
 
 - [ ] Si capisce subito che cosa sono la centina, i conci, le spalle e la linea blu, senza leggere le regole?

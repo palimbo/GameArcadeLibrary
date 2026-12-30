@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ballatronco-best-": [   // balla-sul-tronco
+      { id: "asciutto", name: "Asciutto come un biscotto", desc: "vinci un torneo senza cadere e seguendo tutte le loro spinte" },
+      { id: "dopo", name: "Prego, dopo di lei", desc: "sei tuffi con la loro spinta nello stesso torneo" },
+      { id: "splash", name: "Su, giù, splash", desc: "butta giù un avversario in meno di 5 secondi" },
+    ],
     "sismomaestra-best-": [   // il-sismografo-della-maestra
       { id: "tre-cerchi-un-punto", name: "Tre cerchi, un punto", desc: "nella settimana, metti la puntina a non più di 2 km dall'epicentro vero, senza aiuti e senza rileggere" },
       { id: "il-rullo-storto", name: "Il rullo storto", desc: "a Difficile, metti da parte la stazione col rullo storto prima di tracciare il suo cerchio, e poi segna l'epicentro" },

@@ -1,18 +1,18 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venticinque giochi per la scheda Telefonino, ventuno già fatti e quattro da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venticinque giochi per la scheda Telefonino, ventidue già fatti e tre da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese* e *Tieni l'Ombrello!*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!* e *Balla sul Tronco*.
 
 ## Le cinque idee nuove
 
-*Tieni l'Ombrello!* è già un gioco della raccolta. Le altre quattro non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti.
+*Tieni l'Ombrello!* e *Balla sul Tronco* sono già giochi della raccolta. Le altre tre non lo sono ancora: hanno la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-5.jpg)
 
 - **Sottile, per Favore!**: Fai andare la lama avanti e indietro col pollice: se passi svelto viene un velo, se aspetti viene una bistecca, e ogni cliente ha i suoi gusti.
 - **La Coperta è Corta**: Trascini una coperta troppo piccola su un lettone pieno di gente che si gira, decidendo ogni momento chi può restare al freddo ancora un po'.
-- **Balla sul Tronco**: Fai girare il tronco in un verso o nell'altro finché chi ci sta sopra con te sbraccia, balla e fa splash.
+- ✅ **Balla sul Tronco** ([fatto](games/balla-sul-tronco/)): Fai girare il tronco in un verso o nell'altro finché chi ci sta sopra con te sbraccia, balla e fa splash.
 - ✅ **Tieni l'Ombrello!** ([fatto](games/tieni-l-ombrello/)): Tieni premuto per planare con l'ombrello, lascia per cadere in picchiata, e riaprilo prima che la velocità lo rovesci.
 - **Incarta e Rotola**: Fai rotolare una scatola appiccicosa sui ritagli di carta: ogni lato nudo che si appoggia si prende il suo pezzo, e i ritagli sono contati.
 
@@ -159,6 +159,8 @@ Notte di montagna vista dall'alto: tutto è blu e quieto, tranne la coperta patc
 
 ## Balla sul Tronco
 
+**✅ È diventato un gioco:** [games/balla-sul-tronco](games/balla-sul-tronco/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Duello di equilibrio e finte: due avversari in piedi sullo stesso tronco che gira nell'acqua · **id**: `balla-sul-tronco` · **prefisso**: `ballatronco` · **modelli**: [modelli-3d/balla-sul-tronco](modelli-3d/balla-sul-tronco/)
 
 ![Scena di Balla sul Tronco](modelli-3d/balla-sul-tronco/scena.png)
@@ -172,52 +174,52 @@ Nella raccolta «Braccio di Ferro» e «Tiro alla Fune» sono duelli di forza a 
 Il tronco attraversa lo schermo da sinistra a destra, a due terzi d'altezza, visto da davanti e un po' dall'alto: Berengario a sinistra, l'avversario a destra, rivolti verso di noi. Il pollice lavora sotto, sull'acqua. Due gesti, che sono lo stesso nei due versi:
 - **Scorri in su**: il tronco gira verso il fondo, come una pagina. I piedi dell'altro scappano indietro e lui pende **verso di noi**.
 - **Scorri in giù**: il tronco gira verso di noi, e lui pende **verso il fondo**.
-- Ogni scorrimento vale una **spinta** e cambia la velocità di uno scatto, da 3 in un verso a 3 nell'altro. Corto o lungo è uguale, bastano 24 punti, in qualunque punto dello schermo. Tenere fermo il dito non fa niente.
-- **In orizzontale** il tronco è più lungo e sta al centro a piena larghezza, con i due personaggi alti metà schermo; il pollice lavora in basso a destra, la riva è una striscia.
-- **Tastiera**: freccia su e freccia giù.
-- **Prima partita**: lezione di circa 35 secondi con tre cose: spingere, spingere ancora dalla parte dove l'altro pende, andare dietro alla sua mossa.
+- Ogni scorrimento vale una **spinta** e cambia la velocità di uno scatto, da 3 in un verso a 3 nell'altro. Corto o lungo è uguale, bastano 15 punti (14 in orizzontale), in qualunque punto dello schermo, e per ridarne un'altra non serve alzare il dito: tornare indietro non conta mai, e ripartendo la spinta è nuova; dopo una sosta il dito vale in tutti e due i versi, come appena appoggiato. Tenere fermo il dito non fa niente, e prima del gong le spinte non contano. Se nessuno spinge, il tronco perde uno scatto ogni 1,2 secondi.
+- **In orizzontale** il tronco è più lungo e sta al centro a piena larghezza, con i due personaggi alti metà schermo; si scorre in qualunque punto, la riva è una striscia.
+- **Tastiera**: freccia su e freccia giù (o W e S), una pressione una spinta.
+- **Prima partita**: lezione di circa 20 secondi (40 per chi sbaglia molto) in quattro parti: spingere, spingere ancora dalla parte dove l'altro pende, aspettare il saluto, andare dietro alla sua mossa.
 
 ### Le regole che contano
-- **L'inclinazione è tutto.** Va da 0 a 100 nei due versi e non c'è una barra: è il corpo stesso, in cinque pose, con l'ombra sull'acqua che esce dal tronco. A 100 si cade. Col tempo ci si raddrizza, piano: 5 al secondo.
-- **Conta se guarda.** L'avversario alterna occhi bassi sul tronco e saluti al pubblico. Se guarda i piedi una spinta gli dà 12 di inclinazione; se saluta 34. Quando saluta ha la testa alta e la mano in aria: si vede da lontano.
+- **L'inclinazione è tutto.** Va da 0 a 100 nei due versi e non c'è una barra: è il corpo stesso, in cinque pose (verso il fondo si torce anche di lato, perché di fronte la schiena all'indietro non si vede), con l'ombra sull'acqua che esce dal tronco. A 100 si cade. Col tempo ci si raddrizza, piano: 5 al secondo.
+- **Conta se guarda.** L'avversario alterna occhi bassi sul tronco e saluti al pubblico. Se guarda i piedi una spinta gli dà 6 di inclinazione e fa inciampare Berengario; se saluta 26. Quando saluta ha la testa alta e la mano in aria: si vede da lontano.
 - **Due colpi e si riprende.** Alla seconda spinta presa mentre saluta, abbassa gli occhi di scatto. Un saluto solo quindi lo porta a pendere forte ma non lo butta giù: bisogna tenerlo storto fino all'occasione dopo.
 - **Spingi dove già pende.** Due spinte nello stesso verso si sommano, due opposte si annullano. Ma il tronco ha solo tre scatti per verso: chi va sempre in su si ritrova al massimo e una spinta in più fa inciampare lui. Quindi si lavora di posizione: prima si porta il tronco da una parte, poi si affonda.
-- **Il fiato.** Tre bottoni d'ottone sui mutandoni: ogni spinta ne spegne uno, e se ne riaccende uno al secondo circa. Scorrere senza fiato non spinge, e Berengario inciampa di 22 dalla parte dove già pende. Così la raffica butta giù chi la fa.
-- **Le sue mosse.** Anche lui spinge, dalla parte dove tu già pendi. Un secondo prima smette di salutare, piega le ginocchia, il braccio indica il verso e sul tronco si accende una freccia. **Vagli dietro**: scorri nello stesso verso prima che spinga e le gambe tengono il passo (solo 8 di inclinazione, e non consuma fiato). Altrimenti ne prendi 52. Subito dopo la sua spinta resta distratto per un secondo: è il momento buono.
-- **Niente attese.** Se per due secondi nessuno dei due fa niente, il pubblico lo chiama e lui saluta.
+- **Il fiato.** Tre bottoni d'ottone sui mutandoni: ogni spinta ne spegne uno, e se ne riaccende uno al secondo circa. Scorrere senza fiato non spinge, e Berengario inciampa dalla parte dove già pende (28 a Facile, 23 a Normale, 8 a Difficile). Così la raffica butta giù chi la fa.
+- **Le sue mosse.** Anche lui spinge, di solito dalla parte dove tu già pendi. Un secondo prima smette di salutare, piega le ginocchia, il braccio indica il verso e sul tronco si accende una freccia. **Vagli dietro**: scorri nello stesso verso prima che spinga e le gambe tengono il passo (6 di inclinazione a Facile, 15 a Normale, 38 a Difficile, e non consuma fiato). Altrimenti ne prendi 40, 57 o 68. I valori cambiano un po' da un avversario all'altro e crescono col posto in tabellone. Subito dopo la sua spinta saluta sempre il pubblico, credendo di averti buttato giù: è il momento buono.
+- **Niente attese.** Fra un saluto e una mossa passa al massimo un secondo o poco più: non resta mai fermo a lungo.
 - **Il tronco si consuma.** Dopo 15 secondi di ripresa la corteccia si stacca, il tronco dimagrisce a vista e ogni spinta conta l'8% in più per ogni secondo che passa, per tutti e due: nessuna ripresa resta in stallo.
 
 ### Ciclo di una partita (circa 2 minuti)
-Quattro avversari, scelti e ordinati ogni volta fra sei; ognuno va buttato in acqua **due volte**. Una ripresa dura di solito 5-25 secondi e la risalita 2, durante i quali si vede già chi arriva dopo e il suo cartello. Berengario può cadere tre volte; alla quarta il fiume se lo porta via e la partita finisce.
+Quattro avversari, scelti e ordinati ogni volta fra sei; ognuno va buttato in acqua **due volte**. Una ripresa dura di solito 5-25 secondi e la risalita 2, durante i quali si vede già chi arriva dopo e il suo cartello. Il primo è sempre postino, fornaia o gemelli. Berengario può cadere tre volte (due a Difficile); alla successiva il fiume se lo porta via e la partita finisce.
 
 Ogni avversario ha un vizio che si legge:
-- **Castoro**: spinge due volte di fila nello stesso verso, e prima alza la coda due volte; vanno seguite tutte e due.
+- **Castoro**: spinge due volte di fila nello stesso verso, e prima alza la coda due volte; vanno seguite tutte e due, anche con due scorrimenti alla prima freccia.
 - **Gemelli nel cappotto**: litigano spesso, quindi si distraggono di più, ma spingono più di frequente.
 - **Orsa in tutù**: pesante, le tue spinte contano il 15% in meno, ma si raddrizza lentissima.
 - **Fornaia**: spinge sempre nel verso opposto alla volta prima.
-- **Postino**: ogni 6 secondi guarda l'orologio: distrazione lunga, a orario fisso.
+- **Postino**: ogni 6 secondi (5 a Difficile) guarda l'orologio: distrazione lunga, a orario fisso.
 - **Nonna campionessa**: saluta poco e per poco tempo; quasi solo le sue mosse aprono un varco.
 
 ### Punteggio
-- Avversario in acqua: 200 punti, più 10 per ogni secondo sotto i 20, fino a +120.
-- **Vai con lui**: mossa seguita nel verso giusto: +30.
-- **Con la sua spinta**: buttarlo giù entro 2 secondi da una sua mossa seguita: +100.
+- Avversario in acqua: 200 punti, più 15 per ogni secondo sotto i 20, fino a +225.
+- **Vai con lui**: mossa seguita nel verso giusto: +30, finché il tronco non si consuma.
+- **Con la sua spinta**: buttarlo giù entro 2 secondi da una sua mossa seguita, anche subito: +100.
 - Avversario battuto (due tuffi): 300.
 - Fine torneo: +250 per ogni caduta non usata.
-- In una simulazione veloce delle regole, vizi compresi, a Normale un giocatore scarso fa circa 2.300 punti, uno medio 5.000 e uno bravo 5.450. Trofei di partenza: 2.000, 4.300 e 5.300, da ricontrollare con il bot del gioco vero.
+- Col bot del gioco vero, a Normale un giocatore scarso fa circa 5.300 punti, uno medio 5.800 e uno bravo 5.850. Trofei: 4.200, 5.500 e 5.900.
 - Record in `ballatronco-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: le mosse si annunciano 1,15 secondi prima, arrivano ogni 4-5 secondi e fanno pendere di 40; saluti più lunghi; si perde alla quarta caduta.
-- **Normale**: i valori scritti sopra, una mossa ogni 3 secondi circa; si perde alla quarta caduta.
-- **Difficile**: annuncio di 0,85 secondi, una mossa ogni 2-3 secondi che fa pendere di 60, saluti brevi; si perde alla terza caduta.
+- **Facile**: le mosse si annunciano almeno 1,15 secondi prima e fanno pendere di 40; saluti più lunghi; si perde alla quarta caduta.
+- **Normale**: annuncio di un secondo, mosse da 57; si perde alla quarta caduta.
+- **Difficile**: annuncio di 0,85 secondi, mosse da 68 che fanno barcollare anche se seguite, saluti brevi e quasi solo dopo le sue mosse; si perde alla terza caduta, ma inciampare costa meno.
 
-Nella simulazione un giocatore medio finisce il torneo quasi sempre a Facile e a Normale, in due minuti abbondanti, e quattro volte su dieci a Difficile; uno scarso lo finisce una volta su quattro a Normale e a Difficile batte il primo avversario circa una volta su due. Chi scorre sempre in su, o alterna su e giù a raffica, non batte nessuno; chi sta fermo perde sempre.
+Col bot del gioco vero un giocatore medio finisce il torneo sempre a Facile e a Normale, in un minuto e mezzo abbondante, e sei volte su dieci a Difficile; uno scarso lo finisce sempre a Facile, più di nove volte su dieci a Normale e una su otto a Difficile, battendo di solito due avversari. Chi scorre sempre in su, o alterna su e giù a raffica, a Facile e a Normale non batte quasi nessuno; chi sta fermo perde sempre.
 
 ### Progressione e imprese
-Gli avversari battuti aprono quattro acque: Sagra d'autunno, Segheria (8), Laghetto ghiacciato (20: tronco con una macchia di ghiaccio che gira; chi ce l'ha sotto i piedi pende di più, tu e lui), Notte delle lanterne (40). I punti sono uguali in tutte. C'è il torneo del giorno, uguale per tutti. Si sbloccano quattro mutandoni estetici: rossi, a righe, a stelle, dorati.
+Gli avversari battuti aprono quattro acque: Sagra d'autunno, Segheria (8), Laghetto ghiacciato (20: tronco con una macchia di ghiaccio che gira; chi ce l'ha sotto i piedi pende di più, tu e lui), Notte delle lanterne (40). I punti sono uguali in tutte. C'è il torneo del giorno: acqua, avversari e tempi uguali per tutti (il verso delle spinte dipende da dove pende Berengario). Ci sono quattro mutandoni estetici: rossi, a righe (4 avversari battuti), a stelle (14), dorati (30).
 
-Imprese: «Asciutto come un biscotto» (un torneo intero senza cadere), «Prego, dopo di lei» (tre avversari buttati giù con la loro spinta nella stessa partita), «Su, giù, splash» (vincere una ripresa in meno di 6 secondi).
+Imprese: «Asciutto come un biscotto» (un torneo intero senza cadere e seguendo tutte le loro spinte), «Prego, dopo di lei» (sei tuffi con la loro spinta nello stesso torneo), «Su, giù, splash» (vincere una ripresa in meno di 5 secondi).
 
 ### Perché diverte
 Il gesto è quello che il pollice fa tutto il giorno, ma qui muove qualcosa che pesa. Nei primi dieci secondi si spinge e l'altro balla, e fa già ridere. Poi si capisce che è un gioco di pazienza: lo si guarda negli occhi, lo si tiene storto, si porta il tronco dove serve, e quando saluta di nuovo il pubblico un colpo e splash. Anche perdere è una scenetta. A volume spento bastano corpi, sguardi e bottoni.
