@@ -1389,6 +1389,23 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
 - [ ] Il tonfo della scatola, la carta che si incolla, il campanello e i versi delle sorprese sono piacevoli? L'audio nessuno l'ha ancora sentito
 
+## Gioco nuovo: Pozzanghere!
+
+- [ ] Un bambino di 2-3 anni capisce da solo che deve toccare una pozza? E scopre che tenendo premuto si salta più in alto?
+- [ ] I suoni (schizzi, pioggia, note delle pozze musicali) sono piacevoli, diversi fra loro e non troppo forti? Qui non è stato possibile ascoltarli.
+- [ ] Su un telefono vero, con la pioggia forte e tanti schizzi, il gioco resta fluido?
+- [ ] A Difficile un bambino di 6 anni capisce i colori da mescolare e le cose capovolte nell'acqua?
+- [ ] Nel gioco libero, in verticale, i bottoni in alto e in basso si prendono bene col dito di un bambino?
+
+## Gioco nuovo: Buonanotte, Bosco
+
+- [ ] Un bambino di 2-3 anni capisce da solo che deve toccare la tana e poi fare il gesto mostrato dalla manina?
+- [ ] Prima di dormire calma davvero, o alla fine il bambino chiede di ricominciare?
+- [ ] Musica e suoni si sentono bene dall'altoparlante del telefono, anche le note basse, e sono abbastanza piano? Qui non è stato possibile ascoltarli.
+- [ ] La luce da notte continua a suonare con lo schermo bloccato, e si spegne al tempo scelto?
+- [ ] Su un telefono vero, in orizzontale, le tane della lontra e della rana restano fluide?
+- [ ] Con lo schermo del telefono poco luminoso le ultime tane si vedono ancora?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
