@@ -1415,6 +1415,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] A Difficile, orme e ombre si riconoscono senza l'aiuto di un grande?
 - [ ] Le carezze col dito vengono naturali, e si trova il punto preferito?
 
+## Gioco nuovo: I Calzini Spaiati
+
+- [ ] Un bambino di 2-3 anni riesce a trascinare un calzino dal gemello, o preferisce toccarli uno alla volta?
+- [ ] I balli e le scenette dei calzini spaiati fanno ridere?
+- [ ] La musica che si arricchisce a ogni coppia è piacevole? Nessuno l'ha ancora ascoltata
+- [ ] A Difficile, i calzini che differiscono solo per un fiocco si distinguono sul telefono?
+- [ ] Si capisce da soli come aiutare il calzino bagnato, quello al rovescio e quello preso dal gatto?
+- [ ] Un bucato a Difficile è troppo lungo per un bambino che va con calma (circa sei minuti)?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "calzini-best-": [   // i-calzini-spaiati
+      { id: "lince", name: "Occhio di lince", desc: "finisci una cesta senza scambiare nessun calzino e senza aiuti" },
+      { id: "solletico", name: "Solletico al gatto", desc: "fatti ridare dal gatto il calzino che si è preso" },
+      { id: "sarto", name: "Piccolo sarto", desc: "nel gioco libero fai ballare tre volte un calzino disegnato da te" },
+    ],
     "codina-best-": [   // di-chi-e-la-coda
       { id: "solletico", name: "Mano di piuma", desc: "in una passeggiata trova il punto preferito di quattro animali" },
       { id: "scambio", name: "Che coda hai?", desc: "nel gioco libero scambia la coda a tre animali insieme" },
