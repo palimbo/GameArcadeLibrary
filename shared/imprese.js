@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "finefetta-best-": [   // sottile-per-favore
+      { id: "giornale", name: "Ci si legge il giornale", desc: "taglia 12 veli perfetti di fila, anche con altre fette in mezzo" },
+      { id: "etto", name: "Niente per Etto", desc: "finisci un turno senza nemmeno una fetta troppo grossa" },
+      { id: "spago", name: "Di spago buono", desc: "togli 6 spaghi di fila al primo colpo" },
+    ],
     "bagnetto-best-": [   // il-bagnetto
       { id: "cresta", name: "Cresta da re", desc: "ammucchia la schiuma fin sopra la testa" },
       { id: "bolle", name: "Scoppiabolle", desc: "scoppia venti bolle in un bagnetto solo" },

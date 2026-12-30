@@ -1308,6 +1308,37 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La storia della soffitta ha voglia di essere finita? E una seconda volta, per un altro finale?
 - [ ] I suoni vanno bene?
 
+## Gioco nuovo: Sottile, per Favore!
+
+- [ ] Il va e vieni del pollice viene naturale, tenendo il telefono con una mano sola? Dopo un turno la mano si stanca?
+- [ ] I tagli partono quando li senti partire, anche con strisciate corte? Ne parte mai uno che non volevi, riportando il dito al centro mentre aspetti la bistecca?
+- [ ] Tenendo il dito sempre appoggiato, ogni cambio di verso viene preso? E tagliando sempre nello stesso verso, il ritorno taglia mai per sbaglio? (nelle prove col dito finto succede solo se si torna indietro in meno di 0,4 secondi circa) Si capiscono i cartelli «Il ritorno del dito ha tagliato» e «Troppo piano»?
+- [ ] Si capisce subito che conta il bordo del salame dentro la fascia gialla? La mano copre mai la fascia o l'ordine?
+- [ ] La sagoma da fare adesso e quella dopo si leggono con la coda dell'occhio, mentre guardi la fascia?
+- [ ] Aspettare la bistecca dopo tanti veli è divertente o snervante?
+- [ ] La fascia a righe si capisce: «taglia appena lo spago è passato»? Lo spago si vede arrivare in tempo?
+- [ ] Tagliare prima dello spago non è uno sbaglio, è solo un ritaglio: si capisce, o sembra di aver sbagliato?
+- [ ] Dopo uno sbaglio si capisce se la fetta era troppo sottile o troppo grossa? Il cartello si fa in tempo a leggerlo?
+- [ ] Lo speck svelto e la mortadella lenta si notano prima di sbagliare la prima fetta?
+- [ ] A Difficile si capisce che il cliente è pignolo e che ha un cuore in meno? Che il salame acceleri proprio quando servi bene è una sfida o una cattiveria?
+- [ ] Riesci a finire il turno? (coi bot chi è alle prime armi lo finisce sempre a Facile, più di otto volte su dieci a Normale e una su sette a Difficile: con le persone potrebbe andare peggio)
+- [ ] I trofei (4.000 / 6.500 / 7.500) sono giusti? Vengono dai bot, non da persone. A Facile il bronzo è troppo regalato?
+- [ ] *Niente per Etto* è troppo dura? (al bot bravo riesce una volta su cinque a Facile, una su sette a Normale e quasi mai a Difficile) *Di spago buono* è troppo facile?
+- [ ] I 20, 55 e 110 clienti serviti per aprire i posti sono pochi o troppi? (un turno finito ne vale fino a 12) E i 10, 35 e 80 per i volani?
+- [ ] Sul vagone, che dondola dietro la macchina, si gioca bene o dà fastidio?
+- [ ] La lezione (quattro veli, una bistecca, due spaghi) è chiara? Se il gesto non riesce, dopo un po' va avanti da sola: è troppo presto o troppo tardi?
+- [ ] Un turno (circa due minuti a Normale, due e mezzo a Facile, uno e mezzo a Difficile) dura il giusto?
+- [ ] In orizzontale il gioco è comodo? La mano copre la macchina, l'ordine o Etto? Le spiegazioni su due righe si leggono?
+- [ ] Su un telefono con la tacca, in orizzontale, menu e pulsante di pausa restano fuori dalla tacca?
+- [ ] Partendo dal bordo dello schermo si torna alla pagina prima, invece di tagliare?
+- [ ] Ricevendo una chiamata, o girando il telefono a metà fetta, si riparte bene dalla pausa? Si capisce che la fetta ricomincia da capo?
+- [ ] La fetta in faccia, Etto che salta, il ventilatore e i commenti fanno ridere? Anche dopo dieci partite?
+- [ ] All'aperto, al sole, la fascia gialla e il bordo del salame si vedono ancora?
+- [ ] Il gioco resta fluido anche su un telefono non recente? Nei primi secondi va a scatti prima che la nitidezza cali da sola? Il calo si nota? (provato solo in un browser rallentato)
+- [ ] La vibrazione ai tagli e agli sbagli aiuta o è troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] La lama, i tonfi, il ventilatore e la saracinesca sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
+
 ## Gioco nuovo: Il Trenino Conta
 
 - [ ] La voce che conta in galleria: si sente bene sul telefono, dice il numero giusto e va a tempo con le cose che si accendono?
