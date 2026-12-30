@@ -13,7 +13,7 @@
   }
   const travelZone = (k) => (k === 0 ? OWI : PLANETS[k].zones[0]);
   // from the ship of the open planet, of the first zone of a planet, or of a secret zone (to give up and go home)
-  function travelHere() { return !!Z.ship && (Z.open || Z.seq === 1 || Z.secret !== undefined || Z.arena) && (OW.reach || 0) >= 1 && !LIFT.on && !ROV.on; }
+  function travelHere() { return !TRIAL && !!Z.ship && (Z.open || Z.seq === 1 || Z.secret !== undefined || Z.arena) && (OW.reach || 0) >= 1 && !LIFT.on && !ROV.on; }
   const travelFrom = () => (Z.secret !== undefined || Z.finale || Z.arena ? -1 : plIdx(ZI)); // from Astrea every planet is a journey away // in a secret zone even its own planet is a journey away
   function travelBusy() {
     if (EN.some((e) => e.on && !e.dead && e.type !== "nest" && Math.hypot(e.x - P.x, e.z - P.z) < 18)) return "Prima scaccia lo sciame qui intorno: non si decolla sotto attacco.";

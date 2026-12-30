@@ -72,6 +72,7 @@
   let OW = { done: [], day: 0.2, got: [], fl: null, b: -1 };
   function owKeep() { if (!Z.open) return; OW.got = [...collected]; OW.fl = { bc: beacons.map((b) => (b.on ? 1 : 0)) }; OW.b = lastBeacon; }
   function zoneSave(extra) {
+    if (TRIAL) return; // the trial of the arena saves nothing
     const fl = { ...luxSave(), al: alens.map((q) => (q.on ? 1 : 0)), mi: mirrors.map((m) => (m.st === "on" ? 1 : 0)), an: anchors.map((a) => (a.on ? 1 : 0)), bl: bulbs.map((q) => (q.hp <= 0 ? 1 : 0)), rd: rods.map((r) => (r.full ? 1 : 0)), sh: shells.map((q) => (q.open ? 1 : 0)), bc: beacons.map((b) => (b.on ? 1 : 0)), py: pylons.map((p) => (p.on ? 1 : 0)), pads: pads.map((p) => (p.lit ? 1 : 0)), door: door ? door.open : false, dr: drone ? drone.wp : 0, ...ruinsSave() };
     owKeep();
     const s = { z: ZI, up, cr: cur, sc: ARN.on ? ARN.s0 : score, lv: lives, b: lastBeacon, st: stepI, got: [...collected], gc: Z.open ? [] : [...cleared], fl, hurt: zoneHurt, t: zoneT, d: difficulty, ow: OW, ...extra };

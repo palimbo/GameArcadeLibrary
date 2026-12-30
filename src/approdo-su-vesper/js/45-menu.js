@@ -38,7 +38,8 @@
     showOverlay(
       `<h1><small>SCEGLI</small>IL MONDO</h1>
        <p>Parti da una zona qualsiasi, con qualche potenziamento già preso per le zone più avanti.</p>
-       <div class="worlds">${PLANETS.map((pl) => `<b style="color:${pl.col}">${pl.name.toUpperCase()}</b>${pl.zones.map(btn).join("")}`).join("")}</div>
+       <div class="worlds">${PLANETS.map((pl) => `<b style="color:${pl.col}">${pl.name.toUpperCase()}</b>${pl.zones.map(btn).join("")}`).join("")}<b style="color:${AR_PL.col}">ARENA DELLE ECO</b><button class="alt" type="button" data-arena-trial>PROVA L'ARENA</button></div>
+       <p class="muted">La prova dell'arena non tocca la partita salvata, e non salva record né trofei.</p>
        <p class="muted">Difficoltà: <b>${difficulty.toUpperCase()}</b> (si cambia nel menu)</p>
        <button class="start" type="button" data-back>INDIETRO</button>`, true);
     syncControls();
@@ -149,6 +150,7 @@
   }
   function gameOver(quit) {
     if (state === "over" || state === "end") return;
+    if (TRIAL) { state = "play"; P.dead = false; arenaOver(); return; } // the trial of the arena ends with its own page, and saves nothing
     state = "over"; keysUp(); if (document.pointerLockElement) document.exitPointerLock();
     arenaLeave(); // the points made in the arena do not count
     // a quit game ("Termina partita") still counts its score, like a normal game over
@@ -256,6 +258,7 @@
     if (q("[data-next]")) { nextZone(); return; }
     if (q("[data-worlds]")) { showWorlds(); return; }
     if ((el = q("[data-zone]"))) { startGame("z" + el.dataset.zone); return; }
+    if (q("[data-arena-trial]")) { startGame("arena"); return; }
     if (q("[data-back]")) { showTitle(); return; }
   });
   // the world picker and "VAI SU NEREA" start a new run of points, but keep the journey of the save: the base, the
@@ -270,7 +273,7 @@
     if (!gl) return;
     audioOn();
     const sv = readSave();
-    seen = {}; ending = 0; kills = 0; LIFT.on = false;
+    seen = {}; ending = 0; kills = 0; LIFT.on = false; TRIAL = mode === "arena";
     if (mode === "resume" && sv) {
       up = Object.assign({ dmg: 0, rate: 0, hp: 0, gren: 0, sh: 0 }, sv.up || {}); cur = sv.cr || 0; score = sv.sc || 0; lives = sv.lv || diff.lives;
       // saves from before the open planet: the missions before the saved one count as done
@@ -284,6 +287,11 @@
       OW = { done: z === 4 || z === OWI ? [0, 1, 2, 3].filter((k) => z === 4 || k < 1) : [], day: 0.2, got: [], fl: null, b: -1 };
       keepSaved(sv);
       startZone(z, null); zoneSave({});
+    } else if (mode === "arena") {
+      // the trial of the arena: a kit like the Crater's, all the planets, the base of the save left alone (OW is a copy)
+      up = { dmg: 2, rate: 1, hp: 2, gren: 1, sh: 0 }; cur = 0; score = 0; lives = diff.lives;
+      OW = Object.assign({ done: [], day: 0.2, got: [], fl: null, b: -1 }, sv && sv.ow ? structuredClone(sv.ow) : {}, { reach: PLANETS.length - 1 });
+      startZone(AR_Z, null);
     } else if (mode === "nerea") {
       // straight to Nerea from the title: a little kit to make up for the upgrades of Vesper
       up = { dmg: 1, rate: 0, hp: 1, gren: 0, sh: 0 }; cur = 30; score = 0; lives = diff.lives;

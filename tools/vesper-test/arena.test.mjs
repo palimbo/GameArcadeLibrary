@@ -121,3 +121,33 @@ test('arena: al telefono, in verticale e col tocco', async () => {
   assert.deepEqual(g.errori, []);
   await g.chiudi();
 });
+
+test('arena: la prova da Scegli il mondo entra subito e non tocca la partita salvata', async () => {
+  const g = await apri();
+  await vesper(g, [['solar', 3, 3]]);
+  const prima = await g.V(() => ({ save: localStorage.getItem('vesp-save'), rec: localStorage.getItem('vesp-arena-normale') }));
+  // to the title, then Scegli il mondo: the trial is there even before the Mother
+  await g.page.evaluate(() => { const o = document.getElementById('overlay'); o.innerHTML = '<button data-back>x</button>'; o.classList.remove('hidden'); });
+  await clic(g, '[data-back]');
+  await clic(g, '[data-worlds]');
+  assert.match(await g.page.locator('#overlay').innerText(), /PROVA L'ARENA/);
+  await clic(g, '[data-arena-trial]');
+  const a = await g.V((V) => Object.assign(V.arena(), { zone: V.s.zone, state: V.s.state, here: V.journey().here, t4: V.arTypes(19) }));
+  assert.equal(a.zone, a.z); assert.equal(a.state, 'play'); assert.equal(a.st, 'wait');
+  assert.equal(a.here, false, 'dalla prova non si viaggia');
+  assert.ok(a.t4.includes('gspider'), 'nella prova ci sono le creature di tutti i pianeti');
+  // a round won, then the pause menu ends the trial: nothing saved
+  await g.V((V) => { V.place(0, 6); V.sim(4); });
+  await vinciRound(g);
+  await g.V((V) => V.arPick(0));
+  await g.page.keyboard.press('Escape');
+  await g.page.evaluate(() => window.dispatchEvent(new Event('sala:termina')));
+  const txt = await g.page.locator('#overlay').innerText();
+  assert.match(txt, /PROVA/); assert.match(txt, /1 ROUND SUPERATO/);
+  const dopo = await g.V(() => ({ save: localStorage.getItem('vesp-save'), rec: localStorage.getItem('vesp-arena-normale') }));
+  assert.deepEqual(dopo, prima, 'salvataggio e record restano com\'erano');
+  await clic(g, '[data-back]');
+  assert.match(await g.page.locator('#overlay').innerText(), /RIPRENDI/);
+  assert.deepEqual(g.errori, []);
+  await g.chiudi();
+});
