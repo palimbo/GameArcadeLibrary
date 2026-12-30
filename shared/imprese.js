@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "nanna-best-": [   // buonanotte-bosco
+      { id: "piano", name: "Piano piano", desc: "abbassa una luce con un dito solo, senza fermarti, in cinque secondi o più" },
+      { id: "coro", name: "Coro di ronfi", desc: "quando dormono tutti, senti russare le cinque tane" },
+      { id: "lucine", name: "Buio nel bosco", desc: "nel bosco sveglio spegni tutte le lucine di una pagina" },
+    ],
     "pozze-best-": [   // pozzanghere
       { id: "altissimo", name: "Fin sopra le nuvole", desc: "tieni premuto fino in fondo e fai il salto più alto" },
       { id: "arcobaleno", name: "Arcobaleno intero", desc: "torna a casa con tutti e sei i colori" },

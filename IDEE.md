@@ -9,7 +9,6 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 ## Idee per le categorie che hanno pochi giochi
 
 ### 🧸 Bambini piccoli (senza lettere)
-- **Buonanotte, Bosco**: spegni le luci del bosco una alla volta e metti a letto gli animali, ognuno col suo rito. Finisce piano, va bene prima di dormire.
 - **Di Chi È la Coda?**: dietro il cespuglio spunta un pezzetto: una coda, un orecchio, una zampa. Il bambino sceglie, l'animale salta fuori e si fa accarezzare.
 - **I Calzini Spaiati**: dalla cesta del bucato escono calzini a righe, a pallini e con gli animali. Il bambino trova il gemello, e la coppia scappa ballando nel cassetto.
 - **La Banda dei Barattoli**: pentole, cucchiai e barattoli di cucina. Si batte dove si vuole, ogni oggetto ha il suo suono, e un orsetto ripete a modo suo quello che ha sentito.
@@ -256,3 +255,4 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - *Il Trenino Conta* (Bambini piccoli, dai 3 ai 6 anni: si caricano mele, anatre e gatti sul vagone, si fischia e in galleria si contano insieme al buio, da uno a venti)
 - *Il Bagnetto* (Bambini piccoli e Relax, animali infangati da strofinare, insaponare, sciacquare e pettinare: sotto il fango c'è sempre una sorpresa)
 - *Pozzanghere!* (Bambini piccoli e Relax, dai 2 ai 6 anni: salti in venti tipi di pozza, ognuna con il suo schizzo e il suo suono, e alla fine esce l'arcobaleno dei colori trovati)
+- *Buonanotte, Bosco* (Bambini piccoli e Relax, dai 2 ai 6 anni: si va di tana in tana, ogni animale ha il suo rito, poi si abbassa la luce, e con loro si addormenta anche il gioco; c'è anche una luce da notte che si spegne da sola)

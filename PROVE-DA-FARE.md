@@ -1362,6 +1362,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] A Difficile un bambino di 6 anni capisce i colori da mescolare e le cose capovolte nell'acqua?
 - [ ] Nel gioco libero, in verticale, i bottoni in alto e in basso si prendono bene col dito di un bambino?
 
+## Gioco nuovo: Buonanotte, Bosco
+
+- [ ] Un bambino di 2-3 anni capisce da solo che deve toccare la tana e poi fare il gesto mostrato dalla manina?
+- [ ] Prima di dormire calma davvero, o alla fine il bambino chiede di ricominciare?
+- [ ] Musica e suoni si sentono bene dall'altoparlante del telefono, anche le note basse, e sono abbastanza piano? Qui non è stato possibile ascoltarli.
+- [ ] La luce da notte continua a suonare con lo schermo bloccato, e si spegne al tempo scelto?
+- [ ] Su un telefono vero, in orizzontale, le tane della lontra e della rana restano fluide?
+- [ ] Con lo schermo del telefono poco luminoso le ultime tane si vedono ancora?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
