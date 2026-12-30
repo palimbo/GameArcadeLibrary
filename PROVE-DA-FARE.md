@@ -1339,6 +1339,21 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
 - [ ] La lama, i tonfi, il ventilatore e la saracinesca sono suoni piacevoli? L'audio nessuno l'ha ancora sentito
 
+## Gioco nuovo: Il Trenino Conta
+
+- [ ] La voce che conta in galleria: si sente bene sul telefono, dice il numero giusto e va a tempo con le cose che si accendono?
+- [ ] I suoni (note che salgono, fischio, starnuto del treno) sono piacevoli e non troppo forti per un bambino piccolo?
+- [ ] Un bambino di 3-4 anni capisce da solo, a Facile, che deve caricare le cose e toccare il fischietto?
+- [ ] Le cose sulla banchina si prendono bene col dito di un bambino, anche su un telefono piccolo?
+
+## Gioco nuovo: Il Bagnetto
+
+- [ ] Un bambino di 2-3 anni capisce da solo che deve strofinare? La manina che mostra il gesto arriva al momento giusto?
+- [ ] I suoni (spugna, bolle, phon, versi degli animali) sono piacevoli e non troppo forti? Qui non è stato possibile ascoltarli.
+- [ ] Su un telefono vero, con tanta schiuma addosso, il gioco resta fluido?
+- [ ] Un giro a Difficile dura troppo per un bambino di 6 anni (sette minuti circa)?
+- [ ] Il gatto che ha paura dell'acqua si capisce, o il bambino resta fermo?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

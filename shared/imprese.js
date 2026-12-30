@@ -14,6 +14,16 @@
       { id: "etto", name: "Niente per Etto", desc: "finisci un turno senza nemmeno una fetta troppo grossa" },
       { id: "spago", name: "Di spago buono", desc: "togli 6 spaghi di fila al primo colpo" },
     ],
+    "bagnetto-best-": [   // il-bagnetto
+      { id: "cresta", name: "Cresta da re", desc: "ammucchia la schiuma fin sopra la testa" },
+      { id: "bolle", name: "Scoppiabolle", desc: "scoppia venti bolle in un bagnetto solo" },
+      { id: "prato", name: "Tutti al sole", desc: "scopri la sorpresa di otto animali diversi" },
+    ],
+    "trenoconta-best-": [   // il-trenino-conta
+      { id: "fischio", name: "In partenza!", desc: "fai partire il treno al primo fischio in quattro stazioni di fila" },
+      { id: "lucciole", name: "Sveglia, lucciole", desc: "in una galleria con almeno cinque cose, accendile tutte tu" },
+      { id: "paese", name: "Il paese si riempie", desc: "porta sei cose diverse nel paese dei binari (anche in giorni diversi)" },
+    ],
     "ballatronco-best-": [   // balla-sul-tronco
       { id: "asciutto", name: "Asciutto come un biscotto", desc: "vinci un torneo senza cadere e seguendo tutte le loro spinte" },
       { id: "dopo", name: "Prego, dopo di lei", desc: "sei tuffi con la loro spinta nello stesso torneo" },
