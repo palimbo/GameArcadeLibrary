@@ -1,12 +1,12 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venticinque giochi per la scheda Telefonino, ventitré già fatti e due da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venticinque giochi per la scheda Telefonino, ventiquattro già fatti e uno da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!*, *Balla sul Tronco* e *Sottile, per Favore!*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!*, *Balla sul Tronco*, *Sottile, per Favore!* e *Incarta e Rotola*.
 
 ## Le cinque idee nuove
 
-*Tieni l'Ombrello!*, *Balla sul Tronco* e *Sottile, per Favore!* sono già giochi della raccolta. Le altre due non lo sono ancora: hanno la scheda di progetto e i modelli 3D pronti.
+*Tieni l'Ombrello!*, *Balla sul Tronco*, *Sottile, per Favore!* e *Incarta e Rotola* sono già giochi della raccolta. L'ultima, *La Coperta è Corta*, non lo è ancora: ha la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-5.jpg)
 
@@ -14,7 +14,7 @@ Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto 
 - **La Coperta è Corta**: Trascini una coperta troppo piccola su un lettone pieno di gente che si gira, decidendo ogni momento chi può restare al freddo ancora un po'.
 - ✅ **Balla sul Tronco** ([fatto](games/balla-sul-tronco/)): Fai girare il tronco in un verso o nell'altro finché chi ci sta sopra con te sbraccia, balla e fa splash.
 - ✅ **Tieni l'Ombrello!** ([fatto](games/tieni-l-ombrello/)): Tieni premuto per planare con l'ombrello, lascia per cadere in picchiata, e riaprilo prima che la velocità lo rovesci.
-- **Incarta e Rotola**: Fai rotolare una scatola appiccicosa sui ritagli di carta: ogni lato nudo che si appoggia si prende il suo pezzo, e i ritagli sono contati.
+- ✅ **Incarta e Rotola** ([fatto](games/incarta-e-rotola/)): Fai rotolare una scatola appiccicosa sui ritagli di carta: ogni lato nudo che si appoggia si prende il suo pezzo, e i ritagli sono contati.
 
 ## Sottile, per Favore!
 
@@ -312,6 +312,8 @@ Prima mattina: cielo albicocca che sfuma nel lilla, facciate color sorbetto quas
 
 ## Incarta e Rotola
 
+**✅ È diventato un gioco:** [games/incarta-e-rotola](games/incarta-e-rotola/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Rompicapo rotolante: fai capriolare la scatola sui ritagli finché è incartata da tutti i lati · **id**: `incarta-e-rotola` · **prefisso**: `incarotola` · **modelli**: [modelli-3d/incarta-e-rotola](modelli-3d/incarta-e-rotola/)
 
 ![Scena di Incarta e Rotola](modelli-3d/incarta-e-rotola/scena.png)
@@ -323,12 +325,12 @@ Nella raccolta «Casse in Cantina» spinge casse che non si ribaltano mai, «Sal
 
 ### Come si gioca (verticale, un pollice)
 Il bancone sta nei due terzi alti, visto dall'alto a tre quarti, con caselle larghe almeno 56 punti. Il pollice lavora sotto o dove preferisce: **un gesto solo**.
-- **Rotolare**: scorri in una delle quattro direzioni, ovunque sullo schermo. La scatola si ribalta di una casella con un tonfo. Se tieni il dito giù e continui, ogni 44 punti rotola di un'altra; una svolta netta cambia direzione.
+- **Rotolare**: scorri in una delle quattro direzioni, ovunque sullo schermo. La scatola si ribalta di una casella con un tonfo. Uno scorrimento solo fa una capriola sola, anche se è lungo o calmo; se tieni il dito giù e continui a trascinare per più di mezzo secondo, ogni 44 punti rotola di un'altra. Una svolta netta cambia direzione, riportare indietro il dito non è un comando a meno che non sia uno scatto, e uno scorrimento troppo di traverso non fa niente e lo dice. Un pollice appoggiato non blocca l'altro.
 - **L'anteprima**: sulle caselle accanto alla scatola un cartellino mostra **la faccia che si appoggerà lì**: cartone nudo oppure la carta che ha già. Sta in un angolo della casella, così non nasconde il ritaglio. È sempre esatta, e toglie la fatica di tenere a mente i lati nascosti.
 - **Annullare**: un pulsante grande in basso torna indietro di una capriola, quante volte si vuole, e restituisce il nastro usato. Tenendolo premuto torna indietro di continuo.
-- **In orizzontale** il bancone sta a sinistra a tutta altezza; a destra ordine, nastro e pulsante. Il fondo è una tinta unita.
-- **Tastiera**: frecce, Z per annullare.
-- **Prima partita**: lezione di circa 40 secondi con tre cose: rotolare su un ritaglio, leggere il cartellino, evitare la marmellata.
+- **In orizzontale** il bancone sta a sinistra a tutta altezza; a destra la gente, il nastro, il pulsante e la scatola aperta a croce con tutti e sei i lati (in verticale sta sotto il bancone).
+- **Tastiera**: frecce, Z per annullare, H per l'orma a Normale.
+- **Prima partita**: lezione da 25 a 50 secondi, di più per chi ci pensa con calma, con tre cose: rotolare su un ritaglio, leggere il cartellino, la marmellata e l'annulla. Chi fa le mosse giuste non viene mai interrotto.
 
 ### Le regole che contano
 - **Lato nudo su un ritaglio**: lo prende. Un lato già incartato ci passa sopra senza fare niente: il ritaglio resta lì.
@@ -338,36 +340,36 @@ Il bancone sta nei due terzi alti, visto dall'alto a tre quarti, con caselle lar
 - **Il nastro**: ogni capriola ne srotola un pezzo. Ce n'è per la soluzione più corta **più otto capriole**. Quando finisce, la scatola non rotola più: si annulla e si prova un'altra strada.
 - **Il fiocco**: quando i lati sono tutti incartati si accende la casella col fiocco, che c'era fin dall'inizio. Ci si rotola sopra e il pacco è consegnato.
 
-### Ciclo di una partita (circa due minuti)
-**Quattro pacchi** prima che parta il corriere, che a Normale aspetta 150 secondi per tutti e quattro. Crescono in modo regolare:
-1. bancone di 4 x 4, tre lati già incartati, soluzione di 6-9 capriole;
+### Ciclo di una partita (da due a cinque minuti)
+**Quattro pacchi** prima che parta il corriere, che a Normale aspetta 255 secondi per tutti e quattro. È fermo mentre il cliente scarta e per i primi secondi davanti a un bancone nuovo, finché non si fa la prima capriola. I pacchi crescono in modo regolare (qui i valori di Normale):
+1. bancone di 4 x 4, tre lati già incartati, soluzione di 7-9 capriole;
 2. 4 x 5, due lati già fatti, un po' di marmellata, 9-12 capriole;
 3. 5 x 5, un lato già fatto, barattoli, 12-15 capriole;
 4. 5 x 5, scatola tutta nuda, 14-18 capriole.
 
 I banconi si preparano al momento e sono sempre nuovi. Il gioco cerca la soluzione più corta e scarta quelli troppo facili o troppo lunghi: in una prova veloce più di nove banconi a caso su dieci avevano una soluzione, e per trovarne uno della lunghezza giusta bastavano due o tre tentativi. La ricerca dura meno di un millesimo di secondo sul primo bancone e circa 50 sull'ultimo (150 nel caso peggiore, su un computer): su un telefono va più piano, quindi ogni bancone si prepara a pezzetti mentre si gioca quello prima. Il pacco dopo si vede già in fila. Alla consegna il cliente scarta tutto in un secondo e si scopre che cosa c'era dentro: papera, trombone, cactus, dentiera a molla.
 
-Se il corriere parte, i pacchi consegnati contano lo stesso e quello a metà vale i lati incartati. Passati tutti e quattro, si vince.
+Un tocco salta la scenetta. Se il corriere parte, i pacchi consegnati contano lo stesso e quello a metà vale i lati incartati. Passati tutti e quattro, si vince.
 
 ### Punteggio
 - Lato incartato: 30 punti, contati alla consegna (o alla partenza del corriere), così marmellata e annulla non li moltiplicano.
 - Pacco consegnato: 200, 300, 400 e 500 punti, dal primo al quarto.
-- **Nastro avanzato**: 25 per ogni capriola avanzata, fino a 200. Con la soluzione più corta c'è anche **A regola d'arte**: +150. Conta il percorso finale, quindi annullare non toglie premi.
+- **Nastro avanzato**: 25 per ogni capriola avanzata, fino a 200. Con la soluzione più corta c'è anche **A regola d'arte**: +150. Conta il percorso finale, quindi annullare non toglie premi. Ogni capriola indicata da un'orma e rimasta nella strada finale, anche fatta a orma sparita, toglie invece 25 punti di nastro avanzato, e quel pacco non è a regola d'arte: chi segue solo le orme si ferma attorno al bronzo.
 - Corriere: 5 punti per ogni secondo rimasto, solo se i pacchi sono partiti tutti.
-- In una simulazione veloce, con giocatori che pensano poche mosse avanti, a Normale uno scarso fa circa 1.000 punti, uno medio 2.500 e uno bravo 2.900; il massimo è attorno a 3.700. Trofei di partenza: 900, 2.300 e 3.000. Quanto ci mette una persona a pensare è una stima: vanno ricontrollati giocando.
+- Coi giocatori simulati, che pensano da due a cinque secondi a scelta, scarso, medio e bravo fanno a Facile circa 2.650, 3.250 e 3.900 punti, a Normale 1.850, 2.950 e 3.650, a Difficile 1.600, 2.450 e 3.700. Trofei: 1.500, 2.500 e 3.500. Quanto ci mette una persona a pensare resta una stima mai misurata: vanno ricontrollati giocando.
 - Record in `incarotola-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: corriere a 220 secondi, dodici capriole di scorta, niente marmellata nei primi due pacchi. Dopo 12 secondi senza un nuovo lato incartato un'orma indica la capriola giusta, calcolata dalla posizione in cui si è; seguirla non toglie premi.
-- **Normale**: i valori scritti sopra. L'orma si può chiedere toccando Calogera: costa 10 secondi di corriere, scritti sul pulsante.
-- **Difficile**: corriere ancora a 150 secondi, ma sette capriole di scorta, barattoli dal secondo pacco, soluzioni fino a 22 capriole e, nell'ultimo pacco, la carta d'oro deve stare **in su** quando si arriva al fiocco: lo mostra il disegno sul fiocco, e la soluzione più corta ne tiene conto. Il primo pacco resta alla portata di chi comincia.
+- **Facile**: corriere a 270 secondi, dodici capriole di scorta, niente marmellata nei primi due pacchi. Dopo 12 secondi senza un nuovo lato incartato un'orma indica la capriola giusta, calcolata dalla posizione in cui si è.
+- **Normale**: i valori scritti sopra, con otto capriole di scorta. L'orma si può chiedere toccando Calogera: costa 10 secondi di corriere e, a seguirla, un po' di punti: è scritto sul pulsante, e la prima volta un cartello dice il prezzo intero prima di farla pagare.
+- **Difficile**: corriere a 320 secondi perché ci si pensa di più (le strade sono solo un po' più lunghe, 54 capriole in tutto invece di 50), sette capriole di scorta, barattoli dal secondo pacco, soluzioni fino a 22 capriole e, nell'ultimo pacco, la carta d'oro deve stare **in su** quando si arriva al fiocco: lo mostra il disegno sul fiocco, e la soluzione più corta ne tiene conto. Il primo pacco resta alla portata di chi comincia.
 
-Nella simulazione un giocatore medio consegna tutti e quattro i pacchi tre volte su quattro a Facile, una su due a Normale e una su cinque a Difficile. Scorrere a caso finisce il nastro in pochi secondi, quasi mai con un pacco pronto; stare fermi fa partire il corriere.
+Nella simulazione tutti e quattro i pacchi li consegnano lo scarso, il medio e il bravo quasi sempre a Facile; nel 44, 94 e 99% dei casi a Normale; nel 12, 55 e 87% a Difficile. Con pensieri 1,4 volte più lenti lo scarso scende a una partita su due a Facile e quasi a zero altrove, il medio a due su tre a Normale e a due su cinque a Difficile. Scorrere a caso finisce il nastro in pochi secondi, quasi mai con un pacco pronto; stare fermi fa partire il corriere.
 
 ### Progressione e imprese
-I pacchi consegnati aprono quattro banconi: Bottega, Mercatino (12 pacchi: tappetini girevoli che, quando ci si ferma sopra, girano la scatola di un quarto, con la freccia disegnata), Ufficio postale (32: nastri che portano avanti di una casella, sempre nello stesso verso, senza ribaltarla), Soffitta dei giocattoli (60: tutti e due). L'anteprima e la ricerca della soluzione tengono conto anche di tappetini e nastri. I punti sono uguali in tutti. C'è la consegna del giorno, uguale per tutti. Le sorprese scartate riempiono una mensola di sedici oggetti.
+I pacchi consegnati aprono quattro banconi: Bottega, Mercatino (10 pacchi: tappetini girevoli che, quando ci si ferma sopra, girano la scatola di un quarto, con la freccia disegnata), Ufficio postale (28: nastri che portano avanti di una casella, sempre nello stesso verso, senza ribaltarla), Soffitta dei giocattoli (55: tutti e due). L'anteprima e la ricerca della soluzione tengono conto anche di tappetini e nastri. I punti sono uguali in tutti. C'è la consegna del giorno, uguale per tutti, con un punteggio suo: si può rifare a memoria, quindi non vale per record, trofei e imprese. Le sorprese scartate riempiono una mensola di sedici oggetti.
 
-Imprese: «A regola d'arte» (quattro pacchi con la soluzione più corta), «Senza ripensamenti» (una partita vinta senza mai annullare), «Mani pulite» (una partita vinta a Normale o Difficile senza perdere un foglio nella marmellata).
+Imprese: «A regola d'arte» (tutti e quattro i pacchi, almeno tre con la soluzione più corta e senza orme), «Senza ripensamenti» (tutti i pacchi a Difficile senza mai annullare), «Mani pulite» (tutti i pacchi a Normale o Difficile senza perdere un foglio nella marmellata, e almeno due a regola d'arte).
 
 ### Perché diverte
 Il ribaltone dà gusto da solo: tonfo, carta che si incolla, scatola sempre più bella. Dopo tre mosse nasce il dubbio: questo lato è già fatto, da dove devo arrivare perché si appoggi quell'altro? Il cartellino toglie la parte noiosa e lascia quella bella. Non si resta mai bloccati, perché si annulla quanto si vuole, ma il corriere tiene viva la mano. E in fondo c'è sempre una sorpresa. Il gioco si capisce tutto a volume spento.
