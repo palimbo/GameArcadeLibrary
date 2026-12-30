@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "finefetta-best-": [   // sottile-per-favore
+      { id: "giornale", name: "Ci si legge il giornale", desc: "taglia 12 veli perfetti di fila, anche con altre fette in mezzo" },
+      { id: "etto", name: "Niente per Etto", desc: "finisci un turno senza nemmeno una fetta troppo grossa" },
+      { id: "spago", name: "Di spago buono", desc: "togli 6 spaghi di fila al primo colpo" },
+    ],
     "ballatronco-best-": [   // balla-sul-tronco
       { id: "asciutto", name: "Asciutto come un biscotto", desc: "vinci un torneo senza cadere e seguendo tutte le loro spinte" },
       { id: "dopo", name: "Prego, dopo di lei", desc: "sei tuffi con la loro spinta nello stesso torneo" },

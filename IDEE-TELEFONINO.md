@@ -1,22 +1,24 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venticinque giochi per la scheda Telefonino, ventidue già fatti e tre da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venticinque giochi per la scheda Telefonino, ventitré già fatti e due da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!* e *Balla sul Tronco*.
+Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!*, *Balla sul Tronco* e *Sottile, per Favore!*.
 
 ## Le cinque idee nuove
 
-*Tieni l'Ombrello!* e *Balla sul Tronco* sono già giochi della raccolta. Le altre tre non lo sono ancora: hanno la scheda di progetto e i modelli 3D pronti.
+*Tieni l'Ombrello!*, *Balla sul Tronco* e *Sottile, per Favore!* sono già giochi della raccolta. Le altre due non lo sono ancora: hanno la scheda di progetto e i modelli 3D pronti.
 
 ![Le cinque scene nuove e i modelli](modelli-3d/anteprima-5.jpg)
 
-- **Sottile, per Favore!**: Fai andare la lama avanti e indietro col pollice: se passi svelto viene un velo, se aspetti viene una bistecca, e ogni cliente ha i suoi gusti.
+- ✅ **Sottile, per Favore!** ([fatto](games/sottile-per-favore/)): Fai andare la lama avanti e indietro col pollice: se passi svelto viene un velo, se aspetti viene una bistecca, e ogni cliente ha i suoi gusti.
 - **La Coperta è Corta**: Trascini una coperta troppo piccola su un lettone pieno di gente che si gira, decidendo ogni momento chi può restare al freddo ancora un po'.
 - ✅ **Balla sul Tronco** ([fatto](games/balla-sul-tronco/)): Fai girare il tronco in un verso o nell'altro finché chi ci sta sopra con te sbraccia, balla e fa splash.
 - ✅ **Tieni l'Ombrello!** ([fatto](games/tieni-l-ombrello/)): Tieni premuto per planare con l'ombrello, lascia per cadere in picchiata, e riaprilo prima che la velocità lo rovesci.
 - **Incarta e Rotola**: Fai rotolare una scatola appiccicosa sui ritagli di carta: ogni lato nudo che si appoggia si prende il suo pezzo, e i ritagli sono contati.
 
 ## Sottile, per Favore!
+
+**✅ È diventato un gioco:** [games/sottile-per-favore](games/sottile-per-favore/) (scheda Telefonino della Sala Giochi).
 
 **Genere**: Ritmo e tempismo: un'affettatrice a mano, un salame che scende sempre e clienti pignoli · **id**: `sottile-per-favore` · **prefisso**: `finefetta` · **modelli**: [modelli-3d/sottile-per-favore](modelli-3d/sottile-per-favore/)
 
@@ -29,13 +31,13 @@ Nella raccolta «Affettafrutta» taglia al volo frutta lanciata, con fendenti li
 
 ### Come si gioca (verticale, un pollice)
 L'affettatrice sta nei due terzi alti. Il salame scende in verticale dalla tramoggia, la lama è orizzontale al centro e la fetta che si sta formando sporge sotto la lama, di profilo e ingrandita. Il pollice lavora nel terzo basso, sul marmo vuoto: non copre mai la fetta. C'è **un gesto solo**.
-- **Tagliare**: scorri di lato, in un verso o nell'altro. La lama passa e la fetta cade. Bastano 10 punti di dito, e il taglio vale da quell'istante, senza ritardi. Se non alzi il dito, ogni cambio di verso è un altro taglio; continuare nello stesso verso non taglia due volte. Il gesto naturale è un va e vieni.
+- **Tagliare**: scorri di lato, in un verso o nell'altro. La lama passa e la fetta cade. Bastano 12 punti di dito, e il taglio vale da quell'istante, senza ritardi. Se non alzi il dito, ogni cambio di verso deciso è un altro taglio; riportare il pollice al centro piano non taglia, e continuare nello stesso verso non taglia due volte. «Deciso» si misura sul colpo di prima, uguale nei due versi dello schermo: chi taglia sempre nello stesso verso può tornare indietro con calma, e chi ha la mano lenta taglia lo stesso. Se un ritorno troppo svelto taglia, o se il dito va troppo piano per tagliare, il cartello lo dice. Il gesto naturale è un va e vieni.
 - **Leggere lo spessore**: accanto alla fetta che cresce c'è una **fascia colorata**, ferma, disegnata alla stessa scala. Se tagli mentre il bordo basso del salame è dentro la fascia, la fetta è buona. È tutta lì la regola: quello che si vede è quello che conta.
 - **Leggere l'ordine**: sulla carta sono disegnate le sagome delle fette chieste, nell'ordine. Si vede sempre anche quella dopo, perché la fascia cambia posto appena tagli.
 - La consegna è automatica quando l'ordine è completo: niente pulsanti.
 - **In orizzontale** la macchina occupa il centro a tutta altezza, il cliente sta a sinistra e il pollice lavora a destra; della bottega resta una striscia.
-- **Tastiera**: frecce sinistra e destra tagliano, Spazio anche.
-- **Prima partita**: lezione di circa 30 secondi con tre cose: quattro veli, una fetta grossa, uno spago.
+- **Tastiera**: frecce sinistra e destra tagliano, Spazio anche; la tolleranza ai bordi della fascia è un po' minore che col dito, perché un tasto non sbaglia mai il gesto.
+- **Prima partita**: lezione di circa 30 secondi con tre cose: quattro veli, una bistecca, due spaghi.
 
 ### Le regole che contano
 Il salame scende di 9,5 unità al secondo all'inizio del turno e di 12,5 alla fine, a Normale; la crescita è regolare, cliente dopo cliente. Un'unità vale circa 5 punti di schermo, quindi la fascia più stretta è alta una ventina di punti.
@@ -44,34 +46,34 @@ Il salame scende di 9,5 unità al secondo all'inizio del turno e di 12,5 alla fi
 - **Bistecca**: da 17 a 22,5, circa due secondi.
 - A 28 unità il pezzo si stacca da solo e fa tonfo: è una fetta sbagliata. Stare fermi quindi non conviene.
 - **Fetta sbagliata**: se è troppo sottile la prende il ventilatore e finisce in faccia al cliente; se è troppo grossa sfonda la carta e la mangia Etto. La scena dice da che parte si è sbagliato. L'ordine non avanza e la stessa sagoma resta da fare.
-- **Spago**: dal quarto cliente, nel salame si vede scendere un giro di spago con largo anticipo. Quando sta per entrare nella fetta, la fascia dell'ordine diventa **a righe** e chiede due tagli fuori ordine: il **pareggio**, appena prima che lo spago arrivi alla lama, e lo **scarto**, appena dopo che è passato. Se lo spago è già vicinissimo alla lama il pareggio si salta. Un pareggio tagliato in anticipo non è un errore: la fascia a righe ricompare e si rifà. Lo scarto va al cane e vale un premio. Uno spago preso nel pezzo sbagliato, o uno scarto fuori fascia, è una fetta sbagliata. Poi torna la sagoma che c'era.
+- **Spago**: dal quarto cliente, nel salame si vede scendere un giro di spago con largo anticipo. Quando finirebbe dentro la fetta chiesta, la fascia diventa **a righe** e la regola è una sola: **taglia appena lo spago è passato**. Lo scarto va al cane e vale un premio, poi torna la sagoma che c'era. Tagliare prima che passi è un ritaglio: non è uno sbaglio e non vale niente, e lo spago resta lì, più vicino. Tagliare oltre la fascia a righe è una fetta sbagliata.
 
 Tre fette sbagliate nello stesso ordine e il cliente se ne va offeso: un **reclamo**. Al terzo reclamo Orsolina abbassa la saracinesca.
 
 ### Ciclo di una partita (circa due minuti)
-Un turno di **12 clienti**: sei fette ai primi tre, otto ai quattro dopo, nove agli ultimi cinque. Fra un cliente e l'altro passano 1,2 secondi: il salume nuovo entra già in discesa, e la sua prima fascia è già disegnata. Non c'è un tempo che scade, perché il ritmo lo dà il salame: un turno completo dura circa 130 secondi a Normale e 150 a Facile.
+Un turno di **12 clienti**: sei fette ai primi tre, otto ai quattro dopo, nove agli ultimi cinque. Fra un cliente e l'altro passano 1,2 secondi: il salume nuovo entra già in discesa, e la sua prima fascia è già disegnata. Non c'è un tempo che scade, perché il ritmo lo dà il salame: un turno completo dura circa 120-130 secondi a Normale, 145-155 a Facile e 85-90 a Difficile.
 
-Otto clienti possibili, ognuno con un disegno di fette da riconoscere: la **contessa** (tutti veli), il **muratore** (giuste e bistecche), le **gemelle** (velo e bistecca alternati), il **bambino** (sempre più grandi, poi daccapo), il **farmacista** (tutte giuste), la **nonna** (tre uguali e una diversa), il **turista** (mescolato), il **vigile** (coppie). Quattro salumi cambiano passo in modo visibile: salame normale, mortadella larga e lenta (−12%), speck piccolo e svelto (+12%), coppa normale ma con due spaghi. Clienti, disegni e salumi si mescolano a ogni partita.
+Otto clienti possibili, ognuno con un disegno di fette da riconoscere: la **contessa** (tutti veli), il **muratore** (giuste e bistecche), le **gemelle** (velo e bistecca alternati), il **bambino** (sempre più grandi, poi daccapo), il **farmacista** (tutte giuste), la **nonna** (tre uguali e una diversa), il **turista** (mescolato), il **vigile** (coppie). Quattro salumi cambiano passo in modo visibile: salame normale, mortadella larga e lenta (−12%), speck piccolo e svelto (+12%), coppa normale ma che può avere due spaghi. Clienti, disegni e salumi si mescolano a ogni partita.
 
 ### Punteggio
 - Fetta buona: 20 punti. Nel terzo centrale della fascia: 35.
-- **Ventaglio**: ogni quattro fette buone di fila si aprono a ventaglio sulla carta: +60, poi 20 in più per volta fino a 120. Una fetta sbagliata lo azzera; il cambio di cliente e gli spaghi no.
-- Spago isolato: +40.
-- Cliente servito: 100. Senza una fetta sbagliata: altri 100.
-- In una simulazione veloce delle regole, spaghi compresi, a Normale un giocatore scarso fa circa 5.200 punti, uno medio 7.500 e uno bravo 8.500. Trofei di partenza: 3.500, 6.500 e 8.000, da ricontrollare con il bot del gioco vero.
+- **Ventaglio**: ogni quattro fette buone di fila si aprono a ventaglio sulla carta: +60, poi 20 in più per volta fino a 120. Una fetta sbagliata lo azzera, e anche la pausa a metà di una fetta; il cambio di cliente e gli spaghi no.
+- Spago tolto: +60.
+- Cliente servito: 100. Senza una fetta sbagliata: altri 100. Se era pignolo (solo a Difficile): altri 100.
+- Con il bot del gioco vero, a Normale un giocatore scarso fa circa 5.800 punti, uno medio 7.300 e uno bravo 8.000. Trofei: 4.000, 6.500 e 7.500.
 - Record in `finefetta-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: discesa da 8 a 9,5 unità al secondo, fasce più larghe del 25%, quattro sbagli per ordine e quattro reclami, spaghi solo dall'ottavo cliente.
-- **Normale**: i valori scritti sopra. Nella simulazione il giocatore scarso finisce il turno poco più di una volta su due.
-- **Difficile**: discesa da 11 a 14, fasce più strette del 22%, spaghi dal secondo cliente. Chi è alle prime armi serve circa tre clienti prima dei tre reclami, un giocatore medio finisce nove volte su dieci.
+- **Facile**: discesa da 8 a 9,5 unità al secondo, fasce più larghe del 15%, quattro sbagli per ordine e quattro reclami, spaghi dal sesto cliente.
+- **Normale**: i valori scritti sopra. Chi è alle prime armi finisce il turno più di otto volte su dieci.
+- **Difficile**: discesa da 10,5 a 15,5, fasce più strette del 22%, spaghi dal secondo cliente. Si adatta a chi gioca: ogni cliente servito senza sbagli rende il salame più svelto (fino a 19) e la fascia un po' più stretta, e arrivano i **clienti pignoli**, che sopportano due sbagli invece di tre e valgono 100 punti in più; ogni reclamo fa rallentare. Così chi è alle prime armi serve circa sette clienti e finisce il turno una volta su sette, un giocatore medio una volta su due, uno bravo quasi nove volte su dieci.
 
-Nella stessa simulazione le strategie pigre non rendono: chi scorre a raffica, a ritmo fisso, a caso o sta fermo serve in media meno di un cliente a tutte le difficoltà.
+Le strategie pigre non rendono: chi scorre a raffica, a ritmo fisso, a caso o sta fermo serve in media meno di un cliente a tutte le difficoltà.
 
 ### Progressione e imprese
-I clienti serviti in totale aprono quattro posti: Salumeria Orsolina, Mercato coperto (20 clienti), Sagra del salame (60), Vagone ristorante (120, dove il vagone dondola attorno ma macchina e fascia restano ferme). I punti sono uguali in tutti. C'è il turno del giorno, uguale per tutti. Si sbloccano quattro volani estetici: smalto rosso, ottone, margherita, pizza.
+I clienti serviti in totale aprono quattro posti: Salumeria Orsolina, Mercato coperto (20 clienti), Sagra del salame (55), Vagone ristorante (110, dove il vagone dondola attorno ma macchina e fascia restano ferme). I punti sono uguali in tutti. C'è il turno del giorno, uguale per tutti. Si sbloccano quattro volani estetici: smalto rosso, ottone (10 clienti), margherita (35), pizza (80).
 
-Imprese: «Ci si legge il giornale» (dodici veli di fila nel terzo centrale, anche con altre fette in mezzo), «Niente per Etto» (un turno intero senza una fetta sbagliata; pareggi e scarti di spago non contano), «Di spago buono» (cinque spaghi isolati nella stessa partita).
+Imprese: «Ci si legge il giornale» (dodici veli di fila nel terzo centrale, anche con altre fette in mezzo), «Niente per Etto» (un turno intero senza una fetta troppo grossa), «Di spago buono» (sei spaghi di fila tolti al primo colpo).
 
 ### Perché diverte
 Il va e vieni prende il pollice in due secondi, e ogni passata lascia qualcosa: una fetta che si arriccia, vola, si posa. La sorpresa viene dopo: la parte difficile non è correre, è **aspettare**. Dopo sei veli la mano vuole andare, e proprio lì il muratore chiede una bistecca. Gli sbagli sono sempre più buffi dei successi, ma il ventaglio che si apre fa venire voglia di non sbagliare. A volume spento bastano il bordo del salame e la fascia.

@@ -4,7 +4,7 @@ Le idee proposte e non ancora fatte. Quando un gioco nasce, si sposta nell'elenc
 
 Le idee per far crescere un gioco già fatto hanno un file a parte: [Approdo su Vesper](IDEE-APPRODO-SU-VESPER.md).
 
-Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modelli 3D fatti in Blender: *Sottile, per Favore!*, *La Coperta è Corta* e *Incarta e Rotola*. Sono in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md), insieme alle ventidue già diventate giochi.
+Per la scheda Telefonino restano due idee nuove, con schede di progetto e modelli 3D fatti in Blender: *La Coperta è Corta* e *Incarta e Rotola*. Sono in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md), insieme alle ventitré già diventate giochi.
 
 ## Idee per le categorie che hanno pochi giochi
 
@@ -187,6 +187,7 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - *Doccia Scozzese* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Tieni l'Ombrello!* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Balla sul Tronco* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
+- *Sottile, per Favore!* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Cruciverba* (Parole, parole crociate con 30 schemi)
 - *Lettere dal Faro* (Storie, racconto per lettere con sette finali)
 - *L'Apicoltore* (Idle e gestione, un anno di arnie, fiori e miele)
