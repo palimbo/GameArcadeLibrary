@@ -258,6 +258,16 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Cerca cinque giochi con parole tue, anche scritte male: che cosa non trova?
 - [ ] Le copertine arrivano abbastanza in fretta mentre scorri, anche senza Wi-Fi?
 - [ ] L'artefatto si apre da fuori (un'altra persona, con un link)?
+- [ ] «Opzioni › Volume»: sul telefono, «Basso» e «Medio» sono livelli utili o troppo vicini? In «Silenzio» tace davvero tutto, anche la voce che legge?
+- [ ] «Meno movimento»: in quale gioco qualcosa si muove o lampeggia ancora troppo?
+- [ ] «Com'era?»: dopo una partita la domanda dà fastidio o fa piacere? Un minuto di gioco è la soglia giusta?
+- [ ] «Opzioni › I tuoi giudizi › Copia come testo»: nell'artefatto, sul telefono, il testo si copia davvero?
+- [ ] «Filtri › 3 minuti»: prendi cinque giochi a caso e guarda l'orologio. Finiscono davvero in due o tre minuti?
+- [ ] «Filtri › Con una mano»: sul telefono, in verticale, cinque giochi a caso si giocano solo col pollice?
+- [ ] «Filtri › 8-10 anni»: c'è qualche gioco che a un bambino di quell'età non daresti?
+- [ ] «Chi gioca?»: aggiungi due persone vere, giocate a turno e guardate se ognuno ritrova i suoi record e la sua partita a metà.
+- [ ] La porta dei piccoli: un bambino di 2-4 anni riesce a scegliere da solo? E riesce a uscirne per sbaglio?
+- [ ] Un secondo e mezzo per «Per i grandi: tieni premuto» è giusto?
 - [ ] «Opzioni › Copia dei progressi» → «Scarica il file» nell'artefatto, sul computer e sul telefono: il file si salva davvero?
 - [ ] Riprendi quel file su un altro dispositivo: tornano record, stelle e la partita dell'Isola dei Gatti?
 - [ ] «Copia come testo» sul telefono, e poi incolla nel riquadro.
@@ -1522,6 +1532,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il gioco resta fluido anche su un telefono non recente? (provato solo in un browser rallentato)
 - [ ] I quattro colpi si distinguono anche solo a orecchio? Le parole suonano come piccole melodie? L'audio e la vibrazione nessuno li ha ancora sentiti
 - [ ] L'alba, quando si esce insieme, commuove un po'?
+
+## Gioco nuovo: Che Faccia Fai?
+
+- [ ] Un bambino di 2-3 anni capisce da solo che la faccia si tira, o tocca soltanto?
+- [ ] La giornata dura abbastanza (2-5 minuti), o finisce troppo presto?
+- [ ] I versi degli amici si sentono bene e si distinguono, senza stancare i grandi?
+- [ ] Su un telefono piccolo si prendono bene naso e bocca?
+- [ ] A Difficile si distinguono la faccia furba, quella gelosa e quella delusa?
 
 ## Ancora da decidere
 

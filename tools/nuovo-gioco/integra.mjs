@@ -11,6 +11,12 @@ const sp = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 for (const k of ['id', 'title', 'genre', 'cat', 'hue', 'key', 'desc', 'chips', 'trophies', 'tnote', 'feats', 'readme'])
   if (sp[k] === undefined) { console.error(`scheda: manca "${k}"`); process.exit(1); }
 if (!fs.existsSync(`games/${sp.id}/index.html`)) { console.error(`games/${sp.id}/index.html non c'è`); process.exit(1); }
+// the labels of the filters in the hall (VITA in index.html): see tools/README.md
+const v = sp.vita || {}, bimbi = sp.cat.includes('bambini');
+if (![3, 10, 30].includes(v.min) || ![2, 8, 11].includes(v.eta) || typeof v.mano !== 'boolean' || typeof v.audio !== 'boolean' || (v.eta === 2) !== bimbi) {
+  console.error('scheda: "vita" dev\'essere come in scheda-esempio.json: min 3, 10 o 30; eta 2 (solo e sempre per i giochi «bambini»), 8 o 11; mano e audio true o false');
+  process.exit(1);
+}
 let html = read('index.html');
 if (readGames(html).some((g) => g.key === sp.key)) { console.error(`la chiave ${sp.key} è già usata da un altro gioco`); process.exit(1); }
 if (readGames(html).some((g) => g.id === sp.id)) { console.error(`${sp.id} è già nella Sala Giochi`); process.exit(1); }
@@ -24,7 +30,7 @@ const isPhone = (x) => /phone: true/.test(html.slice(x.index, html.indexOf('\n  
 const all = [...html.matchAll(NEW)], m = all.filter((x) => !isPhone(x)), mp = all.filter(isPhone);
 if (m.length < 2) throw new Error('index.html: expected at least two games with the "Nuovo" badge');
 const entry = `    { id: ${s(sp.id)}, title: ${s(sp.title)}, genre: ${s(sp.genre)}, cat: ${s(sp.cat).replace(/,/g, ', ')}, hue: ${s(sp.hue)}, badge: "Nuovo", featured: true,\n` +
-  `      desc: ${s(sp.desc)},\n      chips: ${s(sp.chips).replace(/","/g, '", "')}, rec: { key: ${s(sp.key)}, kind: "score" }${sp.phone ? ', phone: true' : ''} },\n`;
+  `      desc: ${s(sp.desc)},\n      chips: ${s(sp.chips).replace(/","/g, '", "')}, rec: { key: ${s(sp.key)}, kind: "score" }, vita: { min: ${v.min}, eta: ${v.eta}${v.mano ? ', mano: true' : ''}${v.audio ? ', audio: true' : ''} }${sp.phone ? ', phone: true' : ''} },\n`;
 // each shelf (arcade and Telefonino) keeps "Nuovo" on its own two newest games
 const old = sp.phone ? mp[1] : m[1];
 const lineStart = html.indexOf('  const GAMES = [\n') + '  const GAMES = [\n'.length;

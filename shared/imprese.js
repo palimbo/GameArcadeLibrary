@@ -14,6 +14,11 @@
       { id: "mai-detto-prima", name: "Mai detto prima", desc: "otto parole capite al volo nella stessa notte: riesce meglio a Normale e a Difficile" },
       { id: "parole-al-vento", name: "Parole al vento", desc: "cinque messaggi di fila capiti fra voi due e non dal serpente" },
     ],
+    "facciafai-best-": [   // che-faccia-fai
+      { id: "etciu", name: "Etciù!", desc: "strofina il naso del faccione finché non starnutisce" },
+      { id: "maivista", name: "Faccia mai vista", desc: "inventa una smorfia che non ha ancora un nome" },
+      { id: "ottofacce", name: "Otto facce", desc: "nel gioco libero fai scoprire all'amico otto facce diverse" },
+    ],
     "ruotebuf-best-": [   // ruote-buffe
       { id: "olio", name: "Liscio come l'olio", desc: "nel gioco libero trova la strada dove due ruote quadrate non sobbalzano" },
       { id: "inventore", name: "Ruota mai vista", desc: "viaggia con due ruote diverse disegnate da te" },

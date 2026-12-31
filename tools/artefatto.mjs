@@ -76,14 +76,18 @@ function confronta(la) {
   if (!pubblica.length && !togli.length) console.log("l'artefatto è già aggiornato");
   // the server puts its own header around the page, so its hash never matches
   else if (!togli.length && pubblica.every((f) => f.as === 'index.html')) console.log("resta solo index.html, che risulta sempre diverso perché il server gli aggiunge un'intestazione: se l'hai appena ripubblicato, l'artefatto è già aggiornato");
-  // one call takes at most 256 paths, files and removals together. Each group goes with the games it replaces, after the page
+  // one call takes at most 256 paths, files and removals together, and 64 MB. Each group goes with the games it replaces, after the page
   // (which falls back to the single file), so that the hall works after every call and no version exceeds the limit
   const passi = [], peso = (p) => p.files.length + p.remove.length;
   const primi = pubblica.filter((f) => !f.as.startsWith('giochi/'));
-  while (primi.length) passi.push({ files: primi.splice(0, 200), remove: [] });
+  const byte = (l) => l.reduce((n, f) => n + fs.statSync(f.path).size, 0), PIENO = 50e6;
+  while (primi.length) {
+    let n = 1; while (n < Math.min(200, primi.length) && byte(primi.slice(0, n + 1)) <= PIENO) n++;
+    passi.push({ files: primi.splice(0, n), remove: [] });
+  }
   const metti = (files, remove) => {
     let p = passi.at(-1);
-    if (!p || peso(p) + files.length + remove.length > 256) passi.push(p = { files: [], remove: [] });
+    if (!p || peso(p) + files.length + remove.length > 256 || byte([...p.files, ...files]) > PIENO) passi.push(p = { files: [], remove: [] });
     p.files.push(...files); p.remove.push(...remove);
   };
   const resto = new Set(togli);

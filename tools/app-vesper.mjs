@@ -25,7 +25,8 @@ const hash = sourceHash(src);
 let s = src;
 const swap = (a, b) => { if (!s.includes(a)) throw new Error('not found in the game: ' + a.slice(0, 60)); s = s.replace(a, b); };
 swap('<a id="homeLink" href="../../index.html">← Sala Giochi</a>\n', '');
-swap('<script src="../../shared/iniziali.js" data-record="vesp-best-" data-kind="score"></script>\n', '');
+swap('<script src="../../shared/preferenze.js"></script>\n', '');
+swap('<script src="../../shared/iniziali.js" data-record="vesp-best-" data-kind="score"></script>\n', '<script>/* finché il gioco è aperto la Sala Giochi non cambia persona (vedi shared/iniziali.js) */try { navigator.locks.request("sala-gioco", { mode: "shared" }, () => new Promise(() => {})).catch(() => {}); } catch { /* ignore */ }</script>\n');
 swap('<title>Approdo su Vesper</title>', `<title>Approdo su Vesper</title>
 <!-- generato da tools/app-vesper.mjs da games/approdo-su-vesper/index.html (${hash}): non modificare a mano -->
 <meta name="description" content="${DESCRIPTION}">
@@ -138,7 +139,7 @@ write('privacy.html', `<!DOCTYPE html>
 const files = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', ...ICONS];
 write('sw.js', `// Service worker of Approdo su Vesper (generato da tools/app-vesper.mjs): the game works offline.
 // A new version of the game changes the cache name, so the old files are thrown away.
-const CACHE = "approdo-su-vesper-${hash}";
+const CACHE = "approdo-su-vesper-${sourceHash(s)}";
 const FILES = ${JSON.stringify(files)};
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

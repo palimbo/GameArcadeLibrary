@@ -98,7 +98,9 @@
   #ai-toast.imp { background: #7ad8ff; color: #021a2a; }
   #ai-toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 101; transform: translate(-50%, -140%); transition: transform .35s ease;
     font: 800 14px system-ui, sans-serif; color: #1a1400; background: #ffd34d; padding: 9px 16px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.45); pointer-events: none; white-space: nowrap; }
-  #ai-toast.on { transform: translate(-50%, 0); }`;
+  #ai-toast.on { transform: translate(-50%, 0); }
+  .sala-calma #ai-modal h3, .sala-calma #ai-modal .slot.on .letter span, .sala-calma #overlay .blink { animation: none; }
+  .sala-calma #ai-toast { transition: none; }`;
   function injectCss() {
     if (document.getElementById("ai-css")) return;
     const st = document.createElement("style"); st.id = "ai-css"; st.textContent = css;
@@ -399,7 +401,7 @@
     if (!resume || ov.querySelector("[data-quit]")) return;
     const box = document.createElement("div");
     box.className = "ai-quit";
-    box.innerHTML = `<button type="button" data-quit>TERMINA PARTITA</button><button type="button" data-leave>ESCI ALLA SALA GIOCHI</button>`;
+    box.innerHTML = `<button type="button" data-quit>TERMINA PARTITA</button><button type="button" data-leave>ESCI ALLA SALA GIOCHI</button>${window.SalaPreferenze ? `<button type="button" data-sala-volume>${volumeHTML()}</button>` : ""}`;
     resume.insertAdjacentElement("afterend", box);
     if (sticks().length) {
       const pad = document.createElement("div");
@@ -407,6 +409,9 @@
       box.insertAdjacentElement("afterend", pad);
     }
   }
+  // the volume of every game (shared/preferenze.js): each tap goes to the next level
+  function volumeHTML() { const [v, nome, segno] = window.SalaPreferenze.livello(); return `${segno} ${v ? "VOLUME " : ""}${nome.toUpperCase()}`; }
+  window.addEventListener("sala:preferenze", () => document.querySelectorAll("[data-sala-volume]").forEach((b) => { b.innerHTML = volumeHTML(); }));
   function endGame() { window.dispatchEvent(new CustomEvent("sala:termina")); }
   function goHome() {
     const a = document.getElementById("homeLink");
@@ -434,10 +439,17 @@
       document.querySelectorAll(".ai-pad").forEach((n) => { n.innerHTML = padHTML(); });
       return;
     }
+    if (e.target.closest("[data-sala-volume]")) {
+      e.stopPropagation(); e.preventDefault();
+      const P = window.SalaPreferenze, L = P.LIVELLI; P.metti(L[(L.indexOf(P.livello()) + 1) % L.length][0]);
+      return;
+    }
     if (e.target.closest("[data-quit]")) { e.stopPropagation(); e.preventDefault(); endGame(); }
     else if (e.target.closest("[data-leave]")) { e.stopPropagation(); e.preventDefault(); leave(); }
     else if (!goingHome && e.target.closest("#homeLink") && paused()) { e.stopImmediatePropagation(); e.preventDefault(); leave(); }
   }, true);
+  // while a game is open the hall must not change who is playing (its keys would go to the wrong person)
+  try { navigator.locks.request("sala-gioco", { mode: "shared" }, () => new Promise(() => {})).catch(() => {}); } catch { /* ignore */ }
   // the hall may change the setting in another tab
   window.addEventListener("storage", (e) => { if (e.key === PAD_KEY) applyPad(); });
   function start() {

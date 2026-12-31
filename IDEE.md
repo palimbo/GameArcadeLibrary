@@ -9,7 +9,6 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 ## Idee per le categorie che hanno pochi giochi
 
 ### 🧸 Bambini piccoli (senza lettere)
-- **Che Faccia Fai?**: un faccione da pasticciare col dito: sopracciglia, bocca, guance. Un amico allo specchio fa la stessa faccia, e insieme si scopre se è contenta, arrabbiata o assonnata.
 - **Il Ponte degli Amici**: un ruscello e tavole di lunghezze diverse. Si trova quella che arriva di là e passano tutti, dalla formica all'orso; se è corta fa da scivolo, e splash.
 - **Piove, Si Esce!**: fuori dalla finestra c'è il sole, la pioggia o la neve. Si veste un pinguino freddoloso, e se esce in costume nella neve torna dentro ridendo a cambiarsi.
 - **Il Pentolone**: si versa, si mescola e si assaggia una zuppa di fantasia. Colore, bolle e profumo cambiano con quello che ci si mette, e ogni ospite reagisce a modo suo.
@@ -198,15 +197,11 @@ Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e mo
 
 ## Idee per migliorare la sala
 
-Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilità; i numeri sono di fine dicembre 2026, con 519 giochi. Già fatte: un solo scaffale con la ricerca in tutta la sala, l'ingresso a strisce con i cabinati in piccolo, le copertine scaricate solo quando servono.
+Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilità; i numeri sono di fine dicembre 2026, con 519 giochi. Già fatte: un solo scaffale con la ricerca in tutta la sala, l'ingresso a strisce con i cabinati in piccolo, le copertine scaricate solo quando servono, i profili di «Chi gioca?» con la porta dei bambini piccoli, i filtri per tempo, età, audio e una mano, i giudizi di «Com'era?», volume e «Meno movimento» uguali per tutti i giochi.
 
-1. **Chi gioca?**: un profilo per ogni persona di casa, con record, trofei e preferiti separati, e una porta per i bambini piccoli che mostra solo i loro giochi e non si lascia chiudere per sbaglio.
-2. **Filtri per la vita vera**: quanto tempo ho, che età ha chi gioca, si può giocare senza audio, basta una mano. Servono poche etichette in più nella scheda di ogni gioco.
-3. **Com'era?**: dopo una partita, un pollice e una riga facoltativa di commento, salvati sul dispositivo e da copiare come testo. Le prove a mano in attesa sono più di mille: così si raccolgono giocando.
-4. **Suono e movimento, una volta per tutte**: silenzio, volume e «meno movimento» scelti in sala e rispettati da tutti i giochi. Oggi ogni gioco fa da sé, e solo 78 leggono la preferenza del dispositivo sul movimento.
-5. **Il controller**: nessun gioco lo legge. Si può provare a tradurre una volta sola i suoi tasti in quelli della tastiera, in `shared/iniziali.js`, e poi controllare gioco per gioco dove funziona.
-6. **La sala come app, anche senza rete**: per ora si installano solo L'Isola dei Gatti e Approdo su Vesper. La sala intera sul telefono, con i giochi preferiti tenuti da parte per il treno. Serve un indirizzo web normale: nell'artefatto non si può.
-7. **Trofei che invitano a tornare**: una bacheca con «ti manca poco», l'album delle imprese e una sfida della settimana su un genere. Le imprese mancano ancora in 157 giochi.
+1. **Il controller**: nessun gioco lo legge. Si può provare a tradurre una volta sola i suoi tasti in quelli della tastiera, in `shared/iniziali.js`, e poi controllare gioco per gioco dove funziona.
+2. **La sala come app, anche senza rete**: per ora si installano solo L'Isola dei Gatti e Approdo su Vesper. La sala intera sul telefono, con i giochi preferiti tenuti da parte per il treno. Serve un indirizzo web normale: nell'artefatto non si può.
+3. **Trofei che invitano a tornare**: una bacheca con «ti manca poco», l'album delle imprese e una sfida della settimana su un genere. Le imprese mancano ancora in 157 giochi.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
@@ -332,3 +327,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *La Banda dei Barattoli* (Bambini e Ritmo, dai 2 ai 6 anni: si suonano 33 cose di casa battendo, strofinando, scuotendo, pizzicando e soffiando, e l'orsetto Gnocco rifà lo stesso ritmo in 16 modi buffi; concerto finale con i ritmi del bambino, gioco libero con le canzoni da tenere)
 - *L'Interprete* (Racconti e Parole, due villaggi con due lingue inventate e un ponte caduto: ogni frase arriva a pezzi, e si sceglie se dirli com'è, smussarli, spiegarli o tacerli; un anno di storia con 12 finali e l'ultima pagina in due colonne, più il giorno di mercato con record e 28 prove di scuola)
 - *Ruote Buffe* (Bambini e Crea, dai 2 ai 6 anni: a un autobus senza ruote si montano ciambelle, stelle, ciabatte o scarabocchi disegnati col dito, e ognuna rotola davvero secondo la sua forma; diciotto passeggeri rimbalzano a modo loro, e su una strada le ruote quadrate vanno lisce)
+- *Che Faccia Fai?* (Bambini piccoli e Impara giocando, un faccione di pasta da tirare col dito: un amico allo specchio copia la smorfia e scopre che faccia è)

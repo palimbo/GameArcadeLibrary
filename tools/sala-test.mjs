@@ -1,4 +1,4 @@
-// Browser checks of the hall page: favourites, latest games, challenge of the day, copy of the progress.
+// Browser checks of the hall page: search, favourites, latest games, challenge of the day, copy of the progress, people, thumbs and notes, volume and movement.
 // Usage: node tools/sala-test.mjs   (screenshots in .prove/)
 import fs from 'fs';
 import http from 'http';
@@ -23,6 +23,7 @@ const errors = [];
 async function hall(opts = {}) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, ...opts });
   await c.route(/fonts\./, (r) => r.abort());
+  c.setDefaultTimeout(10000);
   const p = await c.newPage();
   p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(URL_);
@@ -39,6 +40,233 @@ const cerca = async (p, q) => { await p.fill('#search', q); return nomi(p); };
 const apriCopia = async (p) => { await p.click('#apriOpzioni'); await p.click('#apriCopia'); };
 fs.mkdirSync(at('.prove'), { recursive: true });
 
+// who is playing: each person has their own progress, and the games know nothing about it
+async function provePersone() {
+  const u = await hall();
+  const tutto = (q) => q.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+  const chi = (q) => q.locator('#apriChi').innerText();
+  const siede = async (q, nome) => { await q.click('#apriChi'); await q.locator('[data-persona]', { hasText: nome }).click(); await q.waitForSelector('#persone', { state: 'hidden' }); };
+  const aggiungi = async (q, nome, piccolo) => { await q.click('#nuovaPersona'); await q.fill('#personaNome', nome); if (piccolo) await q.check('#personaPiccolo'); await q.click('#personaForm [type=submit]'); };
+  await set(u, { 'altrosito': 'x', 'altro-sito': 'y', 'serpente-best-facile': '300', 'serpente-best-facile-nome': 'PAP', 'scacchi-prova': 'di papà', 'sala-preferiti': '["dama"]', 'sala-comandi': 'frecce', 'sala-volume': '0.5', 'sala-genere': 'sport' });
+  await u.reload();
+  ok(await get(u, 'sala-chi') === null && (await chi(u)).includes('Chi gioca?'), 'senza persone non cambia niente');
+  await u.click('#apriChi');
+  await u.click('[data-modifica]'); await u.fill('#personaNome', 'Papà'); await u.click('#personaForm [type=submit]');
+  await aggiungi(u, 'Anna'); await aggiungi(u, 'Ugo', true);
+  await u.click('#nuovaPersona'); await u.fill('#personaNome', 'ANNA'); await u.click('#personaForm [type=submit]');
+  ok((await u.locator('#personeEsito').innerText()).includes('c\'è già'), 'due persone non possono avere lo stesso nome');
+  await u.click('#personaAnnulla');
+  await u.screenshot({ path: at('.prove', 'sala-persone.png') });
+  await u.click('#chiudiPersone');
+  ok((await chi(u)).includes('Papà') && await get(u, 'serpente-best-facile') === '300', 'i progressi di prima restano a chi c\'era');
+  await siede(u, 'Anna');
+  ok((await chi(u)).includes('Anna') && await get(u, 'serpente-best-facile') === null && await get(u, 'scacchi-prova') === null && await u.locator('#stelle').isHidden() && await quanti(u) === TOTALE, 'chi arriva comincia da capo, nella sala intera');
+  ok(await get(u, 'sala-comandi') === 'frecce' && await get(u, 'sala-volume') === '0.5' && await get(u, 'sala-giochi-iniziali') === 'ANN', 'si tiene i comandi e il volume di casa e ha le sue iniziali');
+  await set(u, { 'serpente-best-facile': '50', 'scacchi-prova': 'di Anna' });
+  await siede(u, 'Papà');
+  ok(await get(u, 'serpente-best-facile') === '300' && await get(u, 'serpente-best-facile-nome') === 'PAP' && await get(u, 'scacchi-prova') === 'di papà' && await u.locator('#cats [data-cat="sport"]').getAttribute('aria-pressed') === 'true', 'tornando si ritrova tutto, anche il genere scelto');
+  await u.click('#cats [data-cat=""]');
+  ok(await get(u, 'altrosito') === 'x' && await get(u, 'altro-sito') === 'y' && await u.evaluate(() => !Object.keys(localStorage).some((k) => k.includes('altro') && k.startsWith('chi:'))), 'la memoria di altri siti non si tocca');
+  // a game open in another tab
+  const giocoFuori = await u.context().newPage(); await giocoFuori.goto(URL_.replace('index.html', 'games/dama/index.html')); await giocoFuori.waitForTimeout(400);
+  await u.click('#apriChi'); await u.locator('[data-persona]', { hasText: 'Anna' }).click(); await u.waitForTimeout(1300);
+  ok((await u.locator('#personeEsito').innerText()).includes('altra scheda') && await get(u, 'serpente-best-facile') === '300', 'con un gioco aperto in un\'altra scheda non si cambia persona');
+  await giocoFuori.close(); await u.waitForTimeout(200); await u.click('#chiudiPersone');
+  // right after a game closed in the hall, and a hall open in another tab
+  const u2 = await u.context().newPage(); u2.on('pageerror', (e) => errors.push(e.message)); await u2.goto(URL_); await u.bringToFront();
+  await u.click('#novita .mini'); await u.click('#dettagli .play'); await u.waitForSelector('.game-frame'); await u.waitForTimeout(500);
+  await u.evaluate(() => postMessage('sala-giochi:chiudi', '*')); await u.waitForSelector('.game-frame', { state: 'detached' });
+  await siede(u, 'Anna'); await u2.waitForTimeout(300);
+  ok((await chi(u2)).includes('Anna'), 'chiuso il gioco si cambia, e l\'altra scheda della sala segue');
+  await u2.close();
+  // a move cut short, at every point, is finished at the next opening; a move without room goes back
+  const interrotti = await u.evaluate(() => { const c = JSON.parse(localStorage.getItem('sala-chi')); return { P: c.persone.find((x) => x.nome === 'Papà').id, A: c.attivo, prima: Object.entries(localStorage) }; });
+  const guasti = [];
+  for (const n of [1, 2, 3, 5, 8, 9, 11, 13, 15, 17, 19]) for (const come of ['taglio', 'spazio']) {
+    await u.evaluate((prima) => { localStorage.clear(); for (const [k, v] of prima) localStorage.setItem(k, v); }, interrotti.prima);
+    await u.reload(); const era = await tutto(u);
+    await u.click('#apriChi');
+    await u.evaluate(({ n, come }) => {
+      // "taglio": from the n-th write on, nothing is written any more (the page was closed); "spazio": the n-th copy fails, as when the room is over
+      const set = Storage.prototype.setItem, rem = Storage.prototype.removeItem; let i = 0;
+      Storage.prototype.setItem = function (k, v) { i++; if (come === 'taglio' ? i > n : i === n) { if (come === 'taglio') return; throw new DOMException('pieno', 'QuotaExceededError'); } set.call(this, k, v); };
+      Storage.prototype.removeItem = function (k) { if (come === 'taglio' && i > n) return; rem.call(this, k); };
+    }, { n, come });
+    await u.locator('[data-persona]', { hasText: 'Papà' }).click(); await u.waitForTimeout(60);
+    const subito = await tutto(u);
+    await u.reload();
+    const c = JSON.parse(await get(u, 'sala-chi')), papa = c.attivo === interrotti.P, v = await get(u, 'scacchi-prova'), r = await get(u, 'serpente-best-facile');
+    const altra = await get(u, `chi:${papa ? interrotti.A : interrotti.P}:scacchi-prova`);
+    const bene = !c.passo && v === (papa ? 'di papà' : 'di Anna') && r === (papa ? '300' : '50') && altra === (papa ? 'di Anna' : 'di papà') && await u.evaluate((id) => !Object.keys(localStorage).some((k) => k.startsWith(`chi:${id}:`)), c.attivo);
+    if (!bene || (come === 'spazio' && !papa && subito !== era)) guasti.push(`${come} ${n}`);
+  }
+  ok(!guasti.length, `un cambio interrotto o senza spazio non perde e non mescola niente${guasti.length ? ': ' + guasti.join(', ') : ''}`);
+  await u.evaluate((prima) => { localStorage.clear(); for (const [k, v] of prima) localStorage.setItem(k, v); }, interrotti.prima); await u.reload();
+  // the copy has everybody
+  await apriCopia(u);
+  const [sc] = await Promise.all([u.waitForEvent('download'), u.click('#salvaFile')]);
+  const tuttaCasa = fs.readFileSync(await sc.path(), 'utf8');
+  const w = await hall();
+  await set(w, { 'serpente-best-facile': '10' }); await w.reload();
+  await apriCopia(w); await w.fill('#testoCopia', tuttaCasa); await w.click('#riprendiTesto');
+  ok((await w.locator('#esito').innerText()).includes('Papà, Ugo') && (await w.locator('#apriChi').innerText()).includes('Anna') && await get(w, 'serpente-best-facile') === '50', 'la copia porta tutte le persone su un altro dispositivo');
+  await w.click('#chiudiCopia'); await siede(w, 'Papà');
+  ok(await get(w, 'serpente-best-facile') === '300' && await get(w, 'scacchi-prova') === 'di papà' && await get(w, 'sala-preferiti') === '["dama"]', 'ognuna con le sue cose');
+  const casa1 = await tutto(w); await apriCopia(w); await w.fill('#testoCopia', tuttaCasa); await w.click('#riprendiTesto'); await w.click('#chiudiCopia');
+  ok(JSON.parse(await get(w, 'sala-chi')).persone.length === 3 && JSON.stringify(JSON.parse(await tutto(w)).filter(([k]) => !/sfida/.test(k))) === JSON.stringify(JSON.parse(casa1).filter(([k]) => !/sfida/.test(k))), 'riprenderla due volte non raddoppia nessuno');
+  await u.click('#chiudiCopia'); await siede(u, 'Papà');
+  await u.click('#apriChi'); await u.locator('li', { hasText: 'Anna' }).locator('[data-modifica]').click();
+  await u.click('#personaElimina'); ok(JSON.parse(await get(u, 'sala-chi')).persone.length === 3, 'per eliminare una persona serve la conferma');
+  await u.click('#personaElimina');
+  ok(await u.evaluate(() => JSON.parse(localStorage['sala-chi']).persone.length === 2 && !Object.values(localStorage).includes('di Anna') && localStorage['scacchi-prova'] === 'di papà'), 'eliminata una persona spariscono solo le sue cose');
+  await u.click('#chiudiPersone');
+  // the little ones' door
+  const nBimbi = GIOCHI.filter((g) => [].concat(g.cat).includes('bambini')).length;
+  for (const [q, tocco] of [[u, false], [await hall({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true }), true]]) {
+    const dove = tocco ? 'telefono' : 'computer';
+    if (tocco) { await q.tap('#apriChi'); await q.screenshot({ path: at('.prove', 'sala-persone-telefono.png') }); await aggiungi(q, 'Ugo', true); await q.click('#chiudiPersone'); }
+    await siede(q, 'Ugo');
+    await q.reload();
+    ok(await q.locator('#giochini button').count() === nBimbi && !(await q.locator('#search').isVisible()) && !(await q.locator('.elenco').isVisible()) && !(await q.locator('#apriOpzioni').isVisible()) && !(await q.locator('#ingresso').isVisible()), `${dove}: un bambino piccolo trova solo i suoi ${nBimbi} giochi, anche dopo il ricarico`);
+    await q.waitForTimeout(400); await q.screenshot({ path: at('.prove', `sala-porta-${dove}.png`) });
+    ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${dove}: la porta non scorre di lato`);
+    await q.locator('#giochini button').first().click(); await q.waitForSelector('.game-frame'); await q.waitForTimeout(400);
+    await q.evaluate(() => postMessage('sala-giochi:chiudi', '*')); await q.waitForSelector('.game-frame', { state: 'detached' });
+    ok(await q.locator('#porta').isVisible(), `${dove}: finito il gioco torna alla sua porta`);
+    await q.click('#grandi'); await q.waitForTimeout(1700);
+    ok(!(await q.locator('#persone').isVisible()), `${dove}: un tocco non basta per uscire`);
+    await q.locator('#grandi').scrollIntoViewIfNeeded(); const r = await q.locator('#grandi').boundingBox();
+    await q.mouse.move(r.x + 40, r.y + 20); await q.mouse.down(); await q.waitForTimeout(1700); await q.mouse.up();
+    ok(await q.locator('#persone').isVisible(), `${dove}: tenendo premuto si apre «Chi gioca?»`);
+    await q.locator('[data-persona]').first().click(); await q.waitForSelector('#persone', { state: 'hidden' });
+    ok(await q.locator('#search').isVisible() && !(await q.locator('#porta').isVisible()) && await q.locator('#ingresso').isVisible(), `${dove}: e la sala torna intera`);
+  }
+}
+// they run beside the others, in browsers of their own
+const persone = provePersone().catch((e) => { ok(false, `chi gioca: ${e.message.split('\n').slice(0, 3).join(' ')}`); });
+
+// ---------- "How was it?" ----------
+async function proveComera() {
+  const u = await hall({ permissions: ['clipboard-read', 'clipboard-write'] });
+  const gioco = async (q, id, secondi) => {
+    await q.fill('#search', id.replace(/-/g, ' ')); await q.locator(`.card[data-id="${id}"] .play`).click(); await q.waitForSelector('.game-frame'); await q.waitForTimeout(200);
+    await q.evaluate((s) => { const ora = Date.now; Date.now = () => ora() + s * 1000; postMessage('sala-giochi:chiudi', '*'); }, secondi);
+    await q.waitForSelector('.game-frame', { state: 'detached' });
+  };
+  const chiede = (q) => q.locator('#comera').isVisible(), voti = async (q) => JSON.parse(await get(q, 'sala-voti') || '{}');
+  await gioco(u, 'dama', 5);
+  ok(!(await chiede(u)), 'chiuso subito un gioco, non chiede niente');
+  await gioco(u, 'dama', 90);
+  ok(await chiede(u) && (await u.locator('#comera').innerText()).includes('Dama'), 'dopo un minuto di gioco chiede com\'era');
+  await u.click('#comera [data-pollice="1"]'); await u.fill('#comera input', 'Bella, ma <b>lenta</b> "a Facile"'); await u.press('#comera input', 'Enter');
+  ok(!(await chiede(u)) && (await voti(u)).dama.v === 1 && (await voti(u)).dama.t.includes('<b>lenta</b>'), 'pollice e nota si salvano');
+  ok((await u.locator('.card[data-id="dama"] .sotto').innerText()).includes('👍'), 'il pollice si vede sotto la copertina');
+  await gioco(u, 'dama', 90);
+  ok(!(await chiede(u)), 'dello stesso gioco non lo chiede due volte');
+  await gioco(u, 'scacchi', 90); await u.click('#comera [data-basta]'); await gioco(u, 'scacchi', 90);
+  ok(!(await chiede(u)), 'chi chiude senza rispondere non se lo sente richiedere');
+  await gioco(u, 'mancala', 90); await gioco(u, 'reversi', 5);
+  ok(!(await chiede(u)), 'aperto un altro gioco, la domanda di prima sparisce');
+  await gioco(u, 'tombola', 90); await u.fill('#comera input', 'lunga'); await u.reload();
+  ok((await voti(u)).tombola.t === 'lunga', 'una nota scritta e non salvata resta anche ricaricando la pagina');
+  await u.evaluate(() => { const v = JSON.parse(localStorage['sala-voti']); delete v.tombola; localStorage['sala-voti'] = JSON.stringify(v); });
+  // from the card of a game
+  await u.fill('#search', 'filetto'); await u.locator('.card[data-id="filetto"] .apri').click();
+  await u.click('#dettagli [data-pollice="-1"]'); await u.fill('#dettagli .voto input', 'troppo difficile'); await u.keyboard.press('Escape');
+  await u.waitForSelector('#dettagli', { state: 'hidden' }); await u.waitForTimeout(50);
+  ok((await voti(u)).filetto.v === -1 && (await voti(u)).filetto.t === 'troppo difficile', 'si giudica anche dalla scheda, e la nota resta anche chiudendo senza «Salva»');
+  await u.fill('#search', '');
+  await u.click('#apriOpzioni'); await u.click('#apriGiudizi');
+  ok(await u.locator('#listaGiudizi li').count() === 2 && (await u.locator('#listaGiudizi').innerText()).includes('<b>lenta</b>') && (await u.locator('#giudiziInfo').innerText()).includes('👍 1 · 👎 1'), 'l\'elenco ha solo i giochi giudicati');
+  await u.screenshot({ path: at('.prove', 'sala-giudizi.png') });
+  await u.click('#copiaGiudizi'); await u.waitForFunction(() => document.getElementById('esitoGiudizi').textContent);
+  const testo = await u.evaluate(() => navigator.clipboard.readText());
+  ok(/👎 Filetto: troppo difficile \(\d\d\/\d\d\/\d{4}, computer\)/.test(testo) && /👍 Dama: Bella/.test(testo) && !/Scacchi/.test(testo), 'il testo da incollare ha giochi, note e giorno');
+  await u.click('#listaGiudizi [data-apri="filetto"]'); await u.click('#dettagli [data-pollice="-1"]'); await u.fill('#dettagli .voto input', ''); await u.click('#dettagli .voto [type=submit]'); await u.click('#dettagli .chiudi');
+  ok(await u.locator('#listaGiudizi li').count() === 1, 'cambiata idea, l\'elenco segue');
+  await u.click('#chiudiGiudizi');
+  // switched off
+  await u.click('#apriOpzioni'); await u.uncheck('#chiedi'); await u.click('#chiudiOpzioni'); await gioco(u, 'domino', 90);
+  ok(!(await chiede(u)), 'spento nelle Opzioni, non chiede più');
+  await u.click('#apriOpzioni'); ok(!(await u.isChecked('#chiedi')), 'e l\'opzione resta spenta'); await u.check('#chiedi'); await u.click('#chiudiOpzioni');
+  // the copy: the latest judgement of each game stays
+  await apriCopia(u); await u.fill('#testoCopia', JSON.stringify({ app: 'sala-giochi', dati: { 'sala-voti': JSON.stringify({ dama: { v: -1, t: 'vecchio', g: '2020-01-01' }, reversi: { v: 1, t: 'nuovo', g: '2026-01-01' }, 'non-esiste': { v: 1 }, tombola: 7 }) } })); await u.click('#riprendiTesto'); await u.click('#chiudiCopia');
+  const dopo = await voti(u);
+  ok(dopo.dama.v === 1 && dopo.reversi.t === 'nuovo' && !dopo['non-esiste'] && !dopo.tombola, 'nella copia vince il giudizio più recente di ogni gioco');
+  // everybody has their own; nothing is asked to the little ones
+  const voltiPrima = await get(u, 'sala-voti');
+  await u.click('#apriChi'); await u.click('#nuovaPersona'); await u.fill('#personaNome', 'Ugo'); await u.check('#personaPiccolo'); await u.click('#personaForm [type=submit]');
+  await u.locator('[data-persona]', { hasText: 'Ugo' }).click(); await u.waitForSelector('#porta');
+  await u.locator('#giochini button').first().click(); await u.waitForSelector('.game-frame'); await u.waitForTimeout(200);
+  await u.evaluate(() => { const ora = Date.now; Date.now = () => ora() + 90000; postMessage('sala-giochi:chiudi', '*'); }); await u.waitForSelector('.game-frame', { state: 'detached' });
+  ok(!(await chiede(u)) && await get(u, 'sala-voti') === null && await u.evaluate((v) => Object.values(localStorage).includes(v), voltiPrima), 'ai bambini piccoli non chiede niente, e ognuno ha i suoi giudizi');
+  // on a phone
+  const t = await hall({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
+  await gioco(t, 'dama', 90); await t.waitForTimeout(200);
+  const r = await t.locator('#comera').boundingBox();
+  ok(r.x >= 0 && r.x + r.width <= 320 && r.y + r.height <= 640 && r.height < 260 && await t.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.activeElement.tagName !== 'INPUT'), 'sul telefono la domanda sta nello schermo e non apre la tastiera');
+  await t.screenshot({ path: at('.prove', 'sala-comera-telefono.png') });
+  await t.tap('#comera [data-pollice="1"]');
+  ok((await voti(t)).dama.tel === true, 'si segna se si è giocato sul telefono');
+}
+const comera = proveComera().catch((e) => { ok(false, `com'era: ${e.message.split('\n').slice(0, 3).join(' ')}`); });
+
+// ---------- Volume and movement, once for every game ----------
+async function proveSuono() {
+  const u = await hall(), opzioni = (q) => q.click('#apriOpzioni'), chiudi = (q) => q.click('#chiudiOpzioni');
+  const acceso = (q) => q.locator('#volume [aria-pressed="true"]').innerText();
+  // how loud a note sent to "destination" really is
+  const forte = (f) => f.evaluate(async () => {
+    const c = window.provaC || (window.provaC = new AudioContext()); await c.resume();
+    const a = c.createAnalyser(), o = c.createOscillator(), g = c.createGain(); a.fftSize = 2048; g.gain.value = 0.5;
+    c.destination.connect(a); o.connect(g).connect(c.destination); o.start(); await new Promise((ok) => setTimeout(ok, 250));
+    const d = new Float32Array(2048); a.getFloatTimeDomainData(d); o.stop(); c.destination.disconnect(a);
+    return Math.max(...d.map(Math.abs));
+  });
+  const vicino = (a, b) => Math.abs(a - b) < 0.02;
+  await opzioni(u);
+  ok(await acceso(u) === 'Pieno' && !(await u.isChecked('#calma')), 'il volume parte pieno e il movimento com\'è');
+  await u.click('#volume [data-volume="0.5"]');
+  ok(await get(u, 'sala-volume') === '0.5' && await acceso(u) === 'Medio' && vicino(await forte(u), 0.25), 'a metà volume i suoni sono davvero la metà');
+  await chiudi(u);
+  // inside a game: the choice made in the hall, and the button of the pause
+  const apri = async (q, id) => { await q.fill('#search', id.replace(/-/g, ' ')); await q.locator(`.card[data-id="${id}"] .play`).click(); await q.waitForSelector('.game-frame'); const f = q.frameLocator('.game-frame'); await f.locator('#overlay [data-start]').first().click(); return q.frames().at(-1); };
+  let f = await apri(u, 'spaccamattoni');
+  ok(vicino(await forte(f), 0.25), 'il gioco sente il volume della sala');
+  await u.keyboard.press('p'); const v = f.locator('[data-sala-volume]'); await v.waitFor();
+  const prima = await v.innerText(); await v.click(); await v.click();
+  ok(prima.includes('VOLUME MEDIO') && (await v.innerText()).includes('SILENZIO') && await get(u, 'sala-volume') === '0' && await forte(f) === 0, 'dalla pausa si arriva al silenzio, ed è silenzio vero');
+  ok(await f.evaluate(() => { const x = new SpeechSynthesisUtterance('prova'); x.volume = 0.8; speechSynthesis.speak(x); speechSynthesis.cancel(); return x.volume; }) === 0, 'tace anche la voce che legge');
+  await u.evaluate(() => postMessage('sala-giochi:chiudi', '*')); await u.waitForSelector('.game-frame', { state: 'detached' });
+  await opzioni(u); ok(await acceso(u) === 'Silenzio', 'il volume cambiato in pausa si vede nelle Opzioni');
+  await u.screenshot({ path: at('.prove', 'sala-opzioni.png') });
+  // less movement: code, style sheets and games
+  await u.check('#calma'); await chiudi(u);
+  const fermi = (q) => q.evaluate(() => [matchMedia('(prefers-reduced-motion: reduce)').matches, matchMedia('(prefers-reduced-motion: no-preference)').matches, window.SalaCalma, getComputedStyle(document.querySelector('.bulbs')).animationName].join());
+  ok(await get(u, 'sala-movimento') === 'meno' && await fermi(u) === 'true,false,true,none', '«Meno movimento» vale per il codice e per gli stili');
+  await cerca(u, 'telegrafista'); await u.locator('.card[data-id="telegrafista"] .apri').click();
+  ok(/sala è in silenzio/.test(await u.locator('#dettagli .partita').innerText()), 'la scheda di un gioco che serve sentire avvisa del silenzio'); await u.keyboard.press('Escape');
+  f = await apri(u, 'spaccamattoni');
+  ok(await f.evaluate(() => { let n = 0; matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => n++); window.provaN = () => n; return matchMedia('(prefers-reduced-motion: reduce)').matches && window.SalaCalma; }), 'e vale dentro i giochi');
+  await u.evaluate(() => window.SalaPreferenze.muovi(false)); await f.waitForFunction(() => window.provaN() === 1);
+  ok(await f.evaluate(() => !window.SalaCalma), 'un gioco aperto segue la scelta');
+  await u.context().close();
+  // the device asks for less movement: it counts until the hall says otherwise
+  const d = await hall({ reducedMotion: 'reduce' });
+  await opzioni(d); const era = await fermi(d) === 'true,false,true,none' && await d.isChecked('#calma') && await get(d, 'sala-movimento') === null;
+  await d.uncheck('#calma'); await chiudi(d); const mosso = await fermi(d); await d.reload();
+  ok(era && /^false,true,false,(?!none)/.test(mosso) && await fermi(d) === mosso, 'senza una scelta vale quella del dispositivo, e in sala si può dire il contrario');
+  await d.context().close();
+  // on a narrow phone the four levels fit
+  const t = await hall({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+  await t.tap('#apriOpzioni'); const r = await t.locator('#volume .seg').boundingBox();
+  const tagliati = await t.evaluate(() => [...document.querySelectorAll('#volume button')].filter((b) => b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > b.parentNode.getBoundingClientRect().right + 0.5).length);
+  ok(!tagliati && r.x >= 0 && r.x + r.width <= 320 && r.height < 60 && await t.evaluate(() => document.documentElement.scrollWidth <= 320), 'su un telefono stretto i livelli stanno in una riga');
+  await t.screenshot({ path: at('.prove', 'sala-opzioni-telefono.png') });
+  await t.context().close();
+}
+const suono = proveSuono().catch((e) => { ok(false, `suono: ${e.message.split('\n').slice(0, 3).join(' ')}`); });
+
 const p = await hall();
 // favourites
 await cerca(p, 'scacchi');
@@ -52,6 +280,38 @@ ok(await shown(p) === 1, 'il preferito e il filtro restano dopo il ricarico');
 await p.click('.card [data-star="scacchi"]');
 ok(await shown(p) === 0 && await p.locator('#noresult').isVisible(), 'tolta la stella, il gioco sparisce dai preferiti');
 await p.click('[data-filter=""]');
+// ---------- Filters: time, age, sound, one hand ----------
+{
+  const n = () => p.locator('#titoloElenco small').innerText().then(Number), tutti = await n();
+  const giochi = await p.evaluate(async () => {
+    const t = await (await fetch('index.html')).text();
+    return [...t.matchAll(/vita: \{ min: (\d+), eta: (\d+)(, mano: true)?(, audio: true)? \}/g)].map((m) => ({ min: +m[1], eta: +m[2], mano: !!m[3], audio: !!m[4] }));
+  });
+  const attesi = (f) => giochi.filter(f).length;
+  ok(giochi.length === tutti && await p.locator('#vita').isHidden(), 'ogni gioco ha le etichette, e il pannello dei filtri comincia chiuso');
+  await p.click('[data-vita-apri]');
+  await p.click('[data-vita="tempo:3"]');
+  ok(await n() === attesi((g) => g.min <= 3) && await p.locator('#ingresso').isHidden(), `«3 minuti» lascia i giochi brevi (${await n()})`);
+  await p.click('[data-vita="tempo:10"]');
+  ok(await n() === attesi((g) => g.min <= 10), 'un tempo prende il posto dell\'altro');
+  const scritto = Number(await p.locator('[data-vita="mano:una"] small').innerText());
+  await p.click('[data-vita="mano:una"]');
+  ok(await n() === scritto && scritto === attesi((g) => g.min <= 10 && g.mano), 'il numero sul filtro è quello dei giochi che restano');
+  await p.click('[data-vita="eta:8"]'); await p.click('[data-vita="audio:no"]');
+  ok(await n() === attesi((g) => g.min <= 10 && g.mano && g.eta === 8 && !g.audio) && /4/.test(await p.locator('[data-vita-apri]').innerText()), `i filtri si sommano (${await n()})`);
+  const conFiltri = await n();
+  await p.fill('#search', 'scacchi');
+  ok(await p.locator('.card[data-id="scacchi"]').count() === 1, 'una ricerca guarda in tutta la sala, anche con i filtri accesi');
+  await p.fill('#search', '');
+  ok(await n() === conFiltri, 'finita la ricerca i filtri tornano');
+  await p.reload(); await p.waitForSelector('.card');
+  ok(await n() === conFiltri && await p.locator('#vita').isVisible(), 'ricaricando la pagina i filtri restano, e si vedono');
+  await p.click('.card .apri'); ok(/basta una mano/.test(await p.locator('#dettagli .partita').innerText()), 'la scheda del gioco dice durata, età e comandi'); await p.keyboard.press('Escape');
+  await p.click('[data-vita=""]');
+  ok(await n() === tutti && await p.locator('#ingresso').isVisible(), '«Togli i filtri» rimette tutto');
+  await p.click('[data-vita-apri]');
+  ok(await p.locator('#vita').isHidden(), 'il pannello si richiude');
+}
 // random, inside the chosen genre; latest games
 await p.click('#cats [data-cat="labirinti"]');
 await p.click('#caso');
@@ -125,7 +385,7 @@ await p.reload();
 ok((await p.locator('#sfida').innerText()).includes('0 giorni'), 'un giorno saltato azzera la serie');
 
 // copy of the progress: file from one browser, merged into another
-await set(p, { 'scacchi-prova': 'partita A', 'serpente-best-facile': '500', 'serpente-best-facile-nome': 'AAA', 'serpente-best-normale': '10', 'serpente-best-normale-nome': 'AAA', 'corsa-tramonto-best-facile': '100.5', 'sala-preferiti': '["scacchi"]', 'sala-imprese': '["x:1","x:2"]', 'solo-qui': 'sì' });
+await set(p, { 'scacchi-prova': 'partita A', 'serpente-best-facile': '500', 'serpente-best-facile-nome': 'AAA', 'serpente-best-normale': '10', 'serpente-best-normale-nome': 'AAA', 'corsa-tramonto-best-facile': '100.5', 'sala-preferiti': '["scacchi"]', 'sala-imprese': '["x:1","x:2"]', 'dama-solo-qui': 'sì' });
 await p.reload();
 await apriCopia(p);
 await p.screenshot({ path: at('.prove', 'sala-copia.png') });
@@ -142,7 +402,7 @@ ok(await get(q, 'serpente-best-facile') === '500' && await get(q, 'serpente-best
 ok(await get(q, 'serpente-best-normale') === '90' && await get(q, 'serpente-best-normale-nome') === 'BBB', 'il record migliore di qui resta');
 ok(await get(q, 'corsa-tramonto-best-facile') === '100.5', 'nei giochi a tempo vince il tempo più basso');
 ok((await json(q, 'sala-imprese')).length === 3 && (await json(q, 'sala-preferiti')).length === 2, 'imprese e preferiti si sommano');
-ok(await get(q, 'solo-qui') === 'sì' && await get(q, 'scacchi-prova') === 'partita B', 'le partite mancanti entrano, quelle già qui non si toccano');
+ok(await get(q, 'dama-solo-qui') === 'sì' && await get(q, 'scacchi-prova') === 'partita B', 'le partite mancanti entrano, quelle già qui non si toccano');
 await q.click('#usaFile');
 ok(await get(q, 'scacchi-prova') === 'partita A', '«Usa le partite della copia» le sostituisce');
 const primaDi = await q.evaluate(() => JSON.stringify(localStorage));
@@ -169,6 +429,7 @@ ok(await t.evaluate(() => innerWidth === 390 && document.documentElement.scrollW
 ok(await t.evaluate(() => [...document.querySelectorAll('.sfida > .cov, .mini .cov, .card .cov')].every((i) => Math.abs(i.clientWidth / i.clientHeight - 16 / 9) < .05)), 'le copertine di sfida e recenti hanno le proporzioni giuste');
 await t.screenshot({ path: at('.prove', 'sala-telefono.png'), clip: { x: 0, y: 0, width: 390, height: 1500 }, fullPage: true });
 await t.tap('#apriOpzioni'); await t.tap('#apriCopia'); await t.screenshot({ path: at('.prove', 'sala-copia-telefono.png') });
+await persone; await comera; await suono;
 ok(!errors.length, `nessun errore in pagina${errors.length ? ': ' + errors.join(' | ') : ''}`);
 await b.close(); srv.close();
 fs.rmSync(file);
