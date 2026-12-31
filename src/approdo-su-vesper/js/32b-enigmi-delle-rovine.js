@@ -84,7 +84,7 @@
     zoneSave({});
   }
   // a bolt that hits the bowl of a brazier lights it
-  function fireBolt(ox, oy, oz, b) {
+  function brazierBolt(ox, oy, oz, b) {
     for (const f of fires) {
       const gy = heightAt(f.x, f.z);
       if (segPoint(ox, oy, oz, b.x, b.y, b.z, f.x, gy + 2.85, f.z) < 0.8) { lightFire(f); burst(b.x, b.y, b.z, 5, 2, 0.3, 0.2, [1, 0.7, 0.3], 1, 4); return true; }

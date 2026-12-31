@@ -16,7 +16,7 @@
     updateTide(dt);
     updateBolts(dt); updateEnemies(dt); updateVoices(dt); updateShots(dt); updateGrenades(dt); updatePickups(dt); updateZoneObjects(dt);
     const bdt = Z.secret !== undefined ? dt * SECRET_K.spd : dt; // the bosses of the secret zones are quicker
-    updateBoss(bdt); updateLev(bdt); updateStorm(dt); updateNembo(bdt); updateSwamp(dt); updateGorgo(bdt); updateSky(dt); updateVelara(bdt); updateDune(dt); updateDivo(bdt); updateLux(dt); updateColosso(bdt); updateFaro(bdt); updateArena(dt);
+    updateBoss(bdt); updateLev(bdt); updateStorm(dt); updateNembo(bdt); updateSwamp(dt); updateGorgo(bdt); updateSky(dt); updateVelara(bdt); updateDune(dt); updateDivo(bdt); updateLux(dt); updateColosso(bdt); updateFaro(bdt); updateEco(dt);
     updateParticles(dt); updateSteps(); updateQuests(dt); updateMessages(dt);
     for (const p of POP) if (p.on) { p.t += dt; p.y += dt * 1.2; if (p.t > 1.1) p.on = false; }
     flashT = Math.max(0, flashT - dt);

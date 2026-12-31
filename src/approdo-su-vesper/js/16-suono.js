@@ -4,7 +4,7 @@
   const MUS_KEY = "vesp-musica", SFX_KEY = "vesp-suoni";
   let audioCtx = null, noiseBuf = null, master = null, sfxBus = null, musBus = null, musDry = null, musEcho = null;
   let musicOn = load(MUS_KEY) !== "0", sfxOn = load(SFX_KEY) !== "0";
-  let OUT = null; // where tone() and noise() send their sound: the effects bus, or a positioned voice (see at())
+  let OUT = null; // where tone() and noise() send their sound: the effects bus, or a positioned voice (see soundAt())
   function audioOn() {
     if (!audioCtx) {
       try {
@@ -43,7 +43,7 @@
   const jit = () => 0.92 + Math.random() * 0.16; // a little different every time, so repeated sounds don't sound like a machine
   // a sound that comes from a place: softer far from the astronaut, to the left or right as the camera sees it.
   // fn plays it with tone() and noise(); nothing is played beyond range
-  function at(x, y, z, fn, range = 30, k = 1) {
+  function soundAt(x, y, z, fn, range = 30, k = 1) {
     if (!audioCtx || !sfxOn) return false;
     const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz, (y - P.y) * 0.5);
     if (d > range) return false;
@@ -135,12 +135,12 @@
         n++; if (Math.random() * n < 1) pick = e;
       }
       callT = n ? fr(1.4, 3) / Math.min(3, 1 + n * 0.25) : 1.5;
-      if (pick) at(pick.x, pick.y, pick.z, VOICE[pick.type].call, 30, 1.2);
+      if (pick) soundAt(pick.x, pick.y, pick.z, VOICE[pick.type].call, 30, 1.2);
     }
     if (Z.open && (aniT -= dt) <= 0) {
       aniT = fr(2.5, 6);
       const a = ANI[(Math.random() * ANI.length) | 0];
-      if (a && !a.far) at(a.x, a.y, a.z, a.k === "j" ? VOICE.lantern.call : a.st === "flee" ? VOICE.grazer.warn : VOICE.grazer.call, 40, 1.2);
+      if (a && !a.far) soundAt(a.x, a.y, a.z, a.k === "j" ? VOICE.lantern.call : a.st === "flee" ? VOICE.grazer.warn : VOICE.grazer.call, 40, 1.2);
     }
   }
 
@@ -150,7 +150,7 @@
     hit() { tone(320, 0.06, "square", 0.02, 0, 0.6); },
     clank() { tone(1400, 0.05, "square", 0.015, 0, 1.4); tone(2100, 0.04, "triangle", 0.012, 0.02); },
     // e: the creature that falls, which adds its own cry
-    die(e) { noise(0.25, 0.06, 900); tone(220, 0.2, "sawtooth", 0.02, 0, 0.4); if (e && VOICE[e.type]) at(e.x, e.y, e.z, VOICE[e.type].die, 40, 1.6); },
+    die(e) { noise(0.25, 0.06, 900); tone(220, 0.2, "sawtooth", 0.02, 0, 0.4); if (e && VOICE[e.type]) soundAt(e.x, e.y, e.z, VOICE[e.type].die, 40, 1.6); },
     boom() { noise(0.7, 0.14, 500, 0.7); tone(70, 0.5, "sine", 0.1, 0, 0.5); },
     pick() { tone(1046, 0.07, "sine", 0.03); tone(1568, 0.09, "sine", 0.025, 0.05); },
     rare() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.14, "sine", 0.035, i * 0.07)); },
@@ -159,7 +159,7 @@
     over() { noise(0.4, 0.05, 2500, 0.5, 0, "highpass"); tone(300, 0.3, "square", 0.02, 0, 0.5); },
     dodge() { noise(0.22, 0.05, 1500, 0.7, 0, "bandpass"); },
     // the warning before an attack stays the same for all (it is a signal to the player), with the creature's voice on top
-    tele(e) { tone(500, 0.18, "sawtooth", 0.012, 0, 1.6); if (e && VOICE[e.type]) at(e.x, e.y, e.z, VOICE[e.type].warn, 34, 1.4); },
+    tele(e) { tone(500, 0.18, "sawtooth", 0.012, 0, 1.6); if (e && VOICE[e.type]) soundAt(e.x, e.y, e.z, VOICE[e.type].warn, 34, 1.4); },
     ora() { tone(1320, 0.05, "sine", 0.02); tone(990, 0.06, "sine", 0.02, 0.06); },
     piece() { [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, 0.4, "triangle", 0.04, i * 0.1)); },
     roar() { (Z.lev ? ROARS.lev : Z.nembo ? ROARS.nembo : Z.gorgo ? ROARS.gorgo : Z.velara ? ROARS.velara : Z.divo ? ROARS.divo : Z.colosso ? ROARS.colosso : Z.faro ? ROARS.faro : ROARS.madre)(); },
