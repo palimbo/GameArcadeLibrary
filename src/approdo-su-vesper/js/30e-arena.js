@@ -146,7 +146,7 @@
     ARN.pick = null; ARN.st = "count"; ARN.t = 0;
     state = "play"; menu = null; overlay.classList.add("hidden"); lastT = performance.now(); syncControls();
   }
-  function updateArena(dt) {
+  function updateEco(dt) {
     if (!Z.arena || !ARN.on || P.dead) return;
     ARN.t += dt; ARN.banner += dt;
     const inside = Math.hypot(P.x, P.z) < AR_R - 3;

@@ -48,7 +48,7 @@
       if (!hit && CO.on) hit = coBolt(ox, oy, oz, b);
       if (!hit && FA.on) hit = faBolt(ox, oy, oz, b);
       if (!hit && prisms.length) hit = prismBolt(ox, oy, oz, b);
-      if (!hit && fires.length) hit = fireBolt(ox, oy, oz, b);
+      if (!hit && fires.length) hit = brazierBolt(ox, oy, oz, b);
       if (!hit && shrines.length) hit = shrineBolt(ox, oy, oz, b);
       if (!hit) {
         const gy = heightAt(b.x, b.z);
