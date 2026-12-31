@@ -1497,6 +1497,42 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Si capisce che cosa chiedono i passeggeri (nastro dritto o a gobbe, impronta, ruota gemella)?
 - [ ] Qualcuno scopre da solo la strada dove le ruote quadrate non sobbalzano?
 
+## Gioco nuovo: Toc Toc, Sei Sveglio?
+
+- [ ] La cosa più importante: chi comincia capisce che la lingua la inventa lui, o cerca il colpo «giusto» per il falco? Dopo quante ombre diventa chiaro?
+- [ ] La lezione (le prime quattro ombre) è chiara? Chi sbaglia capisce che cosa fare, o va avanti senza aver capito?
+- [ ] Si capisce che il fratello impara da quello che gli dici, e che essere coerenti serve?
+- [ ] Dopo quante notti si scopre da soli che un colpo può dire *chi* e l'altro *dove*? Gli indizi della civetta arrivano al momento giusto, o tolgono il gusto?
+- [ ] Il tempo per ogni ombra basta a leggere e decidere? A Difficile, da 10 secondi a 7 e mezzo, è una sfida o una fretta? (i tempi di lettura dei bot sono una stima mai misurata con una persona)
+- [ ] Una notte dura da due minuti e mezzo a quattro e mezzo: è il tempo giusto? Viene voglia di farne subito un'altra?
+- [ ] La difficoltà è giusta? (coi bot a Normale lo scarso vede l'alba nove volte su dieci, a Difficile sette)
+- [ ] I trofei (1.500 / 3.000 / 3.800) sono giusti? Vengono dai bot, non da persone
+- [ ] L'ombra si riconosce a colpo d'occhio? Falco e mamma si confondono? Il lato da cui passa si capisce subito, anche per «sopra»?
+- [ ] La nuvoletta del fratello, che sta in alto, si guarda in tempo mentre il pollice è in basso?
+- [ ] Quando ha capito male, il cartello che spiega perché si legge e si capisce?
+- [ ] Ribattere viene naturale? Il consiglio nel cartello («Ripetila!», «Cambia il primo colpo.», «Meglio non ribattere.») aiuta? Si trova «non ribatto»?
+- [ ] Quando batte lui, si trova la risposta sulla tavoletta senza ansia? Le caselle si toccano bene anche a Difficile, con cinque righe?
+- [ ] Quando inventa lui una parola nuova si capisce che si può ricavare dalle caselle accanto? Quando ci si riesce è una bella sorpresa?
+- [ ] Il serpente si capisce: che cosa sente, perché sale, perché scende? Fa venire voglia di cambiare lingua? Si capisce che la testata arriva solo ripetendo una parola con l'occhio verde? La nuvola verde, che mostra prima che cosa capirebbe, si guarda? (coi bot cambiare una parola all'ultima tacca salva dalla testata ma non cambia quasi i punti: conta di più pensarci prima)
+- [ ] L'orecchio verde sui colpi che sente e l'occhio verde sulle parole che sa si distinguono, anche per chi confonde i colori?
+- [ ] I caratteri del fratello si riconoscono dalla faccia? Cambia davvero il modo di giocare? Il fifone e il testardo sembrano ingiusti? (coi bot rendono fino a 350 punti in meno)
+- [ ] Quando si apre una crepa si capisce di chi è la colpa?
+- [ ] La riga del tempo, fra la tavoletta e i riquadri, si nota senza distrarre? I cartelli che spiegano una regola la prima volta (ciuffo, occhio verde, carattere) si leggono o sono troppi?
+- [ ] La notte del cuculo si capisce e si riesce a smascherarlo ragionando, non a caso? (mai provata con persone)
+- [ ] La notte del dialetto è un bel rovescio o confonde? Cinque notti per aprirla sono poche o troppe? (mai provata con persone)
+- [ ] *Mai detto prima* a Facile è troppo rara? (al bot bravo riesce una volta su quattro, a chi progetta la lingua una su tre) *Guscio intatto* a Facile è troppo facile?
+- [ ] L'albero dei nati fa affezionare? Viene voglia di rileggere i dizionari e di farli chiacchierare?
+- [ ] In orizzontale si gioca comodi quanto in verticale? Le zone a destra vanno bene anche ai mancini?
+- [ ] Toccando in fretta capita che un tocco non venga preso? (all'inizio di ogni ombra il gioco ignora i tocchi per un attimo, apposta)
+- [ ] Al computer, con il mouse, è comodo quanto col dito? (i clic funzionano, ma l'ha provato solo un programma)
+- [ ] Su un telefono con la tacca, in orizzontale, menu e pulsante di pausa restano fuori dalla tacca?
+- [ ] Su Safari e Firefox va tutto? (provato solo in Chromium)
+- [ ] Lasciando la notte a metà e riaprendola il giorno dopo si riprende bene il filo? Ricevendo una chiamata si riparte bene?
+- [ ] Sui telefoni piccoli i testi si leggono senza sforzo? Nella schermata finale si capisce che si può scorrere?
+- [ ] Il gioco resta fluido anche su un telefono non recente? (provato solo in un browser rallentato)
+- [ ] I quattro colpi si distinguono anche solo a orecchio? Le parole suonano come piccole melodie? L'audio e la vibrazione nessuno li ha ancora sentiti
+- [ ] L'alba, quando si esce insieme, commuove un po'?
+
 ## Gioco nuovo: Che Faccia Fai?
 
 - [ ] Un bambino di 2-3 anni capisce da solo che la faccia si tira, o tocca soltanto?

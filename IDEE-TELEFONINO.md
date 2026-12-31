@@ -1,14 +1,435 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venticinque giochi per la scheda Telefonino, nati qui come idee e ormai fatti tutti e venticinque: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Trenta giochi per la scheda Telefonino, ventisei già fatti e quattro da fare: si giocano in verticale con una mano, in partite brevi o da lasciare e riprendere. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Di ognuno resta qui la scheda di progetto con il link al gioco, e il gioco è fra i «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!*, *Balla sul Tronco*, *Sottile, per Favore!*, *Incarta e Rotola* e *La Coperta è Corta*.
+Di quelli fatti resta qui la scheda di progetto con il link al gioco, e il gioco è fra i «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!*, *Balla sul Tronco*, *Sottile, per Favore!*, *Incarta e Rotola*, *La Coperta è Corta* e *Toc Toc, Sei Sveglio?*.
 
-## Le ultime cinque, già diventate giochi
+## Le cinque idee nuove
+
+Questa volta la richiesta era qualcosa di unico, in cui venga voglia di passare del tempo. Quindi niente mestieri buffi con i clienti in fila e novanta secondi: ogni gioco ha al centro una regola mai vista e qualcosa da scoprire anche dopo molte partite. *Toc Toc, Sei Sveglio?* è già un gioco della raccolta. Le altre quattro non sono ancora giochi: hanno la scheda di progetto e i modelli 3D pronti, e i loro numeri vengono da prototipi simulati e vanno ricontrollati sul gioco vero. L'ordine è dalla più convincente.
+
+![Le cinque scene nuove e i modelli](modelli-3d/anteprima-6.jpg)
+
+- **Prurito!**: Non sei una persona, sei un prurito: dove ti fermi arriva una mano, e se quella mano regge una torta arriva la torta.
+- **Tutto Cade sul Pancione**: In un cielo senza sotto tutto cade verso l'animale più pesante, e tu lanci biscotti agli altri per decidere da che parte cadrà il mondo.
+- **Sotto il Pollice**: Su un davanzale immobile il tempo passa soltanto dove tieni premuto il dito, che però ti nasconde quello che sta succedendo.
+- ✅ **Toc Toc, Sei Sveglio?** ([fatto](games/toc-toc-sei-sveglio/)): Sei un pulcino chiuso nell'uovo e avvisi il fratello nell'uovo accanto con colpetti che significano solo quello che decidete voi due, mentre un serpente ascolta e prova a capirli.
+- **I Buchi non si Tappano**: Su questa nave un buco è un oggetto: lo stacchi dallo scafo col dito e devi per forza metterlo da qualche altra parte, dove prima ti farà un regalo e poi ti presenterà il conto.
+
+## Prurito!
+
+**Genere**: Commedia a catena: sei un prurito, e muovi la gente impettita facendola grattare · **id**: `prurito` · **prefisso**: `prurito` · **modelli**: [modelli-3d/prurito](modelli-3d/prurito/)
+
+![Scena di Prurito!](modelli-3d/prurito/scena.png)
+
+### Gancio
+Non sei una persona: sei un prurito. Vivi sulla pelle di gente impettita, durante cerimonie dove è vietato muoversi. Non puoi toccare niente, ma dove ti fermi arriva una mano. Se quella mano regge una tromba, arriva la tromba. Il generale si gratta il fianco, la brocca finisce addosso alla contessa, la contessa starnutisce e la sua torta parte verso il vescovo. Tu, intanto, sei già sul naso di un altro.
+
+Nella raccolta «Domatore di Pulci» è un salto a carica fra tamburi; ne «Il Fantasma Timido» possiedi oggetti di casa per mandare via gli scocciatori; «Il Gran Crollo» dispone una fila di tessere e la fa cadere; «Notte dei Fuochi» fa scoppiare razzi a catena; «Coda di Mucca» schiaccia mosche. In «Buonanotte, Bosco» e «I Calzini Spaiati» grattare e solleticare sono coccole. Fra le venticinque schede «Etciù, Zenzero!» usa lo starnuto per volare e «Il Gatto in Grembo» allunga un braccio, ma tuo. In nessuno **comandi un corpo soltanto dandogli prurito**, e nessuno ha per attrezzo quello che ti dà la caccia.
+
+### Come si gioca (verticale, un pollice)
+Sei invitati in fila, spalla contro spalla, visti di fronte e grandi: lo schermo ne mostra tre alla volta e segue il prurito, mentre una striscia in alto li mostra tutti e sei con quello che hanno in mano. C'è **un gesto solo**.
+- **Trascina** in qualunque punto dello schermo e il prurito corre di altrettanto sui corpi, da uno all'altro. Il dito può stare sempre in basso: non copre mai niente.
+- **Fermati su un punto solleticoso** e un cerchietto si riempie in otto decimi di secondo. Ognuno ne ha tre, segnati da una fossetta: **fianco sinistro**, **fianco destro**, **naso**. La fossetta tira un poco il prurito quando ci passa vicino, così non serve la mira. Tutto il resto della pelle è un posto dove riposare: lì non succede niente.
+- **Scappa** prima che la mano arrivi. Il braccio parte appena il cerchietto è pieno e ci mette sette decimi; la sua strada è tratteggiata, ed è proprio quella che farà.
+- **Dove va l'oggetto**: fianco destro, addosso al vicino di destra; fianco sinistro, al vicino di sinistra; naso, in faccia a lui stesso, e da lì prosegue **dalla parte dove sta guardando**. Chi ha le mani vuote si gratta e basta.
+- **In orizzontale** si vedono tutti e sei e la striscia non serve. **Tastiera**: frecce per correre da un punto all'altro.
+- **Prima partita**: lezione di circa 30 secondi con tre cose: fermati su un naso, scappa, fai arrivare una torta al vicino.
+
+### Le regole che contano
+Chi viene colpito reagisce sempre allo stesso modo, secondo **che cosa** l'ha colpito. Le famiglie sono quattro, e il colore dell'oggetto le dice da lontano.
+- **Bagnato** (brocca, calice, vaso di fiori): starnutisce **in avanti**, e il colpo prosegue nello stesso verso.
+- **Sporco** (torta, calamaio, budino): si arrabbia e se la prende con quello **dietro**: il colpo torna indietro.
+- **Spavento** (tromba, petardo): salta, e il colpo **scavalca** il vicino e arriva a quello dopo.
+- **Solletico** (ventaglio, piumino): ride a gomiti larghi e colpisce **da tutte e due le parti**; l'oggetto vola nel verso in cui correva la catena, dall'altra parte arriva solo la gomitata.
+
+Chi è colpito lancia l'oggetto che aveva in mano e si tiene quello che gli è arrivato, poi si gira offeso verso chi l'ha colpito. Gli oggetti quindi non si moltiplicano e non spariscono, se non quando escono dai capi della fila: chi comincia una catena resta a mani vuote, e dopo ogni catena la fila è una situazione nuova. La catena si ferma su chi ha le mani vuote, su chi in quella catena ha già reagito e ai capi della fila. Niente è a caso: guardando la striscia si può prevedere tutto. A Facile il gioco disegna l'intera catena, a Normale i primi due passaggi, a Difficile solo il primo.
+
+**L'incrocio.** Chi ha appena reagito resta **scosso** per due secondi, con le stelline attorno alla testa. Se in quel momento lo raggiunge una catena **diversa**, le due si allacciano: lui reagisce di nuovo, e da lì in poi **i passaggi si contano insieme**. Tre di qua e tre di là, e il prossimo è il settimo. Mentre una catena corre si può già farne partire un'altra, quindi conta sapere *dove* passerà e *quando*. Non viene insegnato: a un giocatore medio succede per caso circa una partita su sei, il gioco ferma l'immagine per un attimo, e da allora lo si cerca. È la bravura che non finisce mai.
+
+**Per un pelo**: scappare negli ultimi due decimi fa partire la catena come se avesse già un passaggio alle spalle. Non regala punti da solo: serve a chi ha preparato una catena lunga.
+
+**Essere grattati** rimpicciolisce il prurito: a Normale alla quarta volta sparisce. A ogni atto nuovo ricresce di una misura.
+
+### Ciclo di una partita (circa 3 minuti e mezzo)
+Tre atti di una stessa cerimonia, da 65 secondi l'uno: arrivano gli ospiti, il discorso, la fotografia. A ogni atto cambiano posto e oggetti; quattro invitati su sei hanno le mani piene, e quando le mani vuote sono più di due un valletto riempie un vassoio, dalla parte segnalata. Le catene durano da mezzo secondo a cinque. Alla fine esce il giornale: la prima pagina racconta la catena più lunga, con i nomi e gli oggetti veri e la foto della fila com'è rimasta. La pausa conserva tutto.
+
+Le cerimonie sono cinque, estratte a sorte: ritratto di famiglia, asta, concerto, parata, incoronazione. Ognuna ha una regola sua, scritta su un cartello: all'asta chi alza il braccio dal lato del banditore **compra** qualcosa, che entra in scena; al concerto lo spavento fa partire un acuto che scavalca due persone; alla parata la fila si sposta di un posto ogni venti secondi; al ritratto chi è macchiato resta macchiato nella foto, e il fotografo pretende di rimetterlo in posa scambiandolo col vicino; all'incoronazione c'è una corona, e chi la prende addosso è re: gli altri si inchinano, e chi è inchinato viene scavalcato da qualunque colpo. La prima cerimonia di chi comincia è sempre il ritratto.
+
+### Punteggio
+- I passaggi di una catena valgono 5, 5, 20, 60 e 100 punti, e 150 ciascuno dal sesto in poi: una catena da quattro fa 90, una da sei 340, un incrocio può andare molto oltre. L'oggetto in faccia a sé stessi vale 5 e non conta come passaggio.
+- La stessa persona colpita dallo stesso oggetto nello stesso atto vale il 40% la seconda volta e niente dalla terza: non fa più ridere.
+- Atto senza farsi grattare, con almeno cinque catene: +100.
+- In un prototipo simulato, a Normale uno scarso fa circa 700 punti, un medio 1.250, un bravo che ogni tanto incrocia 2.900, uno che cerca sempre l'incrocio 5.000, con 40-65 grattate a partita. Trofei di partenza: 900, 1.800 e 3.500, da ricontrollare sul gioco vero con le regole delle cerimonie.
+- Record in `prurito-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: cinque vite, mano più lenta di tre decimi, catena disegnata per intero. Nella simulazione finiscono tutti.
+- **Normale**: i valori scritti sopra. Finiscono tre scarsi su quattro e quasi tutti gli altri.
+- **Difficile**: tre vite, mano più svelta di un decimo, due invitati coi guanti lunghi, sui quali il prurito corre a metà velocità. Lo scarso finisce due volte su cinque, il medio quasi quattro su cinque, il bravo nove su dieci.
+
+Grattare sempre lo stesso fianco della stessa persona rende meno di un decimo di un giocatore medio; grattare solo nasi o a caso poco più della metà, e a caso due volte su tre non si arriva in fondo.
+
+### Progressione e imprese
+Resta salvato il **Giornale dei Fattacci**, 42 caselle: dieci oggetti per tre punti del corpo, più dodici catene speciali di cui si legge solo un titolo misterioso («Il vescovo ha vinto l'asta?»). C'è poi **La Stagione**, un percorso di dieci cerimonie con punteggio a parte, in cui gli ospiti ricordano: chi si è preso la torta torna con l'impermeabile, e il bagnato e lo sporco gli scivolano addosso; chi è stato incolpato si mette lontano dal rivale; il marchese torna con la giraffa che gli hai fatto comprare, e sul suo collo si corre benissimo. Nella partita da record gli ospiti vengono sempre dallo stesso mazzo e non ricordano niente. La Stagione si lascia e si riprende fra una cerimonia e l'altra.
+
+Imprese: «Chi è stato?» (una cerimonia intera senza farsi grattare, con almeno quindici catene), «Tutti quanti» (una catena che tocca tutti e sei gli invitati), «Viva il re!» (far incoronare la persona sbagliata).
+
+### Perché diverte
+Nei primi dieci secondi ti fermi sul naso di una guardia e lei si suona la tromba in faccia. Poi capisci che la mano non è una minaccia, è il tuo telecomando: la chiami apposta, la guardi arrivare e te ne vai all'ultimo. La risata viene dal contrasto fra la solennità della scena e quello che combini, e la soddisfazione dal vedere una catena da cinque andare proprio come l'avevi pensata.
+
+### Perché è unico
+Quello che ti dà la caccia è l'unico strumento che hai, e gli arti li muovi senza toccarli mai. Esistono giochi con corpi goffi, dove però gli arti si comandano uno per uno, e giochi in cui un insetto cerca di non farsi schiacciare, dove la mano è solo un pericolo. Qui la mano la vuoi, e sotto la farsa c'è un piccolo sistema esatto: quattro reazioni che si leggono in anticipo, come una partita a scacchi giocata con le torte.
+
+### Che cosa resta da scoprire
+- **Partita 1**: che la mano porta l'oggetto con sé, e due o tre reazioni.
+- **Partita 5**: tutte e quattro le famiglie, la prima catena preparata guardando la striscia in alto, e il primo incrocio, avvenuto per sbaglio.
+- **Partita 20**: si gioca su due mosse. Dopo una catena gli oggetti sono passati di mano, quindi una piccola prepara una grande. Contato su millecinquecento file a sorte, una catena da quattro c'è subito in 26 file su cento, ma dopo una grattata di preparazione in 58, e quella da cinque passa da 4 a 16. Si manda il piumino al centro perché da lì colpisca due lati, si usa lo sporco come sponda per tornare su chi non ha ancora reagito, si scavalca con la tromba chi ha le mani vuote, si colpisce qualcuno solo per farlo voltare. Quattro famiglie su quattro mani piene in sei posti fanno 3.840 file di partenza, per cinque cerimonie con regole loro.
+- **Partita 50**: gli incroci voluti, con la seconda catena fatta partire mentre la prima corre ancora; le dodici catene speciali del giornale, che vogliono una persona precisa in un momento preciso; e La Stagione, dove alla decima cerimonia la lista degli invitati, i rancori e gli animali comprati all'asta raccontano una storia che è successa solo a te.
+
+### Direzione artistica 3D low-poly
+Un gala rococò color cipria e pistacchio, simmetrico e serissimo: più la scena è composta, più il disastro fa ridere. Il prurito è l'unica cosa rossa sullo schermo. Gli invitati sono **pupazzi a pezzi**: testa, busto, braccio, avambraccio, gambe, ruotati dal canvas attorno alle giunture come marionette, quindi nessuna sequenza di pose; cambiano solo tre facce, e la testa si specchia per guardare dall'altra parte. Gli schizzi e le macchie sono piccoli sprite che restano addosso fino alla fine dell'atto; le stelline di chi è scosso le disegna il canvas. Tutto si capisce a volume spento: ogni reazione ha il suo gesto e il suo colore.
+
+### Modelli 3D
+
+- **Il prurito e i corpi**: Prurito: batuffolo a stella rosso #E5262B grande 0,35, con occhi furbi, in 4 misure e 3 facce (corre, aspetta, spaventato). Corpo base da marionetta alto 3, tagliato in pezzi con le giunture tonde: testa, busto, braccio, avambraccio con mano, gambe unite; la mano ha 2 pose (regge, gratta) ed è comune a tutti, tinta dal canvas. Fossette dei punti solleticosi, braccio tratteggiato e stelline di chi è scosso sono disegnati dal canvas.
+- **Gli invitati**: Dieci vestiti sul corpo base, ognuno con testa di tre quarti specchiabile in 3 facce (impettito, colpito, furioso o ridente): generale con medaglie e baffi #5D6B8A, contessa in rosa cipria #EBC1C0 con parrucca alta, vescovo lilla #B9A3CF, soprano verde menta, marchese magro in oro #C9A24A, sposa avorio, direttrice d'orchestra in nero prugna #43304A, guardia con colbacco, bambino paggetto alto 2, zia con il cagnolino nella borsa. Più la giraffa del marchese, collo separato lungo 3, e un impermeabile da sovrapporre, per La Stagione. Colori sempre chiari, così il rosso del prurito si vede.
+- **Gli oggetti da mano**: Dieci oggetti alti da 0,6 a 1, colore per famiglia. Bagnato, azzurro #4FA9D8: brocca, calice, vaso di fiori. Sporco, marrone cacao #7B4A32: torta a due piani, calamaio, budino tremolante. Spavento, giallo #F3C22F: tromba, petardo con miccia. Solletico, fucsia chiaro #E77FC0: ventaglio di piume, piumino. Per ogni famiglia uno schizzo da lasciare addosso (gocce, macchia, stelline, piume). Corona, paletta d'asta e vassoio del valletto a parte.
+- **La sala e le cerimonie**: Un salone unico a fascia orizzontale ripetibile: parete pistacchio #CFE0C6 con pannelli e stucchi avorio, zoccolo cipria, pavimento a rombi pallidi, poco contrasto e niente rosso. Cinque pezzi grandi che cambiano la cerimonia: cornice da ritratto con macchina fotografica a soffietto, banco del banditore, pedana con leggii, arco di bandierine, trono con baldacchino. Valletto di spalle in 2 pose. Prima pagina del giornale su carta #F4EBDA con cornice per la foto.
+
+**Palette**: «Gala in rococò», chiara, incipriata e compassata: pistacchio #CFE0C6, rosa cipria #EBC1C0, avorio stucco #F8F1E4, lilla #B9A3CF, azzurro polvere #5D6B8A, oro spento #C9A24A, prugna #43304A, carta di giornale #F4EBDA. Le famiglie degli oggetti hanno azzurro acqua #4FA9D8, cacao #7B4A32, giallo squillo #F3C22F e fucsia chiaro #E77FC0. Il rosso #E5262B è riservato al prurito.
+
+## Tutto Cade sul Pancione
+
+**Genere**: Volo e vertigine: il «giù» è l'animale più pesante, e cambia quando dai da mangiare a un altro · **id**: `tutto-cade-sul-pancione` · **prefisso**: `pancione` · **modelli**: [modelli-3d/tutto-cade-sul-pancione](modelli-3d/tutto-cade-sul-pancione/)
+
+![Scena di Tutto Cade sul Pancione](modelli-3d/tutto-cade-sul-pancione/scena.png)
+
+### Gancio
+Nel cielo della Gran Merenda non c'è un sotto. Tutto quello che non è attaccato, tu, le ghiande, l'acqua, le sedie, cade verso l'animale più pesante. Adesso è l'orsa, e il giù è l'orsa. Ma tu sei un ghiro con le guance piene di biscotti: ne lanci due al tricheco, la sua pancia raggiunge quella dell'orsa, e il mondo intero si stacca e comincia a cadere dall'altra parte, te compreso.
+
+Nella raccolta «Fionda Cosmica» lancia una sonda che pianeti fissi fanno curvare, «Raggio Traente» e «Allunaggio» hanno un peso costante da contrastare col motore, «Fusione Cosmica» fa cadere e fondere pianeti in un recipiente, «Calamita Matta» attira palline verso il dito. «Buca Golosa» e «Pesce Vorace» fanno crescere te mangiando gli altri. Fra le venticinque schede «Tieni l'Ombrello!» plana e scende sempre in basso, «Etciù, Zenzero!» vola a rinculo in un vicolo, «Il Gatto in Grembo» ha solo una pancia. In nessuno **dar da mangiare a qualcuno cambia la direzione in cui cade il mondo**.
+
+### Come si gioca (verticale, un pollice)
+Il cielo sta tutto in una schermata, senza telecamera che si muove, e occupa i due terzi alti: cinque animali su cuscini di nuvola lungo i bordi, la **tana** in un ceppo che gira lenta al centro. Ogni animale porta scritto sulla pancia il suo **peso**, e la pancia è grande davvero quanto il numero. Una scia di stelline punta sempre verso chi è il giù. I gesti sono due.
+- **Trascina: guidi il ghiro.** In qualunque punto dello schermo: lui plana da quella parte con la coda, di quanto si sposta il dito. Il pollice resta comodo nel terzo basso, dove non c'è mai un animale.
+- **Tocca: lanci un biscotto**, +1 di peso a chi lo riceve. Arriva in un quarto di secondo e si può lanciare anche cadendo. Se tocchi un animale va a lui. Se tocchi altrove va all'animale con il **cuscino acceso**, cioè quello verso cui il ghiro sta puntando il muso: così non serve mai allungare il pollice fino in alto.
+- Un tocco è un tocco finché il dito si sposta meno di 8 punti e si alza entro due decimi; tutto il resto è guida.
+- **In orizzontale** gli animali stanno sui lati corti e agli angoli, il centro basso resta libero. **Tastiera**: frecce per planare, Spazio per il cuscino acceso, tasti da 1 a 5 per scegliere.
+- **Prima partita**: lezione di circa 35 secondi con tre cose: guida la caduta e prendi due ghiande, tocca il tricheco e guarda il mondo ribaltarsi, passa dalla tana.
+
+### Le regole che contano
+- **Il giù è una classifica**, e conta solo il primo. **A parità vince chi ha appena mangiato**: basta quindi raggiungere il primo, non superarlo. Quando un altro animale è a un solo biscotto dal prendersi il giù, una scia tratteggiata punta già verso di lui: mostra proprio dove cadrai se glielo dai.
+- **Il cielo fermo.** Se invece due restano primi alla pari perché qualcuno ha digerito, il giù non c'è: tutto resta sospeso, non piove più niente e tu nuoti piano, a un terzo della velocità. Un biscotto a uno dei due rimette in moto il mondo.
+- **Quello che cade si ammucchia, e poi si perde.** Ghiande e ricci che arrivano su una pancia ci restano appoggiati per 8 secondi, poi rotolano via per sempre. Lì non si possono prendere: solo al volo. Ma se il giù cambia prima, **tutto il mucchio si stacca insieme** ed è una valanga che attraversa il cielo. Ribaltare spesso dà poche ghiande alla volta; aspettare ne dà quindici in fila, con i ricci in mezzo, e aspettare troppo non dà niente. È la scelta che si fa ogni pochi secondi, e la si vede crescere sulla pancia.
+- **Si digerisce.** Ogni animale perde un punto ogni 7 secondi; chi è il giù digerisce una volta e mezzo più in fretta, chi pesa più di 11 il doppio, chi pesa più di 14 il quadruplo. Chi ha appena mangiato ricomincia il conto da capo, così il giù non scappa mai subito dopo un biscotto: nella simulazione si ribalta da solo sette o otto volte in tutta la notte.
+- **Il moltiplicatore.** Una ghianda vale 10 punti per il moltiplicatore, che parte da 1. **Ogni ribaltamento che provochi mentre sei in aria lo alza di uno, fino a 8**, purché il nuovo giù non sia l'animale da cui eri appena venuto via: fare avanti e indietro fra due pance non conta, e chi è stato il giù per ultimo ha un'impronta sul cuscino. Atterrare su una pancia lo riporta a 1; restare più di due secondi a cielo fermo, o essere tu il giù, lo fa calare. Il gioco è tutto qui: non toccare mai terra, spostando la terra.
+- **Il peso del ghiro** è il numero di ghiande che porta. Se ne porti più dell'animale più pesante, **il giù sei tu**: ti cadono addosso tutte le ghiande del cielo, e anche tutti i ricci. Passare dalla tana scarica le ghiande e segna i punti. Scaricarne **otto o più in una volta** ridà una vita.
+- **I ricci di castagna** cadono anche loro verso il giù, quindi si sa da che parte vanno: spinosi, viola, con una piccola scia. Un riccio addosso toglie una vita su quattro e metà delle ghiande in tasca. Posato su una pancia sei al riparo.
+- **I biscotti**: otto al massimo; tornano da soli, uno ogni mezzo secondo, solo quando sei posato. Se ne trovano anche in cielo, e la tana ne regala due.
+
+### Ciclo di una partita (circa 3 minuti e mezzo)
+Una notte dura 210 secondi, con la luna che attraversa il cielo e fa da orologio. Non ci sono ondate: piove di continuo, due cose al secondo, e il ritmo lo decidi tu ribaltando. I ricci passano a poco a poco da uno su quaranta a uno su venti. A Normale il mondo si ribalta un'ottantina di volte, cioè ogni due o tre secondi. Si cade a 165 punti al secondo: da una pancia all'altra ci vogliono uno o due secondi, abbastanza per decidere. All'alba la tana viene a prenderti e conta anche le ghiande che hai in tasca, così non si perde niente per il momento in cui finisce. La notte si può sospendere quando si vuole: al ritorno tutto resta fermo finché non appoggi il dito.
+
+Ogni notte pesca **cinque animali su sette** e un cielo su quattro, sempre dallo stesso mazzo per tutti.
+- **Orsa**: a 11 si addormenta, non digerisce e non mangia: un giù che dura finché russa, 12 secondi. Si sveglia a 8.
+- **Oca**: a 9 fa un uovo e torna di colpo a 5. L'uovo, preso al volo, vale come dieci ghiande.
+- **Tricheco**: beve le gocce che gli cadono addosso, +1 ogni due.
+- **Colibrì**: +2 a biscotto, ma digerisce in un secondo e mezzo: un giù lampo.
+- **Cammello**: tiene i biscotti nella gobba e ingrassa ogni tre, tutti insieme.
+- **Pitone**: digerisce lentissimo, e ogni 20 secondi inghiotte metà del peso del vicino, annunciato da una linguetta. Mangia anche quello che gli cade addosso, ricci compresi.
+- **Elefantina**: a 10 starnutisce, scende a 7 e per un secondo e mezzo tutto cade **via** da lei, mucchio compreso.
+
+I cieli: calmo, pioggia (gocce che cadono anche loro), vento di traverso, stelle cadenti (ogni tanto tre ghiande in fila).
+
+### Punteggio
+- Ghianda consegnata: 10 punti per il moltiplicatore che avevi quando l'hai presa.
+- Uovo dell'oca: 100 per il moltiplicatore, con un tetto a 400.
+- Notte finita: 50 per ogni vita rimasta.
+- In un prototipo simulato con mucchi, caratteri e cieli, a Normale uno scarso fa circa 2.400 punti, un medio 4.500 e un bravo 8.500. Il punteggio di un bravo cambia molto da una notte all'altra, da 3.300 a 16.000. Trofei di partenza: 2.000, 5.000 e 10.000, da ricontrollare.
+- Record in `pancione-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: tre animali, digestione ogni 8 secondi, un riccio su sessanta, sei vite. Nella simulazione finiscono tutti.
+- **Normale**: i valori scritti sopra. Uno scarso finisce più di otto volte su dieci, un medio nove, un bravo sempre.
+- **Difficile**: digestione ogni 6 secondi, un riccio su trenta che diventa uno su quindici, niente scia tratteggiata. Lo scarso arriva in fondo sei volte su dieci, il medio più di otto, il bravo più di nove.
+
+Le strategie pigre non rendono: chi non lancia mai biscotti fa circa 500 punti, perché a cielo fermo non piove; chi li tira sempre allo stesso 900, chi non guida meno di 500, chi li tira a raffica 2.200. Fare la spola fra due animali rende 3.600, meno della metà di chi ne tiene pronto un terzo.
+
+### Progressione e imprese
+Resta salvato il **Diario del cielo**, 28 pagine: i due umori di ognuno dei sette animali, i quattro cieli e dieci fatti che nascono da un incrocio. Gli animali ricordano chi li ha nutriti: dopo tante notti i più affezionati salutano, si spostano per farti posto e ti lasciano un oggetto nella tana, che si può visitare. Sono modi e non pesi, quindi il record resta giusto. C'è la notte del giorno, uguale per tutti.
+
+Imprese: «Mai a terra» (dieci ribaltamenti provocati senza toccare una pancia), «Il giù sono io» (restare il più pesante per cinque secondi e consegnare tutto), «E se cadesse la luna?» (la luna pesa 18: far diventare qualcuno più pesante di lei).
+
+### Perché diverte
+Il primo ribaltamento arriva dopo un tocco e fa effetto ogni volta: si staccano le cose una dopo l'altra, la pioggia va di traverso, e tu ci navighi in mezzo. Poi si comincia a cadere apposta. Vedi arrivare la pancia dell'orsa con il suo mucchio d'oro, tocchi il colibrì all'ultimo mezzo secondo, la caduta si piega di lato senza fermarsi e quindici ghiande ti corrono dietro. Dopo cinque o sei di queste non stai più cadendo: stai volando.
+
+### Perché è unico
+La gravità non è una direzione e non è un pulsante: è una gara fra pance, e basta un biscotto perché vinca un'altra. Ci sono giochi dove ogni pianetino tira chi gli sta vicino e giochi che capovolgono il peso con un tasto: lì la gravità è data. Qui la sposti nutrendo qualcuno, e il tuo stesso bottino può farti diventare il centro del mondo.
+
+### Che cosa resta da scoprire
+- **Partita 1**: che il giù si sposta, che si può farlo in volo, e che portare troppe ghiande ti trasforma in un pianeta.
+- **Partita 5**: i caratteri di cinque animali e i mucchi. Si smette di nutrire a caso e si tiene un secondo sempre a un biscotto dal primo, pronto come una molla, mentre il mucchio cresce.
+- **Partita 20**: il terzo animale. Per far salire il moltiplicatore bisogna averne pronto un altro oltre a quello da cui si viene, e prepararlo mentre si cade. E poi gli incroci: addormentare l'orsa per ammucchiarle addosso una valanga e svuotarla appena si sveglia; usare il colibrì per saltelli brevissimi; far piovere sul tricheco; far mangiare i ricci al pitone; far starnutire l'elefantina per lanciarle via il mucchio da tutte le parti. Sette animali presi a cinque fanno 21 compagnie, per quattro cieli: 84 notti diverse, prima ancora di mescolare i posti.
+- **Partita 50**: il cielo fermato apposta, aspettando la digestione giusta, per scegliere la rotta con calma prima che il moltiplicatore cali; il giro di cinque pance senza atterrare con il moltiplicatore a 8; il mucchio lasciato maturare fino al settimo secondo; e le ultime pagine del diario, fra cui quella della luna.
+
+### Direzione artistica 3D low-poly
+Un luna park appeso nel buio color prugna: lucine di festa, nuvole imbottite come cuscini, pance di feltro lucido. Fondo quasi piatto e scuro, tutto quello che si prende è caldo, tutto quello che punge è viola freddo. Il ghiro è un solo corpo ruotato dal canvas, più la coda. Gli animali hanno una posa sola: la pancia è uno sprite separato che il canvas ingrandisce col peso, fino a 20, la faccia un ritaglio che cambia. Il ribaltamento è mosso solo dalle cose che cadono, una trentina al massimo, senza ruotare lo sfondo: così non pesa e non fa girare la testa.
+
+### Modelli 3D
+
+- **Il ghiro**: Ghiro tondo alto 0,9, pelo grigio perla #C9C3CF, pancia crema #FFF0DA, orecchie a cucchiaio rosa #F4A9B8, occhioni neri, zaino a forma di foglia. Quattro pose: planata a braccia aperte vista di tre quarti dall'alto (ruotata dal canvas), palla chiusa, seduto che si pulisce il muso, tondo gonfio quando è lui il giù. Coda a pennacchio separata, lunga 0,8, in 2 pose. Tre misure di guance come ritagli sovrapponibili.
+- **I sette animali**: Ognuno alto circa 1,6, seduto su un cuscino, corpo in una posa sola, pancia separata quasi sferica con il posto per il numero, 4 facce (fame, sazio, dorme, sorpresa). Orsa bruna #9A5F3C con cuffia da notte; oca bianca #FFF8EC col fiocco giallo; tricheco azzurro ardesia #6E8FB5 con baffi e zanne; colibrì smeraldo #21B58A minuscolo su un cuscino enorme; cammello sabbia #E0B071 con la gobba come secondo sprite; pitone verde lime #9CCB3B arrotolato a ciambella; elefantina rosa confetto #EE8FB0 con proboscide alzata in una posa a parte.
+- **Cose che cadono**: Ghianda lucente oro #FFC247 con cappuccio marrone e alone; biscotto tondo #E2A25F con tre gocce di cioccolato; riccio di castagna viola gelido #7F5BD6 con spine appuntite chiare, inconfondibile; goccia celeste #8FE0F2; uovo d'oca grande perlato; sedia pieghevole, ombrellone a righe, teiera e tazza come cose buffe che cadono senza effetto. Alte da 0,3 a 0,7, una posa ciascuna, ruotate dal canvas.
+- **Cielo, cuscini e tana**: Cuscini di nuvola lilla #B59AD8 trapuntati con bottone centrale, larghi 1,8, uno sprite solo tinto in tre toni più la versione accesa con il bordo di lucine; piccola impronta di ghiro da sovrapporre al cuscino lasciato per ultimo. Tana in un ceppo volante alto 1,4 con finestra accesa #FFD98A, porticina, radici penzoloni e una corda di lucine. Luna con la faccia assonnata, color burro #FFE9B0, in 3 espressioni. Fondo prugna #2C1840 sfumato verso #4A2560 con pochi festoni di lampadine agli angoli, due versioni per verticale e orizzontale.
+
+**Palette**: «Luna park nel buio», scura, gonfia e caramellosa: prugna notte #2C1840, melanzana #4A2560, lilla cuscino #B59AD8, oro ghianda #FFC247, burro di luna #FFE9B0, biscotto #E2A25F, rosa confetto #EE8FB0, smeraldo #21B58A, celeste goccia #8FE0F2, crema #FFF0DA. Il viola gelido #7F5BD6 con punte bianche è riservato ai ricci.
+
+## Sotto il Pollice
+
+**Genere**: Alchimia del tempo: il mondo è fermo, e invecchia solo quello che copri col dito · **id**: `sotto-il-pollice` · **prefisso**: `pollice` · **modelli**: [modelli-3d/sotto-il-pollice](modelli-3d/sotto-il-pollice/)
+
+![Scena di Sotto il Pollice](modelli-3d/sotto-il-pollice/scena.png)
+
+### Gancio
+Un davanzale di pietra con uova, semi, bruchi, ghiaccio e candele, immobile come una fotografia. Dove tieni premuto, il tempo corre: un secondo vale una settimana. Però il dito copre proprio la cosa che sta cambiando, e dal bordo vedi solo spuntare una piuma, una foglia, un filo di fumo. Alzi il pollice e scopri che cosa è successo. Se copri due cose insieme, quelle due si incontrano: il bruco mangia il germoglio, la falena si innamora della candela, il topo va a stare nella quercia cava e la mattina dopo c'è un gufo.
+
+Nella raccolta il più vicino è «La Soffitta della Zia», dove i giocattoli si muovono quando non li guardi: lì però si porta ogni giocattolo al suo posto in notti fisse, qui il dito **spende tempo** e fa nascere cose che prima non c'erano. «Lo Stagno in Equilibrio» chiede di prevedere chi cresce in una catena alimentare già scritta, «La Casa di Cent'Anni» fa saltare epoche intere a tutta la casa, «Generazioni» incrocia bestioline per copiare un modello, «Il Mio Cucciolo» e «Orto di Nonna» vanno a tempo reale. Fra le idee «Un Seme per Uno» è per i più piccoli e non ha regole da combinare, «Il Bonsai» e «Il Giardino in Bottiglia» crescono in giorni veri. Le venticinque schede precedenti sono tutte contro il tempo: qui il tempo è fermo finché non lo muovi tu.
+
+### Come si gioca (verticale, un pollice)
+Il davanzale ha **dodici posti**, tre per quattro file, distanti un centinaio di punti. In basso, separato da una cornice di legno, c'è il **cassetto** con quattro cose fra cui scegliere. I gesti sono due e si distinguono da *dove* cominciano, mai da quanto durano.
+- **Dito sul davanzale: passa il tempo.** Si apre un disco d'ombra di 56 punti di raggio, opaco e sempre uguale, anche con il mouse. Finché premi, quello che ha il centro sotto il disco invecchia. I piattini coperti si accendono, quindi si sa sempre che cosa si sta coprendo.
+- **Una cosa sola invecchia, due vicine si incontrano.** Dito su un posto: ne copri una. Dito fra due posti: ne copri due. Tre non ci stanno mai.
+- **Dito nel cassetto: posi.** Trascini una cosa del cassetto su un posto libero. Non costa tempo, e nel cassetto ne arriva subito un'altra. Quello che è sul davanzale non si sposta più: scegliere bene i vicini è metà del gioco.
+- **Leggere il bordo.** Il dito nasconde apposta, ma il bordo alto del disco, dove il pollice non arriva, parla: a ogni cambiamento dà uno scatto e lascia uscire un pezzetto della cosa nuova (piuma, petalo, ala, fumo). Contando gli scatti si sa a che punto si è. Gli incontri già scoperti mostrano sul bordo la figurina esatta di quello che nascerà.
+- **In orizzontale** il davanzale è di quattro posti per tre file, il cassetto sta a destra e la finestra diventa una striscia a sinistra. **Tastiera**: frecce per spostare il disco di mezzo posto, Spazio per premere, da 1 a 4 per posare.
+- **Prima partita**: lezione di circa 30 secondi con tre cose: tieni premuto su un uovo, tieni premuto fra un bruco e un germoglio, posa dal cassetto.
+
+### Le regole che contano
+- **La clessidra** ha 60 secondi e scende solo mentre premi. Pensare è gratis, e si può lasciare il gioco in qualunque istante: si ritrova identico.
+- **Le età.** Ogni cosa ha una vita sua, da 1 a 3 secondi per passaggio: seme, germoglio, fiore, fiore secco, e di nuovo seme; uovo, pulcino, gallina che fa altre uova nei posti liberi; ghiaccio, pozza, niente; latte, formaggio, e poi arriva un topo; ghianda, alberello, quercia, quercia cava.
+- **Gli incontri** richiedono 0,9 secondi e vincono sempre sull'età. Danno sempre lo stesso risultato: niente fortuna. Se due cose non hanno niente da dirsi, invecchiano tutte e due.
+- **Gli anelli.** Ogni piattino ha intorno i suoi anelli, come un tronco tagliato. Ogni cosa parte con uno. **Quello che nasce da un incontro prende la somma degli anelli dei due**; se uno dei due resta quello che era, si tiene i suoi. Un'ape con cinque anelli che visita un fiore da uno resta un'ape da cinque, e lascia un vasetto di miele da sei. Invecchiare da soli non ne aggiunge, e le uova e i funghi nati da soli ne hanno uno solo.
+- **Chi nasce somiglia ai vicini.** È la regola che fa nascere situazioni sempre nuove. Quando una cosa cambia, prende il **segno** di quello che ha accanto, e lo passa ai figli. Il segno è uno solo per creatura, una tinta e un piccolo alone, e fa quello che fa la cosa da cui viene.
+  - **Tiepido** (vicino a candela, cenere, lucciola): lui e i vicini invecchiano nella metà del tempo. Una gallina tiepida fa uova tiepide, che si schiudono al volo. Ma si perdono anche al volo.
+  - **Dolce** (vicino a fiore, ape, miele): i suoi incontri durano la metà.
+  - **Bagnato** (vicino a pozza, stagno, rana): semi e ghiande accanto saltano un'età, e le pozze vicine non si asciugano.
+  - Se i vicini sono diversi vince il tiepido, poi il dolce.
+- **Che cosa si perde**: tenendo troppo, una pozza si asciuga, una falena vola via, una candela finisce, e i loro anelli con loro. Un secondo prima il bordo del disco diventa rosso.
+
+### Ciclo di una partita (da 3 a 6 minuti)
+Quattro cose sono già sul davanzale, le altre si scelgono dal cassetto, che non finisce mai: quello che finisce è il tempo. In tutto si fanno una cinquantina di pressioni e si posano una dozzina di cose, e fra l'una e l'altra si guarda e si pensa. Il cassetto pesca da un mazzetto di quattordici cose che si rimescola quando è finito (tre ghiaccio; due semi, due uova, due bruchi e due candele; una pietra, un latte e una ghianda), quindi quello che manca prima o poi arriva. Ogni mattina ha **un tempo**, scelto a caso fra quattro: *sole* (la fila di sinistra è tiepida), *pioggia* (ogni dieci secondi di clessidra si forma una pozza in un posto libero, annunciato da una goccia), *nebbia* (falene al posto delle farfalle, topi più svelti), *gelo* (le pozze non si asciugano, le uova vogliono qualcosa di tiepido accanto). La partita finisce quando la clessidra è vuota o quando il giocatore chiude la finestra. Se la clessidra finisce durante un incontro, l'incontro si completa lo stesso: non si perde mai niente per un istante, perché fuori dal dito il mondo è fermo.
+
+### Punteggio
+- Alla fine ogni essere vivo sul davanzale vale **10 punti per i suoi anelli al quadrato**: 1 anello 10, 2 anelli 40, 4 anelli 160, 7 anelli 490, fino a 10 anelli.
+- Ogni specie viva diversa **con almeno tre anelli**: +20. Una cosa appena posata non ha ancora una storia da raccontare.
+- Quindi dodici cose qualunque valgono pochissimo, una storia lunga vale moltissimo.
+- In un prototipo simulato delle regole (46 cose, 26 incontri, i tre segni e il cassetto senza fine), a Normale chi preme a caso fa circa 150 punti, chi fa sempre il primo incontro che vede 250, chi guarda avanti qualche mossa 350, chi progetta 575, chi progetta a lungo più di 900. Una ricerca paziente fatta dal computer ha trovato davanzali da oltre 2.500. Trofei di partenza: 300, 550 e 900, da ricontrollare con il gioco vero.
+- Record in `pollice-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: 75 secondi, il bordo mostra la figurina anche degli incontri non ancora scoperti.
+- **Normale**: 60 secondi, figurina solo per quelli scoperti.
+- **Difficile**: 45 secondi, due cose golose già in tavola (un topo e una gallina), tre cose nel cassetto invece di quattro e niente avviso rosso prima di perdere una cosa.
+
+Non si può perdere prima della fine: a tutte le difficoltà chi comincia arriva in fondo con un davanzale suo. Cambia quanto è lunga la storia che riesce a raccontare. Riempire i posti e chiudere la finestra vale una quindicina di punti, tenere il dito sempre sullo stesso posto una ventina.
+
+### Progressione e imprese
+Resta salvato l'**erbario**: 46 cose e 26 incontri, con le sagome vuote, e su ogni pagina tre posticini per i segni con cui quella creatura è nata, che insieme fanno più di un centinaio di varianti. Dà informazioni e nessun punto. C'è poi il **davanzale di casa**, senza clessidra e senza record, dove a ogni partita si può portare una creatura con il suo segno: resta lì, e gli animali conservati si guardano, dormono e vanno a trovarsi secondo le stesse regole. C'è la mattina del giorno, uguale per tutti, con un punteggio suo.
+
+Imprese: «Tre generazioni» (una gallina figlia di una gallina figlia di una gallina), «Inquilino notturno» (un gufo nella quercia cava), «Dieci anelli» (una creatura con almeno dieci anelli).
+
+### Perché diverte
+È un «cucù» continuo. Nei primi dieci secondi premi su un uovo, senti tremare il bordo, alzi e c'è un pulcino arrabbiato. Poi arriva la tentazione vera: ancora mezzo secondo, o alzo adesso? E anche l'errore è materia prima: un fiore lasciato troppo diventa secco, il secco bruciato fa cenere, e la cenere accanto a un uovo è l'inizio della cosa più bella del davanzale. Funziona tutto a volume spento.
+
+### Perché è unico
+Il difetto di tutti i telefoni, il dito che copre lo schermo, qui è il motore del gioco: nascondi e fai crescere con lo stesso gesto. I parenti sono i giochi dove si trascina un'icona sull'altra per vedere che cosa ne esce: lì la risposta è sempre pronta e la stessa. Qui contano dove hai posato le cose, in che età erano, quanto hai tenuto e chi c'era accanto, e il tempo è l'unica moneta.
+
+### Che cosa resta da scoprire
+- **Partita 1**: le età di otto o nove cose e tre o quattro incontri evidenti (acqua e seme, bruco e germoglio, fiore e fiore). Nel prototipo una partita fa vedere da 15 a 20 cose diverse su 46.
+- **Partita 5**: gli incontri a due passaggi. Due pozze fanno uno stagno, lo stagno girini e rane; pietra e pozza fanno il muschio, mela marcia il fungo, e muschio e fungo uno gnomo. Si capisce che gli anelli si sommano, e ci si accorge che il pulcino nato vicino alla candela è diverso dall'altro. Nel prototipo le cose viste arrivano a una trentina.
+- **Partita 20**: si progetta dal cassetto. L'ape è una moltiplicatrice: più anelli ha, più ne lascia a ogni vasetto di miele, e due vasetti in due querce cave fanno due orsi da nove o dieci anelli. Una rana bagnata in mezzo a quattro ghiande le fa diventare un bosco. Ma il tiepido vicino allo stagno lo asciuga, e allora si decide chi sta con chi prima di posare. Una cosa al centro ha quattro vicini, all'angolo due.
+- **Partita 50**: le sei cose rare, che vogliono più incontri in fila: fenice, draghetto, gran gufo, rana principessa, uovo d'oro e la festa degli gnomi con le lucciole, ognuna con i suoi segni da trovare. In sessanta partite simulate da un giocatore medio la fenice e il draghetto sono usciti una volta ciascuno e la festa mai: vanno cercati apposta. Quattro tempi per migliaia di ordini del cassetto fanno sì che la stessa catena vada costruita ogni volta in un posto diverso.
+
+### Direzione artistica 3D low-poly
+Un davanzale di pietra visto dall'alto a tre quarti, luce verde e fresca del mattino, foglie fuori fuoco dietro il vetro. Tutto è nitido e un poco da soprammobile. Le cose sono 46 sprite piccoli, una posa ciascuna: il movimento è del canvas (respiro, sobbalzo, una scossa quando si scopre), e anche i segni, che sono una tinta e un alone preparati una volta sola. Il disco d'ombra è un cerchio di velluto scuro con il bordo d'ottone; i pezzetti che spuntano sono otto sprite riusati (piuma, foglia, petalo, ala, fumo, goccia, baffo, scintilla). Nessuna animazione a pose multiple, nessuna superficie grande ridisegnata: a mondo fermo si ridisegna solo il disco.
+
+### Modelli 3D
+
+- **Il disco, la clessidra e il cassetto**: Disco d'ombra visto dall'alto, diametro 1,2, velluto verde nerastro #16241F con bordo d'ottone #C8A24B largo 0,05; il bordo rosso d'avviso lo tinge il canvas. Clessidra d'ottone alta 1 con vetro #DDEFE6 e sabbia #E9C97A, sprite unico con la sabbia disegnata dal canvas. Cassetto di noce #6E4A33 largo 3,4 con quattro scomparti foderati di carta #E8DCC2 e pomello tondo. Piattino di terracotta #C67B52, diametro 0,8, con lo spazio per gli anelli disegnati attorno. Otto pezzetti da bordo: piuma #F4EDE0, foglia #6FAF5B, petalo #F28CA6, ala #B9A6E0, fumo grigio, goccia #7CC8E0, baffo, scintilla #FFD75E. Tre piccoli aloni di segno: fiammella ambra, cuoricino rosa, gocciolina azzurra.
+- **Piante e cose**: Oggetti alti da 0,3 a 1, una posa ciascuno, forme a pochi piani. Seme, germoglio, fiore a cinque petali rosa #F28CA6, fiore secco ocra #B08A4E; ghianda, alberello, quercia tonda verde #4E8C4A, quercia cava con il buco scuro; mela rossa #D94B3D, mela marcia, fungo dal cappello arancio #E07B39; pietra #A9ADA3, pietra col muschio #7FB35A; cubo di ghiaccio #CDEFF5, pozza #7CC8E0, stagno con ninfea; candela intera color miele #F0D28A, mozzicone, mucchietto di cenere; bottiglia di latte, formaggio giallo #F2C14E con i buchi; vasetto di miele #E8A02C; bozzolo bianco e bozzolo d'oro.
+- **Creature**: Tutte sedute sul piattino, alte da 0,4 a 1, testa grande e occhi neri semplici, una posa ciascuna. Uovo, uovo d'oro, pulcino giallo #FFD75E spettinato, gallina bianca #F6F1E4 con cresta #D94B3D, gallina tonda sazia; bruco verde #8CC152, bruco grasso, falena grigia #B8B2A7, farfalla turchese #3BB3B8; girino, rana #5BAA57, rana con coroncina; ape, topo grigio #9C968F, gufo bruno #8A6243, gran gufo con ciuffi, orsetto miele #B9783F col naso nel vasetto; lucciola, gnomo col cappello di fungo, tavolata di gnomi con lanterna; draghetto smeraldo #2FA37C nel guscio, fenice piccola arancio e oro #F2703D.
+- **Davanzale e finestra**: Lastra di pietra chiara #D8D6C8 con venature #BDBBAA e bordo smussato, vista dall'alto a tre quarti, larga 4 e profonda 5, liscia e poco contrastata; versione larga per l'orizzontale. Cornice di finestra verde salvia #8FA98B con vetro a quattro riquadri. Dietro il vetro quattro strisce di sfondo piccole e sfocate, una per tempo: sole, pioggia, nebbia, gelo. Tenda di lino corta su un lato. Davanzale di casa: la stessa lastra con un vaso di gerani, un gomitolo e un nido vuoto.
+
+**Palette**: «Mattino sul davanzale», fresca, minerale e verde, con pochi colori accesi e piccoli: pietra #D8D6C8, venatura #BDBBAA, salvia #8FA98B, foglia #6FAF5B, acqua #7CC8E0, terracotta #C67B52, noce #6E4A33, rosa petalo #F28CA6, giallo pulcino #FFD75E, verde nerastro del disco #16241F. L'ottone #C8A24B è riservato al tempo: bordo del disco, clessidra e anelli.
+
+## Toc Toc, Sei Sveglio?
+
+**✅ È diventato un gioco:** [games/toc-toc-sei-sveglio](games/toc-toc-sei-sveglio/) (scheda Telefonino della Sala Giochi).
+
+**Genere**: Cooperazione al buio: due pulcini in due uova inventano una lingua a colpetti, e un serpente cerca di impararla · **id**: `toc-toc-sei-sveglio` · **prefisso**: `toctoc` · **modelli**: [modelli-3d/toc-toc-sei-sveglio](modelli-3d/toc-toc-sei-sveglio/)
+
+![Scena di Toc Toc, Sei Sveglio?](modelli-3d/toc-toc-sei-sveglio/scena.png)
+
+### Gancio
+Sei dentro un uovo. Accanto ce n'è un altro, e dentro c'è qualcuno. Sul tuo guscio passano ombre che lui non può vedere, e sul suo ombre che non vedi tu. Non avete parole: avete becco, ala, zampa e schiena. Che cosa vogliono dire lo decidete voi due, stanotte. Ma ai piedi dell'albero c'è un serpente che ascolta, e la vostra lingua la sta imparando anche lui.
+
+Nella raccolta «Telegrafista» usa il Morse, un codice già fissato; «Messaggi Cifrati» decifra testi; «Bravo, Bit!» premia le mosse di un robot, quindi insegni e basta; «Il Cane del Capitano» impara parole umane dentro un racconto; ne «La Banda dei Barattoli» l'orsetto ripete ritmi senza significato; «Il Mio Cucciolo» ha un uovo, ma è un animaletto da curare. «L'Interprete» è un racconto con due lingue inventate già scritte, da tradurre. Nelle venticinque schede già scritte nessuno parla con nessuno. Qui **il significato dei comandi non esiste finché non lo costruisci**, ti viene risposto nella stessa lingua, e la lingua deve restare un segreto.
+
+### Come si gioca (verticale, un pollice)
+Vedi il tuo uovo da dentro, grande, con il guscio color ambra acceso dalla luna; in alto, in piccolo, l'uovo del fratello in trasparenza, con la sua nuvoletta dei pensieri. In basso ci sei tu, di schiena, con **quattro zone** larghe da toccare: becco (*toc*), ala (*fru*), zampa (*grat*), schiena (*tum*). Conta solo quale tocchi, mai quanto a lungo.
+- **Un messaggio sono sempre due colpi.** Al secondo parte da solo. Quattro colpi per due fanno sedici parole possibili.
+- **Quando l'ombra passa dalla tua parte, parli tu.** L'ombra dice due cose: **chi** (falco, mamma, gatto, pioggia, luna) e **dove** (a sinistra, sopra, a destra). Batti due colpi. Nella nuvoletta del fratello appare quello che ha capito, prima che lo faccia: è esattamente quello che farà.
+- **Se ha capito male, ribatti** una volta: tiene il pezzo che aveva indovinato e ripensa l'altro. Il cartello dice perché ha sbagliato e se conviene ripetere, cambiare un colpo o lasciar perdere.
+- **Quando l'ombra passa dalla sua parte, parla lui.** Vedi i due colpi come cerchi sul guscio, e tocchi la risposta su una tavoletta con le righe dei *chi* e le colonne dei *dove*.
+- **In orizzontale** la tavoletta sta al centro, l'uovo del fratello in alto a destra e le quattro zone sotto di lui; il ramo del serpente è sempre a sinistra. I due versi danno gli stessi punti. **Tastiera**: A, S, D, F per i colpi, frecce e Spazio per la tavoletta.
+- **Prima partita**: la lezione sono le prime quattro ombre, da mezzo minuto a un minuto: batti due colpi per il falco e ribatti quando capisce male, ripeti la parola, inventane una seconda, rispondi al primo messaggio suo. Non va avanti finché non ci si è provato, e non accetta la stessa parola per due cose. La notte poi continua, più corta (14 ombre) e di prova, senza record. Il serpente lo presenta la civetta più tardi, quando arriva.
+
+Non serve l'udito: ogni colpo è un cerchio di forma diversa (tondo, a ventaglio, a graffi, largo) e i due colpi restano scritti sul guscio.
+
+### Le regole che contano
+- **Il fratello impara davvero.** Tiene il conto di quali colpi, e in quale posto, sono andati con quali *chi* e quali *dove*, e ricorda le parole intere. Se sei coerente capisce presto, se cambi idea si confonde. Il ciuffo dice quanto è sicuro: dritto, storto, floscio.
+- **La scoperta che cambia tutto**: si può inventare una parola per ogni cosa, oppure usare un colpo per *chi* e l'altro per *dove*. Nel secondo caso il fratello capisce **cose che non gli hai mai detto**. Il gioco non lo spiega: lo premia.
+- **Il serpente ascolta.** Arriva alla quinta ombra. Impara esattamente come il fratello, ma **sente solo due colpi su quattro**, estratti ogni notte: quelli che non sente gli arrivano come una macchia grigia. Una nuvoletta verde sul fondo del guscio mostra, già mentre tocca a te, che cosa capirebbe lui. Se indovina, sale di una tacca; se voi vi capite e lui no, scende. Alla terza salita dà una testata, apre una crepa e scivola giù. Un orecchio verde segna i colpi che sente, un occhio verde le parole che sa. Quando non sente nessun colpo tira a indovinare: meno cose gli suonano così, più ci prende. La testata arriva solo se ripeti una parola che aveva già l'occhio verde, e il cartello avvisa prima: se la cambi, per quella volta resta spiazzato.
+- **Quindi una lingua è buona se il fratello la capisce e il serpente no.** Troppo ordinata, e la impara anche lui; tutta segreta, e i colpi non bastano. Si può anche ingannarlo: una parola che per lui somiglia a un'altra lo fa scendere.
+- **Parla la vostra lingua.** Quando tocca a lui, il fratello sceglie i colpi che lui stesso capirebbe. Di solito dice cose già dette fra voi. Quando però ha capito bene tutti e due i pezzi, **li incastra da solo** e dice una cosa nuova: la casella sulla tavoletta è vuota, ma il suo *chi* e il suo *dove* sono scritti in quelle accanto. Se gli hai insegnato parole imprudenti, le griderà.
+- **I pericoli e le cose innocue.** Falco e gatto sono pericoli: capirli male fino in fondo apre una **crepa** nel guscio. Mamma, pioggia e luna no: si perde solo l'intesa e ci si resta male. La prima volta di una cosa non apre mai crepe, se si prova a dirla; lasciar passare un pericolo in silenzio sì, tranne il primo, che è perdonato. A Normale alla quarta crepa la notte finisce. Quindi anche questo si progetta: ai pericoli si danno le parole più chiare, sulle cose innocue si può rischiare.
+- La tavoletta si può guardare sempre, e ogni casella mostra l'ultima parola usata per lei: la memoria non è una prova, la lingua sì.
+
+### Ciclo di una partita (circa 3 minuti)
+Una notte di **24 ombre**: coi giocatori simulati dura da due minuti e mezzo, per chi è svelto, a quattro e mezzo per chi ci pensa su. Si comincia con due *chi*, il terzo arriva alla settima ombra e il quarto alla tredicesima, ognuno annunciato dalla civetta di guardia. Le prime ombre le vedi tu, poi ci si alterna. Il tempo per rispondere si vede dall'ombra che attraversa il guscio e da una riga chiara, accanto ai riquadri, che si accorcia: a Normale 12 secondi all'inizio, 9 alla fine, a passi regolari. Si può lasciare in qualunque momento e ritrovarsi lì. All'alba bisogna **uscire insieme**: il fratello batte la parola che nella vostra lingua è venuta meglio, tu rispondi come vuoi, e i gusci si rompono. Non è una prova che si possa fallire: è il saluto.
+
+L'ordine delle ombre, il carattere del fratello e l'orecchio del serpente cambiano a ogni covata. I due colpi che il serpente sente si vedono già dall'inizio, disegnati sul ramo, e il carattere si vede in faccia: la lingua si può progettare prima ancora della prima ombra.
+
+### Punteggio
+I valori sono quelli di Normale; a Facile sono un po' più bassi, a Difficile un po' più alti.
+- Ombra capita al primo messaggio: 50. Con il ribattuto: 25.
+- Intesa: 10 punti in più per ogni ombra capita di fila, fino a 50.
+- **Al volo**: capire una combinazione mai detta prima, tu o lui, +60.
+- **In segreto**: quello che uno dei due dice viene capito dall'altro al primo messaggio, e non dal serpente, +60.
+- Col poeta, una parola con due colpi uguali: +20.
+- Alba: 300, più 120 per ogni crepa non aperta.
+- Con il bot del gioco vero, a Normale chi progetta la lingua attorno al carattere e all'orecchio del serpente fa circa 4.150 punti, il bravo con una lingua ordinata qualunque 3.900, il medio 3.400, lo scarso 2.700, chi inventa una parola a caso per ogni cosa e la ricorda fra 1.400 e 2.450. Trofei a 1.500, 3.000 e 3.800.
+- Record in `toctoc-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: tre *chi*, cinque crepe, serpente che sente un colpo solo, arriva all'undicesima ombra e dà la testata alla quarta salita; 14 secondi per ombra all'inizio, 11 alla fine. Coi giocatori simulati arrivano all'alba quasi tutti quelli coerenti.
+- **Normale**: quattro *chi*, quattro crepe. Chi progetta bene arriva all'alba quasi sempre, come il bravo che ignora il serpente; lo scarso nove volte su dieci.
+- **Difficile**: **cinque** *chi* con quattro colpi soltanto, quindi la lingua ordinata non basta più e bisogna inventare un'eccezione. Il quinto *chi* arriva alla diciannovesima ombra. Tre crepe, quattro ribattute in tutta la notte, 10 secondi per ombra all'inizio e 7,5 alla fine. Il bravo arriva all'alba quasi sempre, il medio nove volte su dieci, lo scarso sette.
+
+Battere sempre gli stessi due colpi e rispondere a caso non porta quasi mai all'alba e dà un centinaio di punti; battere a caso fa vedere l'alba al massimo una volta su dodici, con 140-220 punti, 265-355 se si ribatte. Chi batte a caso ma legge bene la tavoletta quando parla il fratello fa 370-460 punti; se in più ribatte ogni volta arriva a 900-1.400, e prende il bronzo una volta su cinque a Facile e a Difficile, due su cinque a Normale: leggere e ribattere sono già metà del gioco.
+
+### Progressione e imprese
+Ogni covata riparte da un fratello e da un serpente che non sanno niente, quindi il record è sempre giusto: resta solo la bravura nel fare lingue. Restano salvati l'**albero dei nati**, dove ogni fratello ha il suo dizionario da rileggere e ogni tanto chiacchiera con gli altri nella sua lingua, e il quaderno delle lingue. Alcuni nati, visti chiacchierare a lungo, mescolano due dizionari. Dopo la terza notte si apre la **notte del cuculo**, senza record: due uova ti rispondono, e uno dei due è un impostore, da accusare dopo averli messi alla prova. Dopo la quinta la **notte del dialetto**, anche questa senza record. C'è la notte del giorno, uguale per tutti, con un punteggio suo.
+
+Imprese: «Guscio intatto» (un'alba senza crepe), «Mai detto prima» (otto combinazioni nuove capite al volo in una notte), «Parole al vento» (cinque messaggi di fila capiti fra voi e non dal serpente).
+
+### Perché diverte
+All'inizio è panico comico: batti a caso e nella nuvoletta lui saluta il falco. Alla quinta ombra batti due colpi, lui pensa proprio la cosa giusta, e senti che ti ha capito. Poi arriva il momento più bello: ti manda una combinazione che nessuno dei due aveva mai usato, e tu sai che cosa vuol dire. E subito dopo quello più cattivo: anche la nuvoletta verde ha pensato la cosa giusta. È tenero senza essere facile, perché quando sbaglia lo sai: la colpa è della lingua, e la lingua l'hai fatta tu.
+
+### Perché è unico
+Di solito un gioco insegna i suoi comandi a te. Qui i comandi sono vuoti e li riempi insieme a qualcuno che impara e ti risponde, mentre un terzo cerca di imparare di nascosto. L'idea viene dalla natura: gli embrioni di gabbiano reale vibrano nell'uovo e i fratelli accanto si accorgono del pericolo. Ci sono giochi da tavolo con indizi contati o da intercettare, ma lì le parole hanno un senso già scritto e servono più persone. Qui il secondo è un personaggio, e ci si può affezionare.
+
+### Che cosa resta da scoprire
+- **Partita 1**: che lui impara, che essere coerenti serve, e che qualcun altro sta ascoltando.
+- **Partita 5**: che un colpo può dire *chi* e l'altro *dove*. Le combinazioni capite al volo passano da una o due a sei o più per notte, un paio delle quali le inventa lui, e il serpente comincia a salire più in fretta: la soluzione comoda è diventata il problema nuovo.
+- **Partita 20**: si progetta prima delle ombre. I colpi che il serpente non sente si tengono per il *dove* o per i *chi* che escono più spesso; si cambia una parola quando lui è all'ultima tacca, così resta spiazzato, sapendo che il fratello potrebbe chiedere un ribattuto; si lascia che il serpente impari una cosa sbagliata. Le orecchie possibili sono sei, e i cinque caratteri del fratello chiedono cose diverse: il **chiacchierone** dà più peso al primo colpo, quindi lì va messo il *chi*, che ha più possibilità; il **sognatore** si sveglia al secondo, e l'ordine giusto è quello opposto; il **fifone** a ogni *tum* pensa a un pericolo, quindi *tum* va dato al falco o al gatto; il **testardo** resta affezionato al primo significato, e cambiare parola con lui costa; il **poeta** premia con venti punti le parole con due colpi uguali. Nel gioco vero progettarla rende circa 400 punti in più di una lingua ordinata qualunque a Normale, 550 a Difficile. Nel prototipo, provando novanta lingue ordinate su ognuna delle trenta notti possibili, a vincere erano state diciotto lingue diverse.
+- **Partita 50**: a Difficile, la firma per il quinto *chi* che non tradisca niente; la notte del cuculo, in cui bisogna trovare una parola che il cuculo non usa mai; le notti col dialetto, dove il fratello arriva con sei parole sue e sei tu a impararle; e un albero con decine di lingue diverse.
+
+### Direzione artistica 3D low-poly
+Tutto è ambra, controluce e silenzio: l'interno di un uovo al lume di luna, quasi un colore solo, con ombre morbide che scivolano sul guscio. I protagonisti sono due sagome piumate con occhi lucidi; il serpente è solo un'ombra verdastra che sale lungo un ramo. È il gioco più leggero dei cinque: poche sagome, un guscio in quattro stati di crepa, un pulcino in quattro colpi. Le ombre sono sprite scuri già sfocati, non filtri; falco e gatto hanno in più un contorno a punte, così il pericolo si riconosce anche senza colore. Alla fine, per la prima volta, si vedono i colori.
+
+### Modelli 3D
+
+- **I due pulcini**: Pulcino protagonista di schiena, alto 1,2, piume umide color cannella #A8622E con ciuffo, 5 pose: fermo, becco in avanti, ala aperta, zampa alzata, schiena contro il guscio. Fratello visto di fronte rannicchiato, alto 0,8, piume miele #E3A653, 6 espressioni (sicuro, dubbioso, confuso, spaventato, felice, dorme) e ciuffo separato in 3 posizioni. Cinque accessori di carattere da sovrapporre: guscetto in testa (fifone), occhiaie e palpebre basse (sognatore), sopracciglia folte (testardo), becco aperto (chiacchierone), piumino arricciato sul petto (poeta). Entrambi fuori dall'uovo in una posa abbracciata per l'alba.
+- **Uova e gusci**: Interno d'uovo visto da dentro, ellisse alta 6 e larga 4,4, superficie liscia traslucida da ambra #F0A24A al centro a bruno #7A3A14 ai bordi, con vene sottili; quattro stati di crepa come ritagli chiari sovrapponibili. Versione larga per l'orizzontale. Uovo del fratello visto da fuori in trasparenza, alto 1,6, con macchioline. Uovo del cuculo, appena più verde #B9A24A. Mezzi gusci rotti per il finale.
+- **Il serpente, le ombre e la tavoletta**: Serpente ascoltatore: sagoma verde oliva scurissima #3E4A1E arrotolata a un ramo con cinque tacche (a Normale e Difficile se ne usano quattro), 3 pose (ascolta con la testa piegata, sale, scivola giù) e occhio socchiuso color lume, più nuvoletta dei pensieri dello stesso verde. Sagome scure #3B1A0C dai bordi già sfumati, larghe da 1 a 2, una posa ciascuna e specchiabili: falco in volo e gatto con la coda alta, tutti e due con un contorno a punte; mamma con le ali aperte, tre gocce di pioggia oblique, falce di luna, civetta di guardia. Le stesse cinque come figurine nitide color avorio per la tavoletta, un pezzo di corteccia larga 3 con cinque righe e tre colonne. Quattro forme di colpo (cerchio, ventaglio, tre graffi, onda larga) sono disegnate dal canvas.
+- **Il nido e l'albero dei nati**: Nido di rametti #8C6B4A con muschio e piume, largo 2,4, visto di notte appena accennato e all'alba in piena luce, con cielo pesca #FFC9A0 e celeste #BFE3EA: l'unica immagine colorata del gioco. Albero dei nati: tronco ampio con dodici rami a mensola e pagine per i rami successivi, foglie color salvia. Uccellini cresciuti, un corpo solo in 6 tinte e 2 pose (zitto, canta).
+
+**Palette**: «Dentro l'ambra», quasi monocroma, calda e in controluce: ambra #F0A24A, miele #E3A653, cannella #A8622E, bruno guscio #7A3A14, ombra #3B1A0C, lume di luna #FFE3B3, avorio #FFF6E3, crepa chiara #FFF1CF. Il celeste #BFE3EA e il pesca #FFC9A0 sono riservati all'alba; i verdi, oliva scuro #3E4A1E e cuculo #B9A24A, a chi ascolta di nascosto.
+
+## I Buchi non si Tappano
+
+**Genere**: Viaggio per mare in una nave bucata, dove i buchi non si riparano: si staccano e si mettono altrove · **id**: `i-buchi-non-si-tappano` · **prefisso**: `navebuca` · **modelli**: [modelli-3d/i-buchi-non-si-tappano](modelli-3d/i-buchi-non-si-tappano/)
+
+![Scena di I Buchi non si Tappano](modelli-3d/i-buchi-non-si-tappano/scena.png)
+
+### Gancio
+Su questa nave un buco è un oggetto. Lo prendi col dito, lo stacchi dallo scafo e l'acqua smette di entrare: ma adesso ce l'hai in mano, e da qualche parte deve pur stare. Messo nella botte, i marinai cantano e pompano il doppio, finché la botte è vuota e tengono il muso. Messo nella tasca del capitano, piovono monete. Messo nella nuvola nera, smette di grandinare e scende un raggio di sole. Messo nel formaggio non fa danni, perché il formaggio ne ha già.
+
+Nella raccolta «Buca Golosa» è una buca che mangia la città, «Tubi e Topi» e «Idraulico Lampo» riparano o posano tubi contro l'acqua, «Castelli e Cannoni» chiude le brecce con pezzi di muro, «Vetta Ghiacciata» rompe e scavalca il ghiaccio, «Il Secchiello delle Forme» muove la forma e lascia fermo il buco. Fra le idee «Un Buco nella Tovaglia» è un rompicapo di pieghe. Fra le venticinque schede «La Coperta è Corta» divide una coperta sola fra tanti: lì manca qualcosa, qui ce n'è uno di troppo. In tutti il buco è un posto o un danno da chiudere; **nessuno lo prende in mano e lo mette altrove**.
+
+### Come si gioca (verticale, un pollice)
+La nave è vista in spaccato, dalle vele alla chiglia, ferma al centro dello schermo mentre mare e nuvole le passano accanto. C'è **un gesto solo**.
+- **Prendi un buco e portalo dove vuoi.** Si aggancia toccando fino a 30 punti di distanza e resta disegnato **sopra** il dito, mai sotto. Finché è in mano non fa niente, e il mondo rallenta a un terzo: c'è il tempo di guardarsi intorno. Dopo quattro secondi però il buco fa il solletico e scappa da dov'era venuto: non si può navigare tenendolo in mano.
+- **I posti buoni si accendono** quando ti avvicini, e due figurine mostrano proprio che cosa succederà: la prima è il regalo, la seconda il conto, quando il posto sarà vuoto. Sui posti mai provati c'è un punto interrogativo, e la prima volta in un viaggio il conto non arriva.
+- **Lascia**: il buco si attacca al posto acceso e **ci resta**. Se lo lasci nel vuoto torna da dov'era. Se lo lasci su un altro buco piccolo, i due diventano **uno grande**: occupa un posto solo, svuota al doppio della velocità e regala il doppio.
+- **In orizzontale** la nave è più larga e più bassa, con gli stessi posti; il cielo è una striscia sopra. **Tastiera**: frecce per scegliere, Spazio per prendere e lasciare.
+- **Prima partita**: lezione di circa 35 secondi con tre cose: stacca il buco dallo scafo, mettilo nella botte, sposta quello stesso buco nella tasca prima che la botte sia vuota.
+
+### Le regole che contano
+- **L'acqua**: a Normale ogni buco nello scafo ne fa entrare quasi 2 punti al secondo, un poco di più a ogni tratto di mare e una volta e mezzo durante la burrasca, nove secondi per tratto annunciati dal cielo. Nel primo tratto entra a metà velocità. La pompa ne toglie poco meno di 1. A 100 la nave affonda. Il livello si vede salire nella stiva, contro una riga rossa.
+- **I buchi stanno dove li metti.** Nessuno scivola via da solo. Quello che cambia è il posto. Ognuno ha qualcosa dentro, e il buco lo lascia uscire: **finché esce è un regalo, quando è finito è un peso**. La botte dà 34 secondi di canto, poi marinai imbronciati che pompano meno. L'amaca bucata butta giù il dormiglione, che aiuta per 25 secondi e poi dorme sulla pompa. Il cappello lascia uscire i piani del capitano, bellissimi, e poi la nave gira più larga e il tratto si allunga. La tasca finisce le monete e basta. Un posto dura da 17 a 34 secondi.
+- **Un posto lasciato in pace si riempie.** Tolto il buco, quello che c'era dentro torna piano, a due quinti della velocità con cui era uscito. Il gioco è il giro: chi svuotare adesso, chi lasciar riposare, chi tenere pieno per la burrasca.
+- **Il conto è del posto, non del buco.** Un buco grande in una botte vuota pesa quanto uno piccolo: quando i buchi sono troppi, si uniscono e si liberano posti.
+- **La festa a bordo.** Più regali escono insieme, più si fa festa, e i punti crescono molto più che in proporzione. Aprire tre posti in un colpo è uno spettacolo e rende, ma mezzo minuto dopo arrivano tre conti insieme.
+- **Un buco è una porta.** Vale ovunque, ed è da qui che nascono le sorprese: l'acqua ci scende, la luce ci entra, il rumore ci esce, le bestiole ci passano. Un buco nella botte **e** uno nel pavimento sopra i topi fa addormentare anche loro, e lasciano stare il formaggio. Un buco nel pavimento della stiva scola l'acqua quando è oltre la metà, e ne fa entrare quando è sotto.
+- **Fuori bordo** ogni tanto passa qualcuno, una o due volte per tratto, e lo si vede arrivare da lontano. Mettergli un buco lo toglie dalla nave per davvero. La nuvola nera ne accetta due, la balena uno nello sfiatatoio, la nave pirata quanti ne vuoi ma si offende. Il mare accetta sempre, e al tratto dopo **restituisce tutto, più uno**, con un gorgo che si vede arrivare.
+- **I buchi nuovi** arrivano con uno scoglio o con il picchio clandestino, che prima di beccare si ferma tre secondi sul punto scelto.
+
+### Ciclo di una partita (circa 5 minuti)
+Un viaggio sono **sei tratti di mare** da 42 secondi. Si parte con due buchi e a Normale ne arrivano tre per tratto: si finisce con una quindicina, metà dei quali uniti a due a due. Si fa una mossa ogni tre secondi circa, con il mondo che rallenta mentre si decide, e c'è sempre almeno una cosa sensata da spostare o da unire. A ogni isola il viaggio si ferma e si salva: si riempiono **due posti a scelta**, e si prende la rotta fra due o tre, ognuna con il disegno di chi si incontrerà. La rotta delle balene è un guaio per chi ha la stiva piena e un regalo per chi ha un buco d'avanzo. In mare la pausa conserva tutto.
+
+I posti a bordo sono, oltre al formaggio che c'è sempre e tiene tre buchi, undici: botte, tasca del capitano, vela, pavimento della stiva, cassa del carico, amaca, cannone, cappello, pentolone, organetto e catena dell'àncora. Fuori bordo sono dieci: nuvola nera, nuvola rosa, balena, pirati, scoglio, mongolfiera postale, campanile dell'isola, mare, luna, e uno che non è scritto da nessuna parte. Ogni viaggio usa sette posti di bordo e sei di fuori.
+
+### Punteggio
+- **Festa**: ogni secondo i regali aperti danno 0,2 punti ciascuno per il loro peso (da 1 a 2, il doppio col buco grande), moltiplicati per il quadrato di quanti posti regalano insieme. Un regalo solo fa circa 0,3 punti al secondo, tre insieme 8, cinque insieme quasi 40. Un contatore a forma di bandierine lo mostra in tempo reale.
+- Ogni tratto finito: 40, più 2 per ogni cassa ancora a bordo, su dieci, e 20 se si arriva con meno di 15 d'acqua.
+- Prima volta che un posto fa il suo effetto in questo viaggio: +20. Buco dato a qualcuno fuori bordo: +30.
+- In un prototipo simulato, senza combinazioni e senza rotte, a Normale uno scarso fa circa 1.350 punti, un medio 2.350 e un bravo 3.250. Trofei di partenza: 1.200, 2.200 e 3.200, da ricontrollare sul gioco vero.
+- Record in `navebuca-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: due buchi nuovi per tratto, acqua a due terzi, posti che si riempiono più in fretta; nella simulazione arrivano in porto quasi tutti.
+- **Normale**: i valori scritti sopra. Il medio arriva in fondo nove volte su dieci, lo scarso due su tre.
+- **Difficile**: si parte con tre buchi, l'acqua è più svelta di un terzo e il formaggio ne tiene due, perché i topi lo mangiano. Lo scarso arriva in porto una volta su tre, il medio due su tre, il bravo quasi sempre.
+
+Stare fermi fa affondare nel primo tratto a Normale e a Difficile; mettere i buchi a caso, senza più toccarli, porta al quinto tratto con metà dei punti di un medio, e non in porto. Spostarli sempre nel posto più pieno, senza pensare alla festa e senza unirli, rende 2.100 punti e affonda una volta su quattro.
+
+### Progressione e imprese
+Resta salvato il **Quaderno di bordo**, 40 pagine: 22 posti e 18 combinazioni, ognuna con il suo disegno. Resta salvata anche **la carta del mare**: le isole ricordano i buchi che ci hai lasciato. Quella col buco nel campanile suona un'altra nota e ha cambiato nome sulla carta, la balena bucata torna a salutare col fischio, il pirata senza idee ha aperto una gelateria. Sono cambiamenti del mondo e delle scenette, non vantaggi. C'è il viaggio del giorno, uguale per tutti.
+
+Imprese: «Porto asciutto» (arrivare alla sesta isola con almeno otto buchi a bordo e la stiva vuota), «Pace armata» (fermare tre pirati in un viaggio senza usare il cannone), «Lascia passare una stella» (trovare il posto che non è scritto).
+
+### Perché diverte
+Il primo tocco è già una risata: tiri via il buco, l'acqua smette, e resti lì con un buco in mano. Ogni soluzione è un guaio nuovo messo in un posto più comodo, e la comodità ha un fondo che si vede. Con il mare grosso si spende tutto quello che si era tenuto da parte, con il mare calmo si apre tutto insieme e si fa festa, sapendo che il conto arriva. E si guarda volentieri: tutto quello che cola, canta, cade o si affaccia da un buco si vede, anche a volume spento.
+
+### Perché è unico
+L'assenza si conserva. Un buco non si ripara e non si perde, passa da una cosa a un'altra, ed è insieme il danno e l'unico attrezzo che hai. Ci sono giochi in cui sei tu la voragine che inghiotte e cresce, e rompicapi con il buco portatile dei vecchi cartoni, usato come porta per arrivare all'uscita. Qui i buchi sono tanti, aumentano, e il gioco è trovare a ognuno un posto dove stia bene.
+
+### Che cosa resta da scoprire
+- **Partita 1**: i sette posti di quel viaggio, e la prima volta che un regalo finisce e arriva il conto.
+- **Partita 5**: quasi tutti i posti di bordo e le prime combinazioni a due. Si capisce che i posti riposano, che due buchi uniti ne liberano uno, e che una botte lasciata a metà vale oro nella burrasca.
+- **Partita 20**: si prepara la festa. Si tengono i buchi nel formaggio e nei posti già vuoti mentre gli altri si riempiono, poi se ne aprono quattro o cinque insieme appena passata la burrasca. Si scelgono le rotte in base ai buchi che si hanno, si fa cantare l'organetto bucato per addormentare la balena, si buca il cappello del capitano pirata e lui dimentica di attaccare. I posti di bordo presi a sette e quelli di fuori presi a sei fanno più di sessantanovemila navi diverse, e cambiano davvero il piano: in sessanta viaggi simulati le navi erano quasi tutte diverse, e due viaggi avevano in comune appena tre sequenze di mosse su cento.
+- **Partita 50**: le combinazioni a tre, come luce più pentolone più vela, che fa asciugare il bucato e la nave corre; due buchi grandi in mare uno accanto all'altro, che aprono un gorgo capace di inghiottire lo scoglio; e il posto della stella. La carta del mare, a quel punto, è diventata solo tua.
+
+### Direzione artistica 3D low-poly
+Un giocattolo di latta e legno laccato su un mare verde bottiglia, con la nave aperta come una casa di bambola. Ogni ponte ha una luce diversa, così i posti si riconoscono da lontano. Il buco è un disco nero con il bordo del materiale che ha bucato: un solo sprite nero e sei bordi. Ogni posto ha due stati, pieno e vuoto, e il livello di quello che resta è disegnato dal canvas, sempre nello stesso modo: un anello attorno al buco che si consuma, e che torna a chiudersi quando il posto riposa. I marinai sono tre, con due pose e la faccia che cambia; le conseguenze (acqua, monete, note, raggi) le disegna il canvas con poche particelle. La nave non si ridisegna: è un'immagine sola con sopra i pezzi che cambiano.
+
+### Modelli 3D
+
+- **La nave in spaccato**: Nave panciuta di profilo, larga 3,4 e alta 4,2 con l'albero, scafo rosso lacca #C43A31 con fascia avorio, interno in legno miele #D9A05B, aperta davanti su tre livelli: coperta, sottocoperta, stiva, ognuno con la sua luce. Riga rossa del livello massimo dipinta nella stiva. Pezzi separati: vela avorio #F5EBD3 gonfia e floscia, catena dell'àncora, pompa a leva in 2 pose, fila di bandierine per il contatore della festa. Versione più larga e bassa per l'orizzontale.
+- **I buchi e i posti di bordo**: Buco: disco nero #15100E un poco schiacciato, piccolo (0,35) e grande (0,6), con sei bordi intercambiabili (legno, stoffa, metallo, nuvola, acqua, formaggio). Posti, un oggetto ciascuno negli stati pieno e vuoto: forma di formaggio #F4C542 in tre stati, botte cerchiata, cassa del carico, amaca a righe tesa e strappata, cannone d'ottone tozzo, pentolone di rame, organetto rosso e verde acqua, cappello del capitano appeso, giacca con tascone gonfio e floscio. Alti da 0,5 a 0,9.
+- **Equipaggio e chi passa**: Capitana tonda con giacca blu #234E70 e tascone, 3 pose (comanda, stupita, conta le monete). Tre marinai alti 0,9 uguali di corpo e diversi di berretto, 2 pose (pompa, canta) più una dormiente e una faccia imbronciata. Picchio clandestino rosso e nero con fagottino, 2 pose. Due topi, gallina di bordo. Fuori: balena raffreddata grigio azzurra #7FA7B5 larga 2,6 con sciarpa, 2 facce; nave pirata piccola con capitano dal cappello enorme; mongolfiera postale; gabbiano che porta le lettere.
+- **Mare, cielo e isole**: Tre strisce di onde a piani netti verde vetro #1F8A7D, #156A63 e #0E4A4A che scorrono in orizzontale, sprite ripetibili. Nuvola nera imbronciata e nuvola rosa contenta, larghe 1,4, ciascuna anche nella versione bucata col raggio. Scoglio con faccia da dormiglione, gorgo visto di tre quarti. Sei isole piccole larghe 1,6: campanile, vulcanetto coi panni stesi, mulino, faro storto, mercato, porto con lanterne. Luna sottile. Carta del mare in pergamena #EAD9B0 con cornice.
+
+**Palette**: «Latta sul mare verde», laccata, da giocattolo antico: verde vetro #1F8A7D, verde abisso #0E4A4A, rosso lacca #C43A31, avorio vela #F5EBD3, legno miele #D9A05B, blu giacca #234E70, giallo formaggio #F4C542, rame #B8693D, grigio balena #7FA7B5, pergamena #EAD9B0. Il nero #15100E è riservato ai buchi: nient'altro sullo schermo è altrettanto nero.
+
+## Le quinte cinque, già diventate giochi
 
 Anche queste cinque sono giochi della raccolta. Restano le schede di progetto, con le regole aggiornate a come funzionano davvero, e i modelli 3D.
 
-![Le ultime cinque scene e i modelli](modelli-3d/anteprima-5.jpg)
+![Le quinte cinque scene e i modelli](modelli-3d/anteprima-5.jpg)
 
 - ✅ **Sottile, per Favore!** ([fatto](games/sottile-per-favore/)): Fai andare la lama avanti e indietro col pollice: se passi svelto viene un velo, se aspetti viene una bistecca, e ogni cliente ha i suoi gusti.
 - ✅ **La Coperta è Corta** ([fatto](games/la-coperta-e-corta/)): Trascini una coperta troppo piccola su un lettone pieno di gente che si gira, decidendo ogni momento chi può restare al freddo ancora un po'.

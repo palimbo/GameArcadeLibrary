@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "toctoc-best-": [   // toc-toc-sei-sveglio
+      { id: "guscio-intatto", name: "Guscio intatto", desc: "arriva all'alba senza nemmeno una crepa" },
+      { id: "mai-detto-prima", name: "Mai detto prima", desc: "otto parole capite al volo nella stessa notte: riesce meglio a Normale e a Difficile" },
+      { id: "parole-al-vento", name: "Parole al vento", desc: "cinque messaggi di fila capiti fra voi due e non dal serpente" },
+    ],
     "facciafai-best-": [   // che-faccia-fai
       { id: "etciu", name: "Etciù!", desc: "strofina il naso del faccione finché non starnutisce" },
       { id: "maivista", name: "Faccia mai vista", desc: "inventa una smorfia che non ha ancora un nome" },
