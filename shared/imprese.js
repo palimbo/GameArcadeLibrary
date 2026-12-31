@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "toctoc-best-": [   // toc-toc-sei-sveglio
+      { id: "guscio-intatto", name: "Guscio intatto", desc: "arriva all'alba senza nemmeno una crepa" },
+      { id: "mai-detto-prima", name: "Mai detto prima", desc: "otto parole capite al volo nella stessa notte: riesce meglio a Normale e a Difficile" },
+      { id: "parole-al-vento", name: "Parole al vento", desc: "cinque messaggi di fila capiti fra voi due e non dal serpente" },
+    ],
     "ruotebuf-best-": [   // ruote-buffe
       { id: "olio", name: "Liscio come l'olio", desc: "nel gioco libero trova la strada dove due ruote quadrate non sobbalzano" },
       { id: "inventore", name: "Ruota mai vista", desc: "viaggia con due ruote diverse disegnate da te" },

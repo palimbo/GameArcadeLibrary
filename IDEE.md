@@ -4,7 +4,7 @@ Le idee proposte e non ancora fatte. Quando un gioco nasce, si sposta nell'elenc
 
 Le idee per far crescere un gioco già fatto hanno un file a parte: [Approdo su Vesper](IDEE-APPRODO-SU-VESPER.md).
 
-Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e modelli 3D fatti in Blender: *Prurito!*, *Tutto Cade sul Pancione*, *Sotto il Pollice*, *Toc Toc, Sei Sveglio?* e *I Buchi non si Tappano*. Sono in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md), insieme alle venticinque già diventate giochi.
+Per la scheda Telefonino restano quattro idee nuove, con schede di progetto e modelli 3D fatti in Blender: *Prurito!*, *Tutto Cade sul Pancione*, *Sotto il Pollice* e *I Buchi non si Tappano*. Sono in [IDEE-TELEFONINO.md](IDEE-TELEFONINO.md), insieme alle ventisei già diventate giochi.
 
 ## Idee per le categorie che hanno pochi giochi
 
@@ -254,6 +254,7 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Sottile, per Favore!* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Incarta e Rotola* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *La Coperta è Corta* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
+- *Toc Toc, Sei Sveglio?* (Telefonino, dalle [idee con i modelli 3D](IDEE-TELEFONINO.md))
 - *Il Cruciverba* (Parole, parole crociate con 30 schemi)
 - *Lettere dal Faro* (Storie, racconto per lettere con sette finali)
 - *L'Apicoltore* (Idle e gestione, un anno di arnie, fiori e miele)
