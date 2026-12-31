@@ -65,7 +65,6 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **Il Caleidoscopio**: scegli perline, vetrini e fili da mettere nel tubo, lo giri col dito e fermi la figura che ti piace. Le più belle diventano stoffe, piastrelle e carta da regalo per le botteghe del paese.
 
 ### 📖 Racconti a bivi
-- **L'Interprete**: due villaggi che non si capiscono e tu sei l'unico che parla tutt'e due le lingue. Traduci parola per parola, o smussi un insulto? La pace dipende da quello che scegli di non dire.
 - **Due Versioni**: la stessa sera raccontata da un fratello e una sorella, trent'anni dopo. Scegli a chi credere pezzo per pezzo: nessuno dei due mente, eppure non tornano.
 - **Ancora Martedì**: in un paese ricomincia sempre lo stesso giorno, e te ne accorgi solo tu. Impari a che ora cade il vaso, chi è triste e perché, finché trovi il gesto che fa arrivare mercoledì.
 - **Il Tabellone del Cantastorie**: racconti un fatto indicando le figure dipinte. Scegli che cosa mostrare e che cosa saltare, e nel paese dopo la storia è già cambiata da sola.
@@ -289,3 +288,4 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - *Di Chi È la Coda?* (Bambini piccoli, dietro il cespuglio spunta una coda, un orecchio o una zampa: si sceglie l’animale, che salta fuori e si fa accarezzare)
 - *I Calzini Spaiati* (Bambini piccoli e Relax, dai 2 ai 6 anni: si trovano i calzini gemelli, che ballano fino al cassetto, e chi resta solo trova un mestiere nuovo, dal burattino all’aquilone)
 - *La Banda dei Barattoli* (Bambini e Ritmo, dai 2 ai 6 anni: si suonano 33 cose di casa battendo, strofinando, scuotendo, pizzicando e soffiando, e l'orsetto Gnocco rifà lo stesso ritmo in 16 modi buffi; concerto finale con i ritmi del bambino, gioco libero con le canzoni da tenere)
+- *L'Interprete* (Racconti e Parole, due villaggi con due lingue inventate e un ponte caduto: ogni frase arriva a pezzi, e si sceglie se dirli com'è, smussarli, spiegarli o tacerli; un anno di storia con 12 finali e l'ultima pagina in due colonne, più il giorno di mercato con record e 28 prove di scuola)

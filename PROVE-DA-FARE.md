@@ -1466,6 +1466,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] In «Chi ha suonato?» un bambino riconosce l'oggetto dal suono, o guarda solo l'ombra?
 - [ ] Su iPhone si sente anche con il tasto del silenzioso inserito?
 
+## Gioco nuovo: L'Interprete
+
+- [ ] Si capisce subito, dopo il primo incontro, che cosa cambia fra smussare, spiegare e tacere?
+- [ ] La storia intera dura davvero circa mezz'ora? Finora la durata è stimata dal numero di parole
+- [ ] Il giorno di mercato a Difficile stanca o si fa volentieri fino in fondo (circa 12 minuti)?
+- [ ] La pagina finale con le due colonne fa effetto? Viene voglia di rifare l'anno tacendo o dicendo altre cose?
+- [ ] Le tessere e i pulsanti dei modi si toccano bene con il pollice su un telefono piccolo?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

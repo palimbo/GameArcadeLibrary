@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "interpr-best-": [   // l-interprete
+      { id: "sette-accordi", name: "Sette accordi su sette", desc: "in un giorno di mercato a Difficile, fai reggere tutti gli accordi" },
+      { id: "diploma-di-ponte", name: "Diploma di ponte", desc: "supera tutte e 28 le prove della Scuola di ponte" },
+      { id: "la-pagina-bianca", name: "La pagina bianca", desc: "nell'anno del ponte, leggi a tutti la pagina di tua madre" },
+    ],
     "copertacorta-best-": [   // la-coperta-e-corta
       { id: "sogni-d-oro", name: "Sogni d'oro", desc: "arriva all'alba senza nemmeno una svegliata" },
       { id: "per-un-piede", name: "Per un piede", desc: "arriva all'alba con tre salvataggi in extremis e al massimo due svegliate" },
