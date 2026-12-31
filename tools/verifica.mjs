@@ -42,6 +42,9 @@ for (const g of games) {
     const rec = page.match(/<script src="\.\.\/\.\.\/shared\/iniziali\.js" data-record="([^"]+)"/);
     if (!rec) bad(`${g.id}: la pagina non carica shared/iniziali.js`);
     else if (rec[1] !== g.key) bad(`${g.id}: data-record="${rec[1]}" ma in index.html la chiave è "${g.key}"`);
+    // the volume and the movement chosen in the hall
+    if (!page.includes('<head>\n<meta charset="UTF-8">\n<script src="../../shared/preferenze.js"></script>\n')) bad(`${g.id}: dopo <meta charset="UTF-8"> manca <script src="../../shared/preferenze.js"></script>`);
+    if (/new Audio\(|<audio|<video/.test(page)) bad(`${g.id}: usa <audio> o <video>, che non sentono il volume della sala: i suoni si fanno con AudioContext`);
     if (/(local|session)Storage\.clear\(/.test(page)) bad(`${g.id}: svuota tutta la memoria del browser, anche quella degli altri giochi e delle altre persone`);
     if (!page.includes('href="../../index.html"')) bad(`${g.id}: manca il link alla Sala Giochi`);
   }

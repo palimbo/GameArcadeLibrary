@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<script src="shared/preferenze.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sala Giochi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,6 +85,7 @@
   .tagline b { color: var(--text); font-weight: 600; }
   .settings { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: var(--muted); }
   .settings .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  #volume { width: 100%; } #volume .seg { display: flex; width: min(100%, 340px); } #volume .seg button { flex: 1 1 auto; padding-inline: 4px; }
   .settings button { font: 600 14px var(--body); color: var(--muted); background: var(--bg-deep); border: 0; padding: 11px 16px; cursor: pointer; }
   .settings button[aria-pressed="true"] { background: var(--amber); color: #1a1000; }
 
@@ -424,6 +426,12 @@
 
 <dialog class="copia" id="opzioni" aria-labelledby="opzioniTitolo">
   <h2 id="opzioniTitolo">Opzioni</h2>
+  <h3>Suono e movimento</h3>
+  <div class="settings" id="volume" role="group" aria-label="Volume di tutti i giochi">
+    <span class="seg"><button type="button" data-volume="0">Silenzio</button><button type="button" data-volume="0.25">Basso</button><button type="button" data-volume="0.5">Medio</button><button type="button" data-volume="1">Pieno</button></span>
+  </div>
+  <p>Il volume di tutti i giochi; si cambia anche dal menu di pausa.</p>
+  <label class="spunta"><input type="checkbox" id="calma"><span>Meno movimento: lo schermo non trema e le animazioni sono più calme</span></label>
   <h3>Comandi touch</h3>
   <div class="settings" id="settings">
     <span class="seg"><button type="button" data-pad="levetta">🕹️ Levetta</button><button type="button" data-pad="frecce">✚ Frecce</button></span>
@@ -2393,7 +2401,7 @@
   });
 
   const partita = (v) => [`⏱️ ${v.min <= 3 ? "partite di 2 o 3 minuti" : v.min <= 10 ? "partite sui 10 minuti o meno" : "vuole mezz’ora o più"}`,
-    v.eta === 2 ? "🧸 dai 2 ai 6 anni" : v.eta === 8 ? "🎒 anche a 8-10 anni" : "", v.mano ? "👍 basta una mano" : "", v.audio ? "🔊 serve l’audio" : ""].filter(Boolean).join(" · ");
+    v.eta === 2 ? "🧸 dai 2 ai 6 anni" : v.eta === 8 ? "🎒 anche a 8-10 anni" : "", v.mano ? "👍 basta una mano" : "", v.audio ? (window.SalaPreferenze.livello()[0] ? "🔊 serve l’audio" : "🔇 serve l’audio, e ora la sala è in silenzio") : ""].filter(Boolean).join(" · ");
   // the card of a game: everything about it, and the big button to play
   const dettagliEl = document.getElementById("dettagli");
   function dettagli(g) {
@@ -2684,8 +2692,8 @@
   function aggiungi(x) {
     let id; do id = Math.random().toString(36).slice(2, 8); while (!id || persone.some((y) => y.id === id));
     if (!salvaPersone([...persone, { id, ...persona(x) }])) return "";
-    const sigla = fold(x.nome).replace(/ /g, "").toUpperCase().slice(0, 3), comandi = load("sala-comandi");
-    try { if (sigla) localStorage.setItem(`${cassetto(id)}sala-giochi-iniziali`, sigla.padEnd(3, ".")); if (comandi) localStorage.setItem(`${cassetto(id)}sala-comandi`, comandi); } catch { /* ignore */ }
+    const sigla = fold(x.nome).replace(/ /g, "").toUpperCase().slice(0, 3), casa = ["sala-comandi", "sala-volume"].map((k) => [k, load(k)]);
+    try { if (sigla) localStorage.setItem(`${cassetto(id)}sala-giochi-iniziali`, sigla.padEnd(3, ".")); for (const [k, v] of casa) if (v) localStorage.setItem(cassetto(id) + k, v); } catch { /* ignore */ }
     return id;
   }
   $("personaElimina").addEventListener("click", async () => {
@@ -2897,6 +2905,7 @@
   function showPad() {
     let m = "levetta"; try { if (localStorage.getItem(PAD_KEY) === "frecce") m = "frecce"; } catch { /* ignore */ }
     settings.querySelectorAll("[data-pad]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pad === m)));
+    PREF.rileggi();
   }
   settings.addEventListener("click", (e) => {
     const b = e.target.closest("[data-pad]"); if (!b) return;
@@ -2905,6 +2914,29 @@
   });
   window.addEventListener("storage", (e) => { if (e.key === PAD_KEY) showPad(); });
   window.addEventListener("focus", showPad);
+  // volume and movement for every game (shared/preferenze.js applies them, here and in the games)
+  const PREF = window.SalaPreferenze, volumeEl = document.getElementById("volume"), calmaEl = document.getElementById("calma");
+  function mostraPref() {
+    const v = String(PREF.livello()[0]);
+    volumeEl.querySelectorAll("[data-volume]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.volume === v)));
+    calmaEl.checked = window.SalaCalma;
+  }
+  window.addEventListener("sala:preferenze", mostraPref);
+  calmaEl.addEventListener("change", () => PREF.muovi(calmaEl.checked));
+  let assaggio = null;
+  volumeEl.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-volume]"); if (!b) return;
+    PREF.metti(b.dataset.volume);
+    // two notes, to hear how loud it is
+    try {
+      assaggio = assaggio || new (window.AudioContext || window.webkitAudioContext)(); assaggio.resume();
+      [523, 784].forEach((f, i) => {
+        const t = assaggio.currentTime + 0.02 + i * 0.13, o = assaggio.createOscillator(), g = assaggio.createGain();
+        o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        o.connect(g).connect(assaggio.destination); o.start(t); o.stop(t + 0.32);
+      });
+    } catch { /* no sound here */ }
+  });
   showPad();
   render();
 })();

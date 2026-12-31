@@ -1,4 +1,4 @@
-// Browser checks of the hall page: search, favourites, latest games, challenge of the day, copy of the progress, people, thumbs and notes.
+// Browser checks of the hall page: search, favourites, latest games, challenge of the day, copy of the progress, people, thumbs and notes, volume and movement.
 // Usage: node tools/sala-test.mjs   (screenshots in .prove/)
 import fs from 'fs';
 import http from 'http';
@@ -47,7 +47,7 @@ async function provePersone() {
   const chi = (q) => q.locator('#apriChi').innerText();
   const siede = async (q, nome) => { await q.click('#apriChi'); await q.locator('[data-persona]', { hasText: nome }).click(); await q.waitForSelector('#persone', { state: 'hidden' }); };
   const aggiungi = async (q, nome, piccolo) => { await q.click('#nuovaPersona'); await q.fill('#personaNome', nome); if (piccolo) await q.check('#personaPiccolo'); await q.click('#personaForm [type=submit]'); };
-  await set(u, { 'altrosito': 'x', 'altro-sito': 'y', 'serpente-best-facile': '300', 'serpente-best-facile-nome': 'PAP', 'scacchi-prova': 'di papà', 'sala-preferiti': '["dama"]', 'sala-comandi': 'frecce', 'sala-genere': 'sport' });
+  await set(u, { 'altrosito': 'x', 'altro-sito': 'y', 'serpente-best-facile': '300', 'serpente-best-facile-nome': 'PAP', 'scacchi-prova': 'di papà', 'sala-preferiti': '["dama"]', 'sala-comandi': 'frecce', 'sala-volume': '0.5', 'sala-genere': 'sport' });
   await u.reload();
   ok(await get(u, 'sala-chi') === null && (await chi(u)).includes('Chi gioca?'), 'senza persone non cambia niente');
   await u.click('#apriChi');
@@ -61,7 +61,7 @@ async function provePersone() {
   ok((await chi(u)).includes('Papà') && await get(u, 'serpente-best-facile') === '300', 'i progressi di prima restano a chi c\'era');
   await siede(u, 'Anna');
   ok((await chi(u)).includes('Anna') && await get(u, 'serpente-best-facile') === null && await get(u, 'scacchi-prova') === null && await u.locator('#stelle').isHidden() && await quanti(u) === TOTALE, 'chi arriva comincia da capo, nella sala intera');
-  ok(await get(u, 'sala-comandi') === 'frecce' && await get(u, 'sala-giochi-iniziali') === 'ANN', 'si tiene i comandi di casa e ha le sue iniziali');
+  ok(await get(u, 'sala-comandi') === 'frecce' && await get(u, 'sala-volume') === '0.5' && await get(u, 'sala-giochi-iniziali') === 'ANN', 'si tiene i comandi e il volume di casa e ha le sue iniziali');
   await set(u, { 'serpente-best-facile': '50', 'scacchi-prova': 'di Anna' });
   await siede(u, 'Papà');
   ok(await get(u, 'serpente-best-facile') === '300' && await get(u, 'serpente-best-facile-nome') === 'PAP' && await get(u, 'scacchi-prova') === 'di papà' && await u.locator('#cats [data-cat="sport"]').getAttribute('aria-pressed') === 'true', 'tornando si ritrova tutto, anche il genere scelto');
@@ -210,6 +210,62 @@ async function proveComera() {
   ok((await voti(t)).dama.tel === true, 'si segna se si è giocato sul telefono');
 }
 const comera = proveComera().catch((e) => { ok(false, `com'era: ${e.message.split('\n').slice(0, 3).join(' ')}`); });
+
+// ---------- Volume and movement, once for every game ----------
+async function proveSuono() {
+  const u = await hall(), opzioni = (q) => q.click('#apriOpzioni'), chiudi = (q) => q.click('#chiudiOpzioni');
+  const acceso = (q) => q.locator('#volume [aria-pressed="true"]').innerText();
+  // how loud a note sent to "destination" really is
+  const forte = (f) => f.evaluate(async () => {
+    const c = window.provaC || (window.provaC = new AudioContext()); await c.resume();
+    const a = c.createAnalyser(), o = c.createOscillator(), g = c.createGain(); a.fftSize = 2048; g.gain.value = 0.5;
+    c.destination.connect(a); o.connect(g).connect(c.destination); o.start(); await new Promise((ok) => setTimeout(ok, 250));
+    const d = new Float32Array(2048); a.getFloatTimeDomainData(d); o.stop(); c.destination.disconnect(a);
+    return Math.max(...d.map(Math.abs));
+  });
+  const vicino = (a, b) => Math.abs(a - b) < 0.02;
+  await opzioni(u);
+  ok(await acceso(u) === 'Pieno' && !(await u.isChecked('#calma')), 'il volume parte pieno e il movimento com\'è');
+  await u.click('#volume [data-volume="0.5"]');
+  ok(await get(u, 'sala-volume') === '0.5' && await acceso(u) === 'Medio' && vicino(await forte(u), 0.25), 'a metà volume i suoni sono davvero la metà');
+  await chiudi(u);
+  // inside a game: the choice made in the hall, and the button of the pause
+  const apri = async (q, id) => { await q.fill('#search', id.replace(/-/g, ' ')); await q.locator(`.card[data-id="${id}"] .play`).click(); await q.waitForSelector('.game-frame'); const f = q.frameLocator('.game-frame'); await f.locator('#overlay [data-start]').first().click(); return q.frames().at(-1); };
+  let f = await apri(u, 'spaccamattoni');
+  ok(vicino(await forte(f), 0.25), 'il gioco sente il volume della sala');
+  await u.keyboard.press('p'); const v = f.locator('[data-sala-volume]'); await v.waitFor();
+  const prima = await v.innerText(); await v.click(); await v.click();
+  ok(prima.includes('VOLUME MEDIO') && (await v.innerText()).includes('SILENZIO') && await get(u, 'sala-volume') === '0' && await forte(f) === 0, 'dalla pausa si arriva al silenzio, ed è silenzio vero');
+  ok(await f.evaluate(() => { const x = new SpeechSynthesisUtterance('prova'); x.volume = 0.8; speechSynthesis.speak(x); speechSynthesis.cancel(); return x.volume; }) === 0, 'tace anche la voce che legge');
+  await u.evaluate(() => postMessage('sala-giochi:chiudi', '*')); await u.waitForSelector('.game-frame', { state: 'detached' });
+  await opzioni(u); ok(await acceso(u) === 'Silenzio', 'il volume cambiato in pausa si vede nelle Opzioni');
+  await u.screenshot({ path: at('.prove', 'sala-opzioni.png') });
+  // less movement: code, style sheets and games
+  await u.check('#calma'); await chiudi(u);
+  const fermi = (q) => q.evaluate(() => [matchMedia('(prefers-reduced-motion: reduce)').matches, matchMedia('(prefers-reduced-motion: no-preference)').matches, window.SalaCalma, getComputedStyle(document.querySelector('.bulbs')).animationName].join());
+  ok(await get(u, 'sala-movimento') === 'meno' && await fermi(u) === 'true,false,true,none', '«Meno movimento» vale per il codice e per gli stili');
+  await cerca(u, 'telegrafista'); await u.locator('.card[data-id="telegrafista"] .apri').click();
+  ok(/sala è in silenzio/.test(await u.locator('#dettagli .partita').innerText()), 'la scheda di un gioco che serve sentire avvisa del silenzio'); await u.keyboard.press('Escape');
+  f = await apri(u, 'spaccamattoni');
+  ok(await f.evaluate(() => { let n = 0; matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => n++); window.provaN = () => n; return matchMedia('(prefers-reduced-motion: reduce)').matches && window.SalaCalma; }), 'e vale dentro i giochi');
+  await u.evaluate(() => window.SalaPreferenze.muovi(false)); await f.waitForFunction(() => window.provaN() === 1);
+  ok(await f.evaluate(() => !window.SalaCalma), 'un gioco aperto segue la scelta');
+  await u.context().close();
+  // the device asks for less movement: it counts until the hall says otherwise
+  const d = await hall({ reducedMotion: 'reduce' });
+  await opzioni(d); const era = await fermi(d) === 'true,false,true,none' && await d.isChecked('#calma') && await get(d, 'sala-movimento') === null;
+  await d.uncheck('#calma'); await chiudi(d); const mosso = await fermi(d); await d.reload();
+  ok(era && /^false,true,false,(?!none)/.test(mosso) && await fermi(d) === mosso, 'senza una scelta vale quella del dispositivo, e in sala si può dire il contrario');
+  await d.context().close();
+  // on a narrow phone the four levels fit
+  const t = await hall({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+  await t.tap('#apriOpzioni'); const r = await t.locator('#volume .seg').boundingBox();
+  const tagliati = await t.evaluate(() => [...document.querySelectorAll('#volume button')].filter((b) => b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > b.parentNode.getBoundingClientRect().right + 0.5).length);
+  ok(!tagliati && r.x >= 0 && r.x + r.width <= 320 && r.height < 60 && await t.evaluate(() => document.documentElement.scrollWidth <= 320), 'su un telefono stretto i livelli stanno in una riga');
+  await t.screenshot({ path: at('.prove', 'sala-opzioni-telefono.png') });
+  await t.context().close();
+}
+const suono = proveSuono().catch((e) => { ok(false, `suono: ${e.message.split('\n').slice(0, 3).join(' ')}`); });
 
 const p = await hall();
 // favourites
@@ -373,7 +429,7 @@ ok(await t.evaluate(() => innerWidth === 390 && document.documentElement.scrollW
 ok(await t.evaluate(() => [...document.querySelectorAll('.sfida > .cov, .mini .cov, .card .cov')].every((i) => Math.abs(i.clientWidth / i.clientHeight - 16 / 9) < .05)), 'le copertine di sfida e recenti hanno le proporzioni giuste');
 await t.screenshot({ path: at('.prove', 'sala-telefono.png'), clip: { x: 0, y: 0, width: 390, height: 1500 }, fullPage: true });
 await t.tap('#apriOpzioni'); await t.tap('#apriCopia'); await t.screenshot({ path: at('.prove', 'sala-copia-telefono.png') });
-await persone; await comera;
+await persone; await comera; await suono;
 ok(!errors.length, `nessun errore in pagina${errors.length ? ': ' + errors.join(' | ') : ''}`);
 await b.close(); srv.close();
 fs.rmSync(file);

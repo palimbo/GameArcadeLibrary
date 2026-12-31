@@ -25,6 +25,7 @@ const hash = sourceHash(src);
 let s = src;
 const swap = (a, b) => { if (!s.includes(a)) throw new Error('not found in the game: ' + a.slice(0, 60)); s = s.replace(a, b); };
 swap('<a id="homeLink" href="../../index.html">← Sala Giochi</a>\n', '');
+swap('<script src="../../shared/preferenze.js"></script>\n', '');
 swap('<script src="../../shared/iniziali.js" data-record="vesp-best-" data-kind="score"></script>\n', '<script>/* finché il gioco è aperto la Sala Giochi non cambia persona (vedi shared/iniziali.js) */try { navigator.locks.request("sala-gioco", { mode: "shared" }, () => new Promise(() => {})).catch(() => {}); } catch { /* ignore */ }</script>\n');
 swap('<title>Approdo su Vesper</title>', `<title>Approdo su Vesper</title>
 <!-- generato da tools/app-vesper.mjs da games/approdo-su-vesper/index.html (${hash}): non modificare a mano -->

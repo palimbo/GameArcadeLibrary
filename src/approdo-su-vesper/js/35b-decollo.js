@@ -100,7 +100,7 @@
     if (L.t < LT.cut + 0.05 || !L.cx) { L.cx = x; L.cy = y; L.cz = z; L.tx = tx; L.ty = ty; L.tz = tz; }
     else { const k = 1 - Math.exp(-6 * dt); L.cx += (x - L.cx) * k; L.cy += (y - L.cy) * k; L.cz += (z - L.cz) * k; const k2 = 1 - Math.exp(-5 * dt); L.tx += (tx - L.tx) * k2; L.ty += (ty - L.ty) * k2; L.tz += (tz - L.tz) * k2; }
     let sx = 0, sy = 0;
-    if (shake > 0) { shake = Math.max(0, shake - dt * 1.6); sx = fr(-1, 1) * shake * 0.2; sy = fr(-1, 1) * shake * 0.2; }
+    if (shake > 0) { shake = Math.max(0, shake - dt * 1.6); if (!window.SalaCalma) { sx = fr(-1, 1) * shake * 0.2; sy = fr(-1, 1) * shake * 0.2; } }
     if (L.t < LT.cut) return; // until the cut the view stays on the astronaut
     cam.x = L.cx; cam.y = L.cy; cam.z = L.cz; cam.tx = L.tx; cam.ty = L.ty; cam.tz = L.tz;
     mLookAt(VM, cam.x + sx, cam.y + sy, cam.z, cam.tx, cam.ty, cam.tz);

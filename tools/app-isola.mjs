@@ -21,6 +21,7 @@ const hash = sourceHash(src);
 let s = src;
 const swap = (a, b) => { if (!s.includes(a)) throw new Error('not found in the game: ' + a.slice(0, 60)); s = s.replace(a, b); };
 swap('<a id="homeLink" href="../../index.html">← Sala Giochi</a>\n', '');
+swap('<script src="../../shared/preferenze.js"></script>\n', '');
 swap('<script src="../../shared/iniziali.js" data-record="micio-best-" data-kind="score"></script>\n', '<script>/* finché il gioco è aperto la Sala Giochi non cambia persona (vedi shared/iniziali.js) */try { navigator.locks.request("sala-gioco", { mode: "shared" }, () => new Promise(() => {})).catch(() => {}); } catch { /* ignore */ }</script>\n');
 swap('<span>TELEFONINO · IDLE</span>', '<span>UN GIOCO IDLE</span>');
 swap('<p class="muted">L\'isola è salvata. Se chiudi la giornata, il totale dei pesci vale come record.</p>', '<p class="muted">L\'isola è salvata.</p>');

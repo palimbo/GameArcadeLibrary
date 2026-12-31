@@ -258,6 +258,8 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Cerca cinque giochi con parole tue, anche scritte male: che cosa non trova?
 - [ ] Le copertine arrivano abbastanza in fretta mentre scorri, anche senza Wi-Fi?
 - [ ] L'artefatto si apre da fuori (un'altra persona, con un link)?
+- [ ] «Opzioni › Volume»: sul telefono, «Basso» e «Medio» sono livelli utili o troppo vicini? In «Silenzio» tace davvero tutto, anche la voce che legge?
+- [ ] «Meno movimento»: in quale gioco qualcosa si muove o lampeggia ancora troppo?
 - [ ] «Com'era?»: dopo una partita la domanda dà fastidio o fa piacere? Un minuto di gioco è la soglia giusta?
 - [ ] «Opzioni › I tuoi giudizi › Copia come testo»: nell'artefatto, sul telefono, il testo si copia davvero?
 - [ ] «Filtri › 3 minuti»: prendi cinque giochi a caso e guarda l'orologio. Finiscono davvero in due o tre minuti?

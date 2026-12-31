@@ -48,7 +48,7 @@
     if (cam.snap) { cam.x = tx; cam.y = ty; cam.z = tz; cam.tx = lx; cam.ty = ly; cam.tz = lz; cam.snap = false; }
     else { const kk = 1 - Math.exp(-9 * dt); cam.x += (tx - cam.x) * kk; cam.y += (ty - cam.y) * kk; cam.z += (tz - cam.z) * kk; const kt = 1 - Math.exp(-10 * dt); cam.tx += (lx - cam.tx) * kt; cam.ty += (ly - cam.ty) * kt; cam.tz += (lz - cam.tz) * kt; }
     let sx = 0, sy = 0;
-    if (shake > 0) { shake = Math.max(0, shake - dt * 1.6); sx = fr(-1, 1) * shake * 0.25; sy = fr(-1, 1) * shake * 0.25; }
+    if (shake > 0) { shake = Math.max(0, shake - dt * 1.6); if (!window.SalaCalma) { sx = fr(-1, 1) * shake * 0.25; sy = fr(-1, 1) * shake * 0.25; } }
     mLookAt(VM, cam.x + sx, cam.y + sy, cam.z, cam.tx, cam.ty, cam.tz);
     const fovy = portrait ? 1.22 : 0.96;
     mPersp(PMx, fovy, W / H, 0.1, Z.cave ? 120 : 400);
