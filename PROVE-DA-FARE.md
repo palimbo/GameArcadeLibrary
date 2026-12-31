@@ -258,6 +258,8 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Cerca cinque giochi con parole tue, anche scritte male: che cosa non trova?
 - [ ] Le copertine arrivano abbastanza in fretta mentre scorri, anche senza Wi-Fi?
 - [ ] L'artefatto si apre da fuori (un'altra persona, con un link)?
+- [ ] «Com'era?»: dopo una partita la domanda dà fastidio o fa piacere? Un minuto di gioco è la soglia giusta?
+- [ ] «Opzioni › I tuoi giudizi › Copia come testo»: nell'artefatto, sul telefono, il testo si copia davvero?
 - [ ] «Filtri › 3 minuti»: prendi cinque giochi a caso e guarda l'orologio. Finiscono davvero in due o tre minuti?
 - [ ] «Filtri › Con una mano»: sul telefono, in verticale, cinque giochi a caso si giocano solo col pollice?
 - [ ] «Filtri › 8-10 anni»: c'è qualche gioco che a un bambino di quell'età non daresti?
