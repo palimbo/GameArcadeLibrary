@@ -1,4 +1,4 @@
-// Browser checks of the hall page: search, favourites, latest games, challenge of the day, copy of the progress, people, thumbs and notes, volume and movement.
+// Browser checks of the hall page: search, favourites, latest games, challenge of the day, copy of the progress, people, thumbs and notes, volume and movement, board and weekly challenge.
 // Usage: node tools/sala-test.mjs   (screenshots in .prove/)
 import fs from 'fs';
 import http from 'http';
@@ -113,7 +113,7 @@ async function provePersone() {
   await w.click('#chiudiCopia'); await siede(w, 'Papà');
   ok(await get(w, 'serpente-best-facile') === '300' && await get(w, 'scacchi-prova') === 'di papà' && await get(w, 'sala-preferiti') === '["dama"]', 'ognuna con le sue cose');
   const casa1 = await tutto(w); await apriCopia(w); await w.fill('#testoCopia', tuttaCasa); await w.click('#riprendiTesto'); await w.click('#chiudiCopia');
-  ok(JSON.parse(await get(w, 'sala-chi')).persone.length === 3 && JSON.stringify(JSON.parse(await tutto(w)).filter(([k]) => !/sfida/.test(k))) === JSON.stringify(JSON.parse(casa1).filter(([k]) => !/sfida/.test(k))), 'riprenderla due volte non raddoppia nessuno');
+  ok(JSON.parse(await get(w, 'sala-chi')).persone.length === 3 && JSON.stringify(JSON.parse(await tutto(w)).filter(([k]) => !/sfida|settimana/.test(k))) === JSON.stringify(JSON.parse(casa1).filter(([k]) => !/sfida|settimana/.test(k))), 'riprenderla due volte non raddoppia nessuno');
   await u.click('#chiudiCopia'); await siede(u, 'Papà');
   await u.click('#apriChi'); await u.locator('li', { hasText: 'Anna' }).locator('[data-modifica]').click();
   await u.click('#personaElimina'); ok(JSON.parse(await get(u, 'sala-chi')).persone.length === 3, 'per eliminare una persona serve la conferma');
@@ -266,6 +266,68 @@ async function proveSuono() {
   await t.context().close();
 }
 const suono = proveSuono().catch((e) => { ok(false, `suono: ${e.message.split('\n').slice(0, 3).join(' ')}`); });
+
+// ---------- Board of the trophies, "almost there", challenge of the week ----------
+async function proveBacheca() {
+  const u = await hall(), sett = (q = u) => json(q, 'sala-settimana');
+  const D = await u.evaluate(() => ({ s: window.SalaTrofei.DATA, f: window.SalaImprese.LIST }));
+  const lunedi = await day(u, -((new Date().getDay() + 6) % 7)), chiave = (id) => GIOCHI.find((g) => g.id === id).key;
+  ok(await u.locator('#vicini').isHidden(), 'senza record non manca poco a niente');
+  await u.click('[data-bacheca]');
+  ok((await u.locator('#viciniInfo').innerText()).includes('Segna un record') && await u.locator('#totali b').allInnerTexts().then((l) => l.length === 5 && l.every((x) => x === '0')), 'la bacheca vuota dice come si comincia');
+  await u.click('#chiudiBacheca');
+  // how close: points, times, the last feat
+  const [b, s] = D.s['serpente-best-'], tempo = D.s['corsa-tramonto-best-'], imp = D.f['serpente-best-'] ? 'serpente-best-' : Object.keys(D.f).at(-1), dama = D.f['dama-best-'];
+  await set(u, { 'serpente-best-facile': String(b - 1), 'corsa-tramonto-best-normale': String(tempo[0] + 8), 'scacchi-best-facile': '1', 'sala-imprese': JSON.stringify(dama.slice(1).map((f) => `dama-best-:${f.id}`)) });
+  await u.evaluate(() => localStorage.removeItem('sala-settimana')); await u.reload();     // as if they were there since before Monday
+  const v = await u.locator('#vicini .mini').allInnerTexts();
+  ok(v.length === 3 && v.some((x) => /Bronzo: ancora 1 punto a Facile/.test(x)) && v.some((x) => /Bronzo: 8 secondi in meno a Normale/.test(x)) && v.some((x) => x.includes(`Ultima impresa: ${dama[0].desc}`)), 'dice quanto manca: punti, secondi, l\'ultima impresa');
+  ok(/ancora 1 punto/.test(v[0]), 'prima quello più vicino');
+  await u.click('#vicini [data-bacheca]');
+  ok(await u.locator('#viciniLista li').count() === 3 && (await u.locator('#ultime').innerText()).includes(dama.at(-1).name), 'la bacheca li elenca, con le ultime imprese');
+  await u.locator('#viciniLista button').first().click();
+  ok(await u.locator('#dettagli .traguardi li').count() === 3 + (D.f['serpente-best-'] || []).length && (await u.locator('#dettagli .traguardi').innerText()).includes('in qualsiasi difficoltà'), 'la scheda del gioco dice che cosa chiede ogni traguardo');
+  await u.click('#dettagli .chiudi');
+  // the album: every trophy and every feat, once
+  const somma = await u.evaluate(() => { let t = 0, f = 0; document.querySelectorAll('#album > details > summary').forEach((x) => { x.click(); }); document.querySelectorAll('#album .traguardi i').forEach((i) => { if (i.textContent === '🏅') f++; else t++; }); return [t, f, document.querySelectorAll('#album details details').length]; });
+  ok(somma[0] === TOTALE * 3 && somma[1] === Object.values(D.f).flat().length && somma[2] === TOTALE, 'l\'album ha tutti i giochi una volta sola, con tutti i trofei e le imprese');
+  await u.screenshot({ path: at('.prove', 'sala-bacheca.png') });
+  await u.click('#chiudiBacheca');
+  // the week: three different games of the genre, each better than on Monday
+  const w0 = await sett(); ok(w0.lun === lunedi && w0.giochi.length === 0 && !w0.fatta, 'la settimana comincia di lunedì, e i record di prima non contano');
+  await u.click('#cambiaSettimana'); const w1 = await sett();
+  ok(w1.cat !== w0.cat && w1.cambiato && await u.locator('#cambiaSettimana').count() === 0, 'il genere si cambia una volta sola');
+  const suoi = await u.evaluate((c) => [...document.querySelectorAll('#settimana [data-vai]')].map((x) => x.dataset.vai).includes(c), w1.cat);
+  await u.click('#settimana [data-vai]'); const ids = await u.locator('.card').evaluateAll((l) => l.map((x) => x.dataset.id)); await u.click(`#cats [data-cat="${w1.cat}"]`);
+  ok(suoi && ids.length >= 7 && await u.locator('#settimana').isVisible(), '«Vedi i giochi» mostra quelli del genere');
+  const segna = async (id, x) => { const g = chiave(id), t = !!D.s[g][3]; await set(u, { [g + 'facile']: String(t ? 1000 - x : x) }); await u.reload(); };
+  const liberi = ids.filter((id) => !['serpente', 'corsa-al-tramonto', 'scacchi', 'dama'].includes(id) && !GIOCHI.find((g) => g.id === id).sd);
+  await segna(liberi[0], 5); await segna(liberi[0], 9); await segna(liberi[1], 5);
+  const w2 = await sett(); ok(w2.giochi.length === 2 && !w2.fatta && (await u.locator('#settimana').innerText()).includes('2 su 3'), 'lo stesso gioco conta una volta');
+  await segna(liberi[2], 5); await u.reload();
+  const w3 = await sett(); ok(w3.fatta && w3.timbri[w3.cat] === 1 && await u.locator('#settimana.fatta .posti button').count() === 3, 'con tre giochi la sfida è riuscita e il timbro è uno solo');
+  await u.locator('#settimana').scrollIntoViewIfNeeded(); await u.screenshot({ path: at('.prove', 'sala-settimana.png') });
+  await u.click('.summary [data-bacheca]'); ok(await u.locator('#timbri .got').count() === 1, 'il timbro è sulla tessera'); await u.click('#chiudiBacheca');
+  // a new week: another genre, the stamps stay
+  await set(u, { 'sala-settimana': JSON.stringify({ ...w3, lun: await day(u, -((new Date().getDay() + 6) % 7) - 7) }) }); await u.reload();
+  const w4 = await sett(); ok(w4.cat === w0.cat && !w4.fatta && !w4.giochi.length && w4.timbri[w3.cat] === 1, 'la settimana dopo si ricomincia, e i timbri restano');
+  // 24 weeks bring all the genres
+  const giro = await u.evaluate(async (n) => { const visti = new Set(), D0 = Date; for (let k = 0; k < n; k++) { const t = D0.now() + k * 7 * 864e5; window.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(t); } static now() { return t; } }; document.dispatchEvent(new Event('visibilitychange')); visti.add(JSON.parse(localStorage['sala-settimana']).cat); } window.Date = D0; return visti.size; }, 24);
+  ok(giro === 24, 'in 24 settimane passano tutti i generi');
+  // the copy of the progress keeps the higher count of each stamp
+  await set(u, { 'sala-settimana': JSON.stringify({ ...w3, timbri: { [w3.cat]: 2, sport: 1 } }) }); await u.reload();
+  await apriCopia(u); const [dl] = await Promise.all([u.waitForEvent('download'), u.click('#salvaFile')]);
+  const o = await hall(); await set(o, { 'sala-settimana': JSON.stringify({ ...(await sett(o)), timbri: { sport: 3 } }) }); await o.reload();
+  await apriCopia(o); await o.setInputFiles('#fileCopia', await dl.path()); await o.waitForFunction(() => /Ripresi/.test(document.getElementById('esito').textContent));
+  const c = await sett(o); ok(c.timbri[w3.cat] === (w3.cat === 'sport' ? 3 : 2) && c.timbri.sport === 3 && c.fatta && c.cat === w3.cat && c.giochi.length === 3, 'la copia porta timbri e settimana, senza contarli due volte');
+  await o.context().close(); await u.context().close();
+  const t = await hall({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+  await set(t, { 'serpente-best-facile': String(b - 1), 'spaccamattoni-best-facile': '4990' }); await t.reload();
+  await t.tap('.summary [data-bacheca]'); await t.locator('#album summary').first().tap(); await t.locator('#album details details summary').first().tap();
+  ok(await t.evaluate(() => { const d = document.getElementById('bacheca'); return document.documentElement.scrollWidth <= 320 && d.scrollWidth <= d.clientWidth; }), 'la bacheca sta in un telefono stretto');
+  await t.context().close();
+}
+const bacheca = proveBacheca().catch((e) => { ok(false, `bacheca: ${e.message.split('\n').slice(0, 3).join(' ')}`); });
 
 const p = await hall();
 // favourites
@@ -429,7 +491,7 @@ ok(await t.evaluate(() => innerWidth === 390 && document.documentElement.scrollW
 ok(await t.evaluate(() => [...document.querySelectorAll('.sfida > .cov, .mini .cov, .card .cov')].every((i) => Math.abs(i.clientWidth / i.clientHeight - 16 / 9) < .05)), 'le copertine di sfida e recenti hanno le proporzioni giuste');
 await t.screenshot({ path: at('.prove', 'sala-telefono.png'), clip: { x: 0, y: 0, width: 390, height: 1500 }, fullPage: true });
 await t.tap('#apriOpzioni'); await t.tap('#apriCopia'); await t.screenshot({ path: at('.prove', 'sala-copia-telefono.png') });
-await persone; await comera; await suono;
+await persone; await comera; await suono; await bacheca;
 ok(!errors.length, `nessun errore in pagina${errors.length ? ': ' + errors.join(' | ') : ''}`);
 await b.close(); srv.close();
 fs.rmSync(file);

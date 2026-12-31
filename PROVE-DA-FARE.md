@@ -258,6 +258,8 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Cerca cinque giochi con parole tue, anche scritte male: che cosa non trova?
 - [ ] Le copertine arrivano abbastanza in fretta mentre scorri, anche senza Wi-Fi?
 - [ ] L'artefatto si apre da fuori (un'altra persona, con un link)?
+- [ ] «Ti manca poco»: i trofei proposti sono davvero a portata di mano, o qualcuno è vicino solo sulla carta?
+- [ ] Sfida della settimana: tre giochi in sette giorni sono pochi, giusti o troppi?
 - [ ] «Opzioni › Volume»: sul telefono, «Basso» e «Medio» sono livelli utili o troppo vicini? In «Silenzio» tace davvero tutto, anche la voce che legge?
 - [ ] «Meno movimento»: in quale gioco qualcosa si muove o lampeggia ancora troppo?
 - [ ] «Com'era?»: dopo una partita la domanda dà fastidio o fa piacere? Un minuto di gioco è la soglia giusta?

@@ -26,6 +26,10 @@ Apri `index.html` nella cartella principale per la pagina di raccolta: mostra tu
 
 **Sfida del giorno:** ogni giorno un gioco scelto dalla data. È riuscita quando migliori un tuo record, ne segni uno a una difficoltà nuova o fai un'impresa che ti mancava; i giorni di fila formano una serie. Il gioco si può cambiare una volta al giorno.
 
+**Sfida della settimana:** ogni lunedì un genere, a turno, uguale per tutti. È riuscita quando tre giochi diversi di quel genere migliorano rispetto all'inizio della settimana, con un record o con un'impresa, e lascia il timbro del genere sulla tessera. Il genere si può cambiare una volta, prima di cominciare.
+
+**Bacheca:** si apre dalla riga dei trofei in cima alla sala. Raccoglie i totali, «Ti manca poco» (per ogni gioco già provato il trofeo più vicino ai tuoi record, o l'ultima impresa che manca; i primi sono anche in una striscia all'ingresso), la tessera dei generi con i timbri, le ultime imprese e l'album di trofei e imprese, genere per genere. 👑 è un gioco con tutti i trofei e tutte le imprese. La scheda di ogni gioco dice che cosa chiede ciascun traguardo.
+
 **Filtri:** «🎚️ Filtri», all'inizio della fila dei generi, sceglie i giochi in base al momento: quanto tempo c'è (3 minuti, 10 minuti, mezz'ora o più), con chi si gioca (2-6 anni, 8-10 anni), senza audio, con una mano sola sul telefono. Si sommano fra loro, con il genere e con «Scegli tu», e restano finché la pagina è aperta. La scheda di ogni gioco dice le stesse cose. Durata ed età sono stime indicative.
 
 **Suono e movimento:** in «⚙️ Opzioni» si sceglie una volta per tutti i giochi il volume (silenzio, basso, medio, pieno), che si cambia anche dal menu di pausa, e «Meno movimento», che ferma lo schermo quando trema e calma le animazioni nei giochi che lo prevedono. Senza una scelta vale quella del dispositivo. Se un gioco ha un suo tasto dell'audio, continua a funzionare.

@@ -543,22 +543,43 @@
     const m = Math.floor(v / 60), s = Math.round(v - m * 60);
     return `${m}:${String(s).padStart(2, "0")}`;
   }
-  // the trophies of one game, worked out from its saved records
-  function status(base, sd) {
-    const row = DATA[base];
-    if (!row) return null;
-    const t = !!row[3];
+  function bests(base, sd) {
     const best = {};
     for (const d of ["facile", "normale", "difficile"]) {
       const v = parseFloat(get(keyFor(base, sd, d)));
       best[d] = v > 0 ? v : null;
     }
+    return best;
+  }
+  // the trophies of one game, worked out from its saved records
+  function status(base, sd) {
+    const row = DATA[base];
+    if (!row) return null;
+    const t = !!row[3], best = bests(base, sd);
     return TIERS.map((tier, i) => {
       const goal = row[i];
       const got = tier.diffs.some((d) => best[d] !== null && (t ? best[d] <= goal : best[d] >= goal));
       return { ...tier, goal, got, text: `${t ? "entro " : ""}${fmt(goal, t)}${t ? "" : " punti"} ${tier.where}` };
     });
   }
+  // the trophy still missing that is closest, from the records there are: q goes from 0 (far) to 1 (done); null without records
+  function vicino(base, sd) {
+    const row = DATA[base];
+    if (!row) return null;
+    const t = !!row[3], best = bests(base, sd);
+    let m = null;
+    for (const [i, tier] of status(base, sd).entries()) {
+      if (tier.got) continue;
+      for (const d of tier.diffs) {
+        if (best[d] === null) continue;
+        const q = t ? row[i] / best[d] : best[d] / row[i];
+        if (!m || q > m.q) m = { ...tier, d, q, manca: Math.ceil(Math.abs(row[i] - best[d]) - 1e-9) || 1 };
+      }
+    }
+    if (m) m.text = t ? `${m.manca < 60 ? `${m.manca} ${m.manca === 1 ? "secondo" : "secondi"}` : fmt(m.manca, true)} in meno a ${m.d[0].toUpperCase()}${m.d.slice(1)}`
+      : `ancora ${fmt(m.manca)} ${m.manca === 1 ? "punto" : "punti"} a ${m.d[0].toUpperCase()}${m.d.slice(1)}`;
+    return m;
+  }
   function played(base, sd) { return ["facile", "normale", "difficile"].some((d) => parseFloat(get(keyFor(base, sd, d))) > 0); }
-  window.SalaTrofei = { DATA, TIERS, status, played, keyFor, count: () => Object.keys(DATA).length * 3 };
+  window.SalaTrofei = { DATA, TIERS, status, vicino, played, keyFor, count: () => Object.keys(DATA).length * 3 };
 })();
