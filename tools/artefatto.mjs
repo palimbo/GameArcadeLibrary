@@ -1,8 +1,10 @@
 // Prepares the copy of the Sala Giochi published as an artifact, in .artefatto/ (not committed).
 // The artifact accepts at most ~500 files per version, so instead of one cover.jpg per game:
-//  - covers.js     small covers (400×225) as data URIs, loaded first so the page shows them at once;
-//  - covers-hd-N.js the original 640×360 cover.jpg files, split by initial letter and loaded afterwards,
-//                   which replace the small ones as soon as they arrive;
+//  - copertine/NNN.jpg        sheets of 20 small covers (400×225), for the list and the strips;
+//  - copertine/grandi/NNN.jpg sheets of 12 covers at full size (640×360), for the card of a game.
+//                   The page shows one tile of a sheet, and the browser downloads a sheet only when one of its
+//                   covers comes near the screen. Sheets are filled from the oldest game to the newest, so a new
+//                   game changes only the last one of each kind, and the games near each other in the list share one;
 //  - giochi/NNN.json the pages of the games under 100 KB, a few per file ({ id: html }): the hall reads the
 //                   page from there and opens it as usual. Bigger games stay in games/<id>/index.html.
 //                   The file is chosen from the id alone, so a new or changed game touches only one of them.
@@ -14,13 +16,22 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { createRequire } from 'module';
+import { readGames } from './lib.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.join(ROOT, '.artefatto');
 const GAMES = path.join(ROOT, 'games');
-// HD groups by initial letter: a new game only changes the group it falls in
-const GROUPS = [/^[a-c]/, /^[d-l]/, /^[m-r]/, /^[s-z0-9]/];
+// the two kinds of sheets: how many tiles, how big, and the margin around each one (its own edge repeated, so
+// that a tile drawn smaller doesn't take in a line of the next one)
+const FOGLI = {
+  piccole: { dir: 'copertine', colonne: 4, righe: 5, w: 400, h: 225, passoW: 416, passoH: 240, qualita: 0.76 },
+  grandi: { dir: 'copertine/grandi', colonne: 3, righe: 4, w: 640, h: 360, passoW: 656, passoH: 376, qualita: 0.84 },
+};
+const VECCHI = /^covers(-hd-\d+)?\.js$/;      // how the covers were published before
+const dalPrimo = readGames().map((g) => g.id).reverse();
+const nomeFoglio = (f, n) => `${f.dir}/${String(n).padStart(3, '0')}.jpg`;
+const nFogli = (f) => Math.ceil(dalPrimo.length / (f.colonne * f.righe));
 
 // games packed together: small ones only, so that opening one never downloads much more than the game itself
 const LIMITE = 100_000, PACCHI = 150;
@@ -37,7 +48,8 @@ const elenco = iC > 0 ? leggiElenco(process.argv[iC + 1]) : null;   // read firs
 // What the artifact must hold: served path -> file on disk
 function attesi() {
   const m = new Map();
-  for (const f of ['index.html', 'covers.js', ...GROUPS.map((_, i) => `covers-hd-${i + 1}.js`)]) m.set(f, path.join(OUT, f));
+  m.set('index.html', path.join(OUT, 'index.html'));
+  for (const f of Object.values(FOGLI)) for (let n = 0; n < nFogli(f); n++) m.set(nomeFoglio(f, n), path.join(OUT, nomeFoglio(f, n)));
   for (const n of new Set(Object.values(pacchi))) m.set(nomePacco(n), path.join(OUT, nomePacco(n)));
   for (const f of fs.readdirSync(path.join(ROOT, 'shared'))) m.set(`shared/${f}`, path.join(ROOT, 'shared', f));
   for (const id of fs.readdirSync(GAMES)) if (fs.existsSync(pagina(id)) && !(id in pacchi)) m.set(`games/${id}/index.html`, pagina(id));
@@ -57,7 +69,7 @@ function confronta(la) {
   for (const f of la.keys()) {
     if (qui.has(f)) continue;
     const id = (f.match(/^games\/([^/]+)\/index\.html$/) || [])[1];
-    (id in pacchi || /^giochi\/\d+\.json$/.test(f) ? togli : ignoti).push(f);
+    (id in pacchi || /^giochi\/\d+\.json$/.test(f) || /^copertine\/(grandi\/)?\d+\.jpg$/.test(f) || VECCHI.test(f) ? togli : ignoti).push(f);
   }
   const nuovi = pubblica.filter((f) => !la.has(f.as)).length;
   console.log(`\nnell'artefatto: ${la.size} file; dopo: ${la.size + nuovi - togli.length} (il limite è circa 500)`);
@@ -86,35 +98,39 @@ function confronta(la) {
 }
 
 fs.mkdirSync(OUT, { recursive: true });
-const ids = fs.readdirSync(GAMES).filter((d) => fs.existsSync(path.join(GAMES, d, 'cover.jpg'))).sort();
 const jpg = (id) => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(GAMES, id, 'cover.jpg')).toString('base64');
+const write = (name, text) => { fs.writeFileSync(path.join(OUT, name), text); console.log(name, (text.length / 1e6).toFixed(2), 'MB'); };
 
-// small covers
+// the covers, in sheets
+for (const f of fs.readdirSync(OUT)) if (VECCHI.test(f)) fs.rmSync(path.join(OUT, f));
+fs.rmSync(path.join(OUT, 'copertine'), { recursive: true, force: true });
+fs.mkdirSync(path.join(OUT, 'copertine', 'grandi'), { recursive: true });
 const b = await chromium.launch();
 const p = await b.newPage();
-const small = {};
-for (const id of ids) {
-  small[id] = await p.evaluate(async (src) => {
-    const img = new Image(); img.src = src; await img.decode();
-    const c = document.createElement('canvas'); c.width = 400; c.height = 225;
-    c.getContext('2d').drawImage(img, 0, 0, 400, 225);
-    return c.toDataURL('image/jpeg', 0.72);
-  }, jpg(id));
+for (const f of Object.values(FOGLI)) {
+  const per = f.colonne * f.righe;
+  let peso = 0, massimo = 0;
+  for (let n = 0; n < nFogli(f); n++) {
+    const url = await p.evaluate(async ({ f, src }) => {
+      const c = document.createElement('canvas'); c.width = f.colonne * f.passoW; c.height = f.righe * f.passoH;
+      const x = c.getContext('2d'); x.fillStyle = '#0b0614'; x.fillRect(0, 0, c.width, c.height);
+      x.imageSmoothingQuality = 'high';
+      const mx = (f.passoW - f.w) / 2, my = Math.floor((f.passoH - f.h) / 2);
+      for (const [i, s] of src.entries()) {
+        const img = new Image(); img.src = s; await img.decode();
+        const px = (i % f.colonne) * f.passoW, py = Math.floor(i / f.colonne) * f.passoH;
+        x.drawImage(img, px, py, f.passoW, f.passoH);      // the margin: the picture itself, a little bigger, underneath
+        x.drawImage(img, px + mx, py + my, f.w, f.h);
+      }
+      return c.toDataURL('image/jpeg', f.qualita);
+    }, { f, src: dalPrimo.slice(n * per, (n + 1) * per).map(jpg) });
+    const dati = Buffer.from(url.split(',')[1], 'base64');
+    fs.writeFileSync(path.join(OUT, nomeFoglio(f, n)), dati);
+    peso += dati.length; massimo = Math.max(massimo, dati.length);
+  }
+  console.log(`${f.dir}/: ${nFogli(f)} fogli, ${(peso / 1e6).toFixed(2)} MB, il più grande ${(massimo / 1e3).toFixed(0)} KB`);
 }
 await b.close();
-const write = (name, text) => { fs.writeFileSync(path.join(OUT, name), text); console.log(name, (text.length / 1e6).toFixed(2), 'MB'); };
-write('covers.js', '// Copertine piccole della Sala Giochi (generato da tools/artefatto.mjs)\nwindow.SALA_COVERS = ' + JSON.stringify(small) + ';\n');
-
-// original covers, in groups
-GROUPS.forEach((re, i) => {
-  const part = {};
-  for (const id of ids) if (re.test(id)) part[id] = jpg(id);
-  write(`covers-hd-${i + 1}.js`,
-    '// Copertine originali della Sala Giochi (generato da tools/artefatto.mjs)\n' +
-    `(() => { const hd = ${JSON.stringify(part)};\n` +
-    'window.SALA_HD = Object.assign(window.SALA_HD || {}, hd);\n' +
-    'document.querySelectorAll("img[data-cover]").forEach((img) => { const s = hd[img.dataset.cover]; if (s) img.src = s; });\n})();\n');
-});
 
 // games, a few per file
 fs.rmSync(path.join(OUT, 'giochi'), { recursive: true, force: true });
@@ -128,13 +144,8 @@ for (const [n, g] of Object.entries(gruppi)) {
 }
 console.log(`giochi/: ${Object.keys(pacchi).length} giochi in ${Object.keys(gruppi).length} file, ${(peso / 1e6).toFixed(2)} MB, il più grande ${(massimo / 1e3).toFixed(0)} KB`);
 
-// the page: covers from the scripts, the file path only as a last resort
+// the page: a cover is one tile of its sheet
 let s = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const a = '<img src="games/${g.id}/cover.jpg"';
-if (s.split(a).length !== 2) throw new Error('cover <img> not found in index.html');
-s = s.replace(a, '<img data-cover="${g.id}" src="${(window.SALA_HD || {})[g.id] || (window.SALA_COVERS || {})[g.id] || `games/${g.id}/cover.jpg`}"');
-s = s.replace('</head>', '<script src="covers.js"></script>\n</head>');
-s = s.replace(/<\/body>(?![\s\S]*<\/body>)/, GROUPS.map((_, i) => `<script src="covers-hd-${i + 1}.js" async></script>\n`).join('') + '</body>');
 // the games: from their group when they have one, from their own file otherwise (or if the group is older than the game)
 const cambia = (vecchio, nuovo) => {
   if (s.split(vecchio).length !== 2) throw new Error('not found in index.html: ' + vecchio);
@@ -145,6 +156,16 @@ cambia(`    const res = await fetch(href);
     let html = await res.text();
 `, `    let html = await paginaGioco(href);
 `);
+cambia('  const copertina = (g, grande = false) => `<span class="cov"><img src="games/${g.id}/cover.jpg" alt="" loading="lazy"></span>`;', `  // Copy published as an artifact: the covers are tiles of a few big pictures (generated by tools/artefatto.mjs)
+  const FOGLI = ${JSON.stringify(FOGLI)};
+  const posto = new Map(GAMES.map((g, i) => [g.id, GAMES.length - 1 - i]));
+  function copertina(g, grande = false) {
+    const f = grande ? FOGLI.grandi : FOGLI.piccole, per = f.colonne * f.righe, k = posto.get(g.id), i = k % per;
+    const x = (i % f.colonne) * f.passoW + (f.passoW - f.w) / 2, y = Math.floor(i / f.colonne) * f.passoH + Math.floor((f.passoH - f.h) / 2);
+    const pc = (n) => (n * 100).toFixed(4) + "%";
+    const img = '<img class="foglio" src="' + f.dir + "/" + String(Math.floor(k / per)).padStart(3, "0") + '.jpg" alt="" loading="lazy" style="object-fit:fill;width:' + pc(f.colonne * f.passoW / f.w) + ";height:" + pc(f.righe * f.passoH / f.h) + ";left:-" + pc(x / f.w) + ";top:-" + pc(y / f.h) + '">';
+    return grande ? copertina(g).replace("</span>", img + "</span>") : '<span class="cov">' + img + "</span>";     // the small one shows while the big one arrives
+  }`);
 cambia('  async function openGame(href) {', `  // Copy published as an artifact: small games are kept a few per file (generated by tools/artefatto.mjs)
   const PACCHI = ${JSON.stringify(pacchi)};
   async function paginaGioco(href) {
@@ -172,8 +193,8 @@ cambia('  async function openGame(href) {', `  // Copy published as an artifact:
 cambia('openGame(href).catch(() => { closeGame(); location.href = href; })', 'openGame(href).catch(() => { closeGame(); nonAperto(); })');
 // a game kept in a group has no address of its own: a click with Ctrl or the middle button opens it here
 cambia('if (e.ctrlKey || e.metaKey || e.shiftKey) { segnaRecente(id); return; }', 'if ((e.ctrlKey || e.metaKey || e.shiftKey) && !(id in PACCHI)) { segnaRecente(id); return; }');
-cambia('  // back from a game opened as a page,', `  grid.addEventListener("auxclick", (e) => {
-    const a = e.button === 1 && e.target.closest("a.play, a.cover"), id = a && a.getAttribute("href").split("/")[1];
+cambia('  // back from a game opened as a page,', `  document.addEventListener("auxclick", (e) => {
+    const a = e.button === 1 && e.target.closest("a.play"), id = a && a.getAttribute("href").split("/")[1];
     if (id && id in PACCHI) { e.preventDefault(); gioca(id); }
   });
   // back from a game opened as a page,`);

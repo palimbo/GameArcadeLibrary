@@ -5,10 +5,10 @@ Script per chi lavora sulla raccolta. Si lanciano dalla cartella principale del 
 | Comando | A cosa serve |
 | --- | --- |
 | `node tools/verifica.mjs` | Controlla che la raccolta sia coerente; va lanciato prima di ogni commit. Verifica che ogni gioco abbia cartella, pagina, copertina 640×360, scheda, voce nella Sala Giochi e trofei, e che le chiavi dei record non si ripetano. Controlla anche che i numeri nella Sala Giochi e nel README tornino e che l'elenco dei giochi sia aggiornato |
-| `node tools/sala-test.mjs` | Prova nel browser la pagina della Sala Giochi: preferiti, recenti, gioco a caso, sfida del giorno e copia dei progressi (schermate in `.prove/`). Va lanciato dopo ogni modifica alla pagina |
+| `node tools/sala-test.mjs` | Prova nel browser la pagina della Sala Giochi: ricerca, scheda di un gioco, schede e generi, preferiti, recenti, gioco a caso, sfida del giorno e copia dei progressi (schermate in `.prove/`). Va lanciato dopo ogni modifica alla pagina |
 | `node tools/indice-giochi.mjs` | Ricostruisce l'elenco dei giochi nel README a partire da `index.html` |
 | `node tools/foto-sala.mjs` | Rifà `hall.png`, lo screenshot della Sala Giochi in cima al README |
-| `node tools/artefatto.mjs` | Prepara in `.artefatto/` la copia della Sala Giochi da pubblicare come artefatto (vedi `CLAUDE.md`): copertine e giochi piccoli raccolti in pochi file |
+| `node tools/artefatto.mjs` | Prepara in `.artefatto/` la copia della Sala Giochi da pubblicare come artefatto (vedi `CLAUDE.md`): copertine raccolte in fogli e giochi piccoli raccolti in pochi file |
 | `node tools/artefatto.mjs --confronta <elenco>` | Confronta quella copia con l'elenco dei file dell'artefatto e dice che cosa pubblicare e che cosa togliere |
 | `node tools/app-isola.mjs` | Rifà la versione installabile (app per telefono, funziona offline) di *L'Isola dei Gatti* in `app/isola-dei-gatti/`, dal gioco della sala: va lanciato dopo ogni modifica al gioco (`verifica.mjs` se ne accorge) |
 | `node tools/vesper-unisci.mjs` | Rifà la pagina di *Approdo su Vesper* (`games/approdo-su-vesper/index.html`) dai suoi sorgenti in `src/approdo-su-vesper/`: `pagina.html` con una riga `@@ file` per ogni pezzo (stile, modelli, animazioni e il codice in `js/`, nell'ordine). Il gioco resta un solo file senza dipendenze; con `--controlla` dice solo se la pagina corrisponde ai sorgenti (`verifica.mjs` lo controlla) |

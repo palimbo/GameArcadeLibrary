@@ -253,7 +253,12 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 
 ## Migliorie alla Sala Giochi
 
-- [ ] «Copia dei progressi» → «Scarica il file» nell'artefatto, sul computer e sul telefono: il file si salva davvero?
+- [ ] La sala nuova, sul tuo telefono: i giochi si trovano più in fretta? Le strisce in cima sono quelle giuste, o ne manca una?
+- [ ] Meglio un tocco sulla copertina che apre la scheda, o preferivi leggere tutto subito nell'elenco?
+- [ ] Cerca cinque giochi con parole tue, anche scritte male: che cosa non trova?
+- [ ] Le copertine arrivano abbastanza in fretta mentre scorri, anche senza Wi-Fi?
+- [ ] L'artefatto si apre da fuori (un'altra persona, con un link)?
+- [ ] «Opzioni › Copia dei progressi» → «Scarica il file» nell'artefatto, sul computer e sul telefono: il file si salva davvero?
 - [ ] Riprendi quel file su un altro dispositivo: tornano record, stelle e la partita dell'Isola dei Gatti?
 - [ ] «Copia come testo» sul telefono, e poi incolla nel riquadro.
 - [ ] Fai la sfida del giorno battendo un record e torna alla Sala: compare «Sfida riuscita»?

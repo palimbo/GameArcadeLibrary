@@ -15,7 +15,8 @@ let html = read('index.html');
 if (readGames(html).some((g) => g.key === sp.key)) { console.error(`la chiave ${sp.key} è già usata da un altro gioco`); process.exit(1); }
 if (readGames(html).some((g) => g.id === sp.id)) { console.error(`${sp.id} è già nella Sala Giochi`); process.exit(1); }
 
-// GAMES: the new entry goes before the newest one; the second newest loses "Nuovo" and its featured place
+// GAMES: the new entry goes first (the hall shows the first ones as «Novità», and the covers of the artifact are
+// grouped in this order); an older game loses "Nuovo"
 // ("phone": true in the card puts the game on the Telefonino shelf of the hall)
 const s = JSON.stringify;
 const NEW = /\{ id: "[^"]+", title: "(?:[^"\\]|\\.)*", genre: "(?:[^"\\]|\\.)*", cat: \[[^\]]*\], hue: "[^"]*", badge: "Nuovo", featured: true,/g;
@@ -24,9 +25,9 @@ const all = [...html.matchAll(NEW)], m = all.filter((x) => !isPhone(x)), mp = al
 if (m.length < 2) throw new Error('index.html: expected at least two games with the "Nuovo" badge');
 const entry = `    { id: ${s(sp.id)}, title: ${s(sp.title)}, genre: ${s(sp.genre)}, cat: ${s(sp.cat).replace(/,/g, ', ')}, hue: ${s(sp.hue)}, badge: "Nuovo", featured: true,\n` +
   `      desc: ${s(sp.desc)},\n      chips: ${s(sp.chips).replace(/","/g, '", "')}, rec: { key: ${s(sp.key)}, kind: "score" }${sp.phone ? ', phone: true' : ''} },\n`;
-// a phone game (scheda "Telefonino") lives on its own shelf: each shelf keeps its own two newest games
+// each shelf (arcade and Telefonino) keeps "Nuovo" on its own two newest games
 const old = sp.phone ? mp[1] : m[1];
-const lineStart = html.lastIndexOf('\n', (sp.phone && mp[0] ? mp[0] : m[0]).index) + 1;
+const lineStart = html.indexOf('  const GAMES = [\n') + '  const GAMES = [\n'.length;
 html = html.slice(0, lineStart) + entry + html.slice(lineStart);
 if (old) {
   const at2 = old.index + (old.index >= lineStart ? entry.length : 0);

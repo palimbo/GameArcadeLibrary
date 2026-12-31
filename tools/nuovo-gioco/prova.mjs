@@ -5,7 +5,7 @@
 // Screenshots go in .prove/ (not committed). Usage: node tools/nuovo-gioco/prova.mjs <id>
 import fs from 'fs';
 import { createRequire } from 'module';
-import { at } from '../lib.mjs';
+import { at, readGames } from '../lib.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const id = process.argv[2];
@@ -51,10 +51,11 @@ await c.close();
 // the hall
 p = await b.newPage({ viewport: { width: 1200, height: 800 } }); watch(p);
 await p.goto('file://' + at('index.html')); await p.waitForTimeout(800);
-const link = p.locator(`a[href*="games/${id}/"]`);
+// the hall shows a few games at a time: look for this one by name
+const nome = (readGames().find((g) => g.id === id) || {}).title;
+if (nome) await p.fill('#search', nome);
+const link = p.locator(`.card a[href*="games/${id}/"]`);
 check(await link.count() > 0, 'Sala Giochi: c\'è il cabinato del gioco');
-// a phone game sits on the Telefonino shelf of the hall: open that shelf first
-if (await link.count() && !(await link.first().isVisible()) && await p.locator('[data-scheda="telefonino"]').count()) { await p.locator('[data-scheda="telefonino"]').click(); await p.waitForTimeout(200); }
 if (await link.count()) { await link.first().click(); await p.waitForTimeout(600); check(p.url().includes(`games/${id}/`), 'Sala Giochi: «Gioca» apre il gioco'); }
 await b.close();
 

@@ -198,18 +198,15 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 
 ## Idee per migliorare la sala
 
-Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilità; le misure sono di fine dicembre 2026, con 519 giochi, su uno schermo da telefono (390×760).
+Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilità; i numeri sono di fine dicembre 2026, con 519 giochi. Già fatte: un solo scaffale con la ricerca in tutta la sala, l'ingresso a strisce con i cabinati in piccolo, le copertine scaricate solo quando servono.
 
-1. **Un solo scaffale e una ricerca che trova tutto**: chi apre «Sala Giochi» non vede i 145 giochi del Telefonino, e nemmeno i generi Bambini piccoli, Relax, Storie, Simulazione e Idle. Cercando «telaio» o «ruote» risponde che non c'è niente. La ricerca dovrebbe guardare dappertutto, anche nelle descrizioni, e perdonare un errore di battitura.
-2. **Un ingresso più corto**: il primo gioco è una schermata e mezza più in basso, e l'elenco è lungo circa 360 schermate. Meglio poche strisce (riprendi, novità, per i bambini, cinque minuti) e i cabinati in formato piccolo, con la scheda completa che si apre al tocco.
-3. **Copertine caricate solo quando servono**: nell'artefatto si scaricano tutte all'apertura, circa 37 MB. A gruppi piccoli la sala si apre prima e consuma meno, e potrebbe togliere anche il blocco per chi la apre da fuori.
-4. **Chi gioca?**: un profilo per ogni persona di casa, con record, trofei e preferiti separati, e una porta per i bambini piccoli che mostra solo i loro giochi e non si lascia chiudere per sbaglio.
-5. **Filtri per la vita vera**: quanto tempo ho, che età ha chi gioca, si può giocare senza audio, basta una mano. Servono poche etichette in più nella scheda di ogni gioco.
-6. **Com'era?**: dopo una partita, un pollice e una riga facoltativa di commento, salvati sul dispositivo e da copiare come testo. Le prove a mano in attesa sono più di mille: così si raccolgono giocando.
-7. **Suono e movimento, una volta per tutte**: silenzio, volume e «meno movimento» scelti in sala e rispettati da tutti i giochi. Oggi ogni gioco fa da sé, e solo 78 leggono la preferenza del dispositivo sul movimento.
-8. **Il controller**: nessun gioco lo legge. Si può provare a tradurre una volta sola i suoi tasti in quelli della tastiera, in `shared/iniziali.js`, e poi controllare gioco per gioco dove funziona.
-9. **La sala come app, anche senza rete**: per ora si installano solo L'Isola dei Gatti e Approdo su Vesper. La sala intera sul telefono, con i giochi preferiti tenuti da parte per il treno. Serve un indirizzo web normale: nell'artefatto non si può.
-10. **Trofei che invitano a tornare**: una bacheca con «ti manca poco», l'album delle imprese e una sfida della settimana su un genere. Le imprese mancano ancora in 157 giochi.
+1. **Chi gioca?**: un profilo per ogni persona di casa, con record, trofei e preferiti separati, e una porta per i bambini piccoli che mostra solo i loro giochi e non si lascia chiudere per sbaglio.
+2. **Filtri per la vita vera**: quanto tempo ho, che età ha chi gioca, si può giocare senza audio, basta una mano. Servono poche etichette in più nella scheda di ogni gioco.
+3. **Com'era?**: dopo una partita, un pollice e una riga facoltativa di commento, salvati sul dispositivo e da copiare come testo. Le prove a mano in attesa sono più di mille: così si raccolgono giocando.
+4. **Suono e movimento, una volta per tutte**: silenzio, volume e «meno movimento» scelti in sala e rispettati da tutti i giochi. Oggi ogni gioco fa da sé, e solo 78 leggono la preferenza del dispositivo sul movimento.
+5. **Il controller**: nessun gioco lo legge. Si può provare a tradurre una volta sola i suoi tasti in quelli della tastiera, in `shared/iniziali.js`, e poi controllare gioco per gioco dove funziona.
+6. **La sala come app, anche senza rete**: per ora si installano solo L'Isola dei Gatti e Approdo su Vesper. La sala intera sul telefono, con i giochi preferiti tenuti da parte per il treno. Serve un indirizzo web normale: nell'artefatto non si può.
+7. **Trofei che invitano a tornare**: una bacheca con «ti manca poco», l'album delle imprese e una sfida della settimana su un genere. Le imprese mancano ancora in 157 giochi.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
