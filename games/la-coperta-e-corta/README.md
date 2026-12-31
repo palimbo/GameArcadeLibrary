@@ -1,0 +1,26 @@
+# La Coperta è Corta
+
+In baita la stufa si è spenta. Nel lettone dormono il nonno lunghissimo, la zia coi bigodini, il papà, la bambina nel suo pigiamone e il cane, e la coperta è una sola. Ogni pezzo scoperto diventa lilla, poi azzurro, poi trema, e quando non ne può più qualcuno si sveglia, starnutisce e si offende. Bisogna arrivare all'alba prima che accendano la luce. Modelli 3D low-poly fatti in Blender e renderizzati in sprite: vedi [modelli-3d/la-coperta-e-corta](../../modelli-3d/la-coperta-e-corta/).
+
+- **Come si gioca:** **trascina** da un punto qualunque dello schermo e la coperta si sposta di quanto si sposta il dito, senza girare. Parti da una **nappa**, ai quattro angoli, e la coperta gira fino a 35 gradi: di sbieco è più lunga e può salvare due piedi lontani. Vicino allo zero si raddrizza da sola. Un altro dito appoggiato sullo schermo non blocca niente
+- **Chi è coperto:** di ogni dormiente contano **spalle** e **piedi**. Una parte è coperta quando il suo puntino bianco finisce sotto la stoffa
+- **Il freddo:** rosa, lilla, azzurro, poi **trema**: da lì mancano pochi secondi, da due a quattro. Una parte appena coperta smette subito di gelare, ma per scaldarsi le servono due o tre secondi e all'inizio va piano: sventolare la coperta non serve, e nemmeno correre sempre da chi ha più freddo. Il cane gela più in fretta, il nonno più piano
+- **Le pose:** ogni 5-7 secondi qualcuno si gira: disteso, rannicchiato o di traverso. Lo dice 1,2 secondi prima, e una sagoma tratteggiata mostra dove finiranno spalle e piedi
+- **Gli arrivi:** si comincia in tre; il quarto arriva dopo 15 secondi (18 a Facile) e il quinto dopo 40, con 3 secondi di preavviso e il posto già segnato
+- **Lo strattone:** due volte per notte qualcuno tira la coperta dalla sua parte. Il tratteggio mostra prima dove andrà a finire
+- **I sogni infreddoliti:** quando per qualche secondo non serve fare niente, sul lenzuolo si posa un sogno (pecora, dolce, barca, osso). Tienilo coperto per quasi un secondo e vale punti
+- **La svegliata:** quando una parte arriva al massimo del freddo il dormiente si sveglia, starnutisce e si riaddormenta. Alla quinta (sesta a Facile) accendono la luce e la notte finisce
+- **Difficoltà:** Facile coperta più grande del 10%, quattro nel letto, freddo più lento, sei svegliate; Normale cinque nel letto e cinque svegliate; Difficile coperta più piccola dell'8%, più freddo, ci si gira ogni 5 secondi, cinque svegliate
+- **Quanto dura:** una notte dura 90 secondi, se nessuno accende la luce prima
+- **Punti** (Facile / Normale / Difficile): 8 / 10 / 12 al secondo per ogni dormiente coperto dalle spalle ai piedi; **tutti al caldo** per 5 secondi (nessuno che trema né ci va vicino) +50 / +80 / +100; **in extremis**, cioè una parte oltre i quattro quinti del freddo riscaldata fino a tornare rosa, +40; ospite coperto entro 3 secondi dall'arrivo +60; sogno coperto +50; alba +200 / +300 / +400, più 100 / 200 / 250 per ogni svegliata risparmiata. Record separati per ogni difficoltà
+- **Letti:** le notti danno **lune**: due se si vede l'alba, una se la luce si accende dopo almeno 45 secondi. La Baita c'è da subito; la Tenda si apre a 5 lune, la Nave a 14 (le onde fanno scivolare la coperta di lato, con preavviso), il Castello a 28 (uno spiffero fa gelare prima un lato del letto)
+- **Letti, notti e punti:** i punti si contano allo stesso modo dappertutto, e i trofei sono uguali per tutti i letti. La Tenda cambia solo l'aspetto; coi giocatori simulati Nave e Castello danno punteggi simili alla Baita, di solito entro 250 punti e un po' più bassi al Castello a Facile. Ogni notte è diversa: chi c'è, in che ordine, come si gira. Il gioco scarta quelle che non si possono finire senza svegliate e quelle che si passerebbero senza guardare, ma una notte può comunque valere qualche centinaio di punti più di un'altra
+- **Coperte:** oltre a quella di pezze ce ne sono quattro, solo da vedere: a rombi (20 sogni coperti), a quadri (40 volte tutti al caldo), a pecore (15 salvataggi in extremis), agli agrumi (6 albe)
+- **Notte del giorno:** la stessa per tutti, a parità di difficoltà, anche in un letto ancora chiuso. Ha un punteggio suo e **non vale per record, trofei e imprese**, perché si può rifare a memoria. Dà lune e conta per le coperte
+- **Prima partita:** una lezione di circa mezzo minuto in quattro parti: coprire un piede, girare la coperta, seguire chi cambia posa, fare a turno. Chi sbaglia legge perché, e dopo un po' va avanti comunque. Si può saltare dalla pausa e rifare dal riquadro I PUNTI
+- **Imprese:** *Sogni d'oro* (l'alba senza nemmeno una svegliata), *Per un piede* (l'alba con tre salvataggi in extremis e al massimo due svegliate), *Tutti sotto* (quattro dormienti coperti dalle spalle ai piedi per due secondi di fila; a Facile, dove nel letto sono in quattro, l'occasione capita di rado: meglio Normale o Difficile)
+- **Comandi:** dito o mouse trascinato; pulsante di pausa col tocco. Tastiera: **frecce** (o WASD) per spostare, **Q** ed **E** per girare, P o Esc pausa. In pausa il letto è coperto. In orizzontale il letto sta di traverso, con i cuscini a sinistra: misure e regole sono le stesse
+
+Per giocare apri [`index.html`](index.html) nel browser, oppure scegli il gioco dalla Sala Giochi (`index.html` nella cartella principale).
+
+[← Tutti i giochi](../../README.md)

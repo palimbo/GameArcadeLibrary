@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "copertacorta-best-": [   // la-coperta-e-corta
+      { id: "sogni-d-oro", name: "Sogni d'oro", desc: "arriva all'alba senza nemmeno una svegliata" },
+      { id: "per-un-piede", name: "Per un piede", desc: "arriva all'alba con tre salvataggi in extremis e al massimo due svegliate" },
+      { id: "tutti-sotto", name: "Tutti sotto", desc: "quattro dormienti coperti dalle spalle ai piedi per due secondi di fila: riesce meglio a Normale e a Difficile" },
+    ],
     "incarotola-best-": [   // incarta-e-rotola
       { id: "a-regola-d-arte", name: "A regola d'arte", desc: "consegna tutti e quattro i pacchi, almeno tre con la strada più corta e senza orme" },
       { id: "senza-ripensamenti", name: "Senza ripensamenti", desc: "consegna tutti i pacchi a Difficile senza mai annullare" },

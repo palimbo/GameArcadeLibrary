@@ -1406,6 +1406,40 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Su un telefono vero, in orizzontale, le tane della lontra e della rana restano fluide?
 - [ ] Con lo schermo del telefono poco luminoso le ultime tane si vedono ancora?
 
+## Gioco nuovo: La Coperta è Corta
+
+- [ ] Si capisce subito che non ci stanno tutti e che bisogna fare a turno? Dopo quante notti diventa chiaro?
+- [ ] Una notte dura 90 secondi: è il tempo giusto? Viene voglia di farne subito un'altra?
+- [ ] La difficoltà è giusta? (coi bot chi è alle prime armi vede l'alba tre volte su quattro a Facile, una su cinque a Normale e quasi mai a Difficile; quanto quei bot somiglino a una persona è una stima mai misurata)
+- [ ] I trofei (1.600 / 2.800 / 3.800) sono giusti? Vengono dai bot, non da persone
+- [ ] Trascinare col pollice della mano che tiene il telefono è comodo? La coperta segue il dito senza ritardi e si ferma dove vuoi?
+- [ ] Il dito copre quello che ti serve vedere? Ti viene di trascinare dal bordo basso o da sopra la coperta?
+- [ ] Le nappe si prendono al primo colpo? Capita di prenderne una per sbaglio e di girare la coperta senza volerlo?
+- [ ] Girare la coperta serve davvero, o si gioca sempre dritti? (i bot bravi la girano poche volte per notte)
+- [ ] Il raddrizzamento vicino allo zero aiuta o dà fastidio?
+- [ ] Si vede a colpo d'occhio chi ha più freddo, anche al sole e per chi confonde i colori? Lilla, azzurro e tremolio si distinguono?
+- [ ] Il puntino bianco basta a capire se una parte è coperta?
+- [ ] Coprire una parte e vederla scaldarsi piano all'inizio sembra giusto, o sembra che la coperta non funzioni?
+- [ ] La sagoma tratteggiata di chi si gira si nota in tempo? Un secondo e un quinto basta per arrivarci?
+- [ ] Lo strattone sembra uno scherzo o un'ingiustizia? Si capisce dal tratteggio dove finirà la coperta?
+- [ ] I sogni infreddoliti distraggono troppo da chi trema? Si capisce che valgono punti e non fanno danno se spariscono?
+- [ ] Restano momenti in cui non sai che cosa fare? (coi bot al massimo cinque secondi)
+- [ ] Quando qualcuno si sveglia si capisce di chi è la colpa e perché? «Scoperti troppo presto, tremavano ancora» si capisce? Il cartello copre qualcosa di importante?
+- [ ] La lezione in quattro parti è chiara? Se dice «Va bene lo stesso» prima che tu abbia capito, è troppo presto?
+- [ ] Alla Nave le onde e al Castello lo spiffero si capiscono guardandoli, o serve leggere il cartello?
+- [ ] Le 5, 14 e 28 lune per aprire i letti sono poche o troppe? (un'alba ne vale due)
+- [ ] *Tutti sotto* capita abbastanza spesso? *Per un piede* si riesce a cercare apposta?
+- [ ] In orizzontale, con i cuscini a sinistra, si gioca comodi quanto in verticale? La mano copre i contatori?
+- [ ] Su un telefono con la tacca, in orizzontale, menu e pulsante di pausa restano fuori dalla tacca?
+- [ ] Trascinando dal bordo dello schermo si torna alla pagina prima, o si apre il pannello del telefono? Su Safari va tutto? (provato solo in Chromium)
+- [ ] Ricevendo una chiamata, o girando il telefono a metà gesto, si riparte bene? Il letto coperto durante la pausa e il conto prima di ripartire si capiscono?
+- [ ] Sui telefoni più piccoli i testi del menu si leggono senza sforzo?
+- [ ] Il gioco resta fluido anche su un telefono non recente? Nei primi secondi va a scatti prima che la nitidezza cali da sola? E fra una notte e l'altra si aspetta? (provato solo in un browser rallentato)
+- [ ] La vibrazione quando qualcuno trema, starnutisce o tira aiuta o è troppa?
+- [ ] Con la riduzione del movimento attiva il gioco resta chiaro?
+- [ ] Il russare, i borbottii, i denti che battono e gli starnuti fanno ridere, anche dopo dieci notti? L'audio nessuno l'ha ancora sentito
+- [ ] La foto dell'alba fa venire voglia di farla vedere a qualcuno?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
