@@ -9,7 +9,6 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 ## Idee per le categorie che hanno pochi giochi
 
 ### 🧸 Bambini piccoli (senza lettere)
-- **Ruote Buffe**: un autobus senza ruote. Il bambino gli mette quelle che vuole, tonde, quadrate, a fiore o a banana, e i passeggeri rimbalzano ognuno a modo suo.
 - **Che Faccia Fai?**: un faccione da pasticciare col dito: sopracciglia, bocca, guance. Un amico allo specchio fa la stessa faccia, e insieme si scopre se è contenta, arrabbiata o assonnata.
 - **Il Ponte degli Amici**: un ruscello e tavole di lunghezze diverse. Si trova quella che arriva di là e passano tutti, dalla formica all'orso; se è corta fa da scivolo, e splash.
 - **Piove, Si Esce!**: fuori dalla finestra c'è il sole, la pioggia o la neve. Si veste un pinguino freddoloso, e se esce in costume nella neve torna dentro ridendo a cambiarsi.
@@ -289,3 +288,4 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - *I Calzini Spaiati* (Bambini piccoli e Relax, dai 2 ai 6 anni: si trovano i calzini gemelli, che ballano fino al cassetto, e chi resta solo trova un mestiere nuovo, dal burattino all’aquilone)
 - *La Banda dei Barattoli* (Bambini e Ritmo, dai 2 ai 6 anni: si suonano 33 cose di casa battendo, strofinando, scuotendo, pizzicando e soffiando, e l'orsetto Gnocco rifà lo stesso ritmo in 16 modi buffi; concerto finale con i ritmi del bambino, gioco libero con le canzoni da tenere)
 - *L'Interprete* (Racconti e Parole, due villaggi con due lingue inventate e un ponte caduto: ogni frase arriva a pezzi, e si sceglie se dirli com'è, smussarli, spiegarli o tacerli; un anno di storia con 12 finali e l'ultima pagina in due colonne, più il giorno di mercato con record e 28 prove di scuola)
+- *Ruote Buffe* (Bambini e Crea, dai 2 ai 6 anni: a un autobus senza ruote si montano ciambelle, stelle, ciabatte o scarabocchi disegnati col dito, e ognuna rotola davvero secondo la sua forma; diciotto passeggeri rimbalzano a modo loro, e su una strada le ruote quadrate vanno lisce)

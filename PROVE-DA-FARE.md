@@ -1474,6 +1474,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La pagina finale con le due colonne fa effetto? Viene voglia di rifare l'anno tacendo o dicendo altre cose?
 - [ ] Le tessere e i pulsanti dei modi si toccano bene con il pollice su un telefono piccolo?
 
+## Gioco nuovo: Ruote Buffe
+
+- [ ] Un bambino di 2-3 anni capisce da solo che la ruota va messa sul mozzo e che il pulsante grande fa partire?
+- [ ] Disegnare la propria ruota col dito su un telefono piccolo viene facile? Si diverte a vederla rotolare?
+- [ ] Il dondolio dell'autobus con le ruote più strane dà fastidio agli occhi, o resta piacevole?
+- [ ] Si capisce che cosa chiedono i passeggeri (nastro dritto o a gobbe, impronta, ruota gemella)?
+- [ ] Qualcuno scopre da solo la strada dove le ruote quadrate non sobbalzano?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

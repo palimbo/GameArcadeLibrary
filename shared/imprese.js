@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ruotebuf-best-": [   // ruote-buffe
+      { id: "olio", name: "Liscio come l'olio", desc: "nel gioco libero trova la strada dove due ruote quadrate non sobbalzano" },
+      { id: "inventore", name: "Ruota mai vista", desc: "viaggia con due ruote diverse disegnate da te" },
+      { id: "ridono", name: "Tutti ridono", desc: "fai il solletico a tutti e sei i passeggeri in un solo viaggio" },
+    ],
     "interpr-best-": [   // l-interprete
       { id: "sette-accordi", name: "Sette accordi su sette", desc: "in un giorno di mercato a Difficile, fai reggere tutti gli accordi" },
       { id: "diploma-di-ponte", name: "Diploma di ponte", desc: "supera tutte e 28 le prove della Scuola di ponte" },
