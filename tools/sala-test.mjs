@@ -1,4 +1,4 @@
-// Browser checks of the hall page: favourites, latest games, challenge of the day, copy of the progress.
+// Browser checks of the hall page: search, favourites, latest games, challenge of the day, copy of the progress, people.
 // Usage: node tools/sala-test.mjs   (screenshots in .prove/)
 import fs from 'fs';
 import http from 'http';
@@ -23,6 +23,7 @@ const errors = [];
 async function hall(opts = {}) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, ...opts });
   await c.route(/fonts\./, (r) => r.abort());
+  c.setDefaultTimeout(10000);
   const p = await c.newPage();
   p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(URL_);
@@ -38,6 +39,111 @@ const quanti = (p) => p.evaluate(() => Number(document.querySelector('#titoloEle
 const cerca = async (p, q) => { await p.fill('#search', q); return nomi(p); };
 const apriCopia = async (p) => { await p.click('#apriOpzioni'); await p.click('#apriCopia'); };
 fs.mkdirSync(at('.prove'), { recursive: true });
+
+// who is playing: each person has their own progress, and the games know nothing about it
+async function provePersone() {
+  const u = await hall();
+  const tutto = (q) => q.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+  const chi = (q) => q.locator('#apriChi').innerText();
+  const siede = async (q, nome) => { await q.click('#apriChi'); await q.locator('[data-persona]', { hasText: nome }).click(); await q.waitForSelector('#persone', { state: 'hidden' }); };
+  const aggiungi = async (q, nome, piccolo) => { await q.click('#nuovaPersona'); await q.fill('#personaNome', nome); if (piccolo) await q.check('#personaPiccolo'); await q.click('#personaForm [type=submit]'); };
+  await set(u, { 'altrosito': 'x', 'altro-sito': 'y', 'serpente-best-facile': '300', 'serpente-best-facile-nome': 'PAP', 'scacchi-prova': 'di papà', 'sala-preferiti': '["dama"]', 'sala-comandi': 'frecce', 'sala-genere': 'sport' });
+  await u.reload();
+  ok(await get(u, 'sala-chi') === null && (await chi(u)).includes('Chi gioca?'), 'senza persone non cambia niente');
+  await u.click('#apriChi');
+  await u.click('[data-modifica]'); await u.fill('#personaNome', 'Papà'); await u.click('#personaForm [type=submit]');
+  await aggiungi(u, 'Anna'); await aggiungi(u, 'Ugo', true);
+  await u.click('#nuovaPersona'); await u.fill('#personaNome', 'ANNA'); await u.click('#personaForm [type=submit]');
+  ok((await u.locator('#personeEsito').innerText()).includes('c\'è già'), 'due persone non possono avere lo stesso nome');
+  await u.click('#personaAnnulla');
+  await u.screenshot({ path: at('.prove', 'sala-persone.png') });
+  await u.click('#chiudiPersone');
+  ok((await chi(u)).includes('Papà') && await get(u, 'serpente-best-facile') === '300', 'i progressi di prima restano a chi c\'era');
+  await siede(u, 'Anna');
+  ok((await chi(u)).includes('Anna') && await get(u, 'serpente-best-facile') === null && await get(u, 'scacchi-prova') === null && await u.locator('#stelle').isHidden() && await quanti(u) === TOTALE, 'chi arriva comincia da capo, nella sala intera');
+  ok(await get(u, 'sala-comandi') === 'frecce' && await get(u, 'sala-giochi-iniziali') === 'ANN', 'si tiene i comandi di casa e ha le sue iniziali');
+  await set(u, { 'serpente-best-facile': '50', 'scacchi-prova': 'di Anna' });
+  await siede(u, 'Papà');
+  ok(await get(u, 'serpente-best-facile') === '300' && await get(u, 'serpente-best-facile-nome') === 'PAP' && await get(u, 'scacchi-prova') === 'di papà' && await u.locator('#cats [data-cat="sport"]').getAttribute('aria-pressed') === 'true', 'tornando si ritrova tutto, anche il genere scelto');
+  await u.click('#cats [data-cat=""]');
+  ok(await get(u, 'altrosito') === 'x' && await get(u, 'altro-sito') === 'y' && await u.evaluate(() => !Object.keys(localStorage).some((k) => k.includes('altro') && k.startsWith('chi:'))), 'la memoria di altri siti non si tocca');
+  // a game open in another tab
+  const giocoFuori = await u.context().newPage(); await giocoFuori.goto(URL_.replace('index.html', 'games/dama/index.html')); await giocoFuori.waitForTimeout(400);
+  await u.click('#apriChi'); await u.locator('[data-persona]', { hasText: 'Anna' }).click(); await u.waitForTimeout(1300);
+  ok((await u.locator('#personeEsito').innerText()).includes('altra scheda') && await get(u, 'serpente-best-facile') === '300', 'con un gioco aperto in un\'altra scheda non si cambia persona');
+  await giocoFuori.close(); await u.waitForTimeout(200); await u.click('#chiudiPersone');
+  // right after a game closed in the hall, and a hall open in another tab
+  const u2 = await u.context().newPage(); u2.on('pageerror', (e) => errors.push(e.message)); await u2.goto(URL_); await u.bringToFront();
+  await u.click('#novita .mini'); await u.click('#dettagli .play'); await u.waitForSelector('.game-frame'); await u.waitForTimeout(500);
+  await u.evaluate(() => postMessage('sala-giochi:chiudi', '*')); await u.waitForSelector('.game-frame', { state: 'detached' });
+  await siede(u, 'Anna'); await u2.waitForTimeout(300);
+  ok((await chi(u2)).includes('Anna'), 'chiuso il gioco si cambia, e l\'altra scheda della sala segue');
+  await u2.close();
+  // a move cut short, at every point, is finished at the next opening; a move without room goes back
+  const interrotti = await u.evaluate(() => { const c = JSON.parse(localStorage.getItem('sala-chi')); return { P: c.persone.find((x) => x.nome === 'Papà').id, A: c.attivo, prima: Object.entries(localStorage) }; });
+  const guasti = [];
+  for (const n of [1, 2, 3, 5, 8, 9, 11, 13, 15, 17, 19]) for (const come of ['taglio', 'spazio']) {
+    await u.evaluate((prima) => { localStorage.clear(); for (const [k, v] of prima) localStorage.setItem(k, v); }, interrotti.prima);
+    await u.reload(); const era = await tutto(u);
+    await u.click('#apriChi');
+    await u.evaluate(({ n, come }) => {
+      // "taglio": from the n-th write on, nothing is written any more (the page was closed); "spazio": the n-th copy fails, as when the room is over
+      const set = Storage.prototype.setItem, rem = Storage.prototype.removeItem; let i = 0;
+      Storage.prototype.setItem = function (k, v) { i++; if (come === 'taglio' ? i > n : i === n) { if (come === 'taglio') return; throw new DOMException('pieno', 'QuotaExceededError'); } set.call(this, k, v); };
+      Storage.prototype.removeItem = function (k) { if (come === 'taglio' && i > n) return; rem.call(this, k); };
+    }, { n, come });
+    await u.locator('[data-persona]', { hasText: 'Papà' }).click(); await u.waitForTimeout(60);
+    const subito = await tutto(u);
+    await u.reload();
+    const c = JSON.parse(await get(u, 'sala-chi')), papa = c.attivo === interrotti.P, v = await get(u, 'scacchi-prova'), r = await get(u, 'serpente-best-facile');
+    const altra = await get(u, `chi:${papa ? interrotti.A : interrotti.P}:scacchi-prova`);
+    const bene = !c.passo && v === (papa ? 'di papà' : 'di Anna') && r === (papa ? '300' : '50') && altra === (papa ? 'di Anna' : 'di papà') && await u.evaluate((id) => !Object.keys(localStorage).some((k) => k.startsWith(`chi:${id}:`)), c.attivo);
+    if (!bene || (come === 'spazio' && !papa && subito !== era)) guasti.push(`${come} ${n}`);
+  }
+  ok(!guasti.length, `un cambio interrotto o senza spazio non perde e non mescola niente${guasti.length ? ': ' + guasti.join(', ') : ''}`);
+  await u.evaluate((prima) => { localStorage.clear(); for (const [k, v] of prima) localStorage.setItem(k, v); }, interrotti.prima); await u.reload();
+  // the copy has everybody
+  await apriCopia(u);
+  const [sc] = await Promise.all([u.waitForEvent('download'), u.click('#salvaFile')]);
+  const tuttaCasa = fs.readFileSync(await sc.path(), 'utf8');
+  const w = await hall();
+  await set(w, { 'serpente-best-facile': '10' }); await w.reload();
+  await apriCopia(w); await w.fill('#testoCopia', tuttaCasa); await w.click('#riprendiTesto');
+  ok((await w.locator('#esito').innerText()).includes('Papà, Ugo') && (await w.locator('#apriChi').innerText()).includes('Anna') && await get(w, 'serpente-best-facile') === '50', 'la copia porta tutte le persone su un altro dispositivo');
+  await w.click('#chiudiCopia'); await siede(w, 'Papà');
+  ok(await get(w, 'serpente-best-facile') === '300' && await get(w, 'scacchi-prova') === 'di papà' && await get(w, 'sala-preferiti') === '["dama"]', 'ognuna con le sue cose');
+  const casa1 = await tutto(w); await apriCopia(w); await w.fill('#testoCopia', tuttaCasa); await w.click('#riprendiTesto'); await w.click('#chiudiCopia');
+  ok(JSON.parse(await get(w, 'sala-chi')).persone.length === 3 && JSON.stringify(JSON.parse(await tutto(w)).filter(([k]) => !/sfida/.test(k))) === JSON.stringify(JSON.parse(casa1).filter(([k]) => !/sfida/.test(k))), 'riprenderla due volte non raddoppia nessuno');
+  await u.click('#chiudiCopia'); await siede(u, 'Papà');
+  await u.click('#apriChi'); await u.locator('li', { hasText: 'Anna' }).locator('[data-modifica]').click();
+  await u.click('#personaElimina'); ok(JSON.parse(await get(u, 'sala-chi')).persone.length === 3, 'per eliminare una persona serve la conferma');
+  await u.click('#personaElimina');
+  ok(await u.evaluate(() => JSON.parse(localStorage['sala-chi']).persone.length === 2 && !Object.values(localStorage).includes('di Anna') && localStorage['scacchi-prova'] === 'di papà'), 'eliminata una persona spariscono solo le sue cose');
+  await u.click('#chiudiPersone');
+  // the little ones' door
+  const nBimbi = GIOCHI.filter((g) => [].concat(g.cat).includes('bambini')).length;
+  for (const [q, tocco] of [[u, false], [await hall({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true }), true]]) {
+    const dove = tocco ? 'telefono' : 'computer';
+    if (tocco) { await q.tap('#apriChi'); await q.screenshot({ path: at('.prove', 'sala-persone-telefono.png') }); await aggiungi(q, 'Ugo', true); await q.click('#chiudiPersone'); }
+    await siede(q, 'Ugo');
+    await q.reload();
+    ok(await q.locator('#giochini button').count() === nBimbi && !(await q.locator('#search').isVisible()) && !(await q.locator('.elenco').isVisible()) && !(await q.locator('#apriOpzioni').isVisible()) && !(await q.locator('#ingresso').isVisible()), `${dove}: un bambino piccolo trova solo i suoi ${nBimbi} giochi, anche dopo il ricarico`);
+    await q.waitForTimeout(400); await q.screenshot({ path: at('.prove', `sala-porta-${dove}.png`) });
+    ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${dove}: la porta non scorre di lato`);
+    await q.locator('#giochini button').first().click(); await q.waitForSelector('.game-frame'); await q.waitForTimeout(400);
+    await q.evaluate(() => postMessage('sala-giochi:chiudi', '*')); await q.waitForSelector('.game-frame', { state: 'detached' });
+    ok(await q.locator('#porta').isVisible(), `${dove}: finito il gioco torna alla sua porta`);
+    await q.click('#grandi'); await q.waitForTimeout(1700);
+    ok(!(await q.locator('#persone').isVisible()), `${dove}: un tocco non basta per uscire`);
+    await q.locator('#grandi').scrollIntoViewIfNeeded(); const r = await q.locator('#grandi').boundingBox();
+    await q.mouse.move(r.x + 40, r.y + 20); await q.mouse.down(); await q.waitForTimeout(1700); await q.mouse.up();
+    ok(await q.locator('#persone').isVisible(), `${dove}: tenendo premuto si apre «Chi gioca?»`);
+    await q.locator('[data-persona]').first().click(); await q.waitForSelector('#persone', { state: 'hidden' });
+    ok(await q.locator('#search').isVisible() && !(await q.locator('#porta').isVisible()) && await q.locator('#ingresso').isVisible(), `${dove}: e la sala torna intera`);
+  }
+}
+// they run beside the others, in browsers of their own
+const persone = provePersone().catch((e) => { ok(false, `chi gioca: ${e.message.split('\n').slice(0, 3).join(' ')}`); });
 
 const p = await hall();
 // favourites
@@ -125,7 +231,7 @@ await p.reload();
 ok((await p.locator('#sfida').innerText()).includes('0 giorni'), 'un giorno saltato azzera la serie');
 
 // copy of the progress: file from one browser, merged into another
-await set(p, { 'scacchi-prova': 'partita A', 'serpente-best-facile': '500', 'serpente-best-facile-nome': 'AAA', 'serpente-best-normale': '10', 'serpente-best-normale-nome': 'AAA', 'corsa-tramonto-best-facile': '100.5', 'sala-preferiti': '["scacchi"]', 'sala-imprese': '["x:1","x:2"]', 'solo-qui': 'sì' });
+await set(p, { 'scacchi-prova': 'partita A', 'serpente-best-facile': '500', 'serpente-best-facile-nome': 'AAA', 'serpente-best-normale': '10', 'serpente-best-normale-nome': 'AAA', 'corsa-tramonto-best-facile': '100.5', 'sala-preferiti': '["scacchi"]', 'sala-imprese': '["x:1","x:2"]', 'dama-solo-qui': 'sì' });
 await p.reload();
 await apriCopia(p);
 await p.screenshot({ path: at('.prove', 'sala-copia.png') });
@@ -142,7 +248,7 @@ ok(await get(q, 'serpente-best-facile') === '500' && await get(q, 'serpente-best
 ok(await get(q, 'serpente-best-normale') === '90' && await get(q, 'serpente-best-normale-nome') === 'BBB', 'il record migliore di qui resta');
 ok(await get(q, 'corsa-tramonto-best-facile') === '100.5', 'nei giochi a tempo vince il tempo più basso');
 ok((await json(q, 'sala-imprese')).length === 3 && (await json(q, 'sala-preferiti')).length === 2, 'imprese e preferiti si sommano');
-ok(await get(q, 'solo-qui') === 'sì' && await get(q, 'scacchi-prova') === 'partita B', 'le partite mancanti entrano, quelle già qui non si toccano');
+ok(await get(q, 'dama-solo-qui') === 'sì' && await get(q, 'scacchi-prova') === 'partita B', 'le partite mancanti entrano, quelle già qui non si toccano');
 await q.click('#usaFile');
 ok(await get(q, 'scacchi-prova') === 'partita A', '«Usa le partite della copia» le sostituisce');
 const primaDi = await q.evaluate(() => JSON.stringify(localStorage));
@@ -169,6 +275,7 @@ ok(await t.evaluate(() => innerWidth === 390 && document.documentElement.scrollW
 ok(await t.evaluate(() => [...document.querySelectorAll('.sfida > .cov, .mini .cov, .card .cov')].every((i) => Math.abs(i.clientWidth / i.clientHeight - 16 / 9) < .05)), 'le copertine di sfida e recenti hanno le proporzioni giuste');
 await t.screenshot({ path: at('.prove', 'sala-telefono.png'), clip: { x: 0, y: 0, width: 390, height: 1500 }, fullPage: true });
 await t.tap('#apriOpzioni'); await t.tap('#apriCopia'); await t.screenshot({ path: at('.prove', 'sala-copia-telefono.png') });
+await persone;
 ok(!errors.length, `nessun errore in pagina${errors.length ? ': ' + errors.join(' | ') : ''}`);
 await b.close(); srv.close();
 fs.rmSync(file);

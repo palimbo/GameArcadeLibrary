@@ -42,6 +42,7 @@ for (const g of games) {
     const rec = page.match(/<script src="\.\.\/\.\.\/shared\/iniziali\.js" data-record="([^"]+)"/);
     if (!rec) bad(`${g.id}: la pagina non carica shared/iniziali.js`);
     else if (rec[1] !== g.key) bad(`${g.id}: data-record="${rec[1]}" ma in index.html la chiave è "${g.key}"`);
+    if (/(local|session)Storage\.clear\(/.test(page)) bad(`${g.id}: svuota tutta la memoria del browser, anche quella degli altri giochi e delle altre persone`);
     if (!page.includes('href="../../index.html"')) bad(`${g.id}: manca il link alla Sala Giochi`);
   }
   if (!g.cat.length || g.cat.some((c) => !cats.has(c))) bad(`${g.id}: famiglia di genere sconosciuta (${g.cat.join(', ')})`);
@@ -52,6 +53,8 @@ for (const g of games) {
 const owner = {};
 for (const g of games) if (fs.existsSync(at('games', g.id, 'index.html')))
   for (const [, k] of read('games', g.id, 'index.html').matchAll(/"([a-z0-9]+-(?:difficulty|difficolta|opzioni|options))"/g)) {
+    // the hall moves the keys of a person by their prefix (see PREFISSI in index.html)
+    if (!games.some((x) => x.key.split('-')[0] === k.split('-')[0]) && !k.startsWith('pioggia-')) bad(`${g.id}: la chiave "${k}" non comincia con il prefisso del record ("${g.key.split('-')[0]}-")`);
     if (owner[k] && owner[k] !== g.id) bad(`la chiave "${k}" è usata sia da ${owner[k]} sia da ${g.id}`);
     owner[k] = g.id;
   }

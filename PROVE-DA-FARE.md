@@ -258,6 +258,9 @@ Per tutti e otto: provali col dito in verticale e in orizzontale, e col mouse. C
 - [ ] Cerca cinque giochi con parole tue, anche scritte male: che cosa non trova?
 - [ ] Le copertine arrivano abbastanza in fretta mentre scorri, anche senza Wi-Fi?
 - [ ] L'artefatto si apre da fuori (un'altra persona, con un link)?
+- [ ] «Chi gioca?»: aggiungi due persone vere, giocate a turno e guardate se ognuno ritrova i suoi record e la sua partita a metà.
+- [ ] La porta dei piccoli: un bambino di 2-4 anni riesce a scegliere da solo? E riesce a uscirne per sbaglio?
+- [ ] Un secondo e mezzo per «Per i grandi: tieni premuto» è giusto?
 - [ ] «Opzioni › Copia dei progressi» → «Scarica il file» nell'artefatto, sul computer e sul telefono: il file si salva davvero?
 - [ ] Riprendi quel file su un altro dispositivo: tornano record, stelle e la partita dell'Isola dei Gatti?
 - [ ] «Copia come testo» sul telefono, e poi incolla nel riquadro.

@@ -438,6 +438,8 @@
     else if (e.target.closest("[data-leave]")) { e.stopPropagation(); e.preventDefault(); leave(); }
     else if (!goingHome && e.target.closest("#homeLink") && paused()) { e.stopImmediatePropagation(); e.preventDefault(); leave(); }
   }, true);
+  // while a game is open the hall must not change who is playing (its keys would go to the wrong person)
+  try { navigator.locks.request("sala-gioco", { mode: "shared" }, () => new Promise(() => {})).catch(() => {}); } catch { /* ignore */ }
   // the hall may change the setting in another tab
   window.addEventListener("storage", (e) => { if (e.key === PAD_KEY) applyPad(); });
   function start() {

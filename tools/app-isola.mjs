@@ -21,7 +21,7 @@ const hash = sourceHash(src);
 let s = src;
 const swap = (a, b) => { if (!s.includes(a)) throw new Error('not found in the game: ' + a.slice(0, 60)); s = s.replace(a, b); };
 swap('<a id="homeLink" href="../../index.html">← Sala Giochi</a>\n', '');
-swap('<script src="../../shared/iniziali.js" data-record="micio-best-" data-kind="score"></script>\n', '');
+swap('<script src="../../shared/iniziali.js" data-record="micio-best-" data-kind="score"></script>\n', '<script>/* finché il gioco è aperto la Sala Giochi non cambia persona (vedi shared/iniziali.js) */try { navigator.locks.request("sala-gioco", { mode: "shared" }, () => new Promise(() => {})).catch(() => {}); } catch { /* ignore */ }</script>\n');
 swap('<span>TELEFONINO · IDLE</span>', '<span>UN GIOCO IDLE</span>');
 swap('<p class="muted">L\'isola è salvata. Se chiudi la giornata, il totale dei pesci vale come record.</p>', '<p class="muted">L\'isola è salvata.</p>');
 swap('<title>L\'Isola dei Gatti</title>', `<title>L'Isola dei Gatti</title>
@@ -135,7 +135,7 @@ write('privacy.html', `<!DOCTYPE html>
 const files = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 write('sw.js', `// Service worker of L'Isola dei Gatti (generato da tools/app-isola.mjs): the game works offline.
 // A new version of the game changes the cache name, so the old files are thrown away.
-const CACHE = "isola-dei-gatti-${hash}";
+const CACHE = "isola-dei-gatti-${sourceHash(s)}";
 const FILES = ${JSON.stringify(files)};
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

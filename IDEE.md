@@ -197,15 +197,14 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 
 ## Idee per migliorare la sala
 
-Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilità; i numeri sono di fine dicembre 2026, con 519 giochi. Già fatte: un solo scaffale con la ricerca in tutta la sala, l'ingresso a strisce con i cabinati in piccolo, le copertine scaricate solo quando servono.
+Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilità; i numeri sono di fine dicembre 2026, con 519 giochi. Già fatte: un solo scaffale con la ricerca in tutta la sala, l'ingresso a strisce con i cabinati in piccolo, le copertine scaricate solo quando servono, i profili di «Chi gioca?» con la porta dei bambini piccoli.
 
-1. **Chi gioca?**: un profilo per ogni persona di casa, con record, trofei e preferiti separati, e una porta per i bambini piccoli che mostra solo i loro giochi e non si lascia chiudere per sbaglio.
-2. **Filtri per la vita vera**: quanto tempo ho, che età ha chi gioca, si può giocare senza audio, basta una mano. Servono poche etichette in più nella scheda di ogni gioco.
-3. **Com'era?**: dopo una partita, un pollice e una riga facoltativa di commento, salvati sul dispositivo e da copiare come testo. Le prove a mano in attesa sono più di mille: così si raccolgono giocando.
-4. **Suono e movimento, una volta per tutte**: silenzio, volume e «meno movimento» scelti in sala e rispettati da tutti i giochi. Oggi ogni gioco fa da sé, e solo 78 leggono la preferenza del dispositivo sul movimento.
-5. **Il controller**: nessun gioco lo legge. Si può provare a tradurre una volta sola i suoi tasti in quelli della tastiera, in `shared/iniziali.js`, e poi controllare gioco per gioco dove funziona.
-6. **La sala come app, anche senza rete**: per ora si installano solo L'Isola dei Gatti e Approdo su Vesper. La sala intera sul telefono, con i giochi preferiti tenuti da parte per il treno. Serve un indirizzo web normale: nell'artefatto non si può.
-7. **Trofei che invitano a tornare**: una bacheca con «ti manca poco», l'album delle imprese e una sfida della settimana su un genere. Le imprese mancano ancora in 157 giochi.
+1. **Filtri per la vita vera**: quanto tempo ho, che età ha chi gioca, si può giocare senza audio, basta una mano. Servono poche etichette in più nella scheda di ogni gioco.
+2. **Com'era?**: dopo una partita, un pollice e una riga facoltativa di commento, salvati sul dispositivo e da copiare come testo. Le prove a mano in attesa sono più di mille: così si raccolgono giocando.
+3. **Suono e movimento, una volta per tutte**: silenzio, volume e «meno movimento» scelti in sala e rispettati da tutti i giochi. Oggi ogni gioco fa da sé, e solo 78 leggono la preferenza del dispositivo sul movimento.
+4. **Il controller**: nessun gioco lo legge. Si può provare a tradurre una volta sola i suoi tasti in quelli della tastiera, in `shared/iniziali.js`, e poi controllare gioco per gioco dove funziona.
+5. **La sala come app, anche senza rete**: per ora si installano solo L'Isola dei Gatti e Approdo su Vesper. La sala intera sul telefono, con i giochi preferiti tenuti da parte per il treno. Serve un indirizzo web normale: nell'artefatto non si può.
+6. **Trofei che invitano a tornare**: una bacheca con «ti manca poco», l'album delle imprese e una sfida della settimana su un genere. Le imprese mancano ancora in 157 giochi.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
