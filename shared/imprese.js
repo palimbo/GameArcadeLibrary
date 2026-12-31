@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "prurito-best-": [   // prurito
+      { id: "tutti-quanti", name: "Tutti quanti", desc: "una sola catena, da almeno otto passaggi, che tocca tutti e sei gli invitati" },
+      { id: "viva-il-re", name: "Viva il re!", desc: "all'Incoronazione, fai finire la corona in testa al paggetto con una catena da almeno quattro passaggi" },
+      { id: "chi-e-stato", name: "Chi è stato?", desc: "una cerimonia intera senza farti grattare, con almeno quindici catene da due o più" },
+    ],
     "toctoc-best-": [   // toc-toc-sei-sveglio
       { id: "guscio-intatto", name: "Guscio intatto", desc: "arriva all'alba senza nemmeno una crepa" },
       { id: "mai-detto-prima", name: "Mai detto prima", desc: "otto parole capite al volo nella stessa notte: riesce meglio a Normale e a Difficile" },
