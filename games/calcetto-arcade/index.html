@@ -222,6 +222,9 @@
   let passPressed = false, shootPressed = false;
   const keys = { left: false, right: false, up: false, down: false };
   const stick = { x: 0, y: 0 };
+  // feats (shared/imprese.js): passes in this attack, last ball won with a slide, slides in this match
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let passaggi = 0, tackleT = -99, scivolate = 0;
   const strength = () => clamp(diff.str + round * 0.07 + cup * 0.1, 0.3, 1.5);
 
   // ---------- Teams ----------
@@ -251,6 +254,7 @@
     return { x: t.side > 0 ? fx * FW : (1 - fx) * FW, y: clamp(fy, 0.08, 0.92) * FH };
   }
   function kickoff(teamIdx) {
+    passaggi = 0; tackleT = -99;
     ball = { x: FW / 2, y: FH / 2, vx: 0, vy: 0, owner: null, kicker: null, kickT: 0, shot: false };
     for (const p of players) {
       const t = p.team, [fx, fy] = BASE[p.role];
@@ -282,7 +286,7 @@
   }
   function beginMatch() {
     makeTeams();
-    goals = [0, 0]; matchT = MATCH_T; golden = false;
+    goals = [0, 0]; matchT = MATCH_T; golden = false; scivolate = 0;
     kickoff(0);
     const r = teams[1].look;
     message = { text: `${round + 1}° TURNO${cup ? ` · COPPA ${cup + 1}` : ""}`, sub: `Azzurri contro ${r.name}`, t: 0 };
@@ -297,6 +301,7 @@
   }
   function scored(teamIdx) {
     goals[teamIdx]++;
+    if (teamIdx === 0) { if (passaggi >= 3) impresa("manovra"); if (clock - tackleT <= 6) impresa("contropiede"); }
     if (teamIdx === 0) { addScore(1000, ball.x - 30, ball.y - 20, "#ffe04a"); sfx.goal(); burst(ball.x, ball.y, "#ffe04a", 30, 200, 0.9); }
     else sfx.against();
     message = { text: teamIdx === 0 ? "GOOOL!" : `GOL DEI ${teams[1].look.name.toUpperCase()}`, sub: `${goals[0]} - ${goals[1]}`, t: 0 };
@@ -307,6 +312,7 @@
     sfx.whistle();
     const diffG = goals[0] - goals[1];
     if (diffG > 0) {
+      if (goals[1] === 0 && scivolate === 0) impresa("guanti");
       const bonus = 3000 * (round + 1) + diffG * 500 + (goals[1] === 0 ? 1000 : 0);
       addScore(bonus);
       message = { text: "VITTORIA!", sub: `${goals[0]} - ${goals[1]} · bonus ${bonus.toLocaleString("it-IT")}`, t: -0.2 };
@@ -461,6 +467,7 @@
   }
   function startSlide(p) {
     if (p.slide > 0 || p.recover > 0) return;
+    if (p.team.id === 0) scivolate++;
     p.slide = 0.34; p.sdir = p.face; sfx.tackle();
   }
   function aimCorner(p, noise) {
@@ -601,6 +608,7 @@
         if (o && o.team !== p.team && (Math.hypot(ball.x - p.x, ball.y - p.y) < 16 || dist(p, o) < PR * 2 + 4)) {
           ball.owner = null; ball.vx = Math.cos(p.sdir) * 150 + rnd(-40, 40); ball.vy = Math.sin(p.sdir) * 150 + rnd(-40, 40);
           ball.kicker = o; ball.kickT = 0.4; o.stun = 0.5; sfx.steal();
+          if (p.team.id === 0) tackleT = clock;
         }
         if (p.slide <= 0) { p.recover = 0.35; p.vx = p.vy = 0; }
       } else if (p.recover > 0 || p.stun > 0) { p.vx *= 0.8; p.vy *= 0.8; }
@@ -629,7 +637,7 @@
         const atBall = Math.hypot(q.x - ball.x, q.y - ball.y) < PR + BR + 5, atBack = dist(q, o) < PR * 2 + 3;
         if (atBall || atBack) {
           const rate = (q.team.id === 1 ? 0.3 + q.team.str * 0.9 : q === ctrl ? 1.3 : 0.5) * (atBall ? 1 : 0.6);
-          if (Math.random() < dt * rate) { ball.owner = q; q.face = Math.atan2(ball.y - q.y, ball.x - q.x); o.stun = 0.35; sfx.steal(); if (q.team.id === 0) ctrl = q; break; }
+          if (Math.random() < dt * rate) { ball.owner = q; q.face = Math.atan2(ball.y - q.y, ball.x - q.x); o.stun = 0.35; sfx.steal(); if (q.team.id === 0) ctrl = q; passaggi = 0; break; }
         }
       }
       return;
@@ -663,6 +671,7 @@
         const reach = PR + BR + p.team.gkSkill * 4;
         if (d < reach) {
           if (ball.shot && Math.random() > 0.35 + p.team.gkSkill * 0.55) { ball.vx = -ball.vx * 0.4 + rnd(-60, 60); ball.vy = ball.vy * 0.5 + rnd(-90, 90); ball.shot = false; ball.kicker = p; ball.kickT = 0.3; sfx.save(); popups.push({ x: p.x, y: p.y - 14, text: "RESPINTA!", color: "#ffffff", t: 0 }); return; }
+          if (p.team.id === 1) passaggi = 0;
           ball.owner = p; p.hold = 0.9; p.face = p.team.side > 0 ? 0 : Math.PI;
           if (ball.shot) { sfx.save(); popups.push({ x: p.x, y: p.y - 14, text: "PARATA!", color: "#ffffff", t: 0 }); }
           return;
@@ -677,6 +686,7 @@
           if (!ball.tried.includes(p)) { ball.tried.push(p); if (Math.random() < 0.35) { ball.vx *= -0.35; ball.vy = ball.vy * 0.4 + rnd(-80, 80); ball.kicker = p; ball.kickT = 0.2; ball.shot = false; sfx.wall(); } }
           continue;
         }
+        if (p.team.id === 1) passaggi = 0; else if (ball.target && ball.kicker !== p && ball.kicker.team === p.team) passaggi++;
         ball.owner = p; p.face = Math.atan2(ball.y - p.y, ball.x - p.x); ball.target = null;
         if (p.team.id === 0) ctrl = p;
         return;

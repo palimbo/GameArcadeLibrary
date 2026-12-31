@@ -1,5 +1,5 @@
 // Removes a game from the collection: its folder, its entry in index.html, its trophies and feats,
-// and its place in README.md (list of games, numbers, list of games with feats).
+// and its place in README.md (list of games, numbers).
 // Usage: node tools/nuovo-gioco/rimuovi.mjs <id>
 import fs from 'fs';
 import { at, read, write, readGames, readFeats, syncCounts, withIndex, buildIndex } from '../lib.mjs';
@@ -41,9 +41,7 @@ if (left.map((x) => x.id).join() !== games.filter((x) => x !== g).map((x) => x.i
 const k = g.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const trophies = read('shared/trofei.js').replace(new RegExp(`^    "${k}": [^\\n]*\\n`, 'm'), '');
 const feats = read('shared/imprese.js').replace(new RegExp(`^    "${k}": \\[[^\\n]*\\n(?:      \\{[^\\n]*\\n)*    \\],\\n`, 'm'), '');
-// the list of games with feats: "*A*, *B* e *C*)"
-const t = g.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-let readme = read('README.md').replace(new RegExp(`, \\*${t}\\*(?=,| e )`), '').replace(new RegExp(`, \\*([^*]+)\\* e \\*${t}\\*\\)`), ' e *$1*)');
+let readme = read('README.md');
 const c = syncCounts(html, readme, left, readFeats(feats));
 readme = withIndex(c.readme, buildIndex(left));
 

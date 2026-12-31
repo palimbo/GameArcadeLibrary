@@ -201,6 +201,9 @@
   let P = null, wx = 0, LEN = 3600, foes = [], guns = [], shots = [], bombs = [], parts = [], popups = [], message = null;
   let pickup = null, target = null, lastBy = "", spawnT = 0, fireT = 0, decor = [], hit = false;
   let btnPressed = false;
+  // feats (shared/imprese.js): enemy bullets looped through in this mission, on this life
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let loopHits = 0;
   const keys = { left: false, right: false, up: false, down: false };
   const stick = { x: 0, y: 0 };
   const clouds = Array.from({ length: 9 }, (_, i) => ({ x: i * 90 + rnd(0, 60), y: TOP + 20 + (i * 37) % 120, s: 0.6 + (i % 3) * 0.3 }));
@@ -220,7 +223,7 @@
   }
   function beginLevel() {
     LEN = 3200 + level * 300;
-    wx = 0; foes = []; shots = []; bombs = []; hit = false;
+    wx = 0; foes = []; shots = []; bombs = []; hit = false; loopHits = 0;
     // the bomb waits on a pad halfway, the target stands near the end
     pickup = { x: LEN * 0.42, taken: false };
     target = { x: LEN - 420, w: 70, h: 54, alive: true };
@@ -252,7 +255,7 @@
     if (state !== "play" || P.safe > 0 || (P.loop > 0 && by === "UN COLPO NEMICO")) return;
     if (window.__deaths) window.__deaths.push([level, by, Math.round(wx)]);
     if (window.__god) return;
-    lives--; lastBy = by; sfx.die(); burst(P.x, P.y, "#ff8a3a", 26, 140, 0.8);
+    lives--; lastBy = by; loopHits = 0; sfx.die(); burst(P.x, P.y, "#ff8a3a", 26, 140, 0.8);
     state = "dead"; stateT = 2;
   }
   function gameOver() {
@@ -380,7 +383,7 @@
     if (btnPressed) {
       if (P.bomb) {
         // let the bomb go: it keeps the plane's forward speed
-        const pp = planePos(); bombs.push({ x: wx + pp.x, y: pp.y + 6, vx: SCROLL + 70, vy: 20 }); P.bomb = false; sfx.drop();
+        const pp = planePos(); bombs.push({ x: wx + pp.x, y: pp.y + 6, vx: SCROLL + 70, vy: 20, high: pp.y < (TOP + GY) / 2 }); P.bomb = false; sfx.drop();
       } else if (P.loop <= 0 && P.loopCd <= 0) { P.loop = LOOP_T; sfx.loop(); }
     }
     btnPressed = false;
@@ -433,7 +436,7 @@
         for (const f of foes) if (!f.gone && Math.hypot(f.x - s.x, f.y - s.y) < ER + 3) { f.gone = true; s.gone = true; const pts = f.kind === "tuffo" ? 150 : 100; addScore(pts, f.x, f.y - 12, "#ffffff"); burst(f.x, f.y, "#ffb03a", 14, 110, 0.5); sfx.boom(); break; }
         // low bullets reach the guns on the ground
         if (!s.gone && s.y > GY - 24) for (const g of guns) if (g.alive && Math.abs(sx(g.x) - s.x) < 12) { g.alive = false; s.gone = true; addScore(200, sx(g.x), GY - 30, "#ffd23a"); burst(sx(g.x), GY - 10, "#8a8a8a", 16, 100, 0.6); sfx.boom(); break; }
-      } else if (Math.hypot(pp.x - s.x, pp.y - s.y) < PR) { s.gone = true; die("UN COLPO NEMICO"); }
+      } else if (Math.hypot(pp.x - s.x, pp.y - s.y) < PR) { s.gone = true; if (P.loop > 0 && ++loopHits === 3) impresa("volta"); die("UN COLPO NEMICO"); }
     }
     shots = shots.filter((s) => !s.gone);
     for (const b of bombs) {
@@ -442,7 +445,7 @@
         b.gone = true;
         const onTarget = target.alive && b.x > target.x - 10 && b.x < target.x + target.w + 10;
         if (onTarget) {
-          target.alive = false; hit = true; const pts = 2000 + 500 * level;
+          target.alive = false; hit = true; if (b.high) impresa("quota"); const pts = 2000 + 500 * level;
           addScore(pts, sx(target.x + target.w / 2), GY - 80, "#ffd23a", `OBIETTIVO DISTRUTTO! ${pts.toLocaleString("it-IT")}`);
           for (let i = 0; i < 4; i++) burst(sx(target.x) + rnd(0, target.w), GY - rnd(10, 50), pick(["#ff8a3a", "#ffd23a", "#8a8a8a"]), 18, 160, 0.9);
           sfx.big();
@@ -482,6 +485,7 @@
     if (state === "play" && wx >= LEN - W + 120) {
       // the end of the run: bonus if the target went up
       message = { text: hit ? "MISSIONE COMPIUTA!" : "FINE PERCORSO", sub: hit ? "l'obiettivo è distrutto" : "l'obiettivo è rimasto in piedi: niente bonus", t: 0 };
+      if (hit && guns.every((g) => !g.alive)) impresa("tappeto");
       sfx.land(); state = "clear"; stateT = 2.6; foes = []; shots = [];
     }
   }

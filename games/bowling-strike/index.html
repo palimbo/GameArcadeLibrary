@@ -223,6 +223,9 @@
   let pins = [], ball = null, bx = 0, aim = 0, aimT = 0, power = 0, powerT = 0, spin = 0;
   let cam = { x: 0, y: -110, h: 60 }, message = null, sparkle = [], rake = 0, firstDown = 0;
   let throwPressed = false, slow = 0;
+  // feats (shared/imprese.js): full hook on this throw, a split left standing
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let effettoPieno = false, splitAperto = false;
   const keys = { left: false, right: false };
   const stick = { x: 0 };
 
@@ -285,7 +288,7 @@
   function startGame() {
     if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    frame = 0; ballN = 0; rolls = []; frames = []; streak = 0;
+    frame = 0; ballN = 0; rolls = []; frames = []; streak = 0; splitAperto = false;
     bestCache = parseInt(load(bestKey(difficulty)), 10) || 0;
     newPins();
     toSetup();
@@ -309,7 +312,7 @@
     const sp = 250 + power * 190;
     const a = aim + rnd(-1, 1) * 0.0025 * diff.noise;
     ball = { x: bx, y: 0, vx: Math.sin(a) * sp, vy: Math.cos(a) * sp, spin: clamp(spin + rnd(-0.04, 0.04) * diff.noise, -1, 1), gutter: false, rot: 0, gone: false, hit: false };
-    state = "roll"; stateT = 0; slow = 0;
+    state = "roll"; stateT = 0; slow = 0; effettoPieno = Math.abs(spin) === 1;
     sfx.release();
     rollSound(0.25);
   }
@@ -319,19 +322,21 @@
     (frames[frame] = frames[frame] || []).push(down);
     const r = frames[frame];
     let text = "", sub = "", reset = false, next = false;
-    const all = now === 0;
+    const all = now === 0, eraSplit = splitAperto;
+    splitAperto = false;
     if (all && (ballN === 0 || (frame === 9 && standBefore === 10))) {
       streak++;
+      if (effettoPieno) impresa("tutto-effetto");
       text = streak >= 3 ? "TACCHINO!" : streak === 2 ? "DOPPIO!" : "STRIKE!";
       if (streak > 3) text = `${streak} STRIKE DI FILA!`;
       sfx.strike(); burstSparkle();
-    } else if (all) { streak = 0; text = "SPARE!"; sfx.spare(); burstSparkle(); }
+    } else if (all) { if (eraSplit) impresa("ricucito"); streak = 0; text = "SPARE!"; sfx.spare(); burstSparkle(); }
     else {
       streak = 0;
       if (ball.gutter && down === 0 && !ball.hit) { text = "CANALE"; sfx.gutter(); }
       else if (down === 0) { text = "NESSUN BIRILLO"; sfx.meh(); }
       else if (ballN === 0 && frame < 9 || (frame === 9 && standBefore === 10)) {
-        if (isSplit()) { text = "SPLIT!"; sub = `${down} birilli · ne restano ${now} separati`; sfx.split(); }
+        if (isSplit()) { splitAperto = true; text = "SPLIT!"; sub = `${down} birilli · ne restano ${now} separati`; sfx.split(); }
         else { text = `${down} BIRILL${down === 1 ? "O" : "I"}`; sfx.meh(); }
       } else { text = `${down} BIRILL${down === 1 ? "O" : "I"}`; sfx.meh(); }
     }
@@ -353,7 +358,7 @@
   function afterRake() {
     if (rakeAfter === "next") {
       frame++; ballN = 0;
-      if (frame >= 10) { gameOver(); return; }
+      if (frame >= 10) { if (frames.every((r) => r[0] === 10 || r[0] + r[1] === 10)) impresa("tutto-chiuso"); gameOver(); return; }
       newPins();
     } else if (rakeAfter === "reset") newPins();
     else pins = pins.filter((p) => p.up && !p.gone).map((p) => ({ ...p, x: HOME[p.n - 1].x, y: HOME[p.n - 1].y }));

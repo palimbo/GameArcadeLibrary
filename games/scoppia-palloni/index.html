@@ -250,6 +250,14 @@
   let players = [], balls = [], plats = [], items = [], parts = [], popups = [], tally = null;
   const ctl = [{ left: false, right: false, fire: false }, { left: false, right: false, fire: false }];
 
+  // feats (shared/imprese.js), all about the current level: a shot missed, a tiny balloon popped too early, a balloon hit, glass blocks at the start
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let missed = false, hasty = false, popped = false, glassN = 0;
+  function glassHit(s) {
+    s.hit = true;
+    if (!popped && glassN >= 2 && !plats.some((pl) => pl.t === "g")) impresa("vetraio");
+  }
+
   function newPlayer(i) {
     return { i, x: 0, dir: 1, lives: diff.lives, score: 0, weapon: "harpoon", shots: [], fireCd: 0, walk: 0, shootT: 0, shield: false, inv: 0, hit: false, firePrev: false };
   }
@@ -263,6 +271,7 @@
     balls = L.balls.map(([s, x, d]) => makeBall(s, x, s === 0 ? 90 : 120, d * HSPEED * diff.speed, 0));
     plats = L.plats.map(([x, y, w, h, t]) => ({ x, y, w, h, t }));
     items = []; parts = []; popups = []; freezeT = 0;
+    missed = hasty = popped = false; glassN = plats.filter((pl) => pl.t === "g").length;
     timeLeft = Math.round(Math.min(150, 60 + balls.reduce((a, b) => a + (4 - b.size) * 8, 0)) * diff.time);
     placePlayers();
     state = "intro"; stateT = 1.6;
@@ -311,6 +320,8 @@
   }
   function levelCleared() {
     const per = Math.max(0, Math.ceil(timeLeft)) * 20;
+    if (!missed) impresa("nessuno-sprecato");
+    if (!hasty) impresa("piccoli-in-fondo");
     for (const p of alive()) addScore(p, per);
     tally = { time: Math.max(0, Math.ceil(timeLeft)), per };
     for (const p of players) p.shots = [];
@@ -495,6 +506,8 @@
   function splitBall(i, p, silent = false) {
     const b = balls[i];
     balls.splice(i, 1);
+    popped = true;
+    if (b.size === 3 && balls.some((q) => q.size < 3)) hasty = true;
     if (p) addScore(p, POINTS[b.size], b.x, b.y - b.r - 4, PLACES[Math.floor(level / 3)].ball);
     if (!silent) sfx.pop(b.size);
     burst(b.x, b.y, PLACES[Math.floor(level / 3)].ball, 6 + (3 - b.size) * 3, 120 + b.r * 3);
@@ -520,6 +533,7 @@
       case "clock": freezeT = 5; popups.push({ x: W / 2, y: 60, text: "TEMPO FERMO!", color: "#b98cff", t: 0, big: true }); break;
       case "shield": p.shield = true; break;
       case "dynamite": {
+        hasty = true;
         sfx.boom();
         popups.push({ x: W / 2, y: 60, text: "DINAMITE!", color: "#ff3d5a", t: 0, big: true });
         let guard = 0;
@@ -606,7 +620,7 @@
             const pl = plats[k], bottom = pl.y + pl.h;
             if (s.x < pl.x - 1 || s.x > pl.x + pl.w + 1 || prev < bottom - 0.01 || s.tip > bottom) continue;
             if (pl.t === "g") {
-              plats.splice(k, 1); s.dead = true;
+              plats.splice(k, 1); s.dead = true; glassHit(s);
               addScore(p, 100, pl.x + pl.w / 2, pl.y - 6, "#bff4ff");
               burst(pl.x + pl.w / 2, pl.y + pl.h / 2, "#bff4ff", 14, 140);
               sfx.glass();
@@ -621,7 +635,7 @@
             const pl = plats[k];
             if (s.x < pl.x || s.x > pl.x + pl.w || s.y > pl.y + pl.h || s.y < pl.y - 12) continue;
             s.dead = true;
-            if (pl.t === "g") { plats.splice(k, 1); addScore(p, 100, pl.x + pl.w / 2, pl.y - 6, "#bff4ff"); burst(pl.x + pl.w / 2, pl.y + pl.h / 2, "#bff4ff", 14, 140); sfx.glass(); }
+            if (pl.t === "g") { plats.splice(k, 1); glassHit(s); addScore(p, 100, pl.x + pl.w / 2, pl.y - 6, "#bff4ff"); burst(pl.x + pl.w / 2, pl.y + pl.h / 2, "#bff4ff", 14, 140); sfx.glass(); }
             break;
           }
         }
@@ -632,9 +646,10 @@
           let hit;
           if (s.bullet) hit = Math.abs(b.x - s.x) < b.r + 2 && s.y < b.y + b.r && s.y + 12 > b.y - b.r && Math.hypot(b.x - s.x, b.y - Math.max(s.y, Math.min(b.y, s.y + 12))) < b.r + 2;
           else { const cy = Math.max(s.tip, Math.min(b.y, FLOOR)); hit = Math.hypot(b.x - s.x, b.y - cy) < b.r + 1.5; }
-          if (hit) { s.dead = true; splitBall(k, p); break; }
+          if (hit) { s.dead = s.hit = true; splitBall(k, p); break; }
         }
       }
+      if (p.shots.some((s) => s.dead && !s.hit)) missed = true;
       p.shots = p.shots.filter((s) => !s.dead);
     }
     if (state !== "play") return;

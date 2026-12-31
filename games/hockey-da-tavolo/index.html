@@ -169,16 +169,19 @@
   const mallets = [0, 1].map((side) => ({ side, x: FW / 2, y: side ? 90 : FH - 90, vx: 0, vy: 0, tx: FW / 2, ty: side ? 90 : FH - 90, cpu: false, think: 0, key: { up: false, down: false, left: false, right: false }, usingKeys: false }));
   const homeY = (side) => (side ? 90 : FH - 90);
 
+  // feats (shared/imprese.js), only against the computer: reply = served after conceding, touches of ours, side walls hit since then
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let worst = 0;
   function newPuck(side) {
     // a served puck waits still in the half of the player who conceded
-    return { x: FW / 2 + (Math.random() - 0.5) * 60, y: side ? FH * 0.3 : FH * 0.7, vx: 0, vy: 0, trail: [], wait: 0, out: false, hitT: 0 };
+    return { x: FW / 2 + (Math.random() - 0.5) * 60, y: side ? FH * 0.3 : FH * 0.7, vx: 0, vy: 0, trail: [], wait: 0, out: false, hitT: 0, reply: side === 0 && matchT > 0, touches: 0, touchT: -9, banks: 0, mine: false };
   }
   function resetMallets() {
     for (const m of mallets) { m.x = m.tx = FW / 2; m.y = m.ty = homeY(m.side); m.vx = m.vy = 0; }
   }
   function startMatch(isDemo) {
     demo = isDemo;
-    score = [0, 0]; popups = []; sparks = []; matchT = 0; lastScorer = -1;
+    score = [0, 0]; popups = []; sparks = []; matchT = 0; lastScorer = -1; worst = 0;
     mallets[0].cpu = isDemo; mallets[1].cpu = isDemo || !twoPlayers;
     resetMallets();
     const first = Math.random() < 0.5 ? 0 : 1;
@@ -229,6 +232,14 @@
   }
   function goal(scorer, p) {
     score[scorer]++;
+    if (!demo && !twoPlayers) {
+      worst = Math.max(worst, score[1] - score[0]);
+      if (scorer === 0 && p.mine) {
+        if (p.reply && p.touches === 1) impresa("risposta");
+        if (p.banks >= 2) impresa("biliardo");
+      }
+      if (scorer === 0 && score[0] >= target && worst >= 3 && difficulty !== "facile") impresa("rimonta");
+    }
     lastScorer = scorer;
     sfx.goal();
     for (let k = 0; k < 40; k++) {
@@ -462,6 +473,9 @@
   function malletHit(p, m) {
     const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy);
     if (d >= MR + PR || d < 1e-6) return;
+    p.mine = m.side === 0; p.banks = 0;
+    if (!p.mine) p.reply = false;
+    else { if (clock - p.touchT > 0.2) p.touches++; p.touchT = clock; }
     const nx = dx / d, ny = dy / d;
     p.x = m.x + nx * (MR + PR); p.y = m.y + ny * (MR + PR);
     const rvx = p.vx - m.vx, rvy = p.vy - m.vy, vn = rvx * nx + rvy * ny;
@@ -475,8 +489,8 @@
     p.x += p.vx * dt; p.y += p.vy * dt;
     const inMouth = Math.abs(p.x - FW / 2) < GOAL / 2 - PR * 0.2;
     // side walls
-    if (p.x < PR) { p.x = PR; if (p.vx < 0) { wallBounce(p, -p.vx); p.vx = -p.vx * 0.9; } }
-    if (p.x > FW - PR) { p.x = FW - PR; if (p.vx > 0) { wallBounce(p, p.vx); p.vx = -p.vx * 0.9; } }
+    if (p.x < PR) { p.x = PR; if (p.vx < 0) { p.banks++; wallBounce(p, -p.vx); p.vx = -p.vx * 0.9; } }
+    if (p.x > FW - PR) { p.x = FW - PR; if (p.vx > 0) { p.banks++; wallBounce(p, p.vx); p.vx = -p.vx * 0.9; } }
     // end walls, except for the goal mouth
     if (!inMouth) {
       if (p.y < PR) { p.y = PR; if (p.vy < 0) { wallBounce(p, -p.vy); p.vy = -p.vy * 0.9; } }

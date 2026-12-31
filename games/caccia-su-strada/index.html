@@ -242,6 +242,9 @@
   let civT = 0, bladeT = 0, limoT = 0, armorT = 0, vanT = 0, heliT = 0, sector = 0;
   let stick = [0, 0], fireHeld = false, armPressed = false;
   const keys = { left: false, right: false, up: false, down: false };
+  // feats (shared/imprese.js): cars lost, enemies taken out in a row
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let perse = 0, fila = 0;
 
   const pace = () => diff.pace * (1 + Math.min(0.7, sector * 0.1));
   const graceLeft = () => Math.max(0, diff.grace - playT);
@@ -306,7 +309,7 @@
     if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     engineStart();
-    score = 0; lives = diff.lives; nextLife = 10000; playT = 0; distPts = 0; sector = 0;
+    score = 0; lives = diff.lives; nextLife = 10000; playT = 0; distPts = 0; sector = 0; perse = 0; fila = 0;
     bestCache = parseInt(load(bestKey(difficulty)), 10) || 0;
     pts = []; P = null; P = newCar(); P.d = 0; P.x = W / 2;
     cars = []; shots = []; eshots = []; slicks = []; clouds = []; missiles = []; bombs = []; craters = []; heli = null;
@@ -337,7 +340,7 @@
   function explode(x, y) { burst(x, y, "#ff8a3a", 22, 130, 0.8); burst(x, y, "#ffcc33", 12, 80, 0.6); burst(x, y, "#555", 10, 60, 1); }
   function crash(why) {
     if (state !== "play" || P.dead || P.inv > 0) return;
-    P.dead = true;
+    P.dead = true; perse++; fila = 0;
     explode(P.x, PY);
     craters.push({ x: P.x, d: P.d, t: 0 });
     sfx.die();
@@ -516,8 +519,12 @@
     sfx.boom();
     craters.push({ x: c.x, d: c.d, t: 0 });
     if (c.kind === "civ") {
-      if (why === "player") { addScore(KINDS.civ.pts, c.x, screenY(c.d) - 16); sfx.civ(); message = { text: "ERA UN CIVILE!", t: 0 }; }
-    } else if (c.kind !== "van") addScore(KINDS[c.kind].pts, c.x, screenY(c.d) - 16, "#ffcc33");
+      if (why === "player") { fila = 0; addScore(KINDS.civ.pts, c.x, screenY(c.d) - 16); sfx.civ(); message = { text: "ERA UN CIVILE!", t: 0 }; }
+    } else if (c.kind !== "van") {
+      if (why === "player" && ++fila === 10) impresa("lista-nera");
+      if (c.kind === "armor" && c.pushed > 0 && c.urto) impresa("spallata");
+      addScore(KINDS[c.kind].pts, c.x, screenY(c.d) - 16, "#ffcc33");
+    }
   }
   function updateCars(dt) {
     for (const c of cars) {
@@ -581,8 +588,8 @@
       c.pushed = Math.max(0, (c.pushed || 0) - dt);
       if (c.hurt) c.hurt = Math.max(0, c.hurt - dt);
       // oil and smoke left behind
-      for (const s of slicks) if (!c.spin && Math.abs(c.x - s.x) < 18 && Math.abs(c.d - s.d) < 16) { c.spin = 1.4; c.spinDir = Math.random() < 0.5 ? -1 : 1; c.vx += c.spinDir * 90; c.pushed = 2.5; sfx.skid(); }
-      for (const s of clouds) if (!c.blind && Math.abs(c.x - s.x) < 30 && Math.abs(c.d - s.d) < 30) { c.blind = 2.2; c.blindDir = c.x < road(c.d).cx ? -1 : 1; c.pushed = 3; }
+      for (const s of slicks) if (!c.spin && Math.abs(c.x - s.x) < 18 && Math.abs(c.d - s.d) < 16) { c.spin = 1.4; c.spinDir = Math.random() < 0.5 ? -1 : 1; c.vx += c.spinDir * 90; c.pushed = 2.5; c.urto = false; sfx.skid(); }
+      for (const s of clouds) if (!c.blind && Math.abs(c.x - s.x) < 30 && Math.abs(c.d - s.d) < 30) { c.blind = 2.2; c.blindDir = c.x < road(c.d).cx ? -1 : 1; c.pushed = 3; c.urto = false; }
       // cars far behind or far ahead leave
       if (c.d < P.d - 400 || c.d > P.d + 900) c.gone = true;
     }
@@ -612,6 +619,7 @@
       if (c.kind === "van" && dd > 0 && Math.abs(dx) < 10 && od < 14) { loadWeapon(c); continue; }
       if (c.kind === "blade" && c.blades && ox < od && P.inv <= 0) { crash("GOMME SQUARCIATE!"); return; }
       sfx.bump();
+      c.urto = !(c.spin > 0 || c.blind > 0);
       if (ox < od) {
         // side to side: the lighter car flies further
         const s = Math.sign(dx) || 1, push = 150;
@@ -665,6 +673,7 @@
       if (stateT <= 0) { afterDeath(); if (!isPlaying()) return; }
     }
     if (state === "play") {
+      if (playT < diff.grace && playT + dt >= diff.grace && !perse) impresa("riserve-in-garage");
       playT += dt;
       sector = Math.floor(playT / 40);
       spawn(dt);

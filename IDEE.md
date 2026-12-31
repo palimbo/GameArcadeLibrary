@@ -197,11 +197,10 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 
 ## Idee per migliorare la sala
 
-Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilità; i numeri sono di fine dicembre 2026, con 519 giochi. Già fatte: un solo scaffale con la ricerca in tutta la sala, l'ingresso a strisce con i cabinati in piccolo, le copertine scaricate solo quando servono, i profili di «Chi gioca?» con la porta dei bambini piccoli, i filtri per tempo, età, audio e una mano, i giudizi di «Com'era?», volume e «Meno movimento» uguali per tutti i giochi, la bacheca con «Ti manca poco», l'album e la sfida della settimana.
+Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilità; i numeri sono di fine dicembre 2026, con 519 giochi. Già fatte: un solo scaffale con la ricerca in tutta la sala, l'ingresso a strisce con i cabinati in piccolo, le copertine scaricate solo quando servono, i profili di «Chi gioca?» con la porta dei bambini piccoli, i filtri per tempo, età, audio e una mano, i giudizi di «Com'era?», volume e «Meno movimento» uguali per tutti i giochi, la bacheca con «Ti manca poco», l'album e la sfida della settimana, le imprese per tutti i giochi.
 
 1. **Il controller**: nessun gioco lo legge. Si può provare a tradurre una volta sola i suoi tasti in quelli della tastiera, in `shared/iniziali.js`, e poi controllare gioco per gioco dove funziona.
 2. **La sala come app, anche senza rete**: per ora si installano solo L'Isola dei Gatti e Approdo su Vesper. La sala intera sul telefono, con i giochi preferiti tenuti da parte per il treno. Serve un indirizzo web normale: nell'artefatto non si può.
-3. **Le imprese che mancano**: 157 giochi non ne hanno ancora. Si aggiungono a gruppi, tre per gioco, provandole una per una.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)

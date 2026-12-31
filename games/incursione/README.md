@@ -3,7 +3,7 @@
 Sparatutto a scorrimento orizzontale in stile *Scramble*: voli a bassa quota oltre le linee nemiche fino alla base segreta.
 
 - **Armi:** il laser spara in avanti, le bombe cadono ad arco sui bersagli a terra (al massimo due in aria)
-- **Carburante:** si consuma di continuo; colpisci i serbatoi FUEL per fare rifornimento (150 punti). Se si esaurisce, l'aereo perde quota e precipita
+- **Carburante:** si consuma di continuo; colpisci i serbatoi FUEL per fare rifornimento (150 punti). Se si esaurisce, l'aereo non sale più, perde quota e precipita: tirare su rallenta soltanto la caduta
 - **Sei settori:** Montagne (missili che decollano), Dischi volanti, Pioggia di meteore (indistruttibili: vanno schivati), Caverna, Labirinto (gallerie strette) e Base nemica. La barra in alto mostra a che punto sei
 - **Bersagli:** missili 50 (80 se colpiti in volo), bersagli ? da 100 a 300, dischi volanti 100, base nemica 800 e missione compiuta. Se manchi la base, l'ultimo settore ricomincia
 - **Vite:** toccare il terreno, un missile, un disco o una meteora costa una vita e si riparte dall'inizio del settore; vita extra a 10.000 punti e poi ogni 20.000

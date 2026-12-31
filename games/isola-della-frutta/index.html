@@ -221,6 +221,9 @@
   let segs = [], plats = [], rocks = [], fires = [], enemies = [], fruits = [], eggs = [], axes = [], checks = [], parts = [], popups = [], message = null;
   let P = null, camX = 0, LEN = 0, vit = VMAX, axeT = 0, lastBy = "", lowT = 0, melT = 0, fairyT = 0;
   let jumpPressed = false, jumpHeld = false, axePressed = false;
+  // feats (shared/imprese.js): no fruit eaten and no life lost on this island
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let digiuno = true;
   const keys = { left: false, right: false, up: false, down: false };
   const stick = { x: 0, y: 0 };
 
@@ -300,7 +303,7 @@
     last = performance.now();
   }
   function beginLevel() {
-    buildLevel();
+    buildLevel(); digiuno = true;
     spawnPlayer(80, 300);
     message = { text: `ISOLA ${level}`, sub: "corri verso destra e mangia la frutta: la vitalità cala sempre!", t: 0 };
     state = "intro"; stateT = 1.4;
@@ -320,17 +323,18 @@
   }
   function die(by) {
     if (state !== "play") return;
-    lives--; lastBy = by; sfx.die();
+    lives--; lastBy = by; digiuno = false; sfx.die();
     burst(P.x, P.y - 12, "#ffd2a0", 16, 120, 0.7);
     state = "dead"; stateT = 2;
   }
   // an enemy or a fire touched the boy: the skateboard takes the blow if he has one
   function hurt(by) {
     if (fairyT > 0 || P.safe > 0 || state !== "play") return;
-    if (P.skate) { P.skate = false; P.safe = 1.2; sfx.lostBoard(); popups.push({ x: P.x, y: P.y - 34, text: "SKATEBOARD PERSO", color: "#ff8a5a", t: 0 }); P.vy = -300; return; }
+    if (P.skate) { P.skate = P.earlySkate = false; P.safe = 1.2; sfx.lostBoard(); popups.push({ x: P.x, y: P.y - 34, text: "SKATEBOARD PERSO", color: "#ff8a5a", t: 0 }); P.vy = -300; return; }
     die(by);
   }
   function levelDone() {
+    if (P.earlySkate) impresa("ruote");
     const b = Math.round(vit) * 20 + 1000 * level;
     addScore(b);
     message = { text: "ISOLA SUPERATA!", sub: `vitalità ${Math.round(vit)} × 20 + ${(1000 * level).toLocaleString("it-IT")}`, t: 0 };
@@ -488,12 +492,12 @@
     if (P.y > H + 60) { die("buca"); return; }
     // throw the axe
     axeT -= dt;
-    if (axePressed && P.axe && axeT <= 0 && axes.length < 2) { axeT = AXE_EVERY; axes.push({ x: P.x + P.face * 8, y: P.y - 16, vx: P.face * 280 + P.vx * 0.5, vy: -230, rot: 0 }); sfx.axe(); }
+    if (axePressed && P.axe && axeT <= 0 && axes.length < 2) { axeT = AXE_EVERY; axes.push({ x: P.x + P.face * 8, y: P.y - 16, vx: P.face * 280 + P.vx * 0.5, vy: -230, rot: 0, air: !P.ground }); sfx.axe(); }
     axePressed = false;
     // fruit, eggs, rocks, fires
     for (const f of fruits) {
       if (f.gone || Math.abs(f.x - P.x) > 14 || f.y < P.y - PH - 8 || f.y > P.y + 4) continue;
-      f.gone = true; vit = Math.min(VMAX, vit + f.f.vit); addScore(f.f.pts, f.x, f.y - 10, f.f.c); sfx.fruit();
+      f.gone = true; digiuno = false; vit = Math.min(VMAX, vit + f.f.vit); addScore(f.f.pts, f.x, f.y - 10, f.f.c); sfx.fruit();
     }
     for (const e of eggs) {
       if (e.gone || Math.abs(e.x - P.x) > 14 || e.y - 16 > P.y || e.y < P.y - PH - 4) continue;
@@ -505,7 +509,7 @@
       r.hit = true; P.stumble = 0.6; vit -= 15; P.vx *= 0.3; sfx.stumble(); popups.push({ x: P.x, y: P.y - 34, text: "INCIAMPATO! −15", color: "#ff8a5a", t: 0 });
     }
     for (const f of fires) if (Math.abs(f.x - P.x) < 10 && P.y > f.y - 16) hurt("un falò");
-    for (const c of checks) if (!c.on && P.x >= c.x) { c.on = true; sfx.check(); popups.push({ x: c.x, y: c.y - 60, text: "PUNTO DI RIPARTENZA", color: "#7ae4ff", t: 0 }); }
+    for (const c of checks) if (!c.on && P.x >= c.x) { c.on = true; if (digiuno && c === checks[1]) impresa("digiuno"); sfx.check(); popups.push({ x: c.x, y: c.y - 60, text: "PUNTO DI RIPARTENZA", color: "#7ae4ff", t: 0 }); }
     const end = segs[segs.length - 1];
     if (P.x > end.x0 + 140 && P.ground) levelDone();
     camX = Math.max(camX, P.x - 220);
@@ -517,10 +521,10 @@
     opts.push("frutta", "frutta", "fata", "melanzana");
     const k = pick(opts);
     if (k === "ascia") { P.axe = true; sfx.power(); popups.push({ x: e.x, y: e.y - 40, text: "ASCIA!", color: "#ffd23a", t: 0 }); }
-    else if (k === "skate") { P.skate = true; sfx.power(); popups.push({ x: e.x, y: e.y - 40, text: "SKATEBOARD!", color: "#7ae4ff", t: 0 }); }
+    else if (k === "skate") { P.skate = true; P.earlySkate = !!checks[1] && !checks[1].on; sfx.power(); popups.push({ x: e.x, y: e.y - 40, text: "SKATEBOARD!", color: "#7ae4ff", t: 0 }); }
     else if (k === "fata") { fairyT = 6; sfx.power(); popups.push({ x: e.x, y: e.y - 40, text: "LA FATA: INVINCIBILE!", color: "#ff9ae8", t: 0 }); }
     else if (k === "melanzana") { melT = 8; sfx.bad(); popups.push({ x: e.x, y: e.y - 40, text: "LA MELANZANA!", color: "#b87ae8", t: 0 }); }
-    else { addScore(1000, e.x, e.y - 40, "#ffd23a", "CESTO DI FRUTTA 1.000"); vit = VMAX; sfx.power(); }
+    else { digiuno = false; addScore(1000, e.x, e.y - 40, "#ffd23a", "CESTO DI FRUTTA 1.000"); vit = VMAX; sfx.power(); }
   }
   function updateEnemies(dt) {
     const sm = diff.speed * Math.min(1.4, 1 + 0.05 * (level - 1));
@@ -559,7 +563,7 @@
       for (const e of enemies) {
         if (e.dead) continue;
         const ey = e.y - (e.kind === "ape" || e.kind === "ragno" ? 0 : 8);
-        if (Math.abs(e.x - a.x) < ENEMY[e.kind].r + 6 && Math.abs(ey - a.y) < ENEMY[e.kind].r + 8) { a.gone = true; killEnemy(e); break; }
+        if (Math.abs(e.x - a.x) < ENEMY[e.kind].r + 6 && Math.abs(ey - a.y) < ENEMY[e.kind].r + 8) { a.gone = true; if (a.air && e.kind === "ape") impresa("ape"); killEnemy(e); break; }
       }
       if (!a.gone) for (const r of rocks) if (!r.broken && Math.abs(r.x - a.x) < 12 && a.y > r.y - 18) { a.gone = true; burst(a.x, a.y, "#c8c8c8", 4, 60, 0.3); break; }
     }

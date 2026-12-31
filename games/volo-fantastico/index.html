@@ -209,6 +209,9 @@
   let P = { x: 0, y: 40, inv: 0, cool: 0, run: 0, tilt: 0 }, dist = 0, stageT = 0, waveT = 0, decoT = 0, boss = null;
   let objs = [], bullets = [], parts = [], popups = [], message = null;
   let firing = false;
+  // feats (shared/imprese.js): no life lost in this stage and no shot fired before the dragon, robots beaten from the ground in a row
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let pacifico = true, aPiedi = 0;
   const keys = { left: false, right: false, up: false, down: false };
   const stick = { x: 0, y: 0 };
   const theme = () => THEMES[stage % THEMES.length];
@@ -226,7 +229,7 @@
   function startGame() {
     if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    score = 0; lives = diff.lives; stage = 0; loop = 0; nextLife = 40000;
+    score = 0; lives = diff.lives; stage = 0; loop = 0; nextLife = 40000; aPiedi = 0;
     bestCache = parseInt(load(bestKey(difficulty)), 10) || 0;
     beginStage();
     sfx.start();
@@ -238,7 +241,7 @@
   function beginStage() {
     objs = []; bullets = []; boss = null;
     P = { x: 0, y: 40, inv: 1.5, cool: 0, run: 0, tilt: 0 };
-    stageT = 0; waveT = 3; decoT = 0;
+    stageT = 0; waveT = 3; decoT = 0; pacifico = true;
     message = { text: `STAGE ${stage + 1}`, sub: theme().name, t: 0 };
     state = "intro"; stateT = 2;
   }
@@ -252,7 +255,7 @@
   }
   function hurt(why) {
     if (P.inv > 0 || (state !== "play" && state !== "boss")) return;
-    lives--;
+    lives--; pacifico = false; aPiedi = 0;
     sfx.hit();
     burst(P.x, P.y, 0, "#ff5ac8", 20, 200, 0.6);
     message = { text: "COLPITO!", sub: lives > 0 ? `Ne restano ${lives}` : "", t: 0 };
@@ -394,13 +397,14 @@
     else objs.push({ kind: "deco", x, y: 0, z: ZFAR, h: rnd(40, 84), w: rnd(14, 22), hp: 1, r: 26, pts: 50, look: th.deco });
   }
   function spawnWave() {
-    const st = stage % THEMES.length, lv = stage;
+    const flight = { left: 0 }, st = stage % THEMES.length, lv = stage;
     const opts = [["jets", 3], ["rings", 1.5 + lv * 0.2], ["walker", 0.8 + lv * 0.2], ["rocks", 1.2], ["gate", 1]];
     let pick = Math.random() * opts.reduce((a, o) => a + o[1], 0), f = opts[0][0];
     for (const [k, w] of opts) { if ((pick -= w) < 0) { f = k; break; } }
     if (f === "jets") {
       const n = 4 + Math.min(3, lv), x0 = rnd(-80, 80), y0 = rnd(50, 110), side = Math.random() < 0.5 ? -1 : 1;
-      for (let i = 0; i < n; i++) objs.push({ kind: "jet", ...ENEMY.jet, x: x0 + (i - (n - 1) / 2) * 44, y: y0, z: ZFAR + i * 60, vz: -520, t: rnd(0, 1), side, shoot: Math.random() < 0.45, shot: false, ph: i * 0.6 });
+      flight.left = n;
+      for (let i = 0; i < n; i++) objs.push({ kind: "jet", flight, ...ENEMY.jet, x: x0 + (i - (n - 1) / 2) * 44, y: y0, z: ZFAR + i * 60, vz: -520, t: rnd(0, 1), side, shoot: Math.random() < 0.45, shot: false, ph: i * 0.6 });
     } else if (f === "rings") {
       const n = 5, x0 = rnd(-60, 60), y0 = rnd(50, 100);
       for (let i = 0; i < n; i++) objs.push({ kind: "ring", ...ENEMY.ring, x: x0, y: y0, z: ZFAR + i * 90, cx: x0, cy: y0, a: i * TAU / n, t: 0, dive: false });
@@ -440,14 +444,18 @@
     P.inv = Math.max(0, P.inv - dt); P.cool -= dt;
     if (firing && P.cool <= 0 && bullets.length < 10) {
       P.cool = 0.12;
+      if (state === "play") pacifico = false;
       bullets.push({ x: P.x + 8, y: P.y + 4, z: 10 });
       sfx.shot();
     }
   }
   function hitObj(o, n) {
     o.hp -= n; o.flash = 0.08;
+    if (P.y >= 10) o.fromAir = true;
     if (o.hp > 0) { sfx.clang(); return; }
     o.dead = true;
+    if (o.kind === "jet" && --o.flight.left === 0) impresa("pattuglia");
+    if (o.kind === "walker") { aPiedi = o.fromAir ? 0 : aPiedi + 1; if (aPiedi === 2) impresa("a-piedi"); }
     addScore(o.pts, o.x, o.y + 20, o.z, o.kind === "walker" ? "#ffe04a" : "#fff0fa");
     burst(o.x, o.y + (o.kind === "deco" ? o.h * 0.5 : 0), o.z, o.kind === "deco" ? "#ffe04a" : "#ff8a3a", o.kind === "walker" ? 30 : 14, o.kind === "walker" ? 260 : 170);
     (o.kind === "walker" ? sfx.boom : sfx.pop)();
@@ -532,6 +540,7 @@
   }
   function killBoss() {
     boss.dead = true;
+    if (pacifico) impresa("pacifista");
     addScore(5000, boss.x, boss.y + 40, boss.z, "#ffe04a");
     for (let i = 0; i < boss.trail.length; i += SEG_GAP) { const s = boss.trail[i]; burst(s.x, s.y, s.z, "#ff8a3a", 12, 220, 0.8); }
     sfx.boom();

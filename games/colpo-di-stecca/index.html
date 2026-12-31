@@ -213,6 +213,9 @@
   let twoPlayers = load(MODE_KEY) === "2", byRacks = load(WIN_KEY) === "tavoli", turn = 0, breaker = 0, scores = [0, 0], racksWon = [0, 0];
   const keys = { left: false, right: false, up: false, down: false, fire: false };
   const stick = { x: 0, y: 0 };
+  // feats (shared/imprese.js): the cue ball met a cushion before any ball, shots in a row that potted the lowest one
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let railFirst = false, inOrdine = 0;
 
   // ---------- The table ----------
   function rackBalls() {
@@ -266,7 +269,7 @@
     for (const b of bs) {
       const inTopMouth = b.x < L + MOUTH || b.x > R - MOUTH || Math.abs(b.x - CX) < SIDE_MOUTH;
       const inSideMouth = b.y < T + MOUTH || b.y > B - MOUTH;
-      const hitRail = (v) => { sfx.rail(Math.abs(v)); };
+      const hitRail = (v) => { if (b.n === 0 && firstHit === null) railFirst = true; sfx.rail(Math.abs(v)); };
       if (!inTopMouth) {
         if (b.y < T + BR) { b.y = T + BR; if (b.vy < 0) { hitRail(b.vy); b.vy = -b.vy * BOUNCE; b.vx *= 0.96; } }
         if (b.y > B - BR) { b.y = B - BR; if (b.vy > 0) { hitRail(b.vy); b.vy = -b.vy * BOUNCE; b.vx *= 0.96; } }
@@ -292,7 +295,7 @@
   function startGame() {
     if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    score = 0; shotsLeft = diff.shots; rack = 1; streak = 0;
+    score = 0; shotsLeft = diff.shots; rack = 1; streak = 0; inOrdine = 0;
     scores = [0, 0]; racksWon = [0, 0]; turn = 0; breaker = 0;
     bestCache = parseInt(load(bestKey(difficulty)), 10) || 0;
     newRack();
@@ -304,13 +307,13 @@
   function newRack() {
     rackBalls(); breakShot = true; aim = 0; power = 0; charging = false;
     if (twoPlayers) { turn = breaker; streak = 0; message = { text: `TAVOLO ${rack} DI ${RACKS_2P}`, sub: `spacca il ${PNAME[turn]}`, t: 0, c: PCOL[turn] }; }
-    else message = { text: `SERIE ${rack}`, sub: "spacca il triangolo: la prima steccata non costa colpi", t: 0 };
+    else message = { text: `TAVOLO ${rack}`, sub: "spacca il rombo: la prima steccata non costa colpi", t: 0 };
     state = "aim";
   }
   function shoot() {
     const p = power, v = MIN_V + (MAX_V - MIN_V) * p * p;
     const c = cue(); c.vx = Math.cos(aim) * v; c.vy = Math.sin(aim) * v;
-    pocketedNow = []; firstHit = null;
+    pocketedNow = []; firstHit = null; railFirst = false;
     lowestAtShot = Math.min(...live().filter((b) => b.n).map((b) => b.n));
     sfx.cue(p); charging = false; power = 0;
     state = "roll";
@@ -318,6 +321,14 @@
   function addScore(n, x, y, color = "#f4f6ee", text) {
     if (twoPlayers) scores[turn] += n; else score += n;
     if (x !== undefined) popups.push({ x, y, text: text || String(n), color, t: 0 });
+  }
+  function checkFeats() {
+    const pots = pocketedNow.filter((n) => n > 0);
+    if (pocketedNow.includes(0) || !pots.length) { inOrdine = 0; return; }
+    if (!breakShot && pots.length >= 2) impresa("doppietta");
+    if (railFirst && firstHit !== null) impresa("sponda");
+    inOrdine = pots.includes(lowestAtShot) ? inOrdine + 1 : 0;
+    if (inOrdine === 5) impresa("in-ordine");
   }
   // after the balls stop: what went in, and what it costs
   function judge() {
@@ -398,7 +409,7 @@
     sfx.over();
     menu = () => showOverlay(
       `<h2 class="lose">${shotsLeft <= 0 ? "COLPI FINITI!" : "PARTITA FINITA"}</h2>
-       <p>Punteggio: <b>${score.toLocaleString("it-IT")}</b> · serie ${rack} · ${diff.label}</p>
+       <p>Punteggio: <b>${score.toLocaleString("it-IT")}</b> · tavolo ${rack} · ${diff.label}</p>
        ${record ? "<p style='color:var(--yellow)'>★ NUOVO RECORD! ★</p>" : ""}
        ${modeHTML()}
        ${difficultyHTML()}
@@ -583,7 +594,7 @@
     if (state === "aim") { if (window.__bot) window.__bot(dt); updateAim(dt); return; }
     if (state === "roll") {
       for (let i = 0; i < 4; i++) stepPhysics(dt / 4);
-      if (!moving()) judge();
+      if (!moving()) { checkFeats(); judge(); }
       return;
     }
     if (state === "result") { stateT -= dt; if (stateT <= 0) { if (twoPlayers ? rack > RACKS_2P || (byRacks && Math.max(...racksWon) > RACKS_2P / 2) : shotsLeft <= 0) gameOver(); else newRack(); } }
@@ -669,7 +680,7 @@
     if (twoPlayers) { drawHud2(x0); return; }
     ctx.fillStyle = "#f4f6ee"; ctx.font = "900 16px system-ui"; ctx.fillText(score.toLocaleString("it-IT"), x0, 18);
     ctx.fillStyle = "#a8b89a"; ctx.font = "700 9px system-ui"; ctx.fillText(`REC ${Math.max(bestCache, score).toLocaleString("it-IT")}`, x0 + 88, 12);
-    ctx.fillStyle = "#3ad07a"; ctx.font = "900 10px system-ui"; ctx.fillText(`SERIE ${rack}`, x0 + 88, 25);
+    ctx.fillStyle = "#3ad07a"; ctx.font = "900 10px system-ui"; ctx.fillText(`TAVOLO ${rack}`, x0 + 88, 25);
     // the shots left, as little cues
     ctx.fillStyle = "#a8b89a"; ctx.font = "800 9px system-ui"; ctx.fillText("COLPI", x0 + 160, 12);
     for (let i = 0; i < Math.min(shotsLeft, 12); i++) { ctx.fillStyle = "#e8c88a"; ctx.fillRect(x0 + 160 + i * 9, 20, 3, 12); ctx.fillStyle = "#f4f4f4"; ctx.fillRect(x0 + 160 + i * 9, 20, 3, 2); }

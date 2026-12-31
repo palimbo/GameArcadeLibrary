@@ -6,7 +6,7 @@ Sparatutto in stile *Space Invaders*, fedele all'originale del 1978. Cinquantaci
 - **Il cannone:** si muove lungo il fondo e ha un solo colpo in volo alla volta; un colpo può anche scontrarsi con una bomba aliena e distruggerla
 - **I bunker:** quattro ripari che si sbriciolano pezzo per pezzo sotto le bombe, sotto i tuoi colpi e sotto gli alieni che ci passano sopra; si ricostruiscono a ogni ondata
 - **Le bombe:** tre tipi (a zig-zag, a pistone, rotanti), cadono dal fondo delle colonne e spesso proprio sopra il cannone
-- **Il disco volante:** ogni tanto attraversa la fascia rossa in alto; vale 50, 100, 150 o 300 punti a seconda del numero di colpi sparati (come nell'originale: il 23° colpo e poi ogni 15° valgono 300)
+- **Il disco volante:** ogni tanto attraversa la fascia rossa in alto; vale 50, 100, 150 o 300 punti a seconda del numero di colpi sparati (l'8° colpo, il 23° e poi uno ogni 15 valgono 300)
 - **Punti:** alieni in alto 30, in mezzo 20, in basso 10; un solo cannone in più, a 1.500 punti
 - **Le ondate:** ognuna parte un po' più in basso della precedente, con alieni più svelti e bombe più fitte e veloci
 - **Lo schermo:** nero con le fasce colorate delle pellicole trasparenti del cabinato originale (rossa in alto, verde in basso)

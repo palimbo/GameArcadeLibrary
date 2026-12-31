@@ -186,6 +186,9 @@
   let bricks = [], balls = [], capsules = [], lasers = [], orbs = [], particles = [], popups = [];
   let paddle = null, boss = null, baseSpeed = 380, shake = 0, clock = 0, autoFireT = 0, keyDir = 0;
 
+  // feats (shared/imprese.js): capsules caught and lives lost on this wall; bricks per ball between two paddle hits are in b.run
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let caught = 0, unhurt = true;
   const level = () => LEVELS[levelIndex];
   const breakableLeft = () => bricks.filter((b) => b.alive && !b.gold).length;
 
@@ -212,7 +215,7 @@
     paddle = { x: W / 2, w: diff.paddle, targetW: diff.paddle, effect: null, effectT: 0, hitFlash: 0 };
   }
   function stuckBall() {
-    return { x: paddle.x, y: PADDLE_Y - BALL_R, vx: 0, vy: 0, speed: baseSpeed, stuck: true, offset: 12, stuckT: 0, trail: [], bounces: 0 };
+    return { x: paddle.x, y: PADDLE_Y - BALL_R, vx: 0, vy: 0, speed: baseSpeed, stuck: true, offset: 12, stuckT: 0, trail: [], bounces: 0, run: 0 };
   }
   function levelSpeed() { return 380 * diff.speed * (1 + levelIndex * 0.035); }
 
@@ -230,7 +233,7 @@
   }
   function startLevel() {
     buildLevel();
-    baseSpeed = levelSpeed();
+    baseSpeed = levelSpeed(); caught = 0; unhurt = true;
     capsules = []; lasers = []; orbs = []; particles = []; popups = [];
     newPaddle();
     balls = [stuckBall()];
@@ -238,7 +241,7 @@
     last = performance.now();
   }
   function loseLife() {
-    state = "dying"; stateT = 1.4;
+    state = "dying"; stateT = 1.4; unhurt = false;
     capsules = []; lasers = []; orbs = [];
     burst(paddle.x, PADDLE_Y, "#ff7ad9", 30);
     shake = 10;
@@ -252,6 +255,7 @@
     state = "playing"; stateT = 0;
   }
   function levelCleared() {
+    if (!caught) impresa("senza-capsule");
     state = "cleared"; stateT = 2;
     const bonus = 1000 * (levelIndex + 1);
     score += bonus;
@@ -470,6 +474,7 @@
     }
     if (boss.hp <= 0) {
       boss.dead = true;
+      if (unhurt) impresa("guardiano-intatto");
       addScore(10000);
       state = "bossdown"; stateT = 2.6;
       orbs = [];
@@ -479,6 +484,7 @@
     }
   }
   function applyCapsule(type) {
+    caught++;
     addScore(500);
     sfx.capsule();
     const c = CAPSULES[type];
@@ -490,7 +496,7 @@
         if (b.stuck) launch(b);
         for (const da of [-0.45, 0.45]) {
           const a = Math.atan2(b.vx, -b.vy) + da;
-          add.push({ ...b, trail: [], vx: Math.sin(a) * b.speed, vy: -Math.cos(a) * b.speed, stuck: false });
+          add.push({ ...b, run: 0, trail: [], vx: Math.sin(a) * b.speed, vy: -Math.cos(a) * b.speed, stuck: false });
         }
         if (balls.length + add.length >= 9) break;
       }
@@ -564,7 +570,7 @@
           b.speed = Math.min(baseSpeed * 1.5, b.speed + 5);
           const a = off * 1.05;
           b.vx = Math.sin(a) * b.speed; b.vy = -Math.cos(a) * b.speed;
-          b.y = PADDLE_Y - BALL_R; b.bounces = 0;
+          b.y = PADDLE_Y - BALL_R; b.bounces = 0; b.run = 0;
           paddle.hitFlash = 0.1;
           if (paddle.effect === "C") { b.stuck = true; b.stuckT = 0; b.offset = b.x - paddle.x; b.vx = b.vy = 0; }
           sfx.paddle();
@@ -574,7 +580,7 @@
         for (const br of bricks) {
           if (!br.alive) continue;
           const hit = circleRect(b, br);
-          if (hit) { reflect(b, hit); damageBrick(br, false); b.bounces++; break; }
+          if (hit) { reflect(b, hit); damageBrick(br, false); if (!br.alive && ++b.run === 10) impresa("dieci-di-fila"); b.bounces++; break; }
         }
         if (boss && !boss.dead) {
           const hit = circleRect(b, boss);
