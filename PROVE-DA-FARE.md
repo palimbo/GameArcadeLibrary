@@ -1487,6 +1487,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Si capisce che cosa chiedono i passeggeri (nastro dritto o a gobbe, impronta, ruota gemella)?
 - [ ] Qualcuno scopre da solo la strada dove le ruote quadrate non sobbalzano?
 
+## Gioco nuovo: Che Faccia Fai?
+
+- [ ] Un bambino di 2-3 anni capisce da solo che la faccia si tira, o tocca soltanto?
+- [ ] La giornata dura abbastanza (2-5 minuti), o finisce troppo presto?
+- [ ] I versi degli amici si sentono bene e si distinguono, senza stancare i grandi?
+- [ ] Su un telefono piccolo si prendono bene naso e bocca?
+- [ ] A Difficile si distinguono la faccia furba, quella gelosa e quella delusa?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

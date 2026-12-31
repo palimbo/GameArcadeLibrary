@@ -9,7 +9,6 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 ## Idee per le categorie che hanno pochi giochi
 
 ### 🧸 Bambini piccoli (senza lettere)
-- **Che Faccia Fai?**: un faccione da pasticciare col dito: sopracciglia, bocca, guance. Un amico allo specchio fa la stessa faccia, e insieme si scopre se è contenta, arrabbiata o assonnata.
 - **Il Ponte degli Amici**: un ruscello e tavole di lunghezze diverse. Si trova quella che arriva di là e passano tutti, dalla formica all'orso; se è corta fa da scivolo, e splash.
 - **Piove, Si Esce!**: fuori dalla finestra c'è il sole, la pioggia o la neve. Si veste un pinguino freddoloso, e se esce in costume nella neve torna dentro ridendo a cambiarsi.
 - **Il Pentolone**: si versa, si mescola e si assaggia una zuppa di fantasia. Colore, bolle e profumo cambiano con quello che ci si mette, e ogni ospite reagisce a modo suo.
@@ -331,3 +330,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *La Banda dei Barattoli* (Bambini e Ritmo, dai 2 ai 6 anni: si suonano 33 cose di casa battendo, strofinando, scuotendo, pizzicando e soffiando, e l'orsetto Gnocco rifà lo stesso ritmo in 16 modi buffi; concerto finale con i ritmi del bambino, gioco libero con le canzoni da tenere)
 - *L'Interprete* (Racconti e Parole, due villaggi con due lingue inventate e un ponte caduto: ogni frase arriva a pezzi, e si sceglie se dirli com'è, smussarli, spiegarli o tacerli; un anno di storia con 12 finali e l'ultima pagina in due colonne, più il giorno di mercato con record e 28 prove di scuola)
 - *Ruote Buffe* (Bambini e Crea, dai 2 ai 6 anni: a un autobus senza ruote si montano ciambelle, stelle, ciabatte o scarabocchi disegnati col dito, e ognuna rotola davvero secondo la sua forma; diciotto passeggeri rimbalzano a modo loro, e su una strada le ruote quadrate vanno lisce)
+- *Che Faccia Fai?* (Bambini piccoli e Impara giocando, un faccione di pasta da tirare col dito: un amico allo specchio copia la smorfia e scopre che faccia è)
