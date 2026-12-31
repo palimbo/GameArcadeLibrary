@@ -16,6 +16,8 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **La Pasta Magica**: una palla di pasta morbida da schiacciare, allungare e arrotolare. Quando somiglia a qualcosa le spuntano due occhietti e se ne va a spasso.
 - **Il Topo e l'Elefante**: due amici di misura diversa e tante cose da dividere: cappelli, sedie, tazze. Quella grande a chi va? Se si scambiano, l'elefante prova lo stesso a sedersi sulla seggiolina.
 - **Un Seme per Uno**: si scava, si annaffia, si chiama il sole e si aspetta un momento. Da ogni seme esce una sorpresa: un girasole, una zucca, o un albero di ombrelli.
+- **Chi Bussa?**: alla porta si sente bussare: tre colpetti, una zampata, un tonfo. Si indovina chi c'è, si apre, e se era qualcun altro entra lo stesso a fare merenda.
+- **Soffia Soffia**: si gonfiano le cose tenendo il dito: palloncini, pesci palla, mongolfiere, rane. Quando si lascia andare, ognuna vola via o si sgonfia a modo suo, con la sua pernacchia.
 
 ### ❓ Quiz
 - **Chi Canta all'Alba?**: un bosco dipinto e gli uccelli che si svegliano uno alla volta. Ascolti il canto, scegli fra le sagome sui rami, e a poco a poco li riconosci tutti insieme.
@@ -23,6 +25,7 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **Che Albero È?**: foglia, corteccia, frutto e forma da lontano, un indizio alla volta. Prima lo riconosci, più punti fai, e il viale del paese si riempie.
 - **Come si Dice da Te?**: la stessa cosa ha dieci nomi, da una regione all'altra. Metti ogni parola al suo posto sulla carta d'Italia; le parole vanno prese da atlanti linguistici veri, e dove convivono più nomi valgono tutti.
 - **Che Rumore Era?**: il disco del telefono, la macchina da scrivere, il macinino, il proiettore. Ascolti un suono che non si sente quasi più e trovi la cosa che lo faceva, con un aiuto disegnato per chi gioca senza audio.
+- **Che Vuol Dire Quel Segno?**: i simboli che vediamo ogni giorno e non leggiamo mai: etichette dei vestiti, carte geografiche, cruscotti, spartiti. Se sbagli il lavaggio, il maglione esce piccolo per davvero.
 
 ### 🏭 Simulazione
 - **La Vaporiera**: una locomotiva a vapore da tenere viva: carbone, acqua, pressione e freno, con le salite da preparare in anticipo.
@@ -31,6 +34,7 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **Il Caseificio**: dal latte alla forma: caglio, taglio della cagliata, sale e mesi di stagionatura, con le forme da girare e da battere col martelletto per sentire se sono buone.
 - **Il Liutaio**: batti il legno per sentire se suona, lo scavi un poco alla volta e lo vernici. Il violino finito lo prova una musicista, e la voce dipende da come l'hai fatto.
 - **Il Vignaiolo**: potatura, grandine, vendemmia e cantina. Decidi quando raccogliere guardando il cielo e assaggiando l'uva, e ogni annata lascia una bottiglia diversa.
+- **Il Restauratore**: un quadro annerito dal fumo. Provi il solvente in un angolo, pulisci strato dopo strato e ti fermi in tempo: sotto può esserci un altro quadro, e quello che togli non torna più.
 
 ### 👫 Sfide a due (sullo stesso telefono)
 - **Il Trasloco**: due persone, un divano e le scale strette. Si collabora: ognuno muove il suo capo e bisogna parlarsi.
@@ -38,36 +42,45 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **Il Tandem**: uno sterza, l'altro frena e si pedala insieme, a tempo, giù per le colline.
 - **A Occhi Chiusi**: uno vede un disegno e lo descrive a voce, l'altro lo rifà senza vederlo. Poi si confrontano i due fogli, e di solito si ride.
 - **Quattro Mani**: un pianoforte solo, uno alla melodia e uno agli accordi, ai due lati del telefono. Il pezzo viene bene se ci si aspetta.
+- **Rubabandiera**: uno di qua e uno di là, il fazzoletto in mezzo. Si finta, si aspetta, si scappa: chi lo prende per primo può ancora essere toccato prima di tornare a casa.
+- **Il Ponte a Metà**: ognuno costruisce dalla sua riva con metà dei pezzi, e ci si deve incontrare nel mezzo. Poi passa la banda del paese, e si vede chi ha barato sulle travi.
 
 ### 🌱 Relax
 - **Il Finestrino**: un viaggio in treno senza fretta. Guardi fuori, noti le cose, le disegni sul taccuino, e il paesaggio cambia con le ore e le stagioni.
 - **Il Giardino in Bottiglia**: sassi, terra, muschio e piantine in un vaso di vetro. Trovi l'equilibrio fra acqua e luce, e nei giorni cresce da solo.
 - **Il Bonsai**: poti, pieghi col filo e aspetti. L'albero ricorda ogni taglio e invecchia bene.
 - **Il Muretto a Secco**: pietre tutte diverse e niente cemento. Le giri, le provi, trovi quella che ci sta. Il muro sale lungo la collina, e nelle fessure crescono fiori e lucertole.
+- **Cocci d'Oro**: una ciotola rotta da ricomporre senza fretta. Le crepe si riparano con la lacca e la polvere d'oro, e alla fine è più bella di prima; ogni ciotola ricorda come si era rotta.
+- **La Spiaggia dopo la Mareggiata**: cammini sulla riva al mattino e raccogli vetrini levigati, conchiglie e legni. A casa li metti in fila sulla mensola, e qualcuno ha una storia da raccontare.
 
 ### 🃏 Carte
 - **Briscola Chiamata**: in cinque, si fa l'asta e chi vince chiama una carta: chi ce l'ha è il suo socio, ma nessuno lo sa. Le facce e le giocate fanno capire chi mente.
 - **Machiavelli**: si calano combinazioni sul tavolo di tutti, e a ogni turno puoi smontarle e rimontarle per liberarti delle tue carte. Un rompicapo che cambia a ogni mossa.
 - **Il Solitario del Ragno**: dieci colonne e due mazzi, con uno, due o quattro semi a seconda della difficoltà. Alla fine il gioco ti mostra il punto in cui si poteva ancora vincere.
 - **Cirulla**: la scopa alla ligure, con le prese che fanno quindici e le bussate dichiarate a inizio mano. Si gioca in un carruggio, davanti a una focaccia. Le regole cambiano un poco da un tavolo all'altro: se ne sceglie una versione e il gioco lo dice.
+- **Il Mercante in Fiera**: le carte coperte si comprano all'asta e si rivendono al tavolo dei parenti. Conta poco la fortuna e molto capire quando la zia sta bluffando sul prezzo.
 
 ### 🎲 Giochi da tavolo
 - **La Volpe e le Oche**: tredici oche contro una volpe sola, sulla stessa tavola a croce. Le due parti hanno regole diverse, e si gioca una volta per parte.
 - **Il Re Assediato**: dagli antichi giochi da tavolo del Nord. Il re parte dal centro con pochi difensori e deve raggiungere il bordo; gli assedianti sono il doppio.
 - **Il Gioco del Faraone**: il senet, la corsa di pedine dell'antico Egitto, con quattro bastoncini al posto dei dadi. Le regole vere sono perdute: si usa una ricostruzione, e il gioco lo dice.
 - **Il Domino delle Contrade**: accosti tessere di campi, vigne, boschi e borghi per far crescere la tua valle. Chi sceglie la tessera migliore, al giro dopo sceglie per ultimo.
+- **Fanorona**: il gioco del Madagascar dove si cattura andando incontro ai pezzi oppure scappando via da loro. Una mossa può prenderne una fila intera. Le regole sono da controllare su una fonte seria prima di cominciare.
 
 ### 🎨 Crea e disegna
 - **La Zucca di Notte**: scegli la zucca, la svuoti e la intagli. A sera ci metti la candela, e l'ombra sul muro è diversa dal disegno: è quella che i vicini vengono a vedere.
 - **La Stamperia**: intagli una lastra di linoleum, la inchiostri e la passi al torchio. Tutto esce al rovescio, e con due o tre lastre si fanno i manifesti del paese a colori.
 - **Il Giardino di Carta**: pieghi e ritagli fogli, li apri, e diventano fiori, fiocchi e festoni simmetrici. Poi li monti in un libro che si alza da solo quando lo sfogli.
 - **Il Caleidoscopio**: scegli perline, vetrini e fili da mettere nel tubo, lo giri col dito e fermi la figura che ti piace. Le più belle diventano stoffe, piastrelle e carta da regalo per le botteghe del paese.
+- **La Fontana che Balla**: disponi zampilli, luci e vasche in una piazza, poi li fai danzare su una musica che hai composto con quattro strumenti. La sera la gente si siede sui gradini a guardare.
+- **La Vetrina**: un negozio vuoto, una luce e tante cose da mettere in mostra. Chi passa si ferma davanti a quello che attira l'occhio: impari a comporre guardando dove guardano gli altri.
 
 ### 📖 Racconti a bivi
 - **Due Versioni**: la stessa sera raccontata da un fratello e una sorella, trent'anni dopo. Scegli a chi credere pezzo per pezzo: nessuno dei due mente, eppure non tornano.
 - **Ancora Martedì**: in un paese ricomincia sempre lo stesso giorno, e te ne accorgi solo tu. Impari a che ora cade il vaso, chi è triste e perché, finché trovi il gesto che fa arrivare mercoledì.
 - **Il Tabellone del Cantastorie**: racconti un fatto indicando le figure dipinte. Scegli che cosa mostrare e che cosa saltare, e nel paese dopo la storia è già cambiata da sola.
 - **La Panchina**: sei una panchina del parco. Non puoi parlare: puoi scricchiolare, scaldarti al sole, tenere un oggetto dimenticato. Basta per cambiare la vita di chi si siede.
+- **Sei Caffè**: una mattina al bancone di un bar e sei clienti che si conoscono fra loro. Quello che dici al primo cambia l'umore del quarto, e il giorno dopo il paese non è più lo stesso.
 
 ### 🔤 Parole
 - **Il Telegramma**: ogni parola costa. Accorci il messaggio di un cliente senza cambiarne il senso, e la risposta che arriva fa capire se l'hanno capito.
@@ -77,6 +90,7 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **Il Paese delle Doppie**: una lettera in più e la cosa si trasforma davanti a te: la pala diventa palla, il nono piano diventa un nonno. Raddoppi e togli lettere per aggiustare un paese combinato male.
 - **Preso alla Lettera**: qualcuno piove a catinelle, un altro ha le mani bucate, e il disegno li prende sul serio. Trovi il modo di dire, poi lo usi nella frase giusta.
 - **Il Dizionario Bugiardo**: una parola rara e tre definizioni, una sola vera. Poi tocca a te inventare quelle false, e in due sullo stesso telefono si vede chi le racconta meglio.
+- **La Lettera in Sciopero**: una mattina la E non si presenta al lavoro, e il paese deve cavarsela senza. Riscrivi insegne, menu e avvisi con altre parole, finché la E accetta di tornare e sciopera la A.
 
 ### 🕵️ Gialli e misteri
 - **L'Orologio Fermo**: nessun morto, ma un orologio da torre fermato apposta. Ricostruisci la giornata del paese spostando le persone su una piantina, minuto per minuto.
@@ -84,60 +98,72 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **Il Processo al Gatto**: in un'aula di campagna difendi un gatto accusato del furto del salame. Ascolti i testimoni e mostri la prova giusta quando si contraddicono.
 - **La Ricetta Rubata**: due pasticcerie vendono lo stesso dolce. Assaggi, confronti briciole, scontrini e macchie sul quaderno, e capisci chi ha copiato chi.
 - **Il Sesto Invitato**: una fotografia di una cena con sei piatti e cinque persone. Dalle ombre, dai bicchieri e dai posti ricavi chi c'era, dove sedeva e perché manca.
+- **La Nota Sbagliata**: durante il concerto qualcuno ha dato un segnale nascosto in una nota stonata. Riascolti la registrazione da posti diversi della sala e capisci chi suonava e chi fingeva. Le note si vedono anche disegnate.
 
 ### 👻 Brividi
 - **L'Ascensore del Tredicesimo**: ogni piano sembra uguale a quello di prima. Se noti qualcosa di sbagliato torni giù, altrimenti sali: un errore e si ricomincia dal pianterreno.
 - **La Cartolina dal Lago**: una vecchia foto cambia un poco ogni volta che distogli lo sguardo. Confronti le copie e scopri chi si sta avvicinando.
 - **Il Numero Sbagliato**: squilla il telefono di una casa vuota, e la voce racconta quello che succederà fra dieci minuti. Decidi a chi credere e quale porta non aprire.
 - **Nebbia in Laguna**: una barca, un lume e campane che suonano da isole che non sono sulla carta. Si naviga a orecchio, e non tutte le campane vogliono aiutarti.
+- **La Voce nel Pozzo**: fai una domanda e l'eco risponde, ma cambia sempre una parola. Bisogna capire quale, perché le altre dicono la verità, e qualcuno laggiù ti sta avvisando.
 
 ### 🎵 Ritmo
 - **La Tammurriata**: un tamburo a cornice, con la mano che batte e il polso che scuote i sonagli. Il giro di ballo accelera se tieni il tempo.
 - **Il Treno in Quattro Quarti**: scambi, bielle e fischio suonano insieme: ogni comando della locomotiva è uno strumento, e il viaggio diventa la canzone.
 - **Goccioloni**: piove in soffitta e ogni perdita ha il suo ritmo. Metti sotto pentole, bicchieri e secchi, e le gocce diventano una canzone; quando un secchio è pieno cambia nota.
 - **Tip Tap sul Pianerottolo**: ogni asse del pavimento suona in modo diverso. Balli sul motivo del grammofono, ma piano sull'asse sopra il vicino che dorme.
+- **Batti Batti le Mani**: il gioco delle mani del cortile: palmo, dorso, incrocio e ginocchia, su filastrocche inventate per il gioco. A ogni giro si va più svelti e l'amica prova a farti sbagliare.
 
 ### 📚 Impara giocando
 - **La Meridiana**: un bastone, un muro e il sole. Segni l'ombra ora per ora, scopri che cambia con le stagioni e disegni orologi solari per case girate da ogni parte.
 - **La Camera Oscura**: un buco in una scatola, e il mondo appare capovolto. Poi arrivano lente, diaframma e tempo di posa: ogni cliente vuole un ritratto diverso, e la foto esce proprio come l'hai preparata.
 - **Il Sentiero sulla Carta**: una collina di creta e un foglio. La tagli a fette per disegnare le curve di livello, poi fai il contrario: leggi la carta e scegli la strada che una nonna col cestino può fare davvero.
 - **Il Salvadanaio di Paese**: risparmi, prestiti e prezzi che salgono, in una piccola cassa rurale. Decidi quanto mettere da parte e a chi prestare, e vedi che cosa fanno pochi soldi in tanti anni.
+- **La Riga e il Compasso**: si costruisce tutto con due strumenti soli: una metà esatta, un esagono, il rosone di una chiesa. Lo scalpellino taglia quello che hai disegnato, e se non torna si vede.
+- **La Cucina Invisibile**: una lente che ingrandisce fino alle molecole. Guardi il sale che si scioglie, l'acqua che bolle, l'uovo che si rapprende, e usi quello che hai visto per non rovinare la cena.
 
 ### 🥊 Picchiaduro
 - **Il Fioretto**: scherma in punta di piedi, con finta, parata e risposta. Conta la distanza più della velocità.
 - **Il Torneo dei Pupi**: duelli fra paladini di latta mossi da fili e bacchette. Il colpo arriva un attimo dopo il gesto, e la testa che vola si riavvita fra un atto e l'altro.
 - **La Zuffa dei Cuochi**: una rissa in cucina con padelle, impasti e baguette rafferme: ogni arma si consuma, e il piatto da servire deve restare intero.
+- **La Zuffa dei Granchi**: due granchi su uno scoglio, e si cammina solo di lato. Le chele prendono, spingono e parano, e a ogni onda lo scoglio è un po' più piccolo.
 
 ### ⚽ Sport
 - **La Pantalera**: la sorella di piazza della pallapugno piemontese: si colpisce col pugno fasciato e si gioca di sponda su muri, tetti e balconi del paese. Le regole del punto sono da controllare sul regolamento prima di cominciare.
 - **Il Palio delle Botti**: due spingitori, una botte e una salita. Si spinge a ritmo, si sterza col peso e ci si urta coi rioni vicini nelle strettoie.
 - **Tiro con la Balestra**: la gara in costume di una piazza medievale. Conta il respiro, il vento fra le torri e la freccia di chi ha tirato prima di te.
 - **La Regata dei Barchini di Carta**: pieghi la barca, scegli il rigagnolo e soffi. Conta come leggi la corrente dopo il temporale, fra foglie, tombini e ponti di rametti.
+- **Il Tamburello**: palla veloce, campo lungo e un tamburo al posto della racchetta. Conta dove la palla batte sulla pelle, e un colpo storto si sente dal suono. Le regole sono da controllare sul regolamento prima di cominciare.
 
 ### ⏳ Idle e gestione
 - **Il Mulino sul Torrente**: una ruota sola fa girare macina, sega e maglio. Decidi dove mandare la forza dell'acqua, che cambia con le piogge anche quando non giochi.
 - **La Serra delle Farfalle**: ogni bruco mangia una pianta sola. Coltivi quella giusta, aspetti la crisalide e a poco a poco riempi la serra di ali, con specie rare che arrivano di notte.
 - **Il Paese delle Lumache**: tutto va lentissimo, e proprio questo è il gioco. Posta, mercato e cantieri durano ore vere, e ogni volta che torni trovi una piccola novità.
+- **L'Albero dei Nidi**: un albero solo che cresce per anni. Ogni ramo attira un inquilino diverso, dal picchio al ghiro, e i buchi di chi se ne va diventano la casa di chi arriva.
 
 ### 🧭 Avventura
 - **Il Golem di Creta**: un gigante d'argilla che rimodelli tu: braccia lunghe per arrampicarsi, mani a pala per scavare. L'argilla è sempre quella, quindi ogni forma toglie qualcosa a un'altra.
 - **L'Isola che Respira**: naufraghi su un'isola che sale, scende e si gira nel sonno: è una tartaruga enorme. Esplori grotte che si aprono solo quando espira, e devi convincerla a portarti a casa.
 - **Il Paese in Fondo al Lago**: un borgo sommerso da una diga, che riaffiora quando l'acqua scende. Alzi e abbassi il livello: a piedi arrivi in cantina, in barca al campanile, e certe porte si aprono solo sott'acqua.
+- **La Valigia delle Stagioni**: dentro la valigia ci sono quattro climi. La apri d'inverno e il lago gela, la apri d'autunno e il vento porta via le foglie dal sentiero: ogni luogo si attraversa in una stagione diversa.
 
 ### 🌀 Labirinti
 - **Il Labirinto di Mais**: visto dall'alto è facile, ma tu lo vedi solo da dentro. Hai una torretta per sbirciare, un gomitolo e il sole che si sposta con le ombre.
 - **La Biblioteca che si Sposta**: gli scaffali scorrono su binari. Per arrivare al libro richiesto sposti i corridoi, e ogni passaggio che apri ne chiude un altro.
 - **Gemelli allo Specchio**: due labirinti affiancati e un comando solo: quando uno va a destra, l'altro va a sinistra. Usi i muri per sfasarli e li porti all'uscita insieme.
+- **Dentro il Formaggio**: il labirinto lo scavi tu, mordendo. Ogni galleria ti avvicina all'uscita e indebolisce la forma: se ne fai troppe crolla, se ne fai poche ti raggiunge il gatto.
 
 ### 🏎️ Corse
 - **La Mille Colline**: gara di regolarità con auto d'epoca. Non vince chi va più forte: vince chi passa ai controlli al secondo giusto, leggendo le note di chi gli siede accanto.
 - **Carretti in Discesa**: costruisci un carretto di legno coi pezzi trovati in cantina e lo butti giù per il paese. Peso, ruote e freno a pantofola si sentono in ogni curva.
 - **La Corsa dei Letti**: la gara di mezza estate coi letti a rotelle: quattro spingono, uno sta sotto le coperte. Dài il cambio agli stanchi, pieghi in curva e non svegli chi dorme.
+- **Il Sidecar**: uno guida, l'altro si sporge. In curva sposti il peso del passeggero fino a sfiorare l'asfalto, e se sbagli lato la ruota si alza e si sente tutto il paese trattenere il fiato.
 
 ### 🦘 Piattaforme
 - **L'Ombra di Sotto**: due mondi sullo stesso schermo: sopra cammini sulle cose, sotto sulle loro ombre. Spostando la lampada le ombre si allungano e si apre la strada.
 - **Il Vento in Tasca**: raccogli folate in un sacchetto e le liberi quando servono: per saltare più in alto, spingere una barca o spegnere una candela. Ce ne stanno solo tre.
 - **La Casa di Bambola**: stanze come cassetti da sfilare e girare. Il pavimento di una diventa la parete dell'altra, e la bambola attraversa la casa mentre tu la rimonti.
+- **Il Vicolo del Bucato**: si corre sui fili tesi fra le finestre. Le lenzuola fanno da vela, da scivolo e da trampolino, e cambiano a seconda di quanto sono bagnate e di come tira il vento.
 
 ### 🤖 Capire l'intelligenza artificiale
 - **Il Bibliotecario Smemorato**: risponde benissimo, ma nel taccuino gli stanno poche righe. Decidi che cosa tenere, riassumere o buttare di una lunga conversazione, e poi arrivano le domande.
@@ -145,6 +171,7 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **Lo Specchio Storto**: prepari gli esempi per insegnare a una macchina a riconoscere le mele. Se gliene mostri solo di rosse impara la cosa sbagliata, e te ne accorgi quando va al mercato.
 - **Chi Guarda Chi?**: in una frase ogni parola tende un filo verso quelle che l'aiutano a farsi capire. Tendi i fili giusti e scopri a chi si riferisce quel «lo», come fa un modello linguistico.
 - **Il Consigliere di Videoteca**: suggerisci un film a ogni cliente in base a quelli già visti. Se consigli sempre le stesse cose tornano contenti, ma il negozio si restringe: trovi l'equilibrio fra sicuro e nuovo.
+- **Preso in Parola**: chiedi una torta a una macchina che fa esattamente quello che dici, e solo quello. Aggiusti la richiesta un pezzo alla volta e scopri che cosa avevi dato per scontato.
 
 ### ♟️ Strategia
 - **Battaglia sulla Scrivania**: due eserciti di cancelleria: puntine di guardia, righelli per ponte, gomme che cancellano le strade. Il terreno lo disegni a matita un turno alla volta.
@@ -152,12 +179,14 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **I Due Gelatai**: una spiaggia, due carretti e la gente che va dal più vicino. Dove ti metti, che gusti porti e quando ti sposti: l'altro sta pensando la stessa cosa di te.
 - **La Transumanza**: porti il gregge dai monti al mare. Pascoli che si consumano, guadi, neve in anticipo e altri pastori sulla stessa strada: chi arriva troppo presto trova l'erba bassa.
 - **Edera contro Menta**: due piante si contendono un giardino, un tralcio per turno. L'edera scavalca i muri, la menta passa sotto terra, e nessuna delle due sa fermarsi.
+- **Il Colpo della Dispensa**: cinque topi, un gatto e un formaggio. Prepari le mosse di tutti insieme, poi premi via e guardi il piano compiersi, o andare in briciole: allora riavvolgi e correggi.
 
 ### 🧩 Rompicapo
 - **La Credenza della Nonna**: tazze, zuppiere e statuine da rimettere a posto. Non ti dicono le regole: la nonna storce il naso, e tu capisci quali sono dai suoi «mah».
 - **Un Buco nella Tovaglia**: pieghi la tovaglia, fai un taglio solo e la riapri. Devi ottenere proprio quel disegno, col minor numero di pieghe: prima lo immagini, poi lo provi.
 - **I Tappeti Arrotolati**: ogni tappeto si srotola in una direzione e copre quello che trova. In che ordine li apri, perché si veda il disegno giusto e nessuno resti chiuso in camera?
 - **Nodi da Marinaio**: una cima, un anello e una bitta. Passi la corda sopra o sotto, poi il gioco tira: il nodo tiene, scorre o si scioglie, e capisci perché.
+- **La Scatola Segreta**: una scatola di legno senza coperchio. Un listello scorre, un angolo gira, qualcosa dentro rotola: ogni mossa ne libera un'altra, e in fondo c'è un'altra scatola.
 
 ### 🚀 Sparatutto senza guerra
 - **Semi al Vento**: un dirigibile sopra un deserto. Spari semi e nuvole invece di colpi: dove centri nasce un prato, e le tempeste di sabbia provano a riprenderselo.
@@ -165,6 +194,22 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **Il Lavavetri**: una navicella appesa a un grattacielo e una lancia di schiuma. Colpisci macchie, fuliggine e impronte misteriose, mentre il vento ti dondola e i piccioni ripassano dove hai appena pulito.
 - **La Zanzara delle Tre**: una camera al buio, un cuscino e un ronzio che gira. La trovi con l'orecchio e con la sua ombra sulla lampada, e la rispedisci fuori dalla finestra senza svegliare chi dorme.
 - **Colore contro Grigio**: il Grigio si allarga sui muri di un quartiere e tu hai palloncini di vernice. Ogni tinta fa una cosa diversa, e i muri salvati restano dipinti come li hai fatti tu.
+- **Meteore in Do**: ogni meteora colpita suona una nota, e il cielo diventa una melodia. Se spari a caso viene un baccano; se segui il motivo i colpi si caricano e arriva il ritornello.
+
+## Idee per migliorare la sala
+
+Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilità; le misure sono di fine dicembre 2026, con 519 giochi, su uno schermo da telefono (390×760).
+
+1. **Un solo scaffale e una ricerca che trova tutto**: chi apre «Sala Giochi» non vede i 145 giochi del Telefonino, e nemmeno i generi Bambini piccoli, Relax, Storie, Simulazione e Idle. Cercando «telaio» o «ruote» risponde che non c'è niente. La ricerca dovrebbe guardare dappertutto, anche nelle descrizioni, e perdonare un errore di battitura.
+2. **Un ingresso più corto**: il primo gioco è una schermata e mezza più in basso, e l'elenco è lungo circa 360 schermate. Meglio poche strisce (riprendi, novità, per i bambini, cinque minuti) e i cabinati in formato piccolo, con la scheda completa che si apre al tocco.
+3. **Copertine caricate solo quando servono**: nell'artefatto si scaricano tutte all'apertura, circa 37 MB. A gruppi piccoli la sala si apre prima e consuma meno, e potrebbe togliere anche il blocco per chi la apre da fuori.
+4. **Chi gioca?**: un profilo per ogni persona di casa, con record, trofei e preferiti separati, e una porta per i bambini piccoli che mostra solo i loro giochi e non si lascia chiudere per sbaglio.
+5. **Filtri per la vita vera**: quanto tempo ho, che età ha chi gioca, si può giocare senza audio, basta una mano. Servono poche etichette in più nella scheda di ogni gioco.
+6. **Com'era?**: dopo una partita, un pollice e una riga facoltativa di commento, salvati sul dispositivo e da copiare come testo. Le prove a mano in attesa sono più di mille: così si raccolgono giocando.
+7. **Suono e movimento, una volta per tutte**: silenzio, volume e «meno movimento» scelti in sala e rispettati da tutti i giochi. Oggi ogni gioco fa da sé, e solo 78 leggono la preferenza del dispositivo sul movimento.
+8. **Il controller**: nessun gioco lo legge. Si può provare a tradurre una volta sola i suoi tasti in quelli della tastiera, in `shared/iniziali.js`, e poi controllare gioco per gioco dove funziona.
+9. **La sala come app, anche senza rete**: per ora si installano solo L'Isola dei Gatti e Approdo su Vesper. La sala intera sul telefono, con i giochi preferiti tenuti da parte per il treno. Serve un indirizzo web normale: nell'artefatto non si può.
+10. **Trofei che invitano a tornare**: una bacheca con «ti manca poco», l'album delle imprese e una sfida della settimana su un genere. Le imprese mancano ancora in 157 giochi.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
