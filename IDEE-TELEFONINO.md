@@ -1,17 +1,17 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Venticinque giochi per la scheda Telefonino, ventiquattro già fatti e uno da fare: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Venticinque giochi per la scheda Telefonino, nati qui come idee e ormai fatti tutti e venticinque: si giocano in verticale con una mano, in partite brevi. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Quando uno diventa un gioco della raccolta, qui resta la sua scheda di progetto con il link al gioco, e il gioco si aggiunge ai «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!*, *Balla sul Tronco*, *Sottile, per Favore!* e *Incarta e Rotola*.
+Di ognuno resta qui la scheda di progetto con il link al gioco, e il gioco è fra i «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!*, *Balla sul Tronco*, *Sottile, per Favore!*, *Incarta e Rotola* e *La Coperta è Corta*.
 
-## Le cinque idee nuove
+## Le ultime cinque, già diventate giochi
 
-*Tieni l'Ombrello!*, *Balla sul Tronco*, *Sottile, per Favore!* e *Incarta e Rotola* sono già giochi della raccolta. L'ultima, *La Coperta è Corta*, non lo è ancora: ha la scheda di progetto e i modelli 3D pronti.
+Anche queste cinque sono giochi della raccolta. Restano le schede di progetto, con le regole aggiornate a come funzionano davvero, e i modelli 3D.
 
-![Le cinque scene nuove e i modelli](modelli-3d/anteprima-5.jpg)
+![Le ultime cinque scene e i modelli](modelli-3d/anteprima-5.jpg)
 
 - ✅ **Sottile, per Favore!** ([fatto](games/sottile-per-favore/)): Fai andare la lama avanti e indietro col pollice: se passi svelto viene un velo, se aspetti viene una bistecca, e ogni cliente ha i suoi gusti.
-- **La Coperta è Corta**: Trascini una coperta troppo piccola su un lettone pieno di gente che si gira, decidendo ogni momento chi può restare al freddo ancora un po'.
+- ✅ **La Coperta è Corta** ([fatto](games/la-coperta-e-corta/)): Trascini una coperta troppo piccola su un lettone pieno di gente che si gira, decidendo ogni momento chi può restare al freddo ancora un po'.
 - ✅ **Balla sul Tronco** ([fatto](games/balla-sul-tronco/)): Fai girare il tronco in un verso o nell'altro finché chi ci sta sopra con te sbraccia, balla e fa splash.
 - ✅ **Tieni l'Ombrello!** ([fatto](games/tieni-l-ombrello/)): Tieni premuto per planare con l'ombrello, lascia per cadere in picchiata, e riaprilo prima che la velocità lo rovesci.
 - ✅ **Incarta e Rotola** ([fatto](games/incarta-e-rotola/)): Fai rotolare una scatola appiccicosa sui ritagli di carta: ogni lato nudo che si appoggia si prende il suo pezzo, e i ritagli sono contati.
@@ -92,6 +92,8 @@ Bottega degli anni Cinquanta vista di fronte: marmo bianco, smalto rosso, ottone
 
 ## La Coperta è Corta
 
+**✅ È diventato un gioco:** [games/la-coperta-e-corta](games/la-coperta-e-corta/) (scheda Telefonino della Sala Giochi).
+
 **Genere**: Equilibrio buffo e scelte lampo: una coperta sola per tutto il lettone · **id**: `la-coperta-e-corta` · **prefisso**: `copertacorta` · **modelli**: [modelli-3d/la-coperta-e-corta](modelli-3d/la-coperta-e-corta/)
 
 ![Scena di La Coperta è Corta](modelli-3d/la-coperta-e-corta/scena.png)
@@ -104,45 +106,48 @@ Nella raccolta «Piatti Roteanti» è il più vicino per le cose che peggiorano 
 ### Come si gioca (verticale, un pollice)
 Il lettone è visto dall'alto e occupa quasi tutta la larghezza, con i cuscini in alto e la pediera in basso. **Un gesto solo: trascinare la coperta.**
 - **Prendere e tirare**: appoggi il dito in un punto qualunque e trascini. La coperta si sposta di quanto si sposta il dito, dritta, senza girare. Vale anche se il dito è fuori dalla coperta, quindi il pollice può restare in basso e un tocco non è mai a vuoto.
-- **Girarla**: ai quattro angoli c'è una **nappa** grande, con una zona di presa di 44 punti. Se prendi una nappa la coperta la segue e intanto gira, come una coperta vera tirata per un angolo, fino a 35 gradi. Quando passa vicino allo zero si raddrizza da sola. Solo le nappe fanno girare: non succede mai per sbaglio.
+- **Girarla**: ai quattro angoli c'è una **nappa** grande, con una zona di presa larga una cinquantina di punti. Se prendi una nappa la coperta la segue e intanto gira, come una coperta vera tirata per un angolo, fino a 35 gradi. Quando passa vicino allo zero si raddrizza da sola. Solo le nappe fanno girare: non succede mai per sbaglio.
 - **Il dito non nasconde niente**: sta sopra la coperta o sul bordo basso del letto, e quello che conta è ciò che resta fuori.
-- **Leggere il freddo**: di ogni dormiente contano due parti, **spalle** e **piedi**, disegnate grandi. Coperta vuol dire che il centro di quella parte è sotto la stoffa: un bordino chiaro lo segna, e sparisce sotto la coperta proprio in quel momento. Il colore dice quanto freddo ha: rosa, lilla, azzurro. Da due terzi in su la parte trema.
+- **Leggere il freddo**: di ogni dormiente contano due parti, **spalle** e **piedi**, disegnate grandi. Coperta vuol dire che il centro di quella parte è sotto la stoffa: un puntino bianco lo segna, e sparisce sotto la coperta proprio in quel momento. Il colore dice quanto freddo ha: rosa, lilla, azzurro. Da due terzi in su la parte trema.
 - **In orizzontale** il letto sta di traverso, con i cuscini a sinistra: le misure sono le stesse, la stanza diventa una striscia ai lati e il pollice può trascinare da qualunque punto.
-- **Tastiera**: frecce per spostare, Q ed E per girare.
-- **Prima partita**: lezione di circa 35 secondi con tre cose: coprire un piede, girare la coperta da una nappa per coprirne due lontani, spostarsi quando qualcuno cambia posa.
+- **Tastiera**: frecce (o WASD) per spostare, Q ed E per girare. Coi giocatori simulati rende più o meno come il dito, un po' meno in mano a chi è bravo.
+- **Prima partita**: lezione di circa mezzo minuto, fino a un minuto per chi sbaglia, in quattro parti: coprire un piede, girare la coperta da una nappa per coprire il nonno intero, spostarsi quando qualcuno cambia posa, fare a turno fra due che hanno freddo.
 
 ### Le regole che contano
-- **Il freddo** va da 0 a 100: scoperti sale di 9,5 al secondo all'inizio della notte e di 14 verso l'alba, coperti scende di 24. Un piede dimenticato resiste da sette a dieci secondi, e per riscaldarlo del tutto ce ne vogliono quattro: passare di corsa sopra tutti non basta.
+- **Il freddo** va da 0 a 100: scoperti sale di 8 al secondo all'inizio della notte e di 11,8 verso l'alba, coperti scende di 28. Un piede caldo dimenticato resiste da otto a dodici secondi. Appena coperta una parte smette di gelare, ma il calduccio arriva in pieno solo dopo 1,2 secondi, e per riscaldarla del tutto ce ne vogliono più di quattro: passare di corsa sopra tutti, o inseguire sempre chi ha più freddo, non basta.
 - **La coperta** copre poco più di un terzo del letto (2,2 x 1,8 su 3 x 3,6), quindi non c'è una posizione buona per tutti: conta l'ordine in cui si fanno i torti.
 - **Le pose cambiano**: ogni 6 secondi circa qualcuno si gira. Lo dice **1,2 secondi prima**: borbotta e una sagoma tratteggiata mostra esattamente dove finiranno spalle e piedi. Le pose sono tre: disteso, rannicchiato (spalle e piedi vicini, comodissimo) e di traverso, coi piedi in casa del vicino.
 - **I caratteri** si vedono dal corpo: il nonno è lunghissimo e quando è disteso non ci sta mai tutto, ma ha i calzettoni (freddo più lento del 20%); il cane è corto e freddoloso (+25%); la bambina è corta; papà e zia sono di misura normale e distesi ci stanno appena.
 - **Lo strattone**: due volte per notte qualcuno tira la coperta dalla sua parte. Un secondo e mezzo prima un lembo si alza e una freccia di pieghe mostra dove arriverà; la coperta si sposta proprio di quel tanto. Non si può impedire, si può prevedere e correggere.
+- **I sogni infreddoliti**: quando per un paio di secondi non serve fare niente, sul lenzuolo si posa un sogno (pecora, dolce, barca, osso), vicino alla coperta. Tenerlo coperto per 0,8 secondi vale punti; dopo 5 secondi svanisce. Così i momenti senza una mossa utile, che nelle prime simulazioni arrivavano a dodici secondi, non superano i cinque.
 
-Quando una parte arriva a 100 il dormiente si sveglia offeso, starnutisce e si riaddormenta con quella parte a 30: è una **svegliata**. Alla quinta accendono la luce e la notte finisce.
+Quando una parte arriva a 100 il dormiente si sveglia offeso, starnutisce e si riaddormenta con quella parte a 30: è una **svegliata**. Per un secondo e mezzo dopo non se ne può svegliare un altro. Alla quinta accendono la luce e la notte finisce.
 
 ### Ciclo di una partita (90 secondi)
-Una notte, con la finestra che passa dal blu all'alba e fa da orologio. Si comincia in **tre**, già un po' infreddoliti, così c'è subito qualcosa da coprire: al secondo 15 si infila nel letto il quarto, al secondo 40 il cane. Ognuno arriva da un lato del letto con 3 secondi di preavviso e il posto già segnato. Chi c'è, in che ordine, quali pose e quali strattoni cambiano a ogni partita. All'inizio basta uno spostamento ogni tanto, alla fine si muove la coperta quasi di continuo: la difficoltà sale un gradino alla volta. Se si arriva all'alba, la foto finale mostra il letto com'è finito.
+Una notte, con la finestra che passa dal blu all'alba e fa da orologio. Si comincia in **tre**, già un po' infreddoliti, così c'è subito qualcosa da coprire: al secondo 15 si infila nel letto il quarto, al secondo 40 il cane. Ognuno arriva da un lato del letto con 3 secondi di preavviso e il posto già segnato. Chi c'è, in che ordine, quali pose e quali strattoni cambiano a ogni partita. Un controllore gioca ogni notte prima di darla: scarta quelle che non si possono finire senza svegliate e quelle che si passerebbero senza guardare. All'inizio basta uno spostamento ogni tanto, alla fine si muove la coperta quasi di continuo: la difficoltà sale un gradino alla volta. Se si arriva all'alba, la foto finale mostra il letto com'è finito.
 
 ### Punteggio
-- Ogni secondo, 10 punti per ogni dormiente con spalle e piedi tutti e due coperti.
+Valori a Facile / Normale / Difficile, dove sono diversi.
+- Ogni secondo, 8 / 10 / 12 punti per ogni dormiente con spalle e piedi tutti e due coperti.
 - **In extremis**: una parte che ha superato 80 e viene riscaldata fino a tornare rosa (sotto 20) senza svegliare nessuno: +40. Coprirla per un attimo non basta, così non conviene lasciarla gelare apposta.
-- **Tutti rosa**: nessuna parte oltre 60 per 5 secondi di fila: +80, e il conto riparte.
+- **Tutti al caldo**: nessuna parte oltre 60 per 5 secondi di fila: +50 / +80 / +100, e il conto riparte.
 - Ospite nuovo accolto sotto la coperta entro 3 secondi dall'arrivo: +60.
-- Alba: 300, più 200 per ogni svegliata non usata.
-- In una simulazione veloce, a Normale, un giocatore scarso fa circa 1.100 punti, uno medio 3.300 e uno bravo 4.300. Trofei di partenza: 1.000, 2.800 e 4.000, da ricontrollare con il bot del gioco vero.
+- Sogno infreddolito coperto: +50.
+- Alba: 200 / 300 / 400, più 100 / 200 / 250 per ogni svegliata non usata.
+- Coi giocatori simulati, scarso, medio e bravo fanno a Facile circa 1.750, 2.050 e 2.500 punti, a Normale 1.750, 2.800 e 3.350, a Difficile 1.500, 2.450 e 3.850. Trofei: 1.600, 2.800 e 3.800. Quanto somiglino a persone vere non è mai stato misurato: vanno ricontrollati giocando.
 - Record in `copertacorta-best-<difficoltà>`.
 
 ### Difficoltà
-- **Facile**: coperta più grande del 10%, freddo da 8 a 11 al secondo e riscaldamento a 26, pose ogni 8 secondi, al massimo quattro nel letto, 6 svegliate.
+- **Facile**: coperta più grande del 10%, freddo da 7,8 a 11 al secondo e riscaldamento a 24, pose ogni 7 secondi, quattro nel letto, 6 svegliate.
 - **Normale**: i valori scritti sopra, 5 svegliate.
-- **Difficile**: coperta più piccola dell'8%, freddo da 10 a 15,5 al secondo, pose ogni 5 secondi, 5 svegliate.
+- **Difficile**: coperta più piccola dell'8%, freddo da 8,45 a 12,45 al secondo, pose ogni 5 secondi, 5 svegliate.
 
-Nella simulazione un giocatore medio arriva all'alba sempre a Facile, nove volte su dieci a Normale e una su due a Difficile; uno scarso ci arriva sempre a Facile, una volta su dieci a Normale, e a Difficile regge una cinquantina di secondi. A Normale stare fermi fa accendere la luce dopo 12 secondi, andare su e giù a tempo dopo 25, e spostare la coperta a caso non arriva mai all'alba.
+Nella simulazione un giocatore scarso arriva all'alba tre volte su quattro a Facile, una su cinque a Normale e quasi mai a Difficile; uno medio quasi sempre a Facile, tre volte su quattro a Normale e quasi due su cinque a Difficile; uno bravo quasi sempre a Facile e a Normale e più di quattro su cinque a Difficile. Con riflessi e decisioni 1,4 volte più lenti lo scarso scende a una su tre a Facile e quasi a zero altrove, il medio a due su cinque a Normale e una su cinque a Difficile. Stare fermi fa accendere la luce in media fra i 18 e i 31 secondi, andare su e giù a tempo attorno ai 30, e spostare la coperta a caso non arriva mai all'alba.
 
 ### Progressione e imprese
-Le albe viste aprono quattro letti: Baita, Tenda da campeggio (3 albe), Cuccetta della nave (8: a ogni onda, annunciata dall'oblò, la coperta scivola piano di lato), Castello con baldacchino (16: spiffero da una finestra, e il lato vicino si raffredda di più, segnato sul lenzuolo). I punti sono uguali in tutti. C'è la notte del giorno, uguale per tutti. Si sbloccano quattro coperte estetiche: a rombi, a quadri, a pecore, a spicchi d'agrume.
+Le notti danno lune: due per un'alba, una se la luce si accende dopo almeno 45 secondi. Le lune aprono quattro letti: Baita, Tenda da campeggio (5 lune), Cuccetta della nave (14: a ogni onda, annunciata prima, la coperta scivola piano di lato), Castello con baldacchino (28: spiffero da una finestra, e il lato vicino si raffredda di più, segnato sul lenzuolo). I punti sono uguali in tutti. C'è la notte del giorno, uguale per tutti, con un punteggio suo: si può rifare a memoria, quindi non vale per record, trofei e imprese. Si sbloccano quattro coperte estetiche: a rombi (20 sogni coperti), a quadri (40 volte tutti al caldo), a pecore (15 salvataggi in extremis), a spicchi d'agrume (6 albe).
 
-Imprese: «Sogni d'oro» (un'alba senza svegliate), «Per un piede» (tre salvataggi in extremis nella stessa notte), «Tutti sotto» (quattro dormienti coperti da capo a piedi per due secondi di fila: con cinque non ci si riesce, la coperta è corta davvero).
+Imprese: «Sogni d'oro» (un'alba senza svegliate), «Per un piede» (un'alba con tre salvataggi in extremis e al massimo due svegliate: senza questa condizione la prendeva soprattutto chi giocava male), «Tutti sotto» (quattro dormienti coperti da capo a piedi per due secondi di fila: con cinque non ci si riesce, la coperta è corta davvero; a Facile, dove in tutto sono quattro, l'occasione capita di rado).
 
 ### Perché diverte
 È un proverbio che tutti hanno vissuto, e si capisce in un secondo. Poi si scopre che è un gioco di decisioni: il nonno può aspettare, il cane no, e se la zia si rannicchia si libera mezzo letto. Il momento migliore è trovare l'angolo storto che salva due piedi lontani con la stessa punta di stoffa. Ogni errore si vede arrivare, colore dopo colore, e la foto dell'alba è ogni volta un disastro diverso. Funziona tutto a volume spento.
@@ -153,7 +158,7 @@ Notte di montagna vista dall'alto: tutto è blu e quieto, tranne la coperta patc
 ### Modelli 3D
 
 - **Coperta e lettone**: Coperta patchwork vista dall'alto, 2,2 x 1,8, spessa 0,08 con bordi bombati e una nappa grossa zafferano a ognuno dei quattro angoli, rombi corallo #E8604C, zafferano #F2B33D, crema #FBEBD0 e petrolio #1F7A83; 4 fantasie estetiche con la stessa forma. Lembo alzato per lo strattone come pezzetto separato. Lettone di larice #8A5A3B largo 3 e lungo 3,6 con testiera scolpita a cuori, pediera bassa, lenzuolo azzurro notte #3C5A94 liscio e senza motivi, cinque cuscini panna.
-- **I dormienti**: Cinque dormienti visti dall'alto, ognuno in 3 pose di tronco (disteso, rannicchiato, di traverso) da specchiare, più testa separata con 3 facce (dorme, brivido, sveglio e offeso); spalle e piedi sono sprite a parte da tingere. Nonno lungo 2,6, baffi bianchi, berretto da notte e calzettoni verdi #5E8C61. Zia coi bigodini #F08A9B, 2,1. Papà tondo in pigiama a righe, 2. Bambina con le trecce, 1,4. Cane bassotto peloso color nocciola #B9804E, 1,2, con copertina arrotolata in bocca all'arrivo. Pelle rosa #F6B9A6; il freddo va verso lilla #A99BE0 e azzurro #5FB4F0.
+- **I dormienti**: Cinque dormienti visti dall'alto, ognuno in 3 pose di tronco (disteso, rannicchiato, di traverso) da specchiare, più testa separata con 3 facce (dorme, brivido, sveglio e offeso); spalle e piedi sono sprite a parte da tingere. Nonno lungo 2,6, baffi bianchi, berretto da notte e calzettoni verdi #5E8C61. Zia coi bigodini #F08A9B, 2,1. Papà tondo in pigiama a righe, 2. Bambina con le trecce in un pigiamone col cappuccio a orecchie, 1,4. Cane bassotto peloso color nocciola #B9804E, 1,2, con copertina arrotolata in bocca all'arrivo. Sono tutti vestiti, con pigiami o camicie da notte accollati e a maniche lunghe, di colori diversi. Pelle rosa #F6B9A6; il freddo tinge maniche, mani, viso e piedi e va verso lilla #A99BE0 e azzurro #5FB4F0.
 - **Disturbi e segnali**: Mano che afferra il lembo in 2 pose (prende, tira), starnuto a fumetto in 2 fotogrammi, bolla di sogno con quattro disegnini (pecora, dolce, barca, osso), lampada da comodino spenta e accesa, stufa di ghisa spenta con un ghiacciolo, sveglia a campanelle. Sagoma tratteggiata della posa futura, bordini, pieghe a freccia e brividi li disegna il canvas.
 - **Baita e altri tre letti**: Cornici attorno al letto viste dall'alto, basse e scure. Baita: assi di legno, tappetino, pantofole spaiate, finestra con neve in 2 stati di luce (notte, alba). Tenda da campeggio: telo arancio, zaini, lanterna, materasso gonfiabile. Cuccetta della nave: pareti panna con rivetti, oblò con l'onda in 3 posizioni. Castello: pietra, tende di velluto prugna ai quattro angoli, finestra a sesto acuto con lo spiffero. Ogni posto cambia solo cornice, testiera e lenzuolo.
 

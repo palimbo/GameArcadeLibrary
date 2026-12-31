@@ -16,11 +16,12 @@ e da -1,8 a 1,8 in y, con il lenzuolo a z = 0,30 (ALTEZZA_LETTO).
 Per il passo degli sprite (ogni funzione restituisce un Costruttore, da passare a pronto() e poi a .mesh(nome)):
     coperta(fantasia)  lembo()                FANTASIE = patchwork, rombi, quadri, pecore, agrumi; origine al centro
     tronco(nome, posa)                        origine nel posto del dormiente: x del posto, y delle spalle da disteso
+    braccia(nome, posa, freddo)               avambracci e mani, stessa origine del tronco; si tingono con le spalle
     spalle(nome, freddo)  piedi(nome, freddo) origine nel centro della parte, quello che conta per la coperta
     testa(nome, faccia)                       origine nel centro della testa; faccia = dorme | brivido | offeso | None
-    ancore(nome, posa) -> {"spalle": (x, y, gradi), "piedi": (...), "testa": (...)} per montare i quattro pezzi
+    ancore(nome, posa) -> {"spalle": (x, y, gradi), "piedi": (...), "testa": (...)} per montare i pezzi
     dormiente(nome, posa, faccia, freddo_spalle, freddo_piedi)   gli stessi pezzi già montati, in un dizionario
-    cane_arrivo()   mano(posa)   starnuto(n)   sogno(cosa)
+    arrivo(nome)  cane_arrivo()   mano(posa, chi)   starnuto(n)   sogno(cosa)
     letto(posto) e cornice(posto) -> dizionari di pezzi; finestra(posto, luce, onda)   POSTI = baita, tenda, nave, castello
     lampada(accesa)  stufa()  sveglia()  lanterna()  zaino(...)  in piedi (davanti verso -Y): sullo schermo
     si inclinano verso la camera con IN_PIEDI.
@@ -733,16 +734,17 @@ def _agrume(c, x, y, r, buccia, polpa, gira=0, z=.055):
         lastra(c, [(q.x, q.y) for q in p], .030, .014, polpa, M=M)
 
 
-def coperta(fantasia="patchwork"):
-    """La coperta, piatta e rigida: il canvas la sposta e la gira. Origine al centro, sotto."""
+def coperta(fantasia="patchwork", nappe=True, con_orlo=True):
+    """La coperta, piatta e rigida: il canvas la sposta e la gira. Origine al centro, sotto. L'orlo è crema in tutte le fantasie."""
     c = Costruttore()
     fondo = {"patchwork": "crema", "rombi": "petrolio_scuro", "quadri": "crema", "pecore": "petrolio", "agrumi": "crema"}[fantasia]
-    orlo = {"patchwork": "crema", "rombi": "crema", "quadri": "corallo", "pecore": "crema", "agrumi": "petrolio"}[fantasia]
+    orlo = "crema"
     r = .10
     lastra(c, arrotondato(LARGA - .06, LUNGA - .06, r, 5), .004, .045, fondo, cont=True)
     v, f = anello(arrotondato(LARGA - ORLO, LUNGA - ORLO, r - .02, 5), ORLO / 2, 8, .92)
-    c.aggiungi(v, f, mat(orlo), M=T((0, 0, .041)))
-    for sx in (-1, 1):
+    if con_orlo:
+        c.aggiungi(v, f, mat(orlo), M=T((0, 0, .041)))
+    for sx in (-1, 1) if nappe else ():
         for sy in (-1, 1):
             _nappa(c, T((sx * (LARGA / 2 - .045), sy * (LUNGA / 2 - .045), 0)) @ Rz(-sx * 45 if sy > 0 else -sx * 135))
     if fantasia == "patchwork":
@@ -832,8 +834,20 @@ def freddoloso(base, freddo):
     return nome
 
 
+# Tutti a letto vestiti: camicie da notte e pigiami accollati, a maniche lunghe. manica = colori della stoffa di spalle e
+# braccia (che col freddo si tinge insieme alle mani), colletto e polsini a contrasto, gamba = la stoffa alle caviglie.
+PIGIAMA = {
+    "nonno": {"manica": ["salvia"], "colletto": "crema", "polso": "crema"},
+    "zia": {"manica": ["corallo"], "colletto": "crema", "polso": "crema"},
+    "papa": {"manica": ["petrolio", "crema"], "colletto": "petrolio", "polso": "zafferano"},
+    "bambina": {"manica": ["zafferano"], "colletto": "crema", "polso": "corallo"},
+}
+LARGHE = {"nonno": .285, "zia": .275, "papa": .315, "bambina": .29}      # mezza larghezza delle spalle, prima della taglia
+COL.update({"salvia": "#7FB58A", "salvia_scuro": "#5E8C61"})
+
+
 def spalle(nome, freddo=0.0):
-    """Le spalle nude che spuntano dal pigiama, viste dall'alto. Origine nel centro."""
+    """Le spalle nel pigiama: maniche fino al gomito e colletto alto, viste dall'alto. Origine nel centro."""
     c, k = Costruttore(), TAGLIA[nome]
     if nome == "cane":                                                 # petto, con le due zampe davanti piegate
         n, n3 = freddoloso("nocciola", freddo), freddoloso("nocciola_3", freddo)
@@ -848,15 +862,18 @@ def spalle(nome, freddo=0.0):
                 a = rad(-35 + 30 * i)
                 c.aggiungi(*tornio([(0, .045), (.10, 0)], 5), mat(n), M=T((s * .19, .02 + .05 * i, .10)) @ Rz(-s * 90 + s * math.degrees(a)) @ Rx(-90))
         return c
-    p = freddoloso("pelle", freddo)
-    larghe = {"nonno": .285, "zia": .275, "papa": .315, "bambina": .29}[nome] * k
-    R = .115 * k
-    Tu(c, [(-larghe, -.03, .12), (-larghe * .80, .02, .13), (-larghe * .35, .035, .135), (larghe * .35, .035, .135), (larghe * .80, .02, .13), (larghe, -.03, .12)],
-       [R * .72, R * 1.1, R * 1.15, R * 1.15, R * 1.1, R * .72], p, 10, piatto=.95)
-    Tu(c, [(0, .02, .14), (0, .16 * k, .15)], [.10 * k, .085 * k], p, 9, piatto=.9)                       # collo
-    for s in (-1, 1):                                                  # braccia fino al gomito
-        Tu(c, [(s * larghe * .86, -.01, .125), (s * (larghe + .035), -.11 * k, .12), (s * (larghe + .015), -.20 * k, .12)], [R * .85, R * .80, R * .70], p, 8)
-        Tu(c, [(s * .03, .045, .135 + R * .98), (s * larghe * .55, .062, .130 + R * 1.02)], .008, freddoloso("guancia", freddo), 4, cont=False)   # clavicole
+    P_ = PIGIAMA[nome]
+    st = [freddoloso(q, freddo) for q in P_["manica"]]
+    larghe, R = LARGHE[nome] * k, .115 * k
+    for s in (-1, 1):                                                  # maniche fino al gomito
+        stoffa(c, [Vector((s * larghe * .72, .005, .125)), Vector((s * (larghe + .035), -.11 * k, .12)), Vector((s * (larghe + .015), -.215 * k, .12))], [R * 1.0, R * .92, R * .86], st, 1, 9, 3, 2)
+    stoffa(c, [Vector((-larghe, -.03, .12)), Vector((-larghe * .80, .02, .13)), Vector((-larghe * .35, .035, .135)), Vector((larghe * .35, .035, .135)), Vector((larghe * .80, .02, .13)), Vector((larghe, -.03, .12))],
+           [R * .80, R * 1.14, R * 1.18, R * 1.18, R * 1.14, R * .80], st, .95, 10, 2, 2)
+    col = freddoloso(P_["colletto"], freddo)                           # colletto alto, chiuso fin sotto il mento
+    Tu(c, [(0, .015, .15), (0, .17 * k, .155)], [.150 * k, .118 * k], col, 11, piatto=.92)
+    for s in (-1, 1):                                                  # le due punte del colletto e il bottone
+        E(c, s * .085 * k, -.035 * k, .135 + R * .98, .092 * k, .060 * k, .022, col, R=Rz(s * 24), seg=10, an=6)
+    E(c, 0, -.060 * k, .150 + R * 1.06, .024, .024, .016, freddoloso("zafferano" if nome in ("papa", "nonno") else "petrolio", freddo), seg=8, an=5, cont=False)
     return c
 
 
@@ -877,6 +894,16 @@ def piedi(nome, freddo=0.0):
     dita = freddoloso("pelle", freddo)
     for s in (-1, 1):
         M = T((s * .125 * k, 0, 0)) @ Rz(s * 13)
+        if nome == "bambina":                                          # il pigiamone finisce in due zampone di stoffa con gli unghioni
+            z = freddoloso("zafferano", freddo)
+            Tu(c, [(0, .22 * k, .10), (0, .15 * k, .10)], [.112 * k, .118 * k], freddoloso("corallo", freddo), 10, M=M)
+            E(c, 0, -.035 * k, .13, .152 * k, .185 * k, .12 * k, z, seg=12, an=8, M=M)
+            E(c, 0, -.015 * k, .135 + .10 * k, .078 * k, .082 * k, .03, freddoloso("crema", freddo), seg=10, an=6, M=M, cont=False)
+            for i in (-1, 0, 1):
+                E(c, i * .088 * k, (-.205 + .035 * abs(i)) * k, .135, .052 * k, .058 * k, .055 * k, freddoloso("crema", freddo), seg=8, an=6, M=M)
+            continue
+        if nome != "nonno":                                            # il polsino del pigiama alla caviglia
+            Tu(c, [(0, .145 * k, .10), (0, .235 * k, .10)], [.100 * k, .108 * k], freddoloso("petrolio" if nome == "papa" else "crema", freddo), 10, M=M)
         Tu(c, [(0, .21 * k, .10), (0, .08 * k, .11), (0, -.04 * k, .115), (0, -.13 * k, .10)], [.068 * k, .085 * k, .104 * k, .088 * k], p, 9, M=M, piatto=.95)
         if nome == "nonno":                                            # calzettone col risvolto a coste e l'alluce che spunta
             Tu(c, [(0, .17 * k, .10), (0, .25 * k, .10)], .110 * k, freddoloso("calzini_2", freddo), 10, M=M)
@@ -894,16 +921,47 @@ def piedi(nome, freddo=0.0):
     return c
 
 
-def _mano_molle(c, x, y, z, gira, k=1.0):
+def _mano_molle(c, x, y, z, gira, k=1.0, pelle="pelle"):
     M = T((x, y, z)) @ Rz(gira) @ Sc(k, k, k)
-    E(c, 0, 0, 0, .062, .068, .04, "pelle", M=M)
+    E(c, 0, 0, 0, .062, .068, .04, pelle, M=M)
     for i in (-1, 0, 1):
-        Tu(c, [(i * .036, -.045, .0), (i * .042, -.105, -.005)], [.022, .019], "pelle", 6, M=M)
-    Tu(c, [(.05, .01, 0), (.092, -.04, 0)], [.022, .018], "pelle", 6, M=M)
+        Tu(c, [(i * .036, -.045, .0), (i * .042, -.105, -.005)], [.022, .019], pelle, 6, M=M)
+    Tu(c, [(.05, .01, 0), (.092, -.04, 0)], [.022, .018], pelle, 6, M=M)
+
+
+PETTO = {"nonno": .205, "zia": .205, "papa": .27, "bambina": .175}
+PANCIA = {"nonno": .215, "zia": .22, "papa": .355, "bambina": .205}
+
+
+def braccia(nome, posa="disteso", freddo=0.0):
+    """Avambracci in manica lunga, polsini e mani: si tingono con le spalle. Stessa origine del tronco. Il cane non ne ha."""
+    c, k = Costruttore(), TAGLIA[nome]
+    if nome == "cane":
+        return c
+    an = ancore(nome, posa)
+    S, F = Vector((*an["spalle"][:2], 0)), Vector((*an["piedi"][:2], 0))
+    d, V = F - S, lambda x, y, z=0.0: Vector((x, y, z))
+    pt, zc = (.66, .15) if nome != "papa" else (.62, .19)
+    sopra = zc + PANCIA[nome] * pt
+    if posa == "rannicchiato":
+        mani = [(-1, S + V(.02 * k, -.30 * k, sopra + .03), 55), (1, S + V(.12 * k, -.17 * k, sopra + .06), -20)]
+    else:
+        meta = S + V(0 if posa == "disteso" else d.x * .10, d.y * .22)
+        mani = [(-1, meta + V(-.05 * k, -d.y * .02, sopra + .035), 62)]
+        mani.append((1, S + V(.42 * k, -.38 * k, .10), 24) if posa == "traverso" else (1, S + V(.35 * k, -.50 * k, .10), 4))
+    P_ = PIGIAMA[nome]
+    st, pelle = [freddoloso(q, freddo) for q in P_["manica"]], freddoloso("pelle", freddo)
+    for s, p, g in mani:                                               # partono dai gomiti disegnati con le spalle
+        go = S + (Rz(an["spalle"][2]) @ V(s * (LARGHE[nome] * k + .015), -.185 * k)) + V(0, 0, .135)
+        _mano_molle(c, p.x, p.y, p.z, g, k * 1.08, pelle)
+        t = (go - p).normalized()
+        stoffa(c, [go, (go + p) / 2 + V(s * .025, -.015, .015), p + t * .075 * k], [.095 * k, .088 * k, .074 * k], st, 1, 9, 3, 2)
+        Tu(c, [p + t * .092 * k, p + t * .040 * k], [.086 * k, .080 * k], freddoloso(P_["polso"], freddo), 9)
+    return c
 
 
 def tronco(nome, posa="disteso"):
-    """Il corpo in pigiama, senza testa, spalle e piedi. Origine nel posto del dormiente (le spalle da disteso)."""
+    """Il corpo in pigiama, senza testa, spalle, braccia e piedi. Origine nel posto del dormiente (le spalle da disteso)."""
     c, k = Costruttore(), TAGLIA[nome]
     an = ancore(nome, posa)
     S, F = Vector((*an["spalle"][:2], 0)), Vector((*an["piedi"][:2], 0))
@@ -917,24 +975,26 @@ def tronco(nome, posa="disteso"):
         else:
             pti = [S + Vector((0, .02, .14)), Vector((0, F.y * .5, .15)), F + Vector((0, .08, .14))]
         stoffa(c, pti, [.19, .215, .17], [n], .72, 10, 5)
-        pan = [p + Vector((0, 0, .035)) for p in pti]
-        stoffa(c, [pan[0] + (pan[1] - pan[0]) * .2, pan[1], pan[2] + (pan[1] - pan[2]) * .35], [.04, .145, .03], [n3], .92, 8, 6, cont=False)                                     # pancia chiara
+        mg = [pti[0] + (pti[1] - pti[0]) * .30, pti[1], pti[2] + (pti[1] - pti[2]) * .50]                 # maglioncino di lana a righe
+        stoffa(c, mg, [.222, .238, .212], ["bigodini", "crema"], .78, 11, 5, 2)
+        for q, w, r in ((mg[0], mg[0] - pti[0], .228), (mg[2], pti[2] - mg[2], .220)):
+            w = w.normalized() * .022
+            Tu(c, [q - w, q + w], r, "corallo_scuro", 11, piatto=.80)
         p, _ = liscia(pti, [1] * 3, 6)
-        for i in range(2, len(p) - 2, 2):                                                               # ciuffi di pelo sui fianchi
+        for i in (1, 2, 11):                                                                            # ciuffi di pelo sui fianchi
             t = (p[i + 1] - p[i - 1]).normalized()
             nn = Vector((t.y, -t.x, 0))
             for s in (-1, 1):
                 g = math.degrees(math.atan2((nn * s + t * .7).y, (nn * s + t * .7).x)) - 90
-                c.aggiungi(*tornio([(0, .055), (.11, 0)], 5), mat(n2 if i % 4 else n), M=T(p[i] + nn * s * .175 + Vector((0, 0, -.03))) @ Rz(g) @ Rx(-90))
+                c.aggiungi(*tornio([(0, .055), (.11, 0)], 5), mat(n2 if i % 2 else n), M=T(p[i] + nn * s * .150 + Vector((0, 0, -.03))) @ Rz(g) @ Rx(-90))
         return c
 
     gonna = nome == "zia"
     col = {"nonno": ["crema"], "zia": ["corallo"], "papa": ["petrolio", "crema"], "bambina": ["zafferano"]}[nome]
-    gambe = {"nonno": ["mutandoni"], "zia": ["corallo"], "papa": ["petrolio", "crema"], "bambina": ["zafferano"]}[nome]
-    petto = {"nonno": .205, "zia": .205, "papa": .27, "bambina": .165}[nome]
-    pancia = {"nonno": .215, "zia": .22, "papa": .355, "bambina": .185}[nome]
-    anca = {"nonno": .225, "zia": .245, "papa": .275, "bambina": .165}[nome]
-    gr = {"nonno": .088, "zia": .10, "papa": .115, "bambina": .085}[nome]
+    gambe = {"nonno": ["crema", "salvia"], "zia": ["corallo"], "papa": ["petrolio", "crema"], "bambina": ["zafferano"]}[nome]
+    petto, pancia = PETTO[nome], PANCIA[nome]
+    anca = {"nonno": .225, "zia": .245, "papa": .275, "bambina": .195}[nome]
+    gr = {"nonno": .088, "zia": .10, "papa": .115, "bambina": .098}[nome]
     pt = .66 if nome != "papa" else .62
     zc = .15 if nome != "papa" else .19
     d = F - S
@@ -954,7 +1014,6 @@ def tronco(nome, posa="disteso"):
             E(c, g.x, g.y, g.z, gr * 1.24, gr * 1.24, gr * 1.06, gambe[0], seg=10, an=7)
         if nome == "nonno":                                              # la camicia copre le cosce
             stoffa(c, [an_ + V(-.02, .05, zc + .03), an_ + (gi - an_) * .62 + V(0, .07, zc + .04)], [gr * 1.95, gr * 1.95], ["crema"], .85, 10, 4)
-        mani = [(-1, S + V(.02 * k, -.30 * k, zc + pancia * pt + .03), 55), (1, S + V(.12 * k, -.17 * k, zc + pancia * pt + .06), -20)]
     else:
         if posa == "disteso":
             an_ = S + V(0, d.y * .43)
@@ -984,12 +1043,7 @@ def tronco(nome, posa="disteso"):
                 b = an_ + q * .24
                 stoffa(c, [an_ + V(0, .05, zc), b + V(0, 0, zc)], [anca, anca * 1.12], ["crema"], .66, 12, 4)
                 t = q.normalized()
-                Tu(c, [b + t * -.02 + V(0, 0, zc), b + t * .03 + V(0, 0, zc)], anca * 1.15, "corallo", 12, piatto=.66)
-        mani = [(-1, meta + V(-.05 * k, -d.y * .02, zc + pancia * pt + .035), 62)]
-        if posa == "traverso":
-            mani.append((1, S + V(.42 * k, -.38 * k, .10), 24))
-        else:
-            mani.append((1, S + V(.35 * k, -.50 * k, .10), 4))
+                Tu(c, [b + t * -.02 + V(0, 0, zc), b + t * .03 + V(0, 0, zc)], anca * 1.15, "salvia", 12, piatto=.66)
     # davanti del pigiama: scollo, bottoni, ricami (su una curva appena sopra il tronco)
     alto = lambda f: S + (an_ - S) * f
     zt = lambda r: zc + r * pt
@@ -1015,13 +1069,6 @@ def tronco(nome, posa="disteso"):
         p = alto(.62) + V(0, 0, zt(pancia) - .012)
         st = [((.085 if i % 2 == 0 else .038) * math.sin(rad(36 * i)), (.085 if i % 2 == 0 else .038) * math.cos(rad(36 * i))) for i in range(10)]
         lastra(c, st, 0, .020, "crema", M=T(p))
-    # gli avambracci partono dai gomiti disegnati con le spalle
-    lg = {"nonno": .285, "zia": .275, "papa": .315, "bambina": .29}[nome] * k + .015
-    for s, p, g in mani:
-        go = S + (Rz(an["spalle"][2]) @ V(s * lg, -.17 * k)) + V(0, 0, .135)
-        _mano_molle(c, p.x, p.y, p.z, g, k)
-        t = (go - p).normalized() * .03
-        Tu(c, [go, (go + p) / 2 + V(s * .025, -.015, .015), p + t], [.076 * k, .066 * k, .047 * k], "pelle", 8)
     return c
 
 
@@ -1063,6 +1110,10 @@ def testa(nome, faccia="dorme"):
             E(c, x, y, .05, r, r * .85, r * .8, "bruno", seg=8, an=6)
         Tu(c, [(.03, .28, .06), (.07, .34, .08), (.13, .35, .07)], [.03, .025, .008], "bruno", 6)
     elif nome == "bambina":
+        E(c, 0, .02, -.10, .345, .345, .15, "zafferano", seg=16, an=8)   # il cappuccio del pigiamone, con due orecchie tonde
+        for s in (-1, 1):
+            E(c, s * .215, .295, -.07, .105, .115, .08, "zafferano", R=Rz(-s * 25), seg=10, an=7)
+            E(c, s * .215, .300, .0, .058, .066, .03, "corallo", R=Rz(-s * 25), seg=9, an=6, cont=False)
         E(c, 0, .035, -.06, .28, .275, .17, "rame", seg=14, an=8)
         for s in (-1, 1):                                                # frangia con la riga in mezzo
             stoffa(c, [Vector((s * .01, .235, .07)), Vector((s * .11, .195, .135)), Vector((s * .215, .10, .09)), Vector((s * .262, -.01, .01))], [.045, .075, .062, .035], ["rame"], .8, 8, 4)
@@ -1165,10 +1216,12 @@ COL.update({"palpebra": "#EBA594", "naso": "#F0A08F", "naso_freddo": "#C9A3CC"})
 
 
 def dormiente(nome, posa="disteso", faccia="dorme", freddo_spalle=0.0, freddo_piedi=0.0):
-    """I quattro pezzi già al loro posto, con l'origine in comune: {"tronco", "piedi", "spalle", "testa"}."""
+    """I pezzi già al loro posto, con l'origine in comune: {"tronco", "braccia", "piedi", "spalle", "testa"}."""
     an = ancore(nome, posa)
     k = TAGLIA[nome]
     out = {"tronco": tronco(nome, posa)}
+    if nome != "cane":
+        out["braccia"] = braccia(nome, posa, freddo_spalle).trasforma(T((0, 0, .015)))
     for n, pezzo, z, kk in (("piedi", piedi(nome, freddo_piedi), 0, 1), ("spalle", spalle(nome, freddo_spalle), .015, 1), ("testa", testa(nome, faccia), .24 * k, k)):
         x, y, g = an[n]
         out[n] = pezzo.trasforma(T((x, y, z)) @ Rz(g) @ Sc(kk, kk, kk))
@@ -1182,7 +1235,9 @@ def cane_arrivo():
     for x, y, g in ((-.215, .14, 25), (.215, .26, -12), (-.20, -.46, 12), (.21, -.34, -25)):                 # zampe corte in corsa
         E(c, x, y, .07, .075, .115, .06, n3, R=Rz(g), seg=8, an=6)
     stoffa(c, [Vector((0, .30, .18)), Vector((.02, 0, .19)), Vector((-.02, -.30, .19)), Vector((0, -.52, .17))], [.16, .185, .185, .12], [n], .85, 10, 4)
-    stoffa(c, [Vector((0, .25, .235)), Vector((.02, 0, .275)), Vector((-.02, -.30, .275)), Vector((0, -.48, .22))], [.05, .09, .09, .03], [n2], .9, 8, 4, cont=False)
+    stoffa(c, [Vector((.005, .20, .19)), Vector((.02, 0, .195)), Vector((-.02, -.32, .195))], [.200, .212, .205], ["bigodini", "crema"], .86, 11, 4, 2)      # il maglioncino
+    for y, x in ((.20, .005), (-.32, -.02)):
+        Tu(c, [(x, y - .02, .19), (x, y + .02, .19)], .212, "corallo_scuro", 11, piatto=.88)
     for i in range(5):
         for s in (-1, 1):
             c.aggiungi(*tornio([(0, .055), (.11, 0)], 5), mat(n if i % 2 else n2), M=T((s * .15, .20 - .15 * i, .15)) @ Rz(-s * 125) @ Rx(-90))
@@ -1205,6 +1260,64 @@ def cane_arrivo():
     return c
 
 
+def arrivo(nome):
+    """Chi arriva più tardi, visto da sopra mentre cammina in punta di piedi col cuscino in braccio; va verso +Y. Origine fra i piedi."""
+    if nome == "cane":
+        return cane_arrivo()
+    c, k, P_ = Costruttore(), TAGLIA[nome], PIGIAMA[nome]
+    V = Vector
+    corpo = {"nonno": "crema", "zia": "corallo", "papa": "crema", "bambina": "zafferano"}[nome]
+    largo = {"nonno": 1.0, "zia": 1.0, "papa": 1.16, "bambina": .98}[nome] * k
+    piede = {"nonno": "calzini", "bambina": "zafferano"}.get(nome, "pelle")
+    for s, y in ((-1, .20), (1, -.30)):                                  # un passo
+        E(c, s * .12 * k, y, .06, .072 * k, .125 * k, .05, piede, seg=9, an=6)
+    E(c, 0, -.10, .26, .235 * largo, .20 * k, .20, corpo, seg=12, an=8)
+    if nome == "papa":
+        for y in (-.20, -.06):
+            stoffa(c, [V((-.20, y, .40)), V((0, y - .02, .465)), V((.20, y, .40))], [.02, .03, .02], ["petrolio"], .6, 6, 4, cont=False)
+    st = P_["manica"]
+    stoffa(c, [V((-.27 * largo, -.02, .36)), V((0, .01, .40)), V((.27 * largo, -.02, .36))], [.105 * k, .135 * k, .105 * k], st, .9, 10, 5, 2)
+    for s in (-1, 1):
+        stoffa(c, [V((s * .27 * largo, -.02, .36)), V((s * .31 * largo, .15, .36)), V((s * .20 * largo, .30, .38))], [.098 * k, .088 * k, .072 * k], st, 1, 9, 3, 2)
+    _cuscino(c, 0, .36, .33, .60 * k ** .5, .30, .13, "bianco", 3)
+    for s in (-1, 1):
+        E(c, s * .17 * k, .335, .46, .065 * k, .058 * k, .04, "pelle", seg=9, an=6)
+    z = .60
+    rx, _, rz = VOLTO[nome]
+    rx, rz = rx * k * .92, rz * k * .84
+    E(c, 0, .06, z, rx, rz, .20, "pelle", seg=14, an=9)
+    E(c, 0, .06 + rz * .98, z + .02, .045 * k, .055 * k, .045, "naso", seg=8, an=6)
+    for s in (-1, 1):
+        E(c, s * rx * .98, .05, z - .01, .040, .055, .05, "pelle", seg=8, an=6)
+    if nome == "nonno":
+        for s in (-1, 1):
+            stoffa(c, [V((s * .02, .285 * k + .04, z)), V((s * .12, .27 * k + .04, z)), V((s * .19, .20 * k + .04, z - .02))], [.035, .045, .012], ["baffi"], .8, 7, 3)
+        E(c, 0, .02, z + .05, rx * 1.10, rz * 1.02, .17, "petrolio", seg=14, an=8)
+        stoffa(c, [V((0, .03, z + .16)), V((.05, -.12, z + .20)), V((.13, -.28, z + .12)), V((.17, -.40, z + .02))], [.20, .16, .095, .035], ["crema", "petrolio"], .8, 11, 3, 2)
+        E(c, .18, -.44, z + .02, .072, .072, .07, "zafferano", seg=8, an=6)
+    elif nome == "zia":
+        E(c, 0, .02, z + .05, rx * 1.08, rz * 1.05, .17, "castano", seg=14, an=8)
+        for x, y, h, g in ((0, .10, .20, 0), (0, -.02, .215, 0), (0, -.14, .17, 0), (-.165, .06, .14, 90), (.165, .06, .14, 90), (-.165, -.09, .13, 80), (.165, -.09, .13, 100)):
+            M = T((x, y, z + h)) @ Rz(g) @ Ry(90)
+            c.aggiungi(*tornio([(-.075, .044), (-.06, .055), (.06, .055), (.075, .044)], 9), mat("bigodini"), M=M)
+            for q in (-.03, .03):
+                c.aggiungi(*tornio([(q - .008, .059), (q + .008, .059)], 9), mat("crema"), M=M, contorno=False)
+    elif nome == "papa":
+        E(c, 0, .01, z + .05, rx * 1.06, rz * 1.02, .16, "bruno", seg=14, an=8)
+        for x, y, r in ((-.13, .08, .09), (0, .11, .10), (.13, .07, .09), (-.10, -.07, .10), (.09, -.08, .10), (0, 0, .11)):
+            E(c, x, y, z + .15, r, r * .9, r * .7, "bruno", seg=8, an=6)
+        Tu(c, [(.02, -.03, z + .22), (.05, -.10, z + .27), (.12, -.13, z + .27)], [.03, .024, .008], "bruno", 6)
+    else:
+        E(c, 0, .13, z + .03, rx * .92, rz * .74, .17, "rame", seg=12, an=8)
+        E(c, 0, -.01, z + .05, rx * 1.18, rz * 1.10, .18, "zafferano", seg=14, an=8)
+        for s in (-1, 1):
+            E(c, s * .15, -.02, z + .20, .070, .050, .07, "corallo", seg=9, an=6)
+            for i in range(3):                                           # trecce che ballano
+                E(c, s * (.235 + .055 * i), .10 - .045 * i, z - .05, .050 - .005 * i, .044, .04, "rame", R=Rz(s * 30), seg=7, an=5)
+            E(c, s * .385, -.03, z - .05, .036, .030, .03, "petrolio", seg=6, an=5)
+    return c
+
+
 # ---------------------------------------------------------------------------
 # Disturbi e segnali
 # ---------------------------------------------------------------------------
@@ -1212,12 +1325,20 @@ POSE_MANO = ["prende", "tira"]
 SOGNI = ["pecora", "dolce", "barca", "osso"]
 
 
-def mano(posa="prende"):
+def mano(posa="prende", chi=None):
     """Mano che afferra il lembo, vista dall'alto: il braccio arriva da +Y, le dita puntano a -Y.
     Origine dove la mano tocca la stoffa. «prende»: aperta, sta per afferrare. «tira»: pugno chiuso sulla stoffa."""
     c = Costruttore()
-    stoffa(c, [Vector((.02, .98, .13)), Vector((0, .72, .14)), Vector((0, .46, .14))], [.15, .16, .175], ["crema", "petrolio"], .85, 10, 4, 2)
-    Tu(c, [(0, .49, .14), (0, .41, .14)], .185, "crema", 12, piatto=.85)
+    if chi == "cane":                                                  # la zampona del bassotto
+        stoffa(c, [Vector((.02, .80, .13)), Vector((0, .50, .14)), Vector((0, .22, .15))], [.15, .15, .165], ["nocciola"], .85, 10, 4)
+        E(c, 0, .08, .16, .20, .185, .13, "nocciola_3", seg=12, an=8)
+        for i in (-1, 0, 1):
+            E(c, i * .115, (-.085 if posa == "prende" else -.045) + .03 * abs(i), .17, .070, .080 if posa == "prende" else .060, .075, "nocciola_3", seg=9, an=6)
+            E(c, i * .115, (-.165 if posa == "prende" else -.100) + .03 * abs(i), .18, .024, .034, .026, "nocciola_2", seg=6, an=5)
+        return c
+    maniche, polso = (["crema", "petrolio"], "crema") if chi is None else (PIGIAMA[chi]["manica"], PIGIAMA[chi]["polso"])
+    stoffa(c, [Vector((.02, .98, .13)), Vector((0, .72, .14)), Vector((0, .46, .14))], [.15, .16, .175], maniche, .85, 10, 4, 2)
+    Tu(c, [(0, .49, .14), (0, .41, .14)], .185, polso, 12, piatto=.85)
     Tu(c, [(0, .43, .14), (0, .27, .14)], [.095, .10], "pelle", 9, piatto=.9)
     if posa == "prende":
         E(c, 0, .17, .14, .155, .165, .085, "pelle", seg=12, an=8)
@@ -1387,10 +1508,10 @@ def sveglia():
     return c
 
 
-def lanterna():
+def lanterna(accesa=True):
     c = Costruttore()
     c.aggiungi(*tornio([(0, .14), (.05, .15), (.08, .11)], 10), mat("petrolio"))
-    c.aggiungi(*tornio([(.08, .10), (.18, .125), (.30, .10)], 10), luminoso("luna", 1.0))
+    c.aggiungi(*tornio([(.08, .10), (.18, .125), (.30, .10)], 10), luminoso("luna", 1.0) if accesa else mat("ghisa_2"))
     c.aggiungi(*tornio([(.30, .13), (.33, .13), (.39, .06), (.42, .05), (.43, 0)], 10), mat("petrolio"))
     for i in range(4):
         a = rad(45 + 90 * i)
@@ -1570,7 +1691,7 @@ def finestra(posto="baita", luce="notte", onda=0):
         lastra(c, ret(-w, w, 0, h), .02, .02, cielo)
         _fascia(c, -w, w, giu, lambda x: .24 + .05 * math.sin(x * 6 + 1), .04, .006, cielo2)
         c.aggiungi(
-            *tornio([(0, .062 if not al else .090), (.006, .060 if not al else .088)], 16), astro, M=T((.21 if not al else -.12, .42 if not al else .24, .044)), contorno=False)
+            *tornio([(0, .062 if not al else .090), (.006, .060 if not al else .088)], 16), astro, M=T((.21 if not al else -.20, .42 if not al else .43, .048)), contorno=False)
         _fascia(c, -w, w, giu, lambda x: max(.24 - abs(x + .20) * .62, .20 - abs(x - .18) * .55, .07), .052, .008, monte, 24)
         _fascia(c, -w, w, giu, lambda x: .055 + .025 * math.sin(x * 9), .062, .008, neve)
         _fiocchi(c, lambda x, y: abs(x) < w - .03 and .10 < y < h - .03, .072, 14, 5, neve)
@@ -1671,7 +1792,7 @@ def _assi(c, w, h, passo, colori, seme, lungo=1.6, z=0.0, M=I4):
             y, L = y1, lungo * rnd.uniform(.8, 1.2)
 
 
-def cornice(posto="baita", larga=3.7, alta=6.5, letto_su=0.0):
+def cornice(posto="baita", larga=3.7, alta=6.5, letto_su=0.0, luci=True):
     """La stanza attorno al letto: {"pavimento", "parete", "oggetti"}. Origine al centro del letto.
     La parete col posto della finestra comincia a PARETE; larga e alta si cambiano per la vista orizzontale."""
     pav, par, ogg = Costruttore(), Costruttore(), Costruttore()
@@ -1710,10 +1831,11 @@ def cornice(posto="baita", larga=3.7, alta=6.5, letto_su=0.0):
         Tu(par, [(-X, PARETE, .08), (X, PARETE, .08)], .045, "telo_3", 7)
         ogg.unisci(zaino("corallo", "zafferano"), T((-1.15, -2.72, .06)) @ Rz(16) @ IN_PIEDI)
         ogg.unisci(zaino("petrolio", "petrolio_2"), T((-.42, -2.80, .06)) @ Rz(-12) @ IN_PIEDI @ Sc(.85, .85, .85))
-        ogg.unisci(lanterna(), T((1.22, -2.75, .06)) @ IN_PIEDI)
+        if luci:
+            ogg.unisci(lanterna(), T((1.22, -2.75, .06)) @ IN_PIEDI)
     elif posto == "nave":
         _assi(pav, larga, alta, .24, ["ponte_1", "ponte_2", "ponte_3"], 5, 2.4, M=M)
-        lastra(par, ret(-X, X, PARETE, y1), .02, .05, "panna")
+        lastra(par, ret(-X, X, PARETE, y1), .02, .05, "panna_notte")
         for s in (-1, 1):
             lastra(par, ret(*sorted((s * X, s * (X - .10))), y0, PARETE), .02, .10, "panna_2")
             for i in range(13):
@@ -1775,7 +1897,7 @@ def cornice(posto="baita", larga=3.7, alta=6.5, letto_su=0.0):
 
 
 PARETE = 2.42
-COL.update({"asse_c1": "#3F4259", "asse_c2": "#383B51", "asse_c3": "#464A62"})
+COL.update({"asse_c1": "#3F4259", "asse_c2": "#383B51", "asse_c3": "#464A62", "panna_notte": "#9A958F"})
 
 
 def nuova_scena():
@@ -1919,6 +2041,8 @@ def render_modelli():
     metti(starnuto(1), 7.75, 3.10, 1.1)
     metti(starnuto(2), 9.25, 3.10, 1.0)
     metti(cane_arrivo(), 10.95, 3.12, 1.05)
+    for i, n in enumerate(DORMIENTI[:4]):
+        metti(arrivo(n), 10.05 + 1.15 * i, 6.06, .85)
     metti(pantofola("corallo"), 12.00, 3.12, 1.25, rz=10)
     metti(pantofola("calzini_2", "coniglio"), 12.55, 3.12, 1.25, rz=-10)
     metti(spiffero(), 13.75, 3.75, 1.5)
@@ -1980,7 +2104,7 @@ def render_scena():
         an = ancore(nome, posa)
         S = T((POSTI_LETTO[posto], 1.05, zl)) @ Sc(sp, 1, .85)
         for pezzo, c in dormiente(nome, posa, faccia, fs, fp).items():
-            f = {"spalle": fs, "piedi": fp}.get(pezzo, 0)
+            f = {"spalle": fs, "braccia": fs, "piedi": fp}.get(pezzo, 0)
             pronto(c)
             if f > 0:                                                       # bordino chiaro: questa parte è scoperta
                 c.bordo = [m != c.mats.index(materiale_contorno_render()) for m in c.m]
@@ -2024,12 +2148,13 @@ def cataloghi():
     out["lembo"] = lambda: {"lembo": lembo()}
     for n in DORMIENTI:
         for p in POSE:
-            out["%s-%s" % (n, p)] = lambda n=n, p=p: {"tronco": tronco(n, p)}
+            out["%s-%s" % (n, p)] = lambda n=n, p=p: {q: f for q, f in (("tronco", tronco(n, p)), ("braccia", braccia(n, p))) if f.v}
         out["spalle-" + n] = lambda n=n: {"spalle": spalle(n)}
         out["piedi-" + n] = lambda n=n: {"piedi": piedi(n)}
         for f in FACCE:
             out["testa-%s-%s" % (n, f)] = lambda n=n, f=f: {"testa": testa(n, f)}
     out["cane-arrivo"] = lambda: {"cane": cane_arrivo()}
+    out.update({"arrivo-" + n: lambda n=n: {n: arrivo(n)} for n in DORMIENTI if n != "cane"})
     out.update({"mano-" + p: lambda p=p: {"mano": mano(p)} for p in POSE_MANO})
     out.update({"starnuto-%d" % i: lambda i=i: {"starnuto": starnuto(i)} for i in (1, 2)})
     out.update({"sogno-" + s: lambda s=s: {"sogno": sogno(s)} for s in SOGNI})

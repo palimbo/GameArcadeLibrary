@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "copertacorta-best-": [   // la-coperta-e-corta
+      { id: "sogni-d-oro", name: "Sogni d'oro", desc: "arriva all'alba senza nemmeno una svegliata" },
+      { id: "per-un-piede", name: "Per un piede", desc: "arriva all'alba con tre salvataggi in extremis e al massimo due svegliate" },
+      { id: "tutti-sotto", name: "Tutti sotto", desc: "quattro dormienti coperti dalle spalle ai piedi per due secondi di fila: riesce meglio a Normale e a Difficile" },
+    ],
     "bandabar-best-": [   // la-banda-dei-barattoli
       { id: "gesti", name: "Cinque modi di suonare", desc: "batti, strofina, scuoti, pizzica e soffia" },
       { id: "capogiro", name: "Orso col capogiro", desc: "suona una raffica così veloce da far girare la testa a Gnocco" },
