@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "bandabar-best-": [   // la-banda-dei-barattoli
+      { id: "gesti", name: "Cinque modi di suonare", desc: "batti, strofina, scuoti, pizzica e soffia" },
+      { id: "capogiro", name: "Orso col capogiro", desc: "suona una raffica così veloce da far girare la testa a Gnocco" },
+      { id: "canzone", name: "Canzone in barattolo", desc: "nel gioco libero registra una canzone e riascoltala" },
+    ],
     "calzini-best-": [   // i-calzini-spaiati
       { id: "lince", name: "Occhio di lince", desc: "finisci una cesta senza scambiare nessun calzino e senza aiuti" },
       { id: "solletico", name: "Solletico al gatto", desc: "fatti ridare dal gatto il calzino che si è preso" },

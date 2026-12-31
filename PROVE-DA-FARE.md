@@ -1424,6 +1424,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Si capisce da soli come aiutare il calzino bagnato, quello al rovescio e quello preso dal gatto?
 - [ ] Un bucato a Difficile è troppo lungo per un bambino che va con calma (circa sei minuti)?
 
+## Gioco nuovo: La Banda dei Barattoli
+
+- [ ] I suoni sono piacevoli e somigliano alle cose vere (pentola, riso, grattugia, paperella)? Finora sono stati solo misurati: nessuno li ha mai ascoltati
+- [ ] Sul telefono il suono parte subito quando si tocca, o si sente un ritardo?
+- [ ] Un bambino di 2-3 anni capisce che l'orsetto sta rifacendo proprio il suo ritmo? Ride?
+- [ ] In «Chi ha suonato?» un bambino riconosce l'oggetto dal suono, o guarda solo l'ombra?
+- [ ] Su iPhone si sente anche con il tasto del silenzioso inserito?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

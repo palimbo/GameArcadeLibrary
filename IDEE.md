@@ -9,7 +9,6 @@ Per la scheda Telefonino resta un'idea nuova, con scheda di progetto e modelli 3
 ## Idee per le categorie che hanno pochi giochi
 
 ### 🧸 Bambini piccoli (senza lettere)
-- **La Banda dei Barattoli**: pentole, cucchiai e barattoli di cucina. Si batte dove si vuole, ogni oggetto ha il suo suono, e un orsetto ripete a modo suo quello che ha sentito.
 - **Ruote Buffe**: un autobus senza ruote. Il bambino gli mette quelle che vuole, tonde, quadrate, a fiore o a banana, e i passeggeri rimbalzano ognuno a modo suo.
 - **Che Faccia Fai?**: un faccione da pasticciare col dito: sopracciglia, bocca, guance. Un amico allo specchio fa la stessa faccia, e insieme si scopre se è contenta, arrabbiata o assonnata.
 - **Il Ponte degli Amici**: un ruscello e tavole di lunghezze diverse. Si trova quella che arriva di là e passano tutti, dalla formica all'orso; se è corta fa da scivolo, e splash.
@@ -288,3 +287,4 @@ Per la scheda Telefonino resta un'idea nuova, con scheda di progetto e modelli 3
 - *Buonanotte, Bosco* (Bambini piccoli e Relax, dai 2 ai 6 anni: si va di tana in tana, ogni animale ha il suo rito, poi si abbassa la luce, e con loro si addormenta anche il gioco; c'è anche una luce da notte che si spegne da sola)
 - *Di Chi È la Coda?* (Bambini piccoli, dietro il cespuglio spunta una coda, un orecchio o una zampa: si sceglie l’animale, che salta fuori e si fa accarezzare)
 - *I Calzini Spaiati* (Bambini piccoli e Relax, dai 2 ai 6 anni: si trovano i calzini gemelli, che ballano fino al cassetto, e chi resta solo trova un mestiere nuovo, dal burattino all’aquilone)
+- *La Banda dei Barattoli* (Bambini e Ritmo, dai 2 ai 6 anni: si suonano 33 cose di casa battendo, strofinando, scuotendo, pizzicando e soffiando, e l'orsetto Gnocco rifà lo stesso ritmo in 16 modi buffi; concerto finale con i ritmi del bambino, gioco libero con le canzoni da tenere)
