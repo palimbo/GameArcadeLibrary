@@ -158,6 +158,38 @@ ok(await shown(p) === 1, 'il preferito e il filtro restano dopo il ricarico');
 await p.click('.card [data-star="scacchi"]');
 ok(await shown(p) === 0 && await p.locator('#noresult').isVisible(), 'tolta la stella, il gioco sparisce dai preferiti');
 await p.click('[data-filter=""]');
+// ---------- Filters: time, age, sound, one hand ----------
+{
+  const n = () => p.locator('#titoloElenco small').innerText().then(Number), tutti = await n();
+  const giochi = await p.evaluate(async () => {
+    const t = await (await fetch('index.html')).text();
+    return [...t.matchAll(/vita: \{ min: (\d+), eta: (\d+)(, mano: true)?(, audio: true)? \}/g)].map((m) => ({ min: +m[1], eta: +m[2], mano: !!m[3], audio: !!m[4] }));
+  });
+  const attesi = (f) => giochi.filter(f).length;
+  ok(giochi.length === tutti && await p.locator('#vita').isHidden(), 'ogni gioco ha le etichette, e il pannello dei filtri comincia chiuso');
+  await p.click('[data-vita-apri]');
+  await p.click('[data-vita="tempo:3"]');
+  ok(await n() === attesi((g) => g.min <= 3) && await p.locator('#ingresso').isHidden(), `«3 minuti» lascia i giochi brevi (${await n()})`);
+  await p.click('[data-vita="tempo:10"]');
+  ok(await n() === attesi((g) => g.min <= 10), 'un tempo prende il posto dell\'altro');
+  const scritto = Number(await p.locator('[data-vita="mano:una"] small').innerText());
+  await p.click('[data-vita="mano:una"]');
+  ok(await n() === scritto && scritto === attesi((g) => g.min <= 10 && g.mano), 'il numero sul filtro è quello dei giochi che restano');
+  await p.click('[data-vita="eta:8"]'); await p.click('[data-vita="audio:no"]');
+  ok(await n() === attesi((g) => g.min <= 10 && g.mano && g.eta === 8 && !g.audio) && /4/.test(await p.locator('[data-vita-apri]').innerText()), `i filtri si sommano (${await n()})`);
+  const conFiltri = await n();
+  await p.fill('#search', 'scacchi');
+  ok(await p.locator('.card[data-id="scacchi"]').count() === 1, 'una ricerca guarda in tutta la sala, anche con i filtri accesi');
+  await p.fill('#search', '');
+  ok(await n() === conFiltri, 'finita la ricerca i filtri tornano');
+  await p.reload(); await p.waitForSelector('.card');
+  ok(await n() === conFiltri && await p.locator('#vita').isVisible(), 'ricaricando la pagina i filtri restano, e si vedono');
+  await p.click('.card .apri'); ok(/basta una mano/.test(await p.locator('#dettagli .partita').innerText()), 'la scheda del gioco dice durata, età e comandi'); await p.keyboard.press('Escape');
+  await p.click('[data-vita=""]');
+  ok(await n() === tutti && await p.locator('#ingresso').isVisible(), '«Togli i filtri» rimette tutto');
+  await p.click('[data-vita-apri]');
+  ok(await p.locator('#vita').isHidden(), 'il pannello si richiude');
+}
 // random, inside the chosen genre; latest games
 await p.click('#cats [data-cat="labirinti"]');
 await p.click('#caso');

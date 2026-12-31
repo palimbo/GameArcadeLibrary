@@ -46,6 +46,10 @@ for (const g of games) {
     if (!page.includes('href="../../index.html"')) bad(`${g.id}: manca il link alla Sala Giochi`);
   }
   if (!g.cat.length || g.cat.some((c) => !cats.has(c))) bad(`${g.id}: famiglia di genere sconosciuta (${g.cat.join(', ')})`);
+  // the labels of the hall's filters
+  const v = html.slice(html.indexOf(`{ id: "${g.id}",`)).split('\n    { id: "')[0].match(/, vita: \{ min: (\d+), eta: (\d+)(, mano: true)?(, audio: true)? \}/);
+  if (!v || !['3', '10', '30'].includes(v[1]) || !['2', '8', '11'].includes(v[2])) bad(`${g.id}: mancano le etichette dei filtri (vita: durata, età, una mano, audio)`);
+  else if ((v[2] === '2') !== g.cat.includes('bambini')) bad(`${g.id}: l'età 2 va a tutti e soli i giochi «Bambini piccoli»`);
   if (!trophies[g.key]) bad(`${g.id}: nessun trofeo in shared/trofei.js per "${g.key}"`);
   if (feats[g.key]) for (const d of dup(feats[g.key])) bad(`${g.id}: impresa ripetuta ${d}`);
 }
