@@ -157,6 +157,14 @@
   let aim = { x: W / 2, y: H / 2 }, keysDown = {};
   const stars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * (GROUND - 60), s: Math.random() * 1.6 + 0.4, p: Math.random() * 6 }));
 
+  // feats (shared/imprese.js): what each firework brings down (chain included), fireworks fired and meteors hit in this wave
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let fired = 0, downed = 0, unhurt = true;
+  function chained(chain, isUfo) {
+    if (isUfo) chain.ufo = true; else { chain.n++; downed++; }
+    if (chain.n === 4 && !isUfo) impresa("catena");
+    if (chain.ufo && chain.n) impresa("disco-e-meteora");
+  }
   const mult = () => Math.min(6, 1 + Math.floor((wave - 1) / 2));
   const meteorSpeed = () => (34 + Math.min(wave, 16) * 7) * diff.speed;
 
@@ -199,12 +207,14 @@
     for (const b of batteries) { b.alive = true; b.ammo = diff.ammo; }
     meteors = []; shots = []; blasts = []; ufo = null; tally = null;
     toSpawn = Math.min(34, 10 + wave * 2);
+    fired = 0; downed = 0; unhurt = true;
     spawnT = 1.6; ufoT = wave >= 2 ? 6 + Math.random() * 6 : 1e9;
     state = "intro"; stateT = 2;
     sfx.wave();
     last = performance.now();
   }
   function endWave() {
+    if (unhurt && fired < downed) impresa("risparmio");
     const m = mult();
     const ammo = batteries.reduce((s, b) => s + (b.alive ? b.ammo : 0), 0);
     const alive = cities.filter((c) => c.alive).length;
@@ -310,7 +320,7 @@
       for (const c of batteries) if (c.alive && c.ammo > 0 && Math.abs(c.x - x) < best) { best = Math.abs(c.x - x); b = c; }
     }
     if (!b) { sfx.empty(); return false; }
-    b.ammo--;
+    b.ammo--; fired++;
     const sx = b.x, sy = GROUND - 30;
     const sp = b === batteries[1] ? 820 : 560;
     const d = Math.hypot(x - sx, y - sy);
@@ -318,8 +328,8 @@
     sfx.launch();
     return true;
   }
-  function blast(x, y, friendly, maxR = 38) {
-    blasts.push({ x, y, t: 0, maxR, friendly, hue: Math.floor(Math.random() * FIREWORK.length) });
+  function blast(x, y, friendly, maxR = 38, chain = { n: 0, ufo: false }) {
+    blasts.push({ x, y, t: 0, maxR, friendly, chain, hue: Math.floor(Math.random() * FIREWORK.length) });
     if (friendly) for (let i = 0; i < 14; i++) {
       const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 130;
       sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: 0.6 + Math.random() * 0.5, color: FIREWORK[Math.floor(Math.random() * FIREWORK.length)] });
@@ -468,13 +478,15 @@
         if (m.alive && Math.hypot(m.x - b.x, m.y - b.y) < r + 3) {
           m.alive = false;
           addScore((m.smart ? 125 : 25) * mult(), m.x, m.y - 8, m.smart ? "#5ee7ff" : "#ffd34d");
-          blast(m.x, m.y, true, 24);
+          chained(b.chain, false);
+          blast(m.x, m.y, true, 24, b.chain);
           sfx.kill();
         }
       }
       if (ufo && Math.hypot(ufo.x - b.x, ufo.y - b.y) < r + 12) {
         addScore(100 * mult(), ufo.x, ufo.y - 12, "#7dff9a");
-        blast(ufo.x, ufo.y, true, 30);
+        chained(b.chain, true);
+        blast(ufo.x, ufo.y, true, 30, b.chain);
         ufo = null;
         sfx.kill();
       }
@@ -487,8 +499,8 @@
   function impact(x) {
     blast(x, GROUND - 4, false, 30);
     sfx.impact();
-    for (const c of cities) if (c.alive && Math.abs(c.x - x) < 22) c.alive = false;
-    for (const b of batteries) if (b.alive && Math.abs(b.x - x) < 24) { b.alive = false; b.ammo = 0; }
+    for (const c of cities) if (c.alive && Math.abs(c.x - x) < 22) { c.alive = false; unhurt = false; }
+    for (const b of batteries) if (b.alive && Math.abs(b.x - x) < 24) { b.alive = false; b.ammo = 0; unhurt = false; }
   }
 
   // ---------- Drawing ----------

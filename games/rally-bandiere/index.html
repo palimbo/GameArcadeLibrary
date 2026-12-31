@@ -218,6 +218,9 @@
   let parts = [], popups = [], message = null, roundT = 0, distMap = null, distT = 0, lowWarned = false, camX = 0, camY = 0, smokeT = 0;
   const ctl = { up: false, down: false, left: false, right: false, smoke: false };
   let lastDir = null, pendingDir = null, smokePressed = false;
+  // feats (shared/imprese.js): a round without smoke or crashes, the S flag taken first
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let pulito = true, primaS = false;
 
   const TH = () => THEMES[round % THEMES.length];
   const key = (c, r) => r * COLS + c;
@@ -251,7 +254,7 @@
       // a rock must never cut off a flag
       if (!allFlagsReachable()) rocks.delete(key(c, r));
     }
-    fuel = 100; flagValue = 100; doubled = false; roundT = 0; lowWarned = false; smokes = [];
+    fuel = 100; flagValue = 100; doubled = false; pulito = true; primaS = false; roundT = 0; lowWarned = false; smokes = [];
     resetCars();
     message = { text: `ROUND ${round + 1}`, sub: `${TH().name} · raccogli 10 bandiere`, t: 0 };
     state = "intro"; stateT = 1.8;
@@ -306,7 +309,7 @@
   }
   function crash(why) {
     if (state !== "play" || car.inv > 0) return;
-    lives--; car.dead = true;
+    lives--; car.dead = true; pulito = false;
     sfx.crash();
     burst(car.x, car.y, "#ffd34d", 20, 160); burst(car.x, car.y, "#3a8aff", 12, 120);
     message = { text: why, t: 0 };
@@ -479,12 +482,17 @@
     for (const f of flags) {
       if (f.got || f.c !== a.c || f.r !== a.r) continue;
       f.got = true;
+      if (f.kind === "S" && flagValue === 100) primaS = true;
       if (f.kind === "S") { doubled = true; addScore(flagValue, cx(f.c), cx(f.r) - 16, "#ffd34d"); popups.push({ x: cx(f.c), y: cx(f.r) - 32, text: "VALORE ×2!", color: "#ff8aff", t: 0 }); sfx.special(); }
       else if (f.kind === "L") { fuel = 100; addScore(flagValue, cx(f.c), cx(f.r) - 16, "#ffd34d"); popups.push({ x: cx(f.c), y: cx(f.r) - 32, text: "PIENO!", color: "#7dff9a", t: 0 }); sfx.special(); }
       else { addScore(flagValue * (doubled ? 2 : 1), cx(f.c), cx(f.r) - 16, "#ffd34d"); sfx.flag(flags.filter((q) => q.got).length); }
       flagValue += 100;
       burst(cx(f.c), cx(f.r), "#ffd34d", 10, 90);
-      if (flags.every((q) => q.got)) roundCleared();
+      if (flags.every((q) => q.got)) {
+        if (pulito) impresa("aria-pulita");
+        if (primaS && f.kind === "L") impresa("s-poi-l");
+        roundCleared();
+      }
     }
   }
   function chooseCar(a) {
@@ -548,7 +556,7 @@
     smokeT -= dt;
     if (smokePressed && smokeT <= 0 && fuel > 4) {
       smokes.push({ c: car.c, r: car.r, x: car.x - DIRS[car.dir][0] * 14, y: car.y - DIRS[car.dir][1] * 14, t: 0 });
-      fuel -= 3; smokeT = 0.35; sfx.smoke();
+      fuel -= 3; smokeT = 0.35; pulito = false; sfx.smoke();
     }
     smokePressed = false;
     for (const s of smokes) s.t += dt;
@@ -560,7 +568,7 @@
       if (e.stun > 0) { e.stun -= dt; continue; }
       advance(e, dt, e.speed, chooseEnemy);
       // driving into the smoke spins them round
-      for (const s of smokes) if (Math.hypot(s.x - e.x, s.y - e.y) < 20) { e.stun = 2.6; sfx.stun(); popups.push({ x: e.x, y: e.y - 16, text: "?!", color: "#c8c8dc", t: 0 }); break; }
+      for (const s of smokes) if (Math.hypot(s.x - e.x, s.y - e.y) < 20) { e.stun = 2.6; sfx.stun(); if (!s.presi) s.presi = new Set(); if (s.presi.add(e).size === 3) impresa("tre-in-fumo"); popups.push({ x: e.x, y: e.y - 16, text: "?!", color: "#c8c8dc", t: 0 }); break; }
       if (Math.hypot(e.x - car.x, e.y - car.y) < 20) { crash("INSEGUITORE!"); return; }
     }
   }

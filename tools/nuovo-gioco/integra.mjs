@@ -49,12 +49,6 @@ if (sp.feats.length) {
 }
 
 let readme = read('README.md');
-if (sp.feats.length) {
-  // the list of games with feats, in the Imprese paragraph
-  const mm = readme.match(/\*([^*]+)\* e \*([^*]+)\*\): i giochi nuovi/);
-  if (!mm) throw new Error('README.md: list of games with feats not found');
-  readme = readme.replace(mm[0], `*${mm[1]}*, *${mm[2]}* e *${sp.title}*): i giochi nuovi`);
-}
 const c = syncCounts(html, readme);
 write('index.html', c.html);
 write('README.md', withIndex(c.readme, buildIndex(readGames(c.html))));

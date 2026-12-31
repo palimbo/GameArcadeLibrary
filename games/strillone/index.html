@@ -211,6 +211,9 @@
   let parts = [], popups = [], message = null, dayT = 0, summary = null;
   const ctl = { up: false, down: false, left: false, right: false, throw: false };
   let throwPressed = false;
+  // feats (shared/imprese.js): mailboxes in a row, falls and what the papers stopped today
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let cassette = 0, cadute = 0, fermati = {};
   const STREET_END = 200 + NHOUSES * HL + 120;
 
   const sy = (wy) => BIKE_Y - (wy - dist);
@@ -222,7 +225,7 @@
       windows: [false, false], box: false, can: i % 3 === 1 ? { down: false } : null,
     }));
     bike = { x: 176, speed: 90, inv: 0, crashed: false, lean: 0 };
-    dist = 0; papers = 10; flying = []; carT = rnd(2, 4); dayT = 0;
+    dist = 0; papers = 10; flying = []; carT = rnd(2, 4); dayT = 0; cadute = 0; fermati = {};
     obstacles = [];
     const dens = diff.dens * (1 + Math.min(1.2, day * 0.12));
     // static and lurking obstacles along the street
@@ -246,7 +249,7 @@
   function startGame() {
     if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    score = 0; lives = diff.lives; day = 0; nextLife = 20000;
+    score = 0; lives = diff.lives; day = 0; cassette = 0; nextLife = 20000;
     // about two thirds of the street starts subscribed
     subs = Array.from({ length: NHOUSES }, (_, i) => (i * 5 + 1) % 3 !== 0);
     bestCache = parseInt(load(bestKey(difficulty)), 10) || 0;
@@ -269,7 +272,7 @@
   }
   function crash(what) {
     if (state !== "play" || bike.inv > 0) return;
-    lives--; bike.crashed = true;
+    lives--; bike.crashed = true; cadute++;
     sfx.crash();
     burst(bike.x, BIKE_Y, "#f4eedc", 14, 140);
     message = { text: what, t: 0 };
@@ -286,6 +289,7 @@
     const served = houses.filter((h) => h.sub && h.delivered && !h.damaged).length;
     const lost = houses.filter((h) => h.sub && (!h.delivered || h.damaged)).length;
     const perfect = lost === 0;
+    if (perfect && !cadute) impresa("perfetta");
     let bonus = served * 250 + (perfect ? 3000 : 0);
     // missed or damaged subscribers cancel; a perfect day wins one back
     subs = houses.map((h) => h.sub && h.delivered && !h.damaged);
@@ -443,7 +447,7 @@
       if (h) {
         const b = houseBase(h.i);
         if (!h.box && inR(boxRect(b), p.x, p.wy)) {
-          p.done = true; h.box = true;
+          p.done = true; h.box = true; p.centro = h.sub;
           if (h.sub && !h.delivered) { h.delivered = true; addScore(250, p.x, sy(p.wy) - 12, "#ffd34d"); popups.push({ x: p.x + 20, y: sy(p.wy) - 28, text: "CASSETTA!", color: "#ffd34d", t: 0 }); }
           else addScore(50, p.x, sy(p.wy) - 12);
           sfx.box(); burst(p.x, sy(p.wy), "#ffd34d", 8, 70);
@@ -467,9 +471,10 @@
       // it hits a dog or a skater in its path
       for (const o of obstacles) {
         if (p.done || (o.kind !== "dog" && o.kind !== "skater") || !o.active || o.hit) continue;
-        if (Math.abs(o.x - p.x) < 14 && Math.abs(o.wy - p.wy) < 14) { o.hit = true; p.done = true; addScore(100, o.x, sy(o.wy) - 14, "#b8e0a8"); sfx.thud(); }
+        if (Math.abs(o.x - p.x) < 14 && Math.abs(o.wy - p.wy) < 14) { o.hit = true; p.done = true; fermati[o.kind] = true; if (fermati.dog && fermati.skater) impresa("cane-skater"); addScore(100, o.x, sy(o.wy) - 14, "#b8e0a8"); sfx.thud(); }
       }
       if (p.x < 6 || p.t > 2.5) p.done = true;
+      if (p.done && !p.contato) { p.contato = true; cassette = p.centro ? cassette + 1 : 0; if (cassette === 4) impresa("cassette"); }
       if (p.done && p.landed) { p.rest = 3; }
     }
     // papers that landed stay on the lawn for a moment

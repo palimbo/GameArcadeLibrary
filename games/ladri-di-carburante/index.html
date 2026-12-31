@@ -200,6 +200,9 @@
   let score = 0, wave = 1, bestCache = 0, lost = 0;
   let P = null, raiders = [], cans = [], bullets = [], parts = [], popups = [], message = null;
   let firePressed = false, fireHeld = false, waveKills = 0;
+  // feats (shared/imprese.js), counted over one wave
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let hooked = false, missed = false, waveSize = 0;
   const keys = { left: false, right: false, up: false, down: false };
   const stick = { x: 0, y: 0 };
   const stars = Array.from({ length: 60 }, (_, i) => ({ x: (i * 137) % W, y: TOP + ((i * 71) % (H - TOP)), p: i }));
@@ -238,7 +241,7 @@
       const x = side === 0 ? -20 : side === 1 ? W + 20 : t * W, y = side === 2 ? TOP - 20 : side === 3 ? H + 20 : TOP + t * (H - TOP);
       raiders.push({ x, y, a: Math.atan2(CY - y, CX - x), tow: null, target: null, gun: i < guns, cd: rnd(1.5, 3), hp: i >= n - armored ? 2 : 1, col: COLORS[(wave - 1 + (i < guns ? 2 : 0)) % COLORS.length], delay: i * 0.45, wob: rnd(0, TAU), orbit: rnd(0, TAU) });
     }
-    waveKills = 0;
+    waveKills = 0; waveSize = n; hooked = missed = false;
     message = { text: `ONDATA ${wave}`, sub: `${n} predoni${guns ? ` · ${guns} armati` : ""}`, t: 0 };
     sfx.wave();
   }
@@ -376,7 +379,7 @@
     P.x = clamp(P.x + Math.cos(P.a) * P.v * dt, 10, W - 10); P.y = clamp(P.y + Math.sin(P.a) * P.v * dt, TOP + 10, H - 10);
     const mine = bullets.filter((b) => b.by === "P").length;
     if ((firePressed || (fireHeld && P.cd <= -0.15)) && mine < MAXB && P.cd <= 0) {
-      bullets.push({ x: P.x + Math.cos(P.a) * 12, y: P.y + Math.sin(P.a) * 12, vx: Math.cos(P.a) * BSPEED, vy: Math.sin(P.a) * BSPEED, life: BRANGE / BSPEED, by: "P" });
+      bullets.push({ x: P.x + Math.cos(P.a) * 12, y: P.y + Math.sin(P.a) * 12, vx: Math.cos(P.a) * BSPEED, vy: Math.sin(P.a) * BSPEED, life: BRANGE / BSPEED, by: "P", wave });
       P.cd = 0.26; sfx.shoot();
     }
     firePressed = false;
@@ -422,7 +425,7 @@
       // they zigzag on the way in, harder to hit
       const mv = r.a + (r.tow ? 0 : Math.sin(r.wob * 0.35) * weave);
       r.x += Math.cos(mv) * v * dt; r.y += Math.sin(mv) * v * dt;
-      if (!r.tow && r.target && dist(r, r.target) < 13) { r.tow = r.target; r.target.by = r; r.exit = null; sfx.hook(); }
+      if (!r.tow && r.target && dist(r, r.target) < 13) { r.tow = r.target; r.target.by = r; r.exit = null; hooked = true; sfx.hook(); }
       if (r.tow) {
         const c = r.tow; c.x = r.x - Math.cos(r.a) * 16; c.y = r.y - Math.sin(r.a) * 16;
         if (c.x < -12 || c.x > W + 12 || c.y < TOP - 12 || c.y > H + 12) {
@@ -438,6 +441,8 @@
   }
   function killRaider(r, scored = true) {
     r.gone = true;
+    // shot down with its nose already past the edge of the screen
+    if (r.tow && scored && (r.x < 0 || r.x > W || r.y < TOP || r.y > H)) impresa("pelo");
     if (r.tow) { const c = r.tow; c.by = null; c.x = clamp(c.x, 10, W - 10); c.y = clamp(c.y, TOP + 10, H - 10); sfx.drop(); }
     burst(r.x, r.y, r.col, 18, 130, 0.6); sfx.boom();
     if (scored) { const pts = 50 + 25 * (wave - 1); addScore(pts, r.x, r.y - 14, "#3affd0"); waveKills++; }
@@ -445,7 +450,7 @@
   function updateBullets(dt) {
     for (const b of bullets) {
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-      if (b.life <= 0 || b.x < -10 || b.x > W + 10 || b.y < TOP - 10 || b.y > H + 10) { b.gone = true; continue; }
+      if (b.life <= 0 || b.x < -10 || b.x > W + 10 || b.y < TOP - 10 || b.y > H + 10) { b.gone = true; if (b.wave === wave) missed = true; continue; }
       if (b.by === "P") {
         for (const r of raiders) if (!r.gone && r.delay <= 0 && Math.hypot(r.x - b.x, r.y - b.y) < RR + 2) {
           b.gone = true;
@@ -473,6 +478,8 @@
     if (!cans.length) { gameOver(); return; }
     if (state === "play" && !raiders.length) {
       // the wave is over
+      if (!hooked) impresa("intoccate");
+      if (!missed && waveKills === waveSize && !bullets.some((b) => b.by === "P")) impresa("colpi");
       if (lost === 0) { const b = 200 * wave; addScore(b); popups.push({ x: W / 2, y: 90, text: `ONDATA PULITA +${b.toLocaleString("it-IT")}`, color: "#3affd0", t: 0 }); }
       lost = 0; state = "wave"; stateT = 2.2;
       for (const c of cans) c.by = null;

@@ -4,7 +4,7 @@
 //   Livello 3 · le imprese: due o tre prodezze caratteristiche di ogni gioco, una per una
 // Un gioco segnala un'impresa con  window.dispatchEvent(new CustomEvent("sala:impresa", { detail: "id" }))
 // e shared/iniziali.js la salva (localStorage "sala-imprese"), fa comparire l'avviso e la elenca nei menu.
-// Le imprese si aggiungono a gruppi di giochi; quelli che non ne hanno ancora restano senza elenco.
+// Ogni gioco ha le sue: verifica.mjs avvisa se a uno mancano.
 (() => {
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
@@ -1869,6 +1869,791 @@
       { id: "coccodrilli", name: "Domatore", desc: "stendi 3 coccodrilli con il coltello nello stesso fiume" },
       { id: "salvata", name: "Salvataggio", desc: "salva l'esploratrice dai cannibali" },
       { id: "perfetto", name: "Giro perfetto", desc: "supera tutte e quattro le prove di un giro senza perdere vite" },
+    ],
+    "passo-best-": [   // il-passo-giusto
+      { id: "un-passo", name: "Un passo solo", desc: "arriva al fondo della ciotola tonda in un solo passo" },
+      { id: "al-primo", name: "Tre su tre", desc: "attraversa tre valli di fila, ognuna al primo tentativo" },
+      { id: "senza-spinta", name: "Senza spinta", desc: "attraversa la banana con il momentum a zero" },
+    ],
+    "allarmi-best-": [   // falsi-allarmi
+      { id: "posta-salva", name: "La posta è salva", desc: "supera lo scenario Spam con zero falsi allarmi" },
+      { id: "nessun-malato", name: "Nessuno resta indietro", desc: "supera lo scenario Diagnosi con zero persi: non ti deve sfuggire nemmeno un malato" },
+      { id: "mano-ferma", name: "Soglia da orafo", desc: "tre scenari di fila con la soglia ad almeno il 99% di vicinanza" },
+    ],
+    "proiezione-best-": [   // l-ombra-migliore
+      { id: "colpo-d-occhio", name: "Colpo d'occhio", desc: "supera tre nuvole di fila fissando ogni angolo entro cinque secondi" },
+      { id: "ombra-esatta", name: "Mezzogiorno in punto", desc: "due nuvole di fila con il 100% di vicinanza al massimo" },
+      { id: "a-occhio-nudo", name: "A occhio nudo", desc: "a Difficile, supera tutte e sei le nuvole senza perdere una vita" },
+    ],
+    "temperatura-best-": [   // la-temperatura-giusta
+      { id: "tre-su-tre", name: "Trenta su trenta", desc: "in una partita, dieci giuste su dieci in tutti e tre i prompt che chiedono la risposta giusta" },
+      { id: "al-caldo", name: "Scotta ma non sbaglia", desc: "fai stampare la riga giusta con la temperatura a 2.0: ti salva solo il top-p" },
+      { id: "buona-la-prima", name: "Buona la prima", desc: "supera tutti e sei i prompt, ciascuno alla prima estrazione" },
+    ],
+    "premio-best-": [   // il-premio-sbagliato
+      { id: "non-a-pezzo", name: "Niente paga a cottimo", desc: "riesci in «Tutto in ordine» lasciando a zero il valore dello sporco tolto" },
+      { id: "dispettoso", name: "Robot dispettoso", desc: "in una sola mandata fagli rompere il vaso, rovesciare lo sporco e usare il tappeto" },
+      { id: "due-lire", name: "Con due lire", desc: "riesci in «Meno è meglio» con al massimo 4 valori usati su 10" },
+    ],
+    "fermati-best-": [   // fermati-in-tempo
+      { id: "orologio", name: "Orologio svizzero", desc: "tre allenamenti di fila fermati «al momento giusto», cioè con almeno il 97% di bontà" },
+      { id: "epoca-esatta", name: "Spaccato all'epoca", desc: "ferma un allenamento proprio all'epoca del minimo" },
+      { id: "prima-che-poi", name: "Meglio prima che poi", desc: "in un livello ferma bene tutti e quattro gli allenamenti, sempre prima dell'epoca del minimo" },
+    ],
+    "aritmetica-best-": [   // aritmetica-delle-parole
+      { id: "mai-ingannato", name: "Non ci casco", desc: "evita due trappole di fila: il modello risponde con la parola più vicina, non con la più sensata" },
+      { id: "a-mente", name: "Conti a mente", desc: "cinque risposte giuste di fila, ognuna entro sei secondi dalla domanda" },
+      { id: "senza-frecce", name: "Senza frecce", desc: "a Difficile, finisci due livelli di fila senza errori" },
+    ],
+    "vicini-best-": [   // dimmi-con-chi-vai
+      { id: "ultima-domanda", name: "Un'ultima domanda", desc: "dalla seconda mappa in poi, superane una usando tutte le domande, fino all'ultima" },
+      { id: "poche-parole", name: "Di poche parole", desc: "supera due mappe di fila avanzando ogni volta almeno metà delle domande" },
+      { id: "tre-colori", name: "Oracolo a tre colori", desc: "supera una mappa a tre colori senza usare più domande dell'oracolo" },
+    ],
+    "baricentri-best-": [   // baricentri
+      { id: "un-giro", name: "Centro al primo giro", desc: "supera una nuvola da quattro o più gruppi con un solo giro dell'algoritmo" },
+      { id: "da-una-parte", name: "Tutti da una parte", desc: "supera una nuvola da quattro o più gruppi partendo con tutti i centri nella stessa metà dell'area" },
+      { id: "giro-largo", name: "Il giro largo", desc: "arriva proprio al minimo dopo almeno otto giri dell'algoritmo" },
+    ],
+    "anomalia-best-": [   // fuori-dal-coro
+      { id: "doppietta", name: "Doppietta", desc: "trova due anomalie dello stesso livello a meno di due secondi l'una dall'altra" },
+      { id: "sul-filo", name: "Sul filo", desc: "con un solo errore concesso rimasto, finisci due livelli di fila" },
+      { id: "dieci-su-dieci", name: "Fiuto infallibile", desc: "trova dieci anomalie di fila senza accusare nessun innocente" },
+    ],
+    "bit-best-": [   // bravo-bit
+      { id: "solo-no", name: "Solo a forza di no", desc: "insegna a Bit un numero di due mosse usando qualche «no» e nemmeno un biscotto" },
+      { id: "filotto", name: "Bis, tris e quater", desc: "fai riuscire un numero di almeno due mosse quattro volte di seguito, senza mosse in mezzo" },
+      { id: "a-dieta", name: "Cucciolo a dieta", desc: "insegna a Bit un numero di tre mosse con al massimo tre biscotti" },
+    ],
+    "avanti-best-": [   // guarda-avanti
+      { id: "blindata", name: "Mosse blindate", desc: "tre alberi di fila giocando una mossa che ormai non può essere battuta" },
+      { id: "meta-al-buio", name: "Metà al buio", desc: "gioca una mossa che ormai non può essere battuta con almeno metà dei finali ancora coperti" },
+      { id: "tre-sguardi", name: "Occhi da vendere", desc: "gioca una mossa che ormai non può essere battuta avanzando almeno tre sguardi" },
+    ],
+    "generazioni-best-": [   // generazioni
+      { id: "largo-ai-giovani", name: "Largo ai giovani", desc: "supera un livello in almeno quattro generazioni senza mai riusare un genitore" },
+      { id: "capostipite", name: "Capostipite", desc: "supera un livello in almeno quattro generazioni con la stessa bestiolina in tutti gli incroci" },
+      { id: "occhio-clinico", name: "Occhio clinico", desc: "dal terzo livello in poi, superane uno in tre generazioni al massimo" },
+    ],
+    "rumore-best-": [   // dal-rumore
+      { id: "passi-avanzati", name: "Sotto risparmio", desc: "supera un livello senza sbagliare un nome e con almeno otto passi avanzati" },
+      { id: "nel-rumore", name: "Occhio di lince", desc: "riconosci tre immagini di fila al primo nome, con tre passi al massimo per ciascuna" },
+      { id: "dieci-passi", name: "Dieci passi in tutto", desc: "riconosci le cinque immagini di un livello in dieci passi al massimo, senza sbagliare un nome" },
+    ],
+    "sicuro-best-": [   // quanto-sei-sicuro
+      { id: "so-di-non-sapere", name: "So di non sapere", desc: "supera la soglia con almeno tre «non lo so» e nessuna risposta sbagliata" },
+      { id: "tutta-la-scala", name: "Tutta la scala", desc: "supera la soglia senza sbagliare, usando almeno una volta tutte e cinque le sicurezze" },
+      { id: "certezza", name: "Certezza assoluta", desc: "rispondi giusto a tutte e otto le affermazioni di un livello, sempre al 99%" },
+    ],
+    "gettoni-best-": [   // coppie-e-gettoni
+      { id: "parola-intera", name: "Detto in un gettone", desc: "comprimi una frase in cui una parola di almeno cinque lettere diventa un gettone solo" },
+      { id: "tris-perfetto", name: "Zip, zip, zip", desc: "comprimi tre frasi di fila al meglio possibile" },
+      { id: "controcorrente", name: "Controcorrente", desc: "arriva al meglio possibile con almeno sei fusioni, senza partire dalla coppia più frequente" },
+    ],
+    "domanda-best-": [   // la-domanda-giusta
+      { id: "azzardo", name: "Me lo sentivo", desc: "tenta una figura quando ne restano almeno otto e indovina: è quella segreta" },
+      { id: "quattro-di-fila", name: "Poche ma buone", desc: "trova quattro figure segrete di fila, ognuna nel minimo possibile di domande" },
+      { id: "bit-pieni", name: "Un taglio perfetto", desc: "trova la figura segreta dimezzando esattamente, a ogni domanda, quelle rimaste" },
+    ],
+    "pesi-best-": [   // pesi-e-soglie
+      { id: "mano-leggera", name: "Mano leggera", desc: "supera tre lezioni di fila senza nemmeno un ritocco di troppo" },
+      { id: "rete-pulita", name: "Rete senza sprechi", desc: "supera una lezione con i due neuroni nascosti A e B senza nemmeno un ritocco di troppo" },
+      { id: "accensione", name: "E luce fu", desc: "in una rete con A e B, passa da metà righe giuste o meno a tutte con un solo ritocco" },
+    ],
+    "esplora-best-": [   // esplora-o-sfrutta
+      { id: "due-assaggi", name: "Due assaggi e via", desc: "raggiungi l'obiettivo provando tutte le leve, ma tutte tranne una al massimo due volte" },
+      { id: "senza-rimpianti", name: "Acqua passata", desc: "raggiungi l'obiettivo con rimpianto zero" },
+      { id: "mondo-nuovo", name: "Aggiornato in corsa", desc: "a Normale o Difficile, raggiungi l'obiettivo in un livello in cui il mondo cambia a metà" },
+    ],
+    "confine-best-": [   // confine-di-decisione
+      { id: "un-pallino", name: "Un pallino basta", desc: "supera la soglia con una retta piegata o un cerchio spostando uno solo dei pallini" },
+      { id: "oltre-gli-esempi", name: "Capito, non imparato", desc: "a Normale o Difficile, supera la soglia con almeno 15 punti in più sui dati nuovi che sugli esempi" },
+      { id: "sessanta", name: "Sessanta su sessanta", desc: "metti dalla parte giusta tutti e sessanta i punti nuovi di una prova" },
+    ],
+    "gradiente-best-": [   // discesa-del-gradiente
+      { id: "giro-delle-buche", name: "Giro panoramico", desc: "in uno stesso livello fermati in due minimi locali diversi, poi arriva al minimo globale" },
+      { id: "di-sponda", name: "Di sponda", desc: "arriva al minimo globale al primo colpo dopo un rimbalzo sul bordo della mappa" },
+      { id: "tre-su-tre", name: "Tre su tre", desc: "arriva al minimo globale al primo colpo in tre livelli di fila" },
+    ],
+    "coerenza-best-": [   // coerenza
+      { id: "un-simbolo-in-meno", name: "Uno di meno", desc: "con almeno 12 celle, arriva a tensione zero senza usare mai uno dei quattro simboli" },
+      { id: "tre-su-tre", name: "Prima pensa, poi genera", desc: "supera i primi tre livelli tutti al primo colpo, con una sola generazione ciascuno" },
+      { id: "parti-uguali", name: "In parti uguali", desc: "arriva a tensione zero usando A, B, C e D lo stesso numero di volte" },
+    ],
+    "parola-best-": [   // prossima-parola
+      { id: "ultimo-secondo", name: "Suspense", desc: "indovina due parole di fila, ognuna nell'ultimo secondo prima che scada il tempo" },
+      { id: "mente-lucida", name: "Mente lucida", desc: "supera due livelli di fila senza nemmeno un'allucinazione" },
+      { id: "a-colpo-sicuro", name: "Me l'hai tolta di bocca", desc: "indovina otto parole di fila, ognuna in meno di due secondi" },
+    ],
+    "caos-best-": [   // ordine-dal-caos
+      { id: "ultimo-scambio", name: "Giusti giusti", desc: "riordina un'immagine con l'ultimo scambio rimasto" },
+      { id: "doppiette", name: "Due piccioni", desc: "in una stessa immagine, per quattro volte manda a posto due tessere con un solo scambio" },
+      { id: "strada-piu-breve", name: "La strada più breve", desc: "riordina due immagini di fila con il numero minimo di scambi" },
+    ],
+    "torneo-best-": [   // torneo-del-drago
+      { id: "guardia-alta", name: "Guardia chiusa", desc: "para almeno cinque colpi in un incontro e poi vincilo" },
+      { id: "piedi-per-aria", name: "Mai coi piedi per terra", desc: "manda al tappeto un maestro colpendolo solo con il calcio volante" },
+      { id: "intoccabile", name: "Intoccabile", desc: "vinci due incontri di fila senza un graffio" },
+    ],
+    "trivella-best-": [   // trivella-matta
+      { id: "ultimo-respiro", name: "Ultimo respiro", desc: "prendi una capsula d'aria quando te ne resta meno del 10%" },
+      { id: "testa-dura", name: "Testa dura", desc: "arriva al traguardo rompendo almeno quattro blocchi marroni e senza perdere una vita" },
+      { id: "apnea", name: "In apnea", desc: "arriva al traguardo di un livello senza prendere capsule d'aria e senza perdere una vita" },
+    ],
+    "tamburi-best-": [   // tamburi-del-festival
+      { id: "due-mani", name: "A due mani", desc: "in un solo RULLO! batti otto colpi di fila alternando sempre DON e KA" },
+      { id: "rimonta", name: "La festa si riaccende", desc: "scendi sotto un quarto di energia e riportala al massimo nella stessa canzone" },
+      { id: "orologio", name: "Tamburo svizzero", desc: "finisci una canzone con la combo perfetta e senza nemmeno un QUASI" },
+    ],
+    "pistole-best-": [   // polvere-e-pistole
+      { id: "spegnimiccia", name: "Spegnimiccia", desc: "abbatti al volo tre candelotti di dinamite nella stessa città" },
+      { id: "di-sbieco", name: "Giustizia di sbieco", desc: "cattura un ricercato colpendolo solo con i tiri in diagonale" },
+      { id: "strada-chiusa", name: "Strada chiusa", desc: "cattura un ricercato senza perdere vite né farti sfuggire banditi a cavallo: abbattine almeno tre" },
+    ],
+    "tuono-best-": [   // operazione-tuono
+      { id: "cucu", name: "Porta in faccia", desc: "nasconditi in una porta giusto in tempo per farti passare davanti un colpo nemico" },
+      { id: "silenzio", name: "Con il silenziatore", desc: "arriva alla porta USCITA senza sparare nemmeno un colpo in tutta la missione" },
+      { id: "infallibile", name: "Agente infallibile", desc: "compi una missione con almeno dieci nemici abbattuti e senza mandare a vuoto nemmeno un colpo" },
+    ],
+    "arcobaleno-best-": [   // torre-arcobaleno
+      { id: "schiaccia", name: "Piovono arcobaleni", desc: "nella stessa torre schiaccia due mostri rompendo gli arcobaleni" },
+      { id: "grigia", name: "Giornata grigia", desc: "raggiungi il forziere in cima senza lanciare nemmeno un arcobaleno in tutta la torre" },
+      { id: "tris", name: "Colorati in colonna", desc: "schiaccia tre mostri rompendo un solo arcobaleno" },
+    ],
+    "capsule-best-": [   // capsule-galattiche
+      { id: "anticipo", name: "Neanche il tempo di virare", desc: "nella stessa missione abbatti tre squadriglie intere prima che uno solo dei caccia viri" },
+      { id: "ariete", name: "Testa d'ariete", desc: "sperona tre nemici con lo stesso scudo" },
+      { id: "di-serie", name: "Nave di serie", desc: "distruggi la corazzata senza aver mai usato POTERE né perso navi dall'inizio della partita" },
+    ],
+    "ciliegie-best-": [   // ciliegie-e-mele
+      { id: "ceste", name: "Due ceste piene", desc: "nello stesso frutteto raccogli due grappoli interi, ognuno con otto ciliegie di fila" },
+      { id: "frittella", name: "Doppia frittella", desc: "schiaccia due mostri con la stessa mela" },
+      { id: "newton", name: "Legge di gravità", desc: "elimina tutti i mostri di un frutteto usando solo le mele, senza colpirne nessuno con la palla" },
+    ],
+    "ping-best-": [   // ping-elettronico
+      { id: "punta", name: "Di punta", desc: "in una partita fai tre punti con la punta della racchetta, l'ottavo più esterno sopra o sotto" },
+      { id: "maratona", name: "Ping, pong, ping, pong…", desc: "vinci uno scambio da almeno venti colpi" },
+      { id: "cappotto", name: "Zero a sette", desc: "vinci una partita per 7 a 0, dalla terza macchina del torneo in poi" },
+    ],
+    "invasori-best-": [   // invasori-dallo-spazio
+      { id: "scontri", name: "Scontro frontale", desc: "in una sola ondata distruggi in volo cinque bombe aliene con i tuoi colpi" },
+      { id: "trecento", name: "Il disco d'oro", desc: "abbatti il disco volante quando vale 300 punti" },
+      { id: "risparmio", name: "Gettone ben speso", desc: "respingi un'ondata intera sparando al massimo 65 colpi" },
+    ],
+    "terra-best-": [   // terra-dei-mostri
+      { id: "lance", name: "Legna da ardere", desc: "nella stessa zona spezza al volo con la spada tre lance dei goblin" },
+      { id: "illeso", name: "Il guardiano fa cilecca", desc: "sconfiggi il guardiano di una zona senza perdere nemmeno mezzo cuore nello scontro" },
+      { id: "tasche", name: "Tasche cucite", desc: "sconfiggi il guardiano della terza zona senza aver mai comprato niente in bottega" },
+    ],
+    "fuoricampo-best-": [   // fuoricampo
+      { id: "ventaglio", name: "A ventaglio", desc: "nella stessa partita batti una valida a sinistra, una al centro e una a destra" },
+      { id: "spalle-al-muro", name: "Spalle al muro", desc: "batti un fuoricampo quando hai già due strike" },
+      { id: "basi-piene", name: "Tutti a casa!", desc: "batti un fuoricampo con le basi piene" },
+    ],
+    "ballo-best-": [   // pista-da-ballo
+      { id: "passo-doppio", name: "Passo doppio", desc: "nella stessa canzone prendi tre coppie di frecce con tutte e due PERFETTO" },
+      { id: "metronomo", name: "Metronomo umano", desc: "infila quindici PERFETTO di fila nella stessa canzone" },
+      { id: "piedi-leggeri", name: "Neanche un passo in più", desc: "finisci una canzone con la combo perfetta e senza mai premere una freccia a vuoto" },
+    ],
+    "pesca-best-": [   // gara-di-pesca
+      { id: "banco-del-pesce", name: "Banco del pesce", desc: "nella stessa gara pesca almeno un pesce di ognuna delle sei specie, dalla sardina al tonno" },
+      { id: "grossi", name: "Pochi ma buoni", desc: "vinci una gara tirando su al massimo sette pesci" },
+      { id: "lenza-sicura", name: "Lenza sicura", desc: "dalla terza gara in poi, vincine una senza perdere nemmeno un pesce per lo squalo o le meduse" },
+    ],
+    "volley-best-": [   // pallavolo-da-spiaggia
+      { id: "uno-due-tre", name: "Uno, due, tre… SCHIACCIA!", desc: "fai punto con una schiacciata al terzo tocco" },
+      { id: "piedi-a-terra", name: "Piedi nella sabbia", desc: "vinci una partita senza saltare mai durante gli scambi" },
+      { id: "salvataggio", name: "Salvataggio in tuffo", desc: "tieni su una schiacciata dell'avversario e fai punto in quello stesso scambio" },
+    ],
+    "coppa-best-": [   // coppa-delle-nevi
+      { id: "permesso", name: "Con permesso", desc: "nella discesa libera scavalca un altro sciatore con SALTA, non grazie a gobbe o trampolini" },
+      { id: "ricamo", name: "Ricamo sulla neve", desc: "finisci uno slalom gigante senza mancare una porta e senza urtare un paletto" },
+      { id: "manuale", name: "Salto da manuale", desc: "nello stesso salto dal trampolino fai uno STACCO PERFETTO e atterra in telemark" },
+    ],
+    "neve-best-": [   // palle-di-neve
+      { id: "zucca", name: "Zucca a bocca asciutta", desc: "libera un piano quando la zucca è già arrivata a darti la caccia" },
+      { id: "strike", name: "Strike di neve", desc: "travolgi tre mostri con un solo calcio a una palla di neve" },
+      { id: "fiocchi", name: "Neve ben spesa", desc: "libera un piano senza che nemmeno un fiocco di neve vada a vuoto" },
+    ],
+    "acrobati-best-": [   // acrobati-in-altalena
+      { id: "punta", name: "In punta di asse", desc: "atterra per quattro volte di fila sulla punta dell'altalena, nell'ultimo quarto dell'asse" },
+      { id: "cielo", name: "Si comincia dal cielo", desc: "completa la fila blu prima di averne completata una gialla o una rossa nella partita" },
+      { id: "grappolo", name: "Grappolo di palloncini", desc: "scoppia sei palloncini in un solo volo" },
+    ],
+    "vetta-best-": [   // vetta-ghiacciata
+      { id: "botola", name: "La botola", desc: "fai cadere una foca rompendo con la testa il ghiaccio sotto di lei" },
+      { id: "volo", name: "Caccia al volo", desc: "abbatti un uccello con la mazza mentre sei in aria" },
+      { id: "pace", name: "Mazza nello zaino", desc: "arriva in vetta a una montagna senza mai usare la mazza e senza perdere vite" },
+    ],
+    "biplano-best-": [   // biplano-ribelle
+      { id: "volta", name: "Attraverso il piombo", desc: "nella stessa missione attraversa tre colpi nemici con la gran volta, senza perdere vite" },
+      { id: "quota", name: "Occhio di falco", desc: "distruggi l'obiettivo sganciando la bomba dalla metà alta del cielo" },
+      { id: "tappeto", name: "Lavoro completo", desc: "in una sola missione abbatti tutta la contraerea e distruggi l'obiettivo" },
+    ],
+    "stanze-best-": [   // stanze-del-tesoro
+      { id: "disarmato", name: "In punta di piedi", desc: "prendi il tesoro di una stanza ed esci dalla porta senza tirare nemmeno una freccia" },
+      { id: "tesoro-prima", name: "Prima il dovere", desc: "prendi il tesoro prima di abbattere un solo mostro, poi ripulisci tutta la stanza" },
+      { id: "frecce", name: "Una freccia, un mostro", desc: "ripulisci una stanza senza sprecare nemmeno una freccia" },
+    ],
+    "monociclo-best-": [   // monociclo-matto
+      { id: "ripreso", name: "Di piede e di testa", desc: "rilancia un palloncino con un calcio e poi prendilo sulla testa o in cima alla pila" },
+      { id: "doppietta", name: "Due piccioni, un calcio", desc: "rilancia due palloncini con lo stesso calcio" },
+      { id: "fachiro", name: "Fachiro in pensione", desc: "dal secondo numero in poi, chiudi un numero con la pila piena e nessun palloncino bucato" },
+    ],
+    "ladri-best-": [   // ladri-di-carburante
+      { id: "intoccate", name: "Giù le mani", desc: "chiudi un'ondata senza che i predoni riescano ad agganciare una sola tanica" },
+      { id: "pelo", name: "Dogana di frontiera", desc: "abbatti un predone che traina una tanica quando è già oltre il bordo dello schermo" },
+      { id: "colpi", name: "Colpi razionati", desc: "abbatti a cannonate tutti i predoni di un'ondata senza sprecare un colpo" },
+    ],
+    "panico-best-": [   // panico-spaziale
+      { id: "schiacciato", name: "Attenti sotto!", desc: "schiaccia un alieno facendogliene cadere addosso un altro dal piano di sopra" },
+      { id: "respiro", name: "Ultimo respiro", desc: "libera la stazione quando restano meno di dieci secondi d'ossigeno" },
+      { id: "ascensore", name: "Tre piani in un colpo", desc: "scava tre buche una sopra l'altra e fai precipitare un alieno di tre piani con un solo colpo" },
+    ],
+    "gelato-best-": [   // corsa-al-gelato
+      { id: "al-volo", name: "Scontro di portate", desc: "colpisci al volo con un tuo lancio il cibo tirato da un cuoco" },
+      { id: "menu", name: "Menu completo", desc: "nella stessa piazza centra i cuochi con pomodoro, torta, anguria e piselli" },
+      { id: "anguria", name: "Bocce all'anguria", desc: "centra due cuochi con la stessa anguria" },
+    ],
+    "bolla-best-": [   // bolla-pulita
+      { id: "tuffo", name: "Tuffo di testa", desc: "infilati nello scarico aperto proprio mentre stai facendo uno scatto" },
+      { id: "strike", name: "Due in una schiumata", desc: "schiaccia due nemici durante lo stesso scatto" },
+      { id: "cheta", name: "Acqua cheta", desc: "dal terzo lavandino in poi, ripuliscine uno e scendi nello scarico senza scoppiare né scattare" },
+    ],
+    "cuori-best-": [   // cuori-dal-cielo
+      { id: "bottiglia", name: "Vuoto a rendere", desc: "respingi con un pugno una bottiglia della strega" },
+      { id: "attico", name: "Cuori d'attico", desc: "prendi quattro cuori di fila stando sul pontile più alto" },
+      { id: "asciutti", name: "Cuori all'asciutto", desc: "finisci un livello senza che nemmeno un cuore cada in acqua" },
+    ],
+    "mago-best-": [   // sotterranei-del-mago
+      { id: "radar", name: "Mira col radar", desc: "abbatti un mostro invisibile da lontano, quando solo il radar dice dov'è" },
+      { id: "worluk", name: "Uscita sbarrata", desc: "abbatti il mostro in fuga, l'ultimo del sotterraneo, prima che raggiunga una porta" },
+      { id: "mago", name: "Fine dell'incantesimo", desc: "dal terzo sotterraneo in poi, colpisci il Mago prima che sparisca" },
+    ],
+    "isola-best-": [   // isola-della-frutta
+      { id: "ape", name: "Ronzio interrotto", desc: "abbatti un'ape con un'ascia lanciata mentre sei a mezz'aria" },
+      { id: "digiuno", name: "A stomaco vuoto", desc: "tocca la seconda bandierina di un'isola senza aver mangiato frutta né perso vite" },
+      { id: "ruote", name: "Su quattro ruote", desc: "finisci un'isola sullo skateboard preso prima della seconda bandierina, senza mai perderlo" },
+    ],
+    "orizzonte-best-": [   // orizzonte-di-fuoco
+      { id: "ritirata", name: "Ritirata strategica", desc: "abbatti un falco che si tuffa su di te mentre stai tornando indietro" },
+      { id: "sminato", name: "Terreno bonificato", desc: "ripulisci un'ondata dopo aver distrutto anche tutte le mine" },
+      { id: "torre", name: "Crollo al rallentatore", desc: "durante il tempo lento abbatti una torre corazzata con il moltiplicatore a ×16" },
+    ],
+    "tomba-best-": [   // tomba-del-faraone
+      { id: "lampo", name: "Sorridete, prego", desc: "elimina almeno tre creature con un solo lampo" },
+      { id: "razzia", name: "Svuotatombe", desc: "esci da una tomba dopo aver raccolto tutti i suoi tesori" },
+      { id: "pace", name: "Riposino in pace", desc: "esci da una tomba senza sparare, senza usare il lampo e senza perdere vite" },
+    ],
+    "maligna-best-": [   // stella-maligna
+      { id: "refurtiva", name: "Consegna deviata", desc: "in una zona raccogli tre cristalli persi dagli operai che abbatti mentre li trasportano" },
+      { id: "tutte-a-segno", name: "Neanche una sprecata", desc: "distruggi la Stella senza perdere bombe in quella zona: né intercettate né a vuoto" },
+      { id: "risveglio", name: "Torna a dormire", desc: "distruggi la Stella entro 10 secondi dal suo risveglio" },
+    ],
+    "mirino-best-": [   // mirino-stellare
+      { id: "precisione", name: "Bombe di precisione", desc: "manda a segno dieci bombe di fila" },
+      { id: "carro", name: "Dove credi di andare?", desc: "distruggi un carro, uno di quelli che scappano dal mirino" },
+      { id: "smontata", name: "Smontata pezzo per pezzo", desc: "distruggi i quattro cannoni della nave madre e poi il nucleo, senza sganciare bombe a vuoto" },
+    ],
+    "cristallo-best-": [   // castelli-di-cristallo
+      { id: "bocca-piena", name: "Con la bocca piena", desc: "in un castello elimina tre mangiagemme mentre masticano, senza cappello e senza perdere vite" },
+      { id: "cappello", name: "Tanto di cappello", desc: "elimina tre nemici con un solo cappello magico" },
+      { id: "a-terra", name: "Zampe a terra", desc: "libera un castello senza mai saltare e senza perdere vite" },
+    ],
+    "pennello-best-": [   // pennello-svelto
+      { id: "angoli", name: "Smussare gli angoli", desc: "riempi i riquadri dei quattro angoli prima di riempirne qualsiasi altro" },
+      { id: "blu", name: "Bianchi, rossi e blu", desc: "acchiappa tre guardiani blu dopo aver riempito i quattro angoli, prima che smettano di scappare" },
+      { id: "a-terra", name: "Piedi per terra", desc: "dal terzo livello in poi dipingi una griglia intera senza saltare e senza perdere vite" },
+    ],
+    "gelatine-best-": [   // sfida-delle-gelatine
+      { id: "sette", name: "Porzione abbondante", desc: "fai scoppiare un gruppo di almeno sette gelatine dello stesso colore" },
+      { id: "catena", name: "Effetto domino", desc: "fai una catena di almeno quattro scoppi" },
+      { id: "pulito", name: "Ciotola pulita", desc: "con uno scoppio svuota del tutto il tuo campo" },
+    ],
+    "rocce-best-": [   // rocce-e-diamanti
+      { id: "farfalla", name: "Effetto farfalla", desc: "fai cadere un masso su una farfalla e trasformala in diamanti" },
+      { id: "presa", name: "Mani lunghe", desc: "apri l'uscita di una caverna afferrando ogni diamante senza spostarti nella sua casella" },
+      { id: "fretta", name: "Toccata e fuga", desc: "supera una caverna con almeno tre quarti del tempo ancora a disposizione" },
+    ],
+    "stecca-best-": [   // colpo-di-stecca
+      { id: "doppietta", name: "Due al prezzo di una", desc: "spaccata esclusa, manda in buca due bilie con un solo colpo senza imbucare la bianca" },
+      { id: "sponda", name: "Giro panoramico", desc: "imbuca una bilia con un colpo in cui la bianca tocca prima una sponda, senza imbucare la bianca" },
+      { id: "in-ordine", name: "Contare fino a cinque", desc: "in cinque colpi di fila manda in buca la bilia col numero più basso, senza imbucare la bianca" },
+    ],
+    "fenice-best-": [   // fenice-spaziale
+      { id: "scudo", name: "Porta blindata", desc: "in una sola ondata fai schiantare tre uccellini contro lo scudo, senza perdere navi" },
+      { id: "tuffo", name: "Tiro al volo", desc: "abbatti tre fenici in picchiata nella stessa ondata" },
+      { id: "chirurgo", name: "Operazione chirurgica", desc: "colpisci il pilota dell'astronave madre staccando al massimo otto pezzi fra scafo e nastro" },
+    ],
+    "zoo-best-": [   // guardiano-dello-zoo
+      { id: "cavallina", name: "Salto della cavallina", desc: "scavalca due animali in fuga con un solo salto" },
+      { id: "retata", name: "Retata allo zoo", desc: "acchiappa tre animali con un solo retino" },
+      { id: "tutti-dentro", name: "Appello perfetto", desc: "dal terzo round (a Difficile dal primo) arriva a fine turno senza far scappare nessun animale" },
+    ],
+    "raggio-best-": [   // raggio-traente
+      { id: "traino", name: "Rimorchio armato", desc: "abbatti un cannone mentre hai la sfera agganciata" },
+      { id: "in-pace", name: "Ladro gentiluomo", desc: "porta fuori la sfera di un pianeta senza sparare nemmeno un colpo e senza perdere navi" },
+      { id: "doppio-colpo", name: "Prendi i soldi e scappa", desc: "distruggi il reattore e porta fuori anche la sfera prima che il pianeta esploda" },
+    ],
+    "rampa-best-": [   // rampa-dei-colori
+      { id: "domino", name: "Effetto domino", desc: "fai cadere le tessere di un cassone con una fila da tre in modo che cadendo ne formino un'altra" },
+      { id: "doppio", name: "Due piccioni", desc: "chiudi due file da tre insieme lanciando una sola tessera" },
+      { id: "tabula-rasa", name: "Tabula rasa", desc: "completa un'ondata con i cassoni vuoti e senza perdere nemmeno una tessera" },
+    ],
+    "raid-best-": [   // raid-sul-fiume
+      { id: "solo-il-ponte", name: "Non ce l'ho con voi", desc: "abbatti un ponte senza aver colpito altro nel tratto: né nemici né depositi" },
+      { id: "tavoletta", name: "A tavoletta", desc: "vola da un ponte abbattuto al successivo sempre a tutta velocità" },
+      { id: "piazza-pulita", name: "Piazza pulita", desc: "da un ponte all'altro, abbatti tutte le navi e tutti gli elicotteri del tratto" },
+    ],
+    "colpo-best-": [   // colpo-da-sotto
+      { id: "mancia", name: "Mancia al volo", desc: "prendi una moneta colpendo da sotto la piattaforma su cui rotola" },
+      { id: "due-in-uno", name: "Due con un colpo", desc: "ribalta due nemici insieme colpendo da sotto una piattaforma, senza usare il POW" },
+      { id: "pavimento", name: "Pavimento pulito", desc: "supera una fase senza che nessun nemico arrivi al pavimento in fondo" },
+    ],
+    "talpa-best-": [   // martella-la-talpa
+      { id: "mai-a-vuoto", name: "Mai a vuoto", desc: "supera un livello senza dare nemmeno una martellata a vuoto" },
+      { id: "raffica", name: "Tre in un secondo", desc: "colpisci tre talpe nello spazio di un secondo" },
+      { id: "vena-d-oro", name: "Vena d'oro", desc: "colpisci tre talpe d'oro di fila nella stessa partita, senza farne scappare nessuna" },
+    ],
+    "salta-best-": [   // salta-e-sperona
+      { id: "camion", name: "Peso massimo", desc: "spingi un camion fuori strada a forza di speronate" },
+      { id: "ponte", name: "Atterraggio morbido", desc: "scavalca un ponte crollato e atterra schiacciando un'auto o un camion" },
+      { id: "tris", name: "Tris di lamiere", desc: "nella stessa tappa schiaccia un'auto blu, una rossa e un camion" },
+    ],
+    "canestro-best-": [   // canestro-pazzo
+      { id: "tabellone", name: "Di sponda", desc: "segna un tiro da 3 punti di rimbalzo sul tabellone, senza toccare il ferro" },
+      { id: "tre-ciuf", name: "Ciuf, ciuf, ciuf", desc: "nello stesso round fai tre canestri di fila senza toccare né ferro né tabellone" },
+      { id: "infallibile", name: "Infallibile", desc: "supera un round senza sbagliare nemmeno un tiro" },
+    ],
+    "acchiappa-best-": [   // acchiappabombe
+      { id: "piano-alto", name: "Al piano alto", desc: "supera un'ondata da almeno 20 bombe prendendole tutte con il secchio più alto" },
+      { id: "in-extremis", name: "In extremis", desc: "quando hai tre secchi, salva tre bombe di fila con quello più basso" },
+      { id: "un-secchio", name: "Un secchio basta", desc: "supera un'ondata da almeno 30 bombe con un secchio solo" },
+    ],
+    "cittadella-best-": [   // cittadella-stellare
+      { id: "campo-minato", name: "Campo minato", desc: "distruggi il nucleo con tre mine in giro e senza aver perso astronavi in quella cittadella" },
+      { id: "giro-largo", name: "Il giro largo", desc: "distruggi due nuclei di fila, ognuno con un colpo passato da un bordo all'altro dello schermo" },
+      { id: "chirurgo", name: "Mano da chirurgo", desc: "distruggi il nucleo facendo saltare al massimo dieci pezzi degli anelli" },
+    ],
+    "idraulico-best-": [   // idraulico-lampo
+      { id: "incrocio", name: "Precedenza a destra", desc: "fai passare l'acqua in tutte e due le direzioni dello stesso incrocio" },
+      { id: "tutto-pronto", name: "Tutto pronto", desc: "supera un livello dopo aver premuto ACCELERA prima che l'acqua uscisse dal rubinetto" },
+      { id: "fino-all-ultimo", name: "Neanche uno asciutto", desc: "supera un livello senza lasciare nemmeno un tubo asciutto" },
+    ],
+    "pillole-best-": [   // pillole-pazze
+      { id: "due-colori", name: "Doppio effetto", desc: "con una sola pillola elimina due virus di colore diverso" },
+      { id: "tre-virus", name: "Terapia d'urto", desc: "elimina tre virus con una sola pillola" },
+      { id: "dose-minima", name: "Dose minima", desc: "pulisci una bottiglia usando al massimo 16 pillole" },
+    ],
+    "tiro-best-": [   // tiro-a-segno
+      { id: "sei-bottiglie", name: "Mensola vuota", desc: "abbatti tutte e sei le bottiglie prima che una torni al suo posto" },
+      { id: "tre-centri", name: "Occhio di bue", desc: "nello stesso round fai tre centri di fila da 200 punti sui bersagli che spuntano dal bancone" },
+      { id: "infallibile", name: "Mano ferma", desc: "supera un round col punteggio minimo senza un colpo a vuoto e senza colpire il gufo" },
+    ],
+    "carri-best-": [   // carri-di-latta
+      { id: "contraerea", name: "Colpo su colpo", desc: "nello stesso stage ferma cinque colpi nemici sparandoci contro" },
+      { id: "mani-nude", name: "Senza regali", desc: "completa uno stage senza raccogliere bonus e senza perdere nemmeno un carro" },
+      { id: "muretto", name: "Muretto intatto", desc: "completa uno stage senza che il muretto della base perda nemmeno un mattone" },
+    ],
+    "setmatch-best-": [   // set-e-match
+      { id: "al-volo", name: "Al volo", desc: "colpisci la palla prima che rimbalzi e fai punto senza che l'avversario la riprenda" },
+      { id: "a-zero", name: "Servizio strappato", desc: "vinci a zero un gioco in cui serve l'avversario" },
+      { id: "rimonta", name: "Mai dire quaranta", desc: "vinci un gioco dopo essere stato sotto 0-40" },
+    ],
+    "minigolf-best-": [   // minigolf-pazzo
+      { id: "sponda", name: "Geometria da bar", desc: "manda la pallina in buca con un tiro che rimbalza almeno due volte" },
+      { id: "in-uno", name: "Un colpo e via", desc: "fai buca in uno in una buca qualsiasi, tranne «Dritta al buco»" },
+      { id: "giro-pulito", name: "Carta immacolata", desc: "completa un giro di nove buche senza superare il par in nessuna" },
+    ],
+    "fortezza-best-": [   // fortezza-spaziale
+      { id: "riserva", name: "All'ultima goccia", desc: "colpisci un serbatoio quando ti resta meno del 15% di carburante" },
+      { id: "stormo", name: "Cielo ripulito", desc: "nello spazio aperto, abbatti tutti i caccia di uno stesso gruppo, senza lasciarne passare uno" },
+      { id: "robot", name: "Rottame di guardia", desc: "abbatti il robot guardiano senza aver perso navi dall'inizio del giro" },
+    ],
+    "formichine-best-": [   // formichine
+      { id: "di-corsa", name: "Passo di corsa", desc: "supera un livello tenendo la velocità ×3 dal primo all'ultimo secondo" },
+      { id: "ponte", name: "Genio pontieri", desc: "supera «Il ponte» senza usare né STOP né BOMBA e senza far esplodere tutte" },
+      { id: "finale", name: "Nessuna resta indietro", desc: "porta a casa tutte e 12 le formichine nel «Gran finale»" },
+    ],
+    "spirale-best-": [   // spirale-galattica
+      { id: "satelliti", name: "Silenzio radio", desc: "abbatti tutti e tre i satelliti, cominciando da quello centrale che lampeggia" },
+      { id: "accoglienza", name: "Comitato d'accoglienza", desc: "nello stesso warp, abbatti due stormi interi prima che si mettano in formazione" },
+      { id: "quaranta", name: "Quaranta su quaranta", desc: "abbatti tutti i 40 nemici di una fase bonus" },
+    ],
+    "coccinella-best-": [   // coccinella
+      { id: "dolce", name: "Il dolce alla fine", desc: "pulisci un giardino mangiando per ultimo un cuore" },
+      { id: "cuori-blu", name: "Cuore di ghiaccio", desc: "mangia tutti e tre i cuori di un giardino mentre sono blu e porta il moltiplicatore a ×5" },
+      { id: "surgelati", name: "Reparto surgelati", desc: "con gli insetti congelati dall'ortaggio, mangia almeno 12 fiori, cuori o lettere" },
+    ],
+    "calcetto-best-": [   // calcetto-arcade
+      { id: "contropiede", name: "Pulita e letale", desc: "segna entro sei secondi da una scivolata con cui hai tolto palla a un avversario" },
+      { id: "manovra", name: "Tiki tacco", desc: "segna dopo almeno tre passaggi riusciti senza che gli avversari prendano la palla" },
+      { id: "guanti", name: "Guanti bianchi", desc: "vinci una partita senza subire gol e senza fare nemmeno una scivolata" },
+    ],
+    "volo-best-": [   // volo-fantastico
+      { id: "pattuglia", name: "Pattuglia sciolta", desc: "abbatti tutti i caccia di una formazione, senza lasciarne scappare uno" },
+      { id: "a-piedi", name: "Con i piedi per terra", desc: "abbatti due robot di fila colpendoli solo mentre corri a terra, senza perdere vite" },
+      { id: "pacifista", name: "Solo per il drago", desc: "sconfiggi il drago senza perdere vite nello stage e senza sparare prima del suo arrivo" },
+    ],
+    "rampe-best-": [   // rampe-e-fango
+      { id: "tronchi", name: "Su una ruota sola", desc: "in una gara, passa sopra due tronchi impennando, senza rallentare fin quasi a fermarti" },
+      { id: "tamponati", name: "Distanza di sicurezza", desc: "in una gara, manda a terra due rivali facendoti venire addosso da dietro" },
+      { id: "pulita", name: "Tuta immacolata", desc: "taglia il traguardo senza cadere e senza mai atterrare su una ruota sola" },
+    ],
+    "sergente-best-": [   // sergente-di-ferro
+      { id: "tris", name: "Tre in un botto", desc: "elimina almeno tre soldati con una sola granata" },
+      { id: "scorta", name: "Non si sa mai", desc: "conquista un forte con la scorta di granate al massimo: nove" },
+      { id: "illeso", name: "Nemmeno un graffio", desc: "conquista un forte senza perdere vite dall'inizio della zona" },
+    ],
+    "basi-best-": [   // basi-stellari
+      { id: "mina", name: "Esca esplosiva", desc: "fai saltare una mina che si porta dietro almeno un caccia, senza rimetterci l'astronave" },
+      { id: "nucleo", name: "Dritto al cuore", desc: "centra il nucleo di una base che ha ancora tutti e sei i cannoni" },
+      { id: "verde", name: "Prima che se ne accorgano", desc: "libera un settore in condizione verde, senza perdere astronavi" },
+    ],
+    "fiume-best-": [   // giu-per-il-fiume
+      { id: "amo", name: "Pescatore pescato", desc: "con una lattina, fai cadere in acqua un pescatore mentre ha l'amo lanciato" },
+      { id: "fauci", name: "Bocca chiusa", desc: "metti fuori gioco un alligatore proprio mentre spalanca le fauci" },
+      { id: "porte", name: "Slalom perfetto", desc: "arriva in fondo a un fiume dopo aver passato tutte le sue porte" },
+    ],
+    "cavaliere-best-": [   // cavaliere-in-mutande
+      { id: "parati", name: "Contraerea medievale", desc: "in un livello, abbatti in volo cinque fra occhi e massi con lance o pugnali" },
+      { id: "mutande", name: "A cuori scoperti", desc: "sconfiggi il ciclope mentre sei in mutande" },
+      { id: "lucido", name: "Lucido come nuovo", desc: "supera un livello senza mai perdere l'armatura" },
+    ],
+    "castelli-best-": [   // castelli-e-cannoni
+      { id: "pelo", name: "Malta a presa rapida", desc: "senza castelli chiusi, chiudine uno negli ultimi cinque secondi della riparazione" },
+      { id: "mira", name: "Ogni palla una nave", desc: "in una battaglia affonda tutta la flotta, di almeno tre navi, senza mancare un colpo" },
+      { id: "quattro", name: "Signore della costa", desc: "finisci una riparazione con tutti e quattro i castelli chiusi dalle mura" },
+    ],
+    "banca-best-": [   // banca-del-west
+      { id: "quattro-cappelli", name: "Giù il cappello!", desc: "fai saltare tutti i cappelli a un ragazzino che ne porta quattro" },
+      { id: "nemmeno-un-buco", name: "Nemmeno un buco nel legno", desc: "chiudi una giornata senza sparare un colpo a vuoto e senza perdere una vita" },
+      { id: "tre-lampi", name: "Mano di fulmine", desc: "ferma tre banditi di fila con un colpo «FULMINEO!», senza perdere una vita fra l'uno e l'altro" },
+    ],
+    "colonne-best-": [   // colonne-di-gemme
+      { id: "due-in-un-colpo", name: "Due colori, un botto", desc: "completa con la stessa colonna, appena atterra, file di gemme di due tipi diversi" },
+      { id: "cinque-in-fila", name: "Collana da cinque", desc: "metti cinque gemme uguali in un'unica fila, in orizzontale, in verticale o in diagonale" },
+      { id: "catena-doro", name: "Catena d'oro", desc: "fai una CATENA ×4 con una sola colonna" },
+    ],
+    "bowling-best-": [   // bowling-strike
+      { id: "tutto-effetto", name: "Curva da maestro", desc: "fai strike lanciando con l'effetto al massimo, a sinistra o a destra" },
+      { id: "ricucito", name: "Split ricucito", desc: "dopo uno SPLIT!, abbatti col tiro seguente tutti i birilli rimasti" },
+      { id: "tutto-chiuso", name: "Senza buchi", desc: "chiudi tutti e dieci i frame di una partita con uno strike o uno spare" },
+    ],
+    "zona-best-": [   // zona-di-battaglia
+      { id: "disco-rotto", name: "Disco rotto", desc: "abbatti un disco volante prima che se ne vada" },
+      { id: "a-un-soffio", name: "A un soffio dal naso", desc: "distruggi un missile quando è a meno di 12 metri dal tuo carro" },
+      { id: "artigliere", name: "Un colpo, un centro", desc: "supera un'ondata senza che un solo tuo colpo vada a vuoto" },
+    ],
+    "elisoccorso-best-": [   // elisoccorso
+      { id: "passeggeri-a-bordo", name: "Tenetevi forte!", desc: "abbatti un caccia con almeno otto prigionieri a bordo" },
+      { id: "posti-esauriti", name: "Posti esauriti", desc: "riempi l'elicottero con 16 prigionieri e portali tutti alla base in un solo viaggio" },
+      { id: "nessuno-indietro", name: "Nessuno resta indietro", desc: "compi una missione senza perdere nemmeno un prigioniero" },
+    ],
+    "biglia-best-": [   // biglia-pazza
+      { id: "due-in-buca", name: "Due in buca", desc: "nello stesso percorso, fai cadere nel vuoto due biglie nere" },
+      { id: "sangue-freddo", name: "Sangue freddo", desc: "supera Il Ghiacciaio senza cadere e senza farti sciogliere da un verme acido" },
+      { id: "a-tutta-biglia", name: "A tutta biglia", desc: "supera la Pista di Prova in meno di 16 secondi" },
+    ],
+    "canguro-best-": [   // mamma-canguro
+      { id: "macedonia", name: "Macedonia", desc: "salva il piccolo dopo aver preso tutta la frutta del livello" },
+      { id: "mela-dal-cielo", name: "Gancio al volo", desc: "colpisci con un pugno una mela lasciata cadere dallo scimmione" },
+      { id: "mani-in-tasca", name: "Mani in tasca", desc: "dal terzo livello in poi, salva il piccolo senza tirare un pugno né perdere una vita" },
+    ],
+    "periscopio-best-": [   // periscopio
+      { id: "tre-distanze", name: "Vicino, a metà, laggiù", desc: "affonda di fila una nave vicina, una a metà strada e una all'orizzonte, in quest'ordine" },
+      { id: "due-lampi", name: "Lepri di mare", desc: "affonda due motosiluranti senza un siluro a vuoto né una nave ospedale fra l'una e l'altra" },
+      { id: "dieci-in-fondo", name: "Mare calmo", desc: "affonda dieci navi di fila senza un siluro a vuoto e senza colpire navi ospedale" },
+    ],
+    "quattrore-best-": [   // quattro-re
+      { id: "presa-e-lancio", name: "Restituita al mittente", desc: "abbatti un re con una palla di fuoco che hai bloccato sullo scudo e lanciato" },
+      { id: "tre-corone", name: "Tre corone", desc: "vinci un round abbattendo tutti e tre i re con palle respinte o lanciate da te" },
+      { id: "mura-di-ferro", name: "Mura di ferro", desc: "vinci un round senza perdere nemmeno un mattone delle tue mura" },
+    ],
+    "circuito-best-": [   // circuito-mini
+      { id: "chiavi-in-mano", name: "Chiavi in mano", desc: "vinci una gara dopo aver raccolto tutte e tre le chiavi inglesi in pista" },
+      { id: "solo-asfalto", name: "Solo asfalto", desc: "vinci una gara senza mai finire sull'erba" },
+      { id: "dalla-coda", name: "Dalla coda alla vetta", desc: "vinci una gara dopo aver chiuso il primo giro in ultima posizione" },
+    ],
+    "giungla-best-": [   // esploratore-giungla
+      { id: "teste-dure", name: "Teste dure", desc: "attraversa una pozza saltando sulle teste dei coccodrilli, senza usare la liana" },
+      { id: "passo-leggero", name: "Passo leggero", desc: "trova cinque tesori di fila senza urtare un tronco e senza perdere una vita" },
+      { id: "giro-della-giungla", name: "Il giro del mondo", desc: "fai il giro completo delle 40 schermate della giungla senza perdere una vita" },
+    ],
+    "cripta-best-": [   // cripta-degli-eroi
+      { id: "niente-ossa", name: "Fabbrica chiusa", desc: "distruggi tutti i generatori di ossa di un livello e poi raggiungi l'uscita" },
+      { id: "gran-pulizia", name: "Gran pulizia", desc: "fai sparire almeno dodici mostri con una sola pozione" },
+      { id: "neanche-un-graffio", name: "Neanche un graffio", desc: "supera un livello, dal terzo in poi, senza farti colpire nemmeno una volta" },
+    ],
+    "strada-best-": [   // caccia-su-strada
+      { id: "spallata", name: "Spallata decisiva", desc: "butta fuori strada una corazzata a spallate, senza olio né fumo" },
+      { id: "riserve-in-garage", name: "Riserve in garage", desc: "arriva alla fine del tempo delle auto di riserva senza aver perso nemmeno un'auto" },
+      { id: "lista-nera", name: "Lista nera", desc: "elimina dieci nemici di fila senza perdere l'auto e senza colpire un'auto civile" },
+    ],
+    "asso-best-": [   // asso-dei-cieli
+      { id: "da-dietro", name: "Occhi sulla nuca", desc: "abbatti tutti e tre i caccia grigi sbucati insieme da dietro" },
+      { id: "attraverso", name: "Aria fresca", desc: "in un solo giro della morte passa attraverso quattro aerei o proiettili nemici" },
+      { id: "cielo-rosso", name: "Rosso di sera", desc: "chiudi una missione con tutte le squadriglie rosse abbattute al completo" },
+    ],
+    "elettrico-best-": [   // labirinto-elettrico
+      { id: "duello", name: "Colpo su colpo", desc: "nella stessa stanza annulla due colpi dei robot con i tuoi" },
+      { id: "faccina", name: "Faccina, pensaci tu", desc: "in una stanza fai travolgere tre robot da Faccina, poi esci vivo" },
+      { id: "disarmato", name: "Mani in tasca", desc: "esci da una stanza con tutti i robot distrutti senza avere sparato nemmeno un colpo" },
+    ],
+    "mostro-best-": [   // mostro-in-citta
+      { id: "al-volo", name: "Spuntino al volo", desc: "nello stesso giorno mangia due soldati alle finestre con un pugno a mezz'aria" },
+      { id: "domino", name: "Effetto domino", desc: "butta giù un palazzo mentre un altro sta ancora crollando" },
+      { id: "illeso", name: "Pelle dura", desc: "radi al suolo la città di un giorno senza mai perdere energia" },
+    ],
+    "sciame-best-": [   // sciame-galattico
+      { id: "raggio", name: "Corto circuito", desc: "abbatti un comandante mentre tiene aperto il raggio traente, restandone fuori" },
+      { id: "doppio", name: "Bentornata a bordo", desc: "libera la nave catturata e vola col doppio caccia" },
+      { id: "entrata", name: "Qui non si entra", desc: "abbatti tutti e otto gli alieni di un'entrata prima che si schierino" },
+    ],
+    "guantoni-best-": [   // guantoni-d-oro
+      { id: "ninna-nanna", name: "Ninna nanna", desc: "ottieni il terzo atterramento di un incontro con un super montante" },
+      { id: "contro", name: "Schiva e risponde", desc: "metti a segno cinque «CONTRO!» di fila senza farti colpire e senza parare" },
+      { id: "intoccabile", name: "Nemmeno sfiorato", desc: "vinci un incontro senza prendere un solo pugno, nemmeno sulla guardia" },
+    ],
+    "atletica-best-": [   // campioni-atletica
+      { id: "stacco", name: "Al pelo", desc: "qualificati nel salto in lungo staccando a meno di mezzo metro dall'asse" },
+      { id: "ostacoli", name: "Piedi di velluto", desc: "qualificati nei 110 ostacoli senza urtarne nemmeno uno" },
+      { id: "mondo", name: "Record del mondo", desc: "batti il record del mondo in una qualunque delle quattro gare" },
+    ],
+    "circo-best-": [   // clown-del-circo
+      { id: "da-fermo", name: "Leone pigro", desc: "attraversa un cerchio di fuoco saltando da fermo" },
+      { id: "tutto-dritto", name: "Senza freni", desc: "arriva al podio senza cadere, fermarti o indietreggiare mai dopo la partenza" },
+      { id: "due-scimmie", name: "Due in un colpo", desc: "sulla fune supera due scimmie con un solo salto: quelle blu raggiungono le altre" },
+    ],
+    "agente-best-": [   // agente-segreto
+      { id: "calci", name: "Piedi volanti", desc: "nello stesso edificio stendi tre agenti con il calcio volante" },
+      { id: "fuga-lampo", name: "Mai stato qui", desc: "scappa in auto prima di «Sbrigati!» e senza perdere vite in quell'edificio" },
+      { id: "disarmato", name: "Con le buone maniere", desc: "scappa in auto senza avere sparato nemmeno un colpo in quell'edificio" },
+    ],
+    "difensore-best-": [   // difensore-stellare
+      { id: "al-volo", name: "Passaggio a terra", desc: "prendi al volo un umanoide che cade e riportalo a terra" },
+      { id: "bomba", name: "Pulizie di primavera", desc: "distruggi cinque alieni con una sola bomba intelligente, mine escluse" },
+      { id: "tutti-salvi", name: "Nessuno resta indietro", desc: "supera un'ondata con tutti e dieci gli umanoidi ancora vivi" },
+    ],
+    "villa-best-": [   // villa-dei-gatti
+      { id: "porta", name: "Chi bussa?", desc: "nello stesso round stordisci tre volte un gatto aprendogli una porta in faccia" },
+      { id: "onda", name: "Corrente d'aria", desc: "spazza via due gatti con l'onda di una sola porta blu" },
+      { id: "coppie", name: "Tutto appaiato", desc: "recupera tutta la refurtiva di un round a coppie: cinque «COPPIA!» su cinque" },
+    ],
+    "porcellina-best-": [   // porcellina-arciera
+      { id: "capobranco", name: "Faretra al risparmio", desc: "fai precipitare il capobranco tirando al massimo cinque frecce da quando compare" },
+      { id: "bistecca", name: "La cena è servita", desc: "fai precipitare tre lupi con una sola bistecca" },
+      { id: "nessuno", name: "Cielo sgombro", desc: "fai precipitare tutti i lupi di un round, nessuno escluso" },
+    ],
+    "pilota-best-": [   // pilota-del-tempo
+      { id: "paracadute", name: "Taxi volante", desc: "salva quattro paracadutisti o astronauti in un'epoca, senza perdere vite nel frattempo" },
+      { id: "squadriglie", name: "Nessuno in formazione", desc: "abbatti al completo due squadriglie arrivate una dopo l'altra" },
+      { id: "gigante", name: "Chi spara per primo", desc: "distruggi il gigante dell'epoca prima che spari un solo colpo" },
+    ],
+    "oro-best-": [   // cercatore-d-oro
+      { id: "in-testa", name: "Permesso, permesso", desc: "passa sulla testa di una guardia intrappolata in una buca" },
+      { id: "sepolte", name: "Lavori in muratura", desc: "nello stesso livello lascia due guardie nelle buche finché non si richiudono" },
+      { id: "senza-scavare", name: "Pala in spalla", desc: "completa un livello senza scavare nemmeno una buca" },
+    ],
+    "rally-best-": [   // rally-bandiere
+      { id: "tre-in-fumo", name: "Tre in fumo", desc: "manda in testacoda tre auto rosse con la stessa nuvola di fumo (a Facile, dal terzo round)" },
+      { id: "aria-pulita", name: "Aria pulita", desc: "raccogli le dieci bandiere di un round senza usare il fumo e senza perdere vite" },
+      { id: "s-poi-l", name: "Dalla S alla L", desc: "in un round prendi per prima la bandiera S e per ultima la L" },
+    ],
+    "draghi-best-": [   // bolle-di-drago
+      { id: "rimbalzi", name: "Palla di gomma", desc: "rimbalza tre volte di seguito sulle bolle vuote senza toccare terra" },
+      { id: "fantasma", name: "Fantasma beffato", desc: "fai scoppiare l'ultimo mostro mentre il fantasma invincibile ti dà la caccia" },
+      { id: "catena", name: "Tre in un botto", desc: "fai scoppiare almeno tre mostri con una sola catena di bolle" },
+    ],
+    "kungfu-best-": [   // torre-kung-fu
+      { id: "coltelli", name: "Coltelli al mittente", desc: "respingi tre coltelli con pugni o calci nello stesso piano" },
+      { id: "volante", name: "Scuola di volo", desc: "batti un maestro colpendolo soltanto con calci in salto" },
+      { id: "intatto", name: "Nemmeno un livido", desc: "conquista un piano con l'energia ancora al massimo" },
+    ],
+    "robotico-best-": [   // assalto-robotico
+      { id: "disarmato", name: "Prima la famiglia", desc: "salva tutti gli umani di un'ondata senza avere ancora sparato un colpo" },
+      { id: "sfera", name: "Sul nascere", desc: "distruggi una sfera prima che generi anche un solo drone" },
+      { id: "famiglia", name: "Sotto i piedi dei giganti", desc: "salva tutti gli umani di un'ondata in cui girano almeno due giganti verdi" },
+    ],
+    "pattuglia-best-": [   // pattuglia-lunare
+      { id: "ombrello", name: "Ombrello spaziale", desc: "distruggi in volo quattro bombe senza perdere una vita" },
+      { id: "salti", name: "Salti di gioia", desc: "salta cinque ostacoli di fila, fra crateri, massi e mine, senza sparare un colpo" },
+      { id: "tavoletta", name: "A tavoletta", desc: "completa una fase in meno di 35 secondi" },
+    ],
+    "vortice-best-": [   // vortice
+      { id: "zapper", name: "Tabula rasa", desc: "distruggi almeno sei nemici con un solo superzapper" },
+      { id: "punta", name: "Punta spuntata", desc: "durante il tuffo cancella a colpi una punta verde e arriva sano e salvo in fondo" },
+      { id: "bordo", name: "Nessuno al bordo", desc: "svuota un tunnel senza far arrivare nemici in cima e senza usare il superzapper" },
+    ],
+    "strillone-best-": [   // strillone
+      { id: "cane-skater", name: "Fermi tutti", desc: "nello stesso giorno ferma con i giornali un cane e uno skater" },
+      { id: "cassette", name: "Postino provetto", desc: "manda quattro giornali di fila nelle cassette degli abbonati" },
+      { id: "perfetta", name: "Giro impeccabile", desc: "completa una giornata senza disdette e senza mai cadere dalla bici" },
+    ],
+    "scala-best-": [   // scalagrattacieli
+      { id: "dita", name: "Dita salve", desc: "arriva in cima a un edificio senza prendere un solo «AHI!» e senza perdere vite" },
+      { id: "palloncini", name: "In mongolfiera", desc: "afferra due palloncini mentre scali lo stesso edificio" },
+      { id: "ascensore", name: "Ascensore umano", desc: "arriva in cima in meno di 16 secondi, senza «AHI!» e senza perdere vite" },
+    ],
+    "serpente-best-": [   // serpentone
+      { id: "tana", name: "Casa dolce casa", desc: "entra nella tana entro cinque secondi da quando si apre" },
+      { id: "abbuffata", name: "Abbuffata", desc: "mangia dieci frutti di fila, ciascuno entro sei secondi da quando compare, senza perdere vite" },
+      { id: "stelle", name: "Tris di stelle", desc: "prendi tutte e tre le stelle d'oro dello stesso giardino" },
+    ],
+    "panino-best-": [   // mastro-panino
+      { id: "domino", name: "Effetto domino", desc: "con un solo ingrediente fai cadere a catena anche gli altri tre dello stesso panino" },
+      { id: "senza-pepe", name: "Cucina insipida", desc: "completa un livello senza usare il pepe" },
+      { id: "passeggeri", name: "Montacarichi", desc: "porta giù almeno tre nemici insieme su un solo ingrediente (a Facile, dal terzo livello)" },
+    ],
+    "miccia-best-": [   // capitan-miccia
+      { id: "volo", name: "Senza scalo", desc: "prendi sei bombe in un solo volo, senza toccare terra né piattaforme" },
+      { id: "accese", name: "Seguo la miccia", desc: "prendi dieci bombe con la miccia accesa di fila, nello stesso round" },
+      { id: "monete", name: "Soldi facili", desc: "con una sola sfera P raccogli quattro nemici trasformati in monete" },
+    ],
+    "pinguino-best-": [   // pinguino
+      { id: "scossa", name: "Pelo ritto", desc: "stordisci un'ape spingendo il recinto e toccala prima che si riprenda" },
+      { id: "uova", name: "Niente nuovi nati", desc: "completa un livello senza far nascere nemmeno un'ape dalle uova" },
+      { id: "diamanti", name: "Tris in mezzo al ghiaccio", desc: "metti in fila i tre blocchi di diamante senza che nessuno tocchi il bordo" },
+    ],
+    "conquista-best-": [   // conquista
+      { id: "piano", name: "Chi va piano", desc: "conquista almeno il 15% del campo con una sola linea lenta" },
+      { id: "meta", name: "Mezzo a me, mezzo a te", desc: "conquista almeno metà del campo con una sola linea" },
+      { id: "lente", name: "Senza alcuna fretta", desc: "completa un livello tracciando soltanto linee lente" },
+    ],
+    "incursione-best-": [   // incursione
+      { id: "riserva", name: "Con i vapori", desc: "colpisci un serbatoio quando ti resta meno di un decimo del carburante" },
+      { id: "bombardiere", name: "Bombardiere preciso", desc: "manda a segno sei bombe di fila, senza sprecarne nessuna" },
+      { id: "caverna", name: "Al buio e in silenzio", desc: "attraversa tutta la Caverna senza sparare neanche un colpo di laser" },
+    ],
+    "saloon-best-": [   // saloon
+      { id: "sete", name: "A un passo dalla spina", desc: "servi un cliente quando ormai gli manca solo un passo per arrivare alla spina" },
+      { id: "incontro", name: "Ti vengo incontro", desc: "in un round prendi tre boccali vuoti stando almeno a metà del bancone, lontano dalla spina" },
+      { id: "un-giro", name: "Un giro e fuori", desc: "fai uscire dalla porta otto clienti di fila con una sola bibita a testa" },
+    ],
+    "scavatore-best-": [   // scavatore
+      { id: "profondo", name: "In fondo in fondo", desc: "fai scoppiare un nemico con la pompa nello strato di terra più profondo" },
+      { id: "gonfi", name: "Palloncini in coppia", desc: "fai scoppiare un nemico con la pompa mentre ce n'è un altro ancora gonfio" },
+      { id: "due-in-uno", name: "Due con un sasso", desc: "schiaccia due nemici con un solo masso" },
+    ],
+    "scimmione-best-": [   // scimmione
+      { id: "martellate", name: "Tre colpi e via", desc: "spacca tre fra barili e fuochi con lo stesso martello" },
+      { id: "mani-nude", name: "Svitati a mani nude", desc: "nello schema dei bulloni toglili tutti e otto senza prendere nessun martello" },
+      { id: "di-corsa", name: "Su di corsa", desc: "nello schema delle travi arriva da Paolina in meno di 30 secondi" },
+    ],
+    "giostra-best-": [   // giostra-volante
+      { id: "senza-posarsi", name: "Sempre in sella al vento", desc: "disarciona tre nemici di fila senza mai posare le zampe dello struzzo" },
+      { id: "frittata", name: "Niente frittata", desc: "prendi al volo cinque uova nella stessa ondata, prima che tocchino terra" },
+      { id: "becco", name: "Dritto nel becco", desc: "in un'ondata senza vite perse abbatti lo pterodattilo colpendolo nel becco" },
+    ],
+    "saltacubi-best-": [   // saltacubi
+      { id: "nel-vuoto", name: "Dopo di te, serpente", desc: "salta su un disco volante e fai cadere il serpente nel vuoto" },
+      { id: "alle-calcagna", name: "Serpente alle calcagna", desc: "completa un giro col serpente che t'insegue ancora e i due dischi mai usati" },
+      { id: "pochi-salti", name: "Neanche un salto di troppo", desc: "completa un giro del livello 1 con non più di 40 salti" },
+    ],
+    "millepiedi-best-": [   // millepiedi
+      { id: "bruciapelo", name: "Ragno a bruciapelo", desc: "abbatti il ragno quando ti è quasi addosso: deve valere 900 punti" },
+      { id: "antidoto", name: "Antidoto preventivo", desc: "abbatti lo scorpione prima che avveleni anche un solo fungo" },
+      { id: "solo-teste", name: "Tagliatore di teste", desc: "supera un'ondata colpendo soltanto teste, mai un segmento del corpo" },
+    ],
+    "hockey-best-": [   // hockey-da-tavolo
+      { id: "risposta", name: "Risposta immediata", desc: "contro il computer, dopo un gol subito segna col tuo primo tocco sul disco" },
+      { id: "biliardo", name: "Geometria applicata", desc: "segna al computer con un tiro che rimbalza almeno due volte sulle sponde laterali" },
+      { id: "rimonta", name: "Rimontona", desc: "vinci contro il computer, a Normale o Difficile, dopo essere stato sotto di tre gol" },
+    ],
+    "allunaggio-best-": [   // allunaggio
+      { id: "francobollo", name: "Su un francobollo", desc: "posa il modulo su una piazzola ×5, la più stretta" },
+      { id: "a-secco", name: "Gli ultimi metri a secco", desc: "atterra sano e salvo con il serbatoio completamente vuoto" },
+      { id: "una-spinta", name: "Una sola spinta", desc: "atterra accendendo il razzo una volta sola in tutta la discesa" },
+    ],
+    "palloni-best-": [   // scoppia-palloni
+      { id: "vetraio", name: "Prima i vetri", desc: "rompi tutti i vetri di un livello, almeno due, prima di colpire il primo pallone" },
+      { id: "piccoli-in-fondo", name: "I piccoli per ultimi", desc: "supera un livello senza dinamite scoppiando i palloni minuscoli solo dopo tutti gli altri" },
+      { id: "nessuno-sprecato", name: "Neanche un colpo a vuoto", desc: "supera un livello in cui ogni tuo colpo prende un pallone o un vetro" },
+    ],
+    "flipper-best-": [   // flipper
+      { id: "corsie", name: "Luci in corsia", desc: "accendi tutte e tre le corsie in alto con la stessa pallina" },
+      { id: "tre-serie", name: "Tiro al bersaglio", desc: "abbatti tutti i bersagli per tre volte prima di perdere la pallina" },
+      { id: "giocoliere", name: "Giocoliere", desc: "nella multiball tieni in gioco tutte e tre le palline per 20 secondi" },
+    ],
+    "bombe-best-": [   // mattoni-e-bombe
+      { id: "quattro-mattoni", name: "Quattro in un botto", desc: "in 1 giocatore fai saltare quattro mattoni con una sola bomba, uno per lato" },
+      { id: "a-mani-vuote", name: "A mani vuote", desc: "in 1 giocatore vinci un round con almeno un'eliminazione e nessun potenziamento raccolto" },
+      { id: "tre-su-tre", name: "Tre su tre", desc: "in 1 giocatore vinci un round eliminando tu tutti e tre gli avversari" },
+    ],
+    "castello-best-": [   // difesa-del-castello
+      { id: "cannonata", name: "Tre con una palla", desc: "elimina almeno tre nemici con un solo colpo di Cannone" },
+      { id: "porte-chiuse", name: "Porte chiuse", desc: "supera tutte le ondate di una mappa, drago compreso, senza perdere nemmeno una vita" },
+      { id: "tre-torri", name: "Tre torri bastano", desc: "supera una mappa costruendo in tutto non più di tre torri, contando anche quelle vendute" },
+    ],
+    "scie-best-": [   // scie-di-luce
+      { id: "nella-scia", name: "Fine della corsa", desc: "da solo contro il computer, fai schiantare un avversario contro la tua scia" },
+      { id: "cruna", name: "Cruna dell'ago", desc: "contro il computer, percorri 12 caselle di fila in un corridoio largo una casella" },
+      { id: "senza-turbo", name: "Tre contro uno, piano", desc: "vinci un round con tre avversari in pista senza usare mai il turbo" },
+    ],
+    "bolle-best-": [   // spara-bolle
+      { id: "nessuno-a-vuoto", name: "Neanche una sprecata", desc: "libera un livello senza tiri a vuoto: ogni bolla lanciata deve far scoppiare qualcosa" },
+      { id: "cinque-sponde", name: "Mago delle sponde", desc: "fai scoppiare bolle con cinque tiri di fila, tutti dopo un rimbalzo sulla parete" },
+      { id: "frana", name: "Giù tutto!", desc: "fai cadere con un solo tiro almeno quindici bolle rimaste senza appiglio" },
+    ],
+    "meteore-best-": [   // pioggia-di-meteore
+      { id: "disco-e-meteora", name: "Due piccioni", desc: "con un solo fuoco abbatti un disco volante e almeno una meteora, reazione a catena compresa" },
+      { id: "catena", name: "Gran finale", desc: "distruggi quattro meteore con un solo fuoco, reazione a catena compresa" },
+      { id: "risparmio", name: "Fuochi col contagocce", desc: "chiudi un'ondata lanciando meno fuochi delle meteore distrutte, senza perdere città o postazioni" },
+    ],
+    "rana-best-": [   // rana-in-fuga
+      { id: "mosca", name: "Spuntino a casa", desc: "porta una rana nella tana dove si è posata la mosca" },
+      { id: "sempre-dritto", name: "Sempre dritto", desc: "porta una rana nella tana con soli salti in avanti: mai uno di lato o indietro" },
+      { id: "in-ordine", name: "Ognuna al suo posto", desc: "riempi le cinque tane di un livello da sinistra a destra, senza perdere nemmeno una rana" },
+    ],
+    "spaccamattoni-best-": [   // spaccamattoni
+      { id: "dieci-di-fila", name: "Oltre la barricata", desc: "abbatti dieci mattoni con una pallina prima che torni a toccare la racchetta" },
+      { id: "senza-capsule", name: "No, grazie", desc: "abbatti tutti i mattoni di un muro senza raccogliere nemmeno una capsula" },
+      { id: "guardiano-intatto", name: "Occhi negli occhi", desc: "sconfiggi il Guardiano senza perdere neanche una vita nello scontro" },
+    ],
+    "blocchi-best-": [   // blocchi-cadenti
+      { id: "dall-orlo", name: "Per un pelo", desc: "fai salire la pila fino alla diciassettesima fila, poi riportala a cinque file o meno" },
+      { id: "due-quadruple", name: "Buona la seconda", desc: "fai due quadruple di fila, senza altre righe completate nel mezzo" },
+      { id: "t-spin-doppia", name: "Vite e cacciavite", desc: "completa due righe con una T-spin: gira la T all'ultimo istante in un incastro coperto" },
+    ],
+    "pugni-best-": [   // pugni-di-fuoco
+      { id: "ko-proiezione", name: "Fuori dalla porta", desc: "contro il computer, manda K.O. l'avversario con una proiezione (avanti + pugno da vicino)" },
+      { id: "pugni-e-calci", name: "Vecchia scuola", desc: "vinci 2-0 contro il computer con soli pugni e calci, senza speciali, super né proiezioni" },
+      { id: "boss-perfetto", name: "Allievo e maestro", desc: "vinci un round PERFETTO contro il Maestro Oscuro, senza subire neanche un colpo" },
+    ],
+    "space-defender-hiscore": [   // space-defender
+      { id: "testata", name: "Ariete spaziale", desc: "sperona un nemico con lo scudo attivo: lui esplode e tu non perdi vite" },
+      { id: "picchiata", name: "Tiro al piattello", desc: "abbatti un tank arancione in una sola picchiata: tutti i colpi mentre si tuffa su di te" },
+      { id: "boss-intatto", name: "Boss a mani pulite", desc: "distruggi un boss senza farti colpire neanche una volta, nemmeno con lo scudo" },
+    ],
+    "crystal-wars-best-": [   // crystal-wars
+      { id: "testa-per-prima", name: "Dritti al cuore", desc: "distruggi il Quartier generale nemico prima di ogni altro suo edificio" },
+      { id: "niente-soldati", name: "Pioggia di frecce", desc: "vinci una partita senza addestrare nemmeno un soldato" },
+      { id: "tutti-a-casa", name: "Nessuno resta indietro", desc: "vinci una partita senza perdere nemmeno un'unità, lavoratori compresi" },
+    ],
+    "volpe-saltante-best-": [   // volpe-saltante
+      { id: "dal-basso", name: "Toc toc!", desc: "elimina un nemico colpendo da sotto il blocco «?» su cui sta camminando" },
+      { id: "doppio-rimbalzo", name: "Rimbalzello", desc: "salta in testa a due nemici di seguito senza toccare terra fra l'uno e l'altro" },
+      { id: "tutte-le-monete", name: "Tasche piene", desc: "raccogli tutte le monete di un livello, anche quelle nei blocchi «?», senza perdere vite" },
+    ],
+    "lama-doro-best-": [   // lama-d-oro
+      { id: "tre-con-una", name: "Tre in un lampo", desc: "sconfiggi tre nemici con una sola magia" },
+      { id: "tre-arrosti", name: "Grigliata mista", desc: "sconfiggi tre nemici col fuoco del draghetto senza scendere di sella" },
+      { id: "senza-un-graffio", name: "Armatura lucida", desc: "completa un livello senza farti colpire nemmeno una volta" },
+    ],
+    "corsa-tramonto-best-": [   // corsa-al-tramonto
+      { id: "ultimo-secondo", name: "Sul filo del secondo", desc: "passa un checkpoint quando manca meno di un secondo allo scadere del tempo" },
+      { id: "tre-in-nitro", name: "Razzo in corsia", desc: "sorpassa tre veicoli con un solo nitro, prima che la spinta finisca" },
+      { id: "senza-un-graffio", name: "Vernice intatta", desc: "taglia il traguardo senza mai uscire di strada e senza tamponare nessuno" },
+    ],
+    "topo-goloso-best-": [   // topo-goloso
+      { id: "pace-coi-gatti", name: "Trattato di pace", desc: "completa un livello senza mangiare nemmeno un gatto" },
+      { id: "quattro-gatti", name: "Quattro gatti", desc: "mangia tutti e quattro i gatti con un solo formaggio grande" },
+      { id: "dolce-alla-fine", name: "Il meglio per ultimo", desc: "in un livello, mangia tutte le briciole prima di toccare un formaggio grande" },
+    ],
+    "asteroidi-best-": [   // asteroidi
+      { id: "spento", name: "Motore spento", desc: "supera un'ondata senza motore, senza iperspazio e senza perdere la navicella" },
+      { id: "piccolo", name: "Pesce piccolo", desc: "abbatti con un colpo un disco volante piccolo" },
+      { id: "mira", name: "Colpi contati", desc: "manda a segno otto colpi di fila" },
     ],
   };
   const KEY = "sala-imprese";

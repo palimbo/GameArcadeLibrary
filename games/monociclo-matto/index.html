@@ -200,6 +200,9 @@
   let C = null, stack = [], falling = [], parts = [], popups = [], message = null;
   let toSpawn = 0, spawnT = 0, pinT = 0, lastBy = "", lean = 0, leanV = 0;
   let kickPressed = false;
+  // feats (shared/imprese.js): no balloon burst by a pin in this round
+  const impresa = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  let unpinned = true;
   const keys = { left: false, right: false };
   const stick = { x: 0, y: 0 };
   const lights = Array.from({ length: 26 }, (_, i) => i);
@@ -221,7 +224,7 @@
   const fallSpeed = () => 46 * diff.fall * Math.min(1.9, 1 + 0.08 * (level - 1));
   const maxAtOnce = () => Math.min(5, Math.max(1, Math.round((1 + (level - 1) * 0.45) * diff.many)));
   function beginRound() {
-    stack = []; falling = []; lean = 0; leanV = 0;
+    stack = []; falling = []; lean = 0; leanV = 0; unpinned = true;
     toSpawn = 10 + level * 2; spawnT = 1; pinT = level >= 2 ? rnd(5, 8) / diff.pins : 1e9;
     message = { text: `NUMERO ${level}`, sub: `${toSpawn} palloncini · impilali sulla testa!`, t: 0 };
     state = "intro"; stateT = 1.6;
@@ -366,12 +369,13 @@
     C.kick = Math.max(0, C.kick - dt); C.hurt = Math.max(0, C.hurt - dt);
     if (kickPressed && C.kick <= 0) {
       C.kick = 0.3;
-      let hit = false;
+      let hit = 0;
       for (const b of falling) {
         if (b.pin || b.vy < 0 || Math.abs(b.x - C.x) > KICK_R || b.y < GY - KICK_LOW || b.y > GY) continue;
-        b.vy = -rnd(400, 460); b.vx = (b.x - C.x) * 1.5 + rnd(-30, 30); b.kicked = true; hit = true;
+        b.vy = -rnd(400, 460); b.vx = (b.x - C.x) * 1.5 + rnd(-30, 30); b.kicked = true; hit++;
         addScore(30, b.x, b.y - 16, "#ffd23a");
       }
+      if (hit >= 2) impresa("doppietta");
       if (hit) sfx.kick(); else sfx.whiff();
     }
     kickPressed = false;
@@ -406,8 +410,9 @@
       const tx = stackX(stack.length + 1), r = b.pin ? 4 : BR;
       if (py + r <= top + 2 && b.y + r >= top - 2 && Math.abs(b.x - tx) < 15) {
         b.gone = true;
+        if (b.kicked) impresa("ripreso");
         if (b.pin) {
-          if (stack.length) { const c = stack.pop(); sfx.pop(); burst(tx, top + BH / 2, c, 14, 120, 0.5); popups.push({ x: tx, y: top - 10, text: "BUCATO!", color: "#ff4a4a", t: 0 }); }
+          if (stack.length) { unpinned = false; const c = stack.pop(); sfx.pop(); burst(tx, top + BH / 2, c, 14, 120, 0.5); popups.push({ x: tx, y: top - 10, text: "BUCATO!", color: "#ff4a4a", t: 0 }); }
           else { C.hurt = 1; burst(C.x, headY() - 6, "#ffffff", 10, 80, 0.4); loseLife("UNO SPILLO"); }
         } else if (stack.length < MAXSTACK) {
           stack.push(b.c); const n = stack.length;
@@ -447,6 +452,7 @@
     updateClown(dt);
     updateFalling(dt);
     if (state === "play" && toSpawn <= 0 && !falling.some((b) => !b.pin)) {
+      if (level >= 2 && stack.length === MAXSTACK && unpinned) impresa("fachiro");
       const b = stack.length * 100 * level;
       addScore(b);
       message = { text: "BRAVO!", sub: `${stack.length} palloncini in pila × 100 × ${level} = ${b.toLocaleString("it-IT")}`, t: 0 };

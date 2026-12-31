@@ -54,7 +54,8 @@ for (const g of games) {
   if (!v || !['3', '10', '30'].includes(v[1]) || !['2', '8', '11'].includes(v[2])) bad(`${g.id}: mancano le etichette dei filtri (vita: durata, età, una mano, audio)`);
   else if ((v[2] === '2') !== g.cat.includes('bambini')) bad(`${g.id}: l'età 2 va a tutti e soli i giochi «Bambini piccoli»`);
   if (!trophies[g.key]) bad(`${g.id}: nessun trofeo in shared/trofei.js per "${g.key}"`);
-  if (feats[g.key]) for (const d of dup(feats[g.key])) bad(`${g.id}: impresa ripetuta ${d}`);
+  if (!feats[g.key]) bad(`${g.id}: nessuna impresa in shared/imprese.js per "${g.key}"`);
+  else for (const d of dup(feats[g.key])) bad(`${g.id}: impresa ripetuta ${d}`);
 }
 // other localStorage keys of a game (the chosen difficulty, options): no two games may share one
 const owner = {};
