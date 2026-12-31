@@ -33,7 +33,7 @@ Nella raccolta «Domatore di Pulci» è un salto a carica fra tamburi; ne «Il F
 Sei invitati in fila, spalla contro spalla, visti di fronte e grandi: lo schermo ne mostra tre alla volta e segue il prurito, o la catena quando lui è fermo al sicuro, mentre una striscia in alto li mostra tutti e sei con quello che hanno in mano. C'è **un gesto solo**.
 - **Trascina** in qualunque punto dello schermo e il prurito corre di altrettanto sui corpi, da uno all'altro. Il dito può stare sempre in basso: non copre mai niente.
 - **Fermati su un punto solleticoso** e un cerchietto si riempie in otto decimi di secondo. Ognuno ne ha tre, segnati da una fossetta: **fianco sinistro**, **fianco destro**, **naso**. La fossetta tira un poco il prurito quando ci passa vicino, così non serve la mira. Tutto il resto della pelle è un posto dove riposare: lì non succede niente.
-- **Scappa** prima che la mano arrivi. Il braccio parte appena il cerchietto è pieno e a Normale ci mette otto decimi; la sua strada è tratteggiata, ed è proprio quella che farà.
+- **Scappa** prima che la mano arrivi. Il braccio parte appena il cerchietto è pieno e a Normale ci mette otto decimi; la sua strada è tratteggiata, ed è proprio quella che farà. Ci si salva da qualunque parte; se lo slancio finisce su un'altra fossetta della stessa persona, o di chi ha le mani vuote, quella per un attimo non chiama nessuna mano.
 - **Dove va l'oggetto**: fianco destro, addosso al vicino di destra; fianco sinistro, al vicino di sinistra; naso, in faccia a lui stesso, che poi reagisce come chiunque altro: di solito l'oggetto prosegue **dalla parte dove sta guardando**, se è sporco finisce **alle sue spalle**. Chi ha le mani vuote si gratta e basta.
 - **In orizzontale** si vedono tutti e sei e la striscia non serve; i due versi danno gli stessi punti. **Tastiera**: frecce per correre da un punto all'altro.
 - **Prima partita**: lezione di circa 20 secondi (al massimo 40, per chi sbaglia sempre) con tre cose: fermati su un naso, scappa, fai arrivare una torta al vicino.
@@ -45,7 +45,7 @@ Chi viene colpito reagisce sempre allo stesso modo, secondo **che cosa** l'ha co
 - **Spavento** (tromba, petardo): salta, e il colpo **scavalca** il vicino e arriva a quello dopo.
 - **Solletico** (ventaglio, piumino): ride a gomiti larghi e colpisce **da tutte e due le parti**; l'oggetto vola nel verso in cui correva la catena, dall'altra parte arriva solo la gomitata.
 
-Chi è colpito lancia l'oggetto che aveva in mano e si tiene quello che gli è arrivato, poi si gira offeso verso chi l'ha colpito. Gli oggetti quindi non si moltiplicano e non spariscono, se non quando escono dai capi della fila: chi comincia una catena resta a mani vuote, e dopo ogni catena la fila è una situazione nuova. La catena si ferma su chi ha le mani vuote, su chi in quella catena ha già reagito e ai capi della fila. Niente è a caso: guardando la striscia si può prevedere tutto. A Facile il gioco disegna l'intera catena, a Normale i primi due passaggi, a Difficile solo il primo.
+Chi è colpito lancia l'oggetto che aveva in mano e si tiene quello che gli è arrivato, poi si gira offeso verso chi l'ha colpito. Gli oggetti quindi non si moltiplicano e non spariscono, se non quando escono dai capi della fila: chi comincia una catena resta a mani vuote, e dopo ogni catena la fila è una situazione nuova. La catena si ferma su chi ha le mani vuote, su chi in quella catena ha già reagito e ai capi della fila. Niente è a caso: guardando la striscia si può prevedere tutto. A Facile il gioco disegna l'intera catena, già quando ci si avvicina, a Normale i primi due passaggi, a Difficile solo il primo.
 
 **L'incrocio.** Chi ha appena reagito resta **scosso** per un secondo, con le stelline attorno alla testa. Se in quel momento lo raggiunge l'oggetto di una catena **diversa**, dalla parte opposta alla prima, le due si allacciano: lui reagisce di nuovo, e da lì in poi **i passaggi si contano insieme**. Tre di qua e tre di là, e il prossimo è il settimo. Una catena può allacciarsi una volta sola. Mentre una catena corre si può già farne partire un'altra, quindi conta sapere *dove* passerà e *quando*. Non viene insegnato: a un giocatore medio simulato succede per caso una o due volte a partita, il gioco ferma l'immagine per un attimo, e da allora lo si cerca. È la bravura che non finisce mai.
 
@@ -62,14 +62,14 @@ Le cerimonie sono cinque, a sorte e mai due volte di fila la stessa: ritratto di
 - I passaggi di una catena valgono 5, 5, 15, 50 e 100 punti, e 200 ciascuno dal sesto in poi: una catena da quattro fa 75, una da sei 375, un incrocio può andare molto oltre. L'oggetto in faccia a sé stessi vale 5 e non conta come passaggio.
 - La stessa persona colpita dallo stesso oggetto nello stesso atto vale il 40% la seconda volta e niente dalla terza: non fa più ridere.
 - Atto senza farsi grattare, con almeno cinque catene da due o più: +100.
-- Con il bot del gioco vero, a Normale uno scarso fa circa 1.000 punti, un medio 2.750, un bravo 5.100, uno che cerca sempre l'incrocio 7.400, con 35-100 grattate a partita. Chi sceglie solo la catena migliore subito, senza pensare alla mossa dopo, si ferma a 4.050. Trofei: 900, 2.600 e 4.500.
-- La cerimonia conta: a chi gioca bene parata e asta rendono di più, concerto e incoronazione meno, con 1.500-1.900 punti fra la più ricca e la più avara. I trofei sono uguali per tutte.
+- Con il bot del gioco vero, a Normale uno scarso fa circa 1.000 punti, un medio 2.650, un bravo 5.150, uno che cerca sempre l'incrocio 7.600, con 35-100 grattate a partita. Chi sceglie solo la catena migliore subito, senza pensare alla mossa dopo, si ferma a 4.150. Trofei: 900, 2.600 e 4.500.
+- La cerimonia conta: a chi gioca bene parata e asta rendono di più, concerto e incoronazione meno, con 1.400-1.700 punti fra la più ricca e la più avara. I trofei sono uguali per tutte.
 - Record in `prurito-best-<difficoltà>`.
 
 ### Difficoltà
 - **Facile**: cinque vite, mano più lenta di un quarto di secondo, catena disegnata per intero. Nella simulazione finiscono quasi tutti.
-- **Normale**: i valori scritti sopra. Finiscono quasi nove scarsi su dieci e quasi tutti gli altri.
-- **Difficile**: tre vite, mano un poco più svelta, due invitati coi guanti lunghi, che grattano più largo: bisogna scappare più lontano. Lo scarso finisce una volta su tre, il medio quattro su cinque, il bravo quasi sempre.
+- **Normale**: i valori scritti sopra. Finiscono più di quattro scarsi su cinque e quasi tutti gli altri.
+- **Difficile**: tre vite, mano un poco più svelta, due invitati coi guanti lunghi, che grattano più largo: bisogna scappare più lontano. Lo scarso finisce due volte su cinque, il medio quasi quattro su cinque, il bravo sempre.
 
 Grattare sempre lo stesso fianco della stessa persona rende meno di un ventesimo di un giocatore medio, e non si arriva quasi mai in fondo; grattare solo nasi da un decimo a poco più di un quarto; un oggetto a caso, scappando bene, poco meno della metà. Chi non si ferma mai non fa punti.
 

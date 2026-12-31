@@ -1554,7 +1554,9 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Trascinare il prurito tenendo il dito in basso viene naturale, o si prova a toccare gli invitati? Il movimento (il prurito fa circa una volta e mezzo la strada del dito) è giusto?
 - [ ] In verticale l'inquadratura che segue la catena aiuta a vedere il disastro, o fa perdere di vista il prurito?
 - [ ] I consigli («troppo presto», «fermati», «trascina, non toccare») arrivano al momento giusto, o danno fastidio?
-- [ ] La fossetta che tira un poco il prurito aiuta, o si sente «appiccicosa»? Capita di fermarsi su una fossetta senza volerlo?
+- [ ] La fossetta che tira un poco il prurito aiuta, o si sente «appiccicosa»? Capita di fermarsi su una fossetta senza volerlo, per esempio scappando?
+- [ ] Si capisce da soli che non serve aspettare la fine di una catena per cominciarne un'altra?
+- [ ] A Facile le frecce si fanno in tempo a leggere? (restano circa due secondi)
 - [ ] Il prurito e il cerchietto coprono troppo la faccia quando si è sul naso?
 - [ ] Otto decimi di mano a Normale bastano per scappare senza ansia? A Difficile coi guanti si capisce che bisogna andare più lontano?
 - [ ] «Per un pelo» si capisce e fa venire voglia di rischiare?
@@ -1564,11 +1566,11 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Le regole delle cinque cerimonie si capiscono dalla riga in alto? Quale piace di più, quale confonde?
 - [ ] Al Ritratto, quando chi si è sporcato cambia posto, si perde il filo?
 - [ ] All'Asta si capisce che cosa vuol dire «comprare» e da che lato bisogna grattarsi?
-- [ ] La difficoltà è giusta? (coi bot a Normale lo scarso arriva in fondo quasi nove volte su dieci, a Difficile una su tre)
+- [ ] La difficoltà è giusta? (coi bot a Normale lo scarso arriva in fondo più di quattro volte su cinque, a Difficile due su cinque)
 - [ ] I trofei (900 / 2.600 / 4.500) sono giusti? Vengono dai bot, non da persone. A Difficile l'oro è molto più facile all'Asta e alla Parata che all'Incoronazione e al Concerto: dà fastidio?
 - [ ] Le prime tre cerimonie, con meno oggetti e circa il 60% dei punti, sono un buon inizio o deludono?
 - [ ] Una cerimonia dura circa tre minuti e venti: è il tempo giusto? Viene voglia di farne subito un'altra?
-- [ ] *Tutti quanti*, *Viva il re!* e *Chi è stato?* sono alla portata? (al bot bravo riescono una volta su tre, più di una su due all'Incoronazione, e dal 38 al 71% secondo la difficoltà)
+- [ ] *Tutti quanti*, *Viva il re!* e *Chi è stato?* sono alla portata? (al bot bravo riescono una volta su tre, più di una su due all'Incoronazione, e dal 40 al 73% secondo la difficoltà)
 - [ ] Il giornale finale si legge volentieri? Le frasi sulla catena più lunga sono chiare e giuste?
 - [ ] Il Giornale dei Fattacci fa venire voglia di riempire le 42 caselle? Gli indizi delle dodici catene speciali aiutano?
 - [ ] La Stagione: si nota che gli ospiti ricordano (impermeabile, rancori, giraffa)? Viene voglia di arrivare alla decima serata? (mai provata con persone)
