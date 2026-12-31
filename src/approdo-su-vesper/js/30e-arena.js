@@ -30,6 +30,9 @@
   const arOpen = () => (OW.tro || []).includes("boss0") || (OW.done || []).includes(4);
   // ARN.st: "wait" (not inside yet), "count" (the next round is coming), "fight", "rest" (a round won, the gifts)
   const ARN = { on: false, st: "", t: 0, round: 0, won: 0, q: [], qT: 0, gid: "", b: {}, gifts: [], s0: 0, best0: 0, cr: 0, min: {}, champ: null, pick: null, banner: 9, fresh: [] };
+  // a trial run from "Scegli il mondo": the arena straight away, with all the planets and a kit, and nothing saved
+  // (no save, no record, no trophies or feats), so the game in course stays as it was
+  let TRIAL = false;
   const arB = (k) => (ARN.on && Z.arena ? ARN.b[k] || 0 : 0); // what the gifts add (through qB, see 19b)
   function arenaLeave() { if (!ARN.on) return; score = ARN.s0; ARN.on = false; } // the points of the arena stay in the arena
   function arenaStart() {
@@ -107,9 +110,9 @@
       }
       if (got) txt += " E un carico di minerali per la base.";
     }
-    for (const [r, name] of AR_TRO) if (n === r) { addTrophy("arena" + r); txt += ` Il trofeo d'${name} è tuo!`; }
-    if (n === 10) feat("gladiatore");
-    if (n > arBest()) store(arKey(), String(n));
+    for (const [r, name] of AR_TRO) if (n === r && !TRIAL) { addTrophy("arena" + r); txt += ` Il trofeo d'${name} è tuo!`; }
+    if (n === 10 && !TRIAL) feat("gladiatore");
+    if (n > arBest() && !TRIAL) store(arKey(), String(n));
     P.hp = Math.min(maxHp(), P.hp + maxHp() * 0.25); // a breath between the rounds
     SND.piece(); say(txt, true);
   }
@@ -179,23 +182,23 @@
   // the run is over: you fell (no reserve lost), and the arena sends you home
   function arenaOver() {
     if (state !== "play") return;
-    const n = ARN.won, pts = score - ARN.s0, best = arBest(), rec = n > ARN.best0, kills = zoneKills;
+    const n = ARN.won, pts = score - ARN.s0, best = arBest(), rec = n > ARN.best0 && !TRIAL, kills = zoneKills;
     arenaLeave();
     state = "end"; keysUp(); if (document.pointerLockElement) document.exitPointerLock();
     if (rec) logDiary("arena:" + difficulty + ":" + n, `Nuovo record nell'Arena delle Eco: ${n} round superati a ${diff.label.toLowerCase()}.`);
-    store(SAVE_KEY, JSON.stringify({ z: OWI, up, cr: cur, sc: score, lv: lives, b: -1, st: 0, d: difficulty, ow: OW, got: OW.got, fl: OW.fl }));
+    if (!TRIAL) store(SAVE_KEY, JSON.stringify({ z: OWI, up, cr: cur, sc: score, lv: lives, b: -1, st: 0, d: difficulty, ow: OW, got: OW.got, fl: OW.fl }));
     const min = MIN.filter((m) => ARN.min[m.id]).map((m) => `${m.name} ${ARN.min[m.id]}`).join(", ");
     menu = () => showOverlay(
-      `<h3>ARENA DELLE ECO · ${diff.label}</h3><h2>${n ? (n === 1 ? "1 ROUND SUPERATO" : `${n} ROUND SUPERATI`) : "SUBITO A TERRA"}</h2>
-       <p>ORA: «${n >= 10 ? "Che spettacolo! Le eco ci metteranno un po' a riprendersi." : n >= 5 ? "Non male per niente. La prossima volta arriviamo più in là." : "Le eco sono tante, eh? Prendi i doni giusti e usa i pilastri."} Ti riporto a casa: nell'arena non si perdono riserve.»</p>
+      `<h3>ARENA DELLE ECO · ${TRIAL ? "PROVA · " : ""}${diff.label}</h3><h2>${n ? (n === 1 ? "1 ROUND SUPERATO" : `${n} ROUND SUPERATI`) : "SUBITO A TERRA"}</h2>
+       <p>ORA: «${n >= 10 ? "Che spettacolo! Le eco ci metteranno un po' a riprendersi." : n >= 5 ? "Non male per niente. La prossima volta arriviamo più in là." : "Le eco sono tante, eh? Prendi i doni giusti e usa i pilastri."} ${TRIAL ? "Era solo una prova: la tua partita è rimasta com'era.»" : "Ti riporto a casa: nell'arena non si perdono riserve.»"}</p>
        <div class="tally"><span>Round superati</span><b>${n}</b><span>Record (${diff.label.toLowerCase()})</span><b>${best}</b><span>Eco sconfitte</span><b>${kills}</b>
        <span>Cristalli guadagnati</span><b>◆ ${ARN.cr}</b>${min ? `<span>Minerali per la base</span><b>${min}</b>` : ""}<span>Punti nell'arena</span><b>${nf(pts)}</b></div>
        ${rec ? "<p style='color:var(--gold)'>★ NUOVO RECORD DELL'ARENA! ★</p>" : ""}
-       <div class="row"><button class="start" type="button" data-arena-again>RIPROVA</button><button class="alt" data-start data-mode="resume">TORNA SU VESPER</button></div>
-       <p class="muted">I punti fatti nell'arena non contano nel punteggio dell'avventura: qui vale il round più alto.</p>`);
+       <div class="row"><button class="start" type="button" data-arena-again>RIPROVA</button>${TRIAL ? `<button class="alt" type="button" data-back>MENU</button>` : `<button class="alt" data-start data-mode="resume">TORNA SU VESPER</button>`}</div>
+       <p class="muted">${TRIAL ? "Nella prova non si salvano record, trofei, cristalli e minerali: per quelli l'arena si apre dal viaggio, dopo la Madre dello Sciame." : "I punti fatti nell'arena non contano nel punteggio dell'avventura: qui vale il round più alto."}</p>`);
     menu(); syncControls();
   }
-  function arenaAgain() { if (state === "end" && arOpen()) travelGo(AR_Z, null); }
+  function arenaAgain() { if (state === "end" && (arOpen() || TRIAL)) travelGo(AR_Z, null); }
   function travelArena() { if (!arOpen() || Z.arena) { closeShop(); return; } travelGo(AR_Z, null); }
   // the line of the journey menu
   function arenaTravelHTML() {

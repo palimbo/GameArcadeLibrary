@@ -9,14 +9,21 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 ## Idee per le categorie che hanno pochi giochi
 
 ### 🧸 Bambini piccoli (senza lettere)
-- **Di Chi È la Coda?**: dietro il cespuglio spunta un pezzetto: una coda, un orecchio, una zampa. Il bambino sceglie, l'animale salta fuori e si fa accarezzare.
-- **I Calzini Spaiati**: dalla cesta del bucato escono calzini a righe, a pallini e con gli animali. Il bambino trova il gemello, e la coppia scappa ballando nel cassetto.
-- **La Banda dei Barattoli**: pentole, cucchiai e barattoli di cucina. Si batte dove si vuole, ogni oggetto ha il suo suono, e un orsetto ripete a modo suo quello che ha sentito.
+- **Ruote Buffe**: un autobus senza ruote. Il bambino gli mette quelle che vuole, tonde, quadrate, a fiore o a banana, e i passeggeri rimbalzano ognuno a modo suo.
+- **Che Faccia Fai?**: un faccione da pasticciare col dito: sopracciglia, bocca, guance. Un amico allo specchio fa la stessa faccia, e insieme si scopre se è contenta, arrabbiata o assonnata.
+- **Il Ponte degli Amici**: un ruscello e tavole di lunghezze diverse. Si trova quella che arriva di là e passano tutti, dalla formica all'orso; se è corta fa da scivolo, e splash.
+- **Piove, Si Esce!**: fuori dalla finestra c'è il sole, la pioggia o la neve. Si veste un pinguino freddoloso, e se esce in costume nella neve torna dentro ridendo a cambiarsi.
+- **Il Pentolone**: si versa, si mescola e si assaggia una zuppa di fantasia. Colore, bolle e profumo cambiano con quello che ci si mette, e ogni ospite reagisce a modo suo.
+- **La Pasta Magica**: una palla di pasta morbida da schiacciare, allungare e arrotolare. Quando somiglia a qualcosa le spuntano due occhietti e se ne va a spasso.
+- **Il Topo e l'Elefante**: due amici di misura diversa e tante cose da dividere: cappelli, sedie, tazze. Quella grande a chi va? Se si scambiano, l'elefante prova lo stesso a sedersi sulla seggiolina.
+- **Un Seme per Uno**: si scava, si annaffia, si chiama il sole e si aspetta un momento. Da ogni seme esce una sorpresa: un girasole, una zucca, o un albero di ombrelli.
 
 ### ❓ Quiz
 - **Chi Canta all'Alba?**: un bosco dipinto e gli uccelli che si svegliano uno alla volta. Ascolti il canto, scegli fra le sagome sui rami, e a poco a poco li riconosci tutti insieme.
 - **A Che Cosa Serviva?**: oggetti di cent'anni fa, dal ferro a brace al macinino. Scegli l'uso, e se sbagli il nonno prova a usarli come hai detto tu.
 - **Che Albero È?**: foglia, corteccia, frutto e forma da lontano, un indizio alla volta. Prima lo riconosci, più punti fai, e il viale del paese si riempie.
+- **Come si Dice da Te?**: la stessa cosa ha dieci nomi, da una regione all'altra. Metti ogni parola al suo posto sulla carta d'Italia; le parole vanno prese da atlanti linguistici veri, e dove convivono più nomi valgono tutti.
+- **Che Rumore Era?**: il disco del telefono, la macchina da scrivere, il macinino, il proiettore. Ascolti un suono che non si sente quasi più e trovi la cosa che lo faceva, con un aiuto disegnato per chi gioca senza audio.
 
 ### 🏭 Simulazione
 - **La Vaporiera**: una locomotiva a vapore da tenere viva: carbone, acqua, pressione e freno, con le salite da preparare in anticipo.
@@ -57,10 +64,21 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - **Il Giardino di Carta**: pieghi e ritagli fogli, li apri, e diventano fiori, fiocchi e festoni simmetrici. Poi li monti in un libro che si alza da solo quando lo sfogli.
 - **Il Caleidoscopio**: scegli perline, vetrini e fili da mettere nel tubo, lo giri col dito e fermi la figura che ti piace. Le più belle diventano stoffe, piastrelle e carta da regalo per le botteghe del paese.
 
+### 📖 Racconti a bivi
+- **L'Interprete**: due villaggi che non si capiscono e tu sei l'unico che parla tutt'e due le lingue. Traduci parola per parola, o smussi un insulto? La pace dipende da quello che scegli di non dire.
+- **Due Versioni**: la stessa sera raccontata da un fratello e una sorella, trent'anni dopo. Scegli a chi credere pezzo per pezzo: nessuno dei due mente, eppure non tornano.
+- **Ancora Martedì**: in un paese ricomincia sempre lo stesso giorno, e te ne accorgi solo tu. Impari a che ora cade il vaso, chi è triste e perché, finché trovi il gesto che fa arrivare mercoledì.
+- **Il Tabellone del Cantastorie**: racconti un fatto indicando le figure dipinte. Scegli che cosa mostrare e che cosa saltare, e nel paese dopo la storia è già cambiata da sola.
+- **La Panchina**: sei una panchina del parco. Non puoi parlare: puoi scricchiolare, scaldarti al sole, tenere un oggetto dimenticato. Basta per cambiare la vita di chi si siede.
+
 ### 🔤 Parole
 - **Il Telegramma**: ogni parola costa. Accorci il messaggio di un cliente senza cambiarne il senso, e la risposta che arriva fa capire se l'hanno capito.
 - **Un Mattone alla Volta**: da una parola all'altra cambiando una lettera per volta, come togliere e mettere un mattone. Ogni passaggio dev'essere una parola vera.
 - **Il Rebus del Giorno**: un rebus al giorno, disegnato: figure, lettere e spazi da contare, dai più facili a quelli da settimanale.
+- **Una Parola Sola**: due figure che non c'entrano niente, una lenza nel lago e un frutto maturo: la parola è la stessa per tutt'e due. Riso, vite, tasso, lira: ogni quadro nasconde un doppio senso.
+- **Il Paese delle Doppie**: una lettera in più e la cosa si trasforma davanti a te: la pala diventa palla, il nono piano diventa un nonno. Raddoppi e togli lettere per aggiustare un paese combinato male.
+- **Preso alla Lettera**: qualcuno piove a catinelle, un altro ha le mani bucate, e il disegno li prende sul serio. Trovi il modo di dire, poi lo usi nella frase giusta.
+- **Il Dizionario Bugiardo**: una parola rara e tre definizioni, una sola vera. Poi tocca a te inventare quelle false, e in due sullo stesso telefono si vede chi le racconta meglio.
 
 ### 🕵️ Gialli e misteri
 - **L'Orologio Fermo**: nessun morto, ma un orologio da torre fermato apposta. Ricostruisci la giornata del paese spostando le persone su una piantina, minuto per minuto.
@@ -132,13 +150,23 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 
 ### ♟️ Strategia
 - **Battaglia sulla Scrivania**: due eserciti di cancelleria: puntine di guardia, righelli per ponte, gomme che cancellano le strade. Il terreno lo disegni a matita un turno alla volta.
+- **Ordini a Cavallo**: comandi una battaglia dalla collina, ma gli ordini li porta un messaggero e arrivano dopo un po'. Vinci se pensi a come sarà il campo quando li leggeranno, non a com'è adesso.
+- **I Due Gelatai**: una spiaggia, due carretti e la gente che va dal più vicino. Dove ti metti, che gusti porti e quando ti sposti: l'altro sta pensando la stessa cosa di te.
+- **La Transumanza**: porti il gregge dai monti al mare. Pascoli che si consumano, guadi, neve in anticipo e altri pastori sulla stessa strada: chi arriva troppo presto trova l'erba bassa.
+- **Edera contro Menta**: due piante si contendono un giardino, un tralcio per turno. L'edera scavalca i muri, la menta passa sotto terra, e nessuna delle due sa fermarsi.
 
 ### 🧩 Rompicapo
 - **La Credenza della Nonna**: tazze, zuppiere e statuine da rimettere a posto. Non ti dicono le regole: la nonna storce il naso, e tu capisci quali sono dai suoi «mah».
+- **Un Buco nella Tovaglia**: pieghi la tovaglia, fai un taglio solo e la riapri. Devi ottenere proprio quel disegno, col minor numero di pieghe: prima lo immagini, poi lo provi.
+- **I Tappeti Arrotolati**: ogni tappeto si srotola in una direzione e copre quello che trova. In che ordine li apri, perché si veda il disegno giusto e nessuno resti chiuso in camera?
+- **Nodi da Marinaio**: una cima, un anello e una bitta. Passi la corda sopra o sotto, poi il gioco tira: il nodo tiene, scorre o si scioglie, e capisci perché.
 
 ### 🚀 Sparatutto senza guerra
 - **Semi al Vento**: un dirigibile sopra un deserto. Spari semi e nuvole invece di colpi: dove centri nasce un prato, e le tempeste di sabbia provano a riprenderselo.
 - **La Notte degli Spauracchi**: uno spaventapasseri con la fionda e un frutteto da difendere fino all'alba. Tiri torsoli e campanelli per far scappare gli uccelli golosi, senza fare male a nessuno.
+- **Il Lavavetri**: una navicella appesa a un grattacielo e una lancia di schiuma. Colpisci macchie, fuliggine e impronte misteriose, mentre il vento ti dondola e i piccioni ripassano dove hai appena pulito.
+- **La Zanzara delle Tre**: una camera al buio, un cuscino e un ronzio che gira. La trovi con l'orecchio e con la sua ombra sulla lampada, e la rispedisci fuori dalla finestra senza svegliare chi dorme.
+- **Colore contro Grigio**: il Grigio si allarga sui muri di un quartiere e tu hai palloncini di vernice. Ogni tinta fa una cosa diversa, e i muri salvati restano dipinti come li hai fatti tu.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
@@ -258,3 +286,6 @@ Le venticinque idee per la scheda Telefonino, con i modelli 3D fatti in Blender,
 - *Il Bagnetto* (Bambini piccoli e Relax, animali infangati da strofinare, insaponare, sciacquare e pettinare: sotto il fango c'è sempre una sorpresa)
 - *Pozzanghere!* (Bambini piccoli e Relax, dai 2 ai 6 anni: salti in venti tipi di pozza, ognuna con il suo schizzo e il suo suono, e alla fine esce l'arcobaleno dei colori trovati)
 - *Buonanotte, Bosco* (Bambini piccoli e Relax, dai 2 ai 6 anni: si va di tana in tana, ogni animale ha il suo rito, poi si abbassa la luce, e con loro si addormenta anche il gioco; c'è anche una luce da notte che si spegne da sola)
+- *Di Chi È la Coda?* (Bambini piccoli, dietro il cespuglio spunta una coda, un orecchio o una zampa: si sceglie l’animale, che salta fuori e si fa accarezzare)
+- *I Calzini Spaiati* (Bambini piccoli e Relax, dai 2 ai 6 anni: si trovano i calzini gemelli, che ballano fino al cassetto, e chi resta solo trova un mestiere nuovo, dal burattino all’aquilone)
+- *La Banda dei Barattoli* (Bambini e Ritmo, dai 2 ai 6 anni: si suonano 33 cose di casa battendo, strofinando, scuotendo, pizzicando e soffiando, e l'orsetto Gnocco rifà lo stesso ritmo in 16 modi buffi; concerto finale con i ritmi del bambino, gioco libero con le canzoni da tenere)

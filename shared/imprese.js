@@ -14,6 +14,21 @@
       { id: "per-un-piede", name: "Per un piede", desc: "arriva all'alba con tre salvataggi in extremis e al massimo due svegliate" },
       { id: "tutti-sotto", name: "Tutti sotto", desc: "quattro dormienti coperti dalle spalle ai piedi per due secondi di fila: riesce meglio a Normale e a Difficile" },
     ],
+    "bandabar-best-": [   // la-banda-dei-barattoli
+      { id: "gesti", name: "Cinque modi di suonare", desc: "batti, strofina, scuoti, pizzica e soffia" },
+      { id: "capogiro", name: "Orso col capogiro", desc: "suona una raffica così veloce da far girare la testa a Gnocco" },
+      { id: "canzone", name: "Canzone in barattolo", desc: "nel gioco libero registra una canzone e riascoltala" },
+    ],
+    "calzini-best-": [   // i-calzini-spaiati
+      { id: "lince", name: "Occhio di lince", desc: "finisci una cesta senza scambiare nessun calzino e senza aiuti" },
+      { id: "solletico", name: "Solletico al gatto", desc: "fatti ridare dal gatto il calzino che si è preso" },
+      { id: "sarto", name: "Piccolo sarto", desc: "nel gioco libero fai ballare tre volte un calzino disegnato da te" },
+    ],
+    "codina-best-": [   // di-chi-e-la-coda
+      { id: "solletico", name: "Mano di piuma", desc: "in una passeggiata trova il punto preferito di quattro animali" },
+      { id: "scambio", name: "Che coda hai?", desc: "nel gioco libero scambia la coda a tre animali insieme" },
+      { id: "scodinzola", name: "Tutti scodinzolano", desc: "nella foto di spalle fai muovere almeno nove code" },
+    ],
     "incarotola-best-": [   // incarta-e-rotola
       { id: "a-regola-d-arte", name: "A regola d'arte", desc: "consegna tutti e quattro i pacchi, almeno tre con la strada più corta e senza orme" },
       { id: "senza-ripensamenti", name: "Senza ripensamenti", desc: "consegna tutti i pacchi a Difficile senza mai annullare" },

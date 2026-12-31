@@ -1440,6 +1440,32 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il russare, i borbottii, i denti che battono e gli starnuti fanno ridere, anche dopo dieci notti? L'audio nessuno l'ha ancora sentito
 - [ ] La foto dell'alba fa venire voglia di farla vedere a qualcuno?
 
+## Gioco nuovo: Di Chi È la Coda?
+
+- [ ] Un bambino di 2-3 anni capisce da solo che deve toccare la figura, dopo la prima manina?
+- [ ] I pezzetti più piccoli, come la coda della tartaruga, si vedono bene sul telefono?
+- [ ] Quando si sceglie l'animale sbagliato, il bambino guarda la differenza fra le due code o si dispiace?
+- [ ] I versi degli animali e i suoni sono piacevoli? Nessuno li ha ancora ascoltati
+- [ ] A Difficile, orme e ombre si riconoscono senza l'aiuto di un grande?
+- [ ] Le carezze col dito vengono naturali, e si trova il punto preferito?
+
+## Gioco nuovo: I Calzini Spaiati
+
+- [ ] Un bambino di 2-3 anni riesce a trascinare un calzino dal gemello, o preferisce toccarli uno alla volta?
+- [ ] I balli e le scenette dei calzini spaiati fanno ridere?
+- [ ] La musica che si arricchisce a ogni coppia è piacevole? Nessuno l'ha ancora ascoltata
+- [ ] A Difficile, i calzini che differiscono solo per un fiocco si distinguono sul telefono?
+- [ ] Si capisce da soli come aiutare il calzino bagnato, quello al rovescio e quello preso dal gatto?
+- [ ] Un bucato a Difficile è troppo lungo per un bambino che va con calma (circa sei minuti)?
+
+## Gioco nuovo: La Banda dei Barattoli
+
+- [ ] I suoni sono piacevoli e somigliano alle cose vere (pentola, riso, grattugia, paperella)? Finora sono stati solo misurati: nessuno li ha mai ascoltati
+- [ ] Sul telefono il suono parte subito quando si tocca, o si sente un ritardo?
+- [ ] Un bambino di 2-3 anni capisce che l'orsetto sta rifacendo proprio il suo ritmo? Ride?
+- [ ] In «Chi ha suonato?» un bambino riconosce l'oggetto dal suono, o guarda solo l'ombra?
+- [ ] Su iPhone si sente anche con il tasto del silenzioso inserito?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
