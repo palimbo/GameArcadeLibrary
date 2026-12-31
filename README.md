@@ -350,7 +350,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Rabdomante](games/rabdomante/) | Trova l'oro sepolto con un rilevatore |
 | [Raddoppia](games/raddoppia/) | Unisci le tessere uguali |
 | [Radio Notturna](games/radio-notturna/) | Cerca le stazioni lontane tra il fruscio |
-| [Rampa dei Colori](games/rampa-dei-colori/) | Puzzle d'azione: KLAX! |
+| [Rampa dei Colori](games/rampa-dei-colori/) | Puzzle d'azione: TRIS! |
 | [Riccio Goloso](games/riccio-goloso/) | Taglia le corde, imbocca il riccio |
 | [Sabbia Magica](games/sabbia-magica/) | Disegna rampe per far scorrere la sabbia |
 | [Scala 40](games/scala-40/) | Gioco di carte |

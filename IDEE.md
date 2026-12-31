@@ -201,15 +201,6 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 
 1. **Il controller**: nessun gioco lo legge. Si può provare a tradurre una volta sola i suoi tasti in quelli della tastiera, in `shared/iniziali.js`, e poi controllare gioco per gioco dove funziona.
 2. **La sala come app, anche senza rete**: per ora si installano solo L'Isola dei Gatti e Approdo su Vesper. La sala intera sul telefono, con i giochi preferiti tenuti da parte per il treno. Serve un indirizzo web normale: nell'artefatto non si può.
-3. **Difetti dei giochi vecchi**, notati leggendo il codice mentre si aggiungevano le imprese (da riprodurre prima di correggere):
-   - *Sergente di Ferro*: i colpi dei bunker spariscono appena sparati, quindi i bunker non fanno mai male (provato);
-   - *Incursione*: a carburante finito l'aereo non precipita, se si tiene premuto «su»;
-   - *Cittadella Stellare* e *Basi Stellari*: un colpo ancora in volo può far continuare la partita dopo l'ultima vita persa;
-   - *Serpentone*: in pausa il tempo del frutto continua a scorrere;
-   - *Pesi e Soglie*: nella seconda lezione il minimo di ritocchi è 2, ma il gioco dice 3;
-   - *Set e Match*: un servizio imprendibile che vola oltre il fondo vale «VINCENTE!» invece di «ACE!»;
-   - *Invasori dallo Spazio*: il disco da 300 punti arriva un colpo più tardi di quanto dice la scheda;
-   - *Rampa dei Colori* e *Sotterranei del Mago* usano nei testi nomi presi da giochi esistenti: da cambiare.
 
 ## Fatti
 - *Delitto a Villa Glicine* e *La Stanza Chiusa* (Gialli e misteri)
