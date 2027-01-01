@@ -114,7 +114,6 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 
 ### 🥊 Picchiaduro
 - **Il Fioretto**: scherma in punta di piedi, con finta, parata e risposta. Conta la distanza più della velocità.
-- **Il Torneo dei Pupi**: duelli fra paladini di latta mossi da fili e bacchette. Il colpo arriva un attimo dopo il gesto, e la testa che vola si riavvita fra un atto e l'altro.
 - **La Zuffa dei Cuochi**: una rissa in cucina con padelle, impasti e baguette rafferme: ogni arma si consuma, e il piatto da servire deve restare intero.
 - **La Zuffa dei Granchi**: due granchi su uno scoglio, e si cammina solo di lato. Le chele prendono, spingono e parano, e a ogni onda lo scoglio è un po' più piccolo.
 
@@ -328,3 +327,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *L'Ascensore del Tredicesimo* (Brividi: un corridoio d'albergo in prima persona, sempre uguale, e quarantadue stranezze da notare; se è tutto a posto si sale, se no si torna giù, fino al piano che non c'è)
 - *Il Ponte a Metà* (Sfide a due e Rompicapo: assi, travi e corde che reggono o si spezzano davvero; in due una metà per uno, da soli con i capimastri dell'altra riva, e alla fine passa la banda)
 - *Il Restauratore* (Simulazione e Relax: otto quadri a strati da pulire strofinando, il batuffolo che dice quando fermarsi, le ridipinture da togliere o da lasciare, il ritocco e il confronto fra prima e dopo)
+- *Il Torneo dei Pupi* (Picchiaduro e In due: sette duelli fra marionette di latta mosse dalla mano del puparo, la spada che arriva dopo, i fili che si ingarbugliano se ti agiti, la testa che vola e si riavvita)

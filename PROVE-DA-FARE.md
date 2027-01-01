@@ -1703,6 +1703,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La luce che cala: mette fretta al punto giusto, o sarebbe meglio senza?
 - [ ] I suoni: lo strofinio, l'avviso quando si tocca il colore, la scoperta (nessuno li ha ancora ascoltati)
 
+## Gioco nuovo: Il Torneo dei Pupi
+
+- [ ] Muovere la mano invece del pupo: dopo due o tre atti si impara, o resta la sensazione di colpire a caso?
+- [ ] Parare è chiaro e utile, o si finisce per attaccare e basta?
+- [ ] I fili che si ingarbugliano: capitano quando te lo meriti, o anche quando giochi con calma?
+- [ ] Sul telefono, col dito, si arriva bene a tutto il palco senza guardare la mano?
+- [ ] In due sullo stesso schermo ci si diverte? Sul telefono le due metà bastano?
+- [ ] I suoni: lame, scudi, passi di legno, applausi (nessuno li ha ancora ascoltati)
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

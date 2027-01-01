@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pupi-best-": [   // il-torneo-dei-pupi
+      { id: "parate", name: "Scudo di famiglia", desc: "para dodici colpi in un atto solo, e vincilo" },
+      { id: "fila", name: "Testa ben avvitata", desc: "vinci tre duelli di fila senza perdere nemmeno un atto" },
+      { id: "cavaliere", name: "Un filo per il Cavaliere", desc: "batti il Cavaliere Senza Fili" },
+    ],
     "restauro-best-": [   // il-restauratore
       { id: "leggera", name: "Mano leggera", desc: "finisci un quadro senza consumare quasi niente del colore vero" },
       { id: "zia", name: "Una zia di troppo", desc: "pulisci il pranzo sotto la pergola senza toccare la zia Elvira" },
