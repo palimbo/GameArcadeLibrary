@@ -1585,6 +1585,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] I versi degli invitati, i suoni e la vibrazione fanno ridere o stancano? Nessuno li ha ancora sentiti
 - [ ] Il tono è giusto per tutti, bambini compresi: buffo e mai antipatico verso nessuno?
 
+## Gioco nuovo: Rubabandiera
+
+- [ ] In due sullo stesso telefono, uno di fronte all'altro: le mani si danno fastidio? I tasti si trovano senza guardare?
+- [ ] La differenza fra tenere premuto (prende) e colpetto (finta) viene naturale dopo due o tre mani? (le prove finora le hanno fatte i bot)
+- [ ] A Normale si arriva almeno alla terza strada senza arrabbiarsi? A Facile un bambino di 8 anni si diverte?
+- [ ] Contro Piazza Lunga le finte funzionano davvero, e contro Borgo Fermo l'attesa è divertente o noiosa?
+- [ ] Il rallentatore e lo zoom nell'inseguimento piacciono o danno fastidio?
+- [ ] I suoni, il fischio e la musichetta stancano? Nessuno li ha ancora sentiti
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

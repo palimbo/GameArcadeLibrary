@@ -36,12 +36,10 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - **Il Restauratore**: un quadro annerito dal fumo. Provi il solvente in un angolo, pulisci strato dopo strato e ti fermi in tempo: sotto può esserci un altro quadro, e quello che togli non torna più.
 
 ### 👫 Sfide a due (sullo stesso telefono)
-- **Il Trasloco**: due persone, un divano e le scale strette. Si collabora: ognuno muove il suo capo e bisogna parlarsi.
 - **La Sega a Due Mani**: tiri solo quando tocca a te, lasci andare quando tocca all'altro. Se si forza, la lama si pianta.
 - **Il Tandem**: uno sterza, l'altro frena e si pedala insieme, a tempo, giù per le colline.
 - **A Occhi Chiusi**: uno vede un disegno e lo descrive a voce, l'altro lo rifà senza vederlo. Poi si confrontano i due fogli, e di solito si ride.
 - **Quattro Mani**: un pianoforte solo, uno alla melodia e uno agli accordi, ai due lati del telefono. Il pezzo viene bene se ci si aspetta.
-- **Rubabandiera**: uno di qua e uno di là, il fazzoletto in mezzo. Si finta, si aspetta, si scappa: chi lo prende per primo può ancora essere toccato prima di tornare a casa.
 - **Il Ponte a Metà**: ognuno costruisce dalla sua riva con metà dei pezzi, e ci si deve incontrare nel mezzo. Poi passa la banda del paese, e si vede chi ha barato sulle travi.
 
 ### 🌱 Relax
@@ -328,3 +326,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *L'Interprete* (Racconti e Parole, due villaggi con due lingue inventate e un ponte caduto: ogni frase arriva a pezzi, e si sceglie se dirli com'è, smussarli, spiegarli o tacerli; un anno di storia con 12 finali e l'ultima pagina in due colonne, più il giorno di mercato con record e 28 prove di scuola)
 - *Ruote Buffe* (Bambini e Crea, dai 2 ai 6 anni: a un autobus senza ruote si montano ciambelle, stelle, ciabatte o scarabocchi disegnati col dito, e ognuna rotola davvero secondo la sua forma; diciotto passeggeri rimbalzano a modo loro, e su una strada le ruote quadrate vanno lisce)
 - *Che Faccia Fai?* (Bambini piccoli e Impara giocando, un faccione di pasta da tirare col dito: un amico allo specchio copia la smorfia e scopre che faccia è)
+- *Rubabandiera* (Sfide a due, il gioco del fazzoletto: si finta, si aspetta, si scappa; torneo contro sei strade del paese o in due sullo stesso telefono)

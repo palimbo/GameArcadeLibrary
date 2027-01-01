@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "rubabandiera-best-": [   // rubabandiera
+      { id: "finta", name: "Ci siete cascati", desc: "in un solo incontro fai toccare a vuoto tre avversari con le tue finte" },
+      { id: "cappotto", name: "Cappotto", desc: "vinci un incontro 5 a 0" },
+      { id: "torneo", name: "Campioni del paese", desc: "batti tutte e sei le strade del torneo" },
+    ],
     "prurito-best-": [   // prurito
       { id: "tutti-quanti", name: "Tutti quanti", desc: "una sola catena, da almeno otto passaggi, che tocca tutti e sei gli invitati" },
       { id: "viva-il-re", name: "Viva il re!", desc: "all'Incoronazione, fai finire la corona in testa al paggetto con una catena da almeno quattro passaggi" },
