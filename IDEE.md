@@ -39,7 +39,6 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - **Il Tandem**: uno sterza, l'altro frena e si pedala insieme, a tempo, giù per le colline.
 - **A Occhi Chiusi**: uno vede un disegno e lo descrive a voce, l'altro lo rifà senza vederlo. Poi si confrontano i due fogli, e di solito si ride.
 - **Quattro Mani**: un pianoforte solo, uno alla melodia e uno agli accordi, ai due lati del telefono. Il pezzo viene bene se ci si aspetta.
-- **Il Ponte a Metà**: ognuno costruisce dalla sua riva con metà dei pezzi, e ci si deve incontrare nel mezzo. Poi passa la banda del paese, e si vede chi ha barato sulle travi.
 
 ### 🌱 Relax
 - **Il Finestrino**: un viaggio in treno senza fretta. Guardi fuori, noti le cose, le disegni sul taccuino, e il paesaggio cambia con le ore e le stagioni.
@@ -327,3 +326,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Re Assediato* (Giochi da tavolo, Sfide a due e Strategia: il re scappa al bordo, gli assedianti sono il doppio; sei ospiti di una locanda sotto la neve, tre tavolieri, si cambia parte ogni volta; oppure in due, una partita per parte)
 - *Il Vento in Tasca* (piattaforme: otto venti da riportare a casa, folate da spendere per salire o per soffiare)
 - *L'Ascensore del Tredicesimo* (Brividi: un corridoio d'albergo in prima persona, sempre uguale, e quarantadue stranezze da notare; se è tutto a posto si sale, se no si torna giù, fino al piano che non c'è)
+- *Il Ponte a Metà* (Sfide a due e Rompicapo: assi, travi e corde che reggono o si spezzano davvero; in due una metà per uno, da soli con i capimastri dell'altra riva, e alla fine passa la banda)

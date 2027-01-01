@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pontemeta-best-": [   // il-ponte-a-meta
+      { id: "asciutti", name: "Nemmeno uno schizzo", desc: "da soli, supera tutti e dieci i fiumi senza un solo tuffo" },
+      { id: "risparmio", name: "Metà prezzo", desc: "da soli, fai passare la banda spendendo al massimo metà dei soldi" },
+      { id: "braccetto", name: "A braccetto", desc: "in due, tenete in piedi tutti e cinque i ponti" },
+    ],
     "tredicesimo-best-": [   // l-ascensore-del-tredicesimo
       { id: "terrazza", name: "Il piano che non c'è", desc: "arriva al tredicesimo piano" },
       { id: "netto", name: "Nemmeno un dubbio", desc: "arriva al tredicesimo piano senza sbagliare mai" },

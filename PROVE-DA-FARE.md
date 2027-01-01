@@ -1650,6 +1650,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] I brividi: l'ospite di spalle, la signora del ritratto, il gatto nero. Fanno il giusto effetto, anche per un ragazzino di 11 anni?
 - [ ] I suoni: il campanello, il cancelletto, il vento, l'ascensore che viaggia (nessuno li ha ancora ascoltati)
 
+## Gioco nuovo: Il Ponte a Metà
+
+- [ ] In due, sullo stesso telefono: si riesce a costruire insieme senza darsi fastidio con le mani? Meglio in orizzontale o in verticale?
+- [ ] Il primo ponte insegna abbastanza, o serve passare da «Come si fa»?
+- [ ] La difficoltà a Normale: a quale fiume si resta bloccati? Che si possa fare l'ha controllato un costruttore automatico, non una persona
+- [ ] Quando il ponte cede, la frase e i colori fanno capire che cosa rinforzare?
+- [ ] I suoni: la marcetta della banda, il martello, il legno che si spezza (nessuno li ha ancora ascoltati)
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
