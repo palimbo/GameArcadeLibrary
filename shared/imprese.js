@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cocci-best-": [   // cocci-d-oro
+      { id: "perfetto", name: "Mano d’oro", desc: "ripara un oggetto senza tentativi a vuoto, senza gocce e con l’oro al momento giusto" },
+      { id: "pulita", name: "Nemmeno una goccia", desc: "ripara cinque oggetti in una partita senza far cadere una goccia di lacca" },
+      { id: "mensola", name: "La mensola è piena", desc: "ripara tutti e dodici gli oggetti" },
+    ],
     "machia-best-": [   // machiavelli-al-bar
       { id: "raffica", name: "Sei in un colpo", desc: "cala sei o più carte in un turno solo" },
       { id: "architetto", name: "Giù tutto e rifatto", desc: "in un turno valido cambia almeno quattro combinazioni che erano già sul tavolo" },

@@ -1729,6 +1729,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Una mano dura il giusto, o è lunga?
 - [ ] I suoni: carte, pescata, mano vinta (nessuno li ha ancora ascoltati)
 
+## Gioco nuovo: Cocci d'Oro
+
+- [ ] Rilassa davvero, o qualche passaggio stanca?
+- [ ] Sul telefono si segue bene la crepa, con la punta del pennello sopra il dito?
+- [ ] A Difficile si capisce a occhio quando la lacca è pronta?
+- [ ] Cinque oggetti a partita sono giusti, o sono troppi?
+- [ ] I suoni: rottura, cocci che combaciano, oro, oggetto finito (nessuno li ha ancora ascoltati)
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
