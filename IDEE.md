@@ -48,7 +48,6 @@ Per la scheda Telefonino resta un'idea nuova, con scheda di progetto e modelli 3
 
 ### 🃏 Carte
 - **Briscola Chiamata**: in cinque, si fa l'asta e chi vince chiama una carta: chi ce l'ha è il suo socio, ma nessuno lo sa. Le facce e le giocate fanno capire chi mente.
-- **Machiavelli**: si calano combinazioni sul tavolo di tutti, e a ogni turno puoi smontarle e rimontarle per liberarti delle tue carte. Un rompicapo che cambia a ogni mossa.
 - **Il Solitario del Ragno**: dieci colonne e due mazzi, con uno, due o quattro semi a seconda della difficoltà. Alla fine il gioco ti mostra il punto in cui si poteva ancora vincere.
 - **Cirulla**: la scopa alla ligure, con le prese che fanno quindici e le bussate dichiarate a inizio mano. Si gioca in un carruggio, davanti a una focaccia. Le regole cambiano un poco da un tavolo all'altro: se ne sceglie una versione e il gioco lo dice.
 - **Il Mercante in Fiera**: le carte coperte si comprano all'asta e si rivendono al tavolo dei parenti. Conta poco la fortuna e molto capire quando la zia sta bluffando sul prezzo.
@@ -79,7 +78,6 @@ Per la scheda Telefonino resta un'idea nuova, con scheda di progetto e modelli 3
 - **Un Mattone alla Volta**: da una parola all'altra cambiando una lettera per volta, come togliere e mettere un mattone. Ogni passaggio dev'essere una parola vera.
 - **Il Rebus del Giorno**: un rebus al giorno, disegnato: figure, lettere e spazi da contare, dai più facili a quelli da settimanale.
 - **Una Parola Sola**: due figure che non c'entrano niente, una lenza nel lago e un frutto maturo: la parola è la stessa per tutt'e due. Riso, vite, tasso, lira: ogni quadro nasconde un doppio senso.
-- **Il Paese delle Doppie**: una lettera in più e la cosa si trasforma davanti a te: la pala diventa palla, il nono piano diventa un nonno. Raddoppi e togli lettere per aggiustare un paese combinato male.
 - **Preso alla Lettera**: qualcuno piove a catinelle, un altro ha le mani bucate, e il disegno li prende sul serio. Trovi il modo di dire, poi lo usi nella frase giusta.
 - **Il Dizionario Bugiardo**: una parola rara e tre definizioni, una sola vera. Poi tocca a te inventare quelle false, e in due sullo stesso telefono si vede chi le racconta meglio.
 - **La Lettera in Sciopero**: una mattina la E non si presenta al lavoro, e il paese deve cavarsela senza. Riscrivi insegne, menu e avvisi con altre parole, finché la E accetta di tornare e sciopera la A.
@@ -114,7 +112,6 @@ Per la scheda Telefonino resta un'idea nuova, con scheda di progetto e modelli 3
 
 ### 🥊 Picchiaduro
 - **Il Fioretto**: scherma in punta di piedi, con finta, parata e risposta. Conta la distanza più della velocità.
-- **Il Torneo dei Pupi**: duelli fra paladini di latta mossi da fili e bacchette. Il colpo arriva un attimo dopo il gesto, e la testa che vola si riavvita fra un atto e l'altro.
 - **La Zuffa dei Cuochi**: una rissa in cucina con padelle, impasti e baguette rafferme: ogni arma si consuma, e il piatto da servire deve restare intero.
 - **La Zuffa dei Granchi**: due granchi su uno scoglio, e si cammina solo di lato. Le chele prendono, spingono e parano, e a ogni onda lo scoglio è un po' più piccolo.
 
@@ -329,3 +326,6 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *L'Ascensore del Tredicesimo* (Brividi: un corridoio d'albergo in prima persona, sempre uguale, e quarantadue stranezze da notare; se è tutto a posto si sale, se no si torna giù, fino al piano che non c'è)
 - *Il Ponte a Metà* (Sfide a due e Rompicapo: assi, travi e corde che reggono o si spezzano davvero; in due una metà per uno, da soli con i capimastri dell'altra riva, e alla fine passa la banda)
 - *Il Restauratore* (Simulazione e Relax: otto quadri a strati da pulire strofinando, il batuffolo che dice quando fermarsi, le ridipinture da togliere o da lasciare, il ritocco e il confronto fra prima e dopo)
+- *Il Torneo dei Pupi* (Picchiaduro e In due: sette duelli fra marionette di latta mosse dalla mano del puparo, la spada che arriva dopo, i fili che si ingarbugliano se ti agiti, la testa che vola e si riavvita)
+- *Il Paese delle Doppie* (Parole e Rompicapo: una lettera in più o in meno e la cosa si trasforma davanti a te, pala e palla, mola e molla; dieci quadri in cui anche l'ordine conta)
+- *Machiavelli al Bar* (Carte: il ramino in cui ogni turno si smonta e si rimonta tutto il tavolo, contro due avversari del bar; un risolutore esatto gioca per loro e dà gli aiuti)

@@ -14,6 +14,21 @@
       { id: "giusonoio", name: "Il giù sono io", desc: "resta il più pesante per cinque secondi senza farti pungere, poi porta alla tana almeno 25 ghiande in una volta" },
       { id: "luna", name: "E se cadesse la luna?", desc: "nella stessa notte fai arrivare due animali a 20: la luna pesa 18" },
     ],
+    "machia-best-": [   // machiavelli-al-bar
+      { id: "raffica", name: "Sei in un colpo", desc: "cala sei o più carte in un turno solo" },
+      { id: "architetto", name: "Giù tutto e rifatto", desc: "in un turno valido cambia almeno quattro combinazioni che erano già sul tavolo" },
+      { id: "sorpresa", name: "Chiusura a sorpresa", desc: "chiudi la mano calando almeno quattro carte nell’ultimo turno" },
+    ],
+    "doppie-best-": [   // il-paese-delle-doppie
+      { id: "filo", name: "Nemmeno una di troppo", desc: "sistema un quadro da sei mosse o più col minimo di mosse, senza errori né aiuti" },
+      { id: "lampo", name: "Detto fatto", desc: "sistema un quadro da sei mosse o più in meno di mezzo minuto" },
+      { id: "pulito", name: "Gomma mai usata", desc: "finisci tutti e dieci i quadri senza parole inventate e senza aiuti" },
+    ],
+    "pupi-best-": [   // il-torneo-dei-pupi
+      { id: "parate", name: "Scudo di famiglia", desc: "para dodici colpi in un atto solo, e vincilo" },
+      { id: "fila", name: "Testa ben avvitata", desc: "vinci tre duelli di fila senza perdere nemmeno un atto" },
+      { id: "cavaliere", name: "Un filo per il Cavaliere", desc: "batti il Cavaliere Senza Fili" },
+    ],
     "restauro-best-": [   // il-restauratore
       { id: "leggera", name: "Mano leggera", desc: "finisci un quadro senza consumare quasi niente del colore vero" },
       { id: "zia", name: "Una zia di troppo", desc: "pulisci il pranzo sotto la pergola senza toccare la zia Elvira" },

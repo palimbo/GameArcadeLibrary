@@ -1738,6 +1738,32 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il gioco resta fluido anche su un telefono non recente? Scalda o consuma molto? (provato solo in un browser rallentato)
 - [ ] I ruttini, il ribaltamento, la tana e la vibrazione sono piacevoli? Nessuno li ha ancora sentiti
 
+## Gioco nuovo: Il Torneo dei Pupi
+
+- [ ] Muovere la mano invece del pupo: dopo due o tre atti si impara, o resta la sensazione di colpire a caso?
+- [ ] Parare è chiaro e utile, o si finisce per attaccare e basta?
+- [ ] I fili che si ingarbugliano: capitano quando te lo meriti, o anche quando giochi con calma?
+- [ ] Sul telefono, col dito, si arriva bene a tutto il palco senza guardare la mano?
+- [ ] In due sullo stesso schermo ci si diverte? Sul telefono le due metà bastano?
+- [ ] I suoni: lame, scudi, passi di legno, applausi (nessuno li ha ancora ascoltati)
+
+## Gioco nuovo: Il Paese delle Doppie
+
+- [ ] Dalle frasi dei personaggi si capisce che cosa vogliono, senza che sia troppo facile né troppo oscuro?
+- [ ] Le strade chiuse col lucchetto: si capisce perché, e che cosa cambiare prima?
+- [ ] Sul telefono le lettere delle parole lunghe (CASSETTA, CAPPELLO) si toccano bene?
+- [ ] Dieci quadri sono pochi, giusti o troppi? Viene voglia di rifarli per il punteggio?
+- [ ] I suoni: la lettera che si stacca, la cosa che si trasforma, il quadro finito (nessuno li ha ancora ascoltati)
+
+## Gioco nuovo: Machiavelli al Bar
+
+- [ ] Le regole del nostro tavolo (13 carte, niente jolly, asso basso o alto) sono quelle che conosci? Altrimenti quali?
+- [ ] Sul telefono si prende bene la carta giusta quando sul tavolo ce ne sono tante?
+- [ ] È più comodo trascinare o toccare la carta e poi il posto?
+- [ ] Gli avversari a Normale sono alla pari, e a Difficile battibili?
+- [ ] Una mano dura il giusto, o è lunga?
+- [ ] I suoni: carte, pescata, mano vinta (nessuno li ha ancora ascoltati)
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
