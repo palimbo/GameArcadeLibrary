@@ -1678,6 +1678,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il campanile (Grecale): cadere in basso e rifare la salita è troppo severo?
 - [ ] I suoni: la folata, il soffio, la musichetta di ogni vento (nessuno li ha ancora ascoltati)
 
+## Gioco nuovo: L'Ascensore del Tredicesimo
+
+- [ ] Si capisce da soli il giro: guardare bene il pianterreno, poi dire se ogni piano è uguale?
+- [ ] Le stranezze piccole (numeri, orologio, code del gatto): si notano, o sembrano ingiuste quando il gioco le mostra?
+- [ ] La luce a Normale, 40 secondi a piano: troppi, pochi? L'hanno misurata solo dei bot
+- [ ] Il telefono: trascinare per guardare e tenere premuto per camminare viene naturale? Il movimento è fluido?
+- [ ] I brividi: l'ospite di spalle, la signora del ritratto, il gatto nero. Fanno il giusto effetto, anche per un ragazzino di 11 anni?
+- [ ] I suoni: il campanello, il cancelletto, il vento, l'ascensore che viaggia (nessuno li ha ancora ascoltati)
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
