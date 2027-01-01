@@ -1,6 +1,6 @@
 # 🪂 Biplano Ribelle
 
-Sparatutto a scorrimento orizzontale in stile *Sky Kid*. Un piccolo biplano attraversa campagne, colline e villaggi nemici; la mitragliatrice spara da sola in avanti e il compito del pilota è schivare, scegliere la quota e portare a termine la missione.
+Sparatutto a scorrimento orizzontale. Un piccolo biplano attraversa campagne, colline e villaggi nemici; la mitragliatrice spara da sola in avanti e il compito del pilota è schivare, scegliere la quota e portare a termine la missione.
 
 - **La gran volta:** il pulsante GIRO fa compiere al biplano un giro della morte: durante la volta i colpi nemici non lo toccano (gli scontri sì) e non spara. Toccare terra è fatale
 - **I nemici:** caccia che arrivano a ondate ondeggiando (100), bombardieri che scendono in picchiata verso di te (150) e, a terra, la contraerea che lampeggia prima di sparare (200: si abbatte volando basso davanti a lei)

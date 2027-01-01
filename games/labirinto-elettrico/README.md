@@ -1,6 +1,6 @@
 # ⚡ Labirinto Elettrico
 
-Sparatutto nel labirinto in stile *Berzerk*: sei un intruso nella base dei robot e attraversi una stanza dopo l'altra.
+Sparatutto nel labirinto: sei un intruso nella base dei robot e attraversi una stanza dopo l'altra.
 
 - **Muri elettrificati:** ogni stanza è un labirinto di muri blu che fulminano al contatto. Si esce da una delle porte aperte; quella da cui sei entrato si chiude alle tue spalle
 - **Robot:** 50 punti ciascuno. Sparano quando sono allineati con te (in orizzontale, in verticale o in diagonale) e hanno la visuale libera. Di solito aggirano i muri, ma ogni tanto qualcuno distratto ci finisce contro; muoiono anche scontrandosi tra loro o colpiti dai compagni. Ogni due stanze cambiano colore: i gialli non sparano, poi diventano più veloci, sparano di più e imparano a evitare i muri. Ogni tanto ti gridano qualcosa

@@ -1,6 +1,6 @@
 # 🟧 Sedici Battiti
 
-Ispirato a *jubeat* (2008): una griglia di 4 × 4 quadri e una canzone. Si gioca toccando i quadri, ed è pensato prima di tutto per il telefono; con il telefono in verticale la griglia si allarga a tutto lo schermo e le informazioni vanno sotto.
+Gioco di ritmo: una griglia di 4 × 4 quadri e una canzone. Si gioca toccando i quadri, ed è pensato prima di tutto per il telefono; con il telefono in verticale la griglia si allarga a tutto lo schermo e le informazioni vanno sotto.
 
 - **I segnali:** su un quadro compare un riquadro che cresce dal centro; va toccato quando riempie il quadro, a tempo con la musica (diventa giallo quando ci siamo). Due segnali nello stesso momento compaiono a specchio sulla stessa riga: si toccano insieme
 - **La melodia:** batteria e basso vanno da soli, e ogni quadro ha la sua nota (le righe più in alto suonano più acute). Toccando i quadri a tempo si suona la melodia, e i segnali disegnano forme sulla griglia: righe, colonne, il giro dei quadri esterni, diagonali, zig zag

@@ -1,6 +1,6 @@
 # 🌅 Orizzonte di Fuoco
 
-Sparatutto in prospettiva in stile *Juno First*. La nave corre su una griglia luminosa che si perde all'orizzonte: le ondate nemiche arrivano dal fondo, piccole e lontane, e diventano sempre più grandi man mano che si avvicinano. Puoi spostarti di lato, accelerare, frenare e anche tornare indietro per guadagnare tempo.
+Sparatutto in prospettiva. La nave corre su una griglia luminosa che si perde all'orizzonte: le ondate nemiche arrivano dal fondo, piccole e lontane, e diventano sempre più grandi man mano che si avvicinano. Puoi spostarti di lato, accelerare, frenare e anche tornare indietro per guadagnare tempo.
 
 - **Nemici:** dischi che ondeggiano e, quando sono vicini, si lanciano nella tua corsia (100); falchi che restano sospesi davanti a te e poi si tuffano (150); torri corazzate che resistono a 4 colpi e sparano a ventaglio (500, dalla seconda ondata); mine ferme sul terreno (50). Chi ti supera torna di nuovo dall'orizzonte
 - **Astronauta:** ogni tanto ne compare uno sulla griglia; raccoglilo e per 6 secondi il tempo rallenta e ogni abbattimento vale il doppio del precedente (×2, ×4, ×8, fino a ×16)

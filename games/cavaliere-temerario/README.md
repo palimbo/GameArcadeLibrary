@@ -1,6 +1,6 @@
 # 🛡️ Il Cavaliere Temerario
 
-Ispirato a *Dragon's Lair* (1983): il drago Brace tiene prigioniera la principessa Dafne in fondo al castello, e il cavaliere Dario deve arrivarci. Non si cammina e non si salta a piacere: in ogni stanza i pericoli arrivano uno dopo l'altro, e per ognuno c'è una sola mossa giusta, al momento giusto.
+Avventura a riflessi: il drago Brace tiene prigioniera la principessa Dafne in fondo al castello, e il cavaliere Dario deve arrivarci. Non si cammina e non si salta a piacere: in ogni stanza i pericoli arrivano uno dopo l'altro, e per ognuno c'è una sola mossa giusta, al momento giusto.
 
 - **Il lampo:** quando un pericolo sta per colpire, lampeggia il punto da cui ci si salva: l'uscita a sinistra o a destra, il cornicione o la corda in alto, il mostro da colpire, il pavimento per abbassarsi. La barretta sotto il cavaliere mostra quanto tempo resta
 - **Le mosse:** levetta su per saltare (pavimento che crolla, macigno, corda sul baratro), giù per abbassarsi sotto la lama, a sinistra o a destra per scappare dalle fiamme o correre verso l'uscita · SPADA contro scheletri, goblin, serpenti, pipistrelli e il drago

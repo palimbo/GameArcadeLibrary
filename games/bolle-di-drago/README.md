@@ -1,6 +1,6 @@
 # 🐉 Bolle di Drago
 
-Piattaforme e bolle in stile *Bubble Bobble*: un draghetto soffia bolle per catturare i mostri.
+Piattaforme e bolle: un draghetto soffia bolle per catturare i mostri.
 
 - **Bolle:** una bolla appena soffiata che colpisce un mostro lo intrappola; poi sale verso il soffitto. Toccala per farla scoppiare: il mostro diventa frutta da raccogliere
 - **Catene:** le bolle che si toccano scoppiano insieme; ogni mostro della catena vale il doppio (1.000, 2.000, 4.000…) e dà frutta più preziosa, dalle ciliegie al diamante

@@ -1,6 +1,6 @@
 # 🗝️ Cripta degli Eroi
 
-Avventura nei sotterranei in stile *Gauntlet*: scendi livello dopo livello in una cripta sempre nuova, a caccia dell'uscita.
+Avventura nei sotterranei: scendi livello dopo livello in una cripta sempre nuova, a caccia dell'uscita.
 
 - **Eroi:** Guerriero (colpi potenti, corazza robusta), Valchiria (lo scudo para metà dei colpi), Mago (la magia più forte), Elfo (velocissimo, frecce a raffica)
 - **Generatori:** mucchi d'ossa che sfornano mostri finché non li distruggi (100 punti per grado; i più forti richiedono più colpi e scendono di grado quando li colpisci)

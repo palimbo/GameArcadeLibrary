@@ -1,6 +1,6 @@
 # 🚙 Pattuglia Lunare
 
-Corsa e spari a scorrimento in stile *Moon Patrol*: guida il fuoristrada lunare lungo la strada dal punto A al punto Z.
+Corsa e spari a scorrimento: guida il fuoristrada lunare lungo la strada dal punto A al punto Z.
 
 - **Il cannone:** spara insieme in avanti (contro massi e carri armati) e verso l'alto (contro dischi volanti e bombe)
 - **Ostacoli:** crateri piccoli e grandi e mine da saltare; massi da saltare o distruggere (quelli grandi vogliono due colpi); carri armati che sparano proiettili radenti

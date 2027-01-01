@@ -1,6 +1,6 @@
 # 🌀 Cittadella Stellare
 
-Sparatutto vettoriale in stile *Star Castle*. Al centro dello schermo c'è un cannone protetto da tre anelli di energia che ruotano in versi opposti; tu guidi un'astronave che ruota e accelera (lo schermo continua dai bordi) e devi aprire un varco fino al nucleo.
+Sparatutto vettoriale. Al centro dello schermo c'è un cannone protetto da tre anelli di energia che ruotano in versi opposti; tu guidi un'astronave che ruota e accelera (lo schermo continua dai bordi) e devi aprire un varco fino al nucleo.
 
 - **Anelli:** ogni pezzo regge due colpi (al primo si scurisce) · esterno 10 · centrale 20 · interno 30. Un anello distrutto del tutto si ricostruisce dopo un paio di secondi: bisogna far passare un colpo quando i varchi dei tre anelli si allineano
 - **Nucleo:** colpirlo vale 1.000 × numero della cittadella (fino a 5.000); poi ne arriva una nuova, più veloce

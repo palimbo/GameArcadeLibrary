@@ -1,6 +1,6 @@
 # 💠 Castelli di Cristallo
 
-Raccogli-gemme isometrico in stile *Crystal Castles*. Un orsetto gira per castelli fatti di terrazze, torri, rampe e ponti su tre altezze, e deve raccogliere tutte le gemme sparse sui pavimenti. Le pareti possono nasconderlo alla vista: in quel caso se ne vede la sagoma in trasparenza.
+Raccogli-gemme isometrico. Un orsetto gira per castelli fatti di terrazze, torri, rampe e ponti su tre altezze, e deve raccogliere tutte le gemme sparse sui pavimenti. Le pareti possono nasconderlo alla vista: in quel caso se ne vede la sagoma in trasparenza.
 
 - **I castelli:** sei castelli disegnati a mano (Il Cortile, Le Due Torri, Il Labirinto, La Fortezza, Le Scalinate, Il Ponte). Si sale e si scende solo dalle rampe; dopo il sesto si ricomincia con più nemici e più veloci
 - **Nemici:** i mangiagemme puntano alle gemme e se le mangiano, e toccarli mentre masticano li elimina (500). Gli alberi maligni (dal primo castello) e le sfere di cristallo (dal secondo, dal terzo su Facile) ti inseguono lungo i corridoi: si scavalcano con un salto

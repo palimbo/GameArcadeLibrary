@@ -1,6 +1,6 @@
 # 🍒 Ciliegie e Mele
 
-Azione nel sottosuolo in stile *Mr. Do!*. Un clown scava gallerie nella terra di un frutteto per raccogliere le ciliegie, mentre i mostri escono uno alla volta dalla tana al centro e lo inseguono lungo le gallerie.
+Azione nel sottosuolo. Un clown scava gallerie nella terra di un frutteto per raccogliere le ciliegie, mentre i mostri escono uno alla volta dalla tana al centro e lo inseguono lungo le gallerie.
 
 - **Scavare:** il clown si muove a passi di una casella e lascia dietro di sé una galleria; nella terra va un po' più piano. I mostri camminano solo nelle gallerie, ma se non riescono a raggiungerti alcuni diventano *scavatori* blu e ti vengono incontro attraverso la terra
 - **Le ciliegie:** quattro grappoli da otto; 50 punti l'una e 500 in più per otto di fila dallo stesso grappolo senza fermarsi. Raccoglierle tutte chiude il frutteto

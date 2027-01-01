@@ -1,6 +1,6 @@
 # 👨‍🚀 Panico Spaziale
 
-Piattaforme in stile *Space Panic*. Una stazione spaziale di cinque piani collegati da scale è invasa dagli alieni, e l'astronauta non ha armi: solo una pala e una bombola d'ossigeno che si svuota.
+Piattaforme. Una stazione spaziale di cinque piani collegati da scale è invasa dagli alieni, e l'astronauta non ha armi: solo una pala e una bombola d'ossigeno che si svuota.
 
 - **Scavare:** tieni premuto SCAVA per aprire una buca nel pavimento davanti a te (non dove ci sono le scale e non sul piano più basso). L'astronauta ci passa sopra con cautela, gli alieni invece ci cadono dentro. Tenendo premuto davanti a una buca vuota la riempi di nuovo
 - **Colpire:** un alieno intrappolato resta nella buca per qualche secondo (la barretta sopra di lui); premi SCAVA davanti a lui per farlo precipitare al piano di sotto. Se non lo colpisci in tempo esce, la buca si richiude e lui diventa più svelto per un po'

@@ -1,6 +1,6 @@
 # 🥁 Tamburi del Festival
 
-Gioco di ritmo in stile *Taiko no Tatsujin*: si suona il grande tamburo della festa d'estate sulla musica del festival, tutta sintetizzata nel browser.
+Gioco di ritmo: si suona il grande tamburo della festa d'estate sulla musica del festival, tutta sintetizzata nel browser.
 
 - **DON e KA:** le note scorrono da destra verso il cerchio; quando ci arrivano, le rosse si battono al centro del tamburo (DON) e le blu sul bordo (KA). Il tamburo sbagliato conta come errore
 - **Note grandi:** valgono il doppio

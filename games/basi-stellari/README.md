@@ -1,6 +1,6 @@
 # 🛰️ Basi Stellari
 
-Sparatutto spaziale in stile *Bosconian*: la tua astronave vola sempre in avanti in uno spazio che si ripete all'infinito e spara insieme davanti e dietro.
+Sparatutto spaziale: la tua astronave vola sempre in avanti in uno spazio che si ripete all'infinito e spara insieme davanti e dietro.
 
 - **Settori:** in ogni settore ci sono da 3 a 8 basi nemiche; il radar in alto a destra mostra le basi (verdi), il capo della formazione (lampeggiante) e la tua posizione, e le frecce ai bordi dello schermo indicano le basi fuori vista. Distrutte tutte, il settore è liberato e ne arriva uno nuovo, con più basi e più mine
 - **Basi:** ogni base ha 6 cannoni attorno all'anello, che sparano verso di te. Abbattili tutti (200 l'uno, 1.000 alla fine) oppure infila un colpo nell'apertura dell'anello e centra il nucleo: 1.500 in un colpo solo. Se urti una base rimbalzi

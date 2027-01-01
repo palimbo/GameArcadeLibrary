@@ -1,6 +1,6 @@
 # 🐜 Formichine
 
-Rompicapo in stile *Lemmings*: le formichine escono dalla botola e camminano dritte, senza pensare. Cadono nei burroni, affogano nell'acqua e tornano indietro quando sbattono contro un muro. Il terreno si scava pixel per pixel, tranne l'acciaio.
+Rompicapo: le formichine escono dalla botola e camminano dritte, senza pensare. Cadono nei burroni, affogano nell'acqua e tornano indietro quando sbattono contro un muro. Il terreno si scava pixel per pixel, tranne l'acciaio.
 
 - **Lo scopo:** in ogni livello bisogna portarne a casa un certo numero (per esempio 7 su 10) prima che scada il tempo. Se non ce la fai perdi un tentativo e rifai il livello; senza tentativi la partita finisce
 - **I lavori** (ogni livello ne dà un numero limitato):

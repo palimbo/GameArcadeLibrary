@@ -1,6 +1,6 @@
 # 🪐 Pianeta Svelato
 
-Ispirato a *Volfied* (1989): gli alieni hanno coperto il tuo pianeta con la loro crosta e tu, con l'astronave, la tagli via pezzo per pezzo fino a far ricomparire il paesaggio.
+Gioco di territorio: gli alieni hanno coperto il tuo pianeta con la loro crosta e tu, con l'astronave, la tagli via pezzo per pezzo fino a far ricomparire il paesaggio.
 
 - **Tagliare:** l'astronave corre lungo i bordi; tenendo premuto il tasto di taglio entri nella crosta lasciando una linea. Quando la chiudi su un bordo, la zona dove non c'è il guardiano torna tua e sotto si vede il paesaggio del pianeta. Svela l'80% per liberarlo
 - **Tornare indietro:** se lasci il tasto a metà taglio l'astronave torna indietro da sola lungo la linea fino al bordo; anche andando nella direzione opposta si cancella la linea un passo alla volta

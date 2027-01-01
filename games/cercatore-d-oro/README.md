@@ -1,6 +1,6 @@
 # ⛏️ Cercatore d'Oro
 
-Rompicapo d'azione in stile *Lode Runner*: raccogli tutto l'oro del livello fra mattoni, scale e corde, senza mai poter saltare.
+Rompicapo d'azione: raccogli tutto l'oro del livello fra mattoni, scale e corde, senza mai poter saltare.
 
 - **Oro:** 250 punti a lingotto; quando li hai presi tutti compare la scala segreta che porta all'uscita in alto (1.500 punti a livello)
 - **Scavare:** apri una buca nel mattone in basso a sinistra o a destra; la buca si richiude da sola dopo qualche secondo

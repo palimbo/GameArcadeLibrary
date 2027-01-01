@@ -1,6 +1,6 @@
 # 🏔️ Vetta Ghiacciata
 
-Arrampicata in stile *Ice Climber*. Uno scalatore col martello deve arrivare in cima alla montagna, piano dopo piano; la visuale sale insieme a lui e non torna indietro.
+Arrampicata. Uno scalatore col martello deve arrivare in cima alla montagna, piano dopo piano; la visuale sale insieme a lui e non torna indietro.
 
 - **Il ghiaccio:** saltando sotto un blocco di ghiaccio lo rompi con la testa (10 punti) e apri un buco: salta di nuovo per passare al piano di sopra (chi sale da un buco largo un blocco atterra sul bordo più vicino). La roccia marrone non si rompe
 - **Le foche:** girano per i piani e, quando trovano un buco, lo richiudono spingendoci dentro un blocco nuovo. Se rompi il ghiaccio sotto una foca, cade al piano di sotto. Toccarle costa una vita; con la mazza le mandi via (400)

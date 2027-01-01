@@ -1,6 +1,6 @@
 # 🔨 Martella la Talpa
 
-Il classico *Whac-A-Mole* delle sale giochi. Nove buche in un prato: le talpe spuntano per un attimo e vanno colpite col martello prima che tornino sotto terra.
+Il classico gioco delle talpe da luna park. Nove buche in un prato: le talpe spuntano per un attimo e vanno colpite col martello prima che tornino sotto terra.
 
 - **Talpe:** marrone 100 · con l'elmetto ci vogliono due colpi (al primo l'elmetto vola via e la talpa resta fuori un po' di più) 250 · la talpa d'oro, velocissima, 500
 - **Coniglietto:** non va colpito! −300 punti e un cuore in meno; se lo lasci stare se ne va senza danni

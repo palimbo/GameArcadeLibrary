@@ -1,6 +1,6 @@
 # 🖌️ Pennello Svelto
 
-Labirinto da dipingere in stile *Amidar*. Un imbianchino col rullo corre lungo le linee di una griglia: ogni tratto che percorre da un incrocio all'altro resta dipinto di giallo, e quando un riquadro ha tutti i lati dipinti si riempie di colore. Le linee verticali cambiano da una fascia all'altra, quindi i riquadri hanno forme diverse, e ogni livello ha una griglia nuova.
+Labirinto da dipingere. Un imbianchino col rullo corre lungo le linee di una griglia: ogni tratto che percorre da un incrocio all'altro resta dipinto di giallo, e quando un riquadro ha tutti i lati dipinti si riempie di colore. Le linee verticali cambiano da una fascia all'altra, quindi i riquadri hanno forme diverse, e ogni livello ha una griglia nuova.
 
 - **Punti:** 10 per ogni tratto dipinto, 50 × livello per ogni riquadro riempito; griglia completata: 500 × livello + 200 per ogni salto avanzato
 - **Guardiani:** scendono a zig-zag (lungo una linea fino al primo tratto verticale, un passo su o giù, poi avanti), e dal secondo livello (dal terzo su Facile, da subito su Difficile) uno gira di continuo lungo il bordo. Se ti prendono perdi una vita, ma i tratti dipinti restano

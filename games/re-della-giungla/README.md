@@ -1,6 +1,6 @@
 # 🦁 Re della Giungla
 
-Avventura in quattro prove in stile *Jungle Hunt*: i cannibali hanno rapito l'esploratrice e l'eroe con il casco coloniale attraversa la giungla per salvarla. Finite le quattro prove si ricomincia, tutto più veloce.
+Avventura in quattro prove: i cannibali hanno rapito l'esploratrice e l'eroe con il casco coloniale attraversa la giungla per salvarla. Finite le quattro prove si ricomincia, tutto più veloce.
 
 - **Le liane:** l'eroe dondola appeso a una liana; con SALTA la lascia e lo slancio dell'oscillazione lo porta avanti: bisogna afferrare la liana successiva (basta passarci vicino con le mani). Chi cade finisce nel fiume. Ogni liana è sempre raggiungibile dalla precedente, basta scegliere il momento
 - **Il fiume:** si nuota in tutte le direzioni; il coltello uccide un coccodrillo solo se ha la bocca chiusa, il corpo tocca sempre, il muso solo quando è aperto. Sott'acqua il fiato cala: in superficie si respira, ma ogni tanto anche lì passa un coccodrillo

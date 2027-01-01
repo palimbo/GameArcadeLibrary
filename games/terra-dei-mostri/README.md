@@ -1,6 +1,6 @@
 # 🗡️ Terra dei Mostri
 
-Avventura a piattaforme in stile *Wonder Boy in Monster Land*. Un giovane eroe con una spada di legno attraversa sei terre invase dai mostri (Prati di Smeraldo, Bosco Oscuro, Grotte di Cristallo, Palude Nebbiosa, Vulcano Ardente e Castello del Drago); dopo l'ultima si ricomincia con mostri più forti.
+Avventura a piattaforme. Un giovane eroe con una spada di legno attraversa sei terre invase dai mostri (Prati di Smeraldo, Bosco Oscuro, Grotte di Cristallo, Palude Nebbiosa, Vulcano Ardente e Castello del Drago); dopo l'ultima si ricomincia con mostri più forti.
 
 - **Il viaggio:** si va verso destra camminando e saltando tra gradini, sporgenze e burroni; cadere in un burrone costa un cuore e si riparte dal bordo. Sulle sporgenze più alte ci sono monete
 - **I mostri:** lumache, serpenti che saltano, pipistrelli che si tuffano, goblin che lanciano lance (dalla seconda zona) e scheletri robusti (dalla terza). Tutti si sconfiggono con la spada (anche le lance si possono spezzare al volo) e lasciano monete

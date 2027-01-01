@@ -1,6 +1,6 @@
 # 💀 Stella Maligna
 
-Caccia nello spazio in stile *Sinistar*. La nave vola in un settore di spazio che si ripete ai bordi, pieno di planetoidi. Gli operai alieni ne estraggono cristalli e li portano in un cantiere dove costruiscono pezzo dopo pezzo la Stella Maligna, un teschio gigante: quando è completa si sveglia, ti insulta e ti dà la caccia.
+Caccia nello spazio. La nave vola in un settore di spazio che si ripete ai bordi, pieno di planetoidi. Gli operai alieni ne estraggono cristalli e li portano in un cantiere dove costruiscono pezzo dopo pezzo la Stella Maligna, un teschio gigante: quando è completa si sveglia, ti insulta e ti dà la caccia.
 
 - **Cristalli e bombe:** il cannone spara da solo; colpendo un planetoide ogni tanto se ne stacca un cristallo (200). Ogni cristallo raccolto diventa una bomba stellare (massimo 20)
 - **Bombe stellari:** inseguono la Stella da sole e ne staccano un pezzo a colpo (500), anche mentre è ancora in costruzione. Operai e guerrieri che si mettono in mezzo le intercettano. I colpi normali rimbalzano sulla Stella

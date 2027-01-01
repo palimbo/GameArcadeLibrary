@@ -1,6 +1,6 @@
 # 🪖 Sergente di Ferro
 
-Sparatutto a piedi in stile *Commando*: da solo contro un esercito, avanzi verso l'alto (lo schermo non torna mai indietro) fino al forte nemico in cima a ogni zona.
+Sparatutto a piedi: da solo contro un esercito, avanzi verso l'alto (lo schermo non torna mai indietro) fino al forte nemico in cima a ogni zona.
 
 - **Quattro zone:** la Giungla, il Deserto, la Città in Rovina e la Valle Innevata, poi si ricomincia con nemici più rapidi. Alberi, rocce e macerie fermano te e i proiettili; i sacchi di sabbia fermano solo il passo (i colpi ci passano sopra); fiumi e canali si attraversano sui ponti
 - **Soldati:** i fucilieri si fermano e mirano (una lineetta rossa e un lampo giallo mostrano dove spareranno) 100 · i granatieri lanciano una granata che cade dove c'è il cerchio rosso lampeggiante 150 · alcuni restano di guardia dietro i sacchi di sabbia finché non ti avvicini, altri ti corrono addosso

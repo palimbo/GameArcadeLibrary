@@ -1,6 +1,6 @@
 # 🏹 Stanze del Tesoro
 
-Avventura in stile *Venture*. Ogni sotterraneo ha quattro stanze (la sala dei serpenti, la cripta degli scheletri, la tana dei ragni e il covo dei goblin), ognuna con un tesoro. Dalla mappa del sotterraneo si entra nelle stanze dalle porte; dentro la visuale si ingrandisce.
+Avventura. Ogni sotterraneo ha quattro stanze (la sala dei serpenti, la cripta degli scheletri, la tana dei ragni e il covo dei goblin), ognuna con un tesoro. Dalla mappa del sotterraneo si entra nelle stanze dalle porte; dentro la visuale si ingrandisce.
 
 - **I corridoi:** sulla mappa girano i guardiani, verdi e voraci: non si possono abbattere, ti inseguono se ti avvicini e ti toccano per una vita. Entra in una stanza camminando nella sua porta
 - **Le stanze:** prendi il tesoro (300 + 100 per sotterraneo) e abbatti i mostri con l'arco: una sola freccia alla volta, tirata nella direzione in cui guardi. Un mostro vale 100, 200 se l'abbatti dopo aver preso il tesoro; ripulire tutta la stanza vale 500. I mostri abbattuti restano a terra per qualche secondo e scottano: non toccarli

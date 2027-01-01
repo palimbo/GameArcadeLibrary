@@ -1,6 +1,6 @@
 # 🏀 Canestro Pazzo
 
-Sfida di tiri a canestro a tempo, come le macchine *Pop-A-Shot* delle sale giochi, vista di lato. Il pallone vola con una vera traiettoria e rimbalza sul ferro e sul tabellone; i palloni sono infiniti, ma ci vuole mezzo secondo per prenderne un altro.
+Sfida di tiri a canestro a tempo, come nelle macchine delle sale giochi, vista di lato. Il pallone vola con una vera traiettoria e rimbalza sul ferro e sul tabellone; i palloni sono infiniti, ma ci vuole mezzo secondo per prenderne un altro.
 
 - **Round:** 40 secondi per fare almeno il punteggio richiesto (che cresce a ogni round). Dal secondo round il canestro scorre avanti e indietro, dal terzo anche su e giù, sempre più veloce
 - **Punti:** canestro 2 · da oltre la linea dei 3 punti 3 · +1 se entra senza toccare ferro né tabellone («ciuf!»). 3 canestri di fila: **a fuoco**, punti doppi finché non sbagli

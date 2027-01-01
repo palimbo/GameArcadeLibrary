@@ -1,6 +1,6 @@
 # 🏝️ Isola della Frutta
 
-Corsa a piattaforme in stile *Wonder Boy*. Un ragazzino attraversa di corsa un'isola tropicale fatta di prati, buche, gradini e piattaforme di legno. La vitalità (la barra in alto) cala di continuo: per andare avanti bisogna mangiare la frutta sparsa lungo il percorso.
+Corsa a piattaforme. Un ragazzino attraversa di corsa un'isola tropicale fatta di prati, buche, gradini e piattaforme di legno. La vitalità (la barra in alto) cala di continuo: per andare avanti bisogna mangiare la frutta sparsa lungo il percorso.
 
 - **Ostacoli:** buche (ci si cade), sassi (si inciampa e si perde vitalità), falò (dalla seconda isola) e gradini da saltare. Il salto è più alto se tieni premuto
 - **Nemici:** lumache, api che volano basse (pericolose nei salti), rane che saltano verso di te (dalla seconda isola), ragni appesi al filo e cobra (dalla terza). Si scavalcano, oppure si abbattono con l'ascia

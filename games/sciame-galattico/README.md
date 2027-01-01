@@ -1,6 +1,6 @@
 # 🛸 Sciame Galattico
 
-Sparatutto a formazione in stile *Galaga*: api, farfalle e comandanti alieni entrano a spirale, si schierano e poi si tuffano sulla tua nave.
+Sparatutto a formazione: api, farfalle e comandanti alieni entrano a spirale, si schierano e poi si tuffano sulla tua nave.
 
 - **Formazione:** 40 alieni per livello. Api (50), farfalle (80) e comandanti verdi (due colpi, 150); abbattuti in picchiata valgono il doppio o più (comandante 400)
 - **Entrate:** ogni livello ha un suo schema d'ingresso: gli alieni arrivano in fila dall'alto al centro, dai lati in basso, dagli angoli in alto, a metà schermo o con un'ampia virata, in combinazioni diverse (sei schemi per i livelli normali e tre per i bonus). Dopo il primo giro gli schemi tornano, a volte rovesciati da destra a sinistra

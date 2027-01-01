@@ -1,6 +1,6 @@
 # 🤸 Acrobati in Altalena
 
-Arcade in stile *Circus*. Sotto il tendone ci sono due acrobati e un'altalena: uno vola in alto scoppiando i palloncini, l'altro aspetta seduto sull'estremità bassa. Si controlla solo l'altalena, spostandola a destra e a sinistra.
+Arcade da circo. Sotto il tendone ci sono due acrobati e un'altalena: uno vola in alto scoppiando i palloncini, l'altro aspetta seduto sull'estremità bassa. Si controlla solo l'altalena, spostandola a destra e a sinistra.
 
 - **L'atterraggio:** chi ricade deve atterrare sulla metà alzata dell'altalena: l'asse si ribalta e lancia in aria il compagno. Più vicino alla punta atterri, più alto vola il compagno; vicino al centro il lancio è più basso. Se atterri sul lato del compagno o per terra perdi un acrobata
 - **I palloncini:** tre file che scorrono in direzioni diverse: blu 30, gialli 20, rossi 10. Una fila completata vale 500, 300 o 200 × il numero e si riempie di nuovo

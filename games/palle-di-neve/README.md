@@ -1,6 +1,6 @@
 # ⛄ Palle di Neve
 
-Piattaforme a schermo fisso in stile *Snow Bros*. Un pupazzo di neve affronta i mostri di una torre piano per piano; per passare al piano successivo bisogna eliminarli tutti.
+Piattaforme a schermo fisso. Un pupazzo di neve affronta i mostri di una torre piano per piano; per passare al piano successivo bisogna eliminarli tutti.
 
 - **La neve:** con NEVE il pupazzo tira un fiocco davanti a sé (10 punti). Ogni colpo copre il mostro di uno strato: con due strati resta bloccato e innocuo, con quattro diventa una palla di neve. Se lo lasci stare la neve si scioglie e torna a camminare (la palla lampeggia quando sta per sciogliersi)
 - **Il calcio:** davanti a una palla di neve, NEVE la calcia: rotola nella direzione in cui guardi, cade giù dai bordi dei piani, rimbalza sulle pareti e travolge ogni mostro che incontra (1.000, 2.000, 4.000, 8.000… per i mostri presi in fila). Sul piano terra si rompe alla prima parete (500). Ogni mostro lascia un frutto da raccogliere (200-800). Camminando contro una palla la spingi piano

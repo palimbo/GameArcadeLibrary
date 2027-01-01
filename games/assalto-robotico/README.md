@@ -1,6 +1,6 @@
 # 🤖 Assalto Robotico
 
-Sparatutto a due levette in stile *Robotron*: ti muovi in una direzione e spari in un'altra, nell'arena invasa dai robot.
+Sparatutto a due levette: ti muovi in una direzione e spari in un'altra, nell'arena invasa dai robot.
 
 - **Robot rossi:** marciano verso di te, sempre più veloci a ogni ondata (100 punti)
 - **Giganti verdi:** indistruttibili; i colpi li respingono soltanto. Vagano per l'arena e schiacciano gli umani

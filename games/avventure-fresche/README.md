@@ -1,6 +1,6 @@
 # 🐧 Avventure Fresche
 
-Ispirato a *Kinder Fresh Adventures* (Ubi Soft, 2001), i quattro platform su CD-ROM che si trovavano nelle merende fresche: stessi eroi, stessi cattivi e stessi quattro mondi, ridisegnati da zero. Il pappagallo Parrot ha rubato la ricetta segreta della merenda fresca e i cattivi se la sono divisa: bisogna riprenderla mondo per mondo.
+Piattaforme a scorrimento in quattro mondi. Il pappagallo Parrot ha rubato la ricetta segreta della merenda fresca e i cattivi se la sono divisa: bisogna riprenderla mondo per mondo.
 
 - **Due eroi, si cambia quando si vuole:** **Pinguì** salta altissimo e, tenendo premuto il salto mentre scende, plana lontano; **Fetta al Latte** salta meno ma è forte: spingendo sfonda i blocchi incrinati, e premendo giù in aria fa una schiacciata che rompe i blocchi sotto i piedi (e congela i nemici vicini). In ogni mondo alcuni ingredienti si prendono solo con l'uno o con l'altra
 - **Paradiso**, la nuvoletta con l'aureola, fa da guida: vicino ai cartelli «?» spiega cosa fare

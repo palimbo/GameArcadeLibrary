@@ -1,6 +1,6 @@
 # 🕵️ Agente Segreto
 
-Azione in stile *Elevator Action*: la spia atterra sul tetto di un grattacielo nemico e deve scendere fino al garage, con la visuale che scorre piano per piano.
+Azione: la spia atterra sul tetto di un grattacielo nemico e deve scendere fino al garage, con la visuale che scorre piano per piano.
 
 - **Documenti segreti:** stanno dietro le porte rosse (con la freccetta ▲). Fermati davanti e premi su per entrare (500 punti); servono tutti per poter scappare
 - **Ascensori:** tre in fila, e uno in più dal secondo edificio. Quando sei dentro li guidi tu con su e giù; altrimenti vanno su e giù da soli. Un pozzo senza la cabina al tuo piano non si attraversa

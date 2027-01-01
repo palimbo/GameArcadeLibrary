@@ -1,6 +1,6 @@
 # 🛡️ Zona di Battaglia
 
-Battaglia di carri armati in prima persona in stile *Battlezone*: grafica vettoriale verde, radar e una pianura sconfinata piena di ostacoli.
+Battaglia di carri armati in prima persona: grafica vettoriale verde, radar e una pianura sconfinata piena di ostacoli.
 
 - **Visuale:** sei nella torretta del carro. All'orizzonte montagne e un vulcano in eruzione; in alto il radar mostra i nemici entro 100 metri, e una scritta ti dice se il nemico più vicino è a sinistra, a destra o alle spalle
 - **Il colpo:** un proiettile alla volta, dritto davanti a te; il mirino diventa rosso quando un bersaglio è sulla traiettoria

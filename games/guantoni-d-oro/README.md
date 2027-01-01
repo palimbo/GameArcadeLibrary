@@ -1,6 +1,6 @@
 # 🥊 Guantoni d'Oro
 
-Pugilato in stile *Punch-Out!!*: vedi il ring alle spalle del tuo pugile e affronti cinque avversari, ognuno con il suo stile: Tonio Tartaruga, Gigi Gancio, Mister Montante, Zar Zorro e Il Colosso.
+Pugilato: vedi il ring alle spalle del tuo pugile e affronti cinque avversari, ognuno con il suo stile: Tonio Tartaruga, Gigi Gancio, Mister Montante, Zar Zorro e Il Colosso.
 
 - **Leggere i colpi:** prima di colpire l'avversario carica il guantone, che si illumina. Bianco è un diretto (para o schiva), arancio un gancio (schiva dalla parte opposta al guantone; parando dimezzi il danno), rosso un montante (solo schivata di lato). Alcuni fanno finte
 - **Colpire:** la guardia dell'avversario copre il volto o il corpo; tieni su per mirare al volto, altrimenti colpisci al corpo. I pugni sulla guardia stancano (cuori ♥): a zero resti senza fiato per un attimo

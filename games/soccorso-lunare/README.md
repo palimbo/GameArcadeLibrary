@@ -1,6 +1,6 @@
 # 🚀 Soccorso Lunare
 
-Ispirato a *Lunar Rescue* (1979): sei astronauti sono rimasti a terra sulla Luna e la nave madre passa sopra di loro. Ogni viaggio del modulo ne salva uno.
+Salvataggio spaziale: sei astronauti sono rimasti a terra sulla Luna e la nave madre passa sopra di loro. Ogni viaggio del modulo ne salva uno.
 
 - **La discesa:** RAZZO sgancia il modulo dal portellone della nave madre. Scendendo attraversi una fascia di asteroidi che scorrono a destra e a sinistra: schivali spostandoti di lato. Tieni premuto RAZZO per frenare (il carburante è contato: la barra in alto). Tocca terra solo su una delle tre piazzole verdi e piano: in alto la velocità di discesa diventa rossa quando sarebbe troppo alta. Più la piazzola è piccola, più punti vale (50, 100, 150)
 - **La risalita:** l'astronauta corre a bordo e il modulo riparte da solo verso l'alto. Ora RAZZO spara: abbatti asteroidi e dischi volanti, che arrivano dai lati e a volte ti puntano. In cima centra il portellone della nave madre (che si sposta): se lo manchi scivoli sotto lo scafo finché non ti allinei

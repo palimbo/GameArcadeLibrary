@@ -1,6 +1,6 @@
 # 🚰 Idraulico Lampo
 
-Rompicapo a tempo in stile *Pipe Dream*. Su un pavimento di 7×9 caselle c'è un rubinetto; in alto arriva una fila di pezzi di tubo (dritti, curve e incroci) e tu li posi uno alla volta toccando le caselle. Allo scadere del conto alla rovescia l'acqua esce e scorre nei tubi: se trova una casella vuota, un tubo che non combacia o il bordo, allaga tutto.
+Rompicapo a tempo. Su un pavimento di 7×9 caselle c'è un rubinetto; in alto arriva una fila di pezzi di tubo (dritti, curve e incroci) e tu li posi uno alla volta toccando le caselle. Allo scadere del conto alla rovescia l'acqua esce e scorre nei tubi: se trova una casella vuota, un tubo che non combacia o il bordo, allaga tutto.
 
 - **Livello superato:** se l'acqua riempie almeno il numero di tubi richiesto (10 al primo livello, due in più a ogni livello). Nei livelli successivi l'acqua scorre più in fretta e c'è meno tempo per prepararsi; dal livello 3 compaiono massi che occupano alcune caselle
 - **Cambiare un tubo:** tocca un tubo ancora vuoto per sostituirlo con il pezzo nuovo (−50 punti e un attimo di attesa); i tubi già pieni non si toccano

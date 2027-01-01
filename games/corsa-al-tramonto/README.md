@@ -1,6 +1,6 @@
 # 🏎️ Corsa al Tramonto
 
-Corsa automobilistica arcade in pseudo-3D in stile *OutRun*: guida una decappottabile rossa su strade con curve e saliscendi, tra il traffico, contro il tempo.
+Corsa automobilistica arcade in pseudo-3D: guida una decappottabile rossa su strade con curve e saliscendi, tra il traffico, contro il tempo.
 
 - **5 tappe:** Costa del Sole, Deserto Rosso, Passo Alpino, Città di Notte e Autostrada del Tramonto, ognuna con paesaggio e colori propri
 - **Checkpoint:** a fine tappa guadagni secondi extra; se il tempo finisce la corsa è persa

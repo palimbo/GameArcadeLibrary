@@ -1,6 +1,6 @@
 # 🏰 Fortezza Spaziale
 
-Sparatutto isometrico in stile *Zaxxon*: la nave avanza da sola sopra le fortezze nemiche, e tu la sposti di lato e cambi quota. L'ombra sul pavimento e l'altimetro a destra (con la quota del prossimo varco, della prossima barriera o del prossimo caccia) aiutano a capire a che altezza sei.
+Sparatutto isometrico: la nave avanza da sola sopra le fortezze nemiche, e tu la sposti di lato e cambi quota. L'ombra sul pavimento e l'altimetro a destra (con la quota del prossimo varco, della prossima barriera o del prossimo caccia) aiutano a capire a che altezza sei.
 
 - **Il percorso:** una fortezza, un tratto di spazio aperto, una seconda fortezza con il robot guardiano in fondo, poi si ricomincia più veloci
 - **Muri:** si passano solo dal varco evidenziato in giallo (giusta posizione di lato e giusta quota); anche i colpi si fermano sui mattoni

@@ -1,6 +1,6 @@
 # 🏐 Pallavolo da Spiaggia
 
-Beach volley uno contro uno in stile *Arcade Volleyball*. Un torneo sulla sabbia contro sei avversari sempre più forti; dopo il sesto si ricomincia, con avversari ancora più svelti.
+Beach volley uno contro uno. Un torneo sulla sabbia contro sei avversari sempre più forti; dopo il sesto si ricomincia, con avversari ancora più svelti.
 
 - **Il colpo:** il pallone rimbalza su di te, e il punto in cui ti tocca decide dove va: preso in pieno sopra la testa sale in un pallonetto, preso dal lato della rete parte teso e veloce (e passa sempre sopra la rete), preso dal lato opposto resta nella tua metà campo. L'ombra sulla sabbia aiuta a capire dove scende
 - **Tre tocchi:** ogni squadra ha al massimo tre tocchi di fila (i pallini in alto); al quarto è fallo e il punto va all'avversario

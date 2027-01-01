@@ -1,6 +1,6 @@
 # Maggiore o Minore
 
-Rompicapo di logica: disuguaglianze su una griglia latina (stile Futoshiki).
+Rompicapo di logica: disuguaglianze su una griglia latina.
 
 - **Come si gioca:** tocca una casella e poi un numero. In ogni riga e in ogni colonna ogni numero da 1 alla misura compare una sola volta. Un segno < o > (∧ ∨ in verticale) tra due caselle vicine dice quale è più grande: la punta indica la più piccola. Qualche casella è già data. Gli schemi sono generati ogni volta e hanno una sola soluzione.
 - **Difficoltà:** Facile: 4×4 e 5×5, molti indizi, tempo largo; Normale: da 4×4 a 6×6; Difficile: 5×5 e 6×6, pochi indizi, tempo stretto.

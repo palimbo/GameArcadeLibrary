@@ -1,6 +1,6 @@
 # 💘 Cuori dal Cielo
 
-Piattaforme in stile *Popeye*. Dal balcone di una casa sul porto una ragazza lancia cuori che scendono ondeggiando verso il mare; un marinaio gira per quattro pontili collegati da scale e deve prenderli tutti prima che affondino. Il layout delle scale cambia a ogni livello e i pontili si attraversano da un lato all'altro.
+Piattaforme. Dal balcone di una casa sul porto una ragazza lancia cuori che scendono ondeggiando verso il mare; un marinaio gira per quattro pontili collegati da scale e deve prenderli tutti prima che affondino. Il layout delle scale cambia a ogni livello e i pontili si attraversano da un lato all'altro.
 
 - **I cuori:** valgono di più se li prendi in alto (100 dal molo, 300, 500, 800 sui pontili più alti). Uno che cade in acqua resta a galla qualche secondo (dal molo puoi ancora salvarlo, 50); se affonda perdi una vita. Prendine il numero richiesto per passare livello
 - **Il bullo:** ti insegue per pontili e scale; se ti tocca perdi una vita, e se sei proprio sopra o sotto di lui carica un pugno attraverso il pavimento (il punto colpito si illumina prima). Un tuo pugno lo stordisce per un attimo

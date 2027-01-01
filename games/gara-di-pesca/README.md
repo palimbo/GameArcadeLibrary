@@ -1,6 +1,6 @@
 # 🎣 Gara di Pesca
 
-Pesca in stile *Fishing Derby*. Due pescatori, uno per pontile, si sfidano a chi tira su per primo 40 kg di pesce; vinta una gara arriva un rivale più bravo.
+Gara di pesca. Due pescatori, uno per pontile, si sfidano a chi tira su per primo 40 kg di pesce; vinta una gara arriva un rivale più bravo.
 
 - **L'amo:** con la levetta (o le frecce) muovi l'amo in acqua. Toccando un pesce lo agganci; i pesci nuotano a file, e più sono in fondo più pesano: sardina 1 kg, sgombro 2, orata 3, spigola 4, ricciola 5, tonno 6. Dalla seconda gara in fondo può passare il pesce d'oro (10 kg), velocissimo
 - **Tirare su:** col pesce all'amo la lenza sale da sola, piano; tenendo premuto MULINELLO sale molto più veloce. Il pesce si dibatte e trascina l'amo di lato, e i pesci pesanti salgono più lenti. Col pesce all'amo puoi ancora spostarlo di lato

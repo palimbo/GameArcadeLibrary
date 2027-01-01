@@ -1,6 +1,6 @@
 # 🏃 Campioni d'Atletica
 
-Gare a pulsanti in stile *Track & Field*: quattro prove allo stadio, una dopo l'altra, con la qualificazione da superare.
+Gare a pulsanti: quattro prove allo stadio, una dopo l'altra, con la qualificazione da superare.
 
 - **Correre:** premi i due tasti uno dopo l'altro (sinistro, destro, sinistro…): più sei rapido, più vai veloce. Premere due volte lo stesso tasto fa perdere velocità
 - **100 metri:** aspetta lo sparo dopo «Pronti…»: partire prima è falsa partenza, alla terza sei squalificato. Il rivale in rosso corre sul filo della qualificazione

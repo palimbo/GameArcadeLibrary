@@ -1,6 +1,6 @@
 # ✈️ Pilota del Tempo
 
-Duelli aerei in stile *Time Pilot*: il tuo jet resta al centro dello schermo e vira libero a 360° in un cielo senza confini, attraverso cinque epoche.
+Duelli aerei: il tuo jet resta al centro dello schermo e vira libero a 360° in un cielo senza confini, attraverso cinque epoche.
 
 - **Epoche:** 1910 biplani, 1940 caccia a elica, 1970 elicotteri, 1983 jet supersonici, 2001 UFO nello spazio; poi si ricomincia, più veloci
 - **Nemici:** ti inseguono virando e sparano; elicotteri e jet lanciano missili a ricerca (si possono abbattere, 150 punti), gli UFO sparano a ventaglio

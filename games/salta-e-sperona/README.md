@@ -1,6 +1,6 @@
 # 🚗 Salta e Sperona
 
-Corsa vista dall'alto in stile *Bump 'n' Jump*. La tua auto rosa corre da sola a velocità di crociera (puoi accelerare o frenare) e sa **saltare**: ogni tappa è una strada di campagna piena di altre auto, con qualche ponte crollato da scavalcare, fino al traguardo.
+Corsa vista dall'alto. La tua auto rosa corre da sola a velocità di crociera (puoi accelerare o frenare) e sa **saltare**: ogni tappa è una strada di campagna piena di altre auto, con qualche ponte crollato da scavalcare, fino al traguardo.
 
 - **Salto:** possibile oltre 110 km/h; più vai veloce, più salti lontano (i salti lenti galleggiano un po' di più, così un ponte crollato si supera sempre). Un cartello giallo avvisa del ponte crollato
 - **Schiacciata:** atterra su un'auto per distruggerla · blu 200 · rossa 300 · camion 500

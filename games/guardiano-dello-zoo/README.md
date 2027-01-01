@@ -1,6 +1,6 @@
 # 🦁 Guardiano dello Zoo
 
-Azione in stile *Zoo Keeper*. Gli animali chiusi nel recinto prendono a testate i mattoni del muro per scappare; tu sei il guardiano e corri lungo il muro per rimetterli a posto.
+Azione. Gli animali chiusi nel recinto prendono a testate i mattoni del muro per scappare; tu sei il guardiano e corri lungo il muro per rimetterli a posto.
 
 - **Il muro:** 48 mattoni. Ogni testata li incrina (l'orso vale doppio, l'elefante triplo) finché crollano, e da un varco l'animale scappa. Passando lungo il muro ripari ogni mattone davanti a te: 10 punti, 20 se era crollato
 - **Animali in fuga:** ti inseguono (senza mai essere veloci quanto te) e se ti prendono perdi una vita. Appena usciti dal varco restano un attimo frastornati. Con il salto li scavalchi (100 per ogni animale saltato)

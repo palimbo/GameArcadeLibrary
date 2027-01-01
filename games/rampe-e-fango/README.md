@@ -1,6 +1,6 @@
 # 🏍️ Rampe e Fango
 
-Motocross a salti in stile *Excitebike*: quattro corsie viste di lato, rampe che attraversano tutta la pista e un tempo limite per ogni gara.
+Motocross a salti: quattro corsie viste di lato, rampe che attraversano tutta la pista e un tempo limite per ogni gara.
 
 - **Gare:** arriva al traguardo a scacchi prima che scada il tempo, poi si passa alla gara successiva (più lunga, con più rampe e un tempo più stretto). Quattro piste: Deserto, Bosco, Stadio di Notte e Cava d'Argilla. Se il tempo finisce, la partita è finita
 - **Salti:** in volo inclini la moto; il segno sul terreno dove atterrerai diventa verde quando l'angolo è giusto (atterraggio perfetto +200), giallo se atterri sulla ruota dietro o davanti (rallenti) e rosso se cadrai

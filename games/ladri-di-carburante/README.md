@@ -1,6 +1,6 @@
 # ⛽ Ladri di Carburante
 
-Difesa in grafica vettoriale in stile *Rip Off*. Al centro del deserto ci sono le ultime taniche di carburante; i predoni arrivano a ondate dai bordi, le agganciano e cercano di trascinarle fuori dallo schermo. Il tuo carro armato rinasce sempre: la partita finisce quando hai perso l'ultima tanica.
+Difesa in grafica vettoriale. Al centro del deserto ci sono le ultime taniche di carburante; i predoni arrivano a ondate dai bordi, le agganciano e cercano di trascinarle fuori dallo schermo. Il tuo carro armato rinasce sempre: la partita finisce quando hai perso l'ultima tanica.
 
 - **Il carro:** gira e avanza nella direzione della levetta (o delle frecce) e spara dal cannone; al massimo due colpi in volo alla volta
 - **I predoni:** valgono 50 punti più 25 per ogni ondata. Se abbatti un predone mentre traina, la tanica resta dov'è (ma un altro può venire a prenderla). Avvicinandosi zigzagano, e a ogni ondata sono di più e più veloci

@@ -1,6 +1,6 @@
 # 🌀 Vortice
 
-Sparatutto vettoriale in stile *Tempest*: la tua navicella ad artiglio gira sul bordo di un tunnel al neon e spara giù per le corsie.
+Sparatutto vettoriale: la tua navicella ad artiglio gira sul bordo di un tunnel al neon e spara giù per le corsie.
 
 - **Farfalle (rosse):** salgono cambiando corsia; arrivate in cima ti inseguono lungo il bordo e ti afferrano (150 punti)
 - **Cisterne (viola):** colpite o arrivate in cima si dividono in due farfalle (100 punti)

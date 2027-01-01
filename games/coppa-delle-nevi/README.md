@@ -1,6 +1,6 @@
 # ⛷️ Coppa delle Nevi
 
-Sci in stile *Alpine Ski*. Una coppa del mondo a tappe: ogni tappa ha tre prove, sempre nello stesso ordine, e la gara finisce quando in una prova scade il tempo.
+Gare di sci. Una coppa del mondo a tappe: ogni tappa ha tre prove, sempre nello stesso ordine, e la gara finisce quando in una prova scade il tempo.
 
 - **Discesa libera:** la pista scende serpeggiando tra i boschi; si guida verso destra e sinistra, accucciati si va più forte e frenando a spazzaneve si rallenta (la velocità è in km/h). Alberi e rocce fanno cadere, e anche gli altri sciatori che scendono più piano; con SALTA si scavalcano rocce e sciatori (300). Le bandierine valgono 200, le gobbe frenano e fanno saltare, i trampolini fanno volare (250). 5 punti per ogni metro di discesa
 - **Slalom gigante:** porte rosse e blu alternate da passare tra i due paletti: 100 punti la prima e 25 in più per ogni porta presa di fila (fino a 300). Una porta mancata toglie secondi al tempo, urtare un paletto fa perdere velocità

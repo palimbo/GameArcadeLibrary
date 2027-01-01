@@ -196,7 +196,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Palazzo in Bilico](games/palazzo-in-bilico/) | Costruisci la torre con la gru |
 | [Pendolo Matto](games/pendolo-matto/) | Dondola di gancio in gancio sopra la lava |
 | [Pesce Vorace](games/pesce-vorace/) | Mangia i più piccoli, scappa dai più grossi |
-| [Pianeta Svelato](games/pianeta-svelato/) | Territorio in stile Volfied |
+| [Pianeta Svelato](games/pianeta-svelato/) | Conquista del territorio |
 | [Piatti Roteanti](games/piatti-roteanti/) | Tieni in rotazione i piatti sui pali |
 | [Pinza Fortunata](games/pinza-fortunata/) | Macchina acchiappa-peluche |
 | [Pioggia di Parole](games/pioggia-di-parole/) | Scrivi le parole prima che tocchino i tetti |
@@ -314,7 +314,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Fili di Luce](games/fili-di-luce/) | Collega i punti con fili al neon |
 | [Filo di Lana](games/filo-di-lana/) | Un solo anello attorno ai numeri |
 | [Fionda Cosmica](games/fionda-cosmica/) | Lancia la sonda e fatti curvare dalla gravità |
-| [Formichine](games/formichine/) | Rompicapo alla Lemmings |
+| [Formichine](games/formichine/) | Rompicapo di salvataggio |
 | [Frittelle in Pila](games/frittelle-in-pila/) | Riordina la pila girando con la spatola |
 | [Fusione Cosmica](games/fusione-cosmica/) | Fai cadere e fondi i pianeti |
 | [Gabbie di Numeri](games/gabbie-di-numeri/) | Riempi la griglia: somme, prodotti e differenze nelle gabbie |

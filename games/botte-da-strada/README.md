@@ -1,6 +1,6 @@
 # 👊 Botte da Strada
 
-Ispirato a *Double Dragon* (1987): la banda dei Corvi ha rapito Giulia e Rocco attraversa la città a suon di pugni per riprendersela. La strada è larga: si cammina a destra e a sinistra e anche su e giù, verso il muro o verso il bordo.
+Picchiaduro a scorrimento: la banda dei Corvi ha rapito Giulia e Rocco attraversa la città a suon di pugni per riprendersela. La strada è larga: si cammina a destra e a sinistra e anche su e giù, verso il muro o verso il bordo.
 
 - **Le botte:** PUGNO tre volte di fila fa due pugni e un calcio, e il calcio manda a terra. Anche tre colpi di fila mandano a terra un Corvo. Con SALTO e poi PUGNO in aria si tira un calcio volante. Chi è a terra non si può colpire finché non si rialza
 - **Le armi:** PUGNO sopra una mazza o un coltello per raccoglierli. La mazza colpisce lontano e manda sempre a terra, il coltello si lancia. Il barile si raccoglie e si lancia, e travolge tutti quelli che trova sulla sua linea. Le casse si rompono a pugni e dentro c'è una pizza (rimette in forze), un coltello o una mazza. Se Rocco va a terra perde l'arma

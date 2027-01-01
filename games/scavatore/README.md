@@ -1,6 +1,6 @@
 # ⛏️ Scavatore
 
-Gioco in stile *Dig Dug*: scava gallerie nel sottosuolo e liberalo dai mostri.
+Azione sottoterra: scava gallerie nel sottosuolo e liberalo dai mostri.
 
 - **Scavare:** muovendoti nella terra apri nuove gallerie (10 punti per ogni tratto nuovo); gli strati di terreno cambiano colore con la profondità
 - **La pompa:** si spara lungo le gallerie; quando aggancia un nemico continua a premere per gonfiarlo finché scoppia. Se smetti di pompare, si sgonfia e riparte. Più in basso scoppia, più vale (da 200 a 500 punti)

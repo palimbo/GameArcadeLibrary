@@ -1,6 +1,6 @@
 # 💣 Acchiappabombe
 
-Gioco di riflessi in stile *Kaboom!*. In cima a un muro di mattoni un bombarolo mascherato corre avanti e indietro e lascia cadere bombe con la miccia accesa; in basso tu muovi tre secchi d'acqua impilati e devi prenderle tutte al volo.
+Gioco di riflessi. In cima a un muro di mattoni un bombarolo mascherato corre avanti e indietro e lascia cadere bombe con la miccia accesa; in basso tu muovi tre secchi d'acqua impilati e devi prenderle tutte al volo.
 
 - **Ondate:** la prima ha 10 bombe, ogni ondata successiva 10 in più; le bombe cadono più veloci, più fitte, e il bombarolo corre e cambia direzione più spesso
 - **Punti:** ogni bomba presa vale 10 nella prima ondata, 20 nella seconda… fino a 80

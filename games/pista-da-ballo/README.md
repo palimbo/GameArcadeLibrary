@@ -1,6 +1,6 @@
 # 🕺 Pista da Ballo
 
-Gioco di ritmo in stile *Dance Dance Revolution*. Le frecce salgono lungo quattro corsie (← ↓ ↑ →) a tempo di musica: va premuta la direzione giusta quando ogni freccia arriva sulla sagoma in alto.
+Gioco di ritmo. Le frecce salgono lungo quattro corsie (← ↓ ↑ →) a tempo di musica: va premuta la direzione giusta quando ogni freccia arriva sulla sagoma in alto.
 
 - **La musica:** tutte le canzoni sono suonate dal gioco stesso (batteria, basso, accordi) e la melodia suona esattamente sulle frecce, così si sente quando premere. Sei canzoni a serata (*Luci al Neon*, *Febbre del Sabato*, *Pioggia di Stelle*, *Ritmo Vulcano*, *Galassia Disco*, *Mezzanotte a Mille*) da 112 a 152 battiti al minuto; poi tornano, ancora più veloci. Le frecce cambiano a ogni partita
 - **Le frecce:** rosse sul battito, blu a metà battito, gialle sui quarti; dalla seconda canzone arrivano anche due frecce insieme (sempre una coppia che si preme con una diagonale)

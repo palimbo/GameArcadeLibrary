@@ -1,6 +1,6 @@
 # 🌈 Torre dell'Arcobaleno
 
-Piattaforme in verticale in stile *Rainbow Islands*: si sale una torre di sporgenze fino al forziere in cima, lanciando arcobaleni che sono insieme arma e ponte.
+Piattaforme in verticale: si sale una torre di sporgenze fino al forziere in cima, lanciando arcobaleni che sono insieme arma e ponte.
 
 - **L'arcobaleno:** compare davanti a te con un arco; mentre si forma abbatte i mostri che tocca (anche quelli poco sopra, se lo lanci in salto). Poi ci puoi camminare sopra e saltare dalla cima per arrivare più in alto. Ne puoi avere 2 alla volta (3 con la stella) e dopo qualche secondo svaniscono
 - **Romperlo:** premi giù mentre ci sei sopra e l'arcobaleno cade, schiacciando i mostri che incontra: 300, poi 600, 1.200…

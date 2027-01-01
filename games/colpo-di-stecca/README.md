@@ -1,6 +1,6 @@
 # 🎱 Colpo di Stecca
 
-Biliardo a buche da sala giochi, in stile *Side Pocket*. Sul tavolo ci sono nove bilie numerate disposte a rombo; lo scopo è mandarle tutte in buca, un tavolo dopo l'altro, prima di finire i colpi.
+Biliardo a buche da sala giochi. Sul tavolo ci sono nove bilie numerate disposte a rombo; lo scopo è mandarle tutte in buca, un tavolo dopo l'altro, prima di finire i colpi.
 
 - **Colpi:** si parte con un certo numero di colpi. Una steccata che non manda niente in buca, o la bianca in buca (che poi torna sul tavolo), costa un colpo. La prima steccata di ogni tavolo, quella che spacca il rombo, è gratis
 - **Punti:** ogni bilia vale 50 × il suo numero. Se imbuchi la bilia col numero più basso rimasta, i punti del colpo raddoppiano; più bilie nello stesso colpo valgono 500 in più ciascuna, e ogni colpo buono di una serie aggiunge 100
