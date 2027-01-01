@@ -1712,6 +1712,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] In due sullo stesso schermo ci si diverte? Sul telefono le due metà bastano?
 - [ ] I suoni: lame, scudi, passi di legno, applausi (nessuno li ha ancora ascoltati)
 
+## Gioco nuovo: Il Paese delle Doppie
+
+- [ ] Dalle frasi dei personaggi si capisce che cosa vogliono, senza che sia troppo facile né troppo oscuro?
+- [ ] Le strade chiuse col lucchetto: si capisce perché, e che cosa cambiare prima?
+- [ ] Sul telefono le lettere delle parole lunghe (CASSETTA, CAPPELLO) si toccano bene?
+- [ ] Dieci quadri sono pochi, giusti o troppi? Viene voglia di rifarli per il punteggio?
+- [ ] I suoni: la lettera che si stacca, la cosa che si trasforma, il quadro finito (nessuno li ha ancora ascoltati)
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

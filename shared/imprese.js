@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "doppie-best-": [   // il-paese-delle-doppie
+      { id: "filo", name: "Nemmeno una di troppo", desc: "sistema un quadro da sei mosse o più col minimo di mosse, senza errori né aiuti" },
+      { id: "lampo", name: "Detto fatto", desc: "sistema un quadro da sei mosse o più in meno di mezzo minuto" },
+      { id: "pulito", name: "Gomma mai usata", desc: "finisci tutti e dieci i quadri senza parole inventate e senza aiuti" },
+    ],
     "pupi-best-": [   // il-torneo-dei-pupi
       { id: "parate", name: "Scudo di famiglia", desc: "para dodici colpi in un atto solo, e vincilo" },
       { id: "fila", name: "Testa ben avvitata", desc: "vinci tre duelli di fila senza perdere nemmeno un atto" },

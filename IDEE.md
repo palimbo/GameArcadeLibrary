@@ -79,7 +79,6 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - **Un Mattone alla Volta**: da una parola all'altra cambiando una lettera per volta, come togliere e mettere un mattone. Ogni passaggio dev'essere una parola vera.
 - **Il Rebus del Giorno**: un rebus al giorno, disegnato: figure, lettere e spazi da contare, dai più facili a quelli da settimanale.
 - **Una Parola Sola**: due figure che non c'entrano niente, una lenza nel lago e un frutto maturo: la parola è la stessa per tutt'e due. Riso, vite, tasso, lira: ogni quadro nasconde un doppio senso.
-- **Il Paese delle Doppie**: una lettera in più e la cosa si trasforma davanti a te: la pala diventa palla, il nono piano diventa un nonno. Raddoppi e togli lettere per aggiustare un paese combinato male.
 - **Preso alla Lettera**: qualcuno piove a catinelle, un altro ha le mani bucate, e il disegno li prende sul serio. Trovi il modo di dire, poi lo usi nella frase giusta.
 - **Il Dizionario Bugiardo**: una parola rara e tre definizioni, una sola vera. Poi tocca a te inventare quelle false, e in due sullo stesso telefono si vede chi le racconta meglio.
 - **La Lettera in Sciopero**: una mattina la E non si presenta al lavoro, e il paese deve cavarsela senza. Riscrivi insegne, menu e avvisi con altre parole, finché la E accetta di tornare e sciopera la A.
@@ -328,3 +327,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Ponte a Metà* (Sfide a due e Rompicapo: assi, travi e corde che reggono o si spezzano davvero; in due una metà per uno, da soli con i capimastri dell'altra riva, e alla fine passa la banda)
 - *Il Restauratore* (Simulazione e Relax: otto quadri a strati da pulire strofinando, il batuffolo che dice quando fermarsi, le ridipinture da togliere o da lasciare, il ritocco e il confronto fra prima e dopo)
 - *Il Torneo dei Pupi* (Picchiaduro e In due: sette duelli fra marionette di latta mosse dalla mano del puparo, la spada che arriva dopo, i fili che si ingarbugliano se ti agiti, la testa che vola e si riavvita)
+- *Il Paese delle Doppie* (Parole e Rompicapo: una lettera in più o in meno e la cosa si trasforma davanti a te, pala e palla, mola e molla; dieci quadri in cui anche l'ordine conta)
