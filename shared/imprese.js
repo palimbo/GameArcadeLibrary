@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pancione-best-": [   // tutto-cade-sul-pancione
+      { id: "maiaterra", name: "Mai a terra", desc: "ribalta il mondo dieci volte di fila in volo, senza mai toccare una pancia" },
+      { id: "giusonoio", name: "Il giù sono io", desc: "resta il più pesante per cinque secondi senza farti pungere, poi porta alla tana almeno 25 ghiande in una volta" },
+      { id: "luna", name: "E se cadesse la luna?", desc: "nella stessa notte fai arrivare due animali a 20: la luna pesa 18" },
+    ],
     "restauro-best-": [   // il-restauratore
       { id: "leggera", name: "Mano leggera", desc: "finisci un quadro senza consumare quasi niente del colore vero" },
       { id: "zia", name: "Una zia di troppo", desc: "pulisci il pranzo sotto la pergola senza toccare la zia Elvira" },
