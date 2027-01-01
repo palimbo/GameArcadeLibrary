@@ -1601,10 +1601,10 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Trascinare dal cassetto è comodo? La cosa sta abbastanza sopra il dito da vedere dove cade? Va sul piattino che si voleva, sia mirando col dito sia con la cosa? (un giocatore simulato «ignaro» si sbagliava: la mira è stata cambiata, mai provata con un dito vero)
 - [ ] Si scopre da soli che a piattini pieni si può posare su chi ha un anello solo, e che l'ultima cosa si può riprendere?
 - [ ] I cartelli in alto si leggono, o si guardano solo le cose? La storia di chi è nato, il conto degli anelli e il desiderio esaudito arrivano uno dopo l'altro: si fa in tempo a leggerli? Sono troppi nelle prime mattine?
-- [ ] La manina che suggerisce una mossa arriva al momento giusto? A Facile, dopo sei secondi, è troppo presto? Finiti i desideri, le idee che dà fanno venire voglia di continuare, o tolgono il gusto di trovarle da soli?
-- [ ] Una mattina dura da tre a sei minuti: è il tempo giusto? Viene voglia di farne subito un'altra? (i tempi per pensare dei bot sono una stima mai misurata con una persona)
+- [ ] La manina che suggerisce una mossa arriva al momento giusto? A Facile, dopo sei secondi, è troppo presto? Finiti i desideri, le idee che dà fanno venire voglia di continuare, o tolgono il gusto di trovarle da soli? «Prima cala, poi sale», «Manca un uovo» e «C'è ancora un colpo da +330» si capiscono? Quando dice «Qui la mano non vede altro da fare: se hai un'idea provala», si capisce che si può continuare o si chiude e basta?
+- [ ] Una mattina dura da tre a cinque minuti e mezzo: è il tempo giusto? Viene voglia di farne subito un'altra? (i tempi per pensare dei bot sono una stima mai misurata con una persona)
 - [ ] La difficoltà è giusta? A Difficile, senza bordo rosso e con tre cose nel cassetto, è una sfida o un dispetto?
-- [ ] I trofei (400 / 900 / 1.100) sono giusti? Vengono dai bot, non da persone
+- [ ] I trofei (400 / 1.000 / 1.100) sono giusti? Vengono dai bot, non da persone. L'argento è salito da 900 perché i consigli ora portano più lontano: chi li segue sempre lo prende una volta su due
 - [ ] *Inquilino notturno*, *Tre generazioni* e *Otto anelli* sono alla portata? (al bot bravo il gufo riesce una volta su due, la terza gallina dal 5 al 20% secondo la difficoltà, gli otto anelli una su sette, che diventa una su quattro se li cerca apposta)
 - [ ] Il conto finale, creatura per creatura, si guarda volentieri o si salta? «La storia più lunga» è chiara? La frase del finale cambia abbastanza da una mattina all'altra?
 - [ ] Si capisce che uova, mele e miele valgono zero ma tengono i loro anelli? Il cartellino grigio con lo 0 aiuta?
