@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="../../shared/preferenze.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Il Re Assediato</title>
+<style>
+  :root {
+    --bg: #1d1613;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffcf7a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #7a3a22, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay p.rules { font-size: 13px; line-height: 1.4; text-align: left; max-width: 560px; }
+  #overlay p.hint { color: #ffe9a8; font-weight: 600; }
+  #overlay button.two { border-color: #ffe296; color: #ffe296; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Il Re Assediato: a siege game on a wooden board, in an inn under the snow, with two unequal sides.
+//  - every piece slides straight as far as it likes; a piece caught between two enemies comes off the board;
+//  - the king's side wins when the king reaches the edge, the besiegers when they close him between two of them;
+//  - six guests of the inn, three boards, and you change side every time; or two people on the same screen, one game each way;
+//  - records under "assediato-best-<difficulty>", feats "volpe", "due", "disgelo".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function drop(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
+
+  // candles: games that can be lost; undo: moves that can be taken back in a game; warn: shows pieces in danger; road: says when the king's way is open
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "quattro candele, mosse da riprendere quante ne vuoi, e si vede chi è in pericolo", candles: 4, undo: 99, warn: true, road: true },
+    normale:   { label: "NORMALE",   color: "#ffd25a", desc: "tre candele, tre ripensamenti a partita, e ti avvisano se la strada è aperta", candles: 3, undo: 3, warn: false, road: true },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "due candele, niente ripensamenti e nessun avviso", candles: 2, undo: 0, warn: false, road: false },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "assediato-difficulty", SAVE_KEY = "assediato-partita", SEEN_KEY = "assediato-visto";
+  const bestKey = (id) => `assediato-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // def and att are repeated on the four sides; limit: moves before the thaw
+  const BOARDS = {
+    7: { name: "il tavoliere piccolo", def: [[1, 0]], att: [[3, 0], [3, 1]], wd: 34, wa: 17, limit: 100 },
+    9: { name: "il tavoliere dell’oste", def: [[1, 0], [2, 0]], att: [[3, 0], [4, -1], [4, 0], [4, 1]], wd: 26, wa: 15, limit: 140 },
+    11: { name: "il tavoliere grande", def: [[1, 0], [2, 0], [1, 1]], att: [[4, 0], [5, -2], [5, -1], [5, 0], [5, 1], [5, 2]], wd: 20, wa: 12, limit: 180 },
+  };
+  // side: the one you play (2 the king, 1 the besiegers); the words: hi, catches one of yours, loses one, sees the king's road open, wins, loses
+  const GUESTS = [
+    { id: "tilde", name: "Tilde", who: "la figlia dell’oste", size: 7, side: 2, pts: 250,
+      intro: "Nevica da tre giorni e la strada non c’è più. Alla locanda sono rimasti sei ospiti, un fuoco e un solo tavoliere. «Il re lo fai tu», dice Tilde. «Scappa fino al bordo. Io provo a non lasciarti andare.»",
+      hi: ["Comincio io. Gli assedianti muovono sempre per primi.", "Guarda che bara, il tuo re. Ha la corona storta."], take: ["Preso! Questo lo metto in fila qui.", "Uno di meno a fargli la guardia."], lose: ["Ehi! Non l’avevo visto.", "Quello era il mio preferito."], win: "«Tra due, e non scappa più.» Tilde rimette il re al centro con due dita. «Rifacciamo?»", end: "Il re arriva al bordo e Tilde lo fa saltare giù dal tavolo, sulla panca, fin sotto la finestra. «Di là però c’è la neve alta», dice. «Non ha mica finito.»" },
+    { id: "bruno", name: "Bruno", who: "il boscaiolo", size: 7, side: 1, pts: 300,
+      intro: "Bruno le pedine le ha intagliate lui, l’inverno scorso, con un coltello da burro. «Adesso il re è mio. Tu lo devi chiudere tra due dei tuoi.» Chiude un occhio. «Non è difficile. È solo svelto.»",
+      hi: ["Muovi, muovi. Il re ha i piedi freddi.", "I tuoi sono il doppio. Io, fossi in te, li userei tutti."], take: ["Tronco tagliato.", "Questo torna nella legnaia."], lose: ["Mh. Bel colpo.", "L’avevo fatto col legno di melo, quello."], win: "Il re di Bruno è sul bordo, e Bruno sta già guardando il fuoco. «Le strade dritte», dice. «Vanno chiuse prima, le strade dritte.»", end: "Bruno gira il tavoliere, controlla da tutt’e due le parti, e annuisce. «Chiuso. Come una porta fatta bene.»" },
+    { id: "agnese", name: "Agnese", who: "che fa la calza", size: 9, side: 2, pts: 450,
+      intro: "Agnese non alza gli occhi dai ferri. Il tavoliere dell’oste è più largo, e le sue pedine scure sono già ai quattro lati. «Io intanto finisco il calcagno», dice. «Tu scappa pure.»",
+      hi: ["Un dritto, un rovescio. Tocca a te, caro re.", "Di là non passerei. Ma fai tu."], take: ["Un punto in più sul ferro.", "L’ho preso senza contare."], lose: ["Ah. Mi è caduta una maglia.", "Bravo re. Ora mi tocca disfare."], win: "«Ecco», dice Agnese, e non si capisce se parla del re o della calza. Sono finiti tutti e due.", end: "Agnese posa i ferri. È la prima volta da quando nevica. «Quella strada lì non l’avevo vista», dice. E ti misura il piede a occhio." },
+    { id: "anselmo", name: "Anselmo", who: "il frate in viaggio", size: 9, side: 1, pts: 500,
+      intro: "Frate Anselmo porta il re in mano come un uovo. «Gioco solo d’inverno», confessa, «e solo a fin di bene.» Poi lo posa al centro, gli mette intorno otto guardie e smette di sorridere.",
+      hi: ["Pace a tutti, tranne che agli assedianti.", "Il mio re prega. E intanto guarda le strade."], take: ["Lo ricorderò nelle preghiere.", "Perdonami. Ma era proprio lì."], lose: ["Sia fatta la volontà del tavoliere.", "Una guardia in meno, e un pensiero in più."], win: "Il re è fuori, sul bordo. Frate Anselmo si fa il segno della croce e poi, sottovoce, ride.", end: "Il re è chiuso. Anselmo unisce le mani. «Domani il mio cammino riprende», dice. «Stasera però la rivincita.»" },
+    { id: "rolf", name: "Rolf", who: "il capitano senza nave", size: 11, side: 2, pts: 700,
+      intro: "Rolf ha avuto una nave, due mogli e un orecchio in più. Ventiquattro assedianti, li mette giù uno per uno senza guardare. «Il mare è tutto intorno», dice. «Provaci, a toccare terra.»",
+      hi: ["A tutti i posti.", "Ne ho visti tanti, di re. Tutti di corsa."], take: ["Uomo in mare.", "Affondato."], lose: ["Falla a dritta. Si tappa.", "Ne ho altri. Ne ho sempre altri."], win: "«Terra», dice il capitano, e indica il re fermo in mezzo a due dei suoi. «Ma non per lui.»", end: "Il re tocca il bordo. Il capitano si alza, si leva il berretto, e per un momento nella locanda c’è odore di sale." },
+    { id: "oste", name: "L’Oste", who: "che ha visto tutto", size: 11, side: 1, pts: 800,
+      intro: "L’oste si asciuga le mani e si siede per ultimo. Il re lo tiene lui da trent’anni. «Fuori sta smettendo», dice. «Abbiamo il tempo di una partita.»",
+      hi: ["Il re è di casa. Voi siete ospiti.", "Da questa locanda non è mai uscito nessuno senza salutare."], take: ["Questo lo metto sul conto.", "Giro offerto da me."], lose: ["Hm. Te l’ha insegnata mia figlia, questa.", "Trent’anni, e ancora ci casco."], win: "Il re dell’oste è sul bordo, fra il sale e il pane. «Succede a tutti», dice. «Da trent’anni.»", end: "L’oste guarda il tavoliere a lungo. Poi prende il re, e invece di rimetterlo nella scatola te lo mette in mano." },
+  ];
+  // how well each guest plays, at the three difficulties: depth of thought, carelessness, how often they move without looking, time in ms
+  const HEADS = {
+    facile:    [[1, 60, 0.5], [1, 50, 0.5], [1, 60, 0.55], [1, 34, 0.3], [1, 50, 0.45], [2, 40, 0.35]],
+    normale:   [[1, 34, 0.3], [1, 36, 0.4], [1, 30, 0.25], [2, 20, 0.2], [2, 30, 0.3], [2, 18, 0.15]],
+    difficile: [[2, 24, 0.2], [2, 24, 0.22], [2, 24, 0.2], [2, 14, 0.1], [3, 18, 0.15], [3, 14, 0.08]],
+  };
+  const headOf = (i, d = difficulty) => { const [depth, noise, slip] = HEADS[d][i]; return { depth, noise, slip, ms: 420 }; };
+  // what a won game is worth; u: undone moves do not count, only what is on the board does
+  function pay(g, guest) {
+    const you = guest.side, start = makeGame(guest.size), R = { base: guest.pts }, lim = g.rules.limit;
+    R.fast = g.why === "disgelo" || g.why === "fame" ? 0 : Math.round(150 * clamp(1.15 - g.ply / (lim * 0.6), 0, 1));
+    R.pieces = you === 2 ? Math.round(150 * g.count[2] / start.count[2]) : Math.round(150 * clamp(g.count[1] / start.count[1] * 1.6 - 0.6, 0, 1));
+    R.total = R.base + R.fast + R.pieces; return R;
+  }
+
+  // ---------- The rules and the opponent's head (no drawing here, so the tests can play thousands of games) ----------
+  // cells: 0 empty, 1 besieger, 2 defender, 3 king. side: 1 besiegers, 2 king's side
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]], WIN = 100000;
+  function makeGame(size, rules = BOARDS[size]) {
+    const n = size, c = n >> 1, b = new Int8Array(n * n), put = (x, y, v) => { b[y * n + x] = v; }, four = (x, y, v) => { for (let k = 0; k < 4; k++) { put(c + x, c + y, v); [x, y] = [-y, x]; } };
+    put(c, c, 3); for (const [x, y] of rules.def) four(x, y, 2); for (const [x, y] of rules.att) four(x, y, 1);
+    const g = { n, c, mid: c * n + c, b, rules, side: 1, king: c * n + c, count: [0, 0, 0], ply: 0, log: [], seen: new Map(), over: 0, why: "", goal: new Uint8Array(n * n), nb: [], h: 0 };
+    for (let i = 0; i < n * n; i++) { const x = i % n, y = (i / n) | 0; g.goal[i] = x === 0 || x === n - 1 || y === 0 || y === n - 1 ? 1 : 0; g.nb.push(DIRS.map(([u, v]) => (x + u >= 0 && x + u < n && y + v >= 0 && y + v < n ? i + u + v * n : -1))); if (b[i]) g.count[Math.min(2, b[i])]++; }
+    g.count[2]--; g.h = hashOf(g); g.seen.set(g.h, 1); return g;
+  }
+  const Z = []; { let r = 20270101; const next = () => { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; return (r >>> 0) * 2097152 + ((r * 7) >>> 11); }; for (let i = 0; i < 121 * 4 + 2; i++) Z.push(next() % 9007199254740881); }
+  const xor = (a, b) => { const H = 4294967296; return (((Math.floor(a / H) ^ Math.floor(b / H)) >>> 0) & 2097151) * H + ((a ^ b) >>> 0); };
+  function hashOf(g) { let h = g.side === 1 ? Z[484] : 0; for (let i = 0; i < g.b.length; i++) if (g.b[i]) h = xor(h, Z[i * 4 + g.b[i]]); return h; }
+  function moves(g, side = g.side, from = -1) {
+    // only the king may stop on the throne; empty, it can be crossed
+    const out = [], { b, n } = g; for (let i = from < 0 ? 0 : from; i < (from < 0 ? n * n : from + 1); i++) { const v = b[i]; if (!v || (v === 1 ? 1 : 2) !== side) continue; for (let d = 0; d < 4; d++) { let j = g.nb[i][d]; while (j >= 0 && !b[j]) { if (v === 3 || j !== g.mid) out.push(i * 128 + j); j = g.nb[j][d]; } } } return out;
+  }
+  // the king never helps to catch; the empty throne is everybody's enemy
+  const hostile = (g, i, side) => { const v = g.b[i]; return v ? v === side : i === g.mid; };
+  function kingTaken(g) {       // on the throne or beside it, he falls only when shut in on every side
+    const k = g.king; let near = k === g.mid; for (const j of g.nb[k]) if (j === g.mid) near = true;
+    if (near) { for (const j of g.nb[k]) { if (j < 0) return false; if (g.b[j] !== 1 && !(j === g.mid && !g.b[j])) return false; } return true; }
+    const [e, w, s, no] = g.nb[k]; return (e >= 0 && w >= 0 && hostile(g, e, 1) && hostile(g, w, 1)) || (s >= 0 && no >= 0 && hostile(g, s, 1) && hostile(g, no, 1));
+  }
+  // play a move; returns what is needed to take it back. res: 0 goes on, 1 or 2 the side that has won
+  function play(g, m) {
+    const from = m >> 7, to = m & 127, v = g.b[from], side = v === 1 ? 1 : 2, u = { m, v, caught: [], res: 0, h: g.h, king: g.king }; g.b[from] = 0; g.b[to] = v; let h = xor(xor(g.h, Z[from * 4 + v]), Z[to * 4 + v]); if (v === 3) { g.king = to; if (g.goal[to]) u.res = 2; }
+    if (v !== 3) for (let d = 0; d < 4; d++) { const j = g.nb[to][d]; if (j < 0) continue; const w = g.b[j]; if (!w || w === 3 || (w === 1 ? 1 : 2) === side) continue; const o = g.nb[j][d]; if (o >= 0 && hostile(g, o, side)) { g.b[j] = 0; u.caught.push(j); h = xor(h, Z[j * 4 + w]); g.count[w]--; } }
+    if (side === 1 && !u.res) { for (const j of g.nb[to]) if (j === g.king) { if (kingTaken(g)) u.res = 1; break; } }
+    g.side = 3 - side; g.h = xor(h, Z[484]); g.ply++; return u;
+  }
+  function unplay(g, u) { const from = u.m >> 7, to = u.m & 127, side = u.v === 1 ? 1 : 2, w = 3 - side; for (const j of u.caught) { g.b[j] = w; g.count[w]++; } g.b[to] = 0; g.b[from] = u.v; g.king = u.king; g.h = u.h; g.side = side; g.ply--; }
+  // no way out left, even walking through his own guards
+  function ringed(g) { const q = [g.king], s = new Set(q); while (q.length) { const i = q.pop(); if (g.goal[i]) return false; for (const j of g.nb[i]) if (j >= 0 && g.b[j] !== 1 && !s.has(j)) { s.add(j); q.push(j); } } return true; }
+  // a real move on the table: also keeps count of repeated positions and of the end of the game
+  function commit(g, m) { const u = play(g, m); g.log.push(u); g.seen.set(g.h, (g.seen.get(g.h) || 0) + 1); if (u.res) { g.over = u.res; g.why = u.res === 2 ? "fuga" : "preso"; } else if (!legal(g).length) { g.over = 3 - g.side; g.why = "fermo"; } else if (g.ply >= g.rules.limit) { if (ringed(g)) { g.over = 1; g.why = "fame"; } else { g.over = 2; g.why = "disgelo"; } } return u; }
+  function takeBack(g) { const u = g.log.pop(); if (!u) return null; const k = g.seen.get(g.h); if (k > 1) g.seen.set(g.h, k - 1); else g.seen.delete(g.h); unplay(g, u); g.over = 0; g.why = ""; return u; }
+  // a position may not come back a third time
+  function legal(g, from = -1) { const l = moves(g, g.side, from); if (g.log.length < 6) return l; return l.filter((m) => { const u = play(g, m), k = g.seen.get(g.h) || 0; unplay(g, u); return k < 2 || u.res; }); }
+
+  // how many moves the king needs to get out if nobody else moves, and along how many roads
+  const Q = new Int16Array(128), D = new Int8Array(128);
+  function escape(g) { D.fill(0); let a = 0, z = 0, best = 9, ways = 0; Q[z++] = g.king; D[g.king] = 1; while (a < z) { const i = Q[a++], k = D[i]; if (k > best || k > 4) break; for (let d = 0; d < 4; d++) { let j = g.nb[i][d]; while (j >= 0 && !g.b[j]) { if (g.goal[j]) { if (k <= best) { best = k; ways++; } } else if (!D[j]) { D[j] = k + 1; Q[z++] = j; } j = g.nb[j][d]; } } } return best * 16 + Math.min(15, ways); }
+  function value(g) {       // good for the king's side when positive
+    const e = escape(g), d = e >> 4, w = e & 15, { n, rules, c } = g; let v = g.count[2] * rules.wd - g.count[1] * rules.wa;
+    if (d === 1) v += g.side === 2 ? 5000 : w > 1 ? 2500 : 120; else if (d === 2) v += 60 + w * 9; else if (d === 3) v += 24 + w * 2; else if (d >= 9) v -= 50;
+    let tight = 0; for (const j of g.nb[g.king]) if (j < 0 || g.b[j] === 1) tight++; v -= tight * tight * 9;
+    const kx = g.king % n, ky = (g.king / n) | 0; v += (Math.abs(kx - c) + Math.abs(ky - c)) * 3;
+    return v;
+  }
+  let nodes = 0, stopAt = 0;
+  function search(g, depth, a, b) {
+    nodes++; if (depth <= 0) return g.side === 2 ? value(g) : -value(g); if ((nodes & 255) === 0 && performance.now() > stopAt) { stopAt = 0; return 0; }
+    const l = moves(g); if (!l.length) return -WIN; const s = new Int32Array(l.length); for (let i = 0; i < l.length; i++) { const to = l[i] & 127, v = g.b[l[i] >> 7]; let q = 0; if (v === 3) q += g.goal[to] ? 9999 : 20; for (let d = 0; d < 4; d++) { const j = g.nb[to][d]; if (j < 0) continue; const w = g.b[j]; if (w && (w === 1) !== (v === 1)) { const o = g.nb[j][d]; q += o >= 0 && hostile(g, o, v === 1 ? 1 : 2) ? 50 : w === 3 ? 15 : 3; } } s[i] = q; }
+    let best = -WIN * 2; for (let i = 0; i < l.length; i++) { let k = i; for (let j = i + 1; j < l.length; j++) if (s[j] > s[k]) k = j; if (k !== i) { const t = l[i]; l[i] = l[k]; l[k] = t; const r = s[i]; s[i] = s[k]; s[k] = r; }
+      const u = play(g, l[i]), v = u.res ? WIN + depth : -search(g, depth - 1, -b, -a); unplay(g, u); if (!stopAt) return 0; if (v > best) best = v; if (v > a) a = v; if (a >= b) break; }
+    return best;
+  }
+  // lv: depth, noise (how carelessly the moves are weighed), slip (how often it plays without looking ahead), ms
+  // it thinks a little at a time, so that the candle keeps moving: every yield is one move weighed
+  function* thinking(g, lv) {
+    const l = legal(g); if (!l.length) return -1; nodes = 0; let left = lv.ms, order = l, pick = l[(Math.random() * l.length) | 0];
+    const slip = Math.random() < lv.slip, max = slip ? 1 : lv.depth, key = new Map(l.map((m) => [m, (Math.random() - 0.5) * lv.noise * (slip ? 2 : 1)]));
+    for (let d = 1; d <= max; d++) {
+      let a = -WIN * 3, out = false; const seen = [];
+      for (const m of order) {
+        const t0 = performance.now(); stopAt = t0 + left; const u = play(g, m); let v = u.res ? WIN + d : -search(g, d - 1, -WIN * 3, -(a - lv.noise)); const again = g.seen.get(g.h); unplay(g, u); left -= performance.now() - t0; if (!stopAt) { out = true; break; }
+        if (Math.abs(v) < WIN / 2) v += key.get(m) - (again ? 12 : 0); seen.push({ m, v }); if (v > a) a = v; yield;
+      }
+      seen.sort((x, y) => y.v - x.v); if (!out || (seen.length > 3 && seen[0].v > -WIN / 2)) pick = seen[0].m; if (out || seen[0].v > WIN / 2) break; order = seen.map((o) => o.m);
+    }
+    return pick;
+  }
+  function think(g, lv) { const t = thinking(g, lv); for (;;) { const r = t.next(); if (r.done) return r.value; } }
+  // pieces of a side that the other could take with its next move
+  function inDanger(g, side) { const out = new Set(), s0 = g.side; g.side = 3 - side; for (const m of moves(g)) { const u = play(g, m); for (const j of u.caught) out.add(j); if (u.res === 1) out.add(g.king); unplay(g, u); } g.side = s0; return out; }
+  const openRoad = (g) => escape(g) >> 4 === 1;
+
+  // ---------- Canvas: the board on one side, the guest in front of you on the other (above, on a phone held upright) ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, B = null, K = null, up = false, sprites = {};
+  const calm = () => !!window.SalaCalma;
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function resize() {
+    up = window.innerHeight > window.innerWidth * 1.05; const oldW = W, oldR = pxRatio;
+    W = up ? 360 : 640; H = up ? 640 : 360;
+    const k = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, k * (window.devicePixelRatio || 1));
+    canvas.style.width = W * k + "px"; canvas.style.height = H * k + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    measure(); if (oldW !== W || oldR !== pxRatio) sprites = {};
+  }
+  // B: the board (c wide and r tall cells from x, y); K: the guest, the words, the pieces taken and the two buttons
+  function measure() {
+    const n = g ? g.n : 9, c = (up ? 338 : 372) / n, r = (up ? 316 : 300) / n; B = { n, c, r, w: c * n, h: r * n, x: up ? 11 : 16, y: up ? 216 : 38 };
+    K = up ? { face: { x: 58, y: 118, k: 0.92 }, say: { x: 120, y: 40, w: 232, h: 76 }, row: [{ x: 14, y: 172 }, { x: 14, y: 193 }], rw: 340, undo: { x: 11, y: 566, w: 166, h: 46 }, rule: { x: 183, y: 566, w: 166, h: 46 }, light: { x: 246, y: 152 } }
+      : { face: { x: 464, y: 146, k: 1.05 }, say: { x: 404, y: 180, w: 228, h: 74 }, row: [{ x: 410, y: 276 }, { x: 410, y: 300 }], rw: 222, undo: { x: 404, y: 314, w: 112, h: 38 }, rule: { x: 520, y: 314, w: 112, h: 38 }, light: { x: 536, y: 168 } };
+  }
+  window.addEventListener("resize", () => syncControls());
+  const CX = (i) => B.x + ((i % B.n) + 0.5) * B.c, CY = (i) => B.y + (((i / B.n) | 0) + 0.5) * B.r;
+  function cellAt(p) { const x = Math.floor((p.x - B.x) / B.c), y = Math.floor((p.y - B.y) / B.r); return x >= 0 && y >= 0 && x < B.n && y < B.n ? y * B.n + x : -1; }
+
+  // ---------- Sound (starts on the first click, as browsers require) ----------
+  let audioCtx = null, noiseBuf = null;
+  function wake() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, to = 0, rise = 0.005) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, freq, q = 0.8, delay = 0, rise = 0.01) {
+    if (!audioCtx) return;
+    if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = audioCtx.currentTime + delay, b = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    b.buffer = noiseBuf; b.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    b.connect(f).connect(g).connect(audioCtx.destination); b.start(t, Math.random()); b.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    prendi: () => { tone(620, 0.05, "triangle", 0.03, 0, 760); hiss(0.05, 0.015, 2600, 1); },
+    striscia: (d) => hiss(0.1 + d * 0.03, 0.022, 760, 1.1, 0, 0.04),
+    posa: (k) => { tone(k ? 170 : 240, 0.1, "sine", 0.1, 0, k ? 90 : 130); hiss(0.04, 0.06, 1500, 1.1); },
+    mangia: (i) => { tone(430, 0.07, "triangle", 0.05, i * 0.1, 300); tone(210, 0.12, "sine", 0.07, 0.05 + i * 0.1, 120); hiss(0.06, 0.05, 2100, 1, 0.14 + i * 0.1); },
+    strada: () => { tone(587, 0.18, "triangle", 0.035, 0.1); tone(880, 0.26, "triangle", 0.03, 0.24); },
+    no: () => tone(160, 0.16, "triangle", 0.04, 0, 130),
+    togli: () => { hiss(0.12, 0.02, 900, 1); tone(300, 0.08, "triangle", 0.03, 0.05, 420); },
+    vinto: () => [392, 523, 659, 784].forEach((f, i) => { tone(f, 0.5, "triangle", 0.045, 0.1 + i * 0.14); tone(f / 2, 0.6, "sine", 0.025, 0.1 + i * 0.14); }),
+    perso: () => [392, 349, 294, 220].forEach((f, i) => tone(f, 0.5, "triangle", 0.035, 0.1 + i * 0.2)),
+    soffia: () => hiss(0.6, 0.04, 700, 0.6, 0.5, 0.2),
+    fine: () => [294, 392, 494, 587, 494, 587, 784].forEach((f, i) => { tone(f, 0.7, "triangle", 0.036, i * 0.22); tone(f / 2, 0.8, "sine", 0.02, i * 0.22); }),
+    fuoco: () => { for (let i = 0; i < 3; i++) hiss(0.03, 0.018, 1800 + Math.random() * 2400, 2, Math.random() * 0.5); },
+    vento: () => hiss(3, 0.008, 420, 1.6, 0, 1.3),
+  };
+
+  // ---------- State ----------
+  // you: the side you hold (0 when two people play); pick: the piece touched; slide: the piece that is moving; cur: the keyboard's cell
+  let state = "menu", menu = null, clock = 0, step = 0, score = 0, candles = 3, g = null, you = 2, duo = null, pick = -1, spots = [], drag = null, slide = null, gone = [], dust = [], mind = null, wait = 0, undos = 0, cur = -1, words = null, mood = 0, moodT = 0, endT = 0, road = [], danger = new Set(), ambient = 2, taken = [0, 0], note = null, blown = 0, learn = load(SEEN_KEY) ? 0 : 1, flash = 0;
+  const guest = () => GUESTS[Math.min(step, 5)], any = (l) => l[(Math.random() * l.length) | 0];
+  function speak(text, m = 0, life = 5) { words = { text, t: 0, life }; mood = m; moodT = 2.6; }
+
+  function startGame() { wake(); drop(SAVE_KEY); duo = null; step = 0; score = 0; candles = diff.candles; }
+  function saved() { try { const q = JSON.parse(load(SAVE_KEY)); return q && DIFFICULTIES[q.diff] && q.step > 0 && q.step < 6 && q.candles > 0 ? q : null; } catch { return null; } }
+  function save() { store(SAVE_KEY, JSON.stringify({ diff: difficulty, step, score, candles })); }
+  function resumeGame() { const q = saved(); if (!q) { showTitle(); return; } wake(); setDifficulty(q.diff, true); duo = null; step = q.step; score = q.score; candles = q.candles; showGuest(); }
+  function startBoard() {
+    wake(); const q = guest(); g = makeGame(duo ? duo.size : q.size); you = duo ? 0 : q.side; pick = -1; spots = []; drag = null; slide = null; gone = []; dust = []; mind = null; wait = 0.7; undos = duo ? 99 : diff.undo; cur = g.mid; taken = [0, 0]; note = null; words = null; road = []; danger = new Set(); sprites = {};
+    state = "play"; menu = null; overlay.classList.add("hidden"); for (const k in keys) keys[k] = false; if (!duo) speak(any(q.hi), 0, 6); syncControls(); sfx.posa(1); look();
+  }
+  const mine = () => g && !g.over && !slide && (duo || g.side === you);
+  // what the player is told about the position
+  function look() {
+    road = []; danger = new Set(); if (!g || g.over) return; const help = duo ? DIFFICULTIES.normale : diff;
+    if (openRoad(g)) { for (let d = 0; d < 4; d++) { const way = []; let j = g.nb[g.king][d]; while (j >= 0 && !g.b[j]) { way.push(j); if (g.goal[j]) { road.push(way); break; } j = g.nb[j][d]; } } }
+    if (road.length && !help.road) road = []; if (road.length && g.side === 1) { sfx.strada(); note = { text: road.length > 1 ? "Due strade aperte: il re è quasi fuori!" : "La strada del re è aperta!", t: 0, color: "#ffd98a" }; }
+    if (help.warn && !duo && g.side === you) danger = inDanger(g, you);
+  }
+  function choose(i) { pick = i; spots = i < 0 ? [] : legal(g, i).map((m) => m & 127); if (i >= 0) sfx.prendi(); }
+  function move(m, from) {
+    const a = m >> 7, b = m & 127, v = g.b[a], side = g.side, u = commit(g, m), d = Math.max(Math.abs((a % g.n) - (b % g.n)), Math.abs(((a / g.n) | 0) - ((b / g.n) | 0)));
+    pick = -1; spots = []; drag = null; note = null; road = []; danger = new Set(); slide = { a, b, v, side, u, t: 0, T: from ? 0.1 : 0.16 + d * 0.045, x: from ? from.x : CX(a), y: from ? from.y : CY(a) }; sfx.striscia(d); learn = learn && g.ply < 9 ? 1 : learn;
+  }
+  function landed(s) {
+    sfx.posa(s.v === 3); const c = s.u.caught; c.forEach((j, i) => { sfx.mangia(i); gone.push({ i: j, v: 3 - s.side, t: -i * 0.1, x: CX(j), y: CY(j), n: taken[s.side - 1]++ }); });
+    for (let i = 0; i < 6; i++) dust.push({ x: CX(s.b) + (Math.random() - 0.5) * B.c * 0.7, y: CY(s.b) + B.r * 0.25, vx: (Math.random() - 0.5) * 26, t: 0 });
+    if (g.over) { finish(); return; } wait = duo ? 0 : 0.35;
+    if (!duo) { const q = guest(); if (c.length) { if (s.side === you) { if (Math.random() < 0.75) speak(any(q.lose), -1); if (c.length > 1) feat("due"); } else if (Math.random() < 0.75) speak(any(q.take), 1); } }
+    look(); const last = g.rules.limit - g.ply; if (last === 20 || last === 10) note = { text: `Fra ${last} mosse è disgelo, e l’assedio si scioglie.`, t: 0, color: "#bfe4ff" };
+  }
+  function undo() {
+    if (!mine() || state !== "play") return; if (undos <= 0) { sfx.no(); note = { text: diff.undo ? "Niente più ripensamenti in questa partita." : "A Difficile, mossa fatta non si riprende.", t: 0, color: "#ffc07a" }; return; }
+    const n = duo ? 1 : 2; if (g.log.length < n || (!duo && g.log.length < 2)) { sfx.no(); return; } for (let i = 0; i < n; i++) { const u = takeBack(g); taken[(u.v === 1 ? 1 : 2) - 1] -= u.caught.length; } if (undos < 50) undos--; gone = []; choose(-1); sfx.togli(); look();
+  }
+  function finish() {
+    const won = duo ? 0 : g.over === you; endT = g.why === "fuga" ? 2.3 : 2.1; state = "esito"; flash = 1; choose(-1);
+    if (duo) { duo.res.push({ win: g.over, ply: g.ply, why: g.why }); sfx.vinto(); syncControls(); return; }
+    if (won) { sfx.vinto(); mood = -1; moodT = 9; const r = (verdict = pay(g, guest())); score += r.total; if (you === 2 && g.n > 7 && g.count[2] === makeGame(g.n).count[2] && g.why === "fuga") feat("volpe"); store(SEEN_KEY, "1"); learn = 0; }
+    else { sfx.perso(); mood = 1; moodT = 9; verdict = null; candles--; blown = 1; sfx.soffia(); }
+    words = null; syncControls();
+  }
+  let verdict = null;
+  const HOW = { fuga: "Il re è arrivato al bordo.", preso: "Il re è chiuso fra due assedianti.", fermo: "Nessuna mossa possibile: partita finita.", disgelo: "È arrivato il disgelo, e l’assedio si è sciolto: vince il re.", fame: "È arrivato il disgelo, ma il re era circondato da ogni parte: vincono gli assedianti." };
+  function showVerdict() {
+    const q = guest(); if (duo) { showDuo(); return; }
+    if (verdict) { const r = verdict, last = step === 5; step++; if (!last) save(); else { score += candles * 100; drop(SAVE_KEY); }
+      state = "card"; menu = () => showOverlay(`<h2>HAI VINTO</h2><p>${q.end}</p><p>+<b>${nf(r.total)}</b> punti, in tutto ${nf(score)}</p><p class="muted">${HOW[g.why]} ${q.name} <b>${r.base}</b> · Svelto <b>${r.fast}</b> (${g.ply} mosse) · Pedine salvate <b>${r.pieces}</b>${last && candles ? ` · Candele <b>${candles * 100}</b>` : ""}</p><button class="start" ${last ? "data-end" : "data-next"}>${last ? "FUORI NON NEVICA PIÙ" : "AVANTI IL PROSSIMO"}</button>`); }
+    else { const out = candles <= 0; if (out) { gameOver(false); return; } if (step > 0) save(); state = "card"; menu = () => showOverlay(`<h2>HA VINTO ${q.name.toUpperCase()}</h2><p>${q.win}</p><p class="muted">${HOW[g.why]} ${candles === 1 ? "Resta una candela sola." : `Restano ${candles} candele.`}</p><button class="start" data-again>LA RIVINCITA</button>`); }
+    menu(); syncControls();
+  }
+  function gameOver(quit) {
+    if (state === "over") return; state = "over"; drop(SAVE_KEY); if (duo) { showTitle(); return; }
+    const done = step >= 6, prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev; if (record) store(bestKey(difficulty), String(score)); if (done) { feat("disgelo"); sfx.fine(); }
+    menu = () => showOverlay(
+      `<h2>${done ? "IL DISGELO" : quit ? "A DOMANI" : "L’ULTIMA CANDELA"}</h2>
+       <p>${done ? "La mattina dopo gocciola il tetto, e la strada è tornata una strada. Gli ospiti partono uno alla volta. Il re dell’oste è nella tua tasca, e pesa più di quanto sembra." : quit ? "Le pedine tornano nella scatola, mescolate. Tanto fuori nevica ancora." : `La fiamma si piega e si spegne. ${guest().name} trova la strada per le scale a memoria. «Domani», dice. «Tanto fuori nevica ancora.»`}</p>
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label} · Ospiti battuti: ${Math.min(step, 6)} di 6</p>
+       ${record && score ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <div class="diff"><button class="start" data-start>DA CAPO</button><button data-title>MENU</button></div>`);
+    menu(); syncControls();
+  }
+  // two people: one game each way, and then the two are compared
+  function showDuo() {
+    const r = duo.res, name = (i) => ["La prima persona", "La seconda persona"][i], king = (i) => (i === 0 ? 0 : 1); state = "card";
+    if (r.length === 1) { menu = () => showOverlay(`<h2>${r[0].win === 2 ? "IL RE È FUORI" : "IL RE È PRESO"}</h2><p>${HOW[r[0].why]} ${r[0].ply} mosse.</p><p>Adesso ci si scambia: chi aveva il re prende gli assedianti. Alla fine si confrontano le due partite.</p><button class="start" data-go>SECONDA PARTITA</button>`); menu(); syncControls(); return; }
+    const w = r.map((q, i) => (q.win === 2 ? king(i) : 1 - king(i))); let who = w[0] === w[1] ? w[0] : r[0].ply === r[1].ply ? -1 : r[0].ply < r[1].ply ? w[0] : w[1];
+    menu = () => showOverlay(`<h2>${who < 0 ? "PARI E PATTA" : `VINCE ${name(who).toUpperCase()}`}</h2><p>${w[0] === w[1] ? `${name(who)} ha vinto tutt’e due le partite, col re e contro il re.` : who < 0 ? "Una vittoria a testa, nello stesso numero di mosse. Non succede quasi mai." : `Una vittoria a testa, ma ${name(who).toLowerCase()} ci ha messo meno mosse.`}</p><p class="muted">Prima partita: ${HOW[r[0].why]} ${r[0].ply} mosse.<br>Seconda partita: ${HOW[r[1].why]} ${r[1].ply} mosse.</p><div class="diff"><button class="start" data-duo="${duo.size}">ANCORA</button><button data-title>MENU</button></div>`); menu(); syncControls();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; if (words && (words.t += dt) > words.life) words = null; if (note && (note.t += dt) > 3.4) note = null; if (moodT > 0 && (moodT -= dt) <= 0) mood = 0; if (flash > 0) flash -= dt * 0.8; if (blown > 0 && state !== "esito") blown = 0;
+    for (const p of dust.slice()) { p.t += dt; p.x += p.vx * dt; if (p.t > 0.5) dust.splice(dust.indexOf(p), 1); }
+    for (const p of gone.slice()) if ((p.t += dt) > 0.55) gone.splice(gone.indexOf(p), 1);
+    if (state !== "menu" && state !== "over" && (ambient -= dt) < 0) { ambient = 2 + Math.random() * 5; if (Math.random() < 0.7) sfx.fuoco(); else sfx.vento(); }
+    if (slide && (slide.t += dt) >= slide.T) { const s = slide; slide = null; landed(s); }
+    if (state === "esito") { endT -= dt; if (endT <= 0) showVerdict(); return; }
+    if (state !== "play" || slide || g.over || duo || g.side === you) return;
+    if ((wait -= dt) > 0) { if (!mind) mind = thinking(g, headOf(step)); }
+    const t0 = performance.now(); if (!mind) mind = thinking(g, headOf(step)); while (performance.now() - t0 < 7) { if (mind.ready !== undefined) break; const r = mind.next(); if (r.done) mind.ready = r.value; }
+    if (mind.ready !== undefined && wait <= 0) { const m = mind.ready; mind = null; move(m); }
+  }
+
+  // ---------- Input: keyboard, mouse and touch ----------
+  const keys = {}; let press = null;
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  const inside = (p, r, m = 2) => p.x >= r.x - m && p.x <= r.x + r.w + m && p.y >= r.y - m && p.y <= r.y + r.h + m;
+  const own = (i) => i >= 0 && g.b[i] && (g.b[i] === 1 ? 1 : 2) === g.side;
+  const askRules = () => { if (state === "play") { togglePause(); showRules("data-resume"); } };
+  // touch a piece, then a cell; or drag it there
+  function tap(i) {
+    if (!mine()) return; if (own(i)) { choose(i === pick ? -1 : i); return; } if (pick >= 0 && spots.includes(i)) { move(pick * 128 + i); return; }
+    if (i >= 0 && g.b[i]) { sfx.no(); note = { text: g.side === 1 ? "Ora muovono gli assedianti, quelli scuri." : "Ora muove il re, con le sue guardie chiare.", t: 0, color: "#ffc07a" }; } else if (pick >= 0) { sfx.no(); if (i === g.mid && g.b[pick] !== 3) note = { text: "Sul trono ci si ferma solo il re. Gli altri lo attraversano.", t: 0, color: "#ffc07a" }; choose(-1); }
+  }
+  const wrap = document.getElementById("wrap");
+  wrap.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state === "esito") { if (endT < 1.4) endT = 0; return; } if (state !== "play" || press) return; const p = toCanvas(e);
+    if (inside(p, K.undo)) { undo(); return; } if (inside(p, K.rule)) { askRules(); return; } const i = cellAt(p); if (i < 0) return; cur = i;
+    press = { id: e.pointerId, i, x: p.x, y: p.y, had: pick === i, moved: false }; if (mine() && own(i)) { if (pick !== i) choose(i); } else { tap(i); press.i = -1; }
+  });
+  window.addEventListener("pointermove", (e) => { if (!press || e.pointerId !== press.id || press.i < 0 || pick !== press.i) return; const p = toCanvas(e); if (!press.moved && Math.hypot(p.x - press.x, p.y - press.y) > 8) press.moved = true; if (press.moved) drag = { x: p.x, y: p.y - (touchMode ? 14 : 0), i: cellAt(p) }; });
+  function letGo(e, cancel) { if (!press || e.pointerId !== press.id) return; const q = press, d = drag; press = null; drag = null; if (state !== "play" || cancel || q.i < 0 || !mine()) return; if (q.moved) { if (d && spots.includes(d.i)) move(pick * 128 + d.i, d); else if (d && d.i !== q.i) sfx.no(); } else if (q.had) choose(-1); }
+  window.addEventListener("pointerup", (e) => letGo(e)); window.addEventListener("pointercancel", (e) => letGo(e, true));
+  window.addEventListener("contextmenu", (e) => e.preventDefault());
+  window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+  let keyed = false; const keyName = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
+  window.addEventListener("keydown", (e) => {
+    const k = keyName(e);
+    if (!["play", "paused", "esito"].includes(state) && e.key === "Enter" && !e.repeat) { const b = overlay.querySelector("button.start"); if (b && !(document.activeElement && document.activeElement.tagName === "BUTTON")) { b.click(); e.preventDefault(); } return; }
+    if ((k === "p" || (k === "Escape" && !(state === "play" && pick >= 0))) && !e.repeat) { togglePause(); return; }
+    if (state === "esito") { if (!e.repeat && (k === "Enter" || k === " ") && endT < 1.4) endT = 0; return; }
+    if (state !== "play") return; const D = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1] }[k];
+    if (D || k === " " || k === "Backspace") e.preventDefault();
+    if (D) { keyed = true; const x = clamp((cur % g.n) + D[0], 0, g.n - 1), y = clamp(((cur / g.n) | 0) + D[1], 0, g.n - 1); cur = y * g.n + x; }
+    else if (!e.repeat && (k === " " || k === "Enter")) { keyed = true; tap(cur); } else if (k === "Escape") choose(-1); else if (!e.repeat && (k === "u" || k === "Backspace")) undo(); else if (!e.repeat && k === "r") askRules();
+  });
+  window.addEventListener("pointerdown", (e) => { keyed = false; if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); } }, true);
+
+  // ---------- Drawing: small helpers ----------
+  const INK = "#2a1a14";
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+  const ell = (q, x, y, rx, ry, fill, a = 0) => { q.fillStyle = fill; q.beginPath(); q.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a, 0, TAU); q.fill(); };
+  const poly = (q, pts, fill) => { q.fillStyle = fill; q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.fill(); };
+  const box = (q, x, y, w, h, fill, r = 0) => { q.fillStyle = fill; q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+  const line = (q, x0, y0, x1, y1, c, w = 1) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); };
+  const mix = (a, b, k) => { const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join(""); };
+  function wrapText(q, text, width) { const rows = [""]; for (const w of text.split(" ")) { const t = rows[rows.length - 1]; if (t && q.measureText(`${t} ${w}`).width > width) rows.push(w); else rows[rows.length - 1] = t ? `${t} ${w}` : w; } return rows; }
+  // ready-made pictures, painted once
+  function layer(key, w, h, k, paint) { let c = sprites[key]; if (!c) { c = sprites[key] = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k)); const z = c.getContext("2d"); z.scale(c.width / w, c.height / h); paint(z); } return c; }
+
+  const rows = (q, text, x, y, w, lh, color, align = "left") => { const r = wrapText(q, text, w); q.textAlign = align; q.textBaseline = "middle"; q.fillStyle = color; r.forEach((t, i) => q.fillText(t, x, y + i * lh)); return r.length; };
+  const glow = (q, x, y, r, c, a) => { const p = layer(`alone ${c}`, 64, 64, 1, (z) => { const g1 = z.createRadialGradient(32, 32, 0, 32, 32, 32); g1.addColorStop(0, c); g1.addColorStop(0.35, c + "66"); g1.addColorStop(1, c + "00"); z.fillStyle = g1; z.fillRect(0, 0, 64, 64); }); q.globalAlpha = a; q.drawImage(p, x - r, y - r, r * 2, r * 2); q.globalAlpha = 1; };
+  const flick = (i = 0) => (calm() ? 0 : Math.sin(clock * 7.3 + i * 2.1) * 0.5 + Math.sin(clock * 12.7 + i) * 0.5);
+
+  // ---------- The pieces: turned wood, lit from the candle on the upper right ----------
+  const WOOD = { 1: ["#1f1a20", "#4c4450", "#8a7f8c"], 2: ["#8a6238", "#dcb67e", "#fff0cc"], 3: ["#7a2420", "#c8483a", "#ffae84"] };
+  function turned(q, v, pts) { const [d, m, l] = WOOD[v], w = Math.max(...pts.map((p) => p[0])), g1 = q.createLinearGradient(-w, 0, w, 0); g1.addColorStop(0, d); g1.addColorStop(0.4, m); g1.addColorStop(0.72, l); g1.addColorStop(0.86, m); g1.addColorStop(1, d); q.fillStyle = g1; q.beginPath(); q.moveTo(-pts[0][0], pts[0][1]); for (const [x, y] of pts) q.lineTo(-x, y); for (const [x, y] of pts.slice().reverse()) q.lineTo(x, y); q.closePath(); q.fill(); q.strokeStyle = "rgba(20,10,8,0.65)"; q.lineWidth = 1; q.stroke(); }
+  // drawn in a 40 by 56 box with the foot at (20, 48)
+  function carve(q, v) {
+    q.translate(20, 48); const [d, m, l] = WOOD[v]; ell(q, 0, 0, 13, 5.4, d); q.strokeStyle = "rgba(20,10,8,0.7)"; q.lineWidth = 1; q.stroke(); ell(q, 0, -2.4, 12.4, 5, m); ell(q, 2, -3, 9, 3.2, mix(m, l, 0.4));
+    if (v === 1) {
+      turned(q, 1, [[10.5, -3], [9.4, -9], [7, -17], [6.4, -20]]); ell(q, 0, -3, 10.5, 3, mix(m, d, 0.3)); turned(q, 1, [[10.5, -3], [9.4, -9], [7.4, -17], [7, -19]]);
+      // a helmet with a nose guard, and a round shield
+      ell(q, 0, -23, 6.6, 6.6, "#c89878"); ell(q, 0, -20.6, 5.6, 4, "#4a2c22"); q.fillStyle = "#6c7480"; q.beginPath(); q.arc(0, -24, 7.6, Math.PI, 0); q.quadraticCurveTo(5, -33, 0, -36); q.quadraticCurveTo(-5, -33, -7.6, -24); q.fill(); q.strokeStyle = "rgba(14,12,18,0.8)"; q.stroke(); q.fillStyle = "#aab4c2"; q.beginPath(); q.moveTo(1, -34); q.quadraticCurveTo(6, -31, 6, -25); q.lineTo(2.6, -25); q.fill(); box(q, -8, -25.4, 16, 2.6, "#8a7444", 1); box(q, -1.1, -25, 2.2, 5.6, "#8a92a0", 1); ell(q, -3.4, -21.8, 0.9, 1, INK); ell(q, 3.4, -21.8, 0.9, 1, INK);
+      ell(q, -5.5, -10.5, 6.6, 7, "#16131a"); ell(q, -5.5, -10.5, 5.6, 6, "#7c2c2a"); poly(q, [[-5.5, -10.5], [-5.5, -16.5], [-0.2, -12]], "#2c2630"); poly(q, [[-5.5, -10.5], [-5.5, -4.5], [-10.8, -9]], "#2c2630"); ell(q, -5.5, -10.5, 1.9, 1.9, "#c8b070");
+    } else if (v === 2) {
+      turned(q, 2, [[10.5, -3], [8.6, -10], [7, -17], [7.2, -19]]); ell(q, 0, -23.4, 6.8, 6.8, "#eec49c"); ell(q, 2, -25, 3.4, 2.8, "rgba(255,244,214,0.5)"); q.fillStyle = "#c89a4c"; q.beginPath(); q.arc(0, -24.4, 7.3, Math.PI * 0.98, TAU * 1.01); q.quadraticCurveTo(0, -27, -7.3, -24); q.fill(); ell(q, -2.6, -22.6, 0.9, 1, INK); ell(q, 2.8, -22.6, 0.9, 1, INK); q.strokeStyle = "#9a5c3c"; q.lineWidth = 0.9; q.beginPath(); q.arc(0, -20.6, 1.8, 0.3, Math.PI - 0.3); q.stroke();
+      ell(q, -5, -10.5, 6.6, 7, "#4a3420"); ell(q, -5, -10.5, 5.6, 6, "#f2e6c8"); line(q, -5, -16, -5, -5, "#3f7f8c", 2.2); line(q, -10.2, -10.5, 0.2, -10.5, "#3f7f8c", 2.2); ell(q, -5, -10.5, 1.9, 1.9, "#d8a848");
+    } else {
+      turned(q, 3, [[12, -3], [10.4, -12], [7.6, -22], [8, -24.5]]); poly(q, [[-4, -24], [4, -24], [6, -4], [-6, -4]], "#f4e2bc"); for (const y of [-20, -14.5, -9]) ell(q, 0, y, 1.1, 1.1, "#c89030"); line(q, -4, -24, -6, -4, "rgba(90,40,20,0.5)", 0.9); line(q, 4, -24, 6, -4, "rgba(90,40,20,0.5)", 0.9);
+      ell(q, 0, -24.5, 8.8, 2.6, "#f8f0e0"); for (let i = -2; i < 3; i++) ell(q, i * 3.4, -24.2, 0.8, 0.9, INK); ell(q, 0, -30, 7.4, 7.2, "#eec49c"); q.fillStyle = "#e8dcc4"; q.beginPath(); q.moveTo(-7.4, -30); q.quadraticCurveTo(-7, -19, 0, -18); q.quadraticCurveTo(7, -19, 7.4, -30); q.quadraticCurveTo(3, -26.4, 0, -27); q.quadraticCurveTo(-3, -26.4, -7.4, -30); q.fill(); ell(q, -2.8, -30.4, 0.95, 1.05, INK); ell(q, 2.8, -30.4, 0.95, 1.05, INK);
+      poly(q, [[-7.8, -33], [-9, -42], [-4.4, -37.6], [0, -44.5], [4.4, -37.6], [9, -42], [7.8, -33]], "#f2c044"); q.strokeStyle = "#8a5a14"; q.lineWidth = 1; q.stroke(); ell(q, 0, -33.4, 7.8, 2, "#d89c2a"); for (const [x, y] of [[-9, -42], [0, -44.5], [9, -42]]) ell(q, x, y, 1.4, 1.4, "#fff2b8"); ell(q, 0, -36.6, 1.5, 1.7, "#c8342c");
+    }
+  }
+  function piece(q, v, x, y, k, a = 1) { const c = layer(`pedina ${v} ${k.toFixed(2)}`, 40, 56, pxRatio * k, (z) => carve(z, v)); if (a !== 1) q.globalAlpha = a; q.drawImage(c, x - 20 * k, y - 48 * k, 40 * k, 56 * k); q.globalAlpha = 1; }
+  const pk = () => Math.min(B.c / 33, B.r / 29, 1.5);
+
+  // ---------- The room and the table ----------
+  function planks(q, x, y, w, h, base, seed, n) { const ph = h / n; for (let i = 0; i < n; i++) { const c = mix(base, "#120a08", hash(i + seed) * 0.28); box(q, x, y + i * ph, w, ph + 0.6, c); for (let j = 0; j < 9; j++) { const yy = y + (i + hash(i * 9 + j + seed)) * ph, a = hash(j + i * 5); q.strokeStyle = a < 0.6 ? "rgba(20,8,4,0.22)" : "rgba(255,210,150,0.06)"; q.lineWidth = 0.8; q.beginPath(); q.moveTo(x, yy); q.bezierCurveTo(x + w * 0.3, yy + a * 3 - 1.5, x + w * 0.6, yy - a * 3, x + w, yy + 1); q.stroke(); } box(q, x, y + (i + 1) * ph - 1, w, 1.6, "rgba(10,4,2,0.5)"); } }
+  const room = () => (up ? { x: 0, y: 0, w: 360, h: 152 } : { x: 400, y: 0, w: 240, h: 168 });
+  function drawRoom(q) {
+    const R = room(), win = up ? { x: 232, y: 46, w: 92, h: 74 } : { x: 536, y: 42, w: 82, h: 84 }; q.drawImage(layer(`stanza ${g.n}`, W, H, pxRatio, (z) => {
+      planks(z, 0, 0, W, H, "#54301f", 3, up ? 12 : 8); let g1 = z.createRadialGradient(B.x + B.w * 0.8, B.y, 30, B.x + B.w * 0.5, B.y + B.h * 0.5, B.w); g1.addColorStop(0, "rgba(255,180,90,0.30)"); g1.addColorStop(0.6, "rgba(120,50,20,0.05)"); g1.addColorStop(1, "rgba(8,4,8,0.55)"); z.fillStyle = g1; z.fillRect(0, 0, W, H);
+      // the log wall, the window with the snow on it, a shelf
+      z.save(); z.beginPath(); z.rect(R.x, R.y, R.w, R.h); z.clip(); for (let i = 0; i < 9; i++) { const y = i * 20; g1 = z.createLinearGradient(0, y, 0, y + 20); g1.addColorStop(0, "#5a3a28"); g1.addColorStop(0.4, "#6e4830"); g1.addColorStop(1, "#2a1812"); z.fillStyle = g1; z.fillRect(R.x, y, R.w, 20); for (let j = 0; j < 4; j++) ell(z, R.x + hash(i * 4 + j) * R.w, y + 9, 3 + hash(i + j) * 5, 1.4, "rgba(30,14,8,0.4)"); }
+      box(z, win.x - 7, win.y - 7, win.w + 14, win.h + 14, "#3a2218", 2); g1 = z.createLinearGradient(0, win.y, 0, win.y + win.h); g1.addColorStop(0, "#16264a"); g1.addColorStop(1, "#54749c"); z.fillStyle = g1; z.fillRect(win.x, win.y, win.w, win.h); for (let i = 0; i < 4; i++) { const x = win.x + win.w * (0.1 + i * 0.27), h = 16 + hash(i + 2) * 16, y = win.y + win.h - 10; poly(z, [[x - 9, y], [x, y - h], [x + 9, y]], "#223c5c"); poly(z, [[x - 4, y - h * 0.55], [x, y - h], [x + 4, y - h * 0.55]], "#c8dcf0"); } ell(z, win.x + win.w * 0.4, win.y + win.h + 2, win.w * 0.8, 15, "#dcecfa");
+      z.restore(); z.save(); z.beginPath(); z.rect(win.x, win.y, win.w, win.h); z.clip(); ell(z, win.x, win.y + win.h, 26, 20, "rgba(240,250,255,0.75)"); ell(z, win.x + win.w, win.y + win.h, 18, 14, "rgba(240,250,255,0.75)"); ell(z, win.x + win.w, win.y, 14, 10, "rgba(240,250,255,0.35)"); z.restore();
+      box(z, win.x + win.w / 2 - 2, win.y, 4, win.h, "#4a2e20"); box(z, win.x, win.y + win.h / 2 - 2, win.w, 4, "#4a2e20"); box(z, win.x - 11, win.y + win.h + 5, win.w + 22, 6, "#5e3c28", 1);
+      const sx = up ? 130 : 408; if (!up) { box(z, sx, 50, 30, 4, "#3a2218", 1); box(z, sx + 3, 36, 8, 14, "#7c8a5a", 2); box(z, sx + 14, 40, 11, 10, "#a8603a", 2); }
+      g1 = z.createLinearGradient(0, R.h - 22, 0, R.h + 8); g1.addColorStop(0, "rgba(0,0,0,0)"); g1.addColorStop(0.7, "rgba(10,4,2,0.55)"); z.fillStyle = g1; z.fillRect(R.x, R.h - 22, R.w, 22);
+      // the board: a frame, the cells, the throne, the edge where the king wants to go
+      const m = up ? 8 : 11; z.fillStyle = "rgba(6,2,2,0.5)"; z.beginPath(); z.roundRect(B.x - m + 2, B.y - m + 6, B.w + m * 2, B.h + m * 2, 6); z.fill(); g1 = z.createLinearGradient(B.x, B.y - m, B.x + B.w * 0.3, B.y + B.h + m); g1.addColorStop(0, "#9a6238"); g1.addColorStop(0.5, "#74431f"); g1.addColorStop(1, "#4a2812"); z.fillStyle = g1; z.beginPath(); z.roundRect(B.x - m, B.y - m, B.w + m * 2, B.h + m * 2, 6); z.fill(); z.strokeStyle = "rgba(255,216,150,0.3)"; z.lineWidth = 1; z.stroke();
+      for (let i = 0; i < 40; i++) { const t = i / 40, L = (B.w + B.h) * 2, p = t * L, o = m / 2, [x, y] = p < B.w ? [B.x + p, B.y - o] : p < B.w + B.h ? [B.x + B.w + o, B.y + p - B.w] : p < B.w * 2 + B.h ? [B.x + B.w * 2 + B.h - p, B.y + B.h + o] : [B.x - o, B.y + L - p]; z.strokeStyle = "rgba(40,16,6,0.6)"; z.lineWidth = 1.2; z.beginPath(); z.arc(x, y, m * 0.28, 0, TAU); z.stroke(); }
+      for (let i = 0; i < g.n * g.n; i++) { const x = B.x + (i % g.n) * B.c, y = B.y + ((i / g.n) | 0) * B.r, e = g.goal[i], s = ((i % g.n) + ((i / g.n) | 0)) % 2; box(z, x, y, B.c + 0.4, B.r + 0.4, e ? (s ? "#c8925a" : "#d09c64") : s ? "#a8713f" : "#b47c48"); for (let j = 0; j < 5; j++) { const yy = y + hash(i * 5 + j) * B.r; line(z, x + 1, yy, x + B.c - 1, yy + hash(i + j) * 2 - 1, hash(i * 3 + j) < 0.5 ? "rgba(60,24,8,0.16)" : "rgba(255,226,170,0.13)", 0.8); } line(z, x, y + 0.5, x + B.c, y + 0.5, "rgba(50,20,8,0.55)", 1.1); line(z, x, y + 1.6, x + B.c, y + 1.6, "rgba(255,226,170,0.16)", 0.8); line(z, x + 0.5, y, x + 0.5, y + B.r, "rgba(50,20,8,0.55)", 1.1); }
+      const cx = CX(g.mid), cy = CY(g.mid), rw = B.c * 0.4, rh = B.r * 0.4; box(z, cx - B.c / 2 + 1, cy - B.r / 2 + 1, B.c - 1, B.r - 1, "#6a2c20"); z.strokeStyle = "#f0c060"; z.lineWidth = 1.3; z.strokeRect(cx - rw, cy - rh, rw * 2, rh * 2); z.beginPath(); z.ellipse(cx, cy, rw * 0.9, rh * 0.45, 0, 0, TAU); z.ellipse(cx, cy, rw * 0.45, rh * 0.9, 0, 0, TAU); z.stroke();
+      g1 = z.createRadialGradient(B.x + B.w * 0.85, B.y, 20, B.x + B.w * 0.5, B.y + B.h * 0.5, B.w * 0.9); g1.addColorStop(0, "rgba(255,210,130,0.28)"); g1.addColorStop(0.5, "rgba(255,190,110,0)"); g1.addColorStop(1, "rgba(20,6,16,0.42)"); z.fillStyle = g1; z.fillRect(B.x, B.y, B.w, B.h);
+    }), 0, 0, W, H);
+    q.save(); q.beginPath(); q.rect(win.x, win.y, win.w / 2 - 2, win.h); q.rect(win.x + win.w / 2 + 2, win.y, win.w / 2 - 2, win.h); q.clip(); for (let i = 0; i < 26; i++) { const v = 9 + hash(i) * 12, y = (hash(i + 40) * win.h + (calm() ? 0 : clock * v)) % win.h; ell(q, win.x + ((hash(i + 80) * win.w + (calm() ? 0 : Math.sin(clock * 0.7 + i) * 4 + clock * 3)) % win.w + win.w) % win.w, win.y + y, 0.8 + hash(i + 9), 0.8 + hash(i + 9), "rgba(244,250,255,0.85)"); } q.restore();
+  }
+  function drawCandles(q) { const L = K.light; for (let i = 0; i < diff.candles; i++) { const x = L.x + i * 25, y = L.y - (i % 2) * 2, h = 17 + (i * 5) % 7, dying = blown && i === candles, on = i < candles; ell(q, x, y, 9, 3, "#2a1a12"); ell(q, x, y - 1.4, 8.4, 2.7, "#8a7a5a"); box(q, x - 4, y - h, 8, h - 1, on ? "#f4e4bc" : "#a89a80", 2); box(q, x + 1.4, y - h, 2.2, h - 1, "rgba(255,255,255,0.35)", 1); ell(q, x, y - h, 4, 1.4, on ? "#fff6d8" : "#8c806a"); line(q, x, y - h, x + 0.6, y - h - 3.4, "#2a1a14", 1);
+    if (on || (dying && endT > 1.5)) { const f = flick(i), b = dying ? clamp((endT - 1.5) * 2, 0, 1) : 1; glow(q, x, y - h - 7, 30 + f * 2, "#ffb04a", 0.55 * b); q.save(); q.translate(x + 0.4, y - h - 2.6); q.transform(1, 0, f * 0.16 + (dying ? 0.7 : 0), 1, 0, 0); for (const [w, hh, c] of [[3.2, 11, "#ff9a30"], [2, 7.6, "#ffe48a"]]) { q.fillStyle = c; q.beginPath(); q.moveTo(0, 0); q.quadraticCurveTo(-w * 1.5, -hh * 0.35, 0, -hh * b); q.quadraticCurveTo(w * 1.5, -hh * 0.35, 0, 0); q.fill(); } q.restore(); } else if (dying && !calm()) for (let j = 0; j < 4; j++) { const t = (1.5 - endT) * 14 + j * 5; if (t > 0) ell(q, x + Math.sin(t * 0.3) * 3, y - h - 4 - t, 2 + t * 0.1, 2 + t * 0.1, `rgba(200,200,210,${clamp(0.35 - t * 0.012, 0, 1)})`); } } }
+
+  // ---------- The guests ----------
+  const LOOK = {
+    tilde: { skin: "#f2c8a4", hair: "#c8642c", coat: "#3f7a6c", trim: "#f0e0b8", eye: "#3f6a44" }, bruno: { skin: "#dca27c", hair: "#4a2c1c", coat: "#a83c2c", trim: "#2c2420", eye: "#3a2a20" },
+    agnese: { skin: "#eec4a8", hair: "#d8d4d0", coat: "#5c4a7c", trim: "#e8d8f0", eye: "#4a5c7a" }, anselmo: { skin: "#e8b890", hair: "#8a5c38", coat: "#6a4a30", trim: "#d8c090", eye: "#4a3420" },
+    rolf: { skin: "#c88c68", hair: "#9a9ca4", coat: "#26405c", trim: "#d8b050", eye: "#4a8098" }, oste: { skin: "#e4ac88", hair: "#5c4438", coat: "#e8e0d0", trim: "#8a4a30", eye: "#3a2a20" },
+  };
+  function drawGuest(q, id, x, y, k) {
+    const c = LOOK[id], talk = words && words.t < Math.min(2.2, words.text.length * 0.05) ? Math.abs(Math.sin(clock * 11)) : 0, br = calm() ? 0 : Math.sin(clock * 1.7) * 0.8, blink = !calm() && clock % 4.1 > 3.97, thinkk = !duo && g.side !== you && state === "play" && !slide, m = mood, lx = thinkk ? -2.2 : up ? 0 : -0.6, ly = thinkk ? 1.6 : m < 0 ? 1 : 0, dk = (s, a = 0.3) => mix(s, "#1a0c10", a);
+    q.save(); q.translate(x, y + br); q.scale(k, k); const H1 = -74, old = id === "agnese" || id === "rolf";
+    // behind the head
+    if (id === "tilde") { for (const s of [-1, 1]) { q.strokeStyle = c.hair; q.lineWidth = 9; q.lineCap = "round"; q.beginPath(); q.moveTo(s * 19, H1 + 4); q.quadraticCurveTo(s * 32, H1 + 26, s * 25, H1 + 46); q.stroke(); for (let i = 0; i < 4; i++) line(q, s * (24 + i) - 4, H1 + 12 + i * 9, s * (25 + i) + 4, H1 + 15 + i * 9, dk(c.hair), 1.4); box(q, s * 25 - 5, H1 + 42, 10, 5, "#e8d060", 2); q.lineCap = "butt"; } }
+    if (id === "anselmo") { ell(q, 0, H1 + 24, 34, 20, dk(c.coat, 0.35)); ell(q, 0, H1 + 20, 29, 16, dk(c.coat, 0.6)); } if (id === "agnese") ell(q, 0, H1 - 24, 13, 11, mix(c.hair, "#ffffff", 0.1));
+    // the body
+    const wide = id === "bruno" || id === "oste" ? 47 : id === "tilde" ? 33 : 41; q.fillStyle = c.coat; q.beginPath(); q.moveTo(-wide, 6); q.quadraticCurveTo(-wide, H1 + 42, -16, H1 + 34); q.lineTo(16, H1 + 34); q.quadraticCurveTo(wide, H1 + 42, wide, 6); q.fill(); q.fillStyle = "rgba(20,8,16,0.28)"; q.beginPath(); q.moveTo(-wide, 6); q.quadraticCurveTo(-wide, H1 + 42, -16, H1 + 34); q.quadraticCurveTo(-22, H1 + 56, -24, 6); q.fill(); box(q, -8, H1 + 16, 16, 22, dk(c.skin, 0.18), 5);
+    if (id === "bruno") { for (let i = -3; i < 4; i++) line(q, i * 13, H1 + 40, i * 14, 6, "rgba(40,16,12,0.55)", 4); for (let i = 0; i < 3; i++) line(q, -44, H1 + 48 + i * 12, 44, H1 + 48 + i * 12, "rgba(40,16,12,0.55)", 4); }
+    if (id === "tilde") { poly(q, [[-12, H1 + 34], [0, H1 + 50], [12, H1 + 34]], c.trim); for (const s of [-1, 1]) line(q, s * 17, H1 + 37, s * 15, 6, "#2c584c", 5); }
+    if (id === "agnese") { q.fillStyle = "#8c78b0"; q.beginPath(); q.moveTo(-30, H1 + 40); q.quadraticCurveTo(0, H1 + 74, 30, H1 + 40); q.lineTo(16, H1 + 32); q.quadraticCurveTo(0, H1 + 50, -16, H1 + 32); q.fill(); ell(q, 0, H1 + 54, 3, 3, "#f0c860"); const w = calm() ? 0 : Math.sin(clock * 5) * 2; box(q, -17, -12, 34, 20, "#d86a5a", 6); for (let i = 0; i < 5; i++) line(q, -14 + i * 7, -11, -14 + i * 7, 6, "rgba(90,20,20,0.35)", 1); line(q, -28, -20 - w, 8, -8, "#e8e0d0", 2); line(q, 28, -20 + w, -8, -8, "#e8e0d0", 2); ell(q, -27, -18 - w, 2.4, 2.4, "#c89030"); ell(q, 27, -18 + w, 2.4, 2.4, "#c89030"); }
+    if (id === "anselmo") { line(q, -10, H1 + 36, 0, H1 + 62, c.trim, 1.6); line(q, 10, H1 + 36, 0, H1 + 62, c.trim, 1.6); box(q, -1.4, H1 + 60, 2.8, 11, "#d8b060"); box(q, -4, H1 + 63, 8, 2.6, "#d8b060"); }
+    if (id === "rolf") { poly(q, [[-15, H1 + 33], [0, H1 + 62], [15, H1 + 33]], "#e8e4d8"); for (let i = 0; i < 3; i++) line(q, -9 + i * 3, H1 + 40 + i * 6, 9 - i * 3, H1 + 40 + i * 6, "#4a6c8c", 2); for (const s of [-1, 1]) { line(q, s * 15, H1 + 33, s * 3, H1 + 72, c.trim, 2); for (let i = 0; i < 2; i++) ell(q, s * 16, H1 + 54 + i * 11, 2.3, 2.3, c.trim); } }
+    if (id === "oste") { poly(q, [[-20, 6], [-15, H1 + 46], [15, H1 + 46], [20, 6]], c.trim); line(q, -15, H1 + 46, -11, H1 + 34, c.trim, 4); line(q, 15, H1 + 46, 11, H1 + 34, c.trim, 4); }
+    // the head
+    const fat = id === "oste" ? 23 : id === "bruno" ? 22 : 20; for (const s of [-1, 1]) if (!(id === "rolf" && s > 0)) ell(q, s * fat, H1 + 3, 4.4, 6, dk(c.skin, 0.12)); ell(q, 0, H1, fat, 24, c.skin); q.save(); q.beginPath(); q.ellipse(0, H1, fat, 24, 0, 0, TAU); q.clip(); ell(q, -fat * 1.2, H1 + 4, fat * 0.95, 30, "rgba(110,40,50,0.22)"); ell(q, fat * 0.85, H1 - 8, 10, 16, "rgba(255,226,160,0.28)"); q.restore();
+    for (const s of [-1, 1]) ell(q, s * 12, H1 + 8, 5, 3.4, "rgba(226,90,70,0.28)");
+    // hair, beards and hats
+    if (id === "tilde") { q.fillStyle = c.hair; q.beginPath(); q.ellipse(0, H1 - 6, 21.5, 20, 0, Math.PI, 0); q.quadraticCurveTo(16, H1 - 14, 2, H1 - 17); q.quadraticCurveTo(-14, H1 - 14, -21.5, H1 - 4); q.fill(); for (const [u, v] of [[-7, 6], [-3, 8], [4, 7], [8, 5], [0, 5]]) ell(q, u, H1 + v, 0.8, 0.8, "rgba(170,80,40,0.6)"); }
+    if (id === "bruno") { q.fillStyle = c.hair; q.beginPath(); q.moveTo(-22, H1 - 2); q.quadraticCurveTo(-25, H1 + 30, 0, H1 + 37); q.quadraticCurveTo(25, H1 + 30, 22, H1 - 2); q.quadraticCurveTo(13, H1 + 9, 0, H1 + 8); q.quadraticCurveTo(-13, H1 + 9, -22, H1 - 2); q.fill(); box(q, -24, H1 - 20, 48, 12, "#d8c8a8", 5); q.fillStyle = "#4a5c3c"; q.beginPath(); q.ellipse(0, H1 - 18, 22, 17, 0, Math.PI, 0); q.fill(); for (let i = 0; i < 8; i++) ell(q, -20 + i * 5.7, H1 - 14, 3, 4.4, "#eadcc0"); }
+    if (id === "agnese") { q.fillStyle = c.hair; q.beginPath(); q.ellipse(0, H1 - 5, 21.5, 21, 0, Math.PI, 0); q.quadraticCurveTo(14, H1 - 15, 0, H1 - 16); q.quadraticCurveTo(-14, H1 - 15, -21.5, H1 - 4); q.fill(); for (let i = -2; i < 3; i++) { q.strokeStyle = "rgba(120,110,120,0.5)"; q.lineWidth = 1; q.beginPath(); q.moveTo(i * 8, H1 - 16); q.quadraticCurveTo(i * 6, H1 - 24, i * 2, H1 - 27); q.stroke(); } }
+    if (id === "anselmo") { q.fillStyle = c.hair; q.beginPath(); q.ellipse(0, H1 - 5, 21, 18, 0, Math.PI * 0.96, TAU * 1.02); q.quadraticCurveTo(12, H1 - 12, 0, H1 - 13); q.quadraticCurveTo(-12, H1 - 12, -20, H1 - 2); q.fill(); ell(q, 1, H1 - 20, 13, 5.4, mix(c.skin, "#ffffff", 0.16)); q.fillStyle = c.hair; q.beginPath(); q.moveTo(-9, H1 + 17); q.quadraticCurveTo(0, H1 + 34, 9, H1 + 17); q.quadraticCurveTo(0, H1 + 22, -9, H1 + 17); q.fill(); }
+    if (id === "rolf") { q.fillStyle = c.hair; q.beginPath(); q.moveTo(-20, H1 + 1); q.quadraticCurveTo(-21, H1 + 27, 0, H1 + 31); q.quadraticCurveTo(21, H1 + 27, 20, H1 + 1); q.quadraticCurveTo(13, H1 + 13, 0, H1 + 9); q.quadraticCurveTo(-13, H1 + 13, -20, H1 + 1); q.fill(); q.fillStyle = "#1c3048"; q.beginPath(); q.ellipse(0, H1 - 14, 24, 16, 0, Math.PI, 0); q.fill(); box(q, -21, H1 - 17, 42, 7, "#14202e", 2); q.fillStyle = "#0e1620"; q.beginPath(); q.ellipse(-2, H1 - 10, 22, 5, 0, 0, Math.PI); q.fill(); ell(q, 0, H1 - 15, 4, 4, c.trim); line(q, 11, H1 - 4, 15, H1 + 9, "rgba(120,40,30,0.6)", 1.6); }
+    if (id === "oste") { for (const s of [-1, 1]) ell(q, s * 21, H1 - 6, 4.5, 9, c.hair); ell(q, 4, H1 - 18, 9, 4, "rgba(255,246,226,0.4)"); q.fillStyle = c.hair; q.beginPath(); q.moveTo(0, H1 + 9); q.quadraticCurveTo(-10, H1 + 6, -18, H1 + 14); q.quadraticCurveTo(-8, H1 + 17, 0, H1 + 13); q.quadraticCurveTo(8, H1 + 17, 18, H1 + 14); q.quadraticCurveTo(10, H1 + 6, 0, H1 + 9); q.fill(); ell(q, 0, H1 + 23, 9, 3, "rgba(150,70,50,0.25)"); }
+    // eyes, brows, nose, mouth
+    for (const s of [-1, 1]) { const ex = s * 8, ey = H1 - 1; if (blink) { q.strokeStyle = INK; q.lineWidth = 1.5; q.beginPath(); q.arc(ex, ey - 1, 3.4, 0.3, Math.PI - 0.3); q.stroke(); } else { ell(q, ex, ey, 4.2, m > 0 ? 3 : 4, "#fffaf0"); ell(q, ex + lx * 0.7, ey + ly * 0.6, 2.4, 2.5, c.eye); ell(q, ex + lx * 0.7, ey + ly * 0.6, 1.2, 1.3, INK); ell(q, ex + lx * 0.7 + 0.8, ey + ly * 0.6 - 0.9, 0.7, 0.7, "#fff"); } const by = ey - 7.4 - (m < 0 ? 1.6 : 0), tilt = m > 0 ? 1.3 : m < 0 ? -1.8 : thinkk ? 1 : 0; line(q, ex - 4.4 * s, by + tilt, ex + 4.6 * s, by - tilt * 0.4, old ? "#8a8688" : dk(c.hair, 0.25), id === "bruno" || id === "oste" ? 3.2 : 2); if (id === "agnese") { q.strokeStyle = "#c8a050"; q.lineWidth = 1.1; q.beginPath(); q.arc(ex, ey + 0.6, 6, 0, TAU); q.stroke(); } } if (id === "agnese") line(q, -2, H1 - 1, 2, H1 - 1, "#c8a050", 1.1);
+    ell(q, -0.8, H1 + 6, id === "oste" || id === "bruno" ? 4.4 : 2.8, 3.2, mix(c.skin, "#d0604a", 0.35)); ell(q, 0.4, H1 + 5, 1.2, 1.2, "rgba(255,240,220,0.6)"); const my = H1 + (id === "oste" ? 17.5 : 14.5); if (talk > 0.25) ell(q, 0, my, 4, 1 + talk * 3, "#6a2420"); else { q.strokeStyle = "#7a3028"; q.lineWidth = 1.7; q.beginPath(); if (m > 0) q.arc(0, my - 3.4, 5.4, 0.35, Math.PI - 0.35); else if (m < 0) q.arc(0, my + 4, 4.4, Math.PI + 0.45, TAU - 0.45); else { q.moveTo(-3.6, my); q.quadraticCurveTo(0, my + 1.2, 3.6, my - 0.4); } q.stroke(); }
+    if (id === "tilde" && thinkk) { ell(q, 15, H1 + 20, 5, 5, c.skin); box(q, 14, H1 + 20, 8, 30, c.coat, 4); }
+    q.restore();
+  }
+
+  // ---------- The game on the board ----------
+  function ring(q, i, c, w = 2) { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.ellipse(CX(i), CY(i) + B.r * 0.2, B.c * 0.4, B.r * 0.3, 0, 0, TAU); q.stroke(); }
+  function drawBoard(q) {
+    const k = pk(), foot = B.r * 0.3, pulse = calm() ? 0.5 : 0.5 + Math.sin(clock * 4) * 0.5, last = g.log[g.log.length - 1];
+    if (last && !slide) { const a = last.m >> 7, b = last.m & 127; q.fillStyle = "rgba(255,236,170,0.20)"; for (const i of [a, b]) q.fillRect(CX(i) - B.c / 2 + 1, CY(i) - B.r / 2 + 1, B.c - 2, B.r - 2); }
+    for (const w of road) { q.fillStyle = `rgba(255,214,90,${0.22 + pulse * 0.2})`; for (const i of w) q.fillRect(CX(i) - B.c / 2 + 1, CY(i) - B.r / 2 + 1, B.c - 2, B.r - 2); }
+    if (keyed && state === "play") { q.strokeStyle = "#fff6c8"; q.lineWidth = 2.2; q.strokeRect(CX(cur) - B.c / 2 + 2, CY(cur) - B.r / 2 + 2, B.c - 4, B.r - 4); }
+    if (pick >= 0) ring(q, pick, "#fff0a8", 2.6); for (const i of danger) ring(q, i, `rgba(255,70,50,${0.5 + pulse * 0.5})`, 2.4);
+    if (g.over && g.why === "preso") for (const j of g.nb[g.king]) if (j >= 0 && g.b[j] === 1) ring(q, j, `rgba(255,90,60,${0.5 + pulse * 0.5})`, 3); if (g.over === 2 && g.why === "fuga" && !slide) glow(q, CX(g.king), CY(g.king), B.c * 1.6, "#ffe06a", 0.5 + pulse * 0.3);
+    const list = []; for (let i = 0; i < g.n * g.n; i++) if (g.b[i] && !(slide && slide.b === i) && !(drag && pick === i)) list.push([CY(i) + foot, CX(i), g.b[i], i]);
+    if (slide) { const s = slide, t = clamp(s.t / s.T, 0, 1), e = t * t * (3 - 2 * t); list.push([s.y + (CY(s.b) - s.y) * e + foot, s.x + (CX(s.b) - s.x) * e, s.v, -1, Math.sin(t * Math.PI) * 3]); for (const j of s.u.caught) list.push([CY(j) + foot, CX(j), 3 - s.side, j]); }
+    list.sort((a, b) => a[0] - b[0]); for (const [y, x, v, i, lift = 0] of list) { ell(q, x - 4 * k, y + 1, 14 * k, 5.4 * k, "rgba(20,6,4,0.42)"); const shake = g.over && v === 3 && g.why === "preso" && !calm() ? Math.sin(clock * 30) * 0.8 * clamp(endT - 1, 0, 1) : 0, hop = i >= 0 && i === pick ? 3 : g.over === 2 && v !== 1 && !calm() && state === "esito" && !duo ? Math.abs(Math.sin(clock * 6 + i)) * 4 : 0; piece(q, v, x + shake, y - lift - hop, k); }
+    for (const i of spots) { const hot = drag && drag.i === i; if (hot) { q.fillStyle = "rgba(190,255,190,0.35)"; q.fillRect(CX(i) - B.c / 2 + 1, CY(i) - B.r / 2 + 1, B.c - 2, B.r - 2); } ell(q, CX(i), CY(i) - B.r * 0.08, hot ? 7 : 4.4, hot ? 6 : 3.8, g.goal[i] && g.b[pick] === 3 ? "#ffe06a" : "rgba(220,255,214,0.9)"); q.strokeStyle = "rgba(30,50,20,0.5)"; q.lineWidth = 1; q.stroke(); }
+    for (const p of gone) { const t = clamp(p.t / 0.5, 0, 1), side = p.v === 1 ? 1 : 0, [tx, ty] = trayAt(side, p.n); piece(q, p.v, p.x + (tx - p.x) * t * t, p.y + foot + (ty - p.y - foot) * t * t - Math.sin(t * Math.PI) * 34, k + (0.42 - k) * t, 1); }
+    for (const p of dust) ell(q, p.x, p.y, 2 + p.t * 5, 1.4 + p.t * 3, `rgba(255,232,190,${0.3 * (1 - p.t * 2)})`);
+    if (drag && pick >= 0) { ell(q, drag.x, drag.y + foot + 8, 12 * k, 4.6 * k, "rgba(20,6,4,0.35)"); piece(q, g.b[pick], drag.x, drag.y + foot - 4, k * 1.08); }
+  }
+  // the pieces taken, in two rows: 0 the guards lost, 1 the besiegers taken
+  const trayAt = (r, n) => { const tot = makeCount(r), s = Math.min(18, (K.rw - 74) / Math.max(1, tot)); return [K.row[r].x + 70 + n * s, K.row[r].y + 7]; };
+  const makeCount = (r) => BOARDS[g.n][r ? "att" : "def"].length * 4;
+  function button(q, r, text, sub, dim) { box(q, r.x, r.y + 2, r.w, r.h, "rgba(0,0,0,0.4)", 7); box(q, r.x, r.y, r.w, r.h - 2, dim ? "#4a3a32" : "#8a4a2c", 7); box(q, r.x + 2, r.y + 2, r.w - 4, r.h * 0.3, "rgba(255,230,180,0.12)", 5); q.textAlign = "center"; q.textBaseline = "middle"; q.fillStyle = dim ? "#a4968a" : "#fff4de"; q.font = "800 12px system-ui, sans-serif"; q.fillText(text, r.x + r.w / 2, r.y + r.h / 2 - (sub ? 7 : 1), r.w - 8); if (sub) { q.font = "600 10px system-ui, sans-serif"; q.fillStyle = dim ? "#a4968a" : "#f4d4a4"; q.fillText(sub, r.x + r.w / 2, r.y + r.h / 2 + 7, r.w - 8); } }
+  function hint() {
+    if (!learn || duo || step > 1 || state !== "play" || g.over) return null; const p = g.ply; if (g.side !== you || slide) return null;
+    if (step === 0) { if (p === 1) return pick < 0 ? `${touchMode ? "Tocca" : "Clicca"} il re o una guardia chiara: i puntini dicono dove può andare.` : "Si va sempre dritti, quanto si vuole, senza saltare nessuno."; if (p === 3) return "Un assediante stretto fra due guardie esce dal gioco. Il re non aiuta a prendere."; if (p === 5) return "Il re vince appena tocca una casella del bordo. E perde se resta chiuso fra due assedianti."; if (p === 7) return "Sul trono, o lì accanto, il re è più al sicuro: bisogna chiuderlo da ogni lato."; }
+    if (step === 1) { if (p === 0) return "Adesso gli scuri sono tuoi. Chiudi le strade dritte fra il re e il bordo."; if (p === 2) return "Quando il re è lontano dal trono ne bastano due, uno di qua e uno di là."; }
+    return null;
+  }
+  function drawHud0(q) {
+    const q0 = guest(), key = (t) => (touchMode ? "" : ` (${t})`); q.textBaseline = "middle"; const left = g.rules.limit - g.ply;
+    if (!duo) { drawGuest(q, q0.id, K.face.x, K.face.y + (up ? 32 : 20), K.face.k); planksEdge(q, room()); drawCandles(q); }
+    else planksEdge(q, room());
+    // the words
+    const S = K.say, text = duo ? (g.side === 1 ? "Muovono gli assedianti, gli scuri." : "Muove il re, con le guardie chiare.") : words ? words.text : null;
+    if (text) { q.font = `${duo ? 800 : 600} 13px system-ui, sans-serif`; const r = wrapText(q, text, S.w - 22), h = r.length * 17 + 14, a = words && !duo ? clamp(Math.min(words.t * 6, (words.life - words.t) * 3), 0, 1) : 1, y = up ? S.y + (S.h - h) / 2 : S.y; q.globalAlpha = a; box(q, S.x, y, S.w, h, "#f6e6c4", 9); if (!duo) { if (up) poly(q, [[S.x + 2, y + h * 0.4], [S.x - 9, y + h * 0.62], [S.x + 2, y + h * 0.72]], "#f6e6c4"); else poly(q, [[S.x + 44, y + 2], [S.x + 56, y - 9], [S.x + 64, y + 2]], "#f6e6c4"); } q.fillStyle = INK; q.textAlign = "left"; r.forEach((t, i) => q.fillText(t, S.x + 11, y + 16 + i * 17)); q.globalAlpha = 1; }
+    for (const r of [0, 1]) { const p = K.row[r]; q.font = "700 11px system-ui, sans-serif"; q.textAlign = "left"; q.fillStyle = "#e8cfa4"; q.fillText(r ? "Assedianti" : "Guardie", p.x - 4, p.y); const n = taken[r ? 1 : 0], flying = gone.filter((o) => (o.v === 1 ? 1 : 0) === r).length; for (let i = 0; i < makeCount(r); i++) { const [x, y] = trayAt(r, i); ell(q, x, y - 1, 5, 2.2, "rgba(20,6,4,0.45)"); } for (let i = 0; i < n - flying; i++) { const [x, y] = trayAt(r, i); piece(q, r ? 1 : 2, x, y, 0.42); } }
+    button(q, K.undo, "RIPRENDI" + key("U"), undos > 50 ? "quante volte vuoi" : undos ? `ancora ${undos}` : "niente ripensamenti", !undos || !mine() || g.log.length < (duo ? 1 : 2)); button(q, K.rule, "REGOLE" + key("R"), "", false);
+    // the titles
+    const tx = up ? 10 : B.x - 10; q.textAlign = "left"; q.lineWidth = 3; q.strokeStyle = "rgba(20,8,6,0.75)"; const put = (t, x, y, f, c, al = "left") => { q.font = f; q.textAlign = al; q.strokeText(t, x, y); q.fillStyle = c; q.fillText(t, x, y); };
+    put(duo ? `In due · partita ${duo.res.length + (g.over ? 0 : 1)} di 2` : `${q0.name}, ${q0.who}`, tx, 13, "800 14px system-ui, sans-serif", "#ffe2a4"); if (!up) put(`mossa ${g.ply} · disgelo fra ${left}`, B.x + B.w + 10, 13, "600 11px system-ui, sans-serif", "#dcecfa", "right"); else put(`mossa ${g.ply} · disgelo fra ${left}`, tx, 29, "600 11px system-ui, sans-serif", "#dcecfa");
+    if (!duo) { const ex = W - (touchMode && !up ? 62 : 9); put(nf(score), ex, 13, "800 14px system-ui, sans-serif", "#fff", "right"); put(`ospite ${step + 1} di 6`, ex, 29, "600 11px system-ui, sans-serif", "#f0d8b0", "right"); }
+  }
+  function drawNotes(q) {
+    const q0 = guest(); q.lineWidth = 3; q.strokeStyle = "rgba(20,8,6,0.75)"; q.textBaseline = "middle"; const put = (t, x, y, f, c, al) => { q.font = f; q.textAlign = al; q.strokeText(t, x, y); q.fillStyle = c; q.fillText(t, x, y); };
+    const turn = g.over ? HOW[g.why] : duo ? "" : g.side === you ? (you === 2 ? "Tocca a te: il re e le guardie chiare" : "Tocca a te: gli assedianti scuri") : `${q0.name} ci pensa…`; put(turn, B.x + B.w / 2, up ? B.y + B.h + 21 : B.y + B.h + 16, "700 11px system-ui, sans-serif", g.side === you || g.over ? "#ffe9b0" : "#cbb8a0", "center");
+    const h = note ? { text: note.text, c: note.color, a: clamp(Math.min(note.t * 8, (3.4 - note.t) * 3), 0, 1) } : hint() && { text: hint(), c: "#ffe9a8", a: 1 }; if (h) { q.font = "700 12px system-ui, sans-serif"; const r = wrapText(q, h.text, B.w - 50), w = Math.max(...r.map((t) => q.measureText(t).width)) + 20, hh = r.length * 15 + 9, low = g.king > g.n * g.n * 0.62, y = low || !h.text ? B.y + 4 : B.y + B.h - hh - 4; q.globalAlpha = h.a; box(q, B.x + B.w / 2 - w / 2, y, w, hh, "rgba(30,14,10,0.88)", 8); q.fillStyle = h.c; q.textAlign = "center"; r.forEach((t, i) => q.fillText(t, B.x + B.w / 2, y + 12 + i * 15)); q.globalAlpha = 1; }
+    if (g.over && state === "esito" && flash > 0) { q.fillStyle = `rgba(255,236,180,${clamp(flash * 0.35 - 0.1, 0, 1)})`; if (!calm()) q.fillRect(0, 0, W, H); }
+  }
+  // the edge of the table in front of the guest
+  function planksEdge(q, R) { q.drawImage(layer("bordo", R.w, 26, pxRatio, (z) => { planks(z, 0, 0, R.w, 26, "#6a3c24", 8, 2); box(z, 0, 0, R.w, 2, "rgba(255,206,140,0.5)"); }), R.x, R.h - 2, R.w, 26); if (!up) { box(q, 397, 0, 5, R.h + 24, "#2c1810"); box(q, 398, 0, 1.4, R.h + 24, "rgba(255,206,140,0.25)"); } }
+  function draw() {
+    const q = ctx; q.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); q.fillStyle = "#1d1613"; q.fillRect(0, 0, W, H); if (!g) return; if (B.n !== g.n) measure();
+    drawRoom(q); drawHud0(q); drawBoard(q); drawNotes(q); if (!calm() && !duo) glow(q, K.light.x + 20, K.light.y - 30, 150 + flick() * 5, "#ffa040", 0.10 + flick(3) * 0.015);
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); overlay.scrollTop = 0; }
+  function difficultyHTML() {
+    const best = parseInt(load(bestKey(difficulty)), 10) || 0;
+    return `<div class="diff">${DIFF_IDS.map((id) => `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${DIFFICULTIES[id].color}">${DIFFICULTIES[id].label}</button>`).join("")}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id, quiet) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu && !quiet) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu"; g = null; duo = null; const q = saved();
+    showOverlay(
+      `<h1>IL RE <span>ASSEDIATO</span></h1>
+       <p>Il re parte dal centro e deve arrivare al bordo. Gli assedianti sono il doppio, e devono chiuderlo fra due dei loro. Una locanda sotto la neve, sei ospiti, un tavoliere solo: una volta scappi, una volta assedi.</p>
+       ${difficultyHTML()}
+       <div class="diff"><button class="start" data-start>${q ? "DA CAPO" : "COMINCIA"}</button>${q ? `<button class="two" data-riprendi>CONTINUA DALL’OSPITE ${q.step + 1}</button>` : ""}<button data-due>IN DUE</button><button data-rules>REGOLE</button></div>`);
+    syncControls();
+  }
+  function showRules(back = "data-title") {
+    menu = () => showRules(back); showOverlay(`<h2>LE REGOLE</h2><p class="muted rules">Tutti si muovono dritti, in orizzontale o in verticale, quanto vogliono e senza saltare nessuno. Muovono per primi gli assedianti, gli scuri.<br><b>Prendere:</b> una pedina stretta fra due nemici, di qua e di là, esce dal gioco. Chi ci si infila da solo non rischia niente. Il re non aiuta a prendere.<br><b>Il trono,</b> la casella al centro: ci si ferma solo il re, gli altri lo attraversano. Quando è vuoto fa da nemico a tutti.<br><b>Vince il re</b> appena tocca una casella del bordo. <b>Vincono gli assedianti</b> se lo chiudono fra due di loro; sul trono, o lì accanto, va chiuso da ogni lato.<br><b>Il disgelo:</b> dopo un certo numero di mosse l’assedio finisce e vince il re, a meno che sia circondato da ogni parte.</p><button class="start" ${back}>${back === "data-resume" ? "TORNA AL TAVOLIERE" : "HO CAPITO"}</button>`);
+  }
+  function showDuoMenu() { state = "card"; menu = () => showOverlay(`<h2>IN DUE</h2><p>Si gioca in due sullo stesso schermo, una partita per parte: nella prima una persona ha il re e l’altra gli assedianti, poi ci si scambia. Vince chi ne prende due; con una a testa, chi ci ha messo meno mosse.</p><div class="diff"><button class="start" data-duo="7">PICCOLO</button><button class="two" data-duo="9">MEDIO</button><button class="two" data-duo="11">GRANDE</button></div><div class="diff"><button data-title>MENU</button></div>`); menu(); syncControls(); }
+  function startDuo(size) { wake(); duo = { size, res: [] }; startBoard(); }
+  function showGuest() {
+    const r = guest(); state = "card"; g = null;
+    menu = () => showOverlay(`<p class="muted">OSPITE ${step + 1} DI 6 · ${r.size} × ${r.size}</p><h2>${r.name.toUpperCase()}</h2><p>${r.intro}</p><p class="hint">${r.side === 2 ? "Tu hai il re: portalo al bordo." : "Tu hai gli assedianti: prendi il re."}</p><button class="start" data-go>AL TAVOLIERE</button>`);
+    menu(); syncControls();
+  }
+  let back = "play"; const LIVE = ["play", "esito"];
+  function togglePause() {
+    if (LIVE.includes(state)) { back = state; state = "paused"; showOverlay(`<h2>PAUSA</h2><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = back; menu = null; overlay.classList.add("hidden"); lastT = performance.now(); }
+    drag = null; press = null; syncControls();
+  }
+  // "Termina partita" in the pause menu: end the game the usual way
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(true); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && LIVE.includes(state)) togglePause(); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (t) => e.target.closest(t); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if ((el = q("[data-duo]"))) { startDuo(+el.dataset.duo); return; }
+    if (q("[data-due]")) { showDuoMenu(); return; }
+    if (q("[data-rules]")) { showRules(); return; }
+    if (q("[data-riprendi]")) { resumeGame(); return; }
+    if (q("[data-start]")) { startGame(); startBoard(); return; }
+    if (q("[data-next]")) { showGuest(); return; }
+    if (q("[data-end]")) { gameOver(false); return; }
+    if (q("[data-go]") || q("[data-again]")) { startBoard(); return; }
+    if (q("[data-title]")) { showTitle(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+  // for the tests only: jump to a guest, play some moves by itself
+  if (location.hash === "#prova") window.__re = { get: () => ({ state, g, step, score, candles, you, duo, pick, spots, slide, undos, B, K, touchMode, danger, road, words, note, taken, mind }), warp: (n) => { step = n; duo = null; candles = diff.candles; startBoard(); }, auto: (n, lv) => { for (let i = 0; i < n && !g.over; i++) { const s = g.side, u = commit(g, think(g, lv)); taken[s - 1] += u.caught.length; if (g.over) { g.over = 0; takeBack(g); taken[s - 1] -= u.caught.length; break; } } look(); }, best: (lv) => think(g, lv), play: (m) => move(m), run: (sec) => { for (let t = 0; t < sec; t += 1 / 30) update(1 / 30); draw(); } };
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="assediato-best-" data-kind="score"></script>
+</body>
+</html>

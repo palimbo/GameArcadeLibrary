@@ -1622,6 +1622,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il tonfo delle pietre dà soddisfazione? Nessuno l'ha ancora sentito
 - [ ] La passeggiata finale lungo il muro vale i venti minuti prima?
 
+## Gioco nuovo: Il Re Assediato
+
+- [ ] Le regole si capiscono giocando la prima partita contro Tilde, senza aprire la pagina delle regole?
+- [ ] Gli assedianti sono più difficili da usare del re? Dove ci si blocca?
+- [ ] A Normale si perde troppo presto? (il bot che gioca quasi a caso batte un ospite o due su sei)
+- [ ] Con Rolf e l'Oste, sul tavoliere grande, la partita è troppo lunga?
+- [ ] Sul telefono, sull'11×11, si tocca la casella giusta al primo colpo?
+- [ ] In due: lo scambio delle parti è chiaro, e chi vince alla fine sembra giusto?
+- [ ] Il rumore delle pedine sul legno, il fuoco e il vento stanno bene insieme? Nessuno li ha ancora sentiti
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

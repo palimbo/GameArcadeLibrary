@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "assediato-best-": [   // il-re-assediato
+      { id: "volpe", name: "Passo di volpe", desc: "porta il re al bordo senza perdere una guardia, su un tavoliere medio o grande" },
+      { id: "due", name: "Due in un colpo", desc: "prendi due pedine con la stessa mossa contro un ospite" },
+      { id: "disgelo", name: "Il disgelo", desc: "batti tutti e sei gli ospiti della locanda nella stessa partita" },
+    ],
     "muretto-best-": [   // il-muretto-a-secco
       { id: "scaglie", name: "Senza riempire", desc: "dal terzo tratto in poi, finiscine uno con quattro scaglie al massimo" },
       { id: "inquilini", name: "Casa per tutti", desc: "trova posto a tutti e sette gli inquilini nella stessa partita" },

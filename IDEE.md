@@ -57,7 +57,6 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 
 ### 🎲 Giochi da tavolo
 - **La Volpe e le Oche**: tredici oche contro una volpe sola, sulla stessa tavola a croce. Le due parti hanno regole diverse, e si gioca una volta per parte.
-- **Il Re Assediato**: dagli antichi giochi da tavolo del Nord. Il re parte dal centro con pochi difensori e deve raggiungere il bordo; gli assedianti sono il doppio.
 - **Il Gioco del Faraone**: il senet, la corsa di pedine dell'antico Egitto, con quattro bastoncini al posto dei dadi. Le regole vere sono perdute: si usa una ricostruzione, e il gioco lo dice.
 - **Il Domino delle Contrade**: accosti tessere di campi, vigne, boschi e borghi per far crescere la tua valle. Chi sceglie la tessera migliore, al giro dopo sceglie per ultimo.
 - **Fanorona**: il gioco del Madagascar dove si cattura andando incontro ai pezzi oppure scappando via da loro. Una mossa può prenderne una fila intera. Le regole sono da controllare su una fonte seria prima di cominciare.
@@ -327,3 +326,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Nebbia in Laguna* (Brividi e Rompicapo, la posta di notte a orecchio: si contano i rintocchi, si tracciano righe sulla carta e dove si incrociano ci sei tu; una campana mente)
 - *La Vaporiera* (Simulazione, una locomotiva a vapore su una linea di montagna: il carbone ci mette un po' a prendere, l'acqua raffredda la caldaia, e le salite si preparano guardando il profilo; sei corse con segnali, mucche, foglie bagnate, gallerie e neve)
 - *Il Muretto a Secco* (Relax e Rompicapo, pietre tutte diverse che si assestano da sole: si riempie, si lega, si arriva allo spago, e si lascia la fessura giusta a lucertole, rospi e ricci; otto tratti fino all'olivo e alla fine si cammina lungo il proprio muro)
+- *Il Re Assediato* (Giochi da tavolo, Sfide a due e Strategia: il re scappa al bordo, gli assedianti sono il doppio; sei ospiti di una locanda sotto la neve, tre tavolieri, si cambia parte ogni volta; oppure in due, una partita per parte)
