@@ -1594,6 +1594,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il rallentatore e lo zoom nell'inseguimento piacciono o danno fastidio?
 - [ ] I suoni, il fischio e la musichetta stancano? Nessuno li ha ancora sentiti
 
+## Gioco nuovo: Nebbia in Laguna
+
+- [ ] Alla prima notte si capisce da soli che le righe si incrociano dove sei tu? I suggerimenti in basso bastano?
+- [ ] A Normale si riesce a contare quattro o cinque rintocchi mentre si rema, senza audio e con l'audio?
+- [ ] Con le cuffie si sente da che parte arriva la campana? E quella che mente si riconosce a orecchio?
+- [ ] Il lume verde e le persone di spalle a San Nessuno fanno il brivido giusto, o sono troppo per un ragazzo di 11 anni?
+- [ ] L'olio a Normale basta a chi si ferma a pensare? (le prove finora le hanno fatte i bot, che pensano in fretta)
+- [ ] Sul telefono dritto, toccare le isole sulla carta è facile o si sbaglia isola?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

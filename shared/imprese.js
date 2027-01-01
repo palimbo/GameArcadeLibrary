@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "laguna-best-": [   // nebbia-in-laguna
+      { id: "incrocio", name: "Tre righe, un punto", desc: "traccia tre righe che si incrociano proprio dove sei tu" },
+      { id: "silenzio", name: "Acqua in bocca", desc: "dalla seconda notte in poi, finiscine una senza mai suonare il corno" },
+      { id: "nessuno", name: "Posta per Nessuno", desc: "consegna la lettera all'isola che sulla carta non c'è" },
+    ],
     "rubabandiera-best-": [   // rubabandiera
       { id: "finta", name: "Ci siete cascati", desc: "in un solo incontro fai toccare a vuoto tre avversari con le tue finte" },
       { id: "cappotto", name: "Cappotto", desc: "vinci un incontro 5 a 0" },

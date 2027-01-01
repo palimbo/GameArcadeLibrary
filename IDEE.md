@@ -101,7 +101,6 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - **L'Ascensore del Tredicesimo**: ogni piano sembra uguale a quello di prima. Se noti qualcosa di sbagliato torni giù, altrimenti sali: un errore e si ricomincia dal pianterreno.
 - **La Cartolina dal Lago**: una vecchia foto cambia un poco ogni volta che distogli lo sguardo. Confronti le copie e scopri chi si sta avvicinando.
 - **Il Numero Sbagliato**: squilla il telefono di una casa vuota, e la voce racconta quello che succederà fra dieci minuti. Decidi a chi credere e quale porta non aprire.
-- **Nebbia in Laguna**: una barca, un lume e campane che suonano da isole che non sono sulla carta. Si naviga a orecchio, e non tutte le campane vogliono aiutarti.
 - **La Voce nel Pozzo**: fai una domanda e l'eco risponde, ma cambia sempre una parola. Bisogna capire quale, perché le altre dicono la verità, e qualcuno laggiù ti sta avvisando.
 
 ### 🎵 Ritmo
@@ -327,3 +326,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Ruote Buffe* (Bambini e Crea, dai 2 ai 6 anni: a un autobus senza ruote si montano ciambelle, stelle, ciabatte o scarabocchi disegnati col dito, e ognuna rotola davvero secondo la sua forma; diciotto passeggeri rimbalzano a modo loro, e su una strada le ruote quadrate vanno lisce)
 - *Che Faccia Fai?* (Bambini piccoli e Impara giocando, un faccione di pasta da tirare col dito: un amico allo specchio copia la smorfia e scopre che faccia è)
 - *Rubabandiera* (Sfide a due, il gioco del fazzoletto: si finta, si aspetta, si scappa; torneo contro sei strade del paese o in due sullo stesso telefono)
+- *Nebbia in Laguna* (Brividi e Rompicapo, la posta di notte a orecchio: si contano i rintocchi, si tracciano righe sulla carta e dove si incrociano ci sei tu; una campana mente)
