@@ -1,6 +1,6 @@
 # 🛡️ Cavaliere in Mutande
 
-Piattaforme d'azione in stile *Ghosts 'n Goblins*: un cavaliere va a salvare la principessa rapita da un ciclope.
+Piattaforme d'azione: un cavaliere va a salvare la principessa rapita da un ciclope.
 
 - **Armatura:** al primo colpo l'armatura vola via e il cavaliere resta in mutande a cuori; al secondo colpo resta solo lo scheletro. Un'armatura nuova si trova nelle giare
 - **Quattro mondi:** il Cimitero, la Foresta, il Villaggio Fantasma e il Castello, poi si ricomincia con mostri più veloci. Buche da saltare (nella foresta c'è l'acqua), lapidi, ceppi, barili e colonne che fermano le lance, piattaforme sospese. A metà livello la bandiera segna il punto da cui si riparte

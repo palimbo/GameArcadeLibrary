@@ -1,6 +1,6 @@
 # 🤡 Monociclo Matto
 
-Arcade in stile *Kickman*. Sotto il tendone del circo un clown pedala avanti e indietro sul monociclo, mentre dall'alto scendono palloncini da prendere sulla testa e impilare uno sull'altro.
+Arcade d'equilibrio. Sotto il tendone del circo un clown pedala avanti e indietro sul monociclo, mentre dall'alto scendono palloncini da prendere sulla testa e impilare uno sull'altro.
 
 - **La pila:** ogni palloncino preso vale 10 × l'altezza della pila (fino a 11; oltre, 100 a palloncino). Più è alta più vale, ma ondeggia quando acceleri, e il punto dove atterra il prossimo (la lineetta sopra la pila) si sposta
 - **Il calcio:** un palloncino che ti sfugge si può rilanciare in alto con un calcio quando è basso vicino ai piedi (30 punti); poi ricade e puoi prenderlo. Se tocca terra scoppia e perdi una vita

@@ -1,6 +1,6 @@
 # 🔥 Pugni di Fuoco
 
-Picchiaduro a incontri uno contro uno in stile *Street Fighter*: scegli un lottatore e affronta gli altri quattro, poi il boss finale, il **Maestro Oscuro**. Incontri al meglio dei 3 round, 60 secondi a round.
+Picchiaduro a incontri uno contro uno: scegli un lottatore e affronta gli altri quattro, poi il boss finale, il **Maestro Oscuro**. Incontri al meglio dei 3 round, 60 secondi a round.
 
 - **Lottatori:**
   - **Kenji** (karate, equilibrato): Onda del Drago, Pugno del Cielo, super Super Onda

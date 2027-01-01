@@ -1,6 +1,6 @@
 # 🦎 Mostro in Città
 
-Distruzione in stile *Rampage*: sei Lucertolone, una lucertola alta come un palazzo, e ogni giorno devi radere al suolo i grattacieli della città.
+Gioco di distruzione: sei Lucertolone, una lucertola alta come un palazzo, e ogni giorno devi radere al suolo i grattacieli della città.
 
 - **Arrampicarsi:** davanti a una facciata premi su per aggrapparti; poi ti muovi in tutte le direzioni sulla facciata, sali fino al tetto o salti giù
 - **Pugni:** ogni finestra si crepa al primo pugno e si sfonda al secondo (10 e 50 punti). Con abbastanza danni, o con tutto il piano terra sfondato, il palazzo crolla (100 punti per piano); se ci sei sopra cadi giù

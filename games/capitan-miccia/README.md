@@ -1,6 +1,6 @@
 # 💣 Capitan Miccia
 
-Piattaforme a salti in stile *Bomb Jack*: un supereroe col mantello deve raccogliere tutte le 24 bombe di ogni schermo.
+Piattaforme a salti: un supereroe col mantello deve raccogliere tutte le 24 bombe di ogni schermo.
 
 - **Salti e planata:** tieni premuto per saltare altissimo; in aria premi di nuovo e tieni per planare lentamente
 - **Miccia accesa:** una bomba alla volta ha la miccia accesa (200 punti invece di 100); prendendola si accende la successiva. Con almeno 20 micce accese nel round arriva un bonus da 10.000 a 50.000 punti

@@ -1,6 +1,6 @@
 # ✈️ Raid sul Fiume
 
-Sparatutto a scorrimento verticale in stile *River Raid*. Un caccia giallo vola a pelo d'acqua risalendo un fiume nemico che si allarga, si stringe in gole strette e si divide attorno alle isole. Il fiume non finisce mai: ogni tratto tra due ponti è diverso.
+Sparatutto a scorrimento verticale. Un caccia giallo vola a pelo d'acqua risalendo un fiume nemico che si allarga, si stringe in gole strette e si divide attorno alle isole. Il fiume non finisce mai: ogni tratto tra due ponti è diverso.
 
 - **Volo:** il fiume scorre da solo; levetta o frecce per virare, su per accelerare, giù per rallentare. Toccare le rive (o le isole) fa precipitare l'aereo
 - **Nemici:** nave (30) · elicottero (60) · jet (100, dal terzo tratto attraversa lo schermo da un lato all'altro). Navi ed elicotteri a volte restano fermi, a volte si mettono in moto quando ti avvicini e fanno avanti e indietro tra le rive; urtarli è fatale

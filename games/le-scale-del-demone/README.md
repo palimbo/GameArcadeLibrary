@@ -1,6 +1,6 @@
 # 🗝️ Le Scale del Demone
 
-Ispirato a *The Tower of Druaga* (1984): il Demone tiene prigioniera Kiara in cima alla torre, e Gilberto, il cavaliere d'oro, sale piano dopo piano. Ogni piano è un labirinto nuovo, con qualche passaggio in più per aggirare i mostri.
+Avventura nei labirinti: il Demone tiene prigioniera Kiara in cima alla torre, e Gilberto, il cavaliere d'oro, sale piano dopo piano. Ogni piano è un labirinto nuovo, con qualche passaggio in più per aggirare i mostri.
 
 - **Chiave e porta:** in ogni piano bisogna prendere la chiave e poi raggiungere la porta per le scale, prima che finisca il tempo. Finito il tempo arrivano i fuochi fatui, che passano attraverso i muri (si sconfiggono anche loro con la spada)
 - **Spada e scudo:** tieni premuto SPADA per sguainarla: i mostri che tocchi perdono forza in fretta, e Gilberto ne perde poca. Senza spada i mostri fanno molto più male, ma lo scudo davanti para gli incantesimi: basta guardare verso l'incantesimo che arriva. La salute si vede in alto e risale un po' a ogni piano

@@ -1,6 +1,6 @@
 # 🦘 Mamma Canguro
 
-Piattaforme e pugni in stile *Kangaroo*: le scimmie hanno portato il tuo piccolo in cima all'albero e tu devi salire piano dopo piano per salvarlo.
+Piattaforme e pugni: le scimmie hanno portato il tuo piccolo in cima all'albero e tu devi salire piano dopo piano per salvarlo.
 
 - **Mele:** le scimmie scendono dagli alberi ai lati e lanciano mele alte (abbassati) o basse (saltale). Puoi anche prenderle a pugni: quelle alte stando in piedi, quelle basse da abbassata
 - **Scimmione:** dal secondo livello lascia cadere mele dall'alto; dove stanno per cadere lampeggia un segnale rosso

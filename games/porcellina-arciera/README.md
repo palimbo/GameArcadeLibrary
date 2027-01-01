@@ -1,6 +1,6 @@
 # 🐷 Porcellina Arciera
 
-Tiro con l'arco in stile *Pooyan*: mamma porcellina sale e scende nella cesta della carrucola e scocca frecce contro i lupi appesi ai palloncini.
+Tiro con l'arco: mamma porcellina sale e scende nella cesta della carrucola e scocca frecce contro i lupi appesi ai palloncini.
 
 - **Round pari, discesa:** i lupi saltano dalla rupe e scendono col palloncino. Se toccano terra si arrampicano sull'impalcatura e aspettano a un piano: se la cesta passa lì davanti, mordono
 - **Round dispari, salita:** i lupi salgono dal bosco verso la rupe; quelli che arrivano in cima ti tirano sassi. Alla fine arriva il capobranco, con un pallone che regge 5 frecce (2.000 punti)

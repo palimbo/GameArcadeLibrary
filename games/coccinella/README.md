@@ -1,6 +1,6 @@
 # 🐞 Coccinella
 
-Labirinto in stile *Lady Bug*: una coccinella mangia i fiori di un giardino a labirinto, inseguita dagli insetti che escono uno alla volta dalla tana al centro.
+Labirinto: una coccinella mangia i fiori di un giardino a labirinto, inseguita dagli insetti che escono uno alla volta dalla tana al centro.
 
 - **I cancelletti:** le sbarre verdi girano attorno al loro perno quando la coccinella le spinge, che passa sempre; gli insetti invece non possono attraversarle. Girandole si apre la strada e si chiude fuori chi insegue. Ogni giardino ha un labirinto nuovo, senza vicoli ciechi
 - **La tana:** la luce che corre lungo il bordo del labirinto fa uscire un insetto a ogni giro (quattro per giardino). Quando sono usciti tutti, al centro compare un ortaggio: mangiarlo vale 1.000 punti più 500 per giardino e congela gli insetti per 5 secondi

@@ -14,6 +14,26 @@
       { id: "tre-generazioni", name: "Tre generazioni", desc: "una gallina nata dall'uovo di una gallina nata dall'uovo di una gallina" },
       { id: "otto-anelli", name: "Otto anelli", desc: "fai nascere una creatura con almeno otto anelli" },
     ],
+    "muretto-best-": [   // il-muretto-a-secco
+      { id: "scaglie", name: "Senza riempire", desc: "dal terzo tratto in poi, finiscine uno con quattro scaglie al massimo" },
+      { id: "inquilini", name: "Casa per tutti", desc: "trova posto a tutti e sette gli inquilini nella stessa partita" },
+      { id: "olivo", name: "Fino all'olivo", desc: "finisci tutti gli otto tratti e cammina lungo il muro" },
+    ],
+    "vaporiera-best-": [   // la-vaporiera
+      { id: "centimetro", name: "Al centimetro", desc: "ferma la cabina a meno di mezzo metro dal cartello della stazione" },
+      { id: "silenziosa", name: "Neanche uno sbuffo", desc: "dalla seconda corsa in poi, arrivane in fondo a una senza mai far sfogare la valvola" },
+      { id: "valico", name: "Il berretto di Nedo", desc: "porta il treno a Borgo Alto sotto la neve" },
+    ],
+    "laguna-best-": [   // nebbia-in-laguna
+      { id: "incrocio", name: "Tre righe, un punto", desc: "traccia tre righe che si incrociano proprio dove sei tu" },
+      { id: "silenzio", name: "Acqua in bocca", desc: "dalla seconda notte in poi, finiscine una senza mai suonare il corno" },
+      { id: "nessuno", name: "Posta per Nessuno", desc: "consegna la lettera all'isola che sulla carta non c'è" },
+    ],
+    "rubabandiera-best-": [   // rubabandiera
+      { id: "finta", name: "Ci siete cascati", desc: "in un solo incontro fai toccare a vuoto tre avversari con le tue finte" },
+      { id: "cappotto", name: "Cappotto", desc: "vinci un incontro 5 a 0" },
+      { id: "torneo", name: "Campioni del paese", desc: "batti tutte e sei le strade del torneo" },
+    ],
     "prurito-best-": [   // prurito
       { id: "tutti-quanti", name: "Tutti quanti", desc: "una sola catena, da almeno otto passaggi, che tocca tutti e sei gli invitati" },
       { id: "viva-il-re", name: "Viva il re!", desc: "all'Incoronazione, fai finire la corona in testa al paggetto con una catena da almeno quattro passaggi" },
@@ -1688,7 +1708,7 @@
     "fresche-best-": [   // avventure-fresche
       { id: "strike", name: "Valanga", desc: "travolgi 3 nemici con un solo blocco di ghiaccio preso a calci" },
       { id: "illeso", name: "Senza un graffio", desc: "sconfiggi un cattivo senza farti colpire neanche una volta" },
-      { id: "ricetta", name: "La ricetta completa", desc: "riprendi la ricetta da tutti e quattro i cattivi, fino a Dongo e Parrot" },
+      { id: "ricetta", name: "La ricetta completa", desc: "riprendi la ricetta da tutti e quattro i cattivi, fino al Maresciallo Corno e alla gazza Arraffa" },
     ],
     "dolci-best-": [   // dolci-in-fila
       { id: "bomba", name: "Bomba di cioccolato", desc: "metti cinque dolci in fila e crea una bomba di cioccolato" },
@@ -1756,7 +1776,7 @@
       { id: "pulito", name: "Tavolo pulito", desc: "libera un tavolo senza coppie sbagliate, aiuti, rimescolate né tempo scaduto" },
     ],
     "temerario-best-": [   // cavaliere-temerario
-      { id: "drago", name: "Ammazzadraghi", desc: "sconfiggi il drago Brace e salva la principessa Dafne" },
+      { id: "drago", name: "Ammazzadraghi", desc: "sconfiggi il drago Sbuffo e salva la principessa Melisenda" },
       { id: "intatto", name: "Senza un graffio", desc: "supera 5 stanze di fila senza mai morire" },
       { id: "fulmine", name: "Riflessi di fulmine", desc: "supera 5 pericoli di fila reagendo in meno di 0,4 secondi" },
     ],
@@ -2548,7 +2568,7 @@
     "scimmione-best-": [   // scimmione
       { id: "martellate", name: "Tre colpi e via", desc: "spacca tre fra barili e fuochi con lo stesso martello" },
       { id: "mani-nude", name: "Svitati a mani nude", desc: "nello schema dei bulloni toglili tutti e otto senza prendere nessun martello" },
-      { id: "di-corsa", name: "Su di corsa", desc: "nello schema delle travi arriva da Paolina in meno di 30 secondi" },
+      { id: "di-corsa", name: "Su di corsa", desc: "nello schema delle travi arriva da Celeste in meno di 30 secondi" },
     ],
     "giostra-best-": [   // giostra-volante
       { id: "senza-posarsi", name: "Sempre in sella al vento", desc: "disarciona tre nemici di fila senza mai posare le zampe dello struzzo" },

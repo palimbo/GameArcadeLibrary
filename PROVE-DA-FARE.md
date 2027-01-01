@@ -1622,6 +1622,43 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il gioco resta fluido anche su un telefono non recente? (provato solo in un browser rallentato)
 - [ ] I versi, lo scatto, il fruscio della sabbia e la vibrazione sono piacevoli? Nessuno li ha ancora sentiti
 
+## Gioco nuovo: Rubabandiera
+
+- [ ] In due sullo stesso telefono, uno di fronte all'altro: le mani si danno fastidio? I tasti si trovano senza guardare?
+- [ ] La differenza fra tenere premuto (prende) e colpetto (finta) viene naturale dopo due o tre mani? (le prove finora le hanno fatte i bot)
+- [ ] A Normale si arriva almeno alla terza strada senza arrabbiarsi? A Facile un bambino di 8 anni si diverte?
+- [ ] Contro Piazza Lunga le finte funzionano davvero, e contro Borgo Fermo l'attesa è divertente o noiosa?
+- [ ] Il rallentatore e lo zoom nell'inseguimento piacciono o danno fastidio?
+- [ ] I suoni, il fischio e la musichetta stancano? Nessuno li ha ancora sentiti
+
+## Gioco nuovo: Nebbia in Laguna
+
+- [ ] Alla prima notte si capisce da soli che le righe si incrociano dove sei tu? I suggerimenti in basso bastano?
+- [ ] A Normale si riesce a contare quattro o cinque rintocchi mentre si rema, senza audio e con l'audio?
+- [ ] Con le cuffie si sente da che parte arriva la campana? E quella che mente si riconosce a orecchio?
+- [ ] Il lume verde e le persone di spalle a San Nessuno fanno il brivido giusto, o sono troppo per un ragazzo di 11 anni?
+- [ ] L'olio a Normale basta a chi si ferma a pensare? (le prove finora le hanno fatte i bot, che pensano in fretta)
+- [ ] Sul telefono dritto, toccare le isole sulla carta è facile o si sbaglia isola?
+
+## Gioco nuovo: La Vaporiera
+
+- [ ] Alla prima corsa si capisce da soli che cosa fanno regolatore e leva? I suggerimenti in alto bastano, o sono troppi?
+- [ ] Si riesce a guardare insieme la linea, il profilo e la cabina, o c'è troppo da tenere d'occhio? (le prove finora le hanno fatte i bot, che guardano tutto)
+- [ ] Le salite si sentono? A Normale capita di arrivare in cima con poca pressione e di pensare «dovevo caricare prima»?
+- [ ] Fermarsi sotto il cartello è preciso col dito e con la barra spaziatrice, o il freno tiene troppo o troppo poco?
+- [ ] Gli sbuffi, il fischio e la valvola sembrano quelli di una vaporiera? Dopo sei corse stancano? Nessuno li ha ancora sentiti
+- [ ] Una partita intera dura circa mezz'ora: va bene, o sei corse sono troppe?
+
+## Gioco nuovo: Il Muretto a Secco
+
+- [ ] Si capisce da soli che un tocco gira la pietra e trascinandola si posa? E che la pietra si assesta da sola quando la si lascia?
+- [ ] È rilassante davvero, o si finisce per cercare la pietra perfetta e innervosirsi?
+- [ ] Le scaglie da infilare alla fine sono troppe? (il bot bravo ne usa circa nove a tratto)
+- [ ] Sul telefono, col dito sopra il muro, si vede bene dove va a finire la pietra?
+- [ ] La fessura per l'inquilino si trova apposta o capita per caso? Al bot capita quasi sempre, tranne che col gatto
+- [ ] Il tonfo delle pietre dà soddisfazione? Nessuno l'ha ancora sentito
+- [ ] La passeggiata finale lungo il muro vale i venti minuti prima?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

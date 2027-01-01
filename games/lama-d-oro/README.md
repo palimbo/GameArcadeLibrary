@@ -1,6 +1,6 @@
 # ⚔️ Lama d'Oro
 
-Picchiaduro a scorrimento fantasy in stile *Golden Axe*: attraversa il villaggio in fiamme, la foresta oscura, il castello del Signore dell'Ascia e infine la torre del Re Oscuro.
+Picchiaduro a scorrimento fantasy: attraversa il villaggio in fiamme, la foresta oscura, il castello del Signore dell'Ascia e infine la torre del Re Oscuro.
 
 - **Tre eroi giocabili**, da scegliere nella schermata iniziale:
   - **Guerriero:** equilibrato; magia del **tuono** (fino a 6 pozioni)

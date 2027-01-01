@@ -1,6 +1,6 @@
 # 🐢 Colpo da Sotto
 
-Piattaforme su schermo singolo in stile *Mario Bros* (quello da sala giochi). Un muratore col caschetto giallo lavora in un cantiere sotterraneo a quattro piani di piattaforme; dai tubi in alto escono bestiacce che camminano, cadono di piano in piano e, arrivate in fondo, rientrano nei tubi per ricominciare dall'alto. I lati dello schermo sono collegati.
+Piattaforme su schermo singolo. Un muratore col caschetto giallo lavora in un cantiere sotterraneo a quattro piani di piattaforme; dai tubi in alto escono bestiacce che camminano, cadono di piano in piano e, arrivate in fondo, rientrano nei tubi per ricominciare dall'alto. I lati dello schermo sono collegati.
 
 - **Come si batte un nemico:** non ci si salta sopra. Si salta **sotto** la piattaforma su cui cammina: il colpo lo ribalta. Poi bisogna raggiungerlo e toccarlo per buttarlo fuori con un calcio (800) prima che si rialzi, più arrabbiato e più veloce
 - **Nemici:** tartaruga (un colpo) · granchio (al primo colpo si arrabbia, al secondo si ribalta) · mosca (salta di continuo: si ribalta solo mentre tocca la piattaforma). L'ultimo nemico di ogni fase corre più veloce, ma mai più del muratore

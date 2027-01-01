@@ -1,6 +1,6 @@
 # 💊 Pillole Pazze
 
-Rompicapo in stile *Dr. Mario*. Una bottiglia di 8×16 caselle è piena di virus rossi, gialli e blu; dall'alto scendono pillole fatte di due metà colorate. Metti in fila almeno quattro pezzi dello stesso colore, in orizzontale o in verticale e virus compresi: spariscono, e le metà di pillola rimaste sospese ricadono, anche a catena.
+Rompicapo. Una bottiglia di 8×16 caselle è piena di virus rossi, gialli e blu; dall'alto scendono pillole fatte di due metà colorate. Metti in fila almeno quattro pezzi dello stesso colore, in orizzontale o in verticale e virus compresi: spariscono, e le metà di pillola rimaste sospese ricadono, anche a catena.
 
 - **Obiettivo:** eliminare tutti i virus della bottiglia; ogni livello ne ha quattro in più (e più in alto)
 - **Punti:** il primo virus eliminato con una pillola vale 100, il secondo 200, poi 400, 800… anche se arrivano a catena; ×2 a Normale e ×3 a Difficile. Bottiglia pulita: bonus di 1.000 × livello

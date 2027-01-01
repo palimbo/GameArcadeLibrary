@@ -1,6 +1,6 @@
 # 🍉 Affettafrutta
 
-Ispirato a *Fruit Ninja* (2010): la frutta viene lanciata in aria sopra un tagliere di legno e va tagliata al volo con un fendente.
+La frutta viene lanciata in aria sopra un tagliere di legno e va tagliata al volo con un fendente.
 
 - **Tagliare:** trascina il dito sullo schermo, o tieni premuto il mouse e trascina: la lama segue il gesto e lascia una scia bianca. Ogni frutto tagliato si divide in due metà che mostrano l'interno (l'anguria rossa con i semi, il kiwi verde, l'arancia a spicchi…) e schizza succo sul tagliere. Con la tastiera: le frecce muovono la lama, `Spazio` tenuto premuto taglia
 - **La frutta:** mela, arancia, anguria, limone, kiwi, cocco, fragola, prugna e banana; arriva a ondate, tutta insieme o una dopo l'altra, sempre di più man mano che si va avanti. Tra la frutta volano le bombe: non vanno toccate

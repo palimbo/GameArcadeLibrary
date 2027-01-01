@@ -1,6 +1,6 @@
 # 🚕 Taxi Matto
 
-Ispirato a *Crazy Taxi* (1999): un taxi giallo in una città vista dall'alto, piena di traffico, e un orologio che corre. Si guadagna portando i clienti dove vogliono andare, il più in fretta possibile.
+Corse contro il tempo: un taxi giallo in una città vista dall'alto, piena di traffico, e un orologio che corre. Si guadagna portando i clienti dove vogliono andare, il più in fretta possibile.
 
 - **La città:** un reticolo di isolati e strade con le auto che circolano (a destra, svoltano agli incroci, suonano il clacson se ti fermi davanti a loro). Ci sono dodici mete, dalla Stazione alla Pizzeria, che cambiano posto a ogni partita, e parchi e piazze che si possono tagliare: nei parchi l'erba rallenta e ci sono gli alberi, in piazza la fontana. In basso a destra la mappa della città
 - **Guidare:** il taxi va nella direzione in cui punti la levetta (o le frecce): gira verso di lei e accelera; lasciandola rallenta. Se punti all'indietro frena e fa un'inversione a U. Nelle curve strette sbanda e lascia i segni delle gomme. TURBO tenuto premuto finché c'è carica; ogni corsa la ricarica un po'

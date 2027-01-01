@@ -1,6 +1,6 @@
 # 🏁 Rally delle Bandiere
 
-Labirinto in auto in stile *Rally-X*: la tua auto blu corre in un grande labirinto che scorre, con un radar che mostra tutta la mappa.
+Labirinto in auto: la tua auto blu corre in un grande labirinto che scorre, con un radar che mostra tutta la mappa.
 
 - **Bandiere:** raccogline 10 per finire il round; valgono 100, 200, 300… una più dell'altra
 - **Bandiere speciali:** la S (viola) raddoppia il valore delle successive, la L (verde) fa il pieno di carburante

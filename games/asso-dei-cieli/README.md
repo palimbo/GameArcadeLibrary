@@ -1,6 +1,6 @@
 # ✈️ Asso dei Cieli
 
-Sparatutto aereo a scorrimento verticale in stile *1942*: decolli dalla portaerei e voli sopra l'oceano, una missione dopo l'altra.
+Sparatutto aereo a scorrimento verticale: decolli dalla portaerei e voli sopra l'oceano, una missione dopo l'altra.
 
 - **Nemici:** caccia verdi (50) che arrivano in colonna, di lato o fanno inversione a U; caccia grigi (80) che sbucano da dietro, annunciati da un «!» in basso; bombardieri (7 colpi, 500) che si fermano e sparano a ventaglio
 - **Squadriglia rossa:** cinque caccia rossi (100 l'uno) che fanno un giro della morte; se li abbatti tutti lasciano un POW

@@ -1,6 +1,6 @@
 # 🗝️ La Chiave del Mago
 
-Ispirato a *Solomon's Key* (1986): un rompicapo d'azione nelle sale di un castello. In ogni sala c'è una chiave da prendere e una porta da raggiungere, e il mago ha una bacchetta che crea e distrugge blocchi.
+Un rompicapo d'azione nelle sale di un castello. In ogni sala c'è una chiave da prendere e una porta da raggiungere, e il mago ha una bacchetta che crea e distrugge blocchi.
 
 - **La bacchetta:** MAGIA crea un blocco di mattoni nella casella davanti al mago, o lo fa sparire se c'è già. Accucciato (levetta giù) lavora sulla casella davanti e un piano più in basso, per gettare ponti. La pietra grigia non si tocca. Non si crea un blocco sopra la porta, un oggetto, uno specchio o un mostro
 - **Il mago:** cammina, salta al massimo due blocchi e in aria si sposta di una casella. La prima spinta di levetta lo gira, tenendola cammina. Una testata contro un blocco di mattoni lo crepa, la seconda lo rompe

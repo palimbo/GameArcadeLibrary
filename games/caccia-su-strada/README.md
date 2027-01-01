@@ -1,6 +1,6 @@
 # 🚗 Caccia su Strada
 
-Inseguimento armato a scorrimento verticale in stile *Spy Hunter*: sei un agente al volante di un'auto con la mitragliatrice, su una strada che non finisce mai.
+Inseguimento armato a scorrimento verticale: sei un agente al volante di un'auto con la mitragliatrice, su una strada che non finisce mai.
 
 - **La strada:** curve, restringimenti, ponti sul fiume e tratti con lo spartitraffico in mezzo. Se esci dall'asfalto o finisci sullo spartitraffico perdi l'auto
 - **Nemici:** tagliagomme (150), che ti affianca e, quando le lame lampeggiano, ti viene addosso; limousine (200, 3 colpi) con il pistolero che si sporge e spara di lato; corazzata (300), che ti sperona e su cui i proiettili rimbalzano: va spinta fuori strada; elicottero (500), che sgancia bombe dove stai per arrivare e si abbatte solo con i missili

@@ -1,6 +1,6 @@
 # 🎧 Notte da DJ
 
-Ispirato a *beatmania* (1997), il simulatore di DJ da sala giochi: una consolle con cinque tasti (bianco, nero, bianco, nero, bianco) e un giradischi.
+Gioco di ritmo da DJ: una consolle con cinque tasti (bianco, nero, bianco, nero, bianco) e un giradischi.
 
 - **Le note:** scendono nelle sei corsie e vanno suonate quando toccano la linea rossa: bianche e blu sui tasti, rosse sul disco (lo scratch). Due note alla stessa altezza si suonano insieme. Ogni nota è un pezzo della melodia: batteria e basso vanno da soli, la melodia la suoni tu, e se manchi una nota nella canzone resta un buco. Le note più acute stanno sui tasti più a destra, quindi una scala si vede come una scalinata
 - **Il groove:** ogni GREAT o GOOD riempie la barra del groove sotto la consolle, ogni BAD e ogni nota mancata (POOR) la svuota. Conta solo la fine: se a fine canzone il groove è almeno all'80% (la parte rossa) la canzone è superata, se no il pubblico fischia e la serata finisce. Sullo schermo a destra il pubblico alza le mani man mano che il groove sale

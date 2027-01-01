@@ -1,6 +1,6 @@
 # 🍺 Saloon
 
-Gioco del barista in stile *Tapper*: quattro banconi, clienti assetati che avanzano dalla porta e bibite alla spina da far scivolare verso di loro.
+Gioco del barista: quattro banconi, clienti assetati che avanzano dalla porta e bibite alla spina da far scivolare verso di loro.
 
 - **Servire:** alla spina riempi il boccale e lo lanci lungo il bancone. Il primo cliente assetato lo prende e viene spinto indietro; se esce dalla porta è servito (50 punti), altrimenti beve e torna avanti
 - **Boccali vuoti:** chi ha finito di bere rilancia il boccale vuoto verso la spina: prendilo (100 punti) prima che cada dal bancone

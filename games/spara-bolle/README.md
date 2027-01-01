@@ -1,6 +1,6 @@
 # 🫧 Spara Bolle
 
-Puzzle in stile *Puzzle Bobble*: spara bolle colorate verso il soffitto e liberalo prima che scenda troppo.
+Puzzle: spara bolle colorate verso il soffitto e liberalo prima che scenda troppo.
 
 - **Regole:** quando tre o più bolle dello stesso colore si toccano scoppiano; le bolle che restano senza appiglio al soffitto cadono e valgono ancora più punti
 - **Il soffitto:** dopo un certo numero di tiri che non fanno scoppiare nulla scende di una fila; se le bolle superano la linea tratteggiata la partita finisce

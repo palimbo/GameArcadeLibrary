@@ -1,6 +1,6 @@
 # 📰 Lo Strillone
 
-Consegne in bici in stile *Paperboy*: ogni mattina pedali lungo Via dei Tigli e lanci il giornale verso le case a sinistra.
+Consegne in bici: ogni mattina pedali lungo Via dei Tigli e lanci il giornale verso le case a sinistra.
 
 - **Abbonati:** le case colorate (con la bandierina rossa sulla cassetta) aspettano il giornale. Nella cassetta vale 250 punti, sullo zerbino 100
 - **Disdette:** a fine giornata chi è rimasto senza giornale, o si ritrova un vetro rotto, disdice. Se nessuno disdice arriva un bonus di 3.000 punti e un nuovo abbonato; se non resta nessun abbonato è game over

@@ -1,6 +1,6 @@
 # 🧲 Raggio Traente
 
-Astronave a gravità in stile *Thrust*. Scendi con la tua navicella nelle caverne di un pianeta, aggancia la sfera di energia posata sul suo piedistallo e riportala fuori, oltre la linea tratteggiata nel cielo. La gravità ti tira sempre giù e la sfera appesa a un'asta rigida dondola sotto la nave: bisogna guidare con delicatezza.
+Volo con la gravità contro. Scendi con la tua navicella nelle caverne di un pianeta, aggancia la sfera di energia posata sul suo piedistallo e riportala fuori, oltre la linea tratteggiata nel cielo. La gravità ti tira sempre giù e la sfera appesa a un'asta rigida dondola sotto la nave: bisogna guidare con delicatezza.
 
 - **Volo:** ruoti la nave e accendi il motore, che spinge nella direzione del muso. Con la sfera agganciata la nave è più pesante e sale più lentamente
 - **Raggio traente:** passa lentamente poco sopra la sfera e si aggancia da sola. Stando sopra un serbatoio FUEL fai il pieno (300 punti a serbatoio vuotato). Senza carburante la nave precipita; ogni nave nuova porta comunque una piccola riserva

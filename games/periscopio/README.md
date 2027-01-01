@@ -1,6 +1,6 @@
 # 🔭 Periscopio
 
-Battaglia navale a tempo in stile *Sea Wolf*: dal periscopio del tuo sottomarino vedi passare le navi nemiche su tre distanze diverse.
+Battaglia navale a tempo: dal periscopio del tuo sottomarino vedi passare le navi nemiche su tre distanze diverse.
 
 - **Siluri:** il siluro ci mette tempo ad arrivare (e rallenta verso l'orizzonte), quindi devi anticipare il bersaglio. Hai cinque tubi che si ricaricano da soli
 - **Navi:** mercantile 100, petroliera 150, cacciatorpediniere 300, motosilurante 500 (velocissima). Valgono ×1,5 a metà strada e ×2 all'orizzonte

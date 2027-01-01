@@ -1,6 +1,6 @@
 # ⛏️ Trivella Matta
 
-Rompicapo d'azione in stile *Mr. Driller*: si scava verso il basso in un pozzo pieno di blocchi colorati, per cento metri a livello, prima che finisca l'aria.
+Rompicapo d'azione: si scava verso il basso in un pozzo pieno di blocchi colorati, per cento metri a livello, prima che finisca l'aria.
 
 - **La trivella:** scava sotto, di lato o sopra; un colpo distrugge tutti i blocchi dello stesso colore che si toccano (10 punti a blocco). Si cammina a destra e a sinistra e si sale un gradino alto un blocco
 - **I crolli:** i blocchi rimasti senza appoggio tremano per un attimo e poi cadono; se ti cadono addosso ti schiacciano, quindi spostati. Se cadendo toccano altri blocchi del loro colore e il gruppo arriva ad almeno quattro, spariscono (20 punti a blocco, di più a catena)

@@ -1,6 +1,6 @@
 # ⛳ Green d'Oro
 
-Ispirato ai golf da sala giochi come *Golden Tee* (1989): nove buche viste dall'alto, con fairway, erba alta, alberi, bunker, laghetti e il vento che sposta la palla.
+Golf da sala giochi: nove buche viste dall'alto, con fairway, erba alta, alberi, bunker, laghetti e il vento che sposta la palla.
 
 - **Mira e bastone:** all'inizio di ogni colpo la mira punta già alla bandiera (o alla curva del fairway) e il bastone è scelto per la distanza; la levetta a sinistra e a destra corregge la mira, su e giù cambia bastone (legno 1 e 3, ferri 5, 7 e 9, wedge, sand, putter). Il cerchio mostra dove arriva il tiro a piena forza
 - **Lo swing:** un tocco di COLPO fa partire la barra, il secondo fissa la forza, il terzo va dato quando l'ago torna sulla linea bianca: prima tira a sinistra, dopo a destra (di più con i bastoni lunghi). Se la barra torna a zero senza secondo tocco il colpo non parte

@@ -1,6 +1,6 @@
 # 🐸 Rana in Fuga
 
-Gioco di attraversamento in stile *Frogger*: porta cinque ranocchie nelle tane sull'altra riva.
+Gioco di attraversamento: porta cinque ranocchie nelle tane sull'altra riva.
 
 - **La strada:** cinque corsie di auto, camion, trattori e un'auto da corsa velocissima
 - **Il fiume:** salta su tronchi e tartarughe (che ti trasportano con la corrente); alcune tartarughe si immergono, e se finisci in acqua o vieni trascinato fuori dallo schermo perdi una vita

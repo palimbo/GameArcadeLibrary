@@ -1,6 +1,6 @@
 # 🛟 Giù per il Fiume
 
-Discesa in ciambella in stile *Toobin'*: sdraiato su una ciambella rosa, scendi il fiume fino al traguardo a scacchi.
+Discesa in ciambella: sdraiato su una ciambella rosa, scendi il fiume fino al traguardo a scacchi.
 
 - **Pagaiare:** la corrente ti porta giù; con la levetta o le frecce pagai di lato per sterzare, contro corrente per frenare e verso valle per andare più veloce. La corrente segue le curve del fiume
 - **Quattro fiumi:** il Canyon, la Palude (piena di alligatori), la Giungla (più rami e mulinelli) e il Fiume Ghiacciato, poi si ricomincia con la corrente più forte. Nelle **rapide** l'acqua corre più veloce e ci sono più rocce; i **mulinelli** ti trascinano in tondo

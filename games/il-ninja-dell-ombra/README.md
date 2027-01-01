@@ -1,6 +1,6 @@
 # 🥷 Il Ninja dell'Ombra
 
-Ispirato a *The Legend of Kage* (1985): il Signore delle Nebbie ha rapito la principessa Kiri, e il ninja dell'Ombra (fascia rossa e lunghi capelli al vento) va a liberarla. Basta un colpo per cadere, come nell'originale.
+Azione fra gli alberi: il Signore delle Nebbie ha rapito la principessa Kiri, e il ninja dell'Ombra (fascia rossa e lunghi capelli al vento) va a liberarla. Basta un colpo per cadere.
 
 - **Il viaggio:** il bosco (rami a due altezze sugli alberi), il fiume (si guada piano, tronchi e scogli per saltare), le mura del castello (sporgenze di pietra) e la torre. In ogni percorso il portale in fondo si apre solo dopo aver sconfitto un certo numero di nemici (in alto: NEMICI 3/8). Non ci sono buche né cadute mortali
 - **Il salto:** altissimo, fino ai rami e alle sporgenze. Giù + SALTO per scendere da un ramo

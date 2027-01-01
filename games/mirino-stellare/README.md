@@ -1,6 +1,6 @@
 # 🛩️ Mirino Stellare
 
-Sparatutto a scorrimento verticale in stile *Xevious*. La nave sorvola una pianura aliena di boschi, fiumi e strade con due armi: il cannone spara da solo verso l'alto contro i velivoli, le bombe cadono sul punto indicato dal mirino davanti alla nave e colpiscono solo ciò che sta a terra.
+Sparatutto a scorrimento verticale. La nave sorvola una pianura aliena di boschi, fiumi e strade con due armi: il cannone spara da solo verso l'alto contro i velivoli, le bombe cadono sul punto indicato dal mirino davanti alla nave e colpiscono solo ciò che sta a terra.
 
 - **Il mirino:** diventa rosso quando sotto c'è qualcosa da bombardare, anche dove non si vede nulla: in ogni area c'è una torre nascosta che compare solo quando la colpisci (2.000). Si sgancia una bomba alla volta
 - **Velivoli:** anelli che scendono e scappano di lato (30), caccia che si fermano a sparare (50), falchi che piombano dai lati (100, dall'area 2) e inseguitori che ti puntano (70, dall'area 3)

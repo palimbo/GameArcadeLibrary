@@ -1,6 +1,6 @@
 # 🚁 Elisoccorso
 
-Salvataggio in elicottero in stile *Choplifter*: vola oltre il confine, libera i prigionieri e riportali alla base.
+Salvataggio in elicottero: vola oltre il confine, libera i prigionieri e riportali alla base.
 
 - **Missione:** colpisci le baracche (con un missile volando bassi o con una bomba) per aprirle; i prigionieri escono e ti fanno segno. Atterra vicino a loro e corrono a bordo, fino a 16 alla volta. Riportali alla base e atterra sulla piazzola: scendono ed entrano nell'hangar. La missione finisce quando non resta più nessuno da salvare
 - **Attenzione ai prigionieri:** atterrare sopra qualcuno lo schiaccia (si scansano se scendi piano), le tue bombe li colpiscono e i colpi dei carri che finiscono a terra pure. Se l'elicottero viene abbattuto, chi è a bordo è perso

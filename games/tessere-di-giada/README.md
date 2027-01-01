@@ -1,6 +1,6 @@
 # 🀄 Le Tessere di Giada
 
-Ispirato a *Shanghai* (1986, poi in sala giochi): il solitario con le tessere del mahjong. Sul tavolo verde ci sono tessere impilate su più piani; bisogna toglierle tutte, due uguali alla volta, prima che finisca il tempo.
+Il solitario con le tessere del mahjong. Sul tavolo verde ci sono tessere impilate su più piani; bisogna toglierle tutte, due uguali alla volta, prima che finisca il tempo.
 
 - **Le tessere libere:** si può prendere una tessera solo se non ha niente sopra e ha scoperto il lato sinistro o il lato destro. A Facile le tessere bloccate sono più scure
 - **Le tessere:** cerchi, bambù e numeri da 1 a 9, i quattro venti (N, E, S, O), tre draghi (rosso, verde, bianco) e due fiori (il pruno e il sole); ognuna va con una uguale

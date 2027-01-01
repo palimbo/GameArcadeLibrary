@@ -1,6 +1,6 @@
 # 🏺 Tomba del Faraone
 
-Labirinto a scorrimento in stile *Tutankham*. Un esploratore entra in una tomba egizia che scorre in orizzontale: corridoi di arenaria con geroglifici e torce, tesori nei vicoli ciechi e, verso il fondo, la chiave che apre la porta d'uscita. Ogni tomba è un labirinto nuovo, più lungo del precedente.
+Labirinto a scorrimento. Un esploratore entra in una tomba egizia che scorre in orizzontale: corridoi di arenaria con geroglifici e torce, tesori nei vicoli ciechi e, verso il fondo, la chiave che apre la porta d'uscita. Ogni tomba è un labirinto nuovo, più lungo del precedente.
 
 - **Il fucile:** spara solo a destra e a sinistra, nella direzione in cui guardi (puoi girarti senza muoverti). Nei corridoi verticali sei scoperto
 - **Il lampo:** elimina tutte le creature sullo schermo e blocca per un po' le tane vicine; uno per vita (due su Facile)

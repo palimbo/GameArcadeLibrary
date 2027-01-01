@@ -1,6 +1,6 @@
 # 🛬 Torre di Controllo
 
-Ispirato a *Flight Control* (2009): sei il controllore di volo di un piccolo aeroporto e disegni la rotta di ogni aereo fino alla sua pista.
+Gestione del traffico aereo: sei il controllore di volo di un piccolo aeroporto e disegni la rotta di ogni aereo fino alla sua pista.
 
 - **Disegnare la rotta:** tieni premuto (dito o mouse) su un aereo e trascina: l'aereo segue la linea tratteggiata che disegni, e alla fine della linea prosegue dritto. Quando la linea arriva alla pista giusta si aggancia e diventa del colore della pista. Si può ridisegnare la rotta in qualsiasi momento, e col touch si possono guidare due aerei insieme con due dita
 - **Le piste:** i jet rossi atterrano sulla pista lunga rossa, gli aerei a elica gialli sulla pista gialla, gli elicotteri blu sull'eliporto H. Le piste si prendono dal lato delle frecce lampeggianti (gli elicotteri da qualsiasi lato); un aereo che arriva di traverso passa oltre

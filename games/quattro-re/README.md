@@ -1,6 +1,6 @@
 # 👑 Quattro Re
 
-Battaglia di castelli in stile *Warlords*: quattro castelli agli angoli, ognuno con un re dentro le mura e uno scudo che corre lungo un arco.
+Battaglia di castelli: quattro castelli agli angoli, ognuno con un re dentro le mura e uno scudo che corre lungo un arco.
 
 - **Il tuo castello:** quello blu in basso a sinistra. Muovi lo scudo per respingere le palle di fuoco prima che sgretolino le tue mura e colpiscano il re
 - **Prendi:** tieni premuto per bloccare la palla sullo scudo, lascia per lanciarla nella direzione in cui guarda lo scudo

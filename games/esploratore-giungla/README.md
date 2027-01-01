@@ -1,6 +1,6 @@
 # 🌴 Esploratore della Giungla
 
-Avventura a schermate in stile *Pitfall!*: 12 tesori nascosti in una giungla di 40 schermate che gira in tondo, e un tempo limite.
+Avventura a schermate: 12 tesori nascosti in una giungla di 40 schermate che gira in tondo, e un tempo limite.
 
 - **Liane:** sopra stagni e pozze di catrame si passa solo dondolando. Salta per aggrapparti, salta di nuovo (o giù) per lasciarla quando sei dall'altra parte
 - **Coccodrilli:** salta sulle loro teste quando hanno la bocca chiusa; se la aprono mentre ci sei sopra, ti mangiano

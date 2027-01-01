@@ -1,6 +1,6 @@
 # 🐧 Pinguino di Ghiaccio
 
-Labirinto di ghiaccio in stile *Pengo*: un pinguino contro le api delle nevi, a colpi di blocchi di ghiaccio.
+Labirinto di ghiaccio: un pinguino contro le api delle nevi, a colpi di blocchi di ghiaccio.
 
 - **Spingere:** un blocco con spazio libero davanti scivola finché non urta qualcosa e schiaccia le api sul suo cammino (400, 1600, 3200, 6400 punti in un colpo solo). Un blocco bloccato si frantuma (30 punti)
 - **Uova:** alcune api dormono dentro uova nascoste nel ghiaccio (lampeggiano all'inizio del livello). Rompendo il blocco distruggi l'uovo (500 punti); ogni volta che un'ape muore ne nasce un'altra da un uovo

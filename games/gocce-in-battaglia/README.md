@@ -1,6 +1,6 @@
 # 💧 Gocce in Battaglia
 
-Ispirato ad *Ataxx* (1990): le tue gocce blu contro le gocce rosse del computer, su una griglia di 7 × 7 con qualche casella bloccata. Si gioca toccando la griglia; con il telefono in verticale la griglia si allarga e le informazioni vanno sotto.
+Strategia a turni: le tue gocce blu contro le gocce rosse del computer, su una griglia di 7 × 7 con qualche casella bloccata. Si gioca toccando la griglia; con il telefono in verticale la griglia si allarga e le informazioni vanno sotto.
 
 - **La mossa:** tocca una tua goccia e poi una casella vuota. Nelle 8 caselle intorno (in verde) la goccia si duplica: resta dov'è e ne nasce un'altra. Nelle caselle a due passi (in giallo) salta: arriva più lontano, ma lascia vuota la casella di partenza
 - **La conquista:** dove arriva la goccia, tutte le gocce rosse nelle caselle intorno diventano blu (e lo stesso vale per le mosse dell'avversario)

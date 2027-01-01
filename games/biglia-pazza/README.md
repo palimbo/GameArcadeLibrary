@@ -1,6 +1,6 @@
 # 🔮 Biglia Pazza
 
-Percorsi con la biglia in stile *Marble Madness*: porta la biglia fino al traguardo a scacchi lungo piste sospese nel vuoto.
+Percorsi con la biglia: porta la biglia fino al traguardo a scacchi lungo piste sospese nel vuoto.
 
 - **Inerzia:** la biglia accelera e frena piano; se esce dal pavimento cade e riparte dall'ultimo punto sicuro, ma il tempo continua a correre
 - **Percorsi:** Pista di Prova, I Ponti, Il Ghiacciaio, La Fossa e Follia, poi si ricomincia con meno tempo

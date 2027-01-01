@@ -1,6 +1,6 @@
 # Il Recinto
 
-Rompicapo di logica: il recinto (in stile Slitherlink).
+Rompicapo di logica: una sola linea chiusa da tracciare seguendo i numeri.
 
 - **Come si gioca:** tocca (o clicca) un lato tra due punti per tracciarlo; con CROCE (o tasto destro) segni i lati che sicuramente non ci sono. Ogni numero dice quanti lati della sua casella fanno parte del recinto. Il recinto è un'unica linea chiusa che non si incrocia né si ramifica. Gli schemi sono generati ogni volta e hanno una sola soluzione.
 - **Difficoltà:** Facile: 4×4 e 5×5, quasi tutti i numeri visibili, tempo largo; Normale: 5×5 e 6×6; Difficile: 6×6 e 7×7, pochi numeri, tempo stretto.

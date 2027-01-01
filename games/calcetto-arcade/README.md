@@ -1,6 +1,6 @@
 # ⚽ Calcetto Arcade
 
-Calcio a cinque in stile *Tehkan World Cup*: campo al coperto visto dall'alto, con le sponde tutto intorno (la palla rimbalza e torna in campo), il pallone che si vede sempre e un radar in basso con tutti i giocatori.
+Calcio a cinque: campo al coperto visto dall'alto, con le sponde tutto intorno (la palla rimbalza e torna in campo), il pallone che si vede sempre e un radar in basso con tutti i giocatori.
 
 - **Il torneo:** a eliminazione diretta contro sei squadre sempre più forti (Gatti Rossi, Lupi Neri, Tori Gialli, Squali Verdi, Aquile Viola e Leoni d'Oro), poi una nuova coppa ancora più dura. Ogni partita dura 1 minuto e 40 secondi: se vinci passi il turno, se pareggi si va al golden goal (chi segna per primo vince), se perdi sei fuori
 - **Chi controlli:** sempre il giocatore degli Azzurri più vicino alla palla, segnato dall'anello giallo; quando passi il controllo va a chi riceve (se non muovi la levetta, corre da solo incontro alla palla). Il portiere gioca da solo

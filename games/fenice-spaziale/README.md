@@ -1,6 +1,6 @@
 # 🦅 Fenice Spaziale
 
-Sparatutto a schermo fisso in stile *Phoenix*. Guidi un caccia in fondo allo schermo contro cinque ondate diverse, che poi ricominciano più veloci.
+Sparatutto a schermo fisso. Guidi un caccia in fondo allo schermo contro cinque ondate diverse, che poi ricominciano più veloci.
 
 - **Lo stormo (ondate 1 e 2):** uccellini alieni in formazione che, a turno, si lanciano in picchiata ondeggiando e sparando. 20 punti in formazione, 80 in picchiata. Il secondo stormo è rosso e più svelto
 - **Le fenici (ondate 3 e 4):** grandi uccelli che planano e ogni tanto scendono in picchiata. Solo un colpo al corpo le abbatte: le ali perdono pezzi ma ricrescono dopo un paio di secondi. Valgono da 100 a 800 punti, di più quanto più sono vicine

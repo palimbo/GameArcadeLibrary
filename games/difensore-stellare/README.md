@@ -1,6 +1,6 @@
 # 🛸 Difensore Stellare
 
-Sparatutto a scorrimento orizzontale in stile *Defender*: la tua astronave sorvola un pianeta che gira in tondo, e il radar in alto mostra tutto quello che succede.
+Sparatutto a scorrimento orizzontale: la tua astronave sorvola un pianeta che gira in tondo, e il radar in alto mostra tutto quello che succede.
 
 - **Umanoidi:** dieci persone camminano sulla superficie. I rapitori verdi scendono, ne afferrano una e la portano in cielo: se arrivano in cima diventano mutanti velocissimi
 - **Salvataggio:** abbatti il rapitore e l'umanoide cade: prendilo al volo (500 punti) e riportalo a terra (altri 500). Se cade da poco in alto si salva da solo (250), da troppo in alto no

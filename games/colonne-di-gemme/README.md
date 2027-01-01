@@ -1,6 +1,6 @@
 # 💎 Colonne di Gemme
 
-Rompicapo in stile *Columns*: nel pozzo di un tempio antico scendono colonne di tre gemme da mettere in fila.
+Rompicapo: nel pozzo di un tempio antico scendono colonne di tre gemme da mettere in fila.
 
 - **Le gemme:** rubino, smeraldo, zaffiro, topazio, ametista e corniola, ognuna con una forma diversa (quadrato, esagono, cerchio, triangolo, rombo, ottagono) per riconoscerle anche senza badare al colore
 - **Come si gioca:** sposta la colonna, fai scorrere l'ordine delle sue tre gemme e falla scendere. Tre o più gemme uguali in fila, in orizzontale, in verticale o in diagonale, spariscono; quelle sopra ricadono e, se formano altre file, è una catena

@@ -1,6 +1,6 @@
 # 🔧 Tubi e Topi
 
-Ispirato a *Frisky Tom* (1981): sei l'idraulico, e l'acqua deve scendere dal serbatoio, lungo un tubo pieno di curve, fino alla vasca dove un ippopotamo aspetta il bagno. Ma il tubo è pieno di topi.
+Azione su per i tubi: sei l'idraulico, e l'acqua deve scendere dal serbatoio, lungo un tubo pieno di curve, fino alla vasca dove un ippopotamo aspetta il bagno. Ma il tubo è pieno di topi.
 
 - **Il tubo:** l'idraulico ci cammina sopra e ci si arrampica; la levetta lo porta avanti o indietro lungo il tubo nella direzione che indichi (alle curve cambia direzione con la levetta). L'acqua avanza fino al primo buco, e solo con il tubo intero arriva alla vasca
 - **La chiave inglese:** con un pezzo di ricambio in mano, CHIAVE davanti a un buco (cerchiato in rosso) lo aggiusta. I pezzi si prendono passando sopra una delle tre casse, uno alla volta. Senza pezzo, la chiave colpisce i topi e le bombe vicini

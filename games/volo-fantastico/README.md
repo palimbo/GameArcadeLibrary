@@ -1,6 +1,6 @@
 # 🚀 Volo Fantastico
 
-Sparatutto in finto 3D in stile *Space Harrier*: con il cannone e lo zaino a razzo voli sopra un pavimento a scacchi che ti corre incontro, muovendoti liberamente in tutto lo schermo.
+Sparatutto in finto 3D: con il cannone e lo zaino a razzo voli sopra un pavimento a scacchi che ti corre incontro, muovendoti liberamente in tutto lo schermo.
 
 - **Quattro mondi:** la Valle dei Funghi, il Deserto di Cristallo, il Mare di Nuvole e il Pianeta Rosso, poi si ricomincia più veloci. Ogni stage dura una quarantina di secondi (la barra in alto), poi arriva il drago
 - **Ostacoli:** funghi, cristalli, nuvole e guglie si schivano o si abbattono con un colpo (50); le colonne sono troppo alte da sorvolare, fermano i colpi e non si distruggono: passa di lato, anche quando arrivano a coppie come un cancello

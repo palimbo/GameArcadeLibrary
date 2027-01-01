@@ -1,6 +1,6 @@
 # 🍔 Mastro Panino
 
-Piattaforme e scale in stile *Burger Time*: un cuoco deve comporre quattro panini giganti facendo cadere gli ingredienti fino ai piatti.
+Piattaforme e scale: un cuoco deve comporre quattro panini giganti facendo cadere gli ingredienti fino ai piatti.
 
 - **Ingredienti:** cammina da un capo all'altro di pane, insalata, hamburger o fondo del panino per farlo cadere di un piano (50 punti). Se cade su un altro ingrediente, anche quello scende: a catena fino ai piatti
 - **Nemici:** wurstel, uova e cetriolini ti inseguono per scale e piani. Schiacciali facendogli cadere addosso un ingrediente (500 punti) o falli salire su un ingrediente prima che cada: vengono portati giù (1.000, 2.000, 4.000…)

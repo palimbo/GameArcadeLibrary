@@ -1,6 +1,6 @@
 # 🤠 Banca del West
 
-Gioco di riflessi in stile *Bank Panic*: sei lo sceriffo al bancone di una banca con dodici porte disposte in cerchio, e ne vedi tre alla volta.
+Gioco di riflessi: sei lo sceriffo al bancone di una banca con dodici porte disposte in cerchio, e ne vedi tre alla volta.
 
 - **Chi entra:** i clienti (una signora, un signore col cilindro, un minatore, un cowboy) posano il loro sacco d'oro e la porta riceve il suo $ (50); i banditi, col fazzoletto rosso, portano la mano alla fondina ed estraggono: devi sparare prima tu (100, 200 o 300, e 500 se sei fulmineo). Le dita che fremono sulla fondina avvisano che sta per estrarre
 - **Attenzione:** mai sparare a un cliente. Dal secondo giorno alcuni clienti hanno un'ombra alle spalle: è un bandito che lo spinge da parte e prende il suo posto. Il ragazzino porta una pila di cappelli: falli saltare uno a uno (100 l'uno), ma non colpire lui

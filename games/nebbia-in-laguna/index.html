@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="../../shared/preferenze.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Nebbia in Laguna</title>
+<style>
+  :root {
+    --bg: #12202a;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd27a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #2a6a7a, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay p.hint { color: #ffe9a8; font-weight: 600; }
+  #overlay button.two { border-color: #ffe296; color: #ffe296; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Nebbia in Laguna: a boat, a lamp and a paper chart, rowing at night by the sound of the bells.
+//  - every island rings its own number of strokes: you count them, tap that island on the chart, and a line appears;
+//    where two lines cross, there you are. One bell lies, and its line never meets the others;
+//  - six nights, one lagoon per game (drawn at random), a lamp whose oil runs out;
+//  - records under "laguna-best-<difficulty>", feats "incrocio", "silenzio", "nessuno".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));                 // an angle brought back to -π..π
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function drop(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
+
+  // sigma: how wrong a bearing can be (degrees); gap: silence between two bells; see: how far the lamp reaches
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "i rintocchi te li conta il gioco, olio abbondante, 2 lumi di scorta", sigma: 2, gap: 1.5, see: 126, oil: 1.55, drift: 0.7, life: 28, spare: 2, count: true },
+    normale:   { label: "NORMALE",   color: "#ffd25a", desc: "i rintocchi li conti tu, 1 lume di scorta", sigma: 3.5, gap: 2, see: 112, oil: 1.1, drift: 1, life: 23, spare: 1, count: false },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "corrente forte, olio contato, nessun lume di scorta", sigma: 5, gap: 2.3, see: 100, oil: 0.9, drift: 1.3, life: 19, spare: 0, count: false },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "laguna-difficulty", SAVE_KEY = "laguna-partita", SEEN_KEY = "laguna-visto";
+  const bestKey = (id) => `laguna-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- The lagoon ----------
+  const WORLD = 1500, LIAR = 6;
+  // n: strokes of the bell (0 = no bell). The place in the list is the id of the island.
+  const PLACES = [
+    { name: "Casone Rosso", n: 0, r: 40, wall: "#b8503e", roof: "#6e3a34", look: "casone" },
+    { name: "San Basso", n: 1, r: 50, wall: "#d8a870", roof: "#9a4e3a", look: "forno" },
+    { name: "I Gelsi", n: 2, r: 52, wall: "#c8b898", roof: "#8a5a44", look: "gelsi" },
+    { name: "Torre Vecchia", n: 3, r: 46, wall: "#9aa0a8", roof: "#5a606c", look: "torre" },
+    { name: "Le Grazie", n: 4, r: 52, wall: "#e0d8c8", roof: "#a0604a", look: "chiesa" },
+    { name: "Ca’ Salata", n: 5, r: 48, wall: "#d0dce0", roof: "#6a7e8a", look: "saline" },
+    { name: "San Nessuno", n: 0, r: 52, wall: "#5e6e6a", roof: "#36423f", look: "nessuno" },
+  ];
+  // ring: bells that ring; to: deliveries in order; start: island where you are moored, or -1 = adrift
+  // liar: strokes of the bell that lies ("eco" = it copies the last one heard, "molo" = it rings only when you are moored)
+  const NIGHTS = [
+    { title: "I quaderni", ring: [1, 2, 3], to: [2, 0], start: 1, drift: 8, shoals: 0, oil: 150,
+      intro: "La postina di Mezza Laguna s’è presa il raffreddore, e il sandolo lo porti tu. C’è nebbia, ma ogni isola ha la sua campana, e ogni campana i suoi rintocchi: sono segnati sulla carta.",
+      says: ["Maestra Ines: «I quaderni! Due rintocchi, hai contato giusto. Attenta al Casone: là la campana non c’è mai stata. Si trova solo con la carta.»", "Toni il pescatore: «Con questa nebbia? Io non esco. Stanotte ho contato le campane dal letto, e ne ho contata una di troppo.»"] },
+    { title: "La corrente", ring: [1, 2, 3, 4], to: [4, 0], start: -1, drift: 15, shoals: 5, oil: 165,
+      intro: "Ti sei addormentata un momento, e la corrente ha portato il sandolo chissà dove. Ascolta due campane, traccia due righe: dove si incrociano, lì sei tu. Attenta alle secche, sulla carta sono tratteggiate.",
+      says: ["Suor Pia: «Le candele, finalmente. Quattro rintocchi li suono io, a mano. La corda è marcia: un giorno o l’altro la campana finisce in acqua.»", "Toni: «Il sale per le acciughe. Senti… tu che giri di notte: chi abita dopo la secca grande? Mio nonno diceva: nessuno.»"] },
+    { title: "Quattro rintocchi", ring: [1, 2, 3, 5], liar: 4, to: [3, 4, 0], start: -1, drift: 17, shoals: 6, oil: 240,
+      intro: "La campana delle Grazie è caduta in acqua, ieri, con la burrasca. Da stanotte tace. Se senti quattro rintocchi, non sono suoi.",
+      says: ["Anselmo, il guardiano: «Le mie medicine. Hai sentito quattro rintocchi anche tu? Io stavo guardando Le Grazie col cannocchiale. Il campanile era vuoto.»", "Suor Pia: «Sei venuta lo stesso, senza campana! Quell’altra che suona… si sente l’acqua, dentro. Non seguirla.»", "Toni: «San Nessuno, si chiamava. C’era sulle carte vecchie, poi qualcuno l’ha cancellata.»"] },
+    { title: "L’altro lume", ring: [1, 2, 3, 5], liar: 2, ghost: true, to: [5, 2, 4], start: -1, drift: 18, shoals: 6, oil: 225,
+      intro: "Stanotte in laguna c’è un altro lume, verde, che rema piano. Non ti vede, ma ti sente: quando suoni il corno, viene lì. E la campana di San Nessuno ha imparato a fare due rintocchi.",
+      says: ["Orsola delle saline: «Un lume verde? È il barcaiolo di San Nessuno. Non fa del male. Ma se ti passa accanto, il tuo si abbassa.»", "Maestra Ines: «Due rintocchi da due parti? La mia campana è ferma qui. Quando le righe non tornano, ce n’è una che mente.»", "Suor Pia: «Da bambina ci portavo il pane, a San Nessuno. Poi la posta ha smesso di andarci, e dopo un po’ hanno smesso tutti.»"] },
+    { title: "La carta bagnata", ring: [1, 2, 3, 5], liar: "eco", ghost: true, wet: [3, 5], fog: 0.86, to: [1, 5, 0], start: -1, drift: 19, shoals: 7, oil: 255,
+      intro: "È piovuto sulla carta, e i rintocchi di Torre Vecchia e di Ca’ Salata non si leggono più: o te li ricordi, o li ritrovi. La nebbia è la più fitta dell’anno, e San Nessuno adesso ripete l’ultima campana che sente.",
+      says: ["Bepi il fornaio: «Il lievito! Ti sentivo remare da mezz’ora. Eri tu, vero?»", "Orsola: «Ripete le altre campane come fanno i bambini, per farsi dare retta. Ma tu l’hai mai sentita suonare con la sua voce?»", "Toni: «È arrivata questa, per te. È una busta vecchia di sessant’anni. Sopra c’è scritto: San Nessuno.»"] },
+    { title: "San Nessuno", ring: [1, 2, 3, 5], liar: "molo", ghost: true, to: [2, 5, LIAR], start: 1, drift: 17, shoals: 7, oil: 245,
+      intro: "Hai una lettera per un’isola che sulla carta non c’è. San Nessuno suona ancora, ma solo quando sei ferma a un molo: allora sai dove sei, e la riga parte da te. Passa da I Gelsi e da Ca’ Salata: dove le righe si incrociano, c’è qualcuno che aspetta.",
+      says: ["Maestra Ines: «Ascolta… la senti? Adesso che sei ferma suona con la sua voce. Segnala sulla carta.»", "Orsola: «Ancora lei. Non voleva farvi perdere, sai. Voleva che qualcuno arrivasse.»", "Un vecchio, sul molo, si volta: «Posta? Per noi?»"] },
+  ];
+  const LOST = ["Sul molo ci sono delle persone. Ti danno tutte le spalle.", "C’è un tavolo apparecchiato sul molo. Un posto è per te.", "Le finestre sono tutte accese, e non si sente niente.", "Qualcuno ha scritto il tuo nome sulla porta. Con la vernice fresca."];
+
+  // ---------- The rules (no drawing here, so the tests can row thousands of nights) ----------
+  const ROW = 82, HORN_OIL = 4, HORN_WAIT = 8, STROKE = 0.62;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
+  const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  // one lagoon per game: the islands stay where they are for all the six nights, and so does the one nobody drew
+  function makeLagoon() {
+    for (;;) {
+      const at = [];
+      for (let i = 0; i < PLACES.length; i++) {
+        let p = null;
+        for (let k = 0; k < 60; k++) { const q = { x: Math.round(rnd(170, WORLD - 170)), y: Math.round(rnd(190, WORLD - 150)) }; if (at.every((o) => far(o, q) > 400)) { p = q; break; } }
+        if (!p) break; at.push(p);
+      }
+      if (at.length < PLACES.length) continue;
+      const shoals = [];
+      for (let k = 0; k < 400 && shoals.length < 7; k++) {
+        const q = { x: Math.round(rnd(110, WORLD - 110)), y: Math.round(rnd(110, WORLD - 110)), rx: Math.round(rnd(46, 84)), ry: Math.round(rnd(26, 44)), seed: Math.floor(rnd(1, 9999)) };
+        if (at.every((o) => far(o, q) > 190) && shoals.every((o) => far(o, q) > 230)) shoals.push(q);
+      }
+      return { at, shoals, ph: [rnd(0, 6), rnd(0, 6), rnd(0, 6), rnd(0, 6)] };
+    }
+  }
+  const islandAt = (lag, i) => ({ id: i, ...PLACES[i], x: lag.at[i].x, y: lag.at[i].y });
+
+  function makeNight(lag, index, diff) {
+    const nt = NIGHTS[index], isl = PLACES.map((p, i) => islandAt(lag, i)), shoals = lag.shoals.slice(0, nt.shoals);
+    const s = {
+      index, nt, diff, isl, shoals, lag, t: 0, oilMax: Math.round(nt.oil * diff.oil), oil: 0, see: diff.see * (nt.fog || 1),
+      boat: { x: 0, y: 0, vx: 0, vy: 0, a: -0.4, lamp: 1, stun: 0, dx: 0, dy: 0 }, moor: -1, pinT: 99, pin: null, leg: 0, gained: 0,
+      bell: null, wait: 1.6, bag: [], ans: 0, lastN: 1, heard: null, lines: [], horn: 0, horns: 0, lost: 0, asked: [], ghost: null, events: [], done: null,
+    };
+    s.oil = s.oilMax;
+    if (nt.start >= 0) moorAt(s, isl[nt.start]);
+    else { const p = openWater(s, 260); s.boat.x = p.x; s.boat.y = p.y; }
+    if (nt.liar === "molo") startBell(s, LIAR);
+    if (nt.ghost) { const p = openWater(s, 200, 480); s.ghost = { x: p.x, y: p.y, tx: p.x, ty: p.y, t: 0, a: 0 }; }
+    return s;
+  }
+  // a spot of free water: at least "gap" from every island, and "off" from the boat
+  function openWater(s, gap, off = 0) {
+    let best = null, bv = -1;
+    for (let k = 0; k < 80; k++) {
+      const q = { x: rnd(200, WORLD - 200), y: rnd(200, WORLD - 200) };
+      const d = Math.min(...s.isl.map((o) => far(o, q) - gap), ...s.shoals.map((o) => far(o, q) - 130), off ? far(s.boat, q) - off : 1e9);
+      if (d > 0) return q; if (d > bv || !best) { bv = d; best = q; }
+    }
+    return best;
+  }
+  function moorAt(s, o) { s.boat.x = o.x; s.boat.y = o.y + o.r + 15; s.boat.vx = s.boat.vy = 0; s.moor = o.id; o.left = true; s.pin = { x: s.boat.x, y: s.boat.y }; s.pinT = 0; }
+  const current = (s, x, y) => { const k = s.nt.drift * s.diff.drift, p = s.lag.ph; return { x: k * (Math.sin(y / 230 + p[0] + s.index) + 0.6 * Math.sin(x / 310 + p[1])), y: k * (Math.sin(x / 250 + p[2] - s.index) + 0.6 * Math.sin(y / 290 + p[3])) }; };
+  const targetOf = (s) => s.nt.to[s.leg];
+  const bearing = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+
+  // the bells ring one at a time, so that the strokes can be counted
+  function startBell(s, id) {
+    const liar = id === LIAR, o = s.isl[id], n = liar ? (s.nt.liar === "eco" ? s.lastN : s.nt.liar === "molo" ? 7 : s.nt.liar) : o.n;
+    if (!liar) s.lastN = n;
+    s.heard = null;
+    s.bell = { id, n, k: 0, t: 0, liar, b: bearing(s.boat, o) + (gauss() * s.diff.sigma * Math.PI) / 180, d: far(s.boat, o) };
+    if (s.moor >= 0) s.bell.moor = s.moor;
+  }
+  function nextBell(s) {
+    if (!s.bag.length) { s.bag = s.nt.ring.slice(); if (s.nt.liar && s.nt.liar !== "molo") s.bag.push(LIAR); for (let i = s.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s.bag[i], s.bag[j]] = [s.bag[j], s.bag[i]]; } }
+    let id = s.bag.pop(); s.ans = Math.max(0, s.ans - 1);
+    if (id === s.moor && s.bag.length) { const q = s.bag.pop(); s.bag.push(id); id = q; }
+    startBell(s, id);
+  }
+  // the horn: the nearest bells answer at once, one after the other, and the one that lies answers first
+  function horn(s) {
+    if (s.done || s.horn > 0 || s.ans > 0 || s.bell || s.oil < HORN_OIL + 2) return false;
+    s.horn = HORN_WAIT; s.oil -= HORN_OIL; s.horns++; s.events.push({ type: "corno" });
+    const near = s.nt.ring.filter((i) => i !== s.moor).sort((a, b) => far(s.boat, s.isl[b]) - far(s.boat, s.isl[a])).slice(-2);
+    if (s.nt.liar && s.nt.liar !== "molo") near.push(LIAR);
+    s.bag = near; s.ans = near.length; s.wait = 0.9;
+    if (s.ghost) { s.ghost.tx = s.boat.x; s.ghost.ty = s.boat.y; s.ghost.t = 22; s.ghost.called = true; }
+    return true;
+  }
+  // the player says which island was ringing: a line on the chart, from that island back to the boat.
+  // The lines travel with the boat until they fade, so a good crossing stays good for a while.
+  function assign(s, id) {
+    const h = s.heard; if (id === LIAR) return null;
+    if (!h) { if (s.bell && s.bell.n < 7) s.say = id; return null; }                // tapped while it is still ringing: the line comes at the end
+    const o = s.isl[id], old = s.lines.findIndex((l) => l.key === h.key || (l.id === id && !l.out));
+    if (old >= 0) s.lines.splice(old, 1);
+    const l = { id, key: h.key, x: o.x + (s.boat.dx - h.dx), y: o.y + (s.boat.dy - h.dy), b: h.b, t: s.t - h.at, n: h.n, true: !h.liar && h.id === id };
+    s.lines.push(l); while (s.lines.filter((q) => !q.out).length > 3) s.lines.splice(s.lines.findIndex((q) => !q.out), 1);
+    h.as = id; s.wait = Math.min(s.wait, 1); s.events.push({ type: "riga", l });
+    return l;
+  }
+  // where the lines (at least two, not parallel) come closest: the place, and how badly they miss it
+  function crossing(lines) {
+    if (lines.length < 2) return null;
+    let a = 0, b = 0, c = 0, p = 0, q = 0;
+    for (const l of lines) { const nx = -Math.sin(l.b), ny = Math.cos(l.b), d = nx * l.x + ny * l.y; a += nx * nx; b += nx * ny; c += ny * ny; p += nx * d; q += ny * d; }
+    const det = a * c - b * b; if (det < 0.06 * lines.length) return null;
+    const x = (c * p - b * q) / det, y = (a * q - b * p) / det;
+    let off = 0; for (const l of lines) off = Math.max(off, Math.abs(-Math.sin(l.b) * (x - l.x) + Math.cos(l.b) * (y - l.y)));
+    return { x, y, off };
+  }
+
+  function stepNight(s, dt, inp) {
+    if (s.done) return;
+    const b = s.boat; s.t += dt; s.oil -= dt; s.pinT += dt; s.horn = Math.max(0, s.horn - dt);
+    if (s.oil <= 0) { s.oil = 0; s.done = "buio"; s.events.push({ type: "buio" }); return; }
+    // the boat
+    b.stun = Math.max(0, b.stun - dt);
+    const want = b.stun > 0 ? 0 : Math.min(1, Math.hypot(inp.x, inp.y)), c = current(s, b.x, b.y);
+    if (want > 0.05) { const h = Math.hypot(inp.x, inp.y); b.vx += ((inp.x / h) * want * ROW - b.vx) * Math.min(1, dt * 2.4); b.vy += ((inp.y / h) * want * ROW - b.vy) * Math.min(1, dt * 2.4); b.a += turn(Math.atan2(inp.y, inp.x) - b.a) * Math.min(1, dt * 4); if (s.moor >= 0) s.moor = -1; }
+    else { b.vx *= Math.exp(-dt * 1.5); b.vy *= Math.exp(-dt * 1.5); }
+    b.row = want;
+    const ox = b.x, oy = b.y;
+    if (s.moor < 0) { b.x += (b.vx + c.x) * dt; b.y += (b.vy + c.y) * dt; }
+    s.edge = Math.max(0, (s.edge || 0) - dt);
+    if (b.x < 30 || b.x > WORLD - 30 || b.y < 30 || b.y > WORLD - 30) { b.x = clamp(b.x, 30, WORLD - 30); b.y = clamp(b.y, 30, WORLD - 30); if (!s.edge) { s.edge = 6; s.events.push({ type: "largo" }); } }
+    for (const q of s.shoals) {
+      const ex = (b.x - q.x) / (q.rx + 8), ey = (b.y - q.y) / (q.ry + 8), e = Math.hypot(ex, ey);
+      if (e < 1) { const k = 1.01 / (e || 0.01); b.x = q.x + ex * k * (q.rx + 8); b.y = q.y + ey * k * (q.ry + 8); if (b.stun <= 0 && Math.hypot(b.vx, b.vy) > 24) { b.stun = 0.9; s.oil -= 4; b.vx *= -0.3; b.vy *= -0.3; s.events.push({ type: "secca", x: b.x, y: b.y }); } }
+    }
+    b.dx += b.x - ox; b.dy += b.y - oy;
+    for (const l of s.lines.slice()) { l.t += dt; if (!l.out) { l.x += b.x - ox; l.y += b.y - oy; if (l.t > s.diff.life) s.lines.splice(s.lines.indexOf(l), 1); } }
+    // the piers
+    for (const o of s.isl) {
+      const d = far(b, o); if (o.id === s.moor) continue;
+      if (o.left && d > o.r + 50) o.left = false;
+      if (d > o.r + 15) continue;
+      if (o.id === LIAR) {
+        if (targetOf(s) === LIAR) { moorAt(s, o); s.leg++; s.done = "posta"; s.events.push({ type: "posta", id: LIAR, last: true }); return; }
+        s.lost++; s.oil -= 15; s.events.push({ type: "nessuno" }); const p = openWater(s, 230, 420); b.x = p.x; b.y = p.y; b.vx = b.vy = 0; s.lines = s.lines.filter((l) => l.out); s.heard = null; s.bell = null; s.wait = 2; s.pin = null; return;
+      }
+      const a = bearing(o, b); b.x = o.x + Math.cos(a) * (o.r + 16); b.y = o.y + Math.sin(a) * (o.r + 16);
+      if (o.left) { const v = b.vx * Math.cos(a) + b.vy * Math.sin(a); if (v < 0) { b.vx -= v * Math.cos(a); b.vy -= v * Math.sin(a); } continue; }   // just left: slide along the quay
+      o.left = true; s.pin = { x: o.x, y: o.y }; s.pinT = 0;
+      if (o.id === targetOf(s)) { moorAt(s, o); s.leg++; const last = s.leg >= s.nt.to.length; if (last) s.done = "posta"; s.events.push({ type: "posta", id: o.id, last }); if (s.nt.liar === "molo" && !last) startBell(s, LIAR); return; }
+      moorAt(s, o); s.events.push({ type: "molo", id: o.id }); if (s.nt.liar === "molo") startBell(s, LIAR);
+    }
+    // the bells
+    if (s.bell) {
+      const q = s.bell; q.t += dt;
+      const k = Math.min(q.n, Math.floor(q.t / (q.liar && q.n === 7 ? 0.34 : STROKE)) + 1);
+      if (k > q.k) { q.k = k; s.events.push({ type: "rintocco", bell: q }); }
+      if (q.k >= q.n && q.t > q.n * (q.n === 7 ? 0.34 : STROKE) + 0.15) {
+        s.heard = { key: s.t, id: q.id, n: q.n, b: q.b, liar: q.liar, at: s.t, dx: b.dx, dy: b.dy, as: -1 };
+        if (q.moor !== undefined && q.liar && q.n === 7) {      // you know where you are: the line starts from you
+          { const o = s.isl[q.moor]; s.lines = s.lines.filter((l) => !(l.out && l.id === o.id)); s.lines.push({ out: true, id: o.id, key: s.t, x: o.x, y: o.y, b: q.b, t: 0, n: 0 }); s.events.push({ type: "riga", l: s.lines[s.lines.length - 1] }); }
+          s.heard = null;
+        }
+        s.bell = null; s.wait = s.heard ? s.diff.gap + 2.6 : 1;                       // time to find it on the chart; once the line is drawn the next one comes sooner
+        if (s.heard && s.say !== undefined) { assign(s, s.say); s.say = undefined; }
+      }
+    } else { s.wait -= dt; if (s.wait <= 0) nextBell(s); }
+    // the other lamp: it goes where it last heard you
+    const g = s.ghost;
+    if (g) {
+      g.t -= dt; const d = Math.hypot(g.tx - g.x, g.ty - g.y);
+      if (d > 8) { const v = (g.called ? 52 : 26) * (s.diff.drift > 1 ? 1.15 : 1); g.a = Math.atan2(g.ty - g.y, g.tx - g.x); g.x += Math.cos(g.a) * v * dt; g.y += Math.sin(g.a) * v * dt; }
+      if (d <= 8 || g.t <= 0) { g.called = false; g.t = rnd(9, 15); g.tx = clamp(b.x + rnd(-300, 300), 60, WORLD - 60); g.ty = clamp(b.y + rnd(-300, 300), 60, WORLD - 60); }
+      if (far(g, b) < 36) { s.oil -= 14; s.events.push({ type: "lume" }); const p = openWater(s, 150, 520); g.x = p.x; g.y = p.y; g.tx = p.x; g.ty = p.y; g.t = 8; g.called = false; }
+    }
+  }
+
+  // ---------- A rower for the tests: listens, draws lines, makes mistakes ----------
+  function makeRower(st) { return { st, key: 0, est: null, wait: 0, head: null, headT: 0, n: {} }; }
+  function rowerInput(r, s, dt) {
+    const st = r.st, b = s.boat, tg = targetOf(s), T = s.isl[tg];
+    if (!r.est && s.pin && s.pinT < 1) r.est = { x: b.x, y: b.y, e: 20 };
+    if (s.pin && s.pinT < 0.2) r.est = { x: s.pin.x, y: s.pin.y, e: 20 };
+    if (s.lost !== r.lost) { r.lost = s.lost; if (s.lost) { r.est = null; r.head = null; } }
+    if (s.leg !== r.leg) { r.leg = s.leg; r.head = null; r.wait = st.react * 2; }
+    if (r.est) { r.est.x += b.vx * dt; r.est.y += b.vy * dt; r.est.e += dt * 16 * s.diff.drift; }
+    const h = s.heard;
+    if (h && h.key !== r.key && s.t - h.at > st.react) {
+      r.key = h.key;
+      let n = h.n; if (!s.diff.count && Math.random() < st.miss) n += Math.random() < 0.5 ? 1 : -1;
+      const wb = h.b + (gauss() * st.noise * Math.PI) / 180, id = s.nt.ring.includes(n) ? n : -1;
+      let ok = id > 0 && Math.random() < st.use;
+      if (ok && r.est && r.est.e < 260 && Math.abs(turn(bearing(r.est, s.isl[id]) - wb)) > 0.7 && Math.random() < st.doubt) ok = false;   // it does not add up: a liar
+      if (ok && !(s.nt.wet && s.nt.wet.includes(id) && Math.random() > st.doubt)) { h.b = wb; assign(s, id); }
+      if (ok && id === tg) { r.head = wb; r.headT = 9; }
+      const live = s.lines.filter((l) => !l.out), x = crossing(live);
+      if (x && x.x > -100 && x.x < WORLD + 100 && x.y > -100 && x.y < WORLD + 100) { if (x.off < 90 || live.length < 3) r.est = { x: x.x, y: x.y, e: 40 + x.off }; else if (Math.random() < st.doubt) s.lines = s.lines.filter((l) => l.out); }
+    }
+    r.headT -= dt; if ((r.wait -= dt) > 0) return { x: 0, y: 0 };
+    let goal = null;
+    if (far(b, T) < s.see + T.r * 0.6) goal = bearing(b, T);
+    else {
+      let t = T;
+      if (tg === LIAR) { const outs = s.lines.filter((l) => l.out), x = crossing(outs); t = x ? { x: x.x, y: x.y } : null; if (!x) r.noLiar = true; }
+      if (r.est && t && r.est.e < 320) { const d = far(r.est, t); goal = d > 26 ? bearing(r.est, t) : (r.spin = (r.spin || 0) + dt * 1.2); }
+      else if (r.headT > 0 && r.head !== null) goal = r.head;
+    }
+    if (st.horn && !s.horn && !s.ans && !s.bell && !(h && h.key !== r.key) && (!r.est || r.est.e > st.horn) && (!s.ghost || far(s.ghost, b) > 260)) horn(s);
+    if (goal === null) return { x: 0, y: 0 };
+    let gx = Math.cos(goal), gy = Math.sin(goal);
+    for (const q of s.shoals) { const d = far(b, q); if (d < s.see + 20) { const k = ((s.see + 20 - d) / (s.see - 20)) * 1.5, a = bearing(q, b), sd = turn(a - goal) > 0 ? 1 : -1; if (Math.cos(a - goal) < 0.3) { gx += Math.cos(goal + sd * 1.5) * k; gy += Math.sin(goal + sd * 1.5) * k; } } }
+    const g = s.ghost; if (g && far(g, b) < s.see + 60) { const a = bearing(g, b); gx += Math.cos(a) * 1.3; gy += Math.sin(a) * 1.3; }
+    return { x: gx, y: gy };
+  }
+  const scoreNight = (s) => s.nt.to.length * 200 + Math.round((s.oil / s.oilMax) * 500) + (s.lost ? 0 : 100);
+
+  // ---------- Canvas: the water on one side, the chart on your knees on the other ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, V = null, C = null, B = null;
+  const calm = () => !!window.SalaCalma;
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function resize() {
+    const up = window.innerHeight > window.innerWidth * 1.05, oldW = W, oldR = pxRatio;
+    W = up ? 360 : 640; H = up ? 640 : 360;
+    const s = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, s * (window.devicePixelRatio || 1));
+    canvas.style.width = W * s + "px"; canvas.style.height = H * s + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    // V: the water, C: the chart (a square), B: the horn
+    V = up ? { x: 0, y: 0, w: 360, h: 326, cx: 180, cy: 164 } : { x: 0, y: 0, w: 372, h: 360, cx: 186, cy: 180 };
+    C = up ? { x: 6, y: 376, s: 258, up } : { x: 380, y: 50, s: 252, up };
+    B = up ? { x: 312, y: 590, r: 36 } : { x: 604, y: 331, r: 25 };
+    if (oldW !== W || oldR !== pxRatio) { sheet = null; sprites = {}; }
+  }
+  let sheet = null, sprites = {};
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound (starts on the first click, as browsers require) ----------
+  let audioCtx = null, noiseBuf = null;
+  function wake() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function out(pan) { if (!pan || !audioCtx.createStereoPanner) return audioCtx.destination; const p = audioCtx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); p.connect(audioCtx.destination); return p; }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, to = 0, pan = 0, rise = 0.005) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(out(pan)); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, freq, q = 0.8, delay = 0, rise = 0.01, pan = 0) {
+    if (!audioCtx) return;
+    if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = audioCtx.currentTime + delay, s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    s.buffer = noiseBuf; s.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(out(pan)); s.start(t, Math.random()); s.stop(t + dur + 0.02);
+  }
+  // a bell: partials that are not quite in tune. The one that lies has the water inside: it wobbles and gurgles at the end
+  const PITCH = [0, 392, 330, 262, 220, 294];
+  function bellSound(q) {
+    if (!audioCtx) return;
+    const pan = Math.cos(q.b) * 0.95, near = clamp(1.15 - q.d / 1300, 0.25, 1), base = PITCH[q.n] || 247, v = 0.05 * near * (q.liar ? 0.9 : 1);
+    const t = audioCtx.currentTime, mix = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = (q.liar ? 900 : 2600) * (0.4 + near * 0.8); mix.connect(f).connect(out(pan));
+    [[0.5, 0.5, 2.6], [1, 1, 2.2], [1.19, 0.5, 1.6], [1.5, 0.3, 1.2], [2, 0.5, 1], [2.74, 0.28, 0.5]].forEach(([k, a, d]) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(base * k, t);
+      if (q.liar) { const l = audioCtx.createOscillator(), lg = audioCtx.createGain(); l.frequency.value = 5.2; lg.gain.value = base * k * 0.022; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + d); }
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * a, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(mix); o.start(t); o.stop(t + d + 0.02);
+    });
+    if (q.liar) for (let i = 0; i < 3; i++) tone(160 + Math.random() * 120, 0.09, "sine", 0.02 * near, 0.4 + i * 0.11 + Math.random() * 0.05, 420, pan);
+  }
+  const sfx = {
+    corno: () => { tone(146, 1.1, "sawtooth", 0.035, 0, 139, 0, 0.12); tone(147.5, 1.1, "triangle", 0.05, 0, 140, 0, 0.12); },
+    riga: () => { hiss(0.22, 0.02, 3400, 2); hiss(0.12, 0.016, 4200, 2, 0.16); },
+    remo: () => { hiss(0.42, 0.016, 520, 0.9, 0, 0.1); tone(210, 0.09, "triangle", 0.008, 0, 170); },
+    acqua: () => hiss(1.3, 0.006 + Math.random() * 0.006, 380 + Math.random() * 200, 0.7, 0, 0.5, Math.random() * 1.6 - 0.8),
+    secca: () => { hiss(0.5, 0.06, 240, 0.7); tone(90, 0.3, "triangle", 0.06, 0, 60); },
+    lume: () => { [233, 220, 207].forEach((f, i) => tone(f, 1.3, "sine", 0.03, i * 0.12, f * 0.94, 0, 0.3)); hiss(1, 0.03, 500, 0.6, 0, 0.3); },
+    nessuno: () => { [131, 185, 196, 277].forEach((f, i) => tone(f, 3.2, "sine", 0.03, i * 0.28, f * 0.985, (i - 1.5) * 0.5, 0.9)); hiss(3, 0.02, 800, 0.4, 0.2, 1.2); },
+    posta: () => [392, 494, 587, 784].forEach((f, i) => tone(f, 0.5, "triangle", 0.045, i * 0.13)),
+    buio: () => [330, 311, 277, 220].forEach((f, i) => tone(f, 0.8, "triangle", 0.04, i * 0.3, f * 0.97)),
+    alba: () => [262, 330, 392, 523, 659, 784].forEach((f, i) => { tone(f, 1.8, "triangle", 0.035, i * 0.3, 0, 0, 0.05); tone(f / 2, 2.2, "sine", 0.03, i * 0.3, 0, 0, 0.1); }),
+    no: () => tone(160, 0.12, "triangle", 0.03, 0, 130),
+  };
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0;
+  let lag = null, night = 0, score = 0, spare = 0, s = null, arcs = [], msg = null, talk = null, scene = null, dawn = 0, darkT = 0, oarT = 0, washT = 2, learn = load(SEEN_KEY) ? 0 : 1, shake = 0, feats = {};
+  let swing = {}, legs = 0;
+
+  function startGame() { wake(); drop(SAVE_KEY); lag = makeLagoon(); night = 0; score = 0; legs = 0; spare = diff.spare; showNight(); }
+  function saved() { try { const q = JSON.parse(load(SAVE_KEY)); return q && DIFFICULTIES[q.diff] && q.lag && q.lag.at.length === PLACES.length && q.night > 0 && q.night < NIGHTS.length ? q : null; } catch { return null; } }
+  function resumeGame() { const q = saved(); if (!q) { showTitle(); return; } wake(); setDifficulty(q.diff, true); lag = q.lag; night = q.night; score = q.score; legs = q.legs || 0; spare = q.spare; showNight(); }
+  function startNight() {
+    wake(); s = makeNight(lag, night, diff); arcs = []; msg = null; talk = null; scene = null; dawn = 0; darkT = 0; sheet = null; sprites = {}; held = null; for (const k in keys) keys[k] = false;
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls();
+  }
+  const say = (text, life = 4) => { msg = { text, t: 0, life }; };
+
+  function happen(e) {
+    if (e.type === "rintocco") { bellSound(e.bell); arcs.push({ b: e.bell.b, t: 0, liar: e.bell.liar, d: e.bell.d }); swing[e.bell.id] = 1; }
+    else if (e.type === "corno") { sfx.corno(); arcs.push({ horn: true, t: 0 }); }
+    else if (e.type === "riga") {
+      sfx.riga(); const live = s.lines.filter((l) => !l.out);
+      if (live.length === 3 && !feats.incrocio) { const bad = live.some((l) => Math.abs(-Math.sin(l.b) * (s.boat.x - l.x) + Math.cos(l.b) * (s.boat.y - l.y)) > 45); if (!bad) { feats.incrocio = 1; feat("incrocio"); say("Tre righe, un punto solo: sei proprio lì.", 4); } }
+    }
+    else if (e.type === "secca") { sfx.secca(); shake = 1; say("In secca! Il sandolo si è arenato.", 2.2); }
+    else if (e.type === "largo") say("Qui finisce la laguna, e anche la carta. Oltre c’è il mare: torna indietro.", 3.4);
+    else if (e.type === "molo") { sfx.posta(); say(`Sei a ${PLACES[e.id].name}. Adesso sai dove sei.`, 3.4); }
+    else if (e.type === "lume") { sfx.lume(); darkT = 2.4; say("Il lume verde ti è passato accanto. Il tuo si abbassa.", 3.6); }
+    else if (e.type === "nessuno") { sfx.nessuno(); scene = { t: 0, text: LOST[Math.floor(Math.random() * LOST.length)] }; state = "nessuno"; }
+    else if (e.type === "buio") { sfx.buio(); state = "spento"; scene = { t: 0 }; }
+    else if (e.type === "posta") {
+      sfx.posta(); legs++; const line = s.nt.says[s.leg - 1];
+      if (e.last && e.id === LIAR) { state = "alba"; scene = { t: 0, text: line }; setTimeout(() => sfx.alba(), 700); store(SEEN_KEY, "1"); }
+      else { talk = { text: line, last: e.last, t: 0 }; state = "molo"; }
+    }
+    syncControls();
+  }
+  function closeTalk() {
+    if (!talk || talk.t < 0.5) return;
+    const last = talk.last; talk = null;
+    if (last) { endNight(); return; }
+    state = "play"; held = null; syncControls();
+  }
+  function endNight() {
+    const gain = scoreNight(s), quiet = s.horns === 0 && night > 0; score += gain;
+    if (quiet) feat("silenzio");
+    store(SEEN_KEY, "1"); learn = 0;
+    const row = `${s.nt.to.length} consegne ${s.nt.to.length * 200} · olio avanzato ${Math.round((s.oil / s.oilMax) * 500)}${s.lost ? "" : " · mai a San Nessuno 100"}`;
+    night++; store(SAVE_KEY, JSON.stringify({ diff: difficulty, lag, night, score, spare, legs }));
+    state = "card"; menu = () => showOverlay(`<h2>NOTTE ${night} FINITA</h2><p>Posta consegnata, e il lume è ancora acceso.</p><p>+<b>${nf(gain)}</b> punti, in tutto ${nf(score)}</p><p class="muted">${row}</p><button class="start" data-next>AVANTI</button>`);
+    menu(); syncControls();
+  }
+  function lampOut() {
+    state = "card";
+    if (spare > 0) { spare--; menu = () => showOverlay(`<h2 class="lose">IL LUME SI È SPENTO</h2><p>Resti ferma ad ascoltare, finché non fa chiaro. A bordo c’era un lume di scorta: la notte si rifà.</p><p class="muted">${spare ? `Lumi di scorta rimasti: ${spare}` : "Era l’ultimo lume di scorta"}</p><button class="start" data-next>SI RIPARTE</button>`); menu(); syncControls(); return; }
+    score += s.leg * 100; gameOver(false, false);
+  }
+  function gameOver(quit, won) {
+    if (state === "over") return;
+    if (quit && s) score += s.leg * 100;
+    state = "over"; drop(SAVE_KEY);
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    menu = () => showOverlay(
+      `<h2${won ? "" : ' class="lose"'}>${won ? "LA NEBBIA SI ALZA" : quit ? "PARTITA FINITA" : "LA NEBBIA TI HA TENUTO"}</h2>
+       <p>${won ? "La campana di San Nessuno non suona più: non ne ha bisogno. Da domani l’isola è di nuovo sulla carta, e la posta ci passa il martedì." : `${legs === 1 ? "Una lettera consegnata" : legs ? `${legs} consegne` : "Nessuna consegna"}, fino alla notte ${Math.min(NIGHTS.length, night + 1)} di ${NIGHTS.length}.`}</p>
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label}</p>
+       ${record && score ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <div class="diff"><button class="start" data-start>DI NUOVO</button><button data-title>MENU</button></div>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Update ----------
+  function steer() {
+    let x = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), y = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
+    if (!x && !y && held) { const dx = held.x - V.cx, dy = held.y - V.cy, d = Math.hypot(dx, dy); if (d > 12) { const q = Math.min(1, d / 40) / d; x = dx * q; y = dy * q; } }
+    if (s.nt.liar === "molo" && s.moor >= 0 && s.bell && s.bell.liar) { x = 0; y = 0; }      // at the pier, still, until San Nessuno has finished
+    return { x, y };
+  }
+  let acc = 0, auto = null, flowX = 0, flowY = 0;
+  function update(dt) {
+    clock += dt; shake = Math.max(0, shake - dt * 2.5); darkT = Math.max(0, darkT - dt);
+    for (const a of arcs.slice()) { a.t += dt; if (a.t > 1.5) arcs.splice(arcs.indexOf(a), 1); }
+    for (const k in swing) swing[k] = Math.max(0, swing[k] - dt * 0.5);
+    if (msg && (msg.t += dt) > msg.life) msg = null;
+    if (state !== "menu" && (washT -= dt) <= 0) { washT = 1.6 + Math.random() * 2.4; sfx.acqua(); }
+    if (talk) talk.t += dt;
+    if (scene) {
+      scene.t += dt;
+      if (state === "nessuno" && scene.t > 4.4) { scene = null; state = "play"; say("La nebbia si riapre. Dove sei, adesso?", 3.5); syncControls(); }
+      else if (state === "spento" && scene.t > 2.2) { scene = null; lampOut(); }
+      else if (state === "alba") { dawn = clamp((scene.t - 0.8) / 4, 0, 1); if (scene.t > 8.5) endGame(); }
+    }
+    if (state !== "play" || !s) return;
+    const c = current(s, s.boat.x, s.boat.y); flowX += c.x * dt; flowY += c.y * dt;
+    acc += dt;
+    while (acc >= 1 / 60) {
+      acc -= 1 / 60;
+      stepNight(s, 1 / 60, auto ? rowerInput(auto, s, 1 / 60) : steer());
+      for (const e of s.events.splice(0)) happen(e);
+      if (state !== "play") break;
+    }
+    if (state === "play" && s.boat.row > 0.1 && (oarT -= dt) <= 0) { oarT = 1.05; sfx.remo(); }
+  }
+  function endGame() { scene = null; score += scoreNight(s) + 1000 + spare * 300; if (s.horns === 0) feat("silenzio"); feat("nessuno"); gameOver(false, true); }
+
+  // ---------- Input: keyboard, mouse and touch ----------
+  const keys = {}; let held = null, heldId = -1;
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  const onChart = (p) => p.x > C.x - 6 && p.x < C.x + C.s + 6 && p.y > C.y - 6 && p.y < C.y + C.s + 6;
+  const mapX = (x) => C.x + (x / WORLD) * C.s, mapY = (y) => C.y + (y / WORLD) * C.s;
+  function blow() { if (state !== "play") return; if (s.bell) { say("Aspetta che la campana finisca.", 1.8); sfx.no(); } else if (!horn(s)) sfx.no(); else { for (const e of s.events.splice(0)) happen(e); } }
+  function mark(id) {
+    if (state !== "play") return;
+    if (!s.heard && !(s.bell && s.bell.n < 7)) { say("Prima ascolta una campana, poi tocca l’isola che suona così.", 3); return; }
+    if (!PLACES[id].n) { say(`${PLACES[id].name} non ha campana.`, 2.4); sfx.no(); return; }
+    assign(s, id); for (const e of s.events.splice(0)) happen(e);
+  }
+  const wrap = document.getElementById("wrap");
+  wrap.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); const p = toCanvas(e);
+    if (state === "molo") { closeTalk(); return; }
+    if (state === "alba" && scene && scene.t > 5) { endGame(); return; }
+    if (state !== "play") return;
+    if (Math.hypot(p.x - B.x, p.y - B.y) < B.r + 8) { blow(); return; }
+    if (onChart(p)) { let best = -1, bd = 34; s.isl.forEach((o) => { if (o.id === LIAR) return; const d = Math.hypot(mapX(o.x) - p.x, mapY(o.y) + 3 - p.y); if (d < bd) { bd = d; best = o.id; } }); if (best >= 0) mark(best); return; }
+    if (p.x < V.x + V.w + 6 && p.y < V.y + V.h + 6) { held = p; heldId = e.pointerId; }
+  });
+  window.addEventListener("pointermove", (e) => { if (held && e.pointerId === heldId) held = toCanvas(e); });
+  const lift = (e) => { if (e.pointerId === heldId) { held = null; heldId = -1; } };
+  window.addEventListener("pointerup", lift); window.addEventListener("pointercancel", lift);
+  window.addEventListener("contextmenu", (e) => e.preventDefault());
+  window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; held = null; });
+  const keyName = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
+  window.addEventListener("keydown", (e) => {
+    const k = keyName(e);
+    if (state === "molo" && (k === "Enter" || k === " ") && !e.repeat) { closeTalk(); e.preventDefault(); return; }
+    if (!["play", "paused", "molo", "nessuno", "spento", "alba"].includes(state) && e.key === "Enter" && !e.repeat) { const b = overlay.querySelector("button.start"); if (b && !(document.activeElement && document.activeElement.tagName === "BUTTON")) { b.click(); e.preventDefault(); } return; }
+    if ((k === "p" || k === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state === "play" && !e.repeat) {
+      if (k === " ") blow();
+      if (/^[1-5]$/.test(k)) mark(PLACES.findIndex((p) => p.n === +k));
+    }
+    keys[k] = true; if (state === "play" && (k.startsWith("Arrow") || k === " ")) e.preventDefault();
+  });
+  window.addEventListener("keyup", (e) => { keys[keyName(e)] = false; });
+  // the first real touch switches to touch play (pause button, touch hints)
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); } }, true);
+
+  // ---------- Drawing: small helpers ----------
+  const INK = "#2c2a3a";
+  const rand = (seed) => { let a = seed * 9301 + 49297; return () => { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; }; };
+  function layer(w, h, k, draw) { const c = document.createElement("canvas"); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const q = c.getContext("2d"); q.scale(k, k); draw(q); c.w = w; c.h = h; return c; }
+  const ell = (q, x, y, rx, ry, fill) => { q.fillStyle = fill; q.beginPath(); q.ellipse(x, y, rx, ry, 0, 0, TAU); q.fill(); };
+  const poly = (q, pts, fill) => { q.fillStyle = fill; q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.fill(); };
+  const box = (q, x, y, w, h, fill, r = 0) => { q.fillStyle = fill; q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+  function glow(q, x, y, r, rgb, a) { const g = q.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(0.4, `rgba(${rgb},${a * 0.38})`); g.addColorStop(1, `rgba(${rgb},0)`); q.fillStyle = g; q.fillRect(x - r, y - r, r * 2, r * 2); }
+  function wrapText(q, text, width) { const rows = [""]; for (const w of text.split(" ")) { const t = rows[rows.length - 1]; if (t && q.measureText(`${t} ${w}`).width > width) rows.push(w); else rows[rows.length - 1] = t ? `${t} ${w}` : w; } return rows; }
+
+  // ---------- The islands ----------
+  function house(q, x, y, w, h, wall, roof, lit, cold) {
+    box(q, x - w / 2, y - h, w, h, wall); q.fillStyle = "rgba(20,24,44,0.22)"; q.fillRect(x + w * 0.18, y - h, w * 0.32, h);
+    poly(q, [[x - w / 2 - 3, y - h + 1], [x - w / 2 + 4, y - h - w * 0.34], [x + w / 2 - 4, y - h - w * 0.34], [x + w / 2 + 3, y - h + 1]], roof);
+    q.strokeStyle = "rgba(0,0,0,0.18)"; q.lineWidth = 1; for (let i = 1; i < 5; i++) { const t = x - w / 2 + (w * i) / 5; q.beginPath(); q.moveTo(t, y - h); q.lineTo(t + (x - t) * 0.15, y - h - w * 0.32); q.stroke(); }
+    box(q, x - 3.5, y - 11, 7, 11, "#4a3428", 1);
+    const wl = cold ? "#cfe8b0" : "#ffdc8a", n = w > 26 ? [-0.3, 0.3] : [-0.28];
+    for (const k of n) for (let r = 0; r < (h > 30 ? 2 : 1); r++) { box(q, x + k * w - 3, y - h + 6 + r * 13, 6, 7.5, lit ? wl : "#3a4258", 1); q.fillStyle = "rgba(60,40,30,0.5)"; q.fillRect(x + k * w - 0.4, y - h + 6 + r * 13, 0.8, 7.5); }
+  }
+  function tower(q, x, y, w, h, wall, roof, bell, cap) {
+    box(q, x - w / 2, y - h, w, h, wall); q.fillStyle = "rgba(20,24,44,0.22)"; q.fillRect(x + w * 0.14, y - h, w * 0.36, h);
+    q.fillStyle = "rgba(0,0,0,0.12)"; for (let k = 10; k < h - 24; k += 9) q.fillRect(x - w / 2, y - k, w, 1);
+    box(q, x - w / 2 - 2, y - h - 2, w + 4, 4, "#e8dcc8"); box(q, x - w / 2 - 2, y - h + 18, w + 4, 3, "#e8dcc8");
+    box(q, x - w * 0.28, y - h + 4, w * 0.56, 14, "#1c2434", 4);
+    if (bell) { poly(q, [[x - 2, y - h + 6], [x + 2, y - h + 6], [x + 4.4, y - h + 14], [x - 4.4, y - h + 14]], "#d8a83a"); ell(q, x, y - h + 15, 1.5, 1.5, "#8a6420"); }
+    if (cap) { for (let i = 0; i < 4; i++) box(q, x - w / 2 - 2 + i * ((w + 4) / 4) + 0.5, y - h - 7, (w + 4) / 4 - 2, 6, wall); }
+    else poly(q, [[x - w / 2 - 3, y - h - 1], [x, y - h - w * 0.95], [x + w / 2 + 3, y - h - 1]], roof);
+  }
+  const cypress = (q, x, y, h, col = "#274a3c") => { box(q, x - 1, y - 5, 2, 5, "#4a3428"); q.fillStyle = col; q.beginPath(); q.moveTo(x, y - h); q.bezierCurveTo(x + 7, y - h * 0.5, x + 5, y - 3, x, y - 3); q.bezierCurveTo(x - 5, y - 3, x - 7, y - h * 0.5, x, y - h); q.fill(); };
+  const bush = (q, x, y, r, col) => { ell(q, x, y, r, r * 0.8, col); ell(q, x - r * 0.3, y - r * 0.35, r * 0.55, r * 0.42, "rgba(255,255,255,0.12)"); };
+  // somebody standing on a pier; turned = they show their back
+  function person(q, x, y, coat, hair, turned, k = 1) {
+    q.save(); q.translate(x, y); q.scale(k, k); ell(q, 0, 0, 6, 2.4, "rgba(0,0,0,0.3)");
+    poly(q, [[-3.6, -14], [3.6, -14], [6, -1], [-6, -1]], coat); ell(q, 0, -17.5, 4.4, 4.8, turned ? hair : "#e8c0a0");
+    if (!turned) { q.fillStyle = hair; q.beginPath(); q.arc(0, -18.6, 4.7, Math.PI, 0); q.fill(); ell(q, -1.5, -17, 0.7, 0.9, INK); ell(q, 1.5, -17, 0.7, 0.9, INK); } q.restore();
+  }
+  function islandSprite(id) {
+    const key = `isola${id}${id === LIAR && dawn > 0.35 ? "alba" : ""}`; if (sprites[key]) return sprites[key];
+    const o = PLACES[id], r = o.r, S = 260, cx = S / 2, cy = 165, none = id === LIAR && dawn <= 0.35;
+    return (sprites[key] = layer(S, S, Math.min(3, pxRatio * 1.1), (q) => {
+      const rr = rand(id + 3);
+      // the quay: a stone ring, grass inside, the pier towards us
+      ell(q, cx, cy + 6, r + 10, r + 8, "rgba(6,16,24,0.45)"); ell(q, cx, cy + 4, r + 4, r + 3, none ? "#3c4a4c" : "#6a6e74"); ell(q, cx, cy, r + 4, r + 3, none ? "#5c6c6a" : "#94968e");
+      q.strokeStyle = "rgba(40,44,60,0.28)"; q.lineWidth = 1; for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; q.beginPath(); q.moveTo(cx + Math.cos(a) * (r - 1), cy + Math.sin(a) * (r - 2)); q.lineTo(cx + Math.cos(a) * (r + 4), cy + Math.sin(a) * (r + 3)); q.stroke(); }
+      ell(q, cx, cy, r - 1.5, r - 2.5, none ? "#3e5248" : "#5a7e56"); for (let i = 0; i < 22; i++) { const a = rr() * TAU, d = rr() * (r - 10); ell(q, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2 + rr() * 5, 1.5 + rr() * 2, none ? "rgba(24,40,36,0.4)" : "rgba(40,70,48,0.35)"); }
+      box(q, cx - 9, cy + r - 8, 18, 22, none ? "#4c5650" : "#8a6a48", 1); q.fillStyle = "rgba(0,0,0,0.2)"; for (let i = 0; i < 5; i++) q.fillRect(cx - 9, cy + r - 5 + i * 4.3, 18, 1); for (const k of [-10, 10]) box(q, cx + k - 1.5, cy + r - 2, 3, 20, "#5a4230", 1);
+      const W1 = o.wall, R1 = o.roof, Y = cy - 2;
+      if (o.look === "casone") { poly(q, [[cx - 30, Y + 6], [cx - 18, Y - 42], [cx + 16, Y - 42], [cx + 28, Y + 6]], "#a8875a"); poly(q, [[cx + 4, Y + 6], [cx + 8, Y - 42], [cx + 16, Y - 42], [cx + 28, Y + 6]], "#8a6c46"); q.strokeStyle = "rgba(70,48,28,0.35)"; for (let i = 0; i < 9; i++) { q.beginPath(); q.moveTo(cx - 28 + i * 6.6, Y + 5); q.lineTo(cx - 17 + i * 3.9, Y - 40); q.stroke(); } box(q, cx - 20, Y - 46, 38, 6, "#7a5c3a", 2); box(q, cx - 7, Y - 12, 12, 20, W1, 1); box(q, cx - 4, Y - 7, 6, 8, "#ffdc8a", 1); q.strokeStyle = "#cfc4a4"; q.lineWidth = 0.8; for (let i = 0; i < 5; i++) { q.beginPath(); q.moveTo(cx + 24 + i * 3, Y - 10); q.lineTo(cx + 22 + i * 3.4, Y + 14); q.stroke(); q.beginPath(); q.moveTo(cx + 22, Y - 8 + i * 5); q.lineTo(cx + 38, Y - 8 + i * 5); q.stroke(); } box(q, cx + 21, Y - 13, 2, 28, "#5a4230"); box(q, cx + 37, Y - 13, 2, 28, "#5a4230"); }
+      else if (o.look === "forno") { house(q, cx - 20, Y + 4, 30, 30, W1, R1, true); tower(q, cx + 6, Y - 6, 16, 66, "#c89a70", R1, true); house(q, cx + 24, Y + 12, 26, 24, "#e0bc88", R1, true); box(q, cx - 30, Y - 42, 6, 16, "#9a6a50"); ell(q, cx - 4, Y + 20, 6, 4, "#c8a070"); ell(q, cx - 4, Y + 18, 4, 2.4, "#e8c890"); }
+      else if (o.look === "gelsi") { tower(q, cx - 22, Y - 8, 15, 58, "#b8a888", R1, true); house(q, cx + 4, Y, 40, 32, W1, R1, true); for (const [x, y, k] of [[-34, 14, 9], [34, 4, 11], [24, 22, 9], [-14, 24, 8], [36, -14, 8]]) { box(q, cx + x - 1.5, Y + y, 3, 9, "#4a3428"); bush(q, cx + x, Y + y - 4, k, "#3c6a44"); } for (let i = 0; i < 9; i++) ell(q, cx + 24 + rr() * 20, Y - 6 + rr() * 26, 1.1, 1.1, "#8a3a5a"); }
+      else if (o.look === "torre") { tower(q, cx, Y + 6, 28, 92, W1, R1, true, true); house(q, cx - 26, Y + 14, 20, 16, "#8a9098", R1, true); cypress(q, cx + 26, Y + 10, 42); cypress(q, cx + 34, Y + 16, 32); box(q, cx - 3, Y - 32, 6, 9, "#ffdc8a", 2); box(q, cx - 4, Y - 7, 8, 13, "#4a3428", 3); }
+      else if (o.look === "chiesa") { const has = s && s.nt.ring.includes(4); tower(q, cx + 24, Y, 16, 74, "#d0c8b8", R1, has); box(q, cx - 26, Y - 32, 38, 38, W1); poly(q, [[cx - 29, Y - 31], [cx - 7, Y - 52], [cx + 15, Y - 31]], R1); poly(q, [[cx - 24, Y - 31], [cx - 7, Y - 47], [cx + 10, Y - 31]], W1); ell(q, cx - 7, Y - 32, 5, 5, "#ffdc8a"); q.strokeStyle = "#8a7460"; q.beginPath(); q.moveTo(cx - 7, Y - 37); q.lineTo(cx - 7, Y - 27); q.moveTo(cx - 12, Y - 32); q.lineTo(cx - 2, Y - 32); q.stroke(); box(q, cx - 12, Y - 13, 10, 19, "#5a4230", 5); box(q, cx - 7.8, Y - 62, 1.6, 11, "#d8c080"); box(q, cx - 10.5, Y - 59, 7, 1.6, "#d8c080"); cypress(q, cx - 36, Y + 8, 36); }
+      else if (o.look === "saline") { tower(q, cx - 20, Y - 6, 15, 62, "#b8c4ca", R1, true); house(q, cx + 2, Y - 2, 30, 26, W1, R1, true); for (const [x, y, k] of [[26, 4, 13], [32, 18, 10], [12, 20, 9], [-24, 20, 9]]) { poly(q, [[cx + x - k, Y + y], [cx + x, Y + y - k * 1.1], [cx + x + k, Y + y]], "#f2f4f6"); poly(q, [[cx + x + 1, Y + y], [cx + x, Y + y - k * 1.1], [cx + x + k, Y + y]], "#c4ced8"); } }
+      else { const warm = !none, w = warm ? "#c8b898" : W1, rf = warm ? "#9a5a44" : R1; tower(q, cx + 20, Y - 8, 16, 84, warm ? "#b8a888" : "#6a7a74", rf, true); house(q, cx - 24, Y - 2, 26, 32, w, rf, true, none); house(q, cx + 2, Y - 6, 24, 28, w, rf, true, none); house(q, cx + 34, Y + 8, 20, 22, w, rf, true, none); cypress(q, cx - 40, Y + 8, 34, warm ? "#274a3c" : "#1c302c"); [[-20, 20, "#4a5a64", "#2a2a30"], [-9, 27, "#5a4a54", "#8a8a8a"], [4, 22, "#3c4c48", "#3a2a20"], [16, 28, "#64584a", "#b0b0a8"], [27, 21, "#48505c", "#241c1c"]].forEach(([x, y, c, h]) => person(q, cx + x, Y + y, warm ? c.replace(/^#/, "#") : c, h, none)); }
+    }));
+  }
+  function shoalSprite(i) {
+    const o = s.shoals[i], key = `secca${i}`; if (sprites[key]) return sprites[key];
+    const w = o.rx * 2 + 40, h = o.ry * 2 + 50;
+    return (sprites[key] = layer(w, h, Math.min(3, pxRatio), (q) => {
+      const rr = rand(o.seed), cx = w / 2, cy = h / 2 + 5, blob = (k, c) => { q.fillStyle = c; q.beginPath(); const rq = rand(o.seed); for (let a = 0; a <= 24; a++) { const t = (a / 24) * TAU, m = k * (0.94 + 0.1 * Math.sin(t * 3 + o.seed) + (a < 24 ? rq() * 0.04 : 0)); q.lineTo(cx + Math.cos(t) * o.rx * m, cy + Math.sin(t) * o.ry * m); } q.closePath(); q.fill(); };
+      blob(1.1, "rgba(120,134,112,0.35)"); blob(0.98, "#5e6a58"); blob(0.8, "#76806a"); blob(0.5, "#88906e");
+      for (let k = 0; k < 26; k++) { const a = rr() * TAU, d = Math.sqrt(rr()) * 0.78, x = cx + Math.cos(a) * o.rx * d, y = cy + Math.sin(a) * o.ry * d, hh = 7 + rr() * 11; q.strokeStyle = rr() < 0.5 ? "#a8a468" : "#6c7c4c"; q.lineWidth = 1.2; for (const t of [-2, 0, 2.4]) { q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + t * 0.3, y - hh * 0.6, x + t, y - hh); q.stroke(); } }
+    }));
+  }
+
+  // ---------- The water and the fog ----------
+  let mist = null;
+  const fogTile = () => mist || (mist = layer(512, 512, 1, (q) => { const rr = rand(77); for (let i = 0; i < 46; i++) { const x = rr() * 512, y = rr() * 512, r = 50 + rr() * 90, a = 0.05 + rr() * 0.09; for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) { if (x + dx + r < 0 || x + dx - r > 512 || y + dy + r < 0 || y + dy - r > 512) continue; q.save(); q.translate(x + dx, y + dy); q.scale(1, 0.5); const g = q.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(214,232,236,${a})`); g.addColorStop(1, "rgba(214,232,236,0)"); q.fillStyle = g; q.fillRect(-r, -r, r * 2, r * 2); q.restore(); } } }));
+  function drawMist(q, ox, oy, a) { const m = fogTile(); q.globalAlpha = a; const x0 = -((((ox % 512) + 512) % 512)), y0 = -((((oy % 512) + 512) % 512)); for (let x = x0; x < V.w; x += 512) for (let y = y0; y < V.h; y += 512) q.drawImage(m, V.x + x, V.y + y); q.globalAlpha = 1; }
+  function drawBoat(q, x, y, b, lamp, green) {
+    const a = b.a, ca = Math.cos(a), sa = Math.sin(a), K = 0.82, P = (f, l, z = 0) => [x + ca * f - sa * l, y + (sa * f + ca * l) * K - z], bob = calm() ? 0 : Math.sin(clock * 2.1) * 0.8, t = clock * 6, row = b.row || 0;
+    const hull = (k, z) => [[25 * k, 0], [16 * k, 5.4 * k], [0, 7 * k], [-15 * k, 5.6 * k], [-22 * k, 2.2 * k], [-22 * k, -2.2 * k], [-15 * k, -5.6 * k], [0, -7 * k], [16 * k, -5.4 * k]].map(([f, l]) => P(f, l, z));
+    ell(q, x, y + 5, 25, 11, "rgba(4,12,20,0.35)");
+    poly(q, hull(1.05, -3 + bob), green ? "#16241f" : "#1c1c28"); poly(q, hull(1, bob + 1), green ? "#2c4a3c" : "#a83c34"); poly(q, hull(0.84, bob + 1), green ? "#1a2c26" : "#6a4a34"); poly(q, hull(0.66, bob - 0.5), green ? "#15231f" : "#4c3426");
+    const lp = P(21, 0, 11 + bob), fig = P(-10, 0, 3 + bob), drawLamp = () => {
+      q.strokeStyle = "#2a2430"; q.lineWidth = 1.6; const f = P(21, 0, 1 + bob); q.beginPath(); q.moveTo(f[0], f[1]); q.lineTo(lp[0], lp[1] - 3); q.stroke();
+      box(q, lp[0] - 2.6, lp[1] - 4, 5.2, 6.6, green ? "#b8ffb0" : lamp > 0.15 ? "#fff0b0" : "#7a6a58", 1.5); box(q, lp[0] - 3.2, lp[1] - 5.4, 6.4, 1.8, "#2a2430", 1);
+      q.globalCompositeOperation = "lighter"; glow(q, lp[0], lp[1] - 1, 34, green ? "120,255,140" : "255,196,96", green ? 0.5 : 0.55 * lamp); q.globalCompositeOperation = "source-over"; };
+    const drawFig = () => {
+      const [fx, fy] = fig, lean = Math.sin(t) * 2.4 * row, side = ca >= 0 ? 1 : -1, o1 = P(-14 + Math.cos(t) * 7 * row, 15 + Math.sin(t) * 2, -3);
+      q.strokeStyle = green ? "#3c5248" : "#c89a64"; q.lineWidth = 2; q.lineCap = "round"; q.beginPath(); q.moveTo(fx + lean + side * 5, fy - 14); q.lineTo(o1[0], o1[1]); q.stroke(); q.lineWidth = 4; q.beginPath(); q.moveTo(o1[0] + (fx - o1[0]) * 0.22, o1[1] + (fy - 14 - o1[1]) * 0.22); q.lineTo(o1[0], o1[1]); q.stroke(); q.lineCap = "butt";
+      if (green) { poly(q, [[fx - 7 + lean * 0.3, fy], [fx - 4 + lean, fy - 19], [fx + lean, fy - 25], [fx + 4 + lean, fy - 19], [fx + 7 + lean * 0.3, fy]], "#1d2e28"); ell(q, fx + lean + side * 0.8, fy - 19, 2.6, 3.2, "#0a1210"); return; }
+      poly(q, [[fx - 5.6, fy], [fx - 4 + lean, fy - 15], [fx + 4 + lean, fy - 15], [fx + 5.6, fy]], "#f0b428"); q.fillStyle = "rgba(120,70,0,0.25)"; q.fillRect(fx + 1 + lean * 0.5, fy - 13, 3.2, 12);
+      poly(q, [[fx - side * 5 - 2.5, fy - 7], [fx - side * 5 + 2.5, fy - 7], [fx - side * 5 + 3, fy - 1], [fx - side * 5 - 3, fy - 1]], "#7a4a2c");
+      const up = sa < -0.55; ell(q, fx + lean, fy - 19, 4.6, 4.8, "#f0c8a4"); if (up) ell(q, fx + lean, fy - 19, 4.7, 4.8, "#8a4a2a"); else { ell(q, fx + lean + side * 1.2 - 1.5, fy - 18.6, 0.7, 0.9, INK); ell(q, fx + lean + side * 1.2 + 1.5, fy - 18.6, 0.7, 0.9, INK); ell(q, fx + lean - side * 3.4, fy - 15.4, 1.8, 3.2, "#8a4a2a"); }
+      ell(q, fx + lean, fy - 21, 7, 2.3, "#d89a1c"); q.fillStyle = "#f0b428"; q.beginPath(); q.arc(fx + lean, fy - 21.4, 4.8, Math.PI, 0); q.fill();
+    };
+    if (sa < 0) { drawLamp(); drawFig(); } else { drawFig(); drawLamp(); }
+  }
+  function drawWater(q) {
+    const b = s.boat, see = s.see, low = s.oil / s.oilMax, flick = (calm() ? 1 : 0.97 + 0.03 * Math.sin(clock * 11) * Math.sin(clock * 7.3)) * (darkT > 0 ? 0.55 : 1) * (state === "spento" ? Math.max(0, 1 - scene.t) : 1), lamp = Math.min(1, 0.55 + low * 1.5) * flick;
+    const sh = shake > 0 && !calm() ? Math.sin(clock * 70) * shake * 3 : 0, ox = b.x - V.cx + sh, oy = b.y - V.cy, X = (x) => x - ox, Y = (y) => y - oy;
+    q.save(); q.beginPath(); q.rect(V.x, V.y, V.w, V.h); q.clip();
+    const g = q.createRadialGradient(V.cx, V.cy, 10, V.cx, V.cy, see * 1.25); g.addColorStop(0, mixc([74, 112, 104], [255, 206, 150], dawn * 0.45)); g.addColorStop(0.5, mixc([30, 72, 84], [150, 160, 170], dawn * 0.6)); g.addColorStop(1, mixc([18, 50, 64], [120, 150, 176], dawn * 0.8)); q.fillStyle = g; q.fillRect(V.x, V.y, V.w, V.h);
+    // little waves, carried by the current: looking at them you can guess where it pushes
+    const G = 34, cf = { x: flowX, y: flowY };
+    q.lineCap = "round";
+    for (let gx = Math.floor((ox - cf.x) / G) - 1; gx <= (ox - cf.x + V.w) / G + 1; gx++) for (let gy = Math.floor((oy - cf.y) / G) - 1; gy <= (oy - cf.y + V.h) / G + 1; gy++) {
+      const h = Math.abs(Math.sin(gx * 127.1 + gy * 311.7) * 43758.5) % 1, wx = X(gx * G + h * 26 + cf.x), wy = Y(gy * G + ((h * 7.7) % 1) * 26 + cf.y), d = Math.hypot(wx - V.cx, wy - V.cy), vis = dawn > 0 ? Math.max(dawn * 0.8, 1 - d / (see * 1.1)) : 1 - d / (see * 1.1); if (vis <= 0) continue;
+      const w = 4 + h * 7, k = 0.5 + 0.5 * Math.sin(clock * 1.7 + h * 40); q.strokeStyle = `rgba(255,${220 + dawn * 10},170,${(0.1 + 0.28 * k) * vis})`; q.lineWidth = 1.2; q.beginPath(); q.moveTo(wx - w, wy); q.quadraticCurveTo(wx - w / 2, wy - 2.4, wx, wy); q.quadraticCurveTo(wx + w / 2, wy + 2.4, wx + w, wy); q.stroke();
+    }
+    q.lineCap = "butt";
+    s.shoals.forEach((o, i) => { const x = X(o.x), y = Y(o.y); if (x < -130 || x > V.w + 130 || y < -90 || y > V.h + 90) return; const m = shoalSprite(i); q.drawImage(m, x - m.w / 2, y - m.h / 2 - 5, m.w, m.h); });
+    const things = [];
+    for (const o of s.isl) { const x = X(o.x), y = Y(o.y); if (x < -140 || x > V.w + 140 || y < -140 || y > V.h + 170) continue; things.push({ y: o.y, f: () => { const m = islandSprite(o.id); q.drawImage(m, x - m.w / 2, y - 165, m.w, m.h); } });
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, bx = o.x + Math.cos(a) * (o.r + 40), by = o.y + Math.sin(a) * (o.r + 38); things.push({ y: by, f: () => pole(q, X(bx), Y(by), o.id === LIAR && dawn < 0.35) }); } }
+    if (s.ghost && !dawn) { const o = s.ghost, x = X(o.x), y = Y(o.y); if (Math.hypot(x - V.cx, y - V.cy) < see + 40) things.push({ y: o.y, f: () => drawBoat(q, x, y, { a: o.a, row: 0.7 }, 1, true) }); }
+    things.push({ y: b.y, f: () => { wake0(q, b, X, Y); drawBoat(q, V.cx + sh, V.cy, b, lamp); } });
+    things.sort((p, r) => p.y - r.y).forEach((o) => o.f());
+    // the fog closes everything beyond the lamp
+    const clear = 1 - dawn;
+    if (clear > 0.01) {
+      q.globalAlpha = clear; const f = q.createRadialGradient(V.cx, V.cy, see * (0.4 + 0.14 * lamp), V.cx, V.cy, see * 1.18); f.addColorStop(0, "rgba(60,92,104,0)"); f.addColorStop(0.45, `rgba(58,90,102,${0.34 + 0.25 * (1 - lamp)})`); f.addColorStop(0.82, "rgba(56,86,98,0.9)"); f.addColorStop(1, "rgba(54,84,96,1)"); q.fillStyle = f; q.fillRect(V.x, V.y, V.w, V.h); q.globalAlpha = 1;
+      const wind = calm() ? 0 : clock * 7; drawMist(q, ox * 0.9 + wind, oy * 0.9, 0.95 * clear); drawMist(q, ox * 1.25 - wind * 1.6 + 200, oy * 1.25 + 130, 0.6 * clear);
+      q.globalCompositeOperation = "lighter"; glow(q, V.cx, V.cy, see * 1.05, "255,186,96", 0.2 * lamp * clear);
+      // lit windows and the other lamp show a little further than the rest
+      for (const o of s.isl) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (d < see + 120) glow(q, X(o.x), Y(o.y) - 22, 54, o.id === LIAR ? "190,230,150" : "255,206,120", 0.34 * clamp((see + 120 - d) / 90, 0, 1) * clear); }
+      if (s.ghost) { const d = Math.hypot(s.ghost.x - b.x, s.ghost.y - b.y); if (d < see + 170) glow(q, X(s.ghost.x), Y(s.ghost.y) - 8, 40, "110,255,150", 0.6 * clamp((see + 170 - d) / 120, 0, 1) * (0.8 + 0.2 * Math.sin(clock * 3)) * clear); }
+      q.globalCompositeOperation = "source-over";
+    }
+    if (dawn > 0) { const a = q.createLinearGradient(0, V.y, 0, V.y + V.h); a.addColorStop(0, `rgba(255,190,140,${0.4 * dawn})`); a.addColorStop(1, `rgba(255,230,190,${0.06 * dawn})`); q.fillStyle = a; q.fillRect(V.x, V.y, V.w, V.h); }
+    drawSound(q);
+    const v = q.createRadialGradient(V.cx, V.cy, V.h * 0.42, V.cx, V.cy, V.h * 0.78); v.addColorStop(0, "rgba(8,20,30,0)"); v.addColorStop(1, `rgba(8,20,30,${0.55 * (1 - dawn * 0.8)})`); q.fillStyle = v; q.fillRect(V.x, V.y, V.w, V.h);
+    q.restore();
+  }
+  const mixc = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
+  function pole(q, x, y, none) { ell(q, x, y + 1, 6, 2.4, "rgba(4,12,20,0.35)"); box(q, x - 2.2, y - 22, 4.4, 23, none ? "#3a443e" : "#6a4c34", 1.5); q.fillStyle = "rgba(0,0,0,0.25)"; q.fillRect(x + 0.4, y - 22, 1.8, 23); box(q, x - 2.6, y - 23, 5.2, 4, none ? "#56625a" : "#e8e0d0", 1.5); }
+  const trail = [];
+  function wake0(q, b, X, Y) {
+    if (state === "play") { const l = trail[trail.length - 1]; if (!l || Math.hypot(l.x - b.x, l.y - b.y) > 7) trail.push({ x: b.x, y: b.y, a: b.a, t: clock }); while (trail.length > 16 || (trail.length && clock - trail[0].t > 2.6)) trail.shift(); }
+    for (const p of trail) { const k = 1 - (clock - p.t) / 2.6, w = 4 + (1 - k) * 12; if (k <= 0) continue; q.strokeStyle = `rgba(230,240,230,${0.26 * k})`; q.lineWidth = 1.3; for (const d of [-1, 1]) { const x = X(p.x) - Math.sin(p.a) * w * d, y = Y(p.y) + Math.cos(p.a) * w * d * 0.82 + 4; q.beginPath(); q.moveTo(x, y); q.lineTo(x - Math.cos(p.a) * 6, y - Math.sin(p.a) * 5); q.stroke(); } }
+  }
+  // the sound you can see: an arc for every stroke, on the side it comes from; the last bell leaves its mark there
+  function drawSound(q) {
+    const R = Math.min(V.w, V.h) / 2 - 16;
+    for (const a of arcs) {
+      if (a.horn) { for (let i = 0; i < 3; i++) { const k = a.t - i * 0.16; if (k > 0) { q.strokeStyle = `rgba(255,236,190,${Math.max(0, 0.5 - k * 0.45)})`; q.lineWidth = 2; q.beginPath(); q.arc(V.cx, V.cy, 20 + k * 150, 0, TAU); q.stroke(); } } continue; }
+      const k = a.t / 1.2; if (k > 1) continue; const near = clamp(1.2 - a.d / 1300, 0.35, 1);
+      for (let i = 0; i < 3; i++) {
+        const r = R + 4 - i * 9 - k * 16, al = (1 - k) * near * (1 - i * 0.24); q.strokeStyle = a.liar && diff.count ? `rgba(170,240,190,${al})` : `rgba(255,226,150,${al})`; q.lineWidth = 3.4 - i * 0.8; q.beginPath();
+        const w = 0.3 + k * 0.08, wob = a.liar ? (diff.count ? 3.4 : diff.oil > 1 ? 2.4 : 1.6) : 0; for (let j = 0; j <= 18; j++) { const t = a.b - w + (j / 18) * w * 2, rr = r + (wob ? Math.sin(j * 1.9 + clock * 16 + i) * wob : 0); q.lineTo(V.cx + Math.cos(t) * rr, V.cy + Math.sin(t) * rr); } q.stroke();
+      }
+    }
+    const h = s.heard; if (h && state === "play") {
+      const x = V.cx + Math.cos(h.b) * (R - 4), y = V.cy + Math.sin(h.b) * (R - 4), done = h.as >= 0, p = done ? 0 : 0.5 + 0.5 * Math.sin(clock * 5);
+      q.globalAlpha = done ? 0.5 : 1; ell(q, x, y, 13 + p * 1.5, 13 + p * 1.5, "rgba(20,30,46,0.85)"); q.strokeStyle = done ? "#9ab4c0" : "#ffe296"; q.lineWidth = 1.8; q.beginPath(); q.arc(x, y, 13 + p * 1.5, 0, TAU); q.stroke();
+      const n = done ? PLACES[h.as].n : diff.count || (learn && night === 0) ? h.n : 0;
+      q.fillStyle = "#ffe296"; q.textAlign = "center"; q.textBaseline = "middle"; q.font = "800 15px system-ui, sans-serif";
+      if (n) q.fillText(n, x, y + 0.5); else { poly(q, [[x - 2, y - 7], [x + 2, y - 7], [x + 6, y + 4], [x - 6, y + 4]], "#ffe296"); ell(q, x, y + 5.5, 2, 2, "#ffe296"); }
+      q.globalAlpha = 1;
+    }
+  }
+
+  // ---------- The chart ----------
+  function chartSheet() {
+    if (sheet) return sheet;
+    const Z = C.s + 16, k = C.s / WORLD;
+    return (sheet = layer(Z, Z, pxRatio, (q) => {
+      const rr = rand(41); q.translate(8, 8);
+      q.fillStyle = "#e9d9b2"; q.beginPath(); for (let i = 0; i <= 80; i++) { const e = i % 20, side = Math.floor(i / 20) % 4, t = (e / 20) * (C.s + 10) - 5, w = rr() * 2.4; if (side === 0) q.lineTo(t, -5 + w); else if (side === 1) q.lineTo(C.s + 5 - w, t); else if (side === 2) q.lineTo(C.s - t, C.s + 5 - w); else q.lineTo(-5 + w, C.s - t); } q.closePath(); q.fill();
+      q.save(); q.clip(); for (let i = 0; i < 26; i++) { const x = rr() * C.s, y = rr() * C.s, r = 20 + rr() * 60, g = q.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rr() < 0.5 ? "150,108,58" : "255,246,214"},0.13)`); g.addColorStop(1, "rgba(150,108,58,0)"); q.fillStyle = g; q.fillRect(x - r, y - r, r * 2, r * 2); }
+      q.strokeStyle = "rgba(70,100,120,0.16)"; q.lineWidth = 0.7; for (let i = 1; i < 6; i++) { q.beginPath(); q.moveTo((C.s * i) / 6, 0); q.lineTo((C.s * i) / 6, C.s); q.moveTo(0, (C.s * i) / 6); q.lineTo(C.s, (C.s * i) / 6); q.stroke(); }
+      for (const a of [0.25, 0.75]) { q.strokeStyle = "rgba(120,80,40,0.22)"; q.beginPath(); q.moveTo(C.s * a, -6); q.lineTo(C.s * a + 2, C.s + 6); q.stroke(); }
+      const nt = NIGHTS[night];
+      if (nt.wet) { for (const i of nt.wet) { const o = lag.at[i], x = o.x * k, y = o.y * k + 12, g = q.createRadialGradient(x, y, 2, x, y, 30); g.addColorStop(0, "rgba(90,120,140,0.5)"); g.addColorStop(0.8, "rgba(90,120,140,0.26)"); g.addColorStop(1, "rgba(90,120,140,0)"); q.fillStyle = g; q.fillRect(x - 30, y - 30, 60, 60); } }
+      q.restore();
+      // shoals: hatched
+      for (const o of lag.shoals.slice(0, nt.shoals)) { const x = o.x * k, y = o.y * k, rx = o.rx * k + 2, ry = o.ry * k + 2; q.save(); q.beginPath(); q.ellipse(x, y, rx, ry, 0, 0, TAU); q.fillStyle = "rgba(150,130,80,0.25)"; q.fill(); q.clip(); q.strokeStyle = "rgba(90,70,40,0.6)"; q.lineWidth = 0.8; for (let i = -40; i < 40; i += 3.2) { q.beginPath(); q.moveTo(x + i, y - 20); q.lineTo(x + i + 16, y + 20); q.stroke(); } q.restore(); }
+      // islands, with their name and the strokes of their bell
+      for (let i = 0; i < LIAR; i++) {
+        const o = PLACES[i], x = lag.at[i].x * k, y = lag.at[i].y * k, r = o.r * k + 1.5; q.fillStyle = "#b9c48e"; q.strokeStyle = INK; q.lineWidth = 1.1; q.beginPath(); for (let a = 0; a < 16; a++) { const t = (a / 16) * TAU, m = r * (0.95 + 0.12 * Math.sin(a * 2.3 + i * 2)); q.lineTo(x + Math.cos(t) * m, y + Math.sin(t) * m); } q.closePath(); q.fill(); q.stroke();
+        q.fillStyle = "#8a4a3a"; q.fillRect(x - 3.5, y - 2, 4, 5); poly(q, [[x - 4.3, y - 2], [x - 1.5, y - 5], [x + 1.3, y - 2]], INK); if (o.n) { q.fillStyle = INK; q.fillRect(x + 2, y - 8, 2.6, 11); poly(q, [[x + 1.4, y - 8], [x + 3.3, y - 11.5], [x + 5.2, y - 8]], INK); }
+        q.font = "italic 700 10.5px Georgia, 'Times New Roman', serif"; q.textAlign = "center"; q.textBaseline = "middle"; const w = q.measureText(o.name).width, tx = clamp(x, w / 2 + 2, C.s - w / 2 - 2), low = y > C.s - 30, ty = low ? y - r - 18 : y + r + 8;
+        q.lineWidth = 3; q.strokeStyle = "rgba(233,217,178,0.85)"; q.strokeText(o.name, tx, ty); q.fillStyle = INK; q.fillText(o.name, tx, ty);
+        const by = ty + 9.5, wet = nt.wet && nt.wet.includes(i), mute = o.n && !nt.ring.includes(i);
+        if (wet) { q.fillStyle = "rgba(60,80,100,0.45)"; for (let j = 0; j < 6; j++) { ell(q, tx - 12 + j * 5, by + Math.sin(j * 3) * 1.5, 3.2, 2, "rgba(60,80,100,0.28)"); } }
+        else for (let j = 0; j < o.n; j++) { const bx = tx + (j - (o.n - 1) / 2) * 7.4; poly(q, [[bx - 1, by - 3.2], [bx + 1, by - 3.2], [bx + 2.9, by + 2], [bx - 2.9, by + 2]], mute ? "rgba(44,42,58,0.45)" : "#8a3a1c"); ell(q, bx, by + 2.6, 1, 1, mute ? "rgba(44,42,58,0.45)" : "#8a3a1c"); }
+        if (mute) { q.strokeStyle = "#b0302a"; q.lineWidth = 1.5; q.beginPath(); q.moveTo(tx - 18, by + 2); q.lineTo(tx + 18, by - 2); q.stroke(); }
+      }
+      // compass rose, in the corner with the most room
+      const cs = [[24, 24], [C.s - 24, 24], [24, C.s - 24], [C.s - 24, C.s - 24]].map((p) => ({ p, d: Math.min(...lag.at.slice(0, 6).map((o) => Math.hypot(o.x * k - p[0], o.y * k - p[1]))) })).sort((a, b) => b.d - a.d)[0].p;
+      q.save(); q.translate(cs[0], cs[1]); q.globalAlpha = 0.55; for (let i = 0; i < 4; i++) { q.save(); q.rotate((i * Math.PI) / 2); poly(q, [[0, -15], [3, -3], [0, 0]], INK); poly(q, [[0, -15], [-3, -3], [0, 0]], "#a8865a"); q.restore(); } q.font = "800 8px Georgia, serif"; q.fillStyle = INK; q.textAlign = "center"; q.fillText("N", 0, -18); q.restore();
+    }));
+  }
+  function drawChart(q) {
+    const k = C.s / WORLD, b = s.boat;
+    box(q, C.x - 7, C.y - 4, C.s + 14, C.s + 14, "rgba(0,0,0,0.3)", 4); q.drawImage(chartSheet(), C.x - 8, C.y - 8, C.s + 16, C.s + 16);
+    q.save(); q.beginPath(); q.rect(C.x - 3, C.y - 3, C.s + 6, C.s + 6); q.clip();
+    // where the post goes: a ring in red pencil; what has been delivered gets a tick
+    s.nt.to.forEach((id, i) => { if (id === LIAR) return; const o = s.isl[id], x = mapX(o.x), y = mapY(o.y); if (i < s.leg) { if (i === s.leg) return; q.strokeStyle = "#3a7a3a"; q.lineWidth = 2.2; q.beginPath(); q.moveTo(x + 7, y - 9); q.lineTo(x + 10, y - 5); q.lineTo(x + 16, y - 14); q.stroke(); } else if (i === s.leg) { q.strokeStyle = "#c8281e"; q.lineWidth = 2; for (let j = 0; j < 2; j++) { q.beginPath(); q.ellipse(x + j * 0.8, y + 0.5 - j, 12.5 + j * 1.2 + Math.sin(clock * 3) * 0.7, 11 - j * 0.6 + Math.sin(clock * 3) * 0.7, 0.2 + j * 0.3, 0, TAU * 0.97); q.stroke(); } } });
+    for (const l of s.lines) {
+      const x = mapX(l.x), y = mapY(l.y), a = l.out ? 0.9 : 0.25 + 0.7 * clamp(1 - l.t / diff.life, 0, 1), dir = l.out ? 1 : -1, len = C.s * 1.6, grow = Math.min(1, (clock - (l.born = l.born || clock)) * 3);
+      q.strokeStyle = l.out ? `rgba(20,120,90,${a})` : `rgba(38,70,190,${a})`; q.lineWidth = l.out ? 2 : 1.8; if (l.out) q.setLineDash([6, 4]); q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(l.b) * dir * len * grow, y + Math.sin(l.b) * dir * len * grow); q.stroke(); q.setLineDash([]);
+    }
+    const mine = s.lines.filter((l) => !l.out), x1 = crossing(mine), ring = (p, c, t) => { const x = mapX(p.x), y = mapY(p.y), r = clamp(p.off * k + 6, 7, 22); q.strokeStyle = c; q.lineWidth = 1.8; q.setLineDash(p.off > 70 ? [3, 3] : []); q.beginPath(); q.arc(x, y, r, 0, TAU); q.stroke(); q.setLineDash([]); if (t) { q.fillStyle = c; q.font = "800 10px system-ui, sans-serif"; q.textAlign = "left"; q.textBaseline = "middle"; q.fillText(t, x + r + 2, y - r); } };
+    if (x1 && (diff.count || (learn && night < 2))) ring(x1, "rgba(38,70,190,0.9)", x1.off > 70 ? "?" : "qui");
+    if (s.nt.liar === "molo") { const x2 = crossing(s.lines.filter((l) => l.out)); if (x2 && targetOf(s) === LIAR) ring(x2, "rgba(200,40,30,0.9)", ""); }
+    const moored = s.moor >= 0; if (s.pin && (moored || s.pinT < 5)) { const x = mapX(moored ? b.x : s.pin.x), y = mapY(moored ? b.y : s.pin.y); q.globalAlpha = moored ? 1 : 1 - s.pinT / 5; ell(q, x, y + 1, 4, 1.6, "rgba(0,0,0,0.3)"); q.strokeStyle = "#444"; q.lineWidth = 1.4; q.beginPath(); q.moveTo(x, y); q.lineTo(x + 2, y - 9); q.stroke(); ell(q, x + 2.4, y - 11, 4, 4, "#e03a2e"); ell(q, x + 1.2, y - 12.2, 1.3, 1.1, "rgba(255,255,255,0.7)"); q.globalAlpha = 1; }
+    q.restore();
+  }
+
+  // ---------- Panels, hints, the horn ----------
+  const ITEMS = { 0: "al", 1: "a", 2: "a", 3: "a", 4: "alle", 5: "a" };
+  const destName = (id) => (id === LIAR ? "San Nessuno" : PLACES[id].name);
+  function drawHud(q) {
+    const up = C.up, x = up ? 8 : 380, y = up ? 334 : 8, tg = s.leg < s.nt.to.length ? targetOf(s) : -1;
+    q.textBaseline = "middle"; q.textAlign = "left"; q.fillStyle = "#a8c0c8"; q.font = "600 11px system-ui, sans-serif"; q.fillText(`Notte ${night + 1} · posta per`, x, y + 6);
+    q.fillStyle = "#ffe296"; q.font = "800 16px system-ui, sans-serif"; q.fillText(tg < 0 ? "tutto consegnato" : destName(tg), x, y + 23); const nw = q.measureText(tg < 0 ? "tutto consegnato" : destName(tg)).width;
+    if (tg >= 0 && !s.nt.ring.includes(tg)) { q.fillStyle = "#e89a8a"; q.font = "600 11px system-ui, sans-serif"; q.fillText(tg === LIAR ? "non è sulla carta" : "non suona", x + nw + 7, y + 24); }
+    // oil
+    const bx = up ? 276 : 380, by = up ? 392 : 321, bw = up ? 74 : 160, k = s.oil / s.oilMax, low = k < 0.25;
+    q.fillStyle = low ? "#ff9a7a" : "#a8c0c8"; q.font = "600 11px system-ui, sans-serif"; q.fillText("olio del lume", bx, by); box(q, bx, by + 9, bw, 11, "rgba(0,0,0,0.45)", 5.5); if (k > 0.01) box(q, bx + 1.5, by + 10.5, Math.max(8, (bw - 3) * k), 8, low ? (Math.sin(clock * 7) > 0 ? "#ff6a4a" : "#ffb07a") : "#ffcf5a", 4);
+    if (up) { q.fillStyle = "#a8c0c8"; q.fillText("punti", bx, by + 42); q.fillStyle = "#fff"; q.font = "800 15px system-ui, sans-serif"; q.fillText(nf(score), bx, by + 58); q.fillStyle = "#a8c0c8"; q.font = "600 11px system-ui, sans-serif"; if (diff.spare) { q.fillText("lumi di scorta", bx, by + 84); q.fillStyle = "#fff"; q.font = "800 15px system-ui, sans-serif"; q.fillText(String(spare), bx, by + 100); } }
+    else { q.fillStyle = "#a8c0c8"; q.textAlign = "right"; q.fillText(`${nf(score)} punti`, bx + bw, by); q.textAlign = "left"; }
+    // the horn
+    const ready = !s.horn && !s.ans && !s.bell && s.oil > HORN_OIL + 2; ell(q, B.x, B.y, B.r, B.r, ready ? "#c88a2a" : "#4a4a50"); ell(q, B.x, B.y - 1.5, B.r - 3, B.r - 3, ready ? "#e8ac48" : "#5c5e66"); if (s.horn > 0) { q.strokeStyle = "#ffe296"; q.lineWidth = 3; q.beginPath(); q.arc(B.x, B.y, B.r - 1, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - s.horn / HORN_WAIT)); q.stroke(); }
+    q.save(); q.translate(B.x, B.y - (up ? 7 : 4)); q.scale(up ? 1.1 : 0.85, up ? 1.1 : 0.85); q.strokeStyle = ready ? "#3a2410" : "#2a2c34"; q.lineCap = "round"; for (let i = 0; i < 9; i++) { const t = i / 8; q.lineWidth = 2 + t * 6; q.beginPath(); q.moveTo(-12 + t * 20, 2 + Math.sin(t * Math.PI) * 6 - t * 4); q.lineTo(-12 + t * 20 + 2.6, 2 + Math.sin((t + 0.12) * Math.PI) * 6 - t * 4); q.stroke(); } ell(q, 13, -3, 3, 5.5, ready ? "#7a4c1c" : "#3a3c44"); q.restore();
+    q.fillStyle = ready ? "#3a2410" : "#22242c"; q.textAlign = "center"; q.font = `800 ${up ? 11 : 9}px system-ui, sans-serif`; q.fillText("CORNO", B.x, B.y + (up ? 17 : 11));
+  }
+  function caption(q, text, alpha, gold) {
+    q.font = "700 13px system-ui, sans-serif"; const rows = wrapText(q, text, V.w - 56), w = Math.max(...rows.map((r) => q.measureText(r).width)) + 24, h = rows.length * 17 + 10, y = V.y + V.h - h - 10;
+    q.globalAlpha = alpha; box(q, V.cx - w / 2, y, w, h, "rgba(14,24,38,0.86)", 10); q.fillStyle = gold ? "#ffe9a8" : "#fff"; q.textAlign = "center"; q.textBaseline = "middle"; rows.forEach((r, i) => q.fillText(r, V.cx, y + 14 + i * 17)); q.globalAlpha = 1;
+  }
+  function hint() {
+    if (state !== "play") return "";
+    const live = s.lines.filter((l) => !l.out).length, tap = touchMode ? "Tocca" : "Clicca";
+    if (s.nt.liar === "molo" && s.moor >= 0 && s.bell && s.bell.liar) return "Ferma: San Nessuno sta suonando.";
+    if (s.nt.liar === "molo" && s.leg === 2 && s.t < 400 && s.pinT < 14) return "Dove le righe verdi si incrociano c’è San Nessuno. Ma tu dove sei? Ascolta le altre.";
+    if (!learn || night > 1) return "";
+    if (night === 1) { if (live > 1) return ""; if (s.bell) return "Conta i rintocchi…"; return s.heard && s.heard.as < 0 ? `${tap} sulla carta l’isola che suona così.` : live ? "Una riga. Aspetta un’altra campana, o suona il corno." : "Non sai dove sei: ascolta."; }
+    if (s.t < 5) return touchMode ? "Tieni il dito sull’acqua: si rema da quella parte." : "Tieni premuto sull’acqua, o usa le frecce, per remare.";
+    if (s.bell) return s.bell.k < 1 ? "" : "Conta i rintocchi…";
+    if (s.heard && s.heard.as < 0) return s.heard.n === 1 ? `Un rintocco: ${tap.toLowerCase()} San Basso sulla carta.` : `${s.heard.n} rintocchi: ${tap.toLowerCase()} sulla carta l’isola che ne ha ${s.heard.n}.`;
+    if (s.leg === 1 && !live) return "Il Casone non suona: si trova con la carta. Ascolta le altre.";
+    if (live === 1) return "Sei da qualche parte su quella riga. Ascoltane un’altra.";
+    if (live > 1) return s.leg ? "Ci sei tu, dove si incrociano. Ora rema verso il cerchio rosso." : "Le righe si incrociano dove sei tu. Rema verso il cerchio rosso.";
+    return "";
+  }
+  function drawTalk(q) {
+    const w = V.w - 28, x = V.x + 14; q.font = "500 14px Georgia, 'Times New Roman', serif"; const cut = talk.text.match(/^([^«:]{2,40}): («[\s\S]*)$/), who = cut ? cut[1] : "", body = cut ? cut[2] : talk.text, rows = wrapText(q, body, w - 32), h = rows.length * 19 + 56, k = Math.min(1, talk.t * 4), y = V.y + V.h - h - 10 + (1 - k) * 20;
+    q.globalAlpha = k; box(q, x + 2, y + 3, w, h, "rgba(0,0,0,0.4)", 8); box(q, x, y, w, h, "#f3e7c8", 8); q.strokeStyle = "#b08a54"; q.lineWidth = 1.5; q.strokeRect(x + 5, y + 5, w - 10, h - 10);
+    q.textAlign = "left"; q.textBaseline = "middle"; q.fillStyle = "#8a3a1c"; q.font = "700 13px system-ui, sans-serif"; q.fillText(who, x + 16, y + 20); q.fillStyle = INK; q.font = "500 14px Georgia, 'Times New Roman', serif"; rows.forEach((r, i) => q.fillText(r, x + 16, y + 41 + i * 19));
+    q.textAlign = "right"; q.fillStyle = "#7a6a50"; q.font = "600 11px system-ui, sans-serif"; if (talk.t > 0.6) q.fillText(touchMode ? "tocca per continuare" : "clicca o INVIO", x + w - 14, y + 20); q.globalAlpha = 1;
+  }
+  function drawLost(q) {
+    const t = scene.t, k = clamp(t * 1.2, 0, 1) * clamp((4.4 - t) * 1.6, 0, 1);
+    q.save(); q.beginPath(); q.rect(V.x, V.y, V.w, V.h); q.clip(); q.fillStyle = "#33504f"; q.fillRect(V.x, V.y, V.w, V.h); const m = islandSprite(LIAR), z = 1.5 + t * 0.03; q.drawImage(m, V.cx - (m.w * z) / 2, V.cy - 185 * z + 50, m.w * z, m.h * z);
+    drawMist(q, clock * 14, 40, 1); drawMist(q, 300 - clock * 22, 190, 1); q.fillStyle = `rgba(150,176,174,${1 - 0.72 * k})`; q.fillRect(V.x, V.y, V.w, V.h); const g = q.createRadialGradient(V.cx, V.cy, 40, V.cx, V.cy, 200); g.addColorStop(0, "rgba(70,100,100,0)"); g.addColorStop(1, "rgba(30,50,54,0.9)"); q.fillStyle = g; q.fillRect(V.x, V.y, V.w, V.h); q.restore();
+    if (t > 0.9) caption(q, scene.text, clamp((t - 0.9) * 2, 0, 1) * clamp((4.4 - t) * 2, 0, 1));
+  }
+  function draw() {
+    const q = ctx; q.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); q.fillStyle = "#16262f"; q.fillRect(0, 0, W, H);
+    if (!s) return;
+    if (state === "nessuno") drawLost(q); else drawWater(q);
+    const g = q.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2a3a42"); g.addColorStop(1, "#1a262e"); q.fillStyle = g; if (C.up) q.fillRect(0, V.h, W, H - V.h); else q.fillRect(V.w, 0, W - V.w, H); q.fillStyle = "rgba(0,0,0,0.35)"; if (C.up) q.fillRect(0, V.h, W, 2); else q.fillRect(V.w, 0, 2, H);
+    drawChart(q); drawHud(q);
+    if (state === "spento") { q.fillStyle = `rgba(6,12,18,${clamp(scene.t / 1.6, 0, 1)})`; q.fillRect(V.x, V.y, V.w, V.h); }
+    if (talk) drawTalk(q);
+    else if (state === "alba") { if (scene.t > 2.4) caption(q, scene.t < 5.6 ? scene.text : "La campana smette di suonare. La nebbia si alza.", clamp((scene.t - 2.4) * 2, 0, 1)); }
+    else if (msg && state !== "nessuno") caption(q, msg.text, clamp((msg.life - msg.t) * 3, 0, 1)); else { const h = hint(); if (h) caption(q, h, 1, true); }
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); overlay.scrollTop = 0; }
+  function difficultyHTML() {
+    const best = parseInt(load(bestKey(difficulty)), 10) || 0;
+    return `<div class="diff">${DIFF_IDS.map((id) => `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${DIFFICULTIES[id].color}">${DIFFICULTIES[id].label}</button>`).join("")}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id, quiet) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu && !quiet) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu"; s = null; const q = saved();
+    showOverlay(
+      `<h1>NEBBIA <span>IN LAGUNA</span></h1>
+       <p>Porti la posta di notte, e non si vede niente. Ma ogni isola ha la sua campana: conta i rintocchi, tocca l’isola sulla carta, e una riga ti dice da che parte sei. Dove due righe si incrociano, lì sei tu. Una campana, però, mente.</p>
+       <p class="muted help">${touchMode ? "Tieni il dito sull’acqua per remare. Tocca un’isola sulla carta quando suona. Il CORNO chiama le campane, ma costa olio." : "Mouse premuto sull’acqua, frecce o WASD per remare · clic sull’isola, o tasti 1-5, per la campana · SPAZIO corno · P pausa."} Con le cuffie si sente da che parte arrivano i suoni, ma si gioca anche senza audio.</p>
+       ${difficultyHTML()}
+       <div class="diff"><button class="start" data-start>${q ? "DA CAPO" : "SI PARTE"}</button>${q ? `<button class="two" data-riprendi>CONTINUA DALLA NOTTE ${q.night + 1}</button>` : ""}</div>`);
+    syncControls();
+  }
+  function showNight() {
+    const nt = NIGHTS[night]; state = "card"; s = null;
+    menu = () => showOverlay(`<p class="muted">NOTTE ${night + 1} DI ${NIGHTS.length}</p><h2>${nt.title.toUpperCase()}</h2><p>${nt.intro}</p><p class="hint">Posta per ${nt.to.map(destName).join(", ").replace(/, ([^,]*)$/, " e $1")}.</p><button class="start" data-go>IN BARCA</button>`);
+    menu(); syncControls();
+  }
+  let back = "play";
+  function togglePause() {
+    if (["play", "molo", "nessuno", "alba", "spento"].includes(state)) { back = state; state = "paused"; showOverlay(`<h2>PAUSA</h2><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = back; overlay.classList.add("hidden"); lastT = performance.now(); }
+    held = null; syncControls();
+  }
+  // "Termina partita" in the pause menu: end the game the usual way
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); if (back === "alba") endGame(); else gameOver(true); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && ["play", "molo", "nessuno", "alba", "spento"].includes(state)) togglePause(); });
+  function syncControls() { pauseBtn.style.display = (state === "play" || state === "molo") && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (t) => e.target.closest(t); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-riprendi]")) { resumeGame(); return; }
+    if (q("[data-start]")) { startGame(); startNight(); return; }
+    if (q("[data-next]")) { showNight(); return; }
+    if (q("[data-go]")) { startNight(); return; }
+    if (q("[data-title]")) { showTitle(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+  // for the tests only: jump to a night, let the bot row
+  if (location.hash === "#prova") window.__laguna = { get: () => ({ state, s, night, score, touchMode, C, B, V, feats, spare, lag }), warp: (n) => { lag = lag || makeLagoon(); night = n; startNight(); }, bot: (st) => { auto = st ? makeRower(st) : null; }, run: (sec) => { for (let t = 0; t < sec; t += 1 / 30) update(1 / 30); draw(); }, far };
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="laguna-best-" data-kind="score"></script>
+</body>
+</html>

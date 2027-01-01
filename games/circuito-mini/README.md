@@ -1,6 +1,6 @@
 # 🏁 Circuito Mini
 
-Corse di macchinine viste dall'alto in stile *Super Sprint*: quattro auto su una pista che sta tutta in uno schermo, tre giri per gara.
+Corse di macchinine viste dall'alto: quattro auto su una pista che sta tutta in uno schermo, tre giri per gara.
 
 - **Circuiti:** L'Ovale, La Chicane, Il Serpente e I Tornanti, uno dopo l'altro; poi si ricomincia, con avversari sempre più veloci
 - **Per continuare:** devi arrivare almeno 3° (Facile), 2° (Normale) o 1° (Difficile)

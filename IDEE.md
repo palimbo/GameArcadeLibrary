@@ -27,7 +27,6 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - **Che Vuol Dire Quel Segno?**: i simboli che vediamo ogni giorno e non leggiamo mai: etichette dei vestiti, carte geografiche, cruscotti, spartiti. Se sbagli il lavaggio, il maglione esce piccolo per davvero.
 
 ### 🏭 Simulazione
-- **La Vaporiera**: una locomotiva a vapore da tenere viva: carbone, acqua, pressione e freno, con le salite da preparare in anticipo.
 - **L'Orologiaio**: apri orologi e pendole, trovi il guasto, pulisci, rimonti e regoli il battito a orecchio.
 - **Il Veterinario di Campagna**: giri le cascine, osservi i sintomi, fai le visite giuste e curi mucche, cani e un'oca permalosa.
 - **Il Caseificio**: dal latte alla forma: caglio, taglio della cagliata, sale e mesi di stagionatura, con le forme da girare e da battere col martelletto per sentire se sono buone.
@@ -36,19 +35,16 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - **Il Restauratore**: un quadro annerito dal fumo. Provi il solvente in un angolo, pulisci strato dopo strato e ti fermi in tempo: sotto può esserci un altro quadro, e quello che togli non torna più.
 
 ### 👫 Sfide a due (sullo stesso telefono)
-- **Il Trasloco**: due persone, un divano e le scale strette. Si collabora: ognuno muove il suo capo e bisogna parlarsi.
 - **La Sega a Due Mani**: tiri solo quando tocca a te, lasci andare quando tocca all'altro. Se si forza, la lama si pianta.
 - **Il Tandem**: uno sterza, l'altro frena e si pedala insieme, a tempo, giù per le colline.
 - **A Occhi Chiusi**: uno vede un disegno e lo descrive a voce, l'altro lo rifà senza vederlo. Poi si confrontano i due fogli, e di solito si ride.
 - **Quattro Mani**: un pianoforte solo, uno alla melodia e uno agli accordi, ai due lati del telefono. Il pezzo viene bene se ci si aspetta.
-- **Rubabandiera**: uno di qua e uno di là, il fazzoletto in mezzo. Si finta, si aspetta, si scappa: chi lo prende per primo può ancora essere toccato prima di tornare a casa.
 - **Il Ponte a Metà**: ognuno costruisce dalla sua riva con metà dei pezzi, e ci si deve incontrare nel mezzo. Poi passa la banda del paese, e si vede chi ha barato sulle travi.
 
 ### 🌱 Relax
 - **Il Finestrino**: un viaggio in treno senza fretta. Guardi fuori, noti le cose, le disegni sul taccuino, e il paesaggio cambia con le ore e le stagioni.
 - **Il Giardino in Bottiglia**: sassi, terra, muschio e piantine in un vaso di vetro. Trovi l'equilibrio fra acqua e luce, e nei giorni cresce da solo.
 - **Il Bonsai**: poti, pieghi col filo e aspetti. L'albero ricorda ogni taglio e invecchia bene.
-- **Il Muretto a Secco**: pietre tutte diverse e niente cemento. Le giri, le provi, trovi quella che ci sta. Il muro sale lungo la collina, e nelle fessure crescono fiori e lucertole.
 - **Cocci d'Oro**: una ciotola rotta da ricomporre senza fretta. Le crepe si riparano con la lacca e la polvere d'oro, e alla fine è più bella di prima; ogni ciotola ricorda come si era rotta.
 - **La Spiaggia dopo la Mareggiata**: cammini sulla riva al mattino e raccogli vetrini levigati, conchiglie e legni. A casa li metti in fila sulla mensola, e qualcuno ha una storia da raccontare.
 
@@ -103,7 +99,6 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - **L'Ascensore del Tredicesimo**: ogni piano sembra uguale a quello di prima. Se noti qualcosa di sbagliato torni giù, altrimenti sali: un errore e si ricomincia dal pianterreno.
 - **La Cartolina dal Lago**: una vecchia foto cambia un poco ogni volta che distogli lo sguardo. Confronti le copie e scopri chi si sta avvicinando.
 - **Il Numero Sbagliato**: squilla il telefono di una casa vuota, e la voce racconta quello che succederà fra dieci minuti. Decidi a chi credere e quale porta non aprire.
-- **Nebbia in Laguna**: una barca, un lume e campane che suonano da isole che non sono sulla carta. Si naviga a orecchio, e non tutte le campane vogliono aiutarti.
 - **La Voce nel Pozzo**: fai una domanda e l'eco risponde, ma cambia sempre una parola. Bisogna capire quale, perché le altre dicono la verità, e qualcuno laggiù ti sta avvisando.
 
 ### 🎵 Ritmo
@@ -329,3 +324,7 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *L'Interprete* (Racconti e Parole, due villaggi con due lingue inventate e un ponte caduto: ogni frase arriva a pezzi, e si sceglie se dirli com'è, smussarli, spiegarli o tacerli; un anno di storia con 12 finali e l'ultima pagina in due colonne, più il giorno di mercato con record e 28 prove di scuola)
 - *Ruote Buffe* (Bambini e Crea, dai 2 ai 6 anni: a un autobus senza ruote si montano ciambelle, stelle, ciabatte o scarabocchi disegnati col dito, e ognuna rotola davvero secondo la sua forma; diciotto passeggeri rimbalzano a modo loro, e su una strada le ruote quadrate vanno lisce)
 - *Che Faccia Fai?* (Bambini piccoli e Impara giocando, un faccione di pasta da tirare col dito: un amico allo specchio copia la smorfia e scopre che faccia è)
+- *Rubabandiera* (Sfide a due, il gioco del fazzoletto: si finta, si aspetta, si scappa; torneo contro sei strade del paese o in due sullo stesso telefono)
+- *Nebbia in Laguna* (Brividi e Rompicapo, la posta di notte a orecchio: si contano i rintocchi, si tracciano righe sulla carta e dove si incrociano ci sei tu; una campana mente)
+- *La Vaporiera* (Simulazione, una locomotiva a vapore su una linea di montagna: il carbone ci mette un po' a prendere, l'acqua raffredda la caldaia, e le salite si preparano guardando il profilo; sei corse con segnali, mucche, foglie bagnate, gallerie e neve)
+- *Il Muretto a Secco* (Relax e Rompicapo, pietre tutte diverse che si assestano da sole: si riempie, si lega, si arriva allo spago, e si lascia la fessura giusta a lucertole, rospi e ricci; otto tratti fino all'olivo e alla fine si cammina lungo il proprio muro)

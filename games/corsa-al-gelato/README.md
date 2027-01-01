@@ -1,6 +1,6 @@
 # 🍦 Corsa al Gelato
 
-Battaglia di cibo in stile *Food Fight*. In fondo a una piazza c'è un cono gelato che si scioglie; per prenderlo bisogna prima liberarlo dalla campana di vetro centrando abbastanza cuochi, che escono dai tombini, ti inseguono e ti tirano addosso di tutto.
+Battaglia di cibo. In fondo a una piazza c'è un cono gelato che si scioglie; per prenderlo bisogna prima liberarlo dalla campana di vetro centrando abbastanza cuochi, che escono dai tombini, ti inseguono e ti tirano addosso di tutto.
 
 - **Il cibo:** passando su un mucchio con le mani vuote prendi 3 colpi di quel tipo e li lanci nella direzione in cui guardi. Il pomodoro è veloce, la torta è grossa e facile da far arrivare, l'anguria trapassa più cuochi, i piselli partono a ventaglio. Quando il cibo scarseggia arrivano nuovi vassoi
 - **I cuochi:** 100 punti a colpo, che salgono se ne prendi tanti di fila; un cuoco colpito torna nel tombino e poi riesce. Raccolgono anche loro il cibo e, quando alzano il braccio, stanno per tirare (mirando dove stai andando); i più svelti si scansano dai tuoi lanci. Colpire al volo il cibo di un cuoco vale 50

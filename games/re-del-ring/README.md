@@ -1,6 +1,6 @@
 # 🤼 Re del Ring
 
-Ispirato a *WWF Superstars* (1989): un torneo di wrestling contro sei lottatori, fino alla cintura di campione. Il ring si vede dal pubblico, con le corde, l'arbitro e il pubblico che si agita.
+Un torneo di wrestling contro sei lottatori, fino alla cintura di campione. Il ring si vede dal pubblico, con le corde, l'arbitro e il pubblico che si agita.
 
 - **Il pugno:** COLPO tira un pugno. Tre di fila stordiscono l'avversario (le stelline sopra la testa): in quel momento non resiste alle prese. Quando l'avversario tira indietro il braccio (che lampeggia) sta per colpire: spostati o colpisci prima
 - **La presa:** da vicino, PRESA afferra l'avversario e parte il tiro alla fune: premete COLPO più in fretta che potete (la barra in alto mostra chi sta vincendo, e chi ha più energia tira un po' di più). Chi vince scaraventa l'altro sul tappeto; uno stordito non può resistere

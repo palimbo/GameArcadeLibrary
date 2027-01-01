@@ -1,6 +1,6 @@
 # 🪨 Rocce e Diamanti
 
-Rompicapo d'azione in stile *Boulder Dash*. Un minatore col caschetto scava nella terra di una caverna piena di massi e diamanti: per aprire l'uscita deve raccoglierne abbastanza prima che scada il tempo. Ogni caverna è grande più dello schermo, che la segue scorrendo.
+Rompicapo d'azione. Un minatore col caschetto scava nella terra di una caverna piena di massi e diamanti: per aprire l'uscita deve raccoglierne abbastanza prima che scada il tempo. Ogni caverna è grande più dello schermo, che la segue scorrendo.
 
 - **Massi e diamanti:** cadono appena non hanno più terra sotto e rotolano giù da altri massi, diamanti e muri di mattoni. Un masso che ti cade in testa ti schiaccia: se ci passi sotto e poi scendi, scansati subito di lato! Puoi spingere un masso di lato se dietro c'è spazio vuoto
 - **Lucciole e farfalle:** girano lungo le pareti delle loro tane; se le tocchi esplodono. Fai cadere loro addosso un masso: la lucciola esplode e basta, la farfalla diventa nove diamanti

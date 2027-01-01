@@ -1,6 +1,6 @@
 # 🛹 Rampa Volante
 
-Ispirato ai giochi di skateboard da sala giochi come *720°* (1986), ma tutto sull'halfpipe: si pompa per prendere velocità, si esce dal bordo della rampa e in aria si gira e si afferra la tavola. Ogni parco dura 50 secondi e chiede un punteggio minimo.
+Skateboard da sala giochi, tutto sull'halfpipe: si pompa per prendere velocità, si esce dal bordo della rampa e in aria si gira e si afferra la tavola. Ogni parco dura 50 secondi e chiede un punteggio minimo.
 
 - **Pompare:** tieni giù la levetta mentre scendi lungo la curva e lasciala mentre risali: a ogni passaggio vai più veloce e voli più in alto (fino a oltre 5 metri sopra il bordo). Tenerla giù mentre risali fa perdere velocità
 - **In aria:** levetta a sinistra o a destra per girare su te stesso; quando la lasci la rotazione rallenta e si ferma. PRESA tenuta afferra la tavola, e la levetta in quel momento dice quale presa: su Nosegrab, giù Tailgrab, di lato Indy, ferma Method. Più a lungo la tieni, più vale

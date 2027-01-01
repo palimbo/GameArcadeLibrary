@@ -1,6 +1,6 @@
 # 🏗️ Palazzo in Bilico
 
-Ispirato a *Tower Bloxx* (2005): sei il gruista e costruisci una città, un palazzo dopo l'altro, lasciando cadere i piani uno sopra l'altro.
+Gioco di equilibrio: sei il gruista e costruisci una città, un palazzo dopo l'altro, lasciando cadere i piani uno sopra l'altro.
 
 - **La gru:** il piano dondola appeso alla fune come un pendolo; tocca lo schermo (o premi `Spazio`) per lasciarlo. Cade con lo slancio del dondolio, quindi va lasciato un attimo prima di trovarsi sopra il palazzo. Una linea tratteggiata segna il centro del piano di sotto
 - **L'atterraggio:** PERFETTO se è allineato al millimetro (il piano si incastra dritto), BENE se sporge un po', IN BILICO se sporge molto (traballa ma resta). Se il centro del piano finisce oltre il bordo, il piano cade giù e perdi uno dei piani di scorta: 3 (5 a Facile); finiti quelli il cantiere chiude

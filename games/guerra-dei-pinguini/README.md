@@ -1,6 +1,6 @@
 # 🐧 Guerra dei Pinguini
 
-Ispirato a *Penguin-Kun Wars* (1985): un pinguino e un rivale ai due capi di un lungo tavolo, con dieci palle in mezzo, da far finire tutte dall'altra parte.
+Sfida a colpi di palla: un pinguino e un rivale ai due capi di un lungo tavolo, con dieci palle in mezzo, da far finire tutte dall'altra parte.
 
 - **Il tavolo:** ognuno si muove solo nella sua zona, in fondo alla sua metà. Le due metà sono leggermente inclinate verso il fondo, quindi le palle rotolano sempre verso chi le deve giocare
 - **Le palle:** una palla lenta che ti tocca la prendi in mano (una alla volta). LANCIA la tira dritta verso l'altra parte; con la levetta in su o in giù mentre lanci la tiri di sbieco, e rimbalza sulle sponde. Una palla veloce che arriva addosso a qualcuno lo stordisce per due secondi e gli fa cadere quella che teneva

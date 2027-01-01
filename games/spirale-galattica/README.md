@@ -1,6 +1,6 @@
 # 🌀 Spirale Galattica
 
-Sparatutto circolare in stile *Gyruss*: l'astronave gira lungo il bordo di un grande cerchio e spara verso il centro, in un viaggio a warp da Nettuno fino alla Terra (Nettuno, Urano, Saturno, Giove, Marte e Terra, poi si ricomincia più veloci).
+Sparatutto circolare: l'astronave gira lungo il bordo di un grande cerchio e spara verso il centro, in un viaggio a warp da Nettuno fino alla Terra (Nettuno, Urano, Saturno, Giove, Marte e Terra, poi si ricomincia più veloci).
 
 - **Come ci si muove:** punta la levetta (o le frecce, anche in diagonale) verso il punto del cerchio in cui vuoi andare, e l'astronave ci arriva per la strada più breve
 - **Gli stormi:** ogni warp arrivano tre stormi da otto che entrano a spirale, dal centro o da fuori, e si mettono in formazione al centro; da lì alcuni scendono in picchiata verso di te. 150 mentre arrivano, 100 in formazione, 200 in picchiata

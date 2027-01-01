@@ -1,6 +1,6 @@
 # 🎸 Chitarra Infuocata
 
-Ispirato a *Guitar Freaks* (1998): sul palco con la chitarra elettrica, e si suona con due mani. Batteria e basso vanno da soli; la chitarra la suoni tu, e ogni pennata giusta suona l'accordo della sua nota (distorto, come si deve).
+Gioco di ritmo: si sta sul palco con la chitarra elettrica, e si suona con due mani. Batteria e basso vanno da soli; la chitarra la suoni tu, e ogni pennata giusta suona l'accordo della sua nota (distorto, come si deve).
 
 - **La mano sinistra (i tasti):** le note scendono su tre corde colorate. Con la levetta (o le frecce) tieni il tasto giusto: a sinistra il rosso, su il verde, a destra il blu. Gli accordi di due tasti, legati da una barra, sono le diagonali: su a sinistra rosso+verde, su a destra verde+blu. I cerchi in basso mostrano i tasti che stai tenendo
 - **La mano destra (la pennata):** premi PLETTRO quando la nota arriva sulla linea. Se tieni il tasto sbagliato la nota è STONATA e conta come mancata. Le note seguono un giro di chitarra: le note più acute stanno più a destra sul manico

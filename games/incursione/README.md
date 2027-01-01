@@ -1,6 +1,6 @@
 # ✈️ Incursione
 
-Sparatutto a scorrimento orizzontale in stile *Scramble*: voli a bassa quota oltre le linee nemiche fino alla base segreta.
+Sparatutto a scorrimento orizzontale: voli a bassa quota oltre le linee nemiche fino alla base segreta.
 
 - **Armi:** il laser spara in avanti, le bombe cadono ad arco sui bersagli a terra (al massimo due in aria)
 - **Carburante:** si consuma di continuo; colpisci i serbatoi FUEL per fare rifornimento (150 punti). Se si esaurisce, l'aereo non sale più, perde quota e precipita: tirare su rallenta soltanto la caduta

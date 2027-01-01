@@ -1,6 +1,6 @@
 # 🎯 Tiro a Segno
 
-Il baraccone del tiro a segno del luna park, in stile *Duck Hunt*: si spara toccando o cliccando direttamente sui bersagli. In ogni round di 40 secondi bisogna raggiungere un punteggio minimo, che cresce round dopo round; se non ci arrivi, la partita finisce.
+Il baraccone del tiro a segno del luna park: si spara toccando o cliccando direttamente sui bersagli. In ogni round di 40 secondi bisogna raggiungere un punteggio minimo, che cresce round dopo round; se non ci arrivi, la partita finisce.
 
 - **Bersagli:** papere sulla fila alta 60 · conigli sulla fila di mezzo, più piccoli e veloci, 100 · bottiglie sulla mensola 40 (si rimettono a posto dopo qualche secondo) · bersagli che spuntano dal bancone 50, 100 o 200 al centro · palloncini 30
 - **Speciali:** papera d'oro che vola in alto 500 · orologio +5 secondi. Il **gufo col cartello NO!** non va colpito: costa 200 punti e 3 secondi

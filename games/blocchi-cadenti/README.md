@@ -1,6 +1,6 @@
 # 🧱 Blocchi Cadenti
 
-Puzzle a blocchi che cadono in stile *Tetris*: incastra i sette pezzi e completa le righe orizzontali per farle sparire.
+Puzzle a blocchi che cadono: incastra i sette pezzi e completa le righe orizzontali per farle sparire.
 
 - **Punteggio:** singola 100, doppia 300, tripla 500, **quadrupla** 800 (per il livello); T-spin, combo e bonus «di fila» (×1,5) per quadruple e T-spin consecutivi; +2000 per livello se svuoti tutto il campo
 - **Livelli:** ogni 10 righe sali di livello e i blocchi cadono più veloci (fino al livello 20)

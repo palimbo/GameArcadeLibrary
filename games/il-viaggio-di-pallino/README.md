@@ -1,6 +1,6 @@
 # 🎩 Il Viaggio di Pallino
 
-Ispirato a *Pac-Land* (1984): Pallino, una pallina arancione con il berretto e le scarpe rosse, accompagna una fatina smarrita fino al Paese delle Fate, e poi torna a casa. Un percorso a scorrimento verso destra, con il tempo contato.
+Piattaforme a scorrimento: Pallino, una pallina arancione con il berretto e le scarpe rosse, accompagna una fatina smarrita fino al Paese delle Fate, e poi torna a casa. Un percorso a scorrimento verso destra, con il tempo contato.
 
 - **La strada:** salta gli idranti (alcuni, segnati da una stella, spinti si aprono e lasciano frutta o una pillola), i fossi (in quelli grandi c'è un trampolino: atterraci sopra e rimbalzi dall'altra parte) e i laghetti: in acqua premi SALTA di continuo per nuotare, e per uscire dalla riva salta fuori. Lo schermo non torna indietro
 - **I fantasmi:** a piedi (saltellano con un ritmo regolare e tornano indietro davanti ai fossi), in macchina (sfrecciano: saltali) e in aereo (lasciano cadere fantasmini). La pillola magica li fa diventare azzurri per qualche secondo: allora si mangiano, 200, 400, 800 e 1.600 punti di fila (gli aerei il doppio)

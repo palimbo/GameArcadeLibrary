@@ -1,6 +1,6 @@
 # 🛡️ Carri di Latta
 
-Carri armati in un labirinto visto dall'alto, in stile *Battle City*. In fondo al campo c'è la tua base, un'aquila protetta da un muretto di mattoni: venti carri nemici per stage entrano dalle tre porte in alto e cercano di colpirla. Distruggili tutti per passare allo stage successivo.
+Carri armati in un labirinto visto dall'alto. In fondo al campo c'è la tua base, un'aquila protetta da un muretto di mattoni: venti carri nemici per stage entrano dalle tre porte in alto e cercano di colpirla. Distruggili tutti per passare allo stage successivo.
 
 - **Terreno:** i mattoni si sbriciolano un pezzo alla volta sotto i colpi (anche i tuoi!) · l'acciaio ferma i colpi · l'acqua blocca i carri ma non i proiettili · sotto gli alberi i carri si nascondono
 - **Nemici:** base 100 · veloce 200 · cannone (colpi rapidi) 300 · corazzato, cambia colore a ogni colpo e ne servono 4, 400. Al massimo 4 nemici in campo alla volta

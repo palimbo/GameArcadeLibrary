@@ -1,6 +1,6 @@
 # 🍮 Sfida delle Gelatine
 
-Puzzle a sfida in stile *Puyo Puyo*: due campi affiancati, il tuo a sinistra e quello del computer a destra. Nei campi cadono coppie di gelatine colorate, le stesse per entrambi.
+Puzzle a sfida: due campi affiancati, il tuo a sinistra e quello del computer a destra. Nei campi cadono coppie di gelatine colorate, le stesse per entrambi.
 
 - **Scoppi:** quattro o più gelatine dello stesso colore che si toccano (in orizzontale o in verticale) scoppiano, e quelle sopra cadono. Se cadendo formano un altro gruppo parte una **catena**: ogni anello vale molto più del precedente
 - **Gelatine grigie:** ogni scoppio manda gelatine grigie nel campo del rivale, che piovono giù quando ha finito di posare la sua coppia (le icone sopra il campo avvisano di quante ne arrivano). Le tue catene annullano per prime quelle dirette a te. Una gelatina grigia sparisce solo se accanto scoppia un gruppo

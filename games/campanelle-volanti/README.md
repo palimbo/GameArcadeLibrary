@@ -1,6 +1,6 @@
 # 🔔 Campanelle Volanti
 
-Ispirato a *TwinBee* (1985): uno sparatutto verticale allegro, con una navicella tonda contro fragole, tazze, carote, api e cipolle volanti, sopra un mare pieno di isole.
+Uno sparatutto verticale allegro, con una navicella tonda contro fragole, tazze, carote, api e cipolle volanti, sopra un mare pieno di isole.
 
 - **Le campanelle:** spara a una nuvola e ne esce una campanella. Ogni colpo la fa rimbalzare verso l'alto, e ogni quattro colpi cambia colore: gialla, bianca, azzurra, verde, rossa e di nuovo gialla. Quando ha il colore che vuoi, smetti di sparare e prendila. Se cade in fondo è persa
 - **I colori:** gialla dà punti (500, 1.000, 1.500, 2.000, 3.000, poi 5.000 se le prendi gialle di fila); bianca il doppio colpo; azzurra più velocità (fino a 3); verde due navicelle gemelle che sparano con te per 20 secondi; rossa uno scudo che para tre colpi. I poteri sono nel pannello a destra

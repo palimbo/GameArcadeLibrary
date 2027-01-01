@@ -1,6 +1,6 @@
 # 🧼 Bolla Pulita
 
-Arcade in stile *Bubbles*. Sei una bolla di sapone che scivola in un lavandino visto dall'alto, con il vortice dello scarico che ti tira verso il centro. Mangiando lo sporco diventi più grande, e quando hai ripulito tutto lo scarico si apre: tuffati dentro per passare al lavandino successivo.
+Arcade di schiuma. Sei una bolla di sapone che scivola in un lavandino visto dall'alto, con il vortice dello scarico che ti tira verso il centro. Mangiando lo sporco diventi più grande, e quando hai ripulito tutto lo scarico si apre: tuffati dentro per passare al lavandino successivo.
 
 - **Lo sporco:** briciole (10), macchie di grasso (20) e formiche che camminano (50). Ogni boccone ti fa crescere: la bolla passa da piccola a media, grande e gigante (i cerchi nell'HUD), e da grande le spuntano gli occhi
 - **Scarafaggi:** escono dallo scarico (prima si vede la testa) e ti inseguono finché sei piccola; da grande scappano loro e li schiacci (300)

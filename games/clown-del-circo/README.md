@@ -1,6 +1,6 @@
 # 🎪 Clown del Circo
 
-Acrobazie in stile *Circus Charlie*: il clown affronta tre numeri da 100 metri, uno dopo l'altro, poi si ricomincia più veloci.
+Acrobazie: il clown affronta tre numeri da 100 metri, uno dopo l'altro, poi si ricomincia più veloci.
 
 - **Il leone e i cerchi di fuoco:** in groppa al leone, salta attraverso i cerchi che arrivano (100 punti; quello piccolo col sacchetto vale 500 ma il varco è stretto) e sopra i bracieri (200)
 - **Il funambolo:** sulla fune, salta le scimmie che vengono incontro (100); quelle blu corrono il doppio (200)

@@ -1,6 +1,6 @@
 # 🐍 Serpentone
 
-Il classico *Snake* con otto labirinti: guida il serpente affamato senza sbattere contro i muri o morderti la coda.
+Il classico gioco del serpente, con otto labirinti: guida il serpente affamato senza sbattere contro i muri o morderti la coda.
 
 - **Frutti:** mele, ciliegie, banane, uva e fragole; ognuno allunga il serpente di 3. Valgono 50 + 10 punti per livello, fino a 4 volte tanto se li mangi uno dopo l'altro in fretta
 - **Stella d'oro:** compare ogni tanto per pochi secondi e vale 500 punti e più

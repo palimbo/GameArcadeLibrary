@@ -1,6 +1,6 @@
 # 🚀 Cresta Lunare
 
-Sparatutto spaziale in stile *Moon Cresta*, con il razzo a tre stadi da agganciare in volo.
+Sparatutto spaziale, con il razzo a tre stadi da agganciare in volo.
 
 - **Il razzo a stadi:** si parte con il primo stadio, il più piccolo; gli altri aspettano in riserva. Ogni due ondate, se c'è uno stadio in riserva e il razzo ne ha meno di tre, arriva l'**aggancio**: lo stadio in attesa è in basso e il razzo scende dall'alto; con la levetta ti allinei e con FUOCO accendi i retrorazzi per frenare. Se tocchi allineato e piano gli stadi si uniscono (1.000 per ondata più un bonus per la delicatezza); se sbagli non perdi nulla, ma lo stadio resta in riserva
 - **Più stadi, più cannoni:** uno sparo con il primo stadio, tre con due stadi, cinque (di cui due in diagonale) con tre. Ma il razzo diventa più alto e più facile da colpire, e ogni colpo fa perdere uno stadio. Quando il razzo è distrutto parte uno stadio dalla riserva; senza riserve la missione finisce

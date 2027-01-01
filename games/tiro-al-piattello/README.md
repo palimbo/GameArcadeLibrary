@@ -1,6 +1,6 @@
 # 🥏 Tiro al Piattello
 
-Ispirato al tiro a volo di *Hyper Sports* (1984): sul campo ci sono due casette che lanciano i piattelli, quella alta a sinistra e quella bassa a destra.
+Tiro a volo: sul campo ci sono due casette che lanciano i piattelli, quella alta a sinistra e quella bassa a destra.
 
 - **Le serie:** a ogni serie esce un piattello da una casetta, oppure una doppietta (uno da ciascuna, insieme). Hai due colpi per serie, anche per le doppiette
 - **Mirare:** la levetta muove il mirino, che accelera più a lungo la tieni spinta; il cerchio è la rosa dei pallini: il piattello si rompe se è dentro quando spari. Conviene seguire il piattello e sparare mentre lo accompagni

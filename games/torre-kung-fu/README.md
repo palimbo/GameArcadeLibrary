@@ -1,6 +1,6 @@
 # 🥋 Torre del Kung Fu
 
-Picchiaduro a piani in stile *Kung-Fu Master*: sali la pagoda un piano alla volta, a pugni e calci, contro orde di scagnozzi.
+Picchiaduro a piani: sali la pagoda un piano alla volta, a pugni e calci, contro orde di scagnozzi.
 
 - **Attacchi:** pugno (veloce) e calcio (più lungo); da accovacciato colpiscono in basso, in salto a mezz'aria
 - **Afferratori (viola):** ti bloccano e ti tolgono energia; scuotili di dosso premendo più volte ◀ ▶ (100 punti)

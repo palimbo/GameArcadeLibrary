@@ -1,6 +1,6 @@
 # 💥 Duello sulle Colline
 
-Ispirato ad *Artillery Duel* (1983): il tuo carro armato verde contro i carri dei generali nemici, appostati sulle colline. Si spara un colpo a testa, a turno.
+Duello di artiglieria: il tuo carro armato verde contro i carri dei generali nemici, appostati sulle colline. Si spara un colpo a testa, a turno.
 
 - **La mira:** gira la canna a destra e a sinistra (su e giù la ritocca di un grado alla volta), poi tieni premuto FUOCO: la barra della potenza si carica e, se la tieni troppo, torna indietro. Lascia il pulsante per sparare
 - **Il vento:** la freccia in alto mostra da che parte soffia e quanto forte, e cambia a ogni turno. Spinge i proiettili per tutto il volo, e le nuvole si muovono con lui

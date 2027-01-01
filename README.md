@@ -6,7 +6,7 @@ Raccolta di giochi arcade per il browser. Ogni gioco è un singolo file HTML sen
 
 ## 🕹️ Sala Giochi — `index.html`
 
-Apri `index.html` nella cartella principale per la pagina di raccolta: mostra tutti i 523 giochi. In cima ci sono la ricerca e i generi, poi poche strisce (quelli da riprendere, i preferiti, le novità, la sfida del giorno, i bambini piccoli e dodici giochi mai provati, diversi ogni giorno) e infine l'elenco completo, 48 giochi alla volta. ▶ avvia subito un gioco; un tocco sulla copertina apre la sua scheda, con descrizione, comandi, trofei, imprese e i tuoi record per ogni difficoltà (Facile, Normale, Difficile); in ogni gioco il pulsante «← Sala Giochi» in alto a sinistra (visibile nei menu) riporta alla raccolta.
+Apri `index.html` nella cartella principale per la pagina di raccolta: mostra tutti i 527 giochi. In cima ci sono la ricerca e i generi, poi poche strisce (quelli da riprendere, i preferiti, le novità, la sfida del giorno, i bambini piccoli e dodici giochi mai provati, diversi ogni giorno) e infine l'elenco completo, 48 giochi alla volta. ▶ avvia subito un gioco; un tocco sulla copertina apre la sua scheda, con descrizione, comandi, trofei, imprese e i tuoi record per ogni difficoltà (Facile, Normale, Difficile); in ogni gioco il pulsante «← Sala Giochi» in alto a sinistra (visibile nei menu) riporta alla raccolta.
 
 **Iniziali del record:** quando batti un record compare la schermata da sala giochi per inserire le tue tre iniziali (frecce ↑ ↓ per cambiare lettera, ← → per spostarti, oppure scrivile direttamente; su telefono i tasti ▲ ▼ e OK). Le iniziali vengono salvate insieme al record e compaiono nei menu del gioco e nella Sala Giochi. Il codice è condiviso da tutti i giochi in `shared/iniziali.js`.
 
@@ -14,9 +14,9 @@ Apri `index.html` nella cartella principale per la pagina di raccolta: mostra tu
 
 **Comandi touch: levetta o frecce:** in «⚙️ Opzioni» nella Sala Giochi e nel menu di pausa di ogni gioco con la levetta si sceglie se usare la levetta analogica o una croce di frecce. Con le frecce il tocco viene agganciato a una delle otto direzioni (le quattro principali hanno la zona più larga, così le diagonali si prendono solo di proposito) e spinto fino in fondo; la scelta vale per tutti i giochi e resta memorizzata. Funziona anche nei giochi con due levette (la sfida a due di *Pugni di Fuoco*, muovi e spara di *Assalto Robotico*).
 
-**Trofei:** ogni gioco ha tre trofei a punteggio: 🥉 **Bronzo** (la soglia in qualsiasi difficoltà), 🥈 **Argento** (a Normale o Difficile) e 🥇 **Oro** (a Difficile); nei giochi a tempo (*Corsa al Tramonto*, *Crystal Wars*) conta finire entro un certo tempo. I trofei si calcolano dai record salvati, quindi quelli già fatti si sbloccano da soli; quando un record nuovo ne conquista uno compare un avviso in alto. Le soglie sono nella schermata iniziale, in pausa e a fine partita di ogni gioco; in Sala Giochi i trofei di un gioco sono nella sua scheda, quelli presi si vedono anche sotto la copertina, in cima c'è il totale (su 1569) con il numero di giochi giocati e il filtro **Già giocati** mostra solo i giochi con almeno un record. Le soglie vengono dalle partite di prova di un bot per circa un terzo dei giochi e sono stimate sulle regole di punteggio per gli altri (`shared/trofei.js`).
+**Trofei:** ogni gioco ha tre trofei a punteggio: 🥉 **Bronzo** (la soglia in qualsiasi difficoltà), 🥈 **Argento** (a Normale o Difficile) e 🥇 **Oro** (a Difficile); nei giochi a tempo (*Corsa al Tramonto*, *Crystal Wars*) conta finire entro un certo tempo. I trofei si calcolano dai record salvati, quindi quelli già fatti si sbloccano da soli; quando un record nuovo ne conquista uno compare un avviso in alto. Le soglie sono nella schermata iniziale, in pausa e a fine partita di ogni gioco; in Sala Giochi i trofei di un gioco sono nella sua scheda, quelli presi si vedono anche sotto la copertina, in cima c'è il totale (su 1581) con il numero di giochi giocati e il filtro **Già giocati** mostra solo i giochi con almeno un record. Le soglie vengono dalle partite di prova di un bot per circa un terzo dei giochi e sono stimate sulle regole di punteggio per gli altri (`shared/trofei.js`).
 
-**Imprese:** i traguardi della sala sono pensati in tre livelli. Il **livello 1** sono i trofei di punteggio qui sopra, per tutti i giochi. Il **livello 2** (traguardi di progresso come «arriva al livello 5») abbiamo scelto di non farlo: lo coprono già in parte i trofei e, dove conta, le imprese. Il **livello 3** sono le **imprese** 🏅: due o tre prodezze caratteristiche di ogni gioco, come atterrare sulla piazzola più piccola in *Soccorso Lunare* o seppellire il capo rosso in *Trappola Aliena*. Le imprese di un gioco sono elencate nella sua schermata iniziale, in pausa e a fine partita (tocca un nome per leggere cosa chiede); quando ne fai una compare un avviso azzurro in alto. In Sala Giochi la scheda di ogni gioco mostra le sue (🏅 1/3 imprese) e in cima c'è il totale. Le hanno tutti: sono le 1615 imprese di 523 giochi, e i giochi nuovi nascono con le loro. Come i record, restano salvate in questo browser (`shared/imprese.js`).
+**Imprese:** i traguardi della sala sono pensati in tre livelli. Il **livello 1** sono i trofei di punteggio qui sopra, per tutti i giochi. Il **livello 2** (traguardi di progresso come «arriva al livello 5») abbiamo scelto di non farlo: lo coprono già in parte i trofei e, dove conta, le imprese. Il **livello 3** sono le **imprese** 🏅: due o tre prodezze caratteristiche di ogni gioco, come atterrare sulla piazzola più piccola in *Soccorso Lunare* o seppellire il capo rosso in *Trappola Aliena*. Le imprese di un gioco sono elencate nella sua schermata iniziale, in pausa e a fine partita (tocca un nome per leggere cosa chiede); quando ne fai una compare un avviso azzurro in alto. In Sala Giochi la scheda di ogni gioco mostra le sue (🏅 1/3 imprese) e in cima c'è il totale. Le hanno tutti: sono le 1627 imprese di 527 giochi, e i giochi nuovi nascono con le loro. Come i record, restano salvate in questo browser (`shared/imprese.js`).
 
 **Generi:** ogni gioco appartiene a una o più famiglie di generi (🚀 Sparatutto, 🪜 Piattaforme, 🎯 Azione e riflessi, 🌀 Labirinti, ⚽ Sport, 🧩 Rompicapo, 🏁 Corse e veicoli, 🏰 Strategia e difesa, 🥊 Picchiaduro, 🗝️ Avventura, 🎵 Ritmo e musica, 🤖 IA, ⏳ Idle e gestione, 🃏 Carte, 🧠 Quiz, 👥 Sfide a due, 📖 Storie): per esempio *Cripta degli Eroi* è avventura, sparatutto e labirinto. Le famiglie sono le etichette colorate nella scheda di ogni gioco. Sotto la ricerca una fila di pulsanti, con il numero di giochi di ciascuna famiglia, mostra solo quel genere (toccandolo di nuovo si torna a *Tutti i generi*); anche toccare un'etichetta nella scheda di un gioco mostra tutta quella famiglia. Un gioco con più famiglie compare in ognuna. La scelta resta memorizzata e si combina con *Già giocati* e *Preferiti*. Su telefono la fila scorre di lato.
 
@@ -99,7 +99,6 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | Gioco | Genere |
 | --- | --- |
 | [Agente Segreto](games/agente-segreto/) | Azione e ascensori |
-| [Avventure Fresche](games/avventure-fresche/) | Piattaforme in quattro mondi |
 | [Bolle di Drago](games/bolle-di-drago/) | Piattaforme e bolle |
 | [Capitan Miccia](games/capitan-miccia/) | Piattaforme a salti |
 | [Cavaliere in Mutande](games/cavaliere-in-mutande/) | Piattaforme e mostri |
@@ -108,6 +107,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Cuori dal Cielo](games/cuori-dal-cielo/) | Pontili e scale |
 | [Giostra Volante](games/giostra-volante/) | Duelli in volo |
 | [Il Gomitolo](games/il-gomitolo/) | Piattaforme d'ingegno: il filo che usi lo togli a te stesso |
+| [Il Gran Gelato](games/avventure-fresche/) | Piattaforme in quattro mondi |
 | [Il Viaggio di Pallino](games/il-viaggio-di-pallino/) | Corsa a ostacoli |
 | [Isola della Frutta](games/isola-della-frutta/) | Corsa a piattaforme |
 | [Mamma Canguro](games/mamma-canguro/) | Piattaforme e pugni |
@@ -196,7 +196,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Palazzo in Bilico](games/palazzo-in-bilico/) | Costruisci la torre con la gru |
 | [Pendolo Matto](games/pendolo-matto/) | Dondola di gancio in gancio sopra la lava |
 | [Pesce Vorace](games/pesce-vorace/) | Mangia i più piccoli, scappa dai più grossi |
-| [Pianeta Svelato](games/pianeta-svelato/) | Territorio in stile Volfied |
+| [Pianeta Svelato](games/pianeta-svelato/) | Conquista del territorio |
 | [Piatti Roteanti](games/piatti-roteanti/) | Tieni in rotazione i piatti sui pali |
 | [Pinza Fortunata](games/pinza-fortunata/) | Macchina acchiappa-peluche |
 | [Pioggia di Parole](games/pioggia-di-parole/) | Scrivi le parole prima che tocchino i tetti |
@@ -314,7 +314,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Fili di Luce](games/fili-di-luce/) | Collega i punti con fili al neon |
 | [Filo di Lana](games/filo-di-lana/) | Un solo anello attorno ai numeri |
 | [Fionda Cosmica](games/fionda-cosmica/) | Lancia la sonda e fatti curvare dalla gravità |
-| [Formichine](games/formichine/) | Rompicapo alla Lemmings |
+| [Formichine](games/formichine/) | Rompicapo di salvataggio |
 | [Frittelle in Pila](games/frittelle-in-pila/) | Riordina la pila girando con la spatola |
 | [Fusione Cosmica](games/fusione-cosmica/) | Fai cadere e fondi i pianeti |
 | [Gabbie di Numeri](games/gabbie-di-numeri/) | Riempi la griglia: somme, prodotti e differenze nelle gabbie |
@@ -554,11 +554,12 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [La Ruota dei Saperi](games/ruota-dei-saperi/) | Quiz di cultura generale: gira la ruota e rispondi in tempo |
 | [Vero, Falso o Quasi](games/vero-falso-o-quasi/) | Il museo dei cartellini scritti di fretta: è tutto vero, è falso, o c'è una sola parola di troppo? |
 
-### 👥 Sfide a due (2)
+### 👥 Sfide a due (3)
 
 | Gioco | Genere |
 | --- | --- |
 | [Battaglia di Cuscini](games/battaglia-di-cuscini/) | Pigiama party sul lettone: colpisci, abbassati, salta. Da soli o in due sullo stesso telefono |
+| [Rubabandiera](games/rubabandiera/) | Il fazzoletto in mezzo, due che corrono e una finta. Da soli o in due sullo stesso telefono |
 | [Sfide a Due](games/sfide-a-due/) | Sei sfide lampo per due giocatori sullo stesso telefono |
 
 ### 📖 Storie (12)
@@ -635,7 +636,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Pizze a Fette](games/pizze-a-fette/) | Le frazioni con le mani: scegli in quante parti tagliare e servi la fetta giusta |
 | [Tabelline in Volo](games/tabelline-in-volo/) | Ripassa le tabelline in volo tra gli anelli |
 
-### 👻 Brividi (5)
+### 👻 Brividi (6)
 
 | Gioco | Genere |
 | --- | --- |
@@ -644,14 +645,16 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Il Treno di Mezzanotte](games/treno-di-mezzanotte/) | Avventura gialla su un treno notturno |
 | [La Casa sulla Collina](games/casa-sulla-collina/) | Esplorazione al buio con la torcia |
 | [La Soffitta della Zia](games/la-soffitta-della-zia/) | Rompicapo dello sguardo, con brivido gentile |
+| [Nebbia in Laguna](games/nebbia-in-laguna/) | Porti la posta di notte, orientandoti con il suono delle campane. Una mente |
 
-### 🌱 Relax (5)
+### 🌱 Relax (6)
 
 | Gioco | Genere |
 | --- | --- |
 | [Bolle e Pinne](games/bolle-e-pinne/) | Cura con calma una vasca di pesci, una giornata alla volta |
 | [Il Faro di Notte](games/faro-di-notte/) | Rompicapo rilassante di luci nel porto |
 | [Il Giardino Zen](games/giardino-zen/) | Rastrella, posa le pietre, ascolta i visitatori |
+| [Il Muretto a Secco](games/il-muretto-a-secco/) | Pietre tutte diverse e niente cemento: le giri, le provi, e il muro sale |
 | [Lanterne sul Fiume](games/lanterne-sul-fiume/) | Decora lanterne di carta e guidale con le onde fino alle anse del paese |
 | [Puzzle di Nuvole](games/puzzle-di-nuvole/) | Puzzle rilassante: ricomponi le nuvole e scopri le figure |
 
@@ -675,7 +678,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Go: Pietre e Territori](games/go-pietre-e-territori/) | Il Go sul goban piccolo contro l'IA |
 | [Morra a Carte](games/morra-a-carte/) | La morra cinese con le carte contate, alla fiera del paese |
 
-### 🚋 Simulazione (4)
+### 🚋 Simulazione (5)
 
 | Gioco | Genere |
 | --- | --- |
@@ -683,6 +686,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Il Frantoio](games/il-frantoio/) | Simulazione di un frantoio di collina |
 | [Il Rigattiere](games/il-rigattiere/) | Mercatini, restauri e una bottega di cose vecchie |
 | [Il Tranviere](games/il-tranviere/) | Guida il tram storico, fermate al centimetro e orario |
+| [La Vaporiera](games/la-vaporiera/) | Guidi una locomotiva a vapore: fuoco, acqua, pressione e freno. Una mente |
 
 ### 🧸 Bambini piccoli (12)
 

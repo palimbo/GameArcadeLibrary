@@ -1,6 +1,6 @@
 # 🐭 Villa dei Gatti
 
-Piattaforme con trampolini in stile *Mappy*: il topo poliziotto deve recuperare la refurtiva nascosta nei cinque piani della villa dei gatti.
+Piattaforme con trampolini: il topo poliziotto deve recuperare la refurtiva nascosta nei cinque piani della villa dei gatti.
 
 - **Trampolini:** si sale e si scende solo rimbalzando nei tre pozzi; mentre rimbalzi, tieni premuta una direzione per saltare giù al piano che stai attraversando. Al quarto rimbalzo di fila il trampolino si rompe (il colore passa da verde a blu, giallo e rosso)
 - **Gatti:** sui trampolini non ti prendono, sui pavimenti sì. Ti inseguono piano per piano e saltano giù dove sei tu

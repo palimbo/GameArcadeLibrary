@@ -1,6 +1,6 @@
 # 🏢 Scalagrattacieli
 
-Arrampicata in stile *Crazy Climber*: scala a mani nude la facciata dei grattacieli fino all'elicottero che ti aspetta sul tetto.
+Arrampicata: scala a mani nude la facciata dei grattacieli fino all'elicottero che ti aspetta sul tetto.
 
 - **Finestre:** puoi salire o spostarti solo verso una finestra aperta. Le tapparelle che scendono (rosse) avvisano che si sta chiudendo: se si chiude mentre la tieni scivoli giù di un piano, se si chiude mentre ci arrivi torni indietro
 - **Pericoli:** gli inquilini arrabbiati lanciano vasi di fiori, le travi d'acciaio cadono dall'alto (un «!» rosso avvisa su quali colonne) e i piccioni sganciano i loro regalini
