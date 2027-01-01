@@ -27,6 +27,8 @@ Per il passo degli sprite (ogni funzione restituisce un Costruttore, da passare 
     cassetto(n, colonna)  cornice_cassetto()    colonna=True per il telefono in orizzontale
     davanzale(largo)      finestra(larga, alta, nx, ny)   tenda()   sfondo(tempo, larga, alta)   TEMPI
     gerani()  gomitolo()  nido()  davanzale_casa()  pollice()
+    SGUARDO               "" avanti, "chiusi", "sx" o "dx": gli occhi di tutte le creature costruite da lì in poi
+    c.strati              dove comincia nel modello ogni parte che il canvas muove da sola (ali, fiamma, fumo, scintille)
 Gli anelli attorno ai piattini, i piattini accesi, il bordo rosso e gli aloni dei segni nel gioco li fa il canvas:
 anelli() e il piattino acceso qui servono solo alla scena.
 
@@ -161,6 +163,7 @@ def materiale_contorno_glb():
 # ---------------------------------------------------------------------------
 class Costruttore:
     def __init__(self):
+        self.strati = []                            # (prima faccia, nome): vedi strato()
         self.v, self.f, self.m, self.mats, self.bordo = [], [], [], [], []
         self.tinte = {}                             # vertice -> colore lineare (solo per gli sfondi sfumati)
 
@@ -490,6 +493,11 @@ def E(c, x, y, z, rx, ry, rz, col, R=I4, seg=10, an=7, cont=True, M=I4):
     c.aggiungi(*sfera(seg, an), mat(col), M=M @ T((x, y, z)) @ R @ Sc(rx, ry, rz), contorno=cont)
 
 
+def strato(c, nome=""):
+    """Da qui in poi le facce sono di una parte che sprite.py renderizza a sé; "" = di nuovo il corpo."""
+    c.strati.append((len(c.f), nome))
+
+
 def Tu(c, pti, r, col, lati=6, cont=True, M=I4, piatto=1.0):
     """Tubetto lungo una polilinea."""
     c.aggiungi(*tubo(pti, r, lati, piatto), mat(col), M=M, contorno=cont)
@@ -733,8 +741,22 @@ def scintille(c, dove, col="scintilla"):
         lastra(c, stella(r, r * .28), 0, .012, luminoso(col, .8), M=T((x, y, z)) @ RITTO)
 
 
+SGUARDO = ""
+DOVE = {"sx": -1, "dx": 1}
+
+
+def _verso(q):
+    """Di quanto si spostano le pupille con lo sguardo di adesso."""
+    return q * DOVE.get(SGUARDO, 0)
+
+
 def occhi(c, H, dx, z, r=.026, x=0.0, alt=1.25, M=I4):
     """Due occhi neri semplici con il loro puntino di luce."""
+    if SGUARDO == "chiusi":
+        for s in (-1, 1):
+            tratto(c, H, arco(x + s * dx, z + r * .2, r * 1.25, r * .9, 200, 340, 6), .0105, M=M)
+        return
+    x += _verso(.022)
     for s in (-1, 1):
         decal(c, H, ellisse(r, r * alt, 10), x + s * dx, z, "nero", h=.010, M=M)
         decal(c, H, ellisse(r * .36, r * .40, 6), x + s * dx - r * .30, z + r * .48, "bianco", h=.016, M=M, anelli=(1.0,))
@@ -1068,6 +1090,7 @@ def candela():
     lastra(c, _macchia(.20, .19, 6), 0, .03, "candela_3", cont=True)
     _cera(c, .125, .50, 1, ((-110, .22), (-62, .13), (-15, .19), (160, .16), (70, .12)))
     Tu(c, [(0, 0, .47), (.005, 0, .56)], .012, "stoppino", 5)
+    strato(c, "fiamma")
     fiamma(c, .005, 0, .535, .26, .95)
     return c
 
@@ -1079,6 +1102,7 @@ def mozzicone():
     _cera(c, .135, .155, 2, ((-120, .10), (-55, .12), (10, .10), (150, .10)))
     Tu(c, [(0, 0, .13), (.01, 0, .20), (.045, -.01, .235)], .013, "stoppino", 5)
     E(c, .045, -.01, .238, .019, .019, .019, luminoso("brace", 1.0), seg=6, an=4, cont=False)
+    strato(c, "fumo")
     fumata(c, [(.05, 0, .30), (.02, 0, .38), (.06, 0, .47), (.02, 0, .57)], .058)
     return c
 
@@ -1086,14 +1110,15 @@ def mozzicone():
 def cenere():
     c = Costruttore()
     rnd = random.Random(5)
-    v, f = tornio([(0, .30), (.045, .29), (.10, .235), (.17, .15), (.22, .06), (.235, 0)], 11)
+    v, f = tornio([(0, .32), (.035, .31), (.075, .245), (.125, .15), (.175, .06), (.19, 0)], 11)
     v = [tuple(Vector(p) * rnd.uniform(.92, 1.05)) for p in v]
     a_luce(c, v, f, "cenere_2", "cenere", "cenere_3", T((0, .02, 0)), su=.86)
-    for x, y, z, r in ((-.12, -.16, .100, .040), (.09, -.19, .095, .034), (.03, -.09, .175, .036), (.18, -.06, .115, .026), (-.05, -.02, .200, .026)):
+    for x, y, z, r in ((-.12, -.17, .078, .042), (.09, -.20, .070, .036), (.03, -.10, .130, .036), (.19, -.07, .085, .028), (-.05, -.02, .162, .026)):
         c.aggiungi(*ico(1, r), luminoso("brace", .9), M=T((x, y, z)), contorno=False)
     for x, y, z, g in ((-.21, -.17, .06, 30), (.20, -.19, .06, 80), (-.02, -.26, .055, 10)):
         B(c, x, y, z, .09, .045, .03, "cenere_3", .008, Rz(g) @ Rx(12))
-    fumata(c, [(.0, .03, .29), (.04, .03, .38), (.0, .03, .48)], .050, "cenere_2")
+    strato(c, "fumo")
+    fumata(c, [(.01, .03, .26), (.06, .03, .35), (.0, .03, .45), (.06, .03, .57)], .062, "cenere_2")
     return c
 
 
@@ -1186,6 +1211,7 @@ def bozzoloro():
     c = Costruttore()
     _rametto(c)
     _bozzolo(c, "oro", "oro_2", "oro_3")
+    strato(c, "scintille")
     scintille(c, [(.26, -.16, .50, .070), (-.14, -.20, .13, .050), (.20, -.20, .18, .036)])
     return c
 
@@ -1222,6 +1248,7 @@ def uovoro():
     for x, z, r in ((-.09, .36, .030), (.08, .30, .036), (-.045, .21, .034), (.10, .17, .024), (.02, .43, .024)):
         decal(c, H, stella(r, r * .45, 5), x, z, "oro_2", h=.010, anelli=(1.0,))
     _paglia(c)
+    strato(c, "scintille")
     scintille(c, [(-.25, -.14, .50, .075), (.26, -.14, .22, .055), (.20, -.10, .56, .045)])
     return c
 
@@ -1347,12 +1374,14 @@ def _specchia(poli, s):
 def falena():
     c = Costruttore()
     A = [(.03, .47), (.12, .52), (.24, .44), (.37, .24), (.40, .10), (.33, .07), (.27, .11), (.20, .05), (.10, .08), (.03, .20)]
+    strato(c, "ali")
     for s in (-1, 1):
         g = lambda k, x0=.03, z0=.36: _specchia([(x0 + (x - x0) * k, z0 + (z - z0) * k) for x, z in A], s)
         Sa(c, g(1), .022, "falena_2", T((0, .05, 0)))
         Sa(c, g(.84), .012, "falena", T((0, .027, 0)), cont=False)
         for x, z, r, col, y in ((.215, .29, .066, "piuma", .014), (.215, .29, .040, "falena_2", .006), (.215, .29, .018, "nero", -.002), (.285, .155, .030, "piuma", .014), (.13, .42, .022, "falena_2", .014)):
             Sa(c, ellisse(r, r, 10, x=s * x, z=z), .008, col, T((0, y, 0)), cont=False)
+    strato(c)
     E(c, 0, 0, .23, .085, .080, .165, "falena_3", seg=9, an=8)
     for z in (.14, .20, .26):
         c.aggiungi(*anello(ellisse(.080, .076, 10), .010, 5), mat("falena_2"), M=T((0, 0, z)), contorno=False)
@@ -1377,6 +1406,7 @@ def farfalla():
     c = Costruttore()
     A = [(.03, .33), (.10, .56), (.26, .74), (.38, .73), (.42, .59), (.35, .40), (.20, .30)]
     BB = [(.03, .30), (.20, .29), (.33, .22), (.34, .09), (.24, .03), (.12, .08), (.04, .20)]
+    strato(c, "ali")
     for s in (-1, 1):
         for P, (cx, cz) in ((A, (.25, .54)), (BB, (.20, .18))):
             g = lambda k: _specchia([(cx + (x - cx) * k, cz + (z - cz) * k) for x, z in P], s)
@@ -1386,6 +1416,7 @@ def farfalla():
             Sa(c, ellisse(r, r, 9, x=s * x, z=z), .008, "farfalla_3", T((0, .014, 0)), cont=False)
         for x, z in ((.385, .665), (.375, .575), (.305, .10)):
             Sa(c, ellisse(.016, .016, 7, x=s * x, z=z), .008, "piuma", T((0, .027, 0)), cont=False)
+    strato(c)
     E(c, 0, 0, .21, .058, .058, .175, "farfalla_2", seg=8, an=7)
     E(c, 0, -.03, .435, .105, .100, .098, "farfalla")
     H = ("sfera", 0, -.03, .435, .105, .100, .098)
@@ -1431,9 +1462,13 @@ def _rana(c, guancia="guancia"):
     for s in (-1, 1):
         E(c, s * .115, -.055, .480, .068, .062, .068, "rana", seg=9, an=6)
         HO = ("sfera", s * .115, -.055, .480, .068, .062, .068)
+        if SGUARDO == "chiusi":
+            tratto(c, HO, arco(s * .115, .486, .042, .026, 195, 345, 7), .0105)
+            continue
+        q = s * .112 + _verso(.016)
         decal(c, HO, ellisse(.046, .046, 10), s * .115, .484, "piuma", h=.007)
-        decal(c, HO, ellisse(.027, .034, 9), s * .112, .482, "nero", h=.013)
-        decal(c, HO, ellisse(.010, .011, 6), s * .112 - .009, .498, "bianco", h=.019, anelli=(1.0,))
+        decal(c, HO, ellisse(.027, .034, 9), q, .482, "nero", h=.013)
+        decal(c, HO, ellisse(.010, .011, 6), q - .009, .498, "bianco", h=.019, anelli=(1.0,))
     tratto(c, H, arco(0, .400, .115, .068, 205, 335, 9), .010, "rana_3")
     guance(c, H, .148, .365, .028, col=guancia)
     for s in (-1, 1):
@@ -1475,9 +1510,11 @@ def principe():
 
 def ape():
     c = Costruttore()
+    strato(c, "ali")
     for s in (-1, 1):
         foglia(c, T((s * .06, .10, .32)) @ Rz(s * 10) @ Ry(s * 52), .34, .20, "ala_ape", "acqua_2", largo=.62, punta=.2, piega=.05, curva=0)
         foglia(c, T((s * .07, .11, .27)) @ Rz(s * 10) @ Ry(s * 88), .24, .14, "ala_ape", "acqua_2", largo=.62, punta=.2, piega=.05, curva=0)
+    strato(c)
     a_fasce(c, [(.02, 0), (.05, .095), (.11, .155), (.17, .180), (.23, .182), (.29, .160), (.35, .110), (.40, 0)], 11,
             ["ape_nero", "pulcino", "ape_nero", "pulcino", "ape_nero", "pulcino", "pulcino"], T((0, .04, 0)) @ Sc(1, .95, 1))
     E(c, 0, -.04, .465, .165, .150, .140, "pulcino")
@@ -1529,10 +1566,14 @@ def _gufo(c, piume, petto, ali, k_occhio=.098, chevron=True, anello_=None):
         y = -.185
         M = T((s * .092, y, .475)) @ Rz(s * 20) @ Rx(-6)
         E(c, 0, 0, 0, k_occhio, .035, k_occhio, petto, seg=13, an=6, M=M)
-        if anello_:
-            E(c, 0, -.018, 0, k_occhio * .70, .026, k_occhio * .70, anello_, seg=12, an=6, M=M, cont=False)
-        E(c, 0, -.026, 0, k_occhio * .50, .026, k_occhio * .54, "nero", seg=11, an=6, M=M, cont=False)
-        E(c, -.018, -.050, .024, .014, .008, .016, "bianco", seg=6, an=4, M=M, cont=False)
+        q = _verso(.020)
+        if SGUARDO == "chiusi":
+            Tu(c, [(x, -.036, z) for x, z in arco(0, .012, k_occhio * .62, k_occhio * .42, 200, 340, 7)], .012, "nero", 5, cont=False, M=M)
+        else:
+            if anello_:
+                E(c, q * .5, -.018, 0, k_occhio * .70, .026, k_occhio * .70, anello_, seg=12, an=6, M=M, cont=False)
+            E(c, q, -.026, 0, k_occhio * .50, .026, k_occhio * .54, "nero", seg=11, an=6, M=M, cont=False)
+            E(c, q - .018, -.050, .024, .014, .008, .016, "bianco", seg=6, an=4, M=M, cont=False)
         for a in (-30, 0, 30):
             Tu(c, [(s * .085, -.17, .025), (s * .085 + .07 * math.sin(rad(a)), -.17 - .07 * math.cos(rad(a)), .018)], .021, "becco", 5)
     c.aggiungi(*cilindro(5, .034, .004, .095), mat("becco"), M=T((0, -.235, .415)) @ Rx(158))
@@ -1589,9 +1630,11 @@ def orsetto():
 
 def lucciola():
     c = Costruttore()
+    strato(c, "ali")
     for s in (-1, 1):                                                       # elitre aperte e ali
         foglia(c, T((s * .05, .11, .36)) @ Rz(s * 8) @ Ry(s * 60), .30, .15, "ala_ape", "acqua_2", largo=.62, punta=.2, piega=.05, curva=0)
         foglia(c, T((s * .07, .07, .40)) @ Rz(s * 14) @ Ry(s * 128), .34, .19, "lucciola", "lucciola_3", largo=.45, piega=-.2, curva=0)
+    strato(c)
     v, f = tornio([(.03, 0), (.05, .09), (.12, .165), (.20, .180), (.28, .155), (.34, .10), (.37, 0)], 11)
     dipingi(c, v, f, [luminoso("luce", .9) if i // 11 < 4 else mat("lucciola") for i in range(len(f))], T((0, 0, 0)))
     for z, r in ((.12, .167), (.205, .182)):
@@ -1690,10 +1733,12 @@ def _guscio(c, r=.23, h=.21, col="oro", dentro="oro_2", n=14):
 def drago():
     c = Costruttore()
     _guscio(c)
+    strato(c, "ali")
     for s in (-1, 1):                                                       # alucce
         A = [(.06, .30), (.17, .50), (.33, .54), (.30, .44), (.34, .36), (.25, .35), (.23, .27), (.15, .29)]
         Sa(c, _specchia(A, s), .024, "drago_3", T((0, .12, 0)) @ Rz(s * 12))
         Sa(c, _specchia([(.17 + (x - .17) * .66, .39 + (z - .39) * .66) for x, z in A], s), .012, "drago_2", T((0, .097, 0)) @ Rz(s * 12), cont=False)
+    strato(c)
     E(c, 0, .02, .275, .155, .145, .165, "drago")
     decal(c, ("sfera", 0, .02, .275, .155, .145, .165), ellisse(.085, .090, 10), 0, .270, "drago_2", h=.008)
     E(c, 0, -.03, .540, .190, .165, .155, "drago", seg=12, an=9)
@@ -1721,12 +1766,14 @@ def fenice():
     To(c, [(0, .26), (.035, .22), (.055, 0)], 11, "cenere")
     for x, y in ((-.18, -.12), (.17, -.14), (.05, -.20)):
         c.aggiungi(*ico(1, .024), luminoso("brace", .9), M=T((x, y, .035)), contorno=False)
+    strato(c, "ali")
     for a, L, col in ((-46, .46, "fenice_3"), (-23, .56, "fenice"), (0, .60, "fenice_2"), (23, .56, "fenice"), (46, .46, "fenice_3")):   # coda a ventaglio
         foglia(c, T((0, .13, .22)) @ Ry(a), L, .17, col, "fenice_3", largo=.70, punta=.08, curva=0)
         E(c, math.sin(rad(a)) * L * .72, .085, .22 + math.cos(rad(a)) * L * .72, .030, .012, .040, "pulcino" if col != "fenice_2" else "fenice_3", R=Ry(a), seg=7, an=5, cont=False)
     for s in (-1, 1):                                                       # ali alzate, a tre penne
         for a, L, col in ((104, .27, "fenice_2"), (80, .33, "fenice"), (56, .35, "fenice_3")):
             foglia(c, T((s * .11, .04, .27)) @ Ry(s * a), L, .13, col, "fenice_3", largo=.6, curva=.05)
+    strato(c)
     E(c, 0, .0, .225, .155, .140, .165, "fenice", seg=11, an=8)
     decal(c, ("sfera", 0, 0, .225, .155, .140, .165), ellisse(.095, .100, 11), 0, .215, "fenice_2", h=.008)
     E(c, 0, -.04, .455, .145, .135, .130, "fenice", seg=11, an=8)
@@ -1768,22 +1815,50 @@ def posa(nome):
 # ---------------------------------------------------------------------------
 # DISCO, PIATTINO, CLESSIDRA, CASSETTO
 # ---------------------------------------------------------------------------
-def disco():
-    """Il disco d'ombra, steso: diametro 1,2, velluto con il bordo d'ottone largo 0,05. Dodici tacchette come un orologio."""
+def velluto(nome):
+    """Il velluto del disco: quasi nero, con la peluria che prende luce di taglio."""
+    m = mat(nome)
+    b = m.node_tree.nodes["Principled BSDF"].inputs
+    b["Sheen Weight"].default_value, b["Sheen Roughness"].default_value = .55, .35
+    b["Sheen Tint"].default_value = lineare("salvia")
+    return m
+
+
+def disco(uguali=False):
+    """Il disco d'ombra, steso: diametro 1,2. Un cuscinetto di velluto a pieghe chiuso al centro da un bottone, dentro una
+    ghiera d'ottone larga 0,05 con dodici tacchette come un orologio (uguali = tutte corte: nel gioco la ghiera
+    scatta di una tacca e deve ricadere su sé stessa)."""
     c = Costruttore()
-    To(c, [(0, .565), (.030, .565), (.034, .43), (.030, .425), (.034, .30), (.030, .295), (.036, 0)], 32, "velluto", cont=False)
-    for r, col in ((.495, "velluto_2"), (.365, "velluto_2"), (.15, "velluto_3")):
-        c.aggiungi(*anello(ellisse(r, r, 32), .010, 4, .5), mat(col), M=T((0, 0, .034)), contorno=False)
-    v, f = [], []                                                           # bordo d'ottone
-    n = 40
-    for r, z in ((.60, 0), (.60, .040), (.590, .056), (.560, .056), (.550, .040), (.550, .0)):
-        v += [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), z) for i in range(n)]
-    for j in range(6):
-        k = (j + 1) % 6
+    n, pieghe = 96, 12
+    raggi = (.05, .09, .14, .20, .27, .34, .41, .47, .52, .556)
+    v, f = [(0, 0, .016)], []
+    for r in raggi:
+        q = r / .556
+        alto = .014 + .060 * math.sin(math.pi * min(1, q ** .75) * .92)
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            solco = abs(math.sin(a * pieghe / 2)) ** .6                     # i solchi stretti delle pieghe
+            v.append((r * math.cos(a), r * math.sin(a), alto - .034 * (1 - solco) * math.sin(math.pi * min(1, q * .96))))
+    f += [[0, 1 + i, 1 + (i + 1) % n] for i in range(n)]
+    for j in range(len(raggi) - 1):
+        o = 1 + j * n
+        f += [[o + i, o + n + i, o + n + (i + 1) % n, o + (i + 1) % n] for i in range(n)]
+    c.aggiungi(v, f, velluto("velluto"), contorno=False)
+    E(c, 0, 0, .030, .060, .060, .026, velluto("velluto_2"), seg=20, an=8, cont=False)
+    c.aggiungi(*anello(ellisse(.066, .066, 28), .008, 5), mat("oro_3"), M=T((0, 0, .030)), contorno=False)
+    strato(c, "ghiera")
+    v, f = [], []                                                           # la ghiera
+    n = 96
+    for k, (r, z) in enumerate(((.60, 0), (.60, .040), (.590, .056), (.577, .056), (.574, .050), (.570, .056), (.560, .056), (.550, .040), (.550, .0))):
+        for i in range(n):
+            v.append((r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), z))
+    for j in range(9):
+        k = (j + 1) % 9
         f += [[j * n + i, j * n + (i + 1) % n, k * n + (i + 1) % n, k * n + i] for i in range(n)]
     c.aggiungi(v, f, mat("ottone"))
     for i in range(12):
-        B(c, .505, 0, .038, .045 if i % 3 else .075, .014, .010, "ottone", .003, cont=False, M=Rz(30 * i))
+        L = .052 if uguali or i % 3 else .085
+        B(c, .552 - L / 2, 0, .062, L, .020, .012, "ottone", .004, cont=False, M=Rz(30 * i))
     return c
 
 
@@ -1811,7 +1886,7 @@ def anelli(n):
     return c
 
 
-def clessidra(sabbia=None):
+def clessidra(sabbia=None, colonne=(90, 197, 343)):
     """Clessidra d'ottone alta 1. sabbia da 0 (finita) a 1 (piena); None = vetro vuoto, la sabbia la disegna il canvas."""
     c = Costruttore()
     for z0, su in ((0, 1), (1.0, -1)):
@@ -1820,7 +1895,7 @@ def clessidra(sabbia=None):
         if su < 0:
             f = [list(reversed(x)) for x in f]
         c.aggiungi(v, f, mat("ottone"), M=M)
-    for a in (90, 197, 343):                                                # le colonnine: una dietro e due ai lati, il vetro resta libero
+    for a in colonne:                                                # le colonnine: una dietro e due ai lati, il vetro resta libero
         x, y = .225 * math.cos(rad(a)), .225 * math.sin(rad(a))
         To(c, [(.06, .022), (.30, .016), (.47, .020), (.50, .034), (.53, .020), (.70, .016), (.94, .022)], 7, "ottone", T((x, y, 0)))
     prof = [(.10, .09), (.13, .150), (.22, .172), (.32, .150), (.42, .075), (.485, .026), (.515, .026), (.58, .075), (.68, .150), (.78, .172), (.87, .150), (.90, .09)]
@@ -1840,17 +1915,18 @@ def clessidra(sabbia=None):
     return c
 
 
-def cassetto(n=4, colonna=False):
+def cassetto(n=4, colonna=False, misura=None):
     """Cassetto di noce con n scomparti foderati di carta e il pomello tondo: largo 3,4 in verticale (n in fila),
-    a colonna per il telefono in orizzontale. Origine al centro della base."""
-    lx, ly = (1.05, 4.32) if colonna else (3.4, 1.16)
-    h, b = .30, .07
+    a colonna per il telefono in orizzontale. misura = (larghezza, profondità, altezza) se serve un'altra taglia. Origine al centro della base."""
+    lx, ly = misura[:2] if misura else (1.05, 4.32) if colonna else (3.4, 1.16)
+    h, b = misura[2] if misura else .30, .07
+    largo = lx + (.02 if misura else .10)
     c = Costruttore()
     B(c, 0, 0, .03, lx - .04, ly - .04, .06, "noce_3", .01)
     for s in (-1, 1):
         B(c, s * (lx - b) / 2, 0, h / 2 + .01, b, ly - .02, h, "noce_2", .015)
     B(c, 0, (ly - b) / 2, h / 2 + .01, lx - .02, b, h - .01, "noce_2", .015)
-    B(c, 0, -(ly - .09) / 2, h / 2 + .02, lx + .10, .09, h + .06, "noce_2", .02)   # il frontale
+    B(c, 0, -(ly - .09) / 2, h / 2 + .02, largo, .09, h + .06, "noce_2", .02)   # il frontale
     a0, a1 = (-(ly / 2) + .09, ly / 2 - b) if colonna else (-(lx / 2) + b, lx / 2 - b)
     d = .05
     p = (a1 - a0 + d) / n
@@ -1864,9 +1940,9 @@ def cassetto(n=4, colonna=False):
         lastra(c, arrotondato(w - .13, k - .13, .04, 3), .078, .003, "piuma", M=T((x, y, 0)))
         if i:
             t = a0 + p * i - d / 2
-            B(c, 0 if colonna else t, t if colonna else fuori, .15, corto if colonna else d, d if colonna else corto, .24, "noce", .012, cont=False)
-    M = T((0, -(ly / 2) - .0, .19))
-    lastra(c, arrotondato(lx - .10 if not colonna else lx - .16, .22, .03, 2), 0, .012, "noce", M=M @ RITTO)
+            B(c, 0 if colonna else t, t if colonna else fuori, h / 2, corto if colonna else d, d if colonna else corto, h - .06, "noce", .012, cont=False)
+    M = T((0, -(ly / 2) - .0, h / 2 + (.075 if misura else .04)))
+    lastra(c, arrotondato(lx - .10 if not colonna else lx - .16, h - .08, .03, 2), 0, .012, "noce", M=M @ RITTO)
     To(c, [(0, .045), (.05, .035), (.075, .075), (.125, .085), (.165, .055), (.175, 0)], 12, "ottone", M @ Rx(90))
     return c
 
@@ -1954,24 +2030,26 @@ def segno(nome):
 SPESSORE = .34
 
 
-def davanzale(largo=False):
+def davanzale(largo=False, misura=None, liscio=False):
     """Lastra di pietra chiara con il bordo smussato, 4 x 5 (6 x 4 per l'orizzontale). Qui l'origine è al centro della
-    faccia di sopra (z = 0 = piano dei piattini): nel .glb lo spostamento alla base lo fa cataloghi()."""
-    w, d = (6.0, 4.0) if largo else (4.0, 5.0)
+    faccia di sopra (z = 0 = piano dei piattini): nel .glb lo spostamento alla base lo fa cataloghi().
+    misura = (larghezza, profondità, spessore) se serve un'altra taglia; liscio = poche venature chiare e niente
+    chiazze, come lo vuole il gioco."""
+    w, d, sp = misura or ((6.0, 4.0, SPESSORE) if largo else (4.0, 5.0, SPESSORE))
     c = Costruttore()
-    v, f = blocco(w, d, SPESSORE, .07)
-    c.aggiungi(v, f, mat("pietra"), M=T((0, 0, -SPESSORE / 2)))
+    v, f = blocco(w, d, sp, .07)
+    c.aggiungi(v, f, mat("pietra"), M=T((0, 0, -sp / 2)))
     zt = -.0002 * 3
     rnd = random.Random(31 if largo else 17)
 
     def dentro(p):
         return (max(-w / 2 + .09, min(w / 2 - .09, p[0])), max(-d / 2 + .09, min(d / 2 - .09, p[1])))
-    for i in range(7 if not largo else 9):                                  # chiazze appena più chiare o più scure
+    for i in range(0 if liscio else 7 if not largo else 9):                                  # chiazze appena più chiare o più scure
         x, y = rnd.uniform(-w / 2, w / 2), rnd.uniform(-d / 2, d / 2)
         P = [dentro((x + a, y + b)) for a, b in _macchia(rnd.uniform(.5, .9), rnd.uniform(.35, .7), i, 14, .16)]
         lastra(c, P, zt + .0012 * i, .001, "pietra_2" if i % 2 else "venatura_2")
-    for i in range(6 if not largo else 8):                                  # venature sottili, in diagonale
-        x, y = rnd.uniform(-w / 2, w / 2 - .6), -d / 2 + d / (6 if not largo else 8) * (i + rnd.uniform(.2, .8))
+    for i in range(5 if liscio else 6 if not largo else 8):                                  # venature sottili, in diagonale
+        x, y = rnd.uniform(-w / 2, w / 2 - .6), -d / 2 + d / (5 if liscio else 6 if not largo else 8) * (i + rnd.uniform(.2, .8))
         a, q, su = rad(rnd.uniform(12, 42)), [], []
         for k in range(rnd.randint(5, 8)):
             q.append((x, y))
@@ -1981,7 +2059,7 @@ def davanzale(largo=False):
         for j, (px, py) in enumerate(q):
             su.append(.016 * math.sin(math.pi * (j + .3) / n) + .003)
         P = [dentro((px, py + s)) for (px, py), s in zip(q, su)] + [dentro((px, py - s)) for (px, py), s in reversed(list(zip(q, su)))]
-        lastra(c, P, .010, .001, "venatura")
+        lastra(c, P, .004 + .0016 * i, .001, "venatura_2" if liscio else "venatura")
     return c
 
 

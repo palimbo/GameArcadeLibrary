@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pollice-best-": [   // sotto-il-pollice
+      { id: "inquilino-notturno", name: "Inquilino notturno", desc: "fai nascere un gufo: qualcuno coi baffi deve affittare la quercia cava" },
+      { id: "tre-generazioni", name: "Tre generazioni", desc: "una gallina nata dall'uovo di una gallina nata dall'uovo di una gallina" },
+      { id: "otto-anelli", name: "Otto anelli", desc: "fai nascere una creatura con almeno otto anelli" },
+    ],
     "pontemeta-best-": [   // il-ponte-a-meta
       { id: "asciutti", name: "Nemmeno uno schizzo", desc: "da soli, supera tutti e dieci i fiumi senza un solo tuffo" },
       { id: "risparmio", name: "Metà prezzo", desc: "da soli, fai passare la banda spendendo al massimo metà dei soldi" },
