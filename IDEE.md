@@ -27,7 +27,6 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - **Che Vuol Dire Quel Segno?**: i simboli che vediamo ogni giorno e non leggiamo mai: etichette dei vestiti, carte geografiche, cruscotti, spartiti. Se sbagli il lavaggio, il maglione esce piccolo per davvero.
 
 ### 🏭 Simulazione
-- **La Vaporiera**: una locomotiva a vapore da tenere viva: carbone, acqua, pressione e freno, con le salite da preparare in anticipo.
 - **L'Orologiaio**: apri orologi e pendole, trovi il guasto, pulisci, rimonti e regoli il battito a orecchio.
 - **Il Veterinario di Campagna**: giri le cascine, osservi i sintomi, fai le visite giuste e curi mucche, cani e un'oca permalosa.
 - **Il Caseificio**: dal latte alla forma: caglio, taglio della cagliata, sale e mesi di stagionatura, con le forme da girare e da battere col martelletto per sentire se sono buone.
@@ -327,3 +326,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Che Faccia Fai?* (Bambini piccoli e Impara giocando, un faccione di pasta da tirare col dito: un amico allo specchio copia la smorfia e scopre che faccia è)
 - *Rubabandiera* (Sfide a due, il gioco del fazzoletto: si finta, si aspetta, si scappa; torneo contro sei strade del paese o in due sullo stesso telefono)
 - *Nebbia in Laguna* (Brividi e Rompicapo, la posta di notte a orecchio: si contano i rintocchi, si tracciano righe sulla carta e dove si incrociano ci sei tu; una campana mente)
+- *La Vaporiera* (Simulazione, una locomotiva a vapore su una linea di montagna: il carbone ci mette un po' a prendere, l'acqua raffredda la caldaia, e le salite si preparano guardando il profilo; sei corse con segnali, mucche, foglie bagnate, gallerie e neve)

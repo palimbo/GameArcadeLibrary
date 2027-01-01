@@ -1603,6 +1603,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] L'olio a Normale basta a chi si ferma a pensare? (le prove finora le hanno fatte i bot, che pensano in fretta)
 - [ ] Sul telefono dritto, toccare le isole sulla carta è facile o si sbaglia isola?
 
+## Gioco nuovo: La Vaporiera
+
+- [ ] Alla prima corsa si capisce da soli che cosa fanno regolatore e leva? I suggerimenti in alto bastano, o sono troppi?
+- [ ] Si riesce a guardare insieme la linea, il profilo e la cabina, o c'è troppo da tenere d'occhio? (le prove finora le hanno fatte i bot, che guardano tutto)
+- [ ] Le salite si sentono? A Normale capita di arrivare in cima con poca pressione e di pensare «dovevo caricare prima»?
+- [ ] Fermarsi sotto il cartello è preciso col dito e con la barra spaziatrice, o il freno tiene troppo o troppo poco?
+- [ ] Gli sbuffi, il fischio e la valvola sembrano quelli di una vaporiera? Dopo sei corse stancano? Nessuno li ha ancora sentiti
+- [ ] Una partita intera dura circa mezz'ora: va bene, o sei corse sono troppe?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

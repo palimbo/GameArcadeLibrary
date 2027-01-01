@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "vaporiera-best-": [   // la-vaporiera
+      { id: "centimetro", name: "Al centimetro", desc: "ferma la cabina a meno di mezzo metro dal cartello della stazione" },
+      { id: "silenziosa", name: "Neanche uno sbuffo", desc: "dalla seconda corsa in poi, arrivane in fondo a una senza mai far sfogare la valvola" },
+      { id: "valico", name: "Il berretto di Nedo", desc: "porta il treno a Borgo Alto sotto la neve" },
+    ],
     "laguna-best-": [   // nebbia-in-laguna
       { id: "incrocio", name: "Tre righe, un punto", desc: "traccia tre righe che si incrociano proprio dove sei tu" },
       { id: "silenzio", name: "Acqua in bocca", desc: "dalla seconda notte in poi, finiscine una senza mai suonare il corno" },
