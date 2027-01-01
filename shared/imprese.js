@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tredicesimo-best-": [   // l-ascensore-del-tredicesimo
+      { id: "terrazza", name: "Il piano che non c'è", desc: "arriva al tredicesimo piano" },
+      { id: "netto", name: "Nemmeno un dubbio", desc: "arriva al tredicesimo piano senza sbagliare mai" },
+      { id: "quaderno", name: "Il quaderno delle stranezze", desc: "riconosci venticinque stranezze diverse, anche in più notti" },
+    ],
     "ventotasca-best-": [   // il-vento-in-tasca
       { id: "rosa", name: "La rosa dei venti", desc: "riporta a casa tutti e otto i venti nella stessa partita" },
       { id: "soffioni", name: "Soffia soffione", desc: "raccogli tutti e ventiquattro i soffioni in una partita" },

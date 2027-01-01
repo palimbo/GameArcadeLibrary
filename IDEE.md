@@ -95,7 +95,6 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - **La Nota Sbagliata**: durante il concerto qualcuno ha dato un segnale nascosto in una nota stonata. Riascolti la registrazione da posti diversi della sala e capisci chi suonava e chi fingeva. Le note si vedono anche disegnate.
 
 ### 👻 Brividi
-- **L'Ascensore del Tredicesimo**: ogni piano sembra uguale a quello di prima. Se noti qualcosa di sbagliato torni giù, altrimenti sali: un errore e si ricomincia dal pianterreno.
 - **La Cartolina dal Lago**: una vecchia foto cambia un poco ogni volta che distogli lo sguardo. Confronti le copie e scopri chi si sta avvicinando.
 - **Il Numero Sbagliato**: squilla il telefono di una casa vuota, e la voce racconta quello che succederà fra dieci minuti. Decidi a chi credere e quale porta non aprire.
 - **La Voce nel Pozzo**: fai una domanda e l'eco risponde, ma cambia sempre una parola. Bisogna capire quale, perché le altre dicono la verità, e qualcuno laggiù ti sta avvisando.
@@ -327,3 +326,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Muretto a Secco* (Relax e Rompicapo, pietre tutte diverse che si assestano da sole: si riempie, si lega, si arriva allo spago, e si lascia la fessura giusta a lucertole, rospi e ricci; otto tratti fino all'olivo e alla fine si cammina lungo il proprio muro)
 - *Il Re Assediato* (Giochi da tavolo, Sfide a due e Strategia: il re scappa al bordo, gli assedianti sono il doppio; sei ospiti di una locanda sotto la neve, tre tavolieri, si cambia parte ogni volta; oppure in due, una partita per parte)
 - *Il Vento in Tasca* (piattaforme: otto venti da riportare a casa, folate da spendere per salire o per soffiare)
+- *L'Ascensore del Tredicesimo* (Brividi: un corridoio d'albergo in prima persona, sempre uguale, e quarantadue stranezze da notare; se è tutto a posto si sale, se no si torna giù, fino al piano che non c'è)
