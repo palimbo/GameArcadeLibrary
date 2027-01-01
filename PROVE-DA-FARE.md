@@ -1585,6 +1585,43 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] I versi degli invitati, i suoni e la vibrazione fanno ridere o stancano? Nessuno li ha ancora sentiti
 - [ ] Il tono è giusto per tutti, bambini compresi: buffo e mai antipatico verso nessuno?
 
+## Gioco nuovo: Sotto il Pollice
+
+- [ ] La cosa più importante: chi comincia capisce A CHE COSA SERVE quello che fa, cioè far nascere creature con tanti anelli? Dopo quante mattine diventa chiaro? Gli anelli d'ottone attorno ai piattini si notano?
+- [ ] Senza fretta e senza nemici viene voglia di pensare, o si finisce a premere a caso? I desideri danno una direzione o si ignorano?
+- [ ] Il cucù funziona? Alzare il pollice e scoprire chi c'è è una sorpresa anche dopo dieci mattine?
+- [ ] Il dito vero copre davvero quello che sta cambiando, e lascia vedere il bordo del disco con i pezzetti che spuntano? Con un pollice grande si vedono ancora ala, piuma e figurina?
+- [ ] Premere fra due cose viene naturale? Capita di prenderne una sola, o la coppia sbagliata? Le tacche sul disco e i piattini accesi aiutano?
+- [ ] La lezione (circa mezzo minuto, tre prove) è chiara? Al terzo sbaglio la mossa la fa vedere il gioco da solo: si capisce che sta succedendo quello, o sembra un guasto?
+- [ ] Ci si accorge da soli che la sabbia scende solo mentre si preme, e che pensare è gratis?
+- [ ] La tentazione «ancora mezzo secondo?» si sente? Il bordo rosso dura sempre almeno un secondo prima di una perdita: basta, o si perdono le cose senza capire perché?
+- [ ] 46 cose e 26 incontri sono troppi da imparare? Le stelline bastano a capire chi ha qualcosa da dirsi?
+- [ ] I tre segni (fiammella, cuore, goccia) si capiscono e si usano, o sono solo decorazione? Il segno a tratteggio si capisce? Si distinguono anche per chi confonde i colori?
+- [ ] I quattro tempi del mattino si sentono diversi? Quale piace di più, quale dà fastidio? Il gelo, dove le uova aspettano, è una bella complicazione o un blocco? (mai provati con persone)
+- [ ] Trascinare dal cassetto è comodo? La cosa sta abbastanza sopra il dito da vedere dove cade? Va sul piattino che si voleva, sia mirando col dito sia con la cosa? (un giocatore simulato «ignaro» si sbagliava: la mira è stata cambiata, mai provata con un dito vero)
+- [ ] Si scopre da soli che a piattini pieni si può posare su chi ha un anello solo, e che l'ultima cosa si può riprendere?
+- [ ] I cartelli in alto si leggono, o si guardano solo le cose? La storia di chi è nato, il conto degli anelli e il desiderio esaudito arrivano uno dopo l'altro: si fa in tempo a leggerli? Sono troppi nelle prime mattine?
+- [ ] La manina che suggerisce una mossa arriva al momento giusto? A Facile, dopo sei secondi, è troppo presto? Finiti i desideri, le idee che dà fanno venire voglia di continuare, o tolgono il gusto di trovarle da soli?
+- [ ] Una mattina dura da tre a sei minuti: è il tempo giusto? Viene voglia di farne subito un'altra? (i tempi per pensare dei bot sono una stima mai misurata con una persona)
+- [ ] La difficoltà è giusta? A Difficile, senza bordo rosso e con tre cose nel cassetto, è una sfida o un dispetto?
+- [ ] I trofei (400 / 900 / 1.100) sono giusti? Vengono dai bot, non da persone
+- [ ] *Inquilino notturno*, *Tre generazioni* e *Otto anelli* sono alla portata? (al bot bravo il gufo riesce una volta su due, la terza gallina dal 5 al 20% secondo la difficoltà, gli otto anelli una su sette, che diventa una su quattro se li cerca apposta)
+- [ ] Il conto finale, creatura per creatura, si guarda volentieri o si salta? «La storia più lunga» è chiara? La frase del finale cambia abbastanza da una mattina all'altra?
+- [ ] Si capisce che uova, mele e miele valgono zero ma tengono i loro anelli? Il cartellino grigio con lo 0 aiuta?
+- [ ] Il pulsante «Fine», con la sua domanda, è chiaro? Capita ancora di chiudere la mattina per sbaglio?
+- [ ] L'erbario fa venire voglia di riempirlo? Dalla quinta mattina il terzo desiderio cerca quello che manca: si continua a scoprire qualcosa ogni volta? Gli indizi aiutano senza dire troppo?
+- [ ] Il davanzale di casa fa affezionare? Si capisce come portarci una creatura, e che gli animali dormono a ore diverse? (mai provato con persone)
+- [ ] Il topo che «affitta» la quercia e le candele consumate fanno sorridere, o a un bambino dispiace? Il tono è sempre tenero?
+- [ ] In orizzontale si gioca comodi quanto in verticale? Il pollice che arriva di lato copre le cose vicine?
+- [ ] Con la tastiera è chiaro come si va fra due posti? Al computer, con il mouse, il disco nasconde abbastanza da far funzionare il cucù?
+- [ ] Su un telefono con la tacca, in orizzontale, menu, clessidra e pulsante di pausa restano fuori dalla tacca?
+- [ ] Tenendo premuto a lungo su un telefono vero compaiono la selezione, il menu o la lente del browser?
+- [ ] Su Safari e Firefox va tutto? (provato solo in Chromium)
+- [ ] Lasciando la mattina a metà e riaprendola il giorno dopo si riprende bene il filo? Ricevendo una chiamata mentre si preme si riparte bene?
+- [ ] Sui telefoni piccoli i testi si leggono senza sforzo? Nella schermata finale si capisce che si può scorrere? Con il telefono piccolo in orizzontale l'avviso del trofeo copre il titolo per troppo tempo?
+- [ ] Il gioco resta fluido anche su un telefono non recente? (provato solo in un browser rallentato)
+- [ ] I versi, lo scatto, il fruscio della sabbia e la vibrazione sono piacevoli? Nessuno li ha ancora sentiti
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
