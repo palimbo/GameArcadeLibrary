@@ -1683,7 +1683,7 @@
     "fresche-best-": [   // avventure-fresche
       { id: "strike", name: "Valanga", desc: "travolgi 3 nemici con un solo blocco di ghiaccio preso a calci" },
       { id: "illeso", name: "Senza un graffio", desc: "sconfiggi un cattivo senza farti colpire neanche una volta" },
-      { id: "ricetta", name: "La ricetta completa", desc: "riprendi la ricetta da tutti e quattro i cattivi, fino a Dongo e Parrot" },
+      { id: "ricetta", name: "La ricetta completa", desc: "riprendi la ricetta da tutti e quattro i cattivi, fino al Maresciallo Corno e alla gazza Arraffa" },
     ],
     "dolci-best-": [   // dolci-in-fila
       { id: "bomba", name: "Bomba di cioccolato", desc: "metti cinque dolci in fila e crea una bomba di cioccolato" },
@@ -1751,7 +1751,7 @@
       { id: "pulito", name: "Tavolo pulito", desc: "libera un tavolo senza coppie sbagliate, aiuti, rimescolate né tempo scaduto" },
     ],
     "temerario-best-": [   // cavaliere-temerario
-      { id: "drago", name: "Ammazzadraghi", desc: "sconfiggi il drago Brace e salva la principessa Dafne" },
+      { id: "drago", name: "Ammazzadraghi", desc: "sconfiggi il drago Sbuffo e salva la principessa Melisenda" },
       { id: "intatto", name: "Senza un graffio", desc: "supera 5 stanze di fila senza mai morire" },
       { id: "fulmine", name: "Riflessi di fulmine", desc: "supera 5 pericoli di fila reagendo in meno di 0,4 secondi" },
     ],
@@ -2543,7 +2543,7 @@
     "scimmione-best-": [   // scimmione
       { id: "martellate", name: "Tre colpi e via", desc: "spacca tre fra barili e fuochi con lo stesso martello" },
       { id: "mani-nude", name: "Svitati a mani nude", desc: "nello schema dei bulloni toglili tutti e otto senza prendere nessun martello" },
-      { id: "di-corsa", name: "Su di corsa", desc: "nello schema delle travi arriva da Paolina in meno di 30 secondi" },
+      { id: "di-corsa", name: "Su di corsa", desc: "nello schema delle travi arriva da Celeste in meno di 30 secondi" },
     ],
     "giostra-best-": [   // giostra-volante
       { id: "senza-posarsi", name: "Sempre in sella al vento", desc: "disarciona tre nemici di fila senza mai posare le zampe dello struzzo" },

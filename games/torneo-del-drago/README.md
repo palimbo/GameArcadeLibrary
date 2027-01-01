@@ -1,6 +1,6 @@
 # 🐉 Torneo del Drago
 
-Picchiaduro uno contro uno: il giovane Oolong affronta uno dopo l'altro gli otto maestri del torneo, ognuno con la sua arma e il suo modo di combattere.
+Picchiaduro uno contro uno: il giovane Bao affronta uno dopo l'altro gli otto maestri del torneo, ognuno con la sua arma e il suo modo di combattere.
 
 - **I maestri:** Wang il Bastone, Tao il Soffio di Fuoco (palle di fuoco alte e basse), Chen la Catena (lunghissima, in alto e in basso), Lang delle Stelle (shuriken e salti), Mei dei Ventagli, Sun la Spada (affondo), Bai il Calcio Volante e infine Li il Gran Maestro, che usa un po' di tutto. Dopo Li si ricomincia, con maestri più forti
 - **Difendersi:** guarda come il maestro si prepara: accucciati sotto i colpi alti, salta quelli bassi, para quelli medi tenendo la levetta all'indietro (in piedi pari alti e medi, accucciato bassi e medi)
