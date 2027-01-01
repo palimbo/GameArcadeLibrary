@@ -48,7 +48,6 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 
 ### 🃏 Carte
 - **Briscola Chiamata**: in cinque, si fa l'asta e chi vince chiama una carta: chi ce l'ha è il suo socio, ma nessuno lo sa. Le facce e le giocate fanno capire chi mente.
-- **Machiavelli**: si calano combinazioni sul tavolo di tutti, e a ogni turno puoi smontarle e rimontarle per liberarti delle tue carte. Un rompicapo che cambia a ogni mossa.
 - **Il Solitario del Ragno**: dieci colonne e due mazzi, con uno, due o quattro semi a seconda della difficoltà. Alla fine il gioco ti mostra il punto in cui si poteva ancora vincere.
 - **Cirulla**: la scopa alla ligure, con le prese che fanno quindici e le bussate dichiarate a inizio mano. Si gioca in un carruggio, davanti a una focaccia. Le regole cambiano un poco da un tavolo all'altro: se ne sceglie una versione e il gioco lo dice.
 - **Il Mercante in Fiera**: le carte coperte si comprano all'asta e si rivendono al tavolo dei parenti. Conta poco la fortuna e molto capire quando la zia sta bluffando sul prezzo.
@@ -328,3 +327,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Restauratore* (Simulazione e Relax: otto quadri a strati da pulire strofinando, il batuffolo che dice quando fermarsi, le ridipinture da togliere o da lasciare, il ritocco e il confronto fra prima e dopo)
 - *Il Torneo dei Pupi* (Picchiaduro e In due: sette duelli fra marionette di latta mosse dalla mano del puparo, la spada che arriva dopo, i fili che si ingarbugliano se ti agiti, la testa che vola e si riavvita)
 - *Il Paese delle Doppie* (Parole e Rompicapo: una lettera in più o in meno e la cosa si trasforma davanti a te, pala e palla, mola e molla; dieci quadri in cui anche l'ordine conta)
+- *Machiavelli al Bar* (Carte: il ramino in cui ogni turno si smonta e si rimonta tutto il tavolo, contro due avversari del bar; un risolutore esatto gioca per loro e dà gli aiuti)

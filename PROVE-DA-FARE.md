@@ -1720,6 +1720,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Dieci quadri sono pochi, giusti o troppi? Viene voglia di rifarli per il punteggio?
 - [ ] I suoni: la lettera che si stacca, la cosa che si trasforma, il quadro finito (nessuno li ha ancora ascoltati)
 
+## Gioco nuovo: Machiavelli al Bar
+
+- [ ] Le regole del nostro tavolo (13 carte, niente jolly, asso basso o alto) sono quelle che conosci? Altrimenti quali?
+- [ ] Sul telefono si prende bene la carta giusta quando sul tavolo ce ne sono tante?
+- [ ] È più comodo trascinare o toccare la carta e poi il posto?
+- [ ] Gli avversari a Normale sono alla pari, e a Difficile battibili?
+- [ ] Una mano dura il giusto, o è lunga?
+- [ ] I suoni: carte, pescata, mano vinta (nessuno li ha ancora ascoltati)
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

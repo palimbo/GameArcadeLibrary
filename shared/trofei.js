@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "machia-best-": [250, 500, 650],   // machiavelli-al-bar (da mani simulate: a Normale chi smonta qualcosa sta sui 390 e arriva a 750 quando vince; a Difficile anche chi gioca benissimo vince una mano su quattro, e allora supera gli 800)
     "doppie-best-": [900, 2200, 2900],   // il-paese-delle-doppie (da partite simulate: a Normale chi sbaglia poco sta sui 2200 e chi è distratto sui 700; a Difficile chi sta attento arriva a 3500, chi sbaglia qualcosa a 1800)
     "pupi-best-": [3000, 10000, 14000],   // il-torneo-dei-pupi (da tornei simulati con sei modi di muovere la mano: chi gioca con criterio sta fra 11000 e 15000 a Normale e fra 10000 e 14700 a Difficile; chi scuote e basta si ferma a 6000 e a 950)
     "restauro-best-": [1800, 3800, 4000],   // il-restauratore (da partite simulate con tre mani diverse: una maldestra arriva a circa 3700 a Normale e a 2350 a Difficile, dove chiude prima della fine; due brave stanno fra 4390 e 4420 a Normale e fra 4045 e 4065 a Difficile)

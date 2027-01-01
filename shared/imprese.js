@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "machia-best-": [   // machiavelli-al-bar
+      { id: "raffica", name: "Sei in un colpo", desc: "cala sei o più carte in un turno solo" },
+      { id: "architetto", name: "Giù tutto e rifatto", desc: "in un turno valido cambia almeno quattro combinazioni che erano già sul tavolo" },
+      { id: "sorpresa", name: "Chiusura a sorpresa", desc: "chiudi la mano calando almeno quattro carte nell’ultimo turno" },
+    ],
     "doppie-best-": [   // il-paese-delle-doppie
       { id: "filo", name: "Nemmeno una di troppo", desc: "sistema un quadro da sei mosse o più col minimo di mosse, senza errori né aiuti" },
       { id: "lampo", name: "Detto fatto", desc: "sistema un quadro da sei mosse o più in meno di mezzo minuto" },

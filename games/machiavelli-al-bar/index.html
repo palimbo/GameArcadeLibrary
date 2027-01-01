@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="../../shared/preferenze.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Machiavelli al Bar</title>
+<style>
+  :root {
+    --bg: #1e0e12;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd25a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #6a3a2a, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(36, 16, 20, 0.92);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #1c5a40, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay ul.rules { flex: none; width: min(560px, 92vw); margin: 0; padding-left: 20px; text-align: left; font-size: 13.5px; line-height: 1.4; }
+  #overlay ul.rules li { margin-bottom: 5px; }
+  /* small phones: keep the start button in sight */
+  @media (max-width: 480px) and (max-height: 760px) { #overlay { gap: 8px; } #overlay h1 { font-size: 30px; } #overlay p { line-height: 1.35; font-size: 12.5px; } #overlay ul.rules { font-size: 12px; line-height: 1.3; } #overlay ul.rules li { margin-bottom: 3px; } #overlay .help { display: none; } }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Machiavelli al Bar: the Italian rummy in which the whole table belongs to everybody.
+//  - two packs, thirteen cards each, no jokers; the ace goes before the two or after the king;
+//  - on your turn put down at least one card, taking any combination on the table apart and putting it back together as you like, or draw one and pass;
+//  - when you say "fatto" every combination has to be good: three or four of a kind in different suits, or three and more in a row of one suit;
+//  - a solver (motore.js) plays the rivals, gives the hints and is checked against brute force; records under "machia-best-<difficulty>", feats "raffica", "architetto", "sorpresa".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFF_KEY = "machia-difficulty", SAVE_KEY = "machia-partita";
+  const bestKey = (id) => `machia-best-${id}`;
+
+  // ---------- Cards: 0..103, two packs of 52. Suit 0 hearts, 1 clubs, 2 diamonds, 3 spades; rank 1..13 ----------
+  const suitOf = (c) => Math.floor((c % 52) / 13), rankOf = (c) => (c % 13) + 1, twin = (c) => c % 52;
+  const DIFFICULTIES = {
+    facile: { label: "FACILE", color: "#8be08b", level: 0, rivals: 2, mul: 0.8, desc: "avversari distratti: calano e attaccano, ma non smontano niente" },
+    normale: { label: "NORMALE", color: "#ffd25a", level: 1, rivals: 2, mul: 1, desc: "avversari svegli: smontano qualche combinazione" },
+    difficile: { label: "DIFFICILE", color: "#ff7a6a", level: 2, rivals: 2, mul: 1.3, desc: "avversari che vedono tutto il tavolo, e niente aiuti" },
+  };
+  // a good combination, put in order; null when it is not one
+  function order(g) {
+    if (g.length < 3) return null; const r = rankOf(g[0]), s = suitOf(g[0]);
+    if (g.every((c) => rankOf(c) === r)) return g.length <= 4 && new Set(g.map(suitOf)).size === g.length ? [...g].sort((a, b) => suitOf(a) - suitOf(b)) : null;
+    if (!g.every((c) => suitOf(c) === s) || new Set(g.map(rankOf)).size !== g.length) return null;
+    const a = [...g].sort((x, y) => rankOf(x) - rankOf(y)), ok = (l) => l.every((c, i) => !i || rankOf(c) === rankOf(l[i - 1]) + 1); if (ok(a)) return a;
+    if (rankOf(a[0]) === 1) { const b = [...a.slice(1), a[0]]; if (rankOf(a[a.length - 1]) === 13 && ok(a.slice(1))) return b; } return null;
+  }
+  // how to show a heap that is not finished yet
+  const loose = (g) => { const sameRank = g.every((c) => rankOf(c) === rankOf(g[0])), hi = g.some((c) => rankOf(c) >= 11) && !g.some((c) => rankOf(c) >= 2 && rankOf(c) <= 4), v = (c) => (hi && rankOf(c) === 1 ? 14 : rankOf(c)); return [...g].sort((a, b) => (sameRank ? suitOf(a) - suitOf(b) : suitOf(a) - suitOf(b) || v(a) - v(b))); };
+
+  // The solver. Every card in `must` has to end in a combination, those in `may` are used as much as possible.
+  // It goes through the ranks 1..14 (14 is the ace again) remembering, for each suit, how long the open runs are (0..3, 3 = enough).
+  const SETS = (g) => { const t = g[0] + g[1] + g[2] + g[3], m = Math.max(...g); return t === 0 || ((t === 3 || t === 4) && m === 1) || (t >= 6 && m <= 2); };
+  const GOOD = Array.from({ length: 256 }, (_, x) => SETS([x & 3, (x >> 2) & 3, (x >> 4) & 3, x >> 6]));
+  // `need`: give up as soon as fewer than that many cards could be used.
+  function solve(must, may, need = 0) {
+    const T = [0, 1, 2, 3].map(() => Array(15).fill(0)), M = [0, 1, 2, 3].map(() => Array(15).fill(0)); for (const c of must) T[suitOf(c)][rankOf(c)]++; for (const c of may) M[suitOf(c)][rankOf(c)]++;
+    // a state is one number: six bits for each suit (two run lengths 0..3 and how many aces wait for the end), then two bits for each suit of the cards going into sets of this rank
+    const layers = [], left = [0]; for (let r = 14; r >= 1; r--) for (let s = 3; s >= 0; s--) left.unshift(left[0] + (r < 14 ? M[s][r] : 0));
+    const code = (a, b, d) => (a < b ? a * 4 + b : b * 4 + a) + d * 16, P = [1, 64, 4096, 262144], Q = [1, 4, 16, 64], BIG = 16777216; let keys = [0], vals = [0], step = 0;
+    for (let r = 1; r <= 14; r++) for (let s = 0; s < 4; s++) {
+      const where = new Map(), K2 = [], V2 = [], F2 = [], C2 = [], t = r === 14 ? 0 : T[s][r], n = r === 14 ? 0 : t + M[s][r], room = left[++step];
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i], v0 = vals[i], g = Math.floor(key / BIG), su = key % BIG, x = Math.floor(su / P[s]) % 64, rest = su - x * P[s], d = x >> 4, a = (x & 15) >> 2, b = x & 3;
+        const put = (c2, set, used, pick) => { let gg = g + set * Q[s]; if (s === 3) { if (!GOOD[gg]) return; gg = 0; } const v = v0 + used; if (v + room < need) return; const k2 = rest + c2 * P[s] + gg * BIG, at = where.get(k2); if (at === undefined) { where.set(k2, K2.length); K2.push(k2); V2.push(v); F2.push(i); C2.push(pick); } else if (V2[at] < v) { V2[at] = v; F2[at] = i; C2[at] = pick; } };
+        for (let e = 0; e < 4; e++) {
+          const ea = e & 1, eb = e >> 1; if ((ea && !a) || (eb && !b) || (!ea && a && a < 3) || (!eb && b && b < 3)) continue; const la = ea ? Math.min(3, a + 1) : 0, lb = eb ? Math.min(3, b + 1) : 0;
+          if (r === 14) { if (ea + eb === d && (!ea || la === 3) && (!eb || lb === 3)) put(0, 0, 0, e); continue; } // the waiting aces close runs of their suit
+          if (e === 2 && a === b) continue;
+          for (let k = Math.max(t, ea + eb); k <= n; k++) for (let hold = 0; hold <= (r === 1 ? k - ea - eb : 0); hold++) for (let set = 0; set <= k - hold - ea - eb; set++) { const w = k - hold - set - ea - eb; if (w + ea + eb > 2) continue; const p = ea ? la : w > 0 ? 1 : 0, q = eb ? lb : w > (ea ? 0 : 1) ? 1 : 0; put(code(p, q, r === 1 ? hold : d), set, k - t, e + w * 4 + set * 16 + hold * 64); }
+        }
+      }
+      if (!K2.length) return null; layers.push([F2, C2]); keys = K2; vals = V2;
+    }
+    const last = keys.indexOf(0); if (last < 0 || vals[last] < need) return null; const end = { v: vals[last] }, picks = []; let at = last; for (let i = layers.length - 1; i >= 0; i--) { const c = layers[i][1][at]; picks.unshift({ e: c & 3, w: (c >> 2) & 3, set: (c >> 4) & 3, hold: c >> 6 }); at = layers[i][0][at]; }
+    // rebuilt with the real cards
+    const pile = new Map(); for (const c of [...must, ...may]) { const k = twin(c); if (!pile.has(k)) pile.set(k, []); pile.get(k).push(c); } const draw = (s, r) => pile.get(s * 13 + r - 1).shift();
+    const out = [], open = [[], [], [], []], wait = [[], [], [], []]; let i = 0;
+    for (let r = 1; r <= 14; r++) {
+      const sets = [];
+      for (let s = 0; s < 4; s++) {
+        const { e, w, set, hold } = picks[i++], o = open[s].sort((x, y) => Math.min(3, x.length) - Math.min(3, y.length)); while (o.length < 2) o.unshift([]); const keep = [];
+        o.forEach((run, j) => { if (e & (1 << j)) { run.push(r === 14 ? wait[s].pop() : draw(s, r)); if (r === 14) out.push(run); else keep.push(run); } else if (run.length) out.push(run); }); for (let j = 0; j < w; j++) keep.push([draw(s, r)]); open[s] = keep; for (let j = 0; j < hold; j++) wait[s].push(draw(s, r)); for (let j = 0; j < set; j++) sets.push([s, draw(s, r)]);
+      }
+      if (sets.length) { const n = sets.length < 6 ? 1 : 2, h = Array.from({ length: n }, () => []), count = [0, 0, 0, 0]; for (const [s] of sets) count[s]++; const sorted = [...sets].sort((x, y) => count[y[0]] - count[x[0]] || x[0] - y[0]); for (const [s, c] of sorted) { h.filter((q) => !q.some((z) => suitOf(z) === s)).sort((x, y) => x.length - y.length)[0].push(c); } out.push(...h); }
+    }
+    const inMay = new Set(may); return { n: end.v, groups: out.map((g) => order(g)), used: out.flat().filter((c) => inMay.has(c)) };
+  }
+  const sameGroup = (a, b) => a.length === b.length && a.every((c) => b.includes(c));
+  // the same number of cards, touching as few combinations as possible. Gives { used, touch: [groups of the table], groups: [what they become] }
+  function neat(table, hand, seed = 0) {
+    const first = simple(table, hand), all = solve(table.flat(), hand, first ? first.n : 1); if (!all || !all.n) return null; let touch = table.map((g, i) => i), best = all; const fits = (list) => { return solve(list.flatMap((i) => table[i]), hand, all.n); };
+    for (let size = Math.ceil(touch.length / 2); size >= 1 && touch.length; size = size > 1 ? Math.ceil(size / 2) : 0) for (let i = 0; i < touch.length;) { const t = touch.filter((_, j) => j < i || j >= i + size), r = fits(t); if (r) { touch = t; best = r; } else i += size; }
+    return { n: best.n, used: best.used, touch: touch.map((i) => table[i]), groups: best.groups, seed };
+  }
+  // what a rival does: level 0 lays and adds only, 1 takes a few combinations apart, 2 sees the whole table
+  function think(table, hand, level, rnd = Math.random) {
+    if (level === 2) return neat(table, hand);
+    if (level === 1) { const pool = [...table].sort(() => rnd() - 0.5).slice(0, 5), a = neat(pool, hand), b = simple(table, hand); return !a ? b : !b ? a : a.n > b.n ? a : b; }
+    if (rnd() < 0.25) return null; return simple(table, hand);
+  }
+  function simple(table, hand) {
+    const own = solve([], hand); let left = own ? hand.filter((c) => !own.used.includes(c)) : [...hand]; const T = table.map((g) => ({ was: g, now: g })); const made = own ? own.groups.map((g) => ({ was: null, now: g })) : []; let go = true;
+    while (go) { go = false; for (const c of left) { const t = [...T, ...made].find((x) => order([...x.now, c])); if (t) { t.now = order([...t.now, c]); left = left.filter((x) => x !== c); go = true; break; } } }
+    const used = hand.filter((c) => !left.includes(c)); if (!used.length) return null; const ch = T.filter((t) => t.was !== t.now); return { n: used.length, used, touch: ch.map((t) => t.was), groups: [...ch, ...made].map((t) => t.now) };
+  }
+  const apply = (table, m) => [...table.filter((g) => !m.touch.includes(g)), ...m.groups];
+  const shuffle = (a, rnd = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // what a turn is worth, and the end of the hand: `mine` cards left to you, `theirs` left to the others
+  const worth = (n) => n * 10 + Math.max(0, n - 2) * 10, finale = (win, mine, theirs) => (win ? 250 + theirs * 20 : -mine * 10);
+
+
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, up = false, sprites = {}, K = [];
+  const calm = () => !!window.SalaCalma;
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function resize() {
+    up = window.innerHeight > window.innerWidth * 1.05; const oldW = W, oldR = pxRatio;
+    W = up ? 360 : 640; H = up ? 640 : 360;
+    const k = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, k * (window.devicePixelRatio || 1));
+    canvas.style.width = W * k + "px"; canvas.style.height = H * k + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    if (oldW !== W || oldR !== pxRatio) sprites = {};
+    layout();
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound (starts on the first click, as browsers require) ----------
+  let audioCtx = null, noiseBuf = null;
+  function wake() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, to = 0, rise = 0.005) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, freq, q = 0.8, delay = 0, rise = 0.01) {
+    if (!audioCtx) return;
+    if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = audioCtx.currentTime + delay, b = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    b.buffer = noiseBuf; b.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    b.connect(f).connect(g).connect(audioCtx.destination); b.start(t, Math.random()); b.stop(t + dur + 0.02);
+  }
+
+  // ---------- Drawing: small helpers ----------
+  const INK = "#2a1a14";
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+  const ell = (q, x, y, rx, ry, fill, a = 0) => { q.fillStyle = fill; q.beginPath(); q.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a, 0, TAU); q.fill(); };
+  const poly = (q, pts, fill) => { q.fillStyle = fill; q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.fill(); };
+  const box = (q, x, y, w, h, fill, r = 0) => { q.fillStyle = fill; q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+  const line = (q, x0, y0, x1, y1, c, w = 1) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); };
+  const mix = (a, b, k) => { const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join(""); };
+  function wrapText(q, text, width) { const rows = [""]; for (const w of text.split(" ")) { const t = rows[rows.length - 1]; if (t && q.measureText(`${t} ${w}`).width > width) rows.push(w); else rows[rows.length - 1] = t ? `${t} ${w}` : w; } return rows; }
+  // ready-made pictures, painted once
+  function layer(key, w, h, k, paint) { let c = sprites[key]; if (!c) { c = sprites[key] = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k)); const z = c.getContext("2d"); z.scale(c.width / w, c.height / h); paint(z); } return c; }
+
+  let G = ctx;
+  const D = (d, f, w = 2, c = INK) => { const p = new Path2D(d); if (f) { G.fillStyle = f; G.fill(p); } if (w) { G.strokeStyle = c; G.lineWidth = w; G.stroke(p); } };
+  const E = (x, y, rx, ry, f, w = 2, a = 0, c = INK) => { G.beginPath(); G.ellipse(x, y, rx, ry, a, 0, TAU); if (f) { G.fillStyle = f; G.fill(); } if (w) { G.strokeStyle = c; G.lineWidth = w; G.stroke(); } };
+  const R = (x, y, w, h, f, r = 2, o = 2, c = INK) => { G.beginPath(); G.roundRect(x, y, w, h, r); if (f) { G.fillStyle = f; G.fill(); } if (o) { G.strokeStyle = c; G.lineWidth = o; G.stroke(); } };
+  const T = (s, x, y, size, f, font = "900", fam = "Georgia, serif") => { G.font = `${font} ${size}px ${fam}`; G.textAlign = "center"; G.textBaseline = "middle"; G.fillStyle = f; G.fillText(s, x, y); };
+  const at = (x, y, k, a, f) => { G.save(); G.translate(x, y); G.rotate(a); G.scale(k, k); f(); G.restore(); };
+  // ---------- The people round the table ----------
+  // skin, hair colour, hair, clothes, hat, extras
+  const FACES = {};
+  const look = (mood, t, x = 0, y = 0, s = 1) => { const b = (t % 3.7) < 0.12; if (b) D(`M${x - 6 * s} ${y}H${x - 3 * s}M${x + 3 * s} ${y}H${x + 6 * s}`, null, 1.7); else { E(x - 4.5 * s, y, 1.6, 2.1, INK, 0); E(x + 4.5 * s, y, 1.6, 2.1, INK, 0); } };
+  const mouth = (mood, x, y) => { if (mood > 0) D(`M${x - 4.5} ${y - 1}H${x + 4.5}C${x + 4} ${y + 5} ${x - 4} ${y + 5} ${x - 4.5} ${y - 1}Z`, "#a8283a", 1.4); else D(`M${x - 3.5} ${y + 2.5}Q${x} ${y - 1.5} ${x + 3.5} ${y + 2.5}`, null, 1.7); };
+  function person(who, mood, t) {
+    const [skin, hair, style, dress, hat, more] = FACES[who], has = (w) => more.includes(w), little = has("piccola"), y = little ? -37 : -47, dark = mix(dress, "#1c1420", 0.22);
+    // hair behind, body
+    if (style === "lunghi") D(`M-13 ${y}C-18 ${y + 20} -16 ${y + 26} -12 ${y + 30}H12C16 ${y + 26} 18 ${y + 20} 13 ${y}Z`, hair); if (style === "crocchia" && !["cuoco", "fazzoletto"].includes(hat)) E(0, y - 16, 7, 6, hair);
+    if (style === "trecce") for (const s of [-1, 1]) { E(s * 14, y + 7, 4, 5, hair, 1.7); E(s * 15.5, y + 15, 3.5, 5, hair, 1.7); D(`M${s * 15.5 - 3} ${y + 19}h6`, null, 2.5, "#e8453c"); }
+    const top = y + 12, lift = mood > 0 ? -13 - Math.abs(Math.sin(t * 7)) * 3 : 2; D("M-7 -6V0H-11M7 -6V0H11", null, 4.5); D(`M-16 -5C-17 ${top + 12} -12 ${top} 0 ${top}S17 ${top + 12} 16 -5Z`, dress); D(`M10 ${top + 4}C14 ${top + 12} 15 -12 16 -5H9Z`, dark, 0);
+    if (has("righe")) D(`M-13 ${top + 8}H13M-15 ${top + 15}H15M-16 ${top + 22}H16`, null, 2.5, "#3a68b0"); if (has("grembiule")) D(`M-9 ${top + 8}H9L12 -5H-12Z`, "#fff8ea", 1.6); if (has("scialle")) D(`M-15 ${top + 11}C-10 ${top - 2} 10 ${top - 2} 15 ${top + 11}L0 ${top + 20}Z`, "#d87a5a", 1.7);
+    if (has("fascia")) { D(`M-13 ${top + 4}L12 -7M-10 ${top + 1}L15 -10`, null, 2.5, "#3aa05a"); D(`M-11 ${top + 3}L14 -8`, null, 3, "#fff"); D(`M-13 ${top + 6}L11 -6`, null, 2.5, "#e0453c"); } if (has("ermellino")) { D(`M-15 ${top + 9}C-10 ${top - 3} 10 ${top - 3} 15 ${top + 9}C8 ${top + 14} -8 ${top + 14} -15 ${top + 9}Z`, "#fff", 1.7); for (const x of [-8, 0, 8]) D(`M${x} ${top + 5}v3`, null, 2); } if (has("stelle")) { T("★", -7, -18, 8, "#ffe27a"); T("★", 6, -12, 7, "#ffe27a"); T("★", 2, -25, 6, "#ffe27a"); } if (has("borsa")) { D(`M-11 ${top + 3}L10 -12`, null, 3, "#8a5428"); R(4, -15, 13, 10, "#a8703a", 2, 1.7); }
+    // arms and head
+    for (const s of [-1, 1]) { D(`M${s * 12} ${top + 9}Q${s * 20} ${top + 13 + lift * 0.3} ${s * 19} ${top + 17 + lift}`, null, 7.5); D(`M${s * 12} ${top + 9}Q${s * 20} ${top + 13 + lift * 0.3} ${s * 19} ${top + 17 + lift}`, null, 4.5, dress); E(s * 19, top + 18 + lift, 3.3, 3.3, skin, 1.5); }
+    E(-13, y + 1, 2.6, 3.4, skin, 1.5); E(13, y + 1, 2.6, 3.4, skin, 1.5); E(0, y, 13, 13.5, skin); E(-8, y + 4, 2.6, 1.8, "rgba(240,110,90,.35)", 0); E(8, y + 4, 2.6, 1.8, "rgba(240,110,90,.35)", 0);
+    look(mood, t, 0, y); D(mood > 0 ? `M-7 ${y - 5}Q-4.5 ${y - 7} -2 ${y - 5}M2 ${y - 5}Q4.5 ${y - 7} 7 ${y - 5}` : `M-7.5 ${y - 4}L-2 ${y - 6.5}M2 ${y - 6.5}L7.5 ${y - 4}`, null, 1.6, style === "calvo" || hair === "#e8e6ea" ? "#8a8088" : hair);
+    if (has("barba")) D(`M-13 ${y + 1}C-13 ${y + 20} 13 ${y + 20} 13 ${y + 1}C8 ${y + 5} -8 ${y + 5} -13 ${y + 1}Z`, hair, 1.7); mouth(mood, 0, y + 7); if (has("baffi")) D(`M0 ${y + 3}C-4 ${y + 1} -9 ${y + 4} -10 ${y + 7}C-5 ${y + 8} -2 ${y + 7} 0 ${y + 5}C2 ${y + 7} 5 ${y + 8} 10 ${y + 7}C9 ${y + 4} 4 ${y + 1} 0 ${y + 3}Z`, hair, 1.4); E(0, y + 2.4, 1.8, 1.5, mix(skin, "#a8402a", 0.3), 0);
+    if (has("occhiali")) { E(-4.8, y, 4.2, 4.2, "rgba(255,255,255,.35)", 1.4); E(4.8, y, 4.2, 4.2, "rgba(255,255,255,.35)", 1.4); } if (has("papillon")) D(`M0 ${top + 3}L-7 ${top - 1}V${top + 7}ZM0 ${top + 3}L7 ${top - 1}V${top + 7}Z`, "#e0453c", 1.5);
+    // hair in front, hat
+    if (style === "ricci") { for (const [x, d] of [[-12, -3], [-10, -10], [-3, -14], [5, -13], [11, -9], [13, -2]]) E(x, y + d, 5.5, 5.5, hair, 1.6); } else if (style !== "calvo") D(`M-13.5 ${y}C-15 ${y - 20} 15 ${y - 20} 13.5 ${y}C10 ${y - 8} 2 ${y - 7} -4 ${y - 10}C-7 ${y - 7} -11 ${y - 6} -13.5 ${y}Z`, hair, 1.8);
+    else if (hat === "") D(`M-13 ${y - 2}C-17 ${y + 2} -15 ${y + 6} -12 ${y + 6}M13 ${y - 2}C17 ${y + 2} 15 ${y + 6} 12 ${y + 6}`, hair, 1.8);
+    const h = y - 7;
+    ({ casco: () => { D(`M-14 ${h + 1}C-14 ${h - 17} 14 ${h - 17} 14 ${h + 1}Z`, "#ffd23a"); D(`M-17 ${h + 1}H17`, null, 4); D(`M0 ${h - 13}V${h - 2}`, null, 3, "#c89a10"); }, cuoco: () => { D(`M-11 ${h}V${h - 8}C-20 ${h - 12} -14 ${h - 24} -6 ${h - 20}C-4 ${h - 28} 6 ${h - 28} 7 ${h - 20}C16 ${h - 24} 19 ${h - 11} 11 ${h - 8}V${h}Z`, "#fff"); D(`M-11 ${h - 5}H11`, null, 1.5); }, paglia: () => { E(0, h, 21, 5, "#f0cc6a"); D(`M-11 ${h - 1}C-11 ${h - 15} 11 ${h - 15} 11 ${h - 1}Z`, "#f0cc6a"); D(`M-11 ${h - 3}H11`, null, 3.5, "#d8503a"); }, corona: () => D(`M-13 ${h + 2}L-15 ${h - 14}L-7 ${h - 6}L0 ${h - 17}L7 ${h - 6}L15 ${h - 14}L13 ${h + 2}Z`, "#ffd23a"), marinaio: () => { D(`M-14 ${h}C-20 ${h - 14} 20 ${h - 14} 14 ${h}Z`, "#fff"); D(`M-13 ${h}H13`, null, 5); D(`M-13 ${h}H13`, null, 2.6, "#3a68b0"); }, coppola: () => { D(`M-14 ${h + 1}C-16 ${h - 13} 14 ${h - 14} 16 ${h}Z`, "#8a7a5a"); D(`M4 ${h}C12 ${h - 3} 20 ${h} 20 ${h + 3}H6Z`, "#6a5a40", 1.7); }, cerata: () => { D(`M-20 ${h + 6}C-14 ${h - 2} 14 ${h - 2} 20 ${h + 6}C12 ${h + 2} -12 ${h + 2} -20 ${h + 6}Z`, "#f0c83a"); D(`M-13 ${h}C-13 ${h - 14} 13 ${h - 14} 13 ${h}Z`, "#f0c83a"); }, basco: () => { E(-2, h - 4, 16, 6.5, "#b8303a", 2, -0.14); D(`M-3 ${h - 10}l1 -4`, null, 2.5); }, fazzoletto: () => { D(`M-14 ${h + 5}C-16 ${h - 14} 16 ${h - 14} 14 ${h + 5}C8 ${h - 3} -8 ${h - 3} -14 ${h + 5}Z`, "#e8655a"); for (const [a, b] of [[-7, -4], [0, -7], [7, -4]]) E(a, h + b, 1.6, 1.6, "#fff", 0); }, cilindro: () => { E(0, h, 18, 4, "#2c2838"); R(-11, h - 20, 22, 20, "#2c2838", 2); D(`M-11 ${h - 4}H11`, null, 4, "#a83a4a"); }, elmo: () => { D(`M-15 ${h + 6}C-16 ${h - 16} 16 ${h - 16} 15 ${h + 6}L10 ${h + 1}H-10Z`, "#b8c4d2"); D(`M0 ${h - 11}C-4 ${h - 24} 12 ${h - 24} 14 ${h - 12}C8 ${h - 14} 4 ${h - 12} 0 ${h - 11}Z`, "#e0453c", 1.7); }, postina: () => { D(`M-14 ${h}C-18 ${h - 13} 18 ${h - 13} 14 ${h}Z`, "#2c4a94"); D(`M-13 ${h + 2}C-6 ${h - 1} 6 ${h - 1} 13 ${h + 2}L10 ${h + 5}C4 ${h + 3} -4 ${h + 3} -10 ${h + 5}Z`, "#1c2c5a", 1.5); E(0, h - 5, 2.5, 2.5, "#ffd23a", 1); } }[hat] || (() => {}))();
+    if (has("fiori")) for (const [a, b, c] of [[-10, -8, "#ff8ab0"], [-3, -12, "#fff"], [5, -12, "#ffd23a"], [11, -7, "#ff8ab0"]]) E(a, y + b, 3.4, 3.4, c, 1.3);
+  }
+
+  const sfx = {
+    carta: () => { hiss(0.05, 0.09, 2400 + Math.random() * 900, 0.9); tone(210, 0.04, "triangle", 0.03); }, prendi: () => hiss(0.035, 0.05, 3400, 1.2), pesca: () => { hiss(0.12, 0.07, 1900, 0.7, 0, 0.03); hiss(0.05, 0.07, 900, 1, 0.11); }, no: () => { tone(170, 0.12, "triangle", 0.045); tone(150, 0.14, "triangle", 0.04, 0.09); },
+    bene: () => [[659, 0], [880, 1]].forEach(([f, n]) => tone(f, 0.16, "sine", 0.03, n * 0.07)), fatto: (k) => { for (let i = 0; i < Math.min(6, k + 1); i++) tone(523 * 2 ** ([0, 4, 7, 12, 16, 19][i] / 12), 0.2, "triangle", 0.032, i * 0.07); }, parla: () => { for (let i = 0; i < 3; i++) tone(240 + Math.random() * 150, 0.05, "triangle", 0.016, i * 0.07); },
+    vinta: () => [[523, 0], [659, 1], [784, 2], [1047, 3], [988, 5], [1047, 6], [1319, 7]].forEach(([f, n]) => { tone(f, 0.26, "triangle", 0.035, n * 0.12); tone(f / 2, 0.2, "sine", 0.025, n * 0.12); }), persa: () => [440, 392, 349, 294].forEach((f, i) => tone(f, 0.32, "triangle", 0.032, i * 0.2)),
+  };
+
+  // ---------- The regulars of the bar ----------
+  Object.assign(FACES, {
+    ortensia: ["#f6d2b4", "#d8d4e4", "crocchia", "#8a4a8a", "", "occhiali scialle"], bonfante: ["#eebd92", "#4a3a30", "calvo", "#6a7a9a", "", "baffi papillon"], nives: ["#e6b48a", "#a8442a", "ricci", "#3a8a7a", "", "grembiule"], tino: ["#f0c09a", "#e6e4e0", "corti", "#7a5a3a", "coppola", "baffi"], rocco: ["#c88a5c", "#2a2024", "corti", "#a83a3a", "", "barba"], olga: ["#f8d4b8", "#d8a23a", "lunghi", "#3a5aa0", "basco", "occhiali"],
+  });
+  const NAMES = { ortensia: "Zia Ortensia", bonfante: "Il Geometra", nives: "Nives del bar", tino: "Nonno Tino", rocco: "Rocco", olga: "Olga" };
+  const LINES = {
+    pesca: ["Pesco.", "Uffa, pesco.", "Niente, pesco.", "Un’altra carta…"], poco: ["Ecco qua.", "Una alla volta.", "Ci stava giusta.", "Questa la metto lì."], molto: ["Guarda e impara!", "Ne aspettavo solo una.", "E adesso respiro."], smonta: ["Permesso, sposto un attimo.", "Smonto qui, rimonto là.", "Ti dispiace se riordino?", "Questa era comoda, grazie."], quasi: ["Me ne resta una!", "Ci siamo quasi…", "Preparate il caffè."], colpo: ["Accidenti!", "Ma come ha fatto?", "Mi hai smontato tutto!", "Bella, questa."],
+  };
+  const any = (a) => a[Math.floor(Math.random() * a.length)];
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0, g = null, phase = "deal", pt = 0, V = [], sel = new Set(), drag = null, hist = [], msg = null, glow = new Map(), says = [null, null, null], hintFor = null, pop = null, gid = 1, byRank = false;
+  const mine = () => g.hands[0], good = () => g.table.every((t) => order(t.cards)), played = () => g.before.filter((c) => !mine().includes(c));
+  const tell = (text, bad) => { msg = { text, bad, t: 0 }; };
+  const sortHand = () => mine().sort((a, b) => (byRank ? rankOf(a) - rankOf(b) || suitOf(a) - suitOf(b) : suitOf(a) - suitOf(b) || rankOf(a) - rankOf(b)) || a - b);
+  const snapshot = () => JSON.stringify([g.table, g.hands[0]]);
+  const saved = () => { try { const s = JSON.parse(load(SAVE_KEY)); return s && DIFFICULTIES[s.d] && s.g.hands.flat().length + s.g.table.flatMap((t) => t.cards).length + s.g.deck.length === 104 ? s : null; } catch { return null; } };
+  const save = () => store(SAVE_KEY, JSON.stringify({ d: difficulty, g }));
+  function begin(from) {
+    wake(); menu = null; state = "play"; V = Array.from({ length: 104 }, () => null); sel.clear(); drag = null; hist = []; glow.clear(); says = [null, null, null]; msg = null; pop = null; hintFor = null;
+    if (from) { setDifficulty(from.d); g = from.g; gid = Math.max(0, ...g.table.map((t) => t.id)) + 1; phase = "deal"; pt = 1; }
+    else { const deck = shuffle([...Array(104).keys()]), hands = [0, 1, 2].map(() => deck.splice(0, 13)), who = shuffle(Object.keys(NAMES)).slice(0, 2); g = { deck, hands, table: [], who: [null, ...who], turn: Math.floor(Math.random() * 3), score: 0, turns: 0, passes: 0, before: [], hints: 0 }; phase = "deal"; pt = 0; store(SAVE_KEY, ""); for (let i = 0; i < 8; i++) hiss(0.04, 0.06, 2200 + i * 120, 0.9, i * 0.07); }
+    sortHand(); layout(); arrange(); overlay.classList.add("hidden"); syncControls();
+  }
+  function turnOf(p) {
+    g.turn = p; pt = 0; sel.clear(); drag = null; hintFor = null; glow.clear();
+    if (p === 0) { phase = "mine"; g.before = [...mine()]; g.start = JSON.stringify(g.table); hist = []; g.turns++; save(); tell(g.turns === 1 ? "Tocca a te: cala almeno una carta, oppure pesca." : g.deck.length ? "Tocca a te." : "Il mazzo è finito: se non puoi calare, passi."); } else phase = "think";
+  }
+  const nextTurn = () => turnOf((g.turn + 1) % 3);
+  function over(why) {
+    const n = g.hands.map((h) => h.length), low = Math.min(...n), win = why !== "esci" && n[0] === low, theirs = n[1] + n[2], add = why === "esci" ? 0 : finale(win, n[0], theirs); g.end = { why, win, add, raw: g.score }; g.score = Math.max(0, Math.round((g.score + add) * diff.mul)); phase = "end"; pt = 0; store(SAVE_KEY, ""); if (why === "esci") { gameOver(); return; } if (win) sfx.vinta(); else sfx.persa(); arrange();
+  }
+  function gameOver() {
+    if (state === "over") return; state = "over"; const e = g.end, prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = g.score > prev; if (record) store(bestKey(difficulty), String(g.score)); const first = g.hands.findIndex((h) => !h.length), n = g.hands.map((h) => h.length);
+    menu = () => showOverlay(`<h2${e.win ? "" : ' class="lose"'}>${e.why === "esci" ? "PARTITA FINITA" : e.win ? "MANO TUA!" : `VINCE ${NAMES[g.who[first > 0 ? first : n[1] <= n[2] ? 1 : 2]].toUpperCase()}`}</h2>
+       <p>${e.why === "mazzo" ? "Il mazzo è finito e nessuno può più calare: vince chi ha meno carte in mano. " : ""}${e.why === "esci" ? "" : e.win ? `Agli altri restano ${n[1] + n[2]} carte: +${e.add}.` : `In mano te ne restano ${n[0]}: ${e.add < 0 ? "−" : ""}${Math.abs(e.add)}.`}</p>
+       <p class="muted">Punti delle carte calate: ${nf(e.raw)}${diff.mul !== 1 ? ` · ${diff.label} × ${String(diff.mul).replace(".", ",")}` : ""}</p><p>Punti: <b>${nf(g.score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}${difficultyHTML()}<button class="start" data-start>UN’ALTRA MANO</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Moving cards about ----------
+  // what is left of a row when something is taken from the middle: two rows
+  function pieces(cards) { if (cards.length < 2) return cards.length ? [cards] : []; const l = loose(cards); if (l.every((c) => rankOf(c) === rankOf(l[0])) || l.some((c) => suitOf(c) !== suitOf(l[0]))) return [l]; const v = (c) => (rankOf(c) === 1 && rankOf(l[l.length - 1]) === 1 && l.length > 1 && c === l[l.length - 1] ? 14 : rankOf(c)), out = [[l[0]]]; for (let i = 1; i < l.length; i++) { if (v(l[i]) === v(l[i - 1]) + 1) out[out.length - 1].push(l[i]); else out.push([l[i]]); } return out; }
+  function move(cards, to) { // to: a table group, "new" or "hand"
+    const own = played(); if (to === "hand" && cards.some((c) => !mine().includes(c) && !own.includes(c))) { sfx.no(); tell("Le carte del tavolo restano sul tavolo.", true); return false; } if (to === "hand" && cards.every((c) => mine().includes(c))) return false;
+    if (to !== "new" && to !== "hand" && cards.every((c) => to.cards.includes(c))) return false; hist.push(snapshot()); hintFor = null; glow.clear();
+    const list = []; for (const t of g.table) { const rest = t.cards.filter((c) => !cards.includes(c)); if (t === to) { list.push({ id: t.id, cards: rest, into: true }); continue; } if (rest.length === t.cards.length) { list.push(t); continue; } const was = !!order(t.cards); (was ? pieces(rest) : rest.length ? [loose(rest)] : []).forEach((p, i) => list.push({ id: i ? gid++ : t.id, cards: p })); }
+    g.hands[0] = mine().filter((c) => !cards.includes(c)); if (to === "hand") { mine().push(...cards); sortHand(); } else if (to === "new") list.push(...settle(cards, gid++));
+    g.table = list.flatMap((t) => (t.into ? settle([...t.cards, ...cards], t.id) : [t])); sel.clear(); sfx.carta(); arrange(); if (played().length && good()) { tell("Tutto in regola: quando vuoi, FATTO."); sfx.bene(); } else if (!good()) tell("Ci sono combinazioni da completare."); else tell("");
+    return true;
+  }
+  // a heap that is not good as it stands but can be split into good ones is split by itself
+  function settle(cards, id) { const o = order(cards); if (o) return [{ id, cards: o }]; if (cards.length >= 6) { const r = solve(cards, []); if (r) return r.groups.map((c, i) => ({ id: i ? gid++ : id, cards: c })); } return [{ id, cards: loose(cards) }]; }
+  function undo() { if (phase !== "mine") return; if (!hist.length) { sfx.no(); return; } const [t, h] = JSON.parse(hist.pop()); g.table = t; g.hands[0] = h; sel.clear(); hintFor = null; glow.clear(); sfx.prendi(); tell(""); arrange(); }
+  function rewind() { g.table = JSON.parse(g.start); g.hands[0] = [...g.before]; sortHand(); hist = []; sel.clear(); arrange(); }
+  function done() {
+    if (phase !== "mine") return; const n = played().length;
+    if (!n) { if (g.table.some((t) => !order(t.cards)) || JSON.stringify(g.table) !== g.start) rewind(); if (g.deck.length) { const c = g.deck.pop(); mine().push(c); sortHand(); glow.set(c, 2.5); g.passes = 0; sfx.pesca(); tell(`Hai pescato ${cardName(c)}.`); } else { g.passes++; tell("Passi."); } arrange(); phase = "rest"; pt = 0; if (g.passes >= 3) over("mazzo"); return; }
+    if (!good()) { sfx.no(); tell("Non ancora: le combinazioni cerchiate di rosso vanno completate, o disfatte con ANNULLA.", true); return; }
+    const old = JSON.parse(g.start), touched = old.filter((t) => !g.table.some((x) => sameGroup(x.cards, t.cards))).length, pts = worth(n); g.score += pts; g.passes = 0; pop = { text: `${n === 1 ? "una carta" : `${n} carte`}: +${pts}`, t: 0 }; sfx.fatto(n); if (n >= 6) feat("raffica"); if (touched >= 4) feat("architetto"); if (!mine().length && n >= 4) feat("sorpresa");
+    if (n >= 4 || touched >= 3) say(1 + Math.floor(Math.random() * 2), any(LINES.colpo)); tell(""); arrange(); if (!mine().length) { over("chiusa"); return; } phase = "rest"; pt = 0;
+  }
+  const SUITS = ["cuori", "fiori", "quadri", "picche"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  const cardName = (c) => { const r = rankOf(c); return `${r === 1 ? "l’asso" : r === 8 ? "l’8" : r === 11 ? "il fante" : r === 12 ? "la donna" : r === 13 ? "il re" : `il ${r}`} di ${SUITS[suitOf(c)]}`; };
+  function hint() {
+    if (phase !== "mine") return; if (difficulty === "difficile") { sfx.no(); tell("A Difficile si gioca senza aiuti."); return; }
+    if (hintFor) { const m = hintFor; hist.push(snapshot()); play(0, m); hintFor = null; g.score = Math.max(0, g.score - 20); m.used.forEach((c) => glow.set(c, 3)); sfx.carta(); arrange(); tell("Ecco fatto. Guarda com’è venuto il tavolo, poi premi FATTO."); return; }
+    if (!good()) { sfx.no(); tell("Prima sistema o annulla quello che hai cominciato.", true); return; }
+    const m = neat(g.table.map((t) => t.cards), mine()); if (!m) { tell(played().length ? "Altro da calare non c’è." : "Non c’è niente da calare: pesca."); sfx.prendi(); return; }
+    g.hints++; g.score = Math.max(0, g.score - 20); hintFor = m; glow.clear(); m.used.forEach((c) => glow.set(c, 99)); m.touch.flat().forEach((c) => glow.set(c, 99)); sfx.bene(); tell(`Puoi calare ${m.n === 1 ? "una carta" : `${m.n} carte`}${m.touch.length ? `, toccando ${m.touch.length === 1 ? "una combinazione" : `${m.touch.length} combinazioni`}` : ""}. Di nuovo AIUTO e lo faccio io.`);
+  }
+  // put a move of the solver on the table, each new combination near the one it comes from
+  function play(p, m) {
+    const gone = g.table.filter((t) => m.touch.some((x) => sameGroup(x, t.cards))), fresh = m.groups.map((cards) => ({ id: 0, cards })); g.hands[p] = g.hands[p].filter((c) => !m.used.includes(c));
+    for (const t of gone) { let b = null, n = 0; for (const f of fresh) if (!f.id) { const k = f.cards.filter((c) => t.cards.includes(c)).length; if (k > n) { n = k; b = f; } } if (b) { b.id = t.id; t.now = b; } } g.table = [...g.table.flatMap((t) => (gone.includes(t) ? (t.now ? [t.now] : []) : [t])), ...fresh.filter((f) => !f.id).map((f) => ({ id: gid++, cards: f.cards }))];
+  }
+  function say(p, text) { says[p] = { text, t: 0 }; sfx.parla(); }
+  function rival() {
+    const p = g.turn, h = g.hands[p], m = think(g.table.map((t) => t.cards), h, diff.level); glow.clear();
+    if (m) { play(p, m); m.used.forEach((c) => { glow.set(c, 2.6); const f = seat(p); V[c] = { x: f.x, y: f.y, k: 0.5, a: 0 }; }); g.passes = 0; sfx.carta(); const left = g.hands[p].length; say(p, left === 0 ? "Finito!" : left <= 2 ? any(LINES.quasi) : m.touch.length >= 2 ? any(LINES.smonta) : m.n >= 3 ? any(LINES.molto) : any(LINES.poco)); arrange(); if (!left) { over("chiusa"); return; } }
+    else { if (g.deck.length) { h.push(g.deck.pop()); g.passes = 0; sfx.pesca(); flyBack = { p, t: 0 }; say(p, any(LINES.pesca)); } else { g.passes++; say(p, "Passo."); } if (g.passes >= 3) { over("mazzo"); return; } }
+    phase = "rest"; pt = 0;
+  }
+  let flyBack = null;
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; if (!g || state === "menu" || state === "paused") return; pt += dt; if (msg) msg.t += dt; for (const s of says) if (s) s.t += dt; if (pop) { pop.t += dt; if (pop.t > 1.8) pop = null; } if (flyBack) { flyBack.t += dt * 2.6; if (flyBack.t > 1) flyBack = null; } for (const [c, t] of glow) { if (t - dt <= 0) glow.delete(c); else glow.set(c, t - dt); }
+    const k = 1 - Math.exp(-dt * 11); for (const v of V) if (v) { v.x += (v.tx - v.x) * k; v.y += (v.ty - v.y) * k; v.k += (v.tk - v.k) * k; }
+    if (state !== "play") return; if (phase === "deal" && pt > 0.9) turnOf(g.turn); else if (phase === "think" && pt > 0.75) rival(); else if (phase === "rest" && pt > (g.turn ? 1.05 : 0.6)) nextTurn(); else if (phase === "end" && pt > 2.4) gameOver();
+  }
+
+  // ---------- Layout ----------
+  let TAB = {}, HAND = {}, BTN = {}, MSG = {};
+  const CW = 44, CH = 62;
+  function layout() {
+    if (up) { TAB = { x: 6, y: 92, w: W - 12, h: 318 }; MSG = { x: 6, y: 412, w: W - 12, h: 30 }; const y = 446, h = 36; BTN = { ordina: { x: 6, y, w: 74, h }, annulla: { x: 84, y, w: 80, h }, aiuto: { x: 168, y, w: 70, h }, fatto: { x: 242, y, w: 112, h } }; HAND = { x: 6, y: 488, w: W - 12, h: 148 }; }
+    else { TAB = { x: 8, y: 76, w: W - 16, h: 176 }; MSG = { x: 8, y: 253, w: W - 16, h: 17 }; const x = W - 128; BTN = { ordina: { x, y: 274, w: 58, h: 38 }, annulla: { x: x + 62, y: 274, w: 58, h: 38 }, aiuto: { x, y: 316, w: 46, h: 38 }, fatto: { x: x + 50, y: 316, w: 70, h: 38 } }; HAND = { x: 8, y: 274, w: W - 146, h: 82 }; }
+    if (g) arrange(true);
+  }
+  const seat = (p) => (up ? { x: p === 1 ? 62 : W - 62, y: 60 } : { x: p === 1 ? 118 : W - 118, y: 46 }), pack = () => ({ x: W / 2, y: up ? 62 : 51 });
+  function flow(k) { const cw = CW * k, ch = CH * k, off = cw * 0.5, gx = 9 * k + 3, gy = 7 * k + 2, out = []; let x = 0, y = 0; for (const t of g.table) { const w = cw + off * (t.cards.length - 1); if (x && x + w > TAB.w - 12) { x = 0; y += ch + gy; } out.push({ t, x, y, w }); x += w + gx; } const pw = cw * 1.7; if (x && x + pw > TAB.w - 12) { x = 0; y += ch + gy; } return { out, h: y + ch, cw, ch, off, plus: { x, y, w: pw } }; }
+  function arrange(snap) {
+    const to = (c, x, y, k) => { const v = V[c]; if (!v || snap) V[c] = { x: v && !snap ? v.x : v || snap ? x : pack().x, y: v && !snap ? v.y : v || snap ? y : pack().y, k: v ? k : 0.6, tx: x, ty: y, tk: k }; else { v.tx = x; v.ty = y; v.tk = k; } };
+    let k = up ? 1.02 : 0.96, f = flow(k); while (f.h > TAB.h - 12 && k > 0.4) { k -= 0.02; f = flow(k); } TAB.k = k; TAB.plus = { x: TAB.x + 6 + f.plus.x, y: TAB.y + 7 + f.plus.y, w: f.plus.w, h: f.ch }; for (const { t, x, y, w } of f.out) { t.box = { x: TAB.x + 6 + x, y: TAB.y + 7 + y, w, h: f.ch }; t.cards.forEach((c, i) => to(c, t.box.x + f.cw / 2 + i * f.off, t.box.y + f.ch / 2, k)); }
+    const h = mine(), n = h.length, rows = up && n > 9 ? 2 : 1, per = Math.ceil(n / rows), s = up ? (rows === 1 ? 1.4 : 1.08) : 1.16; HAND.k = s; h.forEach((c, i) => { const r = Math.floor(i / per), m = Math.min(per, n - r * per), cw = CW * s, step = Math.min(cw * 0.86, (HAND.w - cw) / Math.max(1, m - 1)), x0 = HAND.x + cw / 2 + (up ? (HAND.w - cw - step * (m - 1)) / 2 : 0); to(c, x0 + (i - r * per) * step, HAND.y + CH * s / 2 + 6 + r * (CH * s + 3), s); });
+    for (const p of [1, 2]) for (const c of g.hands[p]) V[c] = null; for (const c of g.deck) V[c] = null;
+  }
+  const over1 = (p, c) => { const v = V[c]; if (!v) return false; const w = CW * v.tk / 2, h = CH * v.tk / 2; return Math.abs(p.x - v.tx) <= w && Math.abs(p.y - v.ty + (sel.has(c) ? 5 : 0)) <= h + 2; };
+  function cardUnder(p) { const h = mine(); for (let i = h.length - 1; i >= 0; i--) if (over1(p, h[i])) return { c: h[i], from: "hand" }; for (const t of g.table) for (let i = t.cards.length - 1; i >= 0; i--) if (over1(p, t.cards[i])) return { c: t.cards[i], from: t }; return null; }
+  const inBox = (p, b, m = 0) => p.x >= b.x - m && p.x <= b.x + b.w + m && p.y >= b.y - m && p.y <= b.y + b.h + m;
+  const groupUnder = (p, skip) => { let best = null, d = 11; if (inBox(p, TAB.plus, 2)) return null; for (const t of g.table) { if (!t.box || (skip && t.cards.every((c) => skip.includes(c)))) continue; const b = t.box, q = Math.hypot(Math.max(b.x - p.x, 0, p.x - b.x - b.w), Math.max(b.y - p.y, 0, p.y - b.y - b.h)); if (q < d) { d = q; best = t; } } return best; };
+  const inTable = (p) => p.y > TAB.y - 4 && p.y < TAB.y + TAB.h + 4, inHand = (p) => p.y > HAND.y - 6 && (up || p.x < BTN.ordina.x - 4);
+
+  // ---------- Drawing ----------
+  const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif', SERIF = 'Georgia, "Times New Roman", serif', INKS = ["#d02a44", "#1f7f48", "#d9790c", "#26335f"];
+  function text(s, x, y, size, c, align = "left", w = "800", font = FONT) { ctx.font = `${w} ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = c; ctx.fillText(s, x, y); }
+  function suit(q, s, x, y, r, c = INKS[s]) {
+    q.save(); q.translate(x, y); q.scale(r, r); q.fillStyle = c; q.beginPath();
+    if (s === 0) { q.moveTo(0, 1); q.bezierCurveTo(-1.5, -0.1, -0.95, -1.05, -0.45, -0.95); q.bezierCurveTo(-0.15, -0.9, 0, -0.65, 0, -0.45); q.bezierCurveTo(0, -0.65, 0.15, -0.9, 0.45, -0.95); q.bezierCurveTo(0.95, -1.05, 1.5, -0.1, 0, 1); }
+    else if (s === 2) { q.moveTo(0, -1.05); q.quadraticCurveTo(0.3, -0.4, 0.8, 0); q.quadraticCurveTo(0.3, 0.4, 0, 1.05); q.quadraticCurveTo(-0.3, 0.4, -0.8, 0); q.quadraticCurveTo(-0.3, -0.4, 0, -1.05); }
+    else if (s === 3) { q.moveTo(0, -1); q.bezierCurveTo(1.5, 0.1, 0.95, 0.85, 0.45, 0.7); q.quadraticCurveTo(0.2, 0.62, 0.1, 0.4); q.lineTo(0.3, 1); q.lineTo(-0.3, 1); q.lineTo(-0.1, 0.4); q.quadraticCurveTo(-0.2, 0.62, -0.45, 0.7); q.bezierCurveTo(-0.95, 0.85, -1.5, 0.1, 0, -1); }
+    else { for (const [a, b] of [[0, -0.52], [-0.5, 0.18], [0.5, 0.18]]) { q.moveTo(a + 0.46, b); q.arc(a, b, 0.46, 0, TAU); } q.moveTo(-0.12, -0.2); q.lineTo(0.12, -0.2); q.lineTo(0.1, 0.4); q.lineTo(0.32, 1); q.lineTo(-0.32, 1); q.lineTo(-0.1, 0.4); q.closePath(); } q.fill(); q.restore();
+  }
+  function paintCard(q, c) {
+    const s = suitOf(c), r = rankOf(c), col = INKS[s]; q.translate(2, 2); box(q, 0, 0, CW, CH, "#fffdf6", 6); q.strokeStyle = "#8a7a68"; q.lineWidth = 1.1; q.beginPath(); q.roundRect(0.5, 0.5, CW - 1, CH - 1, 5.5); q.stroke(); q.fillStyle = col; q.textAlign = "center"; q.textBaseline = "middle"; q.font = `900 ${r === 10 ? 17 : 20}px ${FONT}`; q.fillText(RANKS[r], r === 10 ? 12 : 11, 13); suit(q, s, 11, 30, 6.5);
+    if (r > 10) { box(q, 20.5, 20, 19, 37, mix(col, "#ffffff", 0.82), 9); q.strokeStyle = mix(col, "#ffffff", 0.45); q.lineWidth = 1; q.beginPath(); q.roundRect(21, 20.5, 18, 36, 9); q.stroke(); ell(q, 30, 33, 4.6, 5, "#f4cba4"); q.fillStyle = col; q.beginPath(); q.moveTo(22.5, 55); q.quadraticCurveTo(22, 40, 30, 39); q.quadraticCurveTo(38, 40, 37.5, 55); q.fill(); if (r === 13) poly(q, [[25, 29], [24.5, 22], [28, 25.5], [30, 21], [32, 25.5], [35.5, 22], [35, 29]], "#f0b428"); else if (r === 12) { ell(q, 30, 30.5, 6, 3.4, "#7a4a24"); ell(q, 25.2, 35, 1.9, 4.5, "#7a4a24"); ell(q, 34.8, 35, 1.9, 4.5, "#7a4a24"); poly(q, [[27, 27.5], [30, 22.5], [33, 27.5]], "#f0b428"); } else { poly(q, [[24.5, 30], [26, 25], [34, 24], [36, 30]], col); line(q, 34, 25, 38, 20, "#f0b428", 1.8); } suit(q, s, 30, 48, 3.6, "#fff"); }
+    else suit(q, s, 29, r === 1 ? 40 : 43, r === 1 ? 12 : 9.5);
+  }
+  function card(c, x, y, k, o = {}) { const im = layer(`c${twin(c)}`, CW + 4, CH + 4, pxRatio * 1.2, (q) => paintCard(q, c)); ctx.save(); ctx.translate(x, y); if (o.a) ctx.rotate(o.a); ctx.scale(k, k); box(ctx, -CW / 2 + 1.5, -CH / 2 + 2.5, CW, CH, "rgba(0,0,0,.28)", 6); if (o.ring) { ctx.globalAlpha = o.ringA || 1; box(ctx, -CW / 2 - 3, -CH / 2 - 3, CW + 6, CH + 6, o.ring, 8); ctx.globalAlpha = 1; } ctx.drawImage(im, -CW / 2 - 2, -CH / 2 - 2, CW + 4, CH + 4); if (o.dot) { ell(ctx, -CW / 2 + 10.5, CH / 2 - 9, 5, 5, "#c88a10"); ell(ctx, -CW / 2 + 10.5, CH / 2 - 9, 3.6, 3.6, "#ffd25a"); } ctx.restore(); }
+  function back(x, y, k, a = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(k, k); box(ctx, -CW / 2 + 1, -CH / 2 + 2, CW, CH, "rgba(0,0,0,.3)", 6); box(ctx, -CW / 2, -CH / 2, CW, CH, "#fffdf6", 6); box(ctx, -CW / 2 + 3, -CH / 2 + 3, CW - 6, CH - 6, "#a8323c", 4); ctx.strokeStyle = "#f0b8a8"; ctx.lineWidth = 1.4; ctx.beginPath(); for (let i = -2; i <= 2; i++) { ctx.moveTo(i * 8 - 8, -CH / 2 + 6); ctx.lineTo(i * 8 + 8, CH / 2 - 6); ctx.moveTo(i * 8 + 8, -CH / 2 + 6); ctx.lineTo(i * 8 - 8, CH / 2 - 6); } ctx.save(); ctx.clip(new Path2D(`M${-CW / 2 + 4} ${-CH / 2 + 4}h${CW - 8}v${CH - 8}h${-(CW - 8)}Z`)); ctx.stroke(); ctx.restore(); ell(ctx, 0, 0, 7, 7, "#fffdf6"); suit(ctx, 3, 0, 0, 4.5, "#a8323c"); ctx.restore(); }
+  // the bar: shelf with bottles, window on the square, coffee machine; the wooden table and its green cloth
+  function paintBar(q) {
+    const top = TAB.y - 8; box(q, 0, 0, W, H, "#3a2218"); const gr = q.createLinearGradient(0, 0, 0, top); gr.addColorStop(0, "#c88a4e"); gr.addColorStop(1, "#8e5430"); q.fillStyle = gr; q.fillRect(0, 0, W, top); for (let x = 0; x < W; x += 24) line(q, x, 22, x, top, "rgba(60,28,12,.16)", 1.2);
+    const shelf = (x, w, y) => { for (let i = 0; i < w / 11; i++) { const h = 13 + hash(i * 3 + x) * 11, c = ["#3a7a5a", "#a83a3a", "#d8a030", "#5a4a8a", "#e8e0cc", "#2a5a7a"][Math.floor(hash(i + x) * 6)]; box(q, x + i * 11 + 2, y - h, 7, h, c, 2); box(q, x + i * 11 + 4, y - h - 5, 3, 6, c, 1); box(q, x + i * 11 + 3, y - h * 0.6, 5, h * 0.3, "rgba(255,250,230,.75)", 1); } box(q, x - 3, y, w + 4, 4, "#5a2e18", 1); };
+    const cx = W / 2; if (up) { shelf(4, 22, 58); shelf(W - 26, 22, 58); shelf(112, 40, 52); shelf(W - 150, 40, 52); } else { shelf(8, 66, 52); shelf(W - 76, 66, 52); shelf(170, 88, 50); shelf(W - 256, 88, 50); }
+    q.fillStyle = "rgba(255,220,140,.25)"; for (const x of up ? [cx] : [W * 0.3, W * 0.7]) { ell(q, x, 30, 60, 26, "rgba(255,226,150,.16)"); poly(q, [[x - 11, 32], [x - 4, 22], [x + 4, 22], [x + 11, 32]], "#3a6a5a"); ell(q, x, 33, 5, 4, "#fff2b8"); }
+    for (let i = 0; i < H / 20; i++) { box(q, 0, top + i * 20, W, 20, i % 2 ? "#7c4a2a" : "#84502e"); line(q, 0, top + i * 20, W, top + i * 20, "rgba(40,16,8,.3)", 1); } box(q, 0, top, W, 3, "#b8794a");
+    box(q, TAB.x - 4, TAB.y - 4, TAB.w + 8, TAB.h + 8, "rgba(30,10,6,.35)", 12); box(q, TAB.x - 2, TAB.y - 4, TAB.w + 4, TAB.h + 6, "#1c5a40", 10); const g2 = q.createRadialGradient(W / 2, TAB.y + TAB.h / 2, 20, W / 2, TAB.y + TAB.h / 2, W * 0.6); g2.addColorStop(0, "#2f8a60"); g2.addColorStop(1, "#1f6a4a"); q.fillStyle = g2; q.beginPath(); q.roundRect(TAB.x, TAB.y - 2, TAB.w, TAB.h + 2, 8); q.fill(); for (let i = 0; i < 500; i++) { q.fillStyle = hash(i * 7) > 0.5 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.05)"; q.fillRect(TAB.x + hash(i) * TAB.w, TAB.y + hash(i * 3) * TAB.h, 2, 1); } q.strokeStyle = "rgba(255,230,160,.35)"; q.lineWidth = 1.2; q.beginPath(); q.roundRect(TAB.x + 3, TAB.y + 1, TAB.w - 6, TAB.h - 4, 6); q.stroke();
+  }
+  function drawRival(p) {
+    const s = seat(p), n = g.hands[p].length, now = g.turn === p && phase !== "mine" && phase !== "deal", top = TAB.y - 8, k = up ? 0.82 : 0.72, won = phase === "end" && n === 0; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, top); ctx.clip(); ctx.translate(s.x, top + 13 - (won ? Math.abs(Math.sin(clock * 6)) * 5 : 0)); ctx.scale(k, k); G = ctx; ctx.lineJoin = ctx.lineCap = "round"; if (now) ell(ctx, 0, -48, 30, 30, "rgba(255,236,150,.4)"); person(g.who[p], won || n <= 5 ? 1 : phase === "end" ? -1 : (says[p] && says[p].t < 1.6) ? 1 : n > 16 ? -1 : 1, clock + p * 1.9); ctx.restore();
+    const d = p === 1 ? -1 : 1, x = s.x + d * (up ? 36 : 42), y = top - 14; for (let i = 0; i < Math.min(5, n); i++) back(x + (i - (Math.min(5, n) - 1) / 2) * 5, y - Math.abs(i - 2) * -1, 0.34, (i - (Math.min(5, n) - 1) / 2) * 0.15); ell(ctx, x + d * 9, y + 5, 9, 9, n <= 3 ? "#e0382e" : "#2a1a2e"); text(String(n), x + d * 9, y + 5.5, 11, "#fff", "center", "900");
+    const nm = NAMES[g.who[p]]; ctx.font = `800 9.5px ${FONT}`; const w = ctx.measureText(nm).width + 10, nx = clamp(s.x, w / 2 + 2, W - w / 2 - 2); box(ctx, nx - w / 2, top - 1, w, 13, now ? "#ffd25a" : "rgba(36,18,22,.88)", 4); text(nm, nx, top + 6, 9.5, now ? "#3a2408" : "#ffeccb", "center", "800");
+  }
+  function bubble(p) { const q = says[p]; if (!q || q.t > 2.3) return; const s = seat(p), d = p === 1 ? 1 : -1, a = clamp(q.t * 7, 0, 1) * clamp((2.3 - q.t) * 5, 0, 1); ctx.font = `700 11px ${FONT}`; const maxW = up ? 92 : 128, rows = wrapText(ctx, q.text, maxW), w = Math.max(...rows.map((r) => ctx.measureText(r).width)) + 14, h = rows.length * 13 + 7, x = d > 0 ? s.x + 20 : s.x - 20 - w, y = up ? 28 : 27; ctx.globalAlpha = a; box(ctx, x, y, w, h, "#fffdf4", 7); poly(ctx, [[d > 0 ? x + 1 : x + w - 1, y + 7], [d > 0 ? x - 6 : x + w + 6, y + 12], [d > 0 ? x + 1 : x + w - 1, y + 15]], "#fffdf4"); rows.forEach((r, i) => text(r, x + w / 2, y + 10 + i * 13, 11, "#33202a", "center", "700")); ctx.globalAlpha = 1; }
+  function button(b, label, on, main) { box(ctx, b.x, b.y + 2, b.w, b.h, "rgba(0,0,0,.4)", 8); box(ctx, b.x, b.y, b.w, b.h, main ? (on ? "#ffd25a" : "#8a7a5a") : on ? "#4a2a34" : "rgba(50,30,34,.75)", 8); ctx.strokeStyle = main ? "#fff0b8" : on ? "#d8a878" : "rgba(216,168,120,.3)"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(b.x + 0.7, b.y + 0.7, b.w - 1.4, b.h - 1.4, 7.5); ctx.stroke(); const s = label.split("|"), big = main ? 14 : up ? 11 : 10.5; ctx.font = `900 ${big}px ${FONT}`; text(s[0], b.x + b.w / 2, b.y + b.h / 2 - (s[1] ? 5 : 0) + 0.5, Math.min(big, big * (b.w - 8) / ctx.measureText(s[0]).width), main ? "#3a2408" : on ? "#ffeccb" : "#a89080", "center", "900"); if (s[1]) text(s[1], b.x + b.w / 2, b.y + b.h / 2 + 8, 8.5, main ? "#5a4010" : on ? "#e8c8a0" : "#8a7668", "center", "700"); }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(layer("bar", W, H, pxRatio, paintBar), 0, 0, W, H); if (!g) return;
+    drawRival(1); drawRival(2); const P = pack(); if (g.deck.length) { for (let i = Math.min(4, Math.ceil(g.deck.length / 15)); i >= 0; i--) back(P.x - i * 1.3, P.y - i * 1.1, up ? 0.66 : 0.6); } box(ctx, P.x - 13, P.y + 9, 26, 14, "rgba(30,14,20,.9)", 5); text(String(g.deck.length), P.x, P.y + 16.5, 11, g.deck.length < 10 ? "#ff9a8a" : "#fff", "center", "900"); if (flyBack) { const s = seat(flyBack.p), v = 1 - (1 - flyBack.t) ** 3; back(P.x + (s.x - P.x) * v, P.y + (s.y - P.y) * v, 0.6 - v * 0.2, v * 0.6); }
+    box(ctx, 0, 0, W, 22, "rgba(30,14,20,.94)"); text("Machiavelli al Bar", 9, 11.5, 13, "#ffdf9a", "left", "italic 900", SERIF); text(`${nf(g.score)} punti`, W - (touchMode ? 58 : 9), 11.5, 12.5, "#fff", "right", "900");
+    const mineNow = phase === "mine", own = mineNow ? played() : [], held = drag && drag.moved ? drag.cards : [], tgt = held.length && inTable(drag) ? groupUnder(drag, held) : null;
+    if (!g.table.length) text(mineNow ? "Il tavolo è vuoto: trascina qui le tue carte" : "Il tavolo è ancora vuoto", W / 2, TAB.y + TAB.h / 2, 13, "rgba(255,255,255,.55)", "center", "700");
+    for (const t of g.table) { const b = t.box, ok = order(t.cards); if (!b) continue; if (!ok || t === tgt) { box(ctx, b.x - 3.5, b.y - 3.5, b.w + 7, b.h + 7, t === tgt ? "rgba(255,225,120,.55)" : "rgba(235,60,50,.3)", 7); ctx.strokeStyle = t === tgt ? "#ffe27a" : "#ff6a58"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.roundRect(b.x - 3.5, b.y - 3.5, b.w + 7, b.h + 7, 7); ctx.stroke(); } for (const c of t.cards) if (!held.includes(c)) { const v = V[c], gl = glow.has(c), s = sel.has(c); card(c, v.x, v.y - (s ? 5 : 0), v.k, { ring: s ? "#ffe27a" : gl ? "#ffcf4a" : null, ringA: gl && !s ? 0.55 + Math.sin(clock * 7) * 0.35 : 1, dot: own.includes(c) }); } }
+    if (mineNow && g.table.length && (sel.size || held.length)) { const b = TAB.plus, on = held.length && inTable(drag) && !tgt; ctx.setLineDash([5, 4]); ctx.strokeStyle = on ? "#ffe27a" : "rgba(255,255,255,.6)"; ctx.lineWidth = on ? 2.4 : 1.5; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 6); ctx.stroke(); ctx.setLineDash([]); text("+", b.x + b.w / 2, b.y + b.h / 2 - 5, 20, on ? "#ffe27a" : "#fff", "center", "700"); text("nuova", b.x + b.w / 2, b.y + b.h / 2 + 11, 9, on ? "#ffe27a" : "#fff", "center", "700"); }
+    for (const c of mine()) if (!held.includes(c)) { const v = V[c], s = sel.has(c), gl = glow.has(c); card(c, v.x, v.y - (s ? 7 : gl && hintFor ? 4 : 0), v.k, { ring: s ? "#ffe27a" : gl ? "#ffcf4a" : null, ringA: gl && !s ? 0.55 + Math.sin(clock * 7) * 0.35 : 1 }); }
+    if (!mineNow && phase !== "end") { ctx.fillStyle = "rgba(40,18,16,.3)"; ctx.fillRect(0, HAND.y - 3, up ? W : BTN.ordina.x - 6, H - HAND.y + 3); }
+    if (msg && msg.text) { ctx.font = `700 11.5px ${FONT}`; const r = wrapText(ctx, msg.text, MSG.w - 10); r.slice(0, up ? 2 : 1).forEach((l, i) => text(up ? l : msg.text, W / 2, MSG.y + (up && r.length > 1 ? 8 + i * 13 : MSG.h / 2), up || ctx.measureText(msg.text).width < MSG.w - 10 ? 11.5 : 10, msg.bad ? "#ffb0a0" : "#ffeccb", "center", "700")); }
+    const n = own.length, ok = good(); button(BTN.ordina, `ORDINA|${byRank ? "per seme" : "per valore"}`, true); button(BTN.annulla, "ANNULLA", mineNow && hist.length > 0); button(BTN.aiuto, difficulty === "difficile" ? "AIUTO|no" : hintFor ? "FALLO TU|−20" : "AIUTO|−20", mineNow && difficulty !== "difficile"); button(BTN.fatto, n ? `FATTO|${n === 1 ? "una carta" : `${n} carte`}` : g.deck.length ? "PESCA" : "PASSA", mineNow && (!n || ok), true);
+    bubble(1); bubble(2); if (held.length) { const up2 = drag.touch ? 34 : 10; held.forEach((c, i) => card(c, drag.x + (i - (held.length - 1) / 2) * 22, drag.y - up2, 1.12, { ring: "#ffe27a", a: 0.04 })); }
+    if (pop && phase !== "end") { ctx.globalAlpha = clamp((1.8 - pop.t) * 3, 0, 1); ctx.font = `900 22px ${FONT}`; const w = ctx.measureText(pop.text).width + 26, y = TAB.y + TAB.h / 2 - pop.t * 14; box(ctx, W / 2 - w / 2, y - 18, w, 36, "rgba(36,16,24,.9)", 12); text(pop.text, W / 2, y + 1, 22, "#ffd25a", "center", "900"); ctx.globalAlpha = 1; }
+    if (phase === "end" && pt > 0.5) { const e = g.end, s = e.win ? "Mano tua!" : e.why === "mazzo" ? "Mazzo finito" : "Ha chiuso!"; ctx.font = `italic 900 40px ${SERIF}`; const k = 1 + Math.max(0, 0.8 - pt) * 0.8, y = TAB.y + TAB.h / 2; ctx.save(); ctx.translate(W / 2, y); ctx.scale(k, k); ctx.lineJoin = "round"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.strokeStyle = "#2a0e16"; ctx.lineWidth = 9; ctx.strokeText(s, 0, 0); ctx.fillStyle = e.win ? "#ffd25a" : "#ffb8a8"; ctx.fillText(s, 0, 0); ctx.restore(); }
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join(""), best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu"; const s = saved();
+    showOverlay(`<h1>MACHIAVELLI <span>AL BAR</span></h1>
+       <p>Il tavolo è di tutti: smonta le combinazioni degli altri, rimontale come ti serve, e resta senza carte per primo.</p>
+       <ul class="rules help"><li><b>Combinazioni:</b> tre o quattro carte uguali di semi diversi, oppure tre o più in scala dello stesso seme. L’asso sta prima del 2 o dopo il re.</li><li><b>Al tuo turno</b> cala almeno una carta, spostando quello che vuoi, oppure pesca.</li><li>Quando dici FATTO, sul tavolo deve tornare tutto.</li></ul>
+       <p class="muted help">${touchMode ? "Trascina le carte, oppure toccale e poi tocca dove vanno." : "Trascina le carte, o clicca e poi clicca dove vanno · INVIO fatto o pesca · O ordina · Z annulla · H aiuto · P pausa."}<br>Le regole cambiano un po’ da un tavolo all’altro: qui 13 carte a testa, due mazzi, niente jolly.</p>
+       ${difficultyHTML()}<button class="start" data-start>COMINCIA</button><button data-rules>COME SI GIOCA</button>${s ? `<button data-load>RIPRENDI LA MANO · ${DIFFICULTIES[s.d].label}</button>` : ""}`);
+    syncControls();
+  }
+  function showRules() {
+    menu = showRules; showOverlay(`<h2>COME SI GIOCA</h2><ul class="rules"><li><b>Lo scopo:</b> restare senza carte prima degli altri due.</li><li><b>Combinazioni:</b> tre o quattro carte uguali di semi diversi (7 7 7), oppure tre o più in scala dello stesso seme (4 5 6). L’asso sta prima del 2 o dopo il re.</li><li><b>Al tuo turno</b> cala almeno una carta, oppure pesca. Non puoi fare tutte e due le cose.</li><li><b>Il tavolo è di tutti:</b> puoi spezzare, allungare e rimescolare qualunque combinazione. Le carte del tavolo però non si prendono in mano.</li><li><b>Quando dici FATTO</b> ogni combinazione dev’essere valida. Quelle da completare hanno il bordo rosso; ANNULLA torna indietro.</li><li><b>Con le dita:</b> trascina una carta, oppure tocca quelle che vuoi spostare e poi il posto dove vanno.</li></ul><button class="start" data-start>COMINCIA</button><button data-back>INDIETRO</button>`);
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; drag = null; showOverlay(`<h2>PAUSA</h2><p class="muted">Se esci, la mano riprende dall’inizio del tuo turno.</p><button class="start" data-resume>CONTINUA</button>`); } else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); }
+    syncControls();
+  }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); state = "play"; over("esci"); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => { const q = (s) => e.target.closest(s); let el; if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; } if (q("[data-start]")) { begin(); return; } if (q("[data-rules]")) { showRules(); return; } if (q("[data-back]")) { showTitle(); return; } if (q("[data-load]")) { begin(saved()); return; } if (q("[data-resume]")) togglePause(); });
+
+  // ---------- Input: drag a card, or touch cards and then the place ----------
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  const arrangeHand = () => { byRank = !byRank; sortHand(); arrange(); sfx.prendi(); };
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state !== "play" || drag) return; const p = toCanvas(e); if (inBox(p, BTN.ordina)) { arrangeHand(); return; } if (phase === "think" || phase === "rest") { pt += 0.6; return; } if (phase === "end") { pt += 1.5; return; } if (phase !== "mine") return;
+    if (inBox(p, BTN.annulla)) { undo(); return; } if (inBox(p, BTN.aiuto)) { hint(); return; } if (inBox(p, BTN.fatto)) { done(); return; }
+    const h = cardUnder(p); if (h) { drag = { id: e.pointerId, ...h, cards: sel.has(h.c) ? [...sel] : [h.c], x: p.x, y: p.y, x0: p.x, y0: p.y, moved: false, touch: e.pointerType === "touch" }; try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } return; }
+    if (sel.size) { if (inTable(p)) { const t = groupUnder(p); move([...sel], t || "new"); } else if (inHand(p) && [...sel].some((c) => !mine().includes(c))) move([...sel], "hand"); else sel.clear(); }
+  });
+  canvas.addEventListener("pointermove", (e) => { if (!drag || drag.id !== e.pointerId) return; const p = toCanvas(e); drag.x = p.x; drag.y = p.y; if (!drag.moved && Math.hypot(p.x - drag.x0, p.y - drag.y0) > 6) { drag.moved = true; if (!sel.has(drag.c)) sel.clear(); sfx.prendi(); } });
+  const release = (e) => {
+    if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; if (e.type !== "pointerup" || phase !== "mine" || state !== "play") return;
+    if (!d.moved) { const inSel = [...sel], other = d.from !== "hand" && inSel.length && !inSel.every((c) => d.from.cards.includes(c)); if (other) { move(inSel, d.from); return; } if (sel.has(d.c)) sel.delete(d.c); else { if (d.from === "hand" && inSel.some((c) => !mine().includes(c))) sel.clear(); sel.add(d.c); } sfx.prendi(); return; }
+    const k = HAND.k, from = V[d.c]; d.cards.forEach((c, i) => { V[c].x = d.x + (i - (d.cards.length - 1) / 2) * 22; V[c].y = d.y - (d.touch ? 34 : 10); V[c].k = k; });
+    if (inTable(d)) { const t = groupUnder(d, d.cards); if (!t && d.from !== "hand" && d.cards.length === d.from.cards.length) return; move(d.cards, t || "new"); } else if (inHand(d)) { if (d.cards.some((c) => !mine().includes(c))) move(d.cards, "hand"); } void from;
+  };
+  canvas.addEventListener("pointerup", release); canvas.addEventListener("pointercancel", release);
+  window.addEventListener("keydown", (e) => {
+    if ((state === "menu" || state === "over") && e.key === "Enter" && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); begin(); return; }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { if (e.key === "Escape" && state === "play" && sel.size) { sel.clear(); return; } togglePause(); return; } if (state !== "play" || e.repeat) return; const k = e.key.toLowerCase();
+    if (e.key === "Enter") { e.preventDefault(); done(); } else if (k === "o") arrangeHand(); else if (k === "z") undo(); else if (k === "h") hint();
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; if (state !== "paused") update(dt); draw(); requestAnimationFrame(frame); }
+  if (location.hash === "#prova") window.__machia = { get: () => ({ state, phase, pt, g, V, W, H, TAB, HAND, BTN, sel: [...sel], msg, hintFor, drag }), run: (s) => { for (let t = 0; t < s; t += 1 / 60) update(1 / 60); draw(); }, set: (o) => { Object.assign(g, o); arrange(true); }, turnOf, neat: () => neat(g.table.map((t) => t.cards), mine()), played, good };
+  resize(); showTitle(); requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="machia-best-" data-kind="score"></script>
+</body>
+</html>
