@@ -14,6 +14,11 @@
       { id: "tre-generazioni", name: "Tre generazioni", desc: "una gallina nata dall'uovo di una gallina nata dall'uovo di una gallina" },
       { id: "otto-anelli", name: "Otto anelli", desc: "fai nascere una creatura con almeno otto anelli" },
     ],
+    "pontemeta-best-": [   // il-ponte-a-meta
+      { id: "asciutti", name: "Nemmeno uno schizzo", desc: "da soli, supera tutti e dieci i fiumi senza un solo tuffo" },
+      { id: "risparmio", name: "Metà prezzo", desc: "da soli, fai passare la banda spendendo al massimo metà dei soldi" },
+      { id: "braccetto", name: "A braccetto", desc: "in due, tenete in piedi tutti e cinque i ponti" },
+    ],
     "tredicesimo-best-": [   // l-ascensore-del-tredicesimo
       { id: "terrazza", name: "Il piano che non c'è", desc: "arriva al tredicesimo piano" },
       { id: "netto", name: "Nemmeno un dubbio", desc: "arriva al tredicesimo piano senza sbagliare mai" },
