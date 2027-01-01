@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "restauro-best-": [   // il-restauratore
+      { id: "leggera", name: "Mano leggera", desc: "finisci un quadro senza consumare quasi niente del colore vero" },
+      { id: "zia", name: "Una zia di troppo", desc: "pulisci il pranzo sotto la pergola senza toccare la zia Elvira" },
+      { id: "sotto", name: "Due quadri in uno", desc: "nell'ultima tela, scopri che cosa aveva coperto il maestro" },
+    ],
     "pollice-best-": [   // sotto-il-pollice
       { id: "inquilino-notturno", name: "Inquilino notturno", desc: "fai nascere un gufo: qualcuno coi baffi deve affittare la quercia cava" },
       { id: "tre-generazioni", name: "Tre generazioni", desc: "una gallina nata dall'uovo di una gallina nata dall'uovo di una gallina" },

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="../../shared/preferenze.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Il Restauratore</title>
+<style>
+  :root {
+    --bg: #241814;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd25a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #8c4a2c, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay ul.rules { flex: none; width: min(560px, 92vw); margin: 0; padding-left: 20px; text-align: left; font-size: 13.5px; line-height: 1.4; }
+  #overlay ul.rules li { margin-bottom: 5px; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Il Restauratore: a workshop, eight old paintings, and a great deal of dirt on top of them.
+//  - every painting is made of layers, point by point: soot, varnish, what somebody has painted over, the true colour; each swab works on some and hurts others;
+//  - you try on the edge (the frame will cover it), you rub, and you look at the swab: when it turns the colour of the painting, it is time to stop;
+//  - then the holes are filled with small upright strokes, the frame goes on, and whoever owns the painting says what they think;
+//  - records under "restauro-best-<difficulty>", feats "leggera", "zia", "sotto".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFF_KEY = "restauro-difficulty", SAVE_KEY = "restauro-partita";
+  const bestKey = (id) => `restauro-best-${id}`;
+
+  // ---------- The layers of a painting (no screen in here, so it can be tried on its own) ----------
+  const QW = 768, QH = 576, EDGE = 26, N = QW * QH;
+  const TOOLS = {
+    pane: { name: "MOLLICA", r: 42, S: 6, V: {}, O: 0, C: 0, T: 0 },
+    acqua: { name: "ACQUA", r: 38, S: 9.5, V: { albume: 7 }, O: 0, C: 0.04, T: 1.5 },
+    alcol: { name: "ALCOL", r: 37, S: 1.4, V: { mastice: 7, copale: 0.5, albume: 0.4 }, O: 0.4, C: 0.25, T: 0.2 },
+    acetone: { name: "ACETONE", r: 37, S: 1.6, V: { mastice: 11, copale: 7.5, albume: 1 }, O: 3.2, C: 1.15, T: 1.15 },
+    bisturi: { name: "BISTURI", r: 24, S: 0.8, V: { mastice: 0.9, copale: 0.9, albume: 1.4 }, O: 10, C: 0.9, T: 0.9 },
+  };
+  const DIFFICULTIES = {
+    facile: { label: "FACILE", color: "#8be08b", harm: 0.5, light: 260, trust: 4, desc: "il colore è paziente, la giornata è lunga, si può sbagliare quattro volte" },
+    normale: { label: "NORMALE", color: "#ffd25a", harm: 1, light: 190, trust: 3, desc: "il colore è vecchio e la luce cala: si può sbagliare tre volte" },
+    difficile: { label: "DIFFICILE", color: "#ff7a6a", harm: 1.75, light: 140, trust: 2, desc: "il colore è fragilissimo e la sera arriva presto: si può sbagliare due volte" },
+  };
+  const rnd1 = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+  // smooth blotches, between 0 and 1
+  function blotch(seed, cell) { const gw = Math.ceil(QW / cell) + 2, G = new Float32Array(gw * (Math.ceil(QH / cell) + 2)); for (let i = 0; i < G.length; i++) G[i] = rnd1(i + seed * 977); const out = new Float32Array(N); for (let y = 0; y < QH; y++) { const fy = y / cell, iy = Math.floor(fy), v = fy - iy, sv = v * v * (3 - 2 * v); for (let x = 0; x < QW; x++) { const fx = x / cell, ix = Math.floor(fx), u = fx - ix, su = u * u * (3 - 2 * u), k = iy * gw + ix; out[y * QW + x] = (G[k] * (1 - su) + G[k + 1] * su) * (1 - sv) + (G[k + gw] * (1 - su) + G[k + gw + 1] * su) * sv; } } return out; }
+  let GRAIN = null; // how the canvas is woven: the worn paint goes first from the top of the threads
+  function grain() { if (GRAIN) return GRAIN; GRAIN = new Float32Array(N); for (let y = 0; y < QH; y++) for (let x = 0; x < QW; x++) GRAIN[y * QW + x] = clamp(0.5 + 0.22 * Math.sin(x * 1.45 + Math.sin(y * 0.3)) * (((y >> 1) & 1) ? 1 : -1) + 0.22 * Math.sin(y * 1.45) + (rnd1(x * 3.1 + y * 917.3) - 0.5) * 0.5, 0, 1); return GRAIN; }
+  // job: {soot, varnish, kind, medium "olio|tempera", over "togli|tieni|scegli"|null}; mask: where somebody has painted over (0..1); holes: where the paint has fallen off
+  function makeWork(job, seed, mask, holes, soft) {
+    const S = new Float32Array(N), V = new Float32Array(N), O = new Float32Array(N), C = new Float32Array(N).fill(1), b1 = blotch(seed, 90), b2 = blotch(seed + 5, 26), b3 = blotch(seed + 9, 140);
+    for (let y = 0, i = 0; y < QH; y++) for (let x = 0; x < QW; x++, i++) { if (job.soot) S[i] = job.soot * (0.6 + 0.45 * b1[i] + 0.2 * b2[i] + 0.12 * (1 - y / QH)); if (job.varnish) V[i] = job.varnish * (0.65 + 0.4 * b3[i] + 0.2 * b2[i]); if (mask) O[i] = mask[i] * (job.thin || 0.9); if (holes && holes[i]) { C[i] = 0; O[i] = 0; } }
+    return { job, S, V, O, C, mask, holes, soft, G: grain(), R: null };
+  }
+  const inside = (x, y) => x >= EDGE && y >= EDGE && x < QW - EDGE && y < QH - EDGE;
+  // one touch of the swab: it works on the layer that is on top, then on the next one
+  function rub(w, tool, x, y, amount, harm, size = 1) {
+    const t = TOOLS[tool], r = t.r * size, x0 = Math.max(0, Math.floor(x - r)), x1 = Math.min(QW - 1, Math.ceil(x + r)), y0 = Math.max(0, Math.floor(y - r)), y1 = Math.min(QH - 1, Math.ceil(y + r)), got = { S: 0, V: 0, O: 0, C: 0, hot: -1, edge: !inside(x, y) }; let best = 0; const rv = t.V[w.job.kind] || 0, rc = (w.job.medium === "tempera" ? t.T : t.C) * harm * (w.job.hard || 1);
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
+      const d = ((i - x) * (i - x) + (j - y) * (j - y)) / (r * r); if (d >= 1) continue; const k = j * QW + i; let a = amount * (1 - d * d) * (0.7 + 0.6 * w.G[k]);
+      if (w.S[k] > 0) { const m = t.S * a; if (m <= 0) continue; const q = Math.min(w.S[k], m); w.S[k] -= q; got.S += q; if (w.S[k] > 0) continue; a *= 1 - q / m; }
+      if (w.V[k] > 0) { const m = rv * a; if (m <= 0) continue; const q = Math.min(w.V[k], m); w.V[k] -= q; got.V += q; if (w.V[k] > 0) continue; a *= 1 - q / m; }
+      if (w.O[k] > 0) { const m = t.O * a; if (m <= 0) continue; const q = Math.min(w.O[k], m); w.O[k] -= q; got.O += q; if (w.O[k] > 0) continue; a *= 1 - q / m; }
+      if (w.C[k] > 0 && rc > 0) { const q = Math.min(w.C[k], rc * a * (w.soft ? w.soft[k] : 1)); w.C[k] -= q; got.C += q; if (q > best) { best = q; got.hot = k; } }
+    }
+    got.box = [x0, y0, x1 + 1, y1 + 1]; return got;
+  }
+  // how things stand: how much is clean, how much true colour has gone, what happened to the part painted over
+  function judge(w, step = 3) {
+    let n = 0, dirty = 0, left = 0, loss = 0, lossN = 0, over = 0, overAll = 0, under = 0; const keep = w.job.over !== "togli";
+    for (let y = EDGE; y < QH - EDGE; y += step) for (let x = EDGE; x < QW - EDGE; x += step) { const k = y * QW + x; n++; left += w.S[k] + w.V[k]; if (w.S[k] > 0.1 || w.V[k] > 0.1) dirty++; if (!(w.holes && w.holes[k])) { lossN++; loss += 1 - w.C[k]; if (w.mask && w.mask[k] > 0.5) { overAll++; over += Math.min(1, w.O[k] / (w.mask[k] * (w.job.thin || 0.9))); if (w.O[k] < 0.15 && w.S[k] < 0.1 && w.V[k] < 0.1) under++; } } }
+    return { clean: 1 - dirty / n, left: left / n, loss: loss / lossN, over: overAll ? over / overAll : 0, under: overAll ? under / overAll : 0, keep };
+  }
+  // the marks for a job done: cleaning, care, surprise, retouching, hours of light left
+  function marks(w, hours, patch) {
+    const j = judge(w, 2), o = w.job.over, q = { clean: Math.round(200 * clamp((j.clean - 0.4) / 0.56, 0, 1)), care: Math.round(200 * clamp(1 - j.loss / 0.22, 0, 1)), find: 0, patch: patch === null ? null : Math.round(100 * patch), time: Math.round(100 * clamp(hours, 0, 1)) };
+    q.find = !o ? null : Math.round(100 * (o === "togli" ? clamp((j.under - 0.2) / 0.72, 0, 1) : o === "tieni" ? clamp((j.over - 0.45) / 0.5, 0, 1) : Math.max(clamp((j.over - 0.45) / 0.5, 0, 1), clamp((j.under - 0.2) / 0.72, 0, 1))));
+    const top = 400 + (o ? 100 : 0) + (q.patch === null ? 0 : 100); q.good = (q.clean + q.care + (q.find || 0) + (q.patch || 0)) / top; if (q.good < 0.3) q.time = 0; q.time = Math.round(q.time * clamp((q.good - 0.3) / 0.5, 0, 1)); q.sum = q.clean + q.care + (q.find || 0) + (q.patch || 0) + q.time; q.j = j; return q;
+  }
+
+  // ---------- The eight jobs of the season ----------
+  const JOBS = [
+    { long: 0.8, art: "nonna", soot: 1, varnish: 0, kind: "mastice", medium: "olio", over: null, tools: ["pane", "acqua"], name: "La nonna Assunta", made: "olio su tela", who: "Bianca, della trattoria", say: "È nonna Assunta. Trent’anni appesa sopra la stufa, e adesso non si vede più nemmeno se ride.", note: "La mollica di pane mangia il nerofumo e non fa male a niente. L’acqua fa prima. Quando il batuffolo è sporco, stacca il dito: ne prendi uno pulito.", good: "Ride! E in braccio ha la Bianchina, la gallina che non fece mai un uovo.", bad: "Mah. La faccia è la sua, ma nonna stava meglio prima di conoscere i restauratori." },
+    { long: 1, art: "mulino", soot: 0, varnish: 1, dark: 1.3, kind: "mastice", medium: "olio", over: null, holes: [[96, 110, 15]], tools: ["pane", "acqua", "alcol", "acetone"], name: "Il mulino d’estate", made: "olio su tela", who: "Renzo, maestro di scuola", say: "Stava nella mia classe. I bambini lo chiamano «il mulino malato», per via di tutto quel giallo.", note: "La vernice invecchia e diventa gialla. Ogni solvente fa a modo suo: provalo sul bordo, dove poi va la cornice. Se il batuffolo prende il colore del quadro, fermati.", good: "Ma allora il cielo era azzurro! Domani facciamo lezione sul blu.", bad: "È meno giallo, sì. Ai bambini dirò che è guarito a metà." },
+    { long: 1.3, art: "notaio", soot: 0.5, varnish: 0.8, kind: "mastice", medium: "olio", over: "togli", holes: [[196, 128, 12]], name: "Il notaio", made: "olio su tela", who: "Clara, notaia come lui", say: "Il mio bisnonno. In famiglia dicono che in quel quadro fossero in due, ma io vedo solo un vaso.", note: "Con la lampada la vernice brilla di verde, e quello che è stato dipinto dopo resta scuro. Il bisturi toglie le ridipinture, ma non sa quando fermarsi: devi saperlo tu.", good: "Brigida! Il cane che rubava le penne. La fece coprire il giorno che si mangiò un testamento.", bad: "Il vaso è ancora lì, e il bisnonno ha una faccia strana. Pazienza." },
+    { long: 1.1, art: "porto", soot: 1.25, black: 1.15, varnish: 0.9, dark: 1.5, kind: "copale", medium: "olio", over: null, holes: [[214, 148, 13], [34, 238, 14]], name: "Il porto di notte", made: "olio su tela", who: "Nereo, capitano in pensione", say: "Un porto di notte, senza luna. L’ho comprato per la malinconia.", note: "C’è una vernice dura, che l’alcol non muove nemmeno. E certi quadri sono stati appesi vicino a troppi camini.", good: "Mezzogiorno. Sono quindici anni che gli dico buonanotte, ed era mezzogiorno.", bad: "Adesso è un porto con la nebbia. Non so se ci ho guadagnato." },
+    { long: 1.3, art: "capitana", soot: 0.5, varnish: 0.7, kind: "mastice", medium: "tempera", over: "togli", holes: [[56, 130, 14]], name: "L’ammiraglio", made: "tempera grassa", who: "Olimpia, ultima della famiglia", say: "L’ammiraglio, mio antenato. Una persona terribile, dicono. Però quella barba non mi ha mai convinta.", note: "La tempera teme l’acqua: qui il nerofumo si toglie solo con la mollica. E i rossi sono i più delicati di tutti.", good: "L’ammiraglia Ersilia! Barba e cappello glieli misero dopo, perché non si sapesse. Adesso si saprà.", bad: "La barba mi guarda ancora. Almeno prima aveva un bel colorito." },
+    { long: 1.1, art: "pergola", soot: 0.4, varnish: 1, dark: 1.3, kind: "albume", medium: "olio", over: "tieni", holes: [[150, 236, 14], [40, 150, 11]], name: "Il pranzo sotto la pergola", made: "olio su tela", who: "Nino e Rosa, cugini", say: "La zia Elvira arrivava sempre tardi: la fecero aggiungere dopo, da un imbianchino. Pulite tutto, ma la zia non si tocca!", note: "Una volta si verniciava con la chiara d’uovo. I solventi non le fanno quasi niente: pensa a come laveresti un piatto.", good: "Ci sono tutti, e la zia Elvira ha il cappello buono. È arrivata anche stavolta.", bad: "E la zia Elvira? C’è un gatto sulla sedia! Stavolta l’abbiamo persa per davvero." },
+    { long: 1.4, art: "drago", soot: 0.9, varnish: 0.6, kind: "mastice", medium: "tempera", over: "togli", holes: [[176, 96, 13], [60, 232, 13], [300, 84, 12]], name: "La ragazza e il cespuglio", made: "tempera su tavola", who: "Pia, che tiene le chiavi della cappella", say: "Una ragazza che porta a spasso un cespuglio. Nessuno ha mai capito perché.", note: "Tempera anche questa. Prima la lampada, poi le mani.", good: "Un drago al guinzaglio! Lo coprirono perché faceva paura ai bambini. A me pare che ci vada a passeggio.", bad: "Il cespuglio c’è ancora, mi pare. Dirò che è un cespuglio molto antico." },
+    { long: 1.5, art: "bottega", soot: 1, varnish: 0.8, kind: "copale", medium: "olio", over: "scegli", thin: 0.55, hard: 0.55, holes: null, name: "La tela dietro l’armadio", made: "olio su tela", who: "Il maestro Nilo, che non c’è più", say: "«Questa l’ho coperta io. Sotto c’è un’altra cosa. Tienila così, oppure guarda: fai tu.» Sul telaio, con la sua scrittura, c’è il tuo nome.", note: "I raggi passano attraverso e fanno vedere il quadro di sotto. La neve è colore magro: l’acetone la scioglie in fretta. Ma quello che togli non torna più.", good: "La bottega, di mattina. Il maestro, il gatto, e sullo sgabello, con la mollica in mano, ci sei tu. Avrai avuto otto anni.", bad: "Un po’ neve e un po’ bottega: due quadri a metà. Il maestro avrebbe riso, poi ti avrebbe fatto lavare i pennelli.", alt: "Un paese sotto la neve, e nemmeno dei migliori. Ma l’ha dipinto lui, e un segreto si può anche lasciare dov’è." },
+  ];
+
+
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, up = false, sprites = {}, K = [];
+  const calm = () => !!window.SalaCalma;
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function resize() {
+    up = window.innerHeight > window.innerWidth * 1.05; const oldW = W, oldR = pxRatio;
+    W = up ? 360 : 640; H = up ? 640 : 360;
+    const k = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, k * (window.devicePixelRatio || 1));
+    canvas.style.width = W * k + "px"; canvas.style.height = H * k + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    if (oldW !== W || oldR !== pxRatio) sprites = {};
+    layout();
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound (starts on the first click, as browsers require) ----------
+  let audioCtx = null, noiseBuf = null;
+  function wake() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, to = 0, rise = 0.005) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, freq, q = 0.8, delay = 0, rise = 0.01) {
+    if (!audioCtx) return;
+    if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = audioCtx.currentTime + delay, b = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    b.buffer = noiseBuf; b.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    b.connect(f).connect(g).connect(audioCtx.destination); b.start(t, Math.random()); b.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    strofina: (v, k) => hiss(0.13, 0.035 * v, { pane: 700, acqua: 520, alcol: 1100, acetone: 1500, bisturi: 3400 }[k] || 900, 0.8, 0, 0.04), batuffolo: () => { hiss(0.07, 0.03, 1900, 1.2); tone(520, 0.05, "sine", 0.015); }, attento: () => { tone(196, 0.16, "triangle", 0.045, 0, 165); tone(208, 0.16, "triangle", 0.03); }, scelta: () => tone(620, 0.05, "triangle", 0.025), vetro: () => { tone(1480, 0.12, "sine", 0.018); tone(2210, 0.16, "sine", 0.01, 0.02); }, lampada: () => tone(120, 0.25, "sawtooth", 0.01, 0, 240, 0.05),
+    pennello: () => hiss(0.1, 0.03, 2400, 1, 0, 0.03), no: () => { tone(180, 0.11, "triangle", 0.035); tone(150, 0.13, "triangle", 0.035, 0.09); }, campanello: () => { tone(1318, 0.6, "sine", 0.03); tone(1046, 0.8, "sine", 0.03, 0.16); }, cornice: () => { tone(130, 0.16, "triangle", 0.07, 0, 90); hiss(0.07, 0.09, 420, 1); }, bello: () => [523, 659, 784, 988, 1175].forEach((f, i) => tone(f, 0.7, "triangle", 0.026, i * 0.11, 0, 0.02)), male: () => [392, 370, 311].forEach((f, i) => tone(f, 0.4, "triangle", 0.032, i * 0.2)), scopri: () => [659, 880, 1108].forEach((f, i) => tone(f, 0.5, "sine", 0.03, i * 0.09)),
+  };
+
+  // ---------- State ----------
+  // phase, while playing: intro (somebody brings the painting) | clean | patch (filling the holes) | reveal
+  let state = "menu", menu = null, clock = 0, g = null, job = null, w = null, art = null, shown = null, before = null, phase = "intro", pt = 0, tool = "pane", tint = 0, dirt = 0, held = null, at = { x: QW / 2, y: QH / 2 }, keys = new Set(), keyed = false, hoverIn = false, now0 = null, alarm = 0, result = null, warned = 0, pops = [], swab = { c: [250, 248, 240], what: "", t: 0 }, wipe = 0, dragWipe = false, found = false, rubT = 0, stat = null, statT = 0, fresh = 0;
+  const TOOL_IDS = ["pane", "acqua", "alcol", "acetone", "bisturi", "lampada"];
+  const toolsOf = () => job.tools || (job.over === "scegli" ? [...TOOL_IDS, "raggi"] : TOOL_IDS);
+  const say = (text, c = "#fff", x = null, y = null) => { pops = pops.filter((p) => p.text !== text); pops.push({ text, c, x, y, t: 0 }); };
+
+  function start(saved) { wake(); g = saved ? { ...saved } : { i: 0, score: 0, trust: diff.trust, stars: [] }; state = "play"; menu = null; overlay.classList.add("hidden"); if (document.activeElement) document.activeElement.blur(); openJob(); syncControls(); }
+  function openJob() {
+    job = JOBS[g.i]; art = paintJob(job, g.i + 1); w = makeWork(job, g.i + 1, art.mask, art.holes, art.soft); w.means = []; w.pal = []; w.R = null; if (art.holes) mixColours(); shown = shown || sheet(); refresh(); before = sheet(); before.getContext("2d").drawImage(shown, 0, 0); phase = "intro"; pt = 0; g.t = 0; tool = toolsOf()[0]; tint = 0; dirt = 0; held = null; keyed = false; pops = []; result = null; warned = 0; found = false; stat = judge(w, 8); w.left0 = Math.max(0.01, stat.left); swab = { c: [250, 248, 240], what: "", t: 0 }; at = { x: QW / 2, y: QH / 2 }; layout(); sfx.campanello(); save();
+  }
+  function save() { if (g && state === "play") store(SAVE_KEY, JSON.stringify({ d: difficulty, g: { i: g.i, score: g.score, trust: g.trust, stars: g.stars } })); }
+  function saved() { try { const q = JSON.parse(load(SAVE_KEY)); return q && DIFFICULTIES[q.d] && JOBS[q.g.i] && q.g.i > 0 && q.g.trust > 0 && Array.isArray(q.g.stars) ? q : null; } catch { return null; } }
+  function refresh(b = [0, 0, QW, QH]) { const im = new ImageData(b[2] - b[0], b[3] - b[1]); look(w, art, im, b[0], b[1], b[2], b[3]); shown.getContext("2d").putImageData(im, b[0], b[1]); }
+  // the colours on the palette: the right one for each hole, and others that look right from far away
+  function mixColours() {
+    const M = job.holes.map(() => [0, 0, 0, 0]); for (let k = 0; k < N; k++) { const h = w.holes[k]; if (h) { const m = M[h - 1]; m[0] += art.A[k * 4]; m[1] += art.A[k * 4 + 1]; m[2] += art.A[k * 4 + 2]; m[3]++; } } w.means = M.map((m) => [m[0] / m[3], m[1] / m[3], m[2] / m[3]]); w.size = M.map((m) => m[3]);
+    const list = w.means.map((m) => m.slice()), twist = [(m) => [m[0] * 0.62, m[1] * 0.66, m[2] * 0.72], (m) => [m[0] + 46, m[1] + 8, m[2] - 40], (m) => [m[2], m[0] * 0.9, m[1]], (m) => [m[0] - 30, m[1] + 34, m[2] + 6], (m) => [m[0] * 0.5 + 120, m[1] * 0.5 + 110, m[2] * 0.5 + 100], (m) => [m[1] * 0.5, m[2] * 0.6, m[0] * 0.7], (m) => [m[0] * 0.9 + 20, m[1] * 0.55, m[2] * 0.5]]; let i = 0; while (list.length < 6 && i < 60) { const c = twist[i % 7](w.means[Math.floor(i / 2) % w.means.length]).map((v) => clamp(v, 18, 246)); i++; if (list.every((q) => Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]) > 34)) list.push(c); }
+    w.pal = list.map((c, n) => [rnd1(n * 7 + g.i * 31 + 3), c]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
+  }
+
+  // ---------- Hands at work ----------
+  const working = () => phase === "clean" || phase === "patch";
+  function touch(x, y) {
+    hoverIn = x >= 0 && y >= 0 && x < QW && y < QH; if (phase === "patch") { const d = Math.hypot(x - at.x, y - at.y), n = Math.max(1, Math.ceil(d / 10)); for (let i = 1; i <= n; i++) fill(at.x + ((x - at.x) * i) / n, at.y + ((y - at.y) * i) / n); at = { x, y }; return; }
+    if (!TOOLS[tool]) { at = { x, y }; return; } const d = Math.hypot(x - at.x, y - at.y), n = Math.max(1, Math.ceil(d / 9)); let box = null, sum = { S: 0, V: 0, O: 0, C: 0 }, hot = -1, amt = 0, edge = false;
+    for (let i = 1; i <= n; i++) { const a = (d / n / 600) * (1 - 0.72 * dirt), q = rub(w, tool, at.x + ((x - at.x) * i) / n, at.y + ((y - at.y) * i) / n, a, diff.harm, difficulty === "facile" ? 1.15 : 1); amt += a; for (const k of ["S", "V", "O", "C"]) sum[k] += q[k]; if (q.hot >= 0) { hot = q.hot; edge = q.edge; } dirt = Math.min(1, dirt + (q.S + q.V + q.O) / 52000); box = box ? [Math.min(box[0], q.box[0]), Math.min(box[1], q.box[1]), Math.max(box[2], q.box[2]), Math.max(box[3], q.box[3])] : q.box; }
+    at = { x, y }; if (d < 0.5) return; if (box[2] > box[0] && box[3] > box[1]) refresh(box); pickUp(sum, hot, amt, edge); if ((rubT -= d) < 0) { rubT = 46; sfx.strofina(1 - dirt * 0.5, tool); }
+  }
+  // the swab tells what it is taking away
+  function pickUp(q, hot, amt, edge) {
+    const area = Math.PI * TOOLS[tool].r ** 2, bite = q.C / (area * Math.max(amt, 1e-5)), all = q.S + q.V + q.O; let c = null, what = ""; if (bite > 0.28 * Math.min(1, diff.harm + 0.2) && q.C > all * 0.05 && hot >= 0) { const p = hot * 4; c = [art.A[p], art.A[p + 1], art.A[p + 2]]; what = "COLORE!"; if (alarm <= 0) { sfx.attento(); if (!edge && !held?.told) { say(tool === "bisturi" ? "il bisturi graffia il colore: fermati!" : "il batuffolo prende il colore: fermati!", "#ffb0a0"); if (held) held.told = true; } } alarm = 0.5; }
+    else if (all > 30) { if (q.O > q.S && q.O > q.V) { what = "ridipintura"; const p = (clamp(at.y | 0, 0, QH - 1) * QW + clamp(at.x | 0, 0, QW - 1)) * 4; c = art.B ? [art.B[p], art.B[p + 1], art.B[p + 2]] : [90, 80, 70]; } else if (q.V > q.S) { what = "vernice"; c = [206, 150, 48]; } else { what = "nerofumo"; c = [58, 50, 46]; } } else what = all < 3 && q.C < 30 ? "niente" : "";
+    if (c) { const k = clamp(0.06 + amt * 2, 0, 0.5); swab.c = swab.c.map((v, i) => v + (c[i] - v) * k); } swab.what = what; swab.t = 0.5;
+  }
+  function fill(x, y) { if (!w.holes) return; if (!w.R) w.R = new Uint8Array(N); const r1 = 20; let n = 0; const b = [Math.max(0, (x - r1) | 0), Math.max(0, (y - r1) | 0), Math.min(QW, (x + r1 + 1) | 0), Math.min(QH, (y + r1 + 1) | 0)]; for (let j = b[1]; j < b[3]; j++) for (let i = b[0]; i < b[2]; i++) { const k = j * QW + i; if (w.holes[k] && w.R[k] !== tint + 1 && (i - x) ** 2 + (j - y) ** 2 < r1 * r1) { w.R[k] = tint + 1; n++; } } if (n) { refresh(b); if ((rubT -= 1) < 0) { rubT = 3; sfx.pennello(); } } }
+  function patched() { if (!w.holes) return null; let sum = 0, tot = 0; for (let k = 0; k < N; k++) { const h = w.holes[k]; if (!h) continue; tot++; const c = w.R && w.R[k]; if (c) { const a = w.pal[c - 1], m = w.means[h - 1], d = Math.hypot(a[0] - m[0], a[1] - m[1], a[2] - m[2]); sum += d < 12 ? 1 : clamp(0.6 - d / 160, 0, 0.5); } } return tot ? clamp((sum / tot) * 1.03, 0, 1) : 1; }
+  function lift() { if (held && dirt > 0.25) { sfx.batuffolo(); fresh = 0.35; } held = null; if (dirt > 0.02) { dirt = 0; swab.c = [250, 248, 240]; swab.what = ""; } }
+  function choose(id) { if (phase === "patch") { const n = +id; if (n >= 0 && n < w.pal.length) { tint = n; sfx.scelta(); } return; } if (!toolsOf().includes(id)) return; tool = id; lift(); swab.c = [250, 248, 240]; (id === "lampada" || id === "raggi" ? sfx.lampada : id === "alcol" || id === "acetone" ? sfx.vetro : sfx.scelta)(); }
+
+  // ---------- From one thing to the next ----------
+  function go() {
+    if (phase === "intro") { phase = "clean"; pt = 0; layout(); return; }
+    if (phase === "clean") { stat = judge(w, 3); if (stat.clean < 0.9 && warned !== 1) { warned = 1; say("c’è ancora dello sporco: premi ancora se va bene così", "#ffe08a"); sfx.no(); return; } const left = job.over === "togli" && stat.under < 0.6 && g.i > 1; if (left && warned !== 2) { warned = 2; say("la lampada dice che qualcosa è stato dipinto dopo: lo lasci?", "#ffe08a"); sfx.no(); return; } held = null; if (stat.clean >= 0.9) { w.S.fill(0); w.V.fill(0); refresh(); } warned = 0; if (w.holes) { phase = "patch"; pt = 0; tint = 0; layout(); sfx.scelta(); } else reveal(); return; }
+    if (phase === "patch") { const p = patched(); if (p < 0.4 && !warned) { warned = 1; say("le lacune sono ancora bianche: premi ancora per lasciarle", "#ffe08a"); sfx.no(); return; } reveal(); return; }
+    if (phase === "reveal" && pt > 2.2) next();
+  }
+  function reveal() {
+    const q = marks(w, (1 - g.t / (diff.light * job.long)) * 1.25, patched()); phase = "reveal"; pt = 0; wipe = 0; dragWipe = false; held = null; result = q; const low = q.find !== null && q.find < 40; q.stars = q.good > 0.92 && !low ? 3 : q.good > 0.78 && !low ? 2 : q.good > 0.55 ? 1 : 0; q.fine = q.stars > 1; g.score += q.sum; g.stars.push(q.stars); if (!q.stars) g.trust--;
+    q.text = job.over === "scegli" ? (q.j.under > 0.7 ? job.good : q.j.over > 0.8 ? job.alt : job.bad) : q.fine ? job.good : job.bad; if (q.j.loss < 0.012 && q.j.clean > 0.93 && q.good > 0.9) feat("leggera"); if (job.over === "tieni" && q.find >= 90 && q.clean >= 150) feat("zia"); if (job.over === "scegli" && q.j.under > 0.7) feat("sotto"); layout(); sfx.cornice();
+  }
+  function next() { if (g.trust <= 0) { gameOver(false); return; } if (g.i + 1 >= JOBS.length) { gameOver(false, true); return; } g.i++; openJob(); }
+  function gameOver(quit, done) {
+    if (state === "over") return; state = "over"; store(SAVE_KEY, ""); const score = g.score, n = g.stars.length, st = g.stars.reduce((a, b) => a + b, 0), prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev; if (record) store(bestKey(difficulty), String(score)); (done ? sfx.bello : sfx.male)();
+    menu = () => showOverlay(`<h2>${done ? "OTTO QUADRI SALVATI" : quit ? "BOTTEGA CHIUSA" : "NON BUSSA PIÙ NESSUNO"}</h2>
+       <p>${done ? "I pennelli sono lavati, la mollica è finita. Fuori è già sera, e sulla porta qualcuno ha lasciato un altro pacco piatto." : quit ? "I quadri aspettano: aspettano da cent’anni, sono bravissimi." : "La voce è girata: in quella bottega i quadri entrano sporchi ed escono sbiaditi."}</p>
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label} · quadri <b>${n}</b> su ${JOBS.length} · stelle <b>${st}</b> su ${JOBS.length * 3}</p>
+       ${record && score ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <div class="diff"><button class="start" data-start>${done ? "DA CAPO" : "RIPROVA"}</button><button data-title>MENU</button></div>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; for (const p of pops.slice()) if ((p.t += dt) > 2.4) pops.splice(pops.indexOf(p), 1); if (state !== "play") return; pt += dt; if (alarm > 0) alarm -= dt; if (swab.t > 0) swab.t -= dt; if (fresh > 0) fresh -= dt;
+    if (working()) {
+      g.t += dt; const D = [(keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0), (keys.has("ArrowDown") ? 1 : 0) - (keys.has("ArrowUp") ? 1 : 0)]; if (D[0] || D[1]) { keyed = true; const k = (430 * dt) / Math.hypot(D[0], D[1]), x = clamp(at.x + D[0] * k, 0, QW), y = clamp(at.y + D[1] * k, 0, QH); if (keys.has(" ")) { if (!held) held = { id: "key" }; touch(x, y); } else { at = { x, y }; hoverIn = true; } } else if (phase === "patch" && keys.has(" ")) touch(at.x, at.y); if (!keys.has(" ") && held && held.id === "key") lift();
+      if (phase === "clean" && (statT -= dt) < 0) { statT = 0.5; stat = judge(w, 8); if (!found && job.over === "togli" && stat.under > 0.45) { found = true; sfx.scopri(); say("sotto c’è qualcosa!", "#ffe08a"); } }
+    }
+    if (phase === "reveal" && !dragWipe && pt > 0.7 && pt < 2.2) { const a = wipe; wipe = clamp((pt - 0.7) / 1.3, 0, 1); if (a < 0.98 && wipe >= 0.98) (result.fine ? sfx.bello : result.stars ? sfx.scopri : sfx.male)(); }
+  }
+
+  // ---------- Input ----------
+  const toCanvas = (e) => { const b = canvas.getBoundingClientRect(); return { x: ((e.clientX - b.left) / b.width) * W, y: ((e.clientY - b.top) / b.height) * H }; };
+  const inBox = (p, b, m = 0) => b && p.x >= b.x - m && p.x < b.x + b.w + m && p.y >= b.y - m && p.y < b.y + b.h + m;
+  const onPic = (p) => ({ x: ((p.x - pic.x) / pic.w) * QW, y: ((p.y - pic.y) / pic.h) * QH });
+  function press(p, id) {
+    for (const b of K) if (inBox(p, b, 2)) { if (b.id === "go") go(); else choose(b.id); return; }
+    if (phase === "reveal") { if (pt > 2.2 && inBox(p, pic)) { dragWipe = id; wipe = clamp((p.x - pic.x) / pic.w, 0, 1); } return; }
+    if (!working() || held || !inBox(p, pic, 8)) return; held = { id }; keyed = false; const q = onPic(p); at = q; hoverIn = true; if (phase === "patch") fill(q.x, q.y); rubT = 0;
+  }
+  function move(p, id, type) { now0 = p; if (dragWipe === id) { wipe = clamp((p.x - pic.x) / pic.w, 0, 1); return; } if (!working()) return; const q = onPic(p); if (held && held.id === id) touch(q.x, q.y); else if (!held && type === "mouse") { keyed = false; hoverIn = inBox(p, pic); if (hoverIn) at = q; } }
+  function release(id) { if (dragWipe === id) { dragWipe = false; return; } if (held && held.id === id) lift(); }
+  const wrap = document.getElementById("wrap");
+  wrap.addEventListener("pointerdown", (e) => { e.preventDefault(); if (state !== "play") return; press(toCanvas(e), e.pointerId); });
+  window.addEventListener("pointermove", (e) => { if (state !== "play") return; const L = held && held.id === e.pointerId && e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (L.length > 1 && L.length < 9) for (const q of L) move(toCanvas(q), e.pointerId, e.pointerType); else move(toCanvas(e), e.pointerId, e.pointerType); });
+  window.addEventListener("pointerup", (e) => release(e.pointerId));
+  window.addEventListener("pointercancel", (e) => release(e.pointerId));
+  window.addEventListener("contextmenu", (e) => e.preventDefault());
+  window.addEventListener("blur", () => { keys.clear(); if (held) lift(); });
+  window.addEventListener("keyup", (e) => keys.delete(e.key));
+  window.addEventListener("keydown", (e) => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (!["play", "paused"].includes(state)) { if (e.key === "Enter" && !e.repeat) { const b = overlay.querySelector("button.start"); if (b && !(document.activeElement && document.activeElement.tagName === "BUTTON")) { b.click(); e.preventDefault(); } } return; }
+    if ((k === "p" || k === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state !== "play") return; if (k.startsWith("Arrow") || k === " ") { e.preventDefault(); keys.add(k); } if (e.repeat) return;
+    if (k === "Enter" || (k === " " && !working())) { e.preventDefault(); go(); return; }
+    if ("1234567".includes(k) && k.length === 1 && working()) choose(phase === "patch" ? String(+k - 1) : toolsOf()[+k - 1]);
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); } }, true);
+
+
+  // ---------- Drawing: small helpers ----------
+  const INK = "#2a1a14";
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+  const ell = (q, x, y, rx, ry, fill, a = 0) => { q.fillStyle = fill; q.beginPath(); q.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a, 0, TAU); q.fill(); };
+  const poly = (q, pts, fill) => { q.fillStyle = fill; q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.fill(); };
+  const box = (q, x, y, w, h, fill, r = 0) => { q.fillStyle = fill; q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+  const line = (q, x0, y0, x1, y1, c, w = 1) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); };
+  const mix = (a, b, k) => { const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join(""); };
+  function wrapText(q, text, width) { const rows = [""]; for (const w of text.split(" ")) { const t = rows[rows.length - 1]; if (t && q.measureText(`${t} ${w}`).width > width) rows.push(w); else rows[rows.length - 1] = t ? `${t} ${w}` : w; } return rows; }
+  // ready-made pictures, painted once
+  function layer(key, w, h, k, paint) { let c = sprites[key]; if (!c) { c = sprites[key] = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k)); const z = c.getContext("2d"); z.scale(c.width / w, c.height / h); paint(z); } return c; }
+
+  // ---------- The paintings: drawn flat first, then gone over with a few thousand strokes of the brush ----------
+  const PW = 384, PH = 288;
+  const sheet = (w = QW, h = QH) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+  const lg = (z, x0, y0, x1, y1, ...s) => { const g1 = z.createLinearGradient(x0, y0, x1, y1); s.forEach((c, i) => g1.addColorStop(i / (s.length - 1), c)); return g1; };
+  const rg = (z, x, y, r0, r1, ...s) => { const g1 = z.createRadialGradient(x, y, r0, x, y, r1); s.forEach((c, i) => g1.addColorStop(i / (s.length - 1), c)); return g1; };
+  // a shape given by points, with rounded corners
+  const soft = (z, pts, fill) => { z.fillStyle = fill; z.beginPath(); const n = pts.length, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; const s = m(pts[n - 1], pts[0]); z.moveTo(s[0], s[1]); for (let i = 0; i < n; i++) { const e = m(pts[i], pts[(i + 1) % n]); z.quadraticCurveTo(pts[i][0], pts[i][1], e[0], e[1]); } z.closePath(); z.fill(); };
+  const curve = (z, pts, c, w) => { z.strokeStyle = c; z.lineWidth = w; z.lineCap = "round"; z.lineJoin = "round"; z.beginPath(); z.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) z.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); const e = pts[pts.length - 1]; z.lineTo(e[0], e[1]); z.stroke(); z.lineCap = "butt"; };
+  function oils(flat, seed, size = 1) {
+    const out = sheet(), z = out.getContext("2d"), src = flat.getContext("2d").getImageData(0, 0, QW, QH).data; z.drawImage(flat, 0, 0); z.lineCap = "round"; const L = (x, y) => { const k = (clamp(y | 0, 0, QH - 1) * QW + clamp(x | 0, 0, QW - 1)) * 4; return src[k] * 0.3 + src[k + 1] * 0.59 + src[k + 2] * 0.11; }; let n = seed * 1000;
+    for (const [st, len, wd, lim] of [[11, 24, 10, 0], [7, 13, 5.5, 7], [4, 7, 2.8, 16]]) for (let y = 0; y < QH; y += st) for (let x = 0; x < QW; x += st) {
+      const r1 = rnd1(n++), r2 = rnd1(n++), px = x + r1 * st, py = y + r2 * st, d = st * 0.9, gx = L(px + d, py) - L(px - d, py), gy = L(px, py + d) - L(px, py - d), m = Math.hypot(gx, gy); if (m < lim || (lim === 0 && m > 46)) continue; const a = m > 5 ? Math.atan2(gy, gx) + Math.PI / 2 : Math.sin(px * 0.007 + seed) * 1.2 + Math.cos(py * 0.011) * 0.9, l = (len * size * (0.6 + r1 * 0.7)) / (1 + m * 0.02), k = (clamp(py | 0, 0, QH - 1) * QW + clamp(px | 0, 0, QW - 1)) * 4, j = (r2 - 0.5) * 20; z.strokeStyle = `rgb(${clamp(src[k] + j, 0, 255) | 0},${clamp(src[k + 1] + j, 0, 255) | 0},${clamp(src[k + 2] + j * 0.8, 0, 255) | 0})`; z.lineWidth = wd * size * (0.7 + r2 * 0.5); z.beginPath(); z.moveTo(px - Math.cos(a) * l * 0.5, py - Math.sin(a) * l * 0.5); z.lineTo(px + Math.cos(a) * l * 0.5, py + Math.sin(a) * l * 0.5); z.stroke();
+    }
+    return out;
+  }
+  function cracks(c, seed) { const z = c.getContext("2d"); for (let i = 0; i < 130; i++) { let x = rnd1(i + seed) * QW, y = rnd1(i + seed + 400) * QH, a = rnd1(i + seed + 800) * TAU; z.strokeStyle = `rgba(40,24,14,${0.13 + rnd1(i) * 0.14})`; z.lineWidth = 0.9; z.beginPath(); z.moveTo(x, y); for (let k = 0; k < 12; k++) { a += (rnd1(i * 31 + k) - 0.5) * 1.3; x += Math.cos(a) * 11; y += Math.sin(a) * 11; z.lineTo(x, y); } z.stroke(); } return c; }
+
+  // ---------- People, in the manner of a country painter ----------
+  function face(z, x, y, s, o = {}) {
+    const sk = o.skin || "#e8b48c", lit = mix(sk, "#fff0d8", 0.45), sh = mix(sk, "#7a3c28", 0.45), t = o.turn || 0; // s: half the height of the head
+    soft(z, [[x - s * 0.3, y + s * 0.5], [x + s * 0.34, y + s * 0.5], [x + s * 0.4, y + s * 1.4], [x - s * 0.4, y + s * 1.4]], lg(z, x - s * 0.4, 0, x + s * 0.5, 0, mix(sk, sh, 0.3), sh)); ell(z, x + s * 0.05, y + s * 1.02, s * 0.36, s * 0.16, mix(sh, "#5a2818", 0.35));
+    for (const d of [-1, 1]) ell(z, x + d * s * 0.74 - t * s * 0.1, y + s * 0.08, s * 0.13, s * 0.23, d < 0 ? mix(sk, "#d87858", 0.25) : sh);
+    soft(z, [[x - s * 0.62, y - s * 1.06], [x + s * 0.62, y - s * 1.06], [x + s * 0.84, y - s * 0.1], [x + s * 0.64, y + s * 0.72], [x + s * 0.1, y + s * 1.14], [x - s * 0.1, y + s * 1.14], [x - s * 0.64, y + s * 0.72], [x - s * 0.84, y - s * 0.1]], rg(z, x - s * 0.28, y - s * 0.3, s * 0.1, s * 1.35, lit, sk, sh));
+    const e = (d) => x + d * s * 0.31 + t * s * 0.12; for (const d of [-1, 1]) { ell(z, e(d), y - s * 0.07, s * 0.2, s * 0.14, mix(sh, sk, 0.45)); ell(z, e(d), y - s * 0.05, s * 0.155, s * 0.095, "#f8efe2"); ell(z, e(d) + t * s * 0.05, y - s * 0.05, s * 0.082, s * 0.09, o.eyes || "#4c3424"); ell(z, e(d) + t * s * 0.05, y - s * 0.05, s * 0.04, s * 0.05, "#120c0a"); ell(z, e(d) - s * 0.03 + t * s * 0.05, y - s * 0.085, s * 0.024, s * 0.024, "#ffffff"); curve(z, [[e(d) - s * 0.17, y - s * 0.05], [e(d), y - s * 0.19], [e(d) + s * 0.17, y - s * 0.04]], "#4a2c20", s * 0.035); curve(z, [[e(d) - s * 0.2, y - s * (d < 0 ? 0.26 : 0.3)], [e(d), y - s * 0.38], [e(d) + s * 0.2, y - s * (d < 0 ? 0.3 : 0.26)]], o.brow || o.hair || "#4a3020", s * (o.browW || 0.06)); ell(z, x + d * s * 0.42 + t * s * 0.1, y + s * 0.3, s * 0.19, s * 0.14, `rgba(216,96,72,${o.blush ?? 0.26})`); }
+    const nx = x + t * s * 0.2; curve(z, [[nx + s * 0.05, y - s * 0.02], [nx + s * 0.13, y + s * 0.24], [nx + s * 0.02, y + s * 0.34]], mix(sh, sk, 0.25), s * 0.06); ell(z, nx, y + s * 0.27, s * 0.13 * (o.nose || 1), s * 0.1 * (o.nose || 1), mix(lit, "#e08868", 0.25)); ell(z, nx - s * 0.03, y + s * 0.23, s * 0.045, s * 0.04, "#fff4e4"); const my = y + s * 0.6, mx = x + t * s * 0.14, sm = o.smile ?? 0.06; curve(z, [[mx - s * 0.23, my - sm * s], [mx, my + sm * s * 1.3], [mx + s * 0.23, my - sm * s]], "#7c2c24", s * 0.045); ell(z, mx, my + s * 0.07, s * 0.14, s * 0.05, o.lips || "#cc6c58"); ell(z, mx, my + s * 0.17, s * 0.13, s * 0.035, mix(sh, sk, 0.5)); if (o.old) for (const d of [-1, 1]) { curve(z, [[x + d * s * 0.18, y + s * 0.34], [x + d * s * 0.34, y + s * 0.5], [x + d * s * 0.32, y + s * 0.68]], mix(sh, sk, 0.35), s * 0.03); curve(z, [[x + d * s * 0.5, y - s * 0.1], [x + d * s * 0.64, y - s * 0.03]], mix(sh, sk, 0.4), s * 0.025); curve(z, [[x - s * 0.3, y - s * (0.55 + d * 0.07)], [x, y - s * (0.59 + d * 0.07)], [x + s * 0.3, y - s * (0.55 + d * 0.07)]], mix(sh, sk, 0.55), s * 0.022); }
+  }
+  // small people, for the scenes with many figures
+  function small(z, x, y, s, o = {}) { const sk = o.skin || "#e8b48c"; soft(z, [[x - s * 0.5, y + s * 0.9], [x + s * 0.5, y + s * 0.9], [x + s * 1.0, y + s * 1.5], [x + s * 1.1, y + s * 3.2], [x - s * 1.1, y + s * 3.2], [x - s * 1.0, y + s * 1.5]], lg(z, x - s, 0, x + s, 0, mix(o.coat || "#5c7ca8", "#ffffff", 0.25), o.coat || "#5c7ca8", mix(o.coat || "#5c7ca8", "#201020", 0.35))); if (o.dots) for (let i = 0; i < 16; i++) ell(z, x + (rnd1(i) - 0.5) * s * 1.7, y + s * (1.35 + rnd1(i + 9) * 1.7), s * 0.13, s * 0.13, o.dots); if (o.hairBack) ell(z, x, y + s * 0.1, s * 1.05, s * 1.25, o.hair || "#4a2c1c"); ell(z, x, y + s * 0.9, s * 0.3, s * 0.4, mix(sk, "#7a3c28", 0.3)); ell(z, x, y, s * 0.72, s * 0.9, rg(z, x - s * 0.25, y - s * 0.3, 1, s * 1.2, mix(sk, "#fff0d8", 0.5), sk, mix(sk, "#7a3c28", 0.4))); ell(z, x, y - s * 0.62, s * 0.8, s * 0.48, o.hair || "#4a2c1c"); for (const d of [-1, 1]) { ell(z, x + d * s * 0.27, y - s * 0.02, s * 0.08, s * 0.1, "#2a1810"); ell(z, x + d * s * 0.38, y + s * 0.28, s * 0.17, s * 0.12, "rgba(220,96,72,0.35)"); } ell(z, x, y + s * 0.2, s * 0.1, s * 0.1, mix(sk, "#d87858", 0.45)); curve(z, [[x - s * 0.22, y + s * 0.42], [x, y + s * 0.58], [x + s * 0.22, y + s * 0.42]], "#7c2c24", s * 0.08); if (o.mus) curve(z, [[x - s * 0.36, y + s * 0.42], [x, y + s * 0.28], [x + s * 0.36, y + s * 0.42]], o.hair, s * 0.16); if (o.hat) { ell(z, x, y - s * 0.62, s * 1.2, s * 0.25, o.hat); ell(z, x, y - s * 0.88, s * 0.72, s * 0.45, mix(o.hat, "#ffffff", 0.15)); } }
+  const leaves = (z, x0, y0, x1, y1, n, cols, s, seed = 1) => { for (let i = 0; i < n; i++) ell(z, x0 + rnd1(i * 1.7 + seed) * (x1 - x0), y0 + rnd1(i * 2.3 + seed + 50) * (y1 - y0), s * (0.7 + rnd1(i + 3) * 0.7), s * (0.5 + rnd1(i + 4) * 0.4), cols[i % cols.length], rnd1(i + 8) * 3); };
+  const puff = (z, x, y, s, c = "#ffffff", d = "#c8d8e8") => { for (const [dx, dy, r] of [[-1.5, 0.1, 0.6], [-0.7, -0.3, 0.9], [0.3, -0.5, 1], [1.2, -0.1, 0.75], [1.9, 0.2, 0.45]]) ell(z, x + dx * s, y + dy * s + s * 0.16, r * s, r * s * 0.62, d); for (const [dx, dy, r] of [[-1.5, 0.1, 0.55], [-0.7, -0.3, 0.84], [0.3, -0.5, 0.94], [1.2, -0.1, 0.7]]) ell(z, x + dx * s, y + dy * s, r * s, r * s * 0.55, c); };
+
+  const PAINT = {
+    nonna(z) {
+      z.fillStyle = rg(z, 130, 90, 20, 300, "#a8a070", "#6c7450", "#30402c"); z.fillRect(0, 0, PW, PH); box(z, 290, 24, 74, 96, "#8c6c40"); box(z, 296, 30, 62, 84, "#a8d0e0"); z.save(); z.beginPath(); z.rect(296, 30, 62, 84); z.clip(); ell(z, 327, 118, 60, 30, "#7ca868"); z.restore(); box(z, 296, 114, 62, 8, "#8c6c40"); line(z, 327, 30, 327, 114, "#8c6c40", 4); line(z, 296, 72, 358, 72, "#8c6c40", 4); for (let i = 0; i < 5; i++) { line(z, 26 + i * 15, 22, 26 + i * 15, 48, "#6c4c2c", 2); ell(z, 26 + i * 15, 54 + (i % 2) * 5, 6, 9, ["#d8482c", "#e8dcc0"][i % 2]); } line(z, 14, 22, 100, 22, "#5c4024", 3);
+      soft(z, [[116, 150], [268, 150], [320, 220], [336, 310], [48, 310], [66, 214]], lg(z, 60, 0, 330, 0, "#5c4c6c", "#3c3048", "#1c1624")); soft(z, [[150, 138], [232, 138], [262, 196], [194, 262], [122, 196]], lg(z, 120, 0, 260, 0, "#f4ecd8", "#d8c8ac")); soft(z, [[112, 148], [160, 136], [186, 290], [70, 300], [64, 210]], lg(z, 64, 0, 180, 0, "#c8443c", "#982c2c")); soft(z, [[272, 148], [226, 136], [204, 290], [318, 300], [322, 210]], lg(z, 204, 0, 320, 0, "#a83430", "#601c20")); for (let i = 0; i < 20; i++) { const a = i < 10, px = (a ? 82 : 236) + rnd1(i) * (a ? 72 : 66), py = 168 + rnd1(i + 30) * 112; for (let k = 0; k < 5; k++) ell(z, px + Math.cos(k * 1.26) * 4, py + Math.sin(k * 1.26) * 4, 2.8, 2.8, i % 3 ? "#f4d878" : "#f4ecd8"); ell(z, px, py, 2, 2, "#3c6c3c"); }
+      ell(z, 192, 84, 50, 48, "#d8d4d0"); ell(z, 192, 32, 23, 19, lg(z, 172, 0, 216, 0, "#f0ece8", "#a8a4a8")); face(z, 192, 96, 42, { hair: "#c8c0bc", old: 1, smile: 0.13, blush: 0.34, skin: "#e4ac84", nose: 1.25, browW: 0.05 }); soft(z, [[146, 92], [150, 54], [192, 40], [194, 62], [162, 74]], "#e8e4e0"); soft(z, [[238, 92], [234, 54], [192, 40], [190, 62], [222, 74]], "#b8b4b8"); for (const d of [-1, 1]) { ell(z, 192 + d * 34, 112, 3, 4.5, "#f4c840"); }
+      // the hen
+      soft(z, [[196, 214], [248, 196], [292, 206], [308, 178], [322, 208], [306, 262], [250, 282], [204, 262]], rg(z, 244, 220, 6, 76, "#ffffff", "#f4ead8", "#c8b494")); soft(z, [[196, 232], [194, 184], [206, 164], [228, 166], [236, 196], [230, 232]], lg(z, 192, 0, 238, 0, "#ffffff", "#e0d0b4")); for (const [dx, dy] of [[204, 160], [213, 154], [222, 159]]) ell(z, dx, dy, 6, 8, "#d83428"); poly(z, [[198, 176], [184, 181], [199, 185]], "#e8a030"); ell(z, 200, 192, 4.5, 8, "#d83428"); ell(z, 207, 176, 3, 3, "#201410"); for (let i = 0; i < 5; i++) curve(z, [[246 + i * 8, 216 + i * 4], [262 + i * 7, 232 + i * 2], [284 + i * 4, 226 + i * 5]], "#c0a884", 2); soft(z, [[150, 250], [206, 238], [262, 252], [268, 270], [206, 276], [146, 274]], lg(z, 0, 238, 0, 276, "#f0bc94", "#b87850")); for (let i = 0; i < 4; i++) curve(z, [[238, 250 + i * 6], [264, 252 + i * 6]], "#a86444", 1.6);
+    },
+    mulino(z) {
+      z.fillStyle = lg(z, 0, 0, 0, 170, "#3c88d8", "#8cc4f0", "#e0f0f0"); z.fillRect(0, 0, PW, PH); puff(z, 96, 54, 26); puff(z, 262, 36, 20); puff(z, 336, 82, 15); soft(z, [[-30, 190], [60, 110], [150, 150], [250, 104], [420, 168], [420, 260], [-30, 260]], "#88b0a8"); soft(z, [[-30, 210], [80, 150], [200, 176], [330, 138], [420, 190], [420, 280], [-30, 280]], "#8cb458"); for (let i = 0; i < 7; i++) { const x = 20 + i * 17, h = 62 + rnd1(i) * 26; ell(z, x, 160 - h / 2, 7, h / 2, lg(z, x - 7, 0, x + 7, 0, "#7cac48", "#3c6c34")); } z.fillStyle = lg(z, 0, 160, 0, PH, "#a8c858", "#5c8c38"); z.fillRect(0, 172, PW, 120);
+      soft(z, [[236, 190], [300, 186], [352, 206], [240, 226], [150, 250], [120, 310], [-10, 310], [20, 250], [130, 214]], lg(z, 0, 190, 0, 290, "#a8d8e8", "#4c94b8", "#2c6c94")); for (let i = 0; i < 18; i++) { const y = 212 + i * 4.4, x = 190 - (y - 205) * 1.9 + rnd1(i) * 60; line(z, x, y, x + 20 + rnd1(i + 5) * 16, y, "rgba(255,255,255,0.65)", 1.6); }
+      box(z, 224, 88, 104, 106, lg(z, 224, 0, 328, 0, "#f8e8c4", "#e0bc88", "#b88c60")); poly(z, [[212, 92], [276, 46], [340, 92]], "#c8583c"); poly(z, [[276, 46], [340, 92], [300, 92]], "#98382c"); for (let i = 0; i < 9; i++) line(z, 216 + i * 14, 92 - 0, 224 + i * 11.5, 84, "#a84430", 1.4); box(z, 246, 112, 18, 24, "#3c5468", 2); box(z, 288, 112, 18, 24, "#3c5468", 2); for (const x of [240, 264, 282, 306]) box(z, x, 111, 6, 26, "#3c8c5c"); box(z, 294, 152, 20, 42, "#7c4c2c", 3); ell(z, 255, 139, 11, 4, "#e84c3c"); ell(z, 297, 139, 11, 4, "#f0b43c");
+      z.save(); z.translate(214, 172); z.strokeStyle = "#5c3c24"; z.lineWidth = 5; z.beginPath(); z.arc(0, 0, 36, 0, TAU); z.stroke(); for (let i = 0; i < 12; i++) { z.rotate(TAU / 12); line(z, 0, 0, 0, 36, "#7c5434", 3); box(z, -7, 32, 14, 7, "#a87448", 1); } ell(z, 0, 0, 6, 6, "#3c2818"); z.restore(); for (let i = 0; i < 9; i++) ell(z, 180 + rnd1(i) * 64, 208 + rnd1(i + 4) * 7, 6, 3, "rgba(255,255,255,0.85)");
+      small(z, 318, 214, 9, { coat: "#d8403c", hair: "#c88030", hat: "#f4dc88" }); line(z, 308, 232, 292, 246, "#8c6c3c", 2); for (let i = 0; i < 5; i++) { const x = 282 - i * 22, y = 262 + (i % 2) * 9; ell(z, x, y, 10, 6.5, "#fdfaf0"); curve(z, [[x - 8, y - 2], [x - 12, y - 12], [x - 11, y - 17]], "#fdfaf0", 4); ell(z, x - 12, y - 18, 3.6, 3, "#fdfaf0"); poly(z, [[x - 15, y - 19], [x - 21, y - 17], [x - 15, y - 16]], "#f09030"); } for (let i = 0; i < 60; i++) ell(z, 190 + rnd1(i) * 200, 236 + rnd1(i + 90) * 54, 2, 2, ["#f4e058", "#f4f4e8", "#e85848"][i % 3]);
+    },
+    notaio(z) {
+      z.fillStyle = lg(z, 0, 0, PW, 0, "#7c8c78", "#54685c", "#34443c"); z.fillRect(0, 0, PW, PH); z.fillStyle = "#6c3c28"; z.fillRect(0, 222, PW, 70); for (let i = 0; i < 9; i++) line(z, i * 50 - 20, 222, i * 64 - 70, PH, "#54301f", 2); soft(z, [[190, 262], [384, 250], [400, 300], [170, 300]], "#a83c34"); for (let i = 0; i < 9; i++) ell(z, 206 + i * 22, 276, 6, 4, "#e8c470"); for (let j = 0; j < 3; j++) { box(z, 268, 26 + j * 34, 104, 5, "#5c3820"); for (let i = 0; i < 12; i++) box(z, 272 + i * 8, 4 + j * 34 + rnd1(i + j * 9) * 6, 6.6, 22 - rnd1(i + j * 9) * 6, ["#8c3c2c", "#3c5c6c", "#a8843c", "#4c6c3c", "#6c3c54"][(i * 3 + j) % 5]); }
+      soft(z, [[22, 84], [66, 58], [164, 58], [206, 90], [212, 300], [14, 300]], lg(z, 14, 0, 212, 0, "#b8443c", "#8c2c2c", "#54181c")); for (let i = 0; i < 9; i++) ell(z, 36 + i * 19, 74 - Math.sin((i / 8) * 3.1) * 8, 2.6, 2.6, "#f0cc70"); soft(z, [[72, 142], [158, 142], [202, 190], [212, 310], [22, 310], [30, 190]], lg(z, 22, 0, 212, 0, "#50505c", "#30303c", "#181820")); poly(z, [[96, 136], [136, 136], [116, 212]], "#f8f4ea"); poly(z, [[100, 146], [132, 146], [124, 160], [108, 160]], "#28283c"); ell(z, 116, 153, 5, 5, "#3c3c58"); ell(z, 115, 68, 38, 28, "#5c4430"); face(z, 115, 92, 38, { hair: "#5c4430", smile: -0.02, blush: 0.3, browW: 0.09, nose: 1.15, turn: 0.35 }); for (const d of [-1, 1]) soft(z, [[115 + d * 33, 78], [115 + d * 24, 92], [115 + d * 23, 116], [115 + d * 34, 124], [115 + d * 42, 106]], "#6c5038"); soft(z, [[80, 78], [88, 52], [130, 50], [152, 76], [122, 62]], "#6c5038"); z.strokeStyle = "#e8c868"; z.lineWidth = 1.8; for (const d of [-1, 1]) { z.beginPath(); z.arc(119 + d * 12, 90, 9, 0, TAU); z.stroke(); } soft(z, [[130, 250], [178, 236], [212, 244], [214, 262], [150, 270]], "#e0a880"); box(z, 168, 224, 52, 32, "#f8f0d8"); for (let i = 0; i < 5; i++) line(z, 173, 230 + i * 5, 213, 230 + i * 5, "#8c7c68", 1);
+      // the hound, with the pen in its mouth
+      soft(z, [[262, 200], [306, 176], [342, 196], [354, 254], [346, 282], [250, 282], [248, 240]], lg(z, 246, 0, 354, 0, "#fffaf0", "#e4d4bc", "#a89078")); soft(z, [[316, 184], [346, 204], [350, 244], [324, 240], [308, 210]], "#b46c34"); ell(z, 272, 236, 13, 17, "#b46c34"); for (const x of [262, 288]) { soft(z, [[x - 9, 226], [x + 10, 226], [x + 9, 284], [x - 10, 284]], "#f8f0e0"); ell(z, x, 282, 12, 6, "#fffaf0"); } curve(z, [[350, 262], [374, 250], [372, 222]], "#f0e4d0", 8); soft(z, [[244, 148], [262, 124], [304, 124], [322, 148], [316, 186], [284, 204], [252, 188]], rg(z, 274, 152, 4, 56, "#fffaf0", "#f0e4d0", "#bca48c")); soft(z, [[262, 128], [284, 124], [280, 160], [262, 172], [250, 156]], "#b46c34"); for (const d of [-1, 1]) { soft(z, [[283 + d * 30, 132], [283 + d * 48, 144], [283 + d * 50, 190], [283 + d * 34, 196], [283 + d * 29, 160]], d < 0 ? "#a05c2c" : "#7c4420"); ell(z, 283 + d * 14, 155, 5, 5.6, "#2c1810"); ell(z, 283 + d * 14 - 1.6, 153, 1.7, 1.7, "#ffffff"); } ell(z, 281, 180, 18, 14, "#fffaf0"); ell(z, 281, 172, 7.6, 5.4, "#20161a"); ell(z, 279, 170, 2.2, 1.4, "#a8a0a8"); curve(z, [[268, 186], [281, 192], [294, 186]], "#5c3428", 2); curve(z, [[246, 200], [270, 190], [300, 180], [330, 158]], "#e8dcc0", 2); soft(z, [[300, 182], [330, 148], [352, 138], [344, 160], [314, 184]], "#f4f8fc"); line(z, 302, 181, 348, 144, "#a8b0b8", 1.3); box(z, 262, 204, 42, 6, "#3c6cb0", 3); ell(z, 283, 213, 4.6, 4.6, "#f4c840");
+    },
+    notaioSopra(z) { soft(z, [[232, 110], [384, 110], [384, 300], [226, 300]], "#4c5c4c"); z.fillStyle = lg(z, 224, 0, 384, 0, "#54685c", "#34443c"); z.fillRect(222, 106, 164, 120); box(z, 222, 222, 164, 70, "#6c3c28"); soft(z, [[262, 190], [330, 190], [340, 236], [318, 284], [276, 284], [254, 236]], lg(z, 254, 0, 340, 0, "#7c94a8", "#4c6478", "#2c3c4c")); ell(z, 296, 198, 36, 8, "#2c3c4c"); for (let i = 0; i < 5; i++) curve(z, [[262 + i * 16, 236], [270 + i * 16, 228], [276 + i * 15, 238]], "#c8d4dc", 2.4); for (let i = 0; i < 13; i++) { const a = -2.7 + i * 0.19, l = 52 + rnd1(i) * 26; curve(z, [[296, 196], [296 + Math.cos(a) * l * 0.6, 196 + Math.sin(a) * l * 0.8], [296 + Math.cos(a) * l, 200 + Math.sin(a) * l]], ["#4c6c3c", "#3c5430", "#6c8448"][i % 3], 8); } },
+    porto(z) {
+      z.fillStyle = lg(z, 0, 0, 0, 150, "#4ca4e8", "#a8dcf4", "#f4f4d8"); z.fillRect(0, 0, PW, PH); ell(z, 288, 46, 90, 90, rg(z, 288, 46, 14, 88, "rgba(255,244,180,0.95)", "rgba(255,248,210,0.4)", "rgba(255,248,210,0)")); ell(z, 288, 46, 21, 21, "#fff6b8"); puff(z, 90, 40, 17); puff(z, 190, 66, 12); soft(z, [[170, 150], [250, 104], [330, 118], [420, 90], [420, 170], [170, 170]], "#7ca8b8"); z.fillStyle = lg(z, 0, 146, 0, PH, "#88e0dc", "#3cb4c4", "#1c7c9c"); z.fillRect(0, 148, PW, 150); for (let i = 0; i < 60; i++) { const y = 152 + rnd1(i) * 110; line(z, rnd1(i + 70) * PW, y, rnd1(i + 70) * PW + 8 + y * 0.08, y, i % 3 ? "rgba(255,255,255,0.55)" : "rgba(20,100,130,0.4)", 1.8); } for (let i = 0; i < 16; i++) line(z, 272 + rnd1(i) * 34, 152 + i * 7, 284 + rnd1(i) * 34, 152 + i * 7, "#fffbd8", 2.4);
+      const H1 = ["#f0785c", "#f8d068", "#f8f0dc", "#f4a878", "#8cc8b0", "#f4c0b0", "#f0785c"]; for (let i = 0; i < 7; i++) { const x = -6 + i * 27, h = 74 + rnd1(i + 2) * 42; box(z, x, 160 - h, 28, h + 6, lg(z, x, 0, x + 28, 0, mix(H1[i], "#ffffff", 0.3), H1[i])); poly(z, [[x - 2, 160 - h], [x + 14, 150 - h], [x + 30, 160 - h]], "#b85038"); for (let r1 = 0; r1 < 4; r1++) for (let c1 = 0; c1 < 2; c1++) if (160 - h + 10 + r1 * 22 < 142) { box(z, x + 5 + c1 * 12, 160 - h + 8 + r1 * 22, 6, 11, "#3c6478"); box(z, x + 3 + c1 * 12, 160 - h + 8 + r1 * 22, 2.4, 11, "#3c8458"); } } box(z, -6, 158, 200, 13, "#d8c8a8"); box(z, -6, 168, 200, 5, "#a08c70"); for (let i = 0; i < 9; i++) small(z, 10 + i * 20, 146, 3.6, { coat: ["#d8403c", "#3c6cb0", "#f4c840", "#4c9c5c"][i % 4] });
+      const boat = (x, y, s, c, sail, d = 1) => { ell(z, x, y + 9 * s, 42 * s, 5 * s, "rgba(16,70,100,0.5)"); if (sail) { line(z, x, y - 74 * s, x, y, "#6c4428", 3 * s); soft(z, [[x + d * 3 * s, y - 72 * s], [x + d * 44 * s, y - 20 * s], [x + d * 34 * s, y - 6 * s], [x + d * 3 * s, y - 8 * s]], sail); poly(z, [[x - d * 3 * s, y - 62 * s], [x - d * 24 * s, y - 8 * s], [x - d * 3 * s, y - 8 * s]], mix(sail, "#ffffff", 0.45)); } soft(z, [[x - 44 * s, y - 6 * s], [x + 44 * s, y - 8 * s], [x + 30 * s, y + 10 * s], [x - 30 * s, y + 10 * s]], c); line(z, x - 36 * s, y - 2 * s, x + 36 * s, y - 3 * s, "#fff8e0", 2.6 * s); }; boat(330, 168, 0.5, "#c83c3c", "#f4f0e0"); boat(226, 180, 0.62, "#3c6cb0", "#f0b04c", -1); boat(262, 226, 1.1, "#3c9c6c", "#e8643c"); boat(92, 232, 0.95, "#f0c040", null); small(z, 84, 206, 8, { coat: "#f4f0e4", hat: "#f4dc88" }); small(z, 110, 208, 7.4, { coat: "#3c6cb0", hair: "#201810" }); line(z, 120, 216, 166, 246, "#a87440", 2.6); for (const [x, y, s] of [[150, 90, 1], [176, 104, 0.8], [318, 96, 1], [236, 126, 0.7]]) curve(z, [[x - 11 * s, y - 4 * s], [x - 4 * s, y - 7 * s], [x, y], [x + 4 * s, y - 7 * s], [x + 11 * s, y - 4 * s]], "#ffffff", 2.4 * s); z.fillStyle = "#c0a078"; z.fillRect(0, 272, PW, 20); for (let i = 0; i < 9; i++) box(z, i * 44, 270, 42, 20, mix("#c8a47c", "#8c6c4c", rnd1(i)), 2);
+    },
+    capitana(z) {
+      z.fillStyle = lg(z, 0, 0, 0, 200, "#7c94a8", "#b8b8a8", "#e8c89c"); z.fillRect(0, 0, PW, PH); puff(z, 70, 56, 24, "#e8dcc8", "#8c98a4"); puff(z, 330, 44, 20, "#e8dcc8", "#8c98a4"); z.fillStyle = lg(z, 0, 176, 0, PH, "#5c8c94", "#2c5464"); z.fillRect(0, 178, PW, 120); for (let i = 0; i < 30; i++) line(z, rnd1(i) * PW, 184 + i * 3.5, rnd1(i) * PW + 24, 184 + i * 3.5, "rgba(220,236,232,0.4)", 2); soft(z, [[292, 168], [372, 164], [358, 192], [304, 192]], "#5c3824"); for (const [x, h] of [[314, 70], [338, 84], [358, 58]]) { line(z, x, 170, x, 170 - h, "#4c3020", 2.4); for (let k = 0; k < 3; k++) soft(z, [[x - 11, 168 - h + k * h * 0.3], [x + 11, 168 - h + k * h * 0.3], [x + 13, 166 - h + (k + 0.85) * h * 0.3], [x - 13, 166 - h + (k + 0.85) * h * 0.3]], "#f8ecd0"); } poly(z, [[338, 86], [356, 90], [338, 96]], "#d83c3c");
+      // curls falling on both sides
+      for (let i = 0; i < 30; i++) { const d = i % 2 ? 1 : -1, t1 = i / 30; ell(z, 184 + d * (44 + Math.sin(i) * 9 + t1 * 16), 70 + t1 * 108, 15, 15, mix("#c85c24", "#6c2814", rnd1(i) * 0.7 + (d > 0 ? 0.2 : 0))); } soft(z, [[130, 164], [238, 164], [296, 206], [316, 310], [52, 310], [72, 206]], lg(z, 52, 0, 316, 0, "#3c5c98", "#243c70", "#141f40")); soft(z, [[146, 160], [222, 160], [214, 300], [154, 300]], "#f8f0e0"); for (let i = 0; i < 6; i++) curve(z, [[160, 172 + i * 18], [184, 182 + i * 18], [208, 172 + i * 18]], "#d0c0a8", 2); for (const d of [-1, 1]) { soft(z, [[184 + d * 30, 156], [184 + d * 60, 170], [184 + d * 46, 300], [184 + d * 26, 300], [184 + d * 20, 190]], d < 0 ? "#d84838" : "#a02c28"); for (let i = 0; i < 4; i++) ell(z, 184 + d * 50, 202 + i * 24, 4, 4, "#f4cc58"); ell(z, 184 + d * 92, 196, 21, 9, "#f4cc58"); for (let i = 0; i < 6; i++) line(z, 184 + d * (76 + i * 6), 202, 184 + d * (76 + i * 6), 216, "#d8a430", 3); }
+      face(z, 184, 96, 44, { hair: "#8c3c18", smile: 0.11, lips: "#c84840", eyes: "#3c7c5c", blush: 0.36, turn: -0.2, skin: "#f0bc98" }); soft(z, [[136, 96], [140, 50], [184, 34], [206, 50], [160, 66], [150, 96]], "#c85c24"); soft(z, [[232, 96], [230, 50], [184, 34], [180, 50], [216, 66], [222, 96]], "#98401c"); ell(z, 184, 38, 30, 15, "#b04c1c"); soft(z, [[152, 40], [184, 24], [218, 38], [214, 48], [184, 38], [156, 50]], "#3c5c98"); for (const d of [-1, 1]) ell(z, 184 + d * 37, 120, 3.4, 4.4, "#f4cc58"); line(z, 232, 216, 262, 206, "#f4cc58", 2); ell(z, 255, 190, 8, 8, "#f0bc98"); soft(z, [[214, 196], [284, 176], [288, 188], [220, 208]], "#c89838"); ell(z, 216, 202, 6, 8, "#f4d878"); ell(z, 287, 182, 5, 7, "#f4d878");
+    },
+    capitanaSopra(z) { const k = "#2c2018"; soft(z, [[132, 54], [236, 54], [240, 20], [226, -14], [142, -14], [128, 20]], lg(z, 128, 0, 240, 0, "#3c3840", "#1c1a24")); ell(z, 184, 52, 76, 11, "#201c26"); box(z, 131, 36, 106, 9, "#7c2c2c"); for (const d of [-1, 1]) { soft(z, [[184, 110], [184 + d * 22, 108], [184 + d * 46, 122], [184 + d * 62, 104], [184 + d * 56, 128], [184 + d * 30, 132], [184 + d * 4, 122]], k); for (let i = 0; i < 26; i++) ell(z, 184 + d * (22 + rnd1(i) * 66), 66 + i * 4.6, 16, 13, mix("#5c5c50", "#a09c84", rnd1(i + 3) * 0.6)); } soft(z, [[142, 118], [150, 128], [184, 136], [218, 128], [228, 118], [224, 158], [184, 190], [146, 158]], k); for (let i = 0; i < 20; i++) curve(z, [[152 + i * 3.4, 132], [154 + i * 3.2, 152], [166 + i * 2, 174]], i % 2 ? "#4c382a" : "#1c1410", 2); ell(z, 184, 123, 12, 3, "#a85848"); for (const d of [-1, 1]) curve(z, [[184 + d * 4, 82], [184 + d * 14, 75], [184 + d * 26, 82]], k, 5); },
+    pergola(z) {
+      z.fillStyle = lg(z, 0, 0, 0, 200, "#a8d4e8", "#f0ecc8"); z.fillRect(0, 0, PW, PH); soft(z, [[-20, 150], [90, 108], [210, 134], [330, 98], [420, 140], [420, 220], [-20, 220]], "#a4b87c"); for (let i = 0; i < 10; i++) line(z, 10 + i * 40, 128, 16 + i * 40, 170, "#7c9c4c", 3); z.fillStyle = lg(z, 0, 160, 0, PH, "#d8c890", "#b89c68"); z.fillRect(0, 166, PW, 130); for (const x of [18, 356]) box(z, x, 20, 10, 190, "#7c5838"); box(z, 0, 26, PW, 8, "#7c5838"); leaves(z, -5, -6, 390, 52, 190, ["#5c9438", "#7cb04c", "#3c6c2c", "#a0c45c"], 10); for (let i = 0; i < 8; i++) { const x = 34 + i * 44, y = 54 + (i % 3) * 5; for (let k = 0; k < 12; k++) ell(z, x + ((k * 7) % 5) * 3.4 - 7, y + Math.floor(k / 4) * 6 + (k % 2) * 2, 3.8, 3.8, k % 3 ? "#6c3c7c" : "#9c5ca4"); }
+      small(z, 74, 118, 17, { coat: "#5c7c54", hair: "#e0dcd4", mus: 1, skin: "#dca078" }); small(z, 130, 110, 17, { coat: "#b84848", hair: "#54301c", hairBack: 1 }); small(z, 186, 122, 14, { coat: "#f0c850", hair: "#c88838" }); small(z, 242, 112, 17, { coat: "#f4f0e4", hair: "#2c1c14", mus: 1 }); box(z, 292, 128, 6, 60, "#8c6038"); box(z, 326, 128, 6, 60, "#8c6038"); for (let k = 0; k < 3; k++) box(z, 292, 134 + k * 14, 40, 5, "#a87444"); ell(z, 312, 170, 15, 12, "#e08c3c"); ell(z, 304, 156, 9, 8, "#e89c4c"); poly(z, [[297, 152], [298, 141], [304, 149]], "#e89c4c"); poly(z, [[305, 149], [311, 141], [312, 152]], "#e89c4c"); for (const d of [-3, 3]) ell(z, 304 + d, 155, 1.3, 1.6, "#2c1810"); for (let k = 0; k < 3; k++) curve(z, [[310 + k * 6, 160], [312 + k * 6, 168]], "#b8642c", 2);
+      soft(z, [[22, 176], [360, 176], [384, 216], [0, 216]], "#fdf8ec"); soft(z, [[-4, 210], [388, 210], [384, 262], [0, 262]], lg(z, 0, 208, 0, 262, "#f0e8d8", "#c8bca4")); for (let i = 0; i < 16; i++) { line(z, i * 26, 212, i * 26 - 3, 258, "#d84c44", 2.4); } for (let i = 0; i < 7; i++) { const x = 44 + i * 49; ell(z, x, 192, 17, 6, "#ffffff"); ell(z, x, 191, 12, 4, ["#e8b83c", "#d8543c", "#8cac4c"][i % 3]); ell(z, x + 24, 184, 4, 9, i % 2 ? "#8c2038" : "#c8dce0"); } ell(z, 196, 204, 32, 8, "#d8a050"); ell(z, 196, 200, 26, 8, "#f0c468"); soft(z, [[110, 170], [122, 170], [126, 204], [106, 204]], "#3c6c44"); box(z, 113, 158, 6, 14, "#3c6c44", 2); soft(z, [[262, 190], [292, 190], [286, 208], [268, 208]], "#b87844"); for (let k = 0; k < 5; k++) ell(z, 266 + k * 5.6, 188 - (k % 2) * 3, 5, 5, ["#e84c3c", "#f4b43c", "#8cb84c"][k % 3]); ell(z, 90, 274, 24, 10, "#f4ece0"); ell(z, 68, 266, 10, 9, "#f4ece0"); ell(z, 61, 260, 3, 6, "#8c5c38"); ell(z, 65, 268, 1.6, 1.6, "#201010");
+    },
+    pergolaSopra(z) { small(z, 312, 106, 18.5, { coat: "#5cb4c8", dots: "#fffbe8", hair: "#7c3c5c", hairBack: 1, skin: "#f4c8a8" }); ell(z, 312, 92, 27, 6, "#f4d878"); ell(z, 312, 86, 16, 10, "#f8e498"); ell(z, 300, 86, 5, 5, "#e8547c"); ell(z, 306, 82, 4, 4, "#f48cac"); curve(z, [[294, 136], [276, 150], [284, 170]], "#f4c8a8", 6); ell(z, 284, 168, 5, 9, "#8c2038"); for (let i = 0; i < 9; i++) ell(z, 298 + i * 3.5, 128 + Math.sin(i * 0.4) * 5, 2, 2, "#fffef4"); },
+    drago(z) {
+      z.fillStyle = lg(z, 0, 0, 0, 190, "#f0cc68", "#f8e09c", "#fcf0c8"); z.fillRect(0, 0, PW, PH); for (let y = 0; y < 8; y++) for (let x = 0; x < 20; x++) { const a = x * 20 + (y % 2) * 10, b = y * 20 + 8; ell(z, a, b, 1.7, 1.7, "#d8a43c"); } soft(z, [[-20, 190], [60, 132], [140, 168], [240, 120], [350, 160], [420, 130], [420, 240], [-20, 240]], "#8cac7c"); for (const [x, y, w1, h1] of [[38, 92, 20, 54], [58, 76, 16, 70], [74, 100, 24, 46]]) { box(z, x, y, w1, h1, "#e8b4a0"); for (let i = 0; i < 3; i++) box(z, x + i * w1 * 0.37, y - 6, w1 * 0.24, 7, "#e8b4a0"); box(z, x + w1 * 0.35, y + 14, w1 * 0.3, 12, "#6c3c4c", 3); } poly(z, [[66, 70], [66, 50], [82, 57], [66, 63]], "#c83c3c"); z.fillStyle = lg(z, 0, 178, 0, PH, "#7cb05c", "#3c7438"); soft(z, [[-20, 204], [100, 172], [260, 190], [420, 168], [420, 310], [-20, 310]], z.fillStyle); for (let i = 0; i < 80; i++) { const x = rnd1(i) * PW, y = 206 + rnd1(i + 99) * 80; ell(z, x, y, 2.6, 2.6, ["#f8f0e0", "#e85c4c", "#f4d050", "#8cb0e8"][i % 4]); }
+      for (const [x, y] of [[140, 158], [18, 168], [372, 150]]) { box(z, x - 3, y - 10, 6, 34, "#7c5434"); ell(z, x, y - 28, 17, 21, "#4c8c44"); for (let i = 0; i < 6; i++) ell(z, x + (rnd1(i + x) - 0.5) * 26, y - 28 + (rnd1(i + x + 9) - 0.5) * 30, 3, 3, "#e8643c"); }
+      // the girl
+      soft(z, [[104, 158], [136, 158], [162, 272], [78, 272]], lg(z, 78, 0, 162, 0, "#6c94d8", "#3c5cb0", "#243c80")); for (let i = 0; i < 4; i++) curve(z, [[108 + i * 8, 176], [100 + i * 14, 224], [92 + i * 18, 270]], "#2c4890", 2); soft(z, [[98, 170], [110, 154], [134, 154], [146, 172], [122, 190]], "#d8443c"); ell(z, 120, 128, 25, 27, "#e8b04c"); for (let i = 0; i < 6; i++) ell(z, 97 - i * 1.5, 142 + i * 9, 6, 6, i % 2 ? "#e8b04c" : "#c88c34"); face(z, 121, 128, 20, { hair: "#c88c34", smile: 0.16, skin: "#f8d0b0", blush: 0.4, turn: 0.4 }); soft(z, [[100, 120], [106, 104], [136, 104], [143, 122], [121, 111]], "#e8b04c"); for (let i = 0; i < 7; i++) ell(z, 103 + i * 6.2, 108 - Math.sin(i * 0.52) * 7, 4, 4, ["#f8f0e0", "#e85c6c"][i % 2]); curve(z, [[142, 172], [164, 190], [182, 188]], "#4c6cc0", 10); ell(z, 184, 188, 5, 5, "#f8d0b0"); curve(z, [[186, 189], [206, 212], [232, 196]], "#d8443c", 2.6);
+      // and the dragon, no bigger than a cow
+      curve(z, [[330, 246], [368, 250], [376, 216], [352, 206]], "#3c9c64", 15); poly(z, [[346, 212], [350, 190], [366, 208]], "#e8643c"); soft(z, [[234, 210], [280, 184], [332, 200], [350, 244], [326, 266], [252, 266], [230, 240]], rg(z, 272, 212, 6, 74, "#88d490", "#4cac70", "#1c6c48")); soft(z, [[244, 232], [290, 238], [320, 260], [256, 266]], "#f8e8a8"); soft(z, [[270, 200], [280, 142], [312, 128], [346, 144], [326, 158], [318, 188]], lg(z, 270, 0, 346, 0, "#f09c54", "#c8503c")); for (const x of [286, 304, 322]) line(z, 284, 190, x + 14, 138 + (x - 286) * 0.3, "#a83c30", 2); for (const x of [254, 284, 318]) { soft(z, [[x - 11, 244], [x + 11, 244], [x + 9, 278], [x - 10, 278]], "#3c9c64"); ell(z, x, 277, 13, 6, "#4cac70"); for (let k = -1; k < 2; k++) ell(z, x + k * 7, 280, 2.4, 2.6, "#f8f0d0"); } soft(z, [[236, 226], [232, 180], [226, 166], [250, 160], [262, 190], [262, 226]], lg(z, 226, 0, 264, 0, "#7ccc88", "#3c9c64")); soft(z, [[196, 158], [206, 138], [238, 130], [258, 148], [252, 172], [222, 178], [200, 174]], rg(z, 222, 148, 3, 42, "#a0e0a0", "#58b878", "#2c8454")); ell(z, 228, 145, 7, 7.6, "#fffbe8"); ell(z, 226, 146, 3.4, 4.6, "#201410"); ell(z, 224.6, 144, 1.4, 1.4, "#fff"); ell(z, 203, 153, 2, 2.6, "#1c5c3c"); curve(z, [[201, 166], [218, 174], [238, 164]], "#1c5c3c", 2.4); ell(z, 237, 163, 5, 3.4, "rgba(240,110,90,0.55)"); for (const [x, y] of [[238, 130], [250, 138]]) soft(z, [[x - 4, y + 4], [x + 4, y + 4], [x + 9, y - 14], [x + 2, y - 10]], "#f8e8a8"); for (let i = 0; i < 6; i++) poly(z, [[256 + i * 15, 192 - Math.sin(i * 0.6) * 5], [263 + i * 15, 178 - Math.sin(i * 0.6) * 5], [270 + i * 15, 194 - Math.sin(i * 0.6) * 4]], "#e8643c"); box(z, 232, 190, 30, 6, "#d8443c", 3);
+    },
+    dragoSopra(z) { leaves(z, 196, 150, 380, 284, 300, ["#3c5c2c", "#54743c", "#2c4424", "#6c8444"], 15, 3); leaves(z, 190, 122, 352, 190, 120, ["#4c6c34", "#3c5828", "#748c4c"], 13, 7); soft(z, [[190, 276], [384, 268], [384, 300], [190, 300]], "#3c5c2c"); for (let i = 0; i < 24; i++) ell(z, 204 + rnd1(i) * 160, 140 + rnd1(i + 30) * 124, 3.6, 3.6, "#a83c34"); },
+    bottega(z) {
+      z.fillStyle = rg(z, 92, 84, 20, 330, "#f0d8a0", "#b8884c", "#583820"); z.fillRect(0, 0, PW, PH); box(z, 26, 20, 96, 112, "#7c5430"); box(z, 32, 26, 84, 100, lg(z, 0, 26, 0, 126, "#a8d8f0", "#f8f4d8")); z.save(); z.beginPath(); z.rect(32, 26, 84, 100); z.clip(); ell(z, 74, 132, 54, 26, "#a4c07c"); z.restore(); box(z, 32, 124, 84, 4, "#7c5430"); line(z, 74, 26, 74, 126, "#7c5430", 5); line(z, 32, 76, 116, 76, "#7c5430", 5); poly(z, [[32, 128], [118, 128], [236, 300], [70, 300]], "rgba(255,240,180,0.32)"); z.fillStyle = "rgba(90,50,24,0.5)"; z.fillRect(0, 238, PW, 60); for (const [x, y, w1, h1, c] of [[280, 22, 52, 40, "#5c8cb0"], [340, 34, 34, 46, "#b85c44"], [226, 16, 38, 30, "#7ca860"]]) { box(z, x, y, w1, h1, "#c89848"); box(z, x + 4, y + 4, w1 - 8, h1 - 8, c); ell(z, x + w1 / 2, y + h1 * 0.62, w1 * 0.24, h1 * 0.18, mix(c, "#ffffff", 0.5)); } box(z, 270, 96, 104, 6, "#6c4426"); for (let i = 0; i < 8; i++) { const c = ["#c84c3c", "#f0c040", "#3c7cb0", "#4c9c5c", "#f4ecd8"][i % 5]; box(z, 276 + i * 12, 78 + (i % 3) * 4, 9, 18 - (i % 3) * 4, "#e8dcc0", 2); ell(z, 280 + i * 12, 79 + (i % 3) * 4, 4.4, 2.4, c); }
+      line(z, 176, 74, 146, 282, "#6c4426", 6); line(z, 196, 74, 236, 282, "#6c4426", 6); box(z, 138, 216, 96, 7, "#8c5c34"); box(z, 142, 110, 88, 106, "#c89848"); box(z, 149, 117, 74, 92, lg(z, 149, 0, 223, 0, "#5c4430", "#3c2c24")); soft(z, [[149, 117], [194, 117], [186, 160], [196, 209], [149, 209]], lg(z, 0, 117, 0, 209, "#8cc4e8", "#a8d0a0")); ell(z, 168, 144, 13, 6, "#ffffff");
+      // the master
+      soft(z, [[262, 158], [326, 158], [352, 212], [350, 300], [238, 300], [240, 212]], lg(z, 238, 0, 352, 0, "#7c98a8", "#4c6478", "#2c3c4c")); soft(z, [[268, 190], [318, 190], [326, 300], [258, 300]], "#e8dcc0"); for (const [x, y, c] of [[280, 226, "#c84c3c"], [302, 244, "#3c7cb0"], [290, 262, "#f0c040"]]) ell(z, x, y, 6, 4, c); ell(z, 294, 100, 36, 32, "#d8d4cc"); face(z, 292, 118, 31, { hair: "#d8d4cc", old: 1, smile: 0.14, turn: -0.45, blush: 0.32, browW: 0.1, skin: "#e0a884" }); soft(z, [[262, 128], [272, 140], [292, 136], [314, 140], [324, 126], [320, 164], [292, 186], [266, 162]], lg(z, 262, 0, 324, 0, "#ffffff", "#b8b4b0")); curve(z, [[276, 134], [290, 130], [306, 134]], "#f8f4ec", 7); curve(z, [[282, 143], [290, 147], [298, 143]], "#a84c3c", 2.4); ell(z, 292, 86, 32, 11, "#8c3c34"); soft(z, [[262, 84], [270, 64], [312, 62], [324, 82]], "#a84c40"); curve(z, [[250, 180], [226, 196], [206, 178]], "#5c7488", 14); ell(z, 204, 176, 7, 6, "#e0a884"); line(z, 206, 174, 186, 158, "#a87440", 2.4);
+      // the child on the stool
+      box(z, 62, 236, 50, 7, "#8c5c34"); line(z, 68, 242, 62, 290, "#7c4c2c", 5); line(z, 106, 242, 112, 290, "#7c4c2c", 5); soft(z, [[70, 184], [104, 184], [116, 240], [58, 240]], lg(z, 58, 0, 116, 0, "#e86c54", "#b83c34")); for (const x of [74, 98]) { soft(z, [[x - 8, 234], [x + 8, 234], [x + 7, 270], [x - 7, 270]], "#3c5470"); ell(z, x + 2, 272, 9, 5, "#5c3420"); } ell(z, 87, 148, 25, 25, "#6c4024"); face(z, 88, 158, 21, { hair: "#6c4024", smile: 0.2, turn: 0.5, blush: 0.45, skin: "#f4c8a4", eyes: "#3c2818" }); soft(z, [[66, 152], [70, 132], [106, 132], [110, 152], [88, 142]], "#7c4c2c"); curve(z, [[104, 196], [124, 206], [140, 192]], "#d8584c", 10); ell(z, 142, 190, 5.6, 5.6, "#f4c8a4"); ell(z, 147, 184, 8, 7, "#f8ecd0"); ell(z, 146, 181, 4, 3, "#ffffff"); ell(z, 176, 272, 26, 11, "#e8c890"); ell(z, 176, 268, 22, 9, "#f8ecd0"); soft(z, [[20, 250], [44, 244], [52, 262], [40, 276], [16, 274]], "#e08c3c"); ell(z, 46, 248, 9, 8, "#e89c4c"); poly(z, [[39, 244], [40, 233], [46, 241]], "#e89c4c"); poly(z, [[47, 241], [53, 233], [54, 245]], "#e89c4c");
+    },
+    bottegaSopra(z) { z.fillStyle = lg(z, 0, 0, 0, 190, "#8c98a8", "#b8bcc0", "#dcd8d0"); z.fillRect(0, 0, PW, PH); soft(z, [[-20, 180], [70, 90], [140, 150], [230, 76], [320, 140], [420, 96], [420, 230], [-20, 230]], "#a8b0bc"); soft(z, [[40, 124], [70, 88], [104, 126], [76, 116]], "#f0f0f0"); soft(z, [[190, 112], [230, 74], [272, 110], [232, 100]], "#f0f0f0"); z.fillStyle = lg(z, 0, 170, 0, PH, "#e8ecf0", "#c0ccd8"); soft(z, [[-30, 200], [120, 166], [260, 186], [420, 160], [420, 310], [-30, 310]], z.fillStyle); for (let i = 0; i < 9; i++) { const x = 16 + i * 44 + rnd1(i) * 14, y = 176 + rnd1(i + 4) * 14, h = 32 + rnd1(i + 7) * 20; for (let k = 0; k < 3; k++) poly(z, [[x - 12 + k * 2.6, y - k * h * 0.26], [x + 12 - k * 2.6, y - k * h * 0.26], [x, y - h * 0.5 - k * h * 0.26]], k % 2 ? "#4c6458" : "#3c5248"); } box(z, 254, 164, 62, 42, "#9c7c5c"); poly(z, [[244, 168], [285, 136], [326, 168]], "#f4f4f4"); box(z, 264, 178, 12, 14, "#f4cc68"); box(z, 292, 178, 12, 28, "#5c4030"); box(z, 300, 138, 8, 16, "#7c5c4c"); for (let i = 0; i < 4; i++) ell(z, 306 + i * 6, 130 - i * 12, 5 + i * 2, 4 + i * 2, "rgba(220,220,224,0.8)"); soft(z, [[284, 206], [306, 206], [260, 240], [200, 310], [110, 310], [220, 244]], "#a8b4c4"); for (let i = 0; i < 9; i++) { line(z, 36 + i * 22, 250, 36 + i * 22, 232, "#6c5444", 3); } line(z, 30, 238, 218, 236, "#6c5444", 2.6); for (let i = 0; i < 90; i++) ell(z, rnd1(i) * PW, rnd1(i + 200) * PH, 1.7, 1.7, "#ffffff"); },
+  };
+  // the two pictures of a job, the mask of what was painted over, the holes, the tender colours
+  function paintJob(job, seed) {
+    const flat = sheet(), z = flat.getContext("2d"); z.scale(2, 2); PAINT[job.art](z); const A = cracks(oils(flat, seed), seed), a = A.getContext("2d").getImageData(0, 0, QW, QH); let B = null, b = null, mask = null;
+    if (job.over) { const f2 = sheet(), y = f2.getContext("2d"); y.scale(2, 2); PAINT[job.art + "Sopra"](y); const al = y.getImageData(0, 0, QW, QH).data; const f3 = sheet(), x = f3.getContext("2d"); x.drawImage(flat, 0, 0); x.drawImage(f2, 0, 0); B = oils(f3, seed + 7, 1.2); b = B.getContext("2d").getImageData(0, 0, QW, QH); mask = new Float32Array(N); const bl = blotch(seed + 2, 30); for (let i = 0; i < N; i++) { const q = al[i * 4 + 3] / 255; mask[i] = q > 0.35 ? 0.8 + 0.35 * bl[i] : 0; } }
+    const soft1 = new Float32Array(N); for (let i = 0; i < N; i++) { const r1 = a.data[i * 4], g1 = a.data[i * 4 + 1], b1 = a.data[i * 4 + 2]; soft1[i] = 0.8 + 1.3 * clamp((r1 - Math.max(g1, b1) - 45) / 90, 0, 1); }
+    let holes = null; if (job.holes) { holes = new Uint8Array(N); const nb = blotch(seed + 4, 20); job.holes.forEach(([hx, hy, hr], n) => { const R = hr * 2; for (let y = Math.max(0, hy * 2 - R * 1.4) | 0; y < Math.min(QH, hy * 2 + R * 1.4); y++) for (let x = Math.max(0, hx * 2 - R * 1.4) | 0; x < Math.min(QW, hx * 2 + R * 1.4); x++) { const k = y * QW + x; if (Math.hypot((x - hx * 2) * 0.85, y - hy * 2) < R * (0.62 + 0.72 * nb[k])) holes[k] = n + 1; } }); }
+    return { A: a.data, B: b && b.data, mask, holes, soft: soft1 };
+  }
+  // ---------- What the eye sees: the layers one on top of the other ----------
+  const GROUND = [222, 200, 160], STUCCO = [244, 236, 216];
+  function look(w, art, img, x0, y0, x1, y1, mode) {
+    const d = img.data, iw = img.width, { A, B } = art, { S, V, O, C, G, holes, R, job } = w, dk = job.dark || 1;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const k = y * QW + x, p = k * 4, o = ((y - y0) * iw + (x - x0)) * 4; let r1 = A[p], g1 = A[p + 1], b1 = A[p + 2]; const gr = G[k];
+      if (holes && holes[k]) { const h = R && R[k]; if (h && (x + (y >> 4)) % 5 !== 4) { const c1 = w.pal[h - 1], m1 = w.means[holes[k] - 1]; r1 = c1[0] + (r1 - m1[0]) * 0.8; g1 = c1[1] + (g1 - m1[1]) * 0.8; b1 = c1[2] + (b1 - m1[2]) * 0.8; } else { const q = 0.94 + gr * 0.08; r1 = STUCCO[0] * q; g1 = STUCCO[1] * q; b1 = STUCCO[2] * q; } }
+      else if (C[k] < 0.97) { const u = clamp(((1 - C[k]) * 1.45 - gr * 0.5) * 2.2, 0, 1); r1 += (GROUND[0] - r1) * u; g1 += (GROUND[1] - g1) * u; b1 += (GROUND[2] - b1) * u; }
+      if (O[k] > 0) { const u = clamp((O[k] * 1.5 - gr * 0.5) * 2, 0, 1); r1 += (B[p] - r1) * u; g1 += (B[p + 1] - g1) * u; b1 += (B[p + 2] - b1) * u; }
+      if (mode === "uv") { const l1 = (r1 * 0.3 + g1 * 0.5 + b1 * 0.2) / 255, v = V[k] * 0.9, s = S[k]; let r2 = 40 + l1 * 70, g2 = 34 + l1 * 78, b2 = 110 + l1 * 120; if (O[k] > 0.1) { const u = clamp(O[k] * 1.3, 0, 1) * 0.88; r2 += (26 - r2) * u; g2 += (10 - g2) * u; b2 += (44 - b2) * u; } if (holes && holes[k]) { r2 = 190; g2 = 200; b2 = 250; } const u2 = clamp(v * 0.95, 0, 0.78); r2 += (96 - r2) * u2; g2 += (176 - g2) * u2; b2 += (112 - b2) * u2; const u3 = clamp(s * 0.42, 0, 0.5); r2 *= 1 - u3; g2 *= 1 - u3; b2 *= 1 - u3; d[o] = r2; d[o + 1] = g2; d[o + 2] = b2; d[o + 3] = 255; continue; }
+      if (mode === "rx") { const l1 = (A[p] * 0.3 + A[p + 1] * 0.59 + A[p + 2] * 0.11) * 0.82 + (B ? B[p + 1] * 0.1 : 0) + gr * 14; d[o] = l1 * 0.86; d[o + 1] = l1 * 0.96; d[o + 2] = l1 * 1.05; d[o + 3] = 255; continue; }
+      const v = V[k]; if (v > 0) { const q = v * dk; r1 *= Math.exp(-0.2 * q); g1 *= Math.exp(-0.5 * q); b1 *= Math.exp(-1.25 * q); r1 += 16 * Math.min(1, q); g1 += 9 * Math.min(1, q); }
+      const s = S[k]; if (s > 0) { const u = Math.exp(-1.75 * s * (job.black || 1)); r1 = 31 + (r1 - 31) * u; g1 = 26 + (g1 - 26) * u; b1 = 24 + (b1 - 24) * u; }
+      d[o] = r1; d[o + 1] = g1; d[o + 2] = b1; d[o + 3] = 255;
+    }
+  }
+
+  const UI = "system-ui, sans-serif", SERIF = "Georgia, 'Times New Roman', serif";
+  const label = (q, t, x, y, f, c, al = "left", lw = 3) => { q.font = f; q.textAlign = al; q.textBaseline = "middle"; q.lineJoin = "round"; q.lineWidth = lw; q.strokeStyle = "rgba(20,12,10,0.82)"; if (lw) q.strokeText(t, x, y); q.fillStyle = c; q.fillText(t, x, y); };
+  const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  let pic = { x: 10, y: 50, w: 400, h: 300 };
+  function layout() {
+    K = []; pic = up ? { x: 4, y: 50, w: 352, h: 264 } : { x: 10, y: 48, w: 404, h: 303 }; if (!job || !g) return; const px = up ? 8 : 424, pw = up ? 344 : 208;
+    if (phase === "intro") { K.push(up ? { id: "go", x: 80, y: 574, w: 200, h: 50 } : { id: "go", x: 436, y: 308, w: 184, h: 42 }); return; }
+    if (phase === "reveal") { K.push(up ? { id: "go", x: 80, y: 582, w: 200, h: 46 } : { id: "go", x: 436, y: 314, w: 184, h: 38 }); return; }
+    const y0 = up ? 404 : 158, bh = up ? 64 : 62; if (phase === "clean") toolsOf().forEach((id, i) => { const bw = (pw - 12) / 4; K.push({ id, n: i, x: px + (i % 4) * (bw + 4), y: y0 + Math.floor(i / 4) * (bh + 5), w: bw, h: bh }); }); else w.pal.forEach((c, i) => { const bw = (pw - 12) / 3; K.push({ id: String(i), n: i, c, x: px + (i % 3) * (bw + 6), y: y0 + Math.floor(i / 3) * (bh + 5), w: bw, h: bh }); }); K.push(up ? { id: "go", x: 80, y: 562, w: 200, h: 52 } : { id: "go", x: px + 12, y: 306, w: 184, h: 42 });
+  }
+
+  // ---------- The workshop ----------
+  function paintRoom(z) {
+    z.fillStyle = lg(z, 0, 0, W, H, "#8c7458", "#6c543e", "#4a3628"); z.fillRect(0, 0, W, H); for (let i = 0; i < 260; i++) ell(z, hash(i) * W, hash(i + 300) * H, 8 + hash(i + 7) * 26, 5 + hash(i + 9) * 12, hash(i + 4) > 0.5 ? "rgba(255,236,200,0.025)" : "rgba(40,20,10,0.035)"); const by = up ? 330 : 300; z.fillStyle = lg(z, 0, by, 0, H, "#7c4e2e", "#4c2c1a"); z.fillRect(0, by, W, H - by); for (let i = 0; i < 9; i++) { const y = by + i * ((H - by) / 8); line(z, 0, y, W, y + hash(i) * 3, "rgba(30,14,8,0.35)", 1.2); for (let k = 0; k < 7; k++) line(z, hash(i * 9 + k) * W, y + 8 + k * 2, hash(i * 9 + k) * W + 90, y + 8 + k * 2, "rgba(255,210,160,0.06)", 1.4); } box(z, 0, by, W, 3, "rgba(255,220,170,0.25)"); box(z, 0, 0, W, 44, "rgba(24,14,12,0.62)");
+  }
+  function pictureBack(q, fx = 0) { const f = 10; q.fillStyle = "rgba(20,8,4,0.45)"; q.fillRect(pic.x + 3, pic.y + 5, pic.w, pic.h); if (fx > 0) return; q.fillStyle = "#c8a878"; q.fillRect(pic.x - 2, pic.y - 2, pic.w + 4, pic.h + 4); void f; }
+  function frameOf(q, k) {
+    const s = pic.w / QW, e = EDGE * s + 4, c = layer(`cornice ${pic.w}`, pic.w + 12, pic.h + 12, pxRatio, (z) => { z.translate(6, 6); const X = pic.w, Y = pic.h, side = (pts, a, b) => poly(z, pts, lg(z, a[0], a[1], b[0], b[1], "#fff0a8", "#d8a038", "#8c5c18", "#e8bc58", "#a87424")); side([[-6, -6], [X + 6, -6], [X - e, e], [e, e]], [0, -6], [0, e]); side([[-6, Y + 6], [X + 6, Y + 6], [X - e, Y - e], [e, Y - e]], [0, Y + 6], [0, Y - e]); side([[-6, -6], [e, e], [e, Y - e], [-6, Y + 6]], [-6, 0], [e, 0]); side([[X + 6, -6], [X - e, e], [X - e, Y - e], [X + 6, Y + 6]], [X + 6, 0], [X - e, 0]); for (const [x, y] of [[4, 4], [X - 4, 4], [4, Y - 4], [X - 4, Y - 4]]) { for (let i = 0; i < 8; i++) ell(z, x + Math.cos(i * 0.785) * 6, y + Math.sin(i * 0.785) * 6, 4, 4, i % 2 ? "#f4d070" : "#c08c30"); ell(z, x, y, 4.5, 4.5, "#fff0b0"); } z.strokeStyle = "rgba(60,30,8,0.7)"; z.lineWidth = 1.5; z.strokeRect(e, e, X - e * 2, Y - e * 2); }); const a = clamp(k, 0, 1), up1 = (1 - a) * (1 - a) * 60; q.globalAlpha = clamp(k * 2, 0, 1); q.drawImage(c, pic.x - 6, pic.y - 6 - up1, pic.w + 12, pic.h + 12); q.globalAlpha = 1;
+  }
+  // those who bring the paintings
+  function client(z, n) {
+    const body = (a, b, c) => soft(z, [[40, 82], [80, 82], [112, 100], [118, 134], [2, 134], [8, 100]], lg(z, 4, 0, 116, 0, a, b, c)), F = (o) => face(z, 60, 50, 27, o), hair = (c, pts) => soft(z, pts, c); ell(z, 60, 62, 60, 60, rg(z, 50, 40, 10, 76, "#f4dcb0", "#c89c68"));
+    if (n === 0) { ell(z, 60, 44, 33, 33, "#3c2418"); body("#f8f4ec", "#e4dccc", "#b8ac98"); soft(z, [[44, 84], [76, 84], [84, 134], [36, 134]], "#c84838"); F({ hair: "#3c2418", smile: 0.16, skin: "#eab890", lips: "#d04838" }); soft(z, [[32, 48], [38, 18], [84, 18], [88, 48], [72, 28], [46, 32]], "#4c2e1e"); soft(z, [[28, 26], [60, 8], [92, 26], [88, 36], [60, 24], [32, 36]], "#f8f4ec"); }
+    else if (n === 1) { ell(z, 60, 36, 27, 22, "#a87c40"); body("#8ca06c", "#647c4c", "#40542e"); soft(z, [[48, 82], [72, 82], [64, 116], [56, 116]], "#f8f4ec"); soft(z, [[56, 86], [64, 86], [68, 126], [52, 126]], "#c86c38"); F({ hair: "#8c6430", smile: 0.1, nose: 1.15 }); soft(z, [[34, 42], [38, 20], [70, 14], [88, 30], [86, 44], [66, 30]], "#a87c40"); z.strokeStyle = "#40302c"; z.lineWidth = 1.8; for (const d of [-1, 1]) { z.beginPath(); z.arc(60 + d * 9, 49, 7, 0, TAU); z.stroke(); } curve(z, [[50, 62], [60, 59], [70, 62]], "#a87c40", 5); }
+    else if (n === 2) { ell(z, 60, 44, 32, 34, "#201c28"); body("#5c4c74", "#40345c", "#241c38"); soft(z, [[46, 82], [74, 82], [60, 118]], "#f8f4ec"); F({ hair: "#201c28", smile: 0.05, skin: "#d09870", lips: "#b03c48", eyes: "#2c1c14" }); soft(z, [[30, 60], [32, 22], [62, 12], [62, 26], [42, 34], [38, 64]], "#2c2638"); soft(z, [[90, 60], [88, 22], [58, 12], [60, 26], [78, 34], [82, 64]], "#1c1824"); ell(z, 60, 90, 4, 4, "#f4cc58"); }
+    else if (n === 3) { body("#405478", "#283c60", "#182440"); for (const d of [-1, 1]) for (let i = 0; i < 3; i++) ell(z, 60 + d * 12, 98 + i * 12, 2.6, 2.6, "#f4cc58"); F({ hair: "#f0ece8", old: 1, skin: "#d8986c", blush: 0.45, nose: 1.3, smile: 0 }); soft(z, [[34, 56], [44, 66], [60, 62], [76, 66], [86, 56], [84, 82], [60, 96], [36, 82]], "#f4f0ec"); curve(z, [[46, 64], [60, 60], [74, 64]], "#ffffff", 6); ell(z, 60, 70, 7, 2.4, "#a84c3c"); soft(z, [[30, 34], [32, 14], [60, 6], [88, 14], [90, 34], [60, 26]], "#f8f8f8"); soft(z, [[30, 36], [60, 26], [92, 36], [84, 42], [60, 34], [36, 42]], "#182440"); ell(z, 60, 22, 5, 5, "#f4cc58"); }
+    else if (n === 4) { ell(z, 60, 38, 34, 32, "#e8e4f0"); body("#a8486c", "#7c2c50", "#4c1834"); for (let i = 0; i < 9; i++) ell(z, 42 + i * 4.5, 88 + Math.sin(i * 0.39) * 7, 3, 3, "#fffdf4"); F({ hair: "#c8c0d0", old: 1, smile: 0.1, lips: "#c03c50", skin: "#f0c4a4" }); for (let i = 0; i < 9; i++) ell(z, 32 + i * 7, 26 - Math.sin(i * 0.39) * 11, 9, 9, i % 2 ? "#f4f0f8" : "#d8d0e0"); }
+    else if (n === 5) { z.save(); z.translate(-3, 16); z.scale(0.68, 0.86); ell(z, 46, 40, 30, 28, "#2c1c14"); soft(z, [[26, 82], [66, 82], [94, 100], [98, 140], [-4, 140], [0, 100]], lg(z, 0, 0, 98, 0, "#78a8d0", "#4c7ca8")); face(z, 46, 50, 27, { hair: "#2c1c14", smile: 0.18, browW: 0.1, skin: "#dca074" }); curve(z, [[34, 62], [46, 58], [58, 62]], "#2c1c14", 7); z.restore(); z.save(); z.translate(51, 16); z.scale(0.68, 0.86); ell(z, 48, 48, 36, 40, "#8c4420"); soft(z, [[28, 82], [68, 82], [94, 100], [98, 140], [-2, 140], [2, 100]], lg(z, 0, 0, 98, 0, "#f0c858", "#c88c30")); face(z, 48, 50, 27, { hair: "#8c4420", smile: 0.2, lips: "#d04838", skin: "#f0c09c" }); soft(z, [[18, 50], [24, 14], [74, 14], [78, 50], [62, 28], [36, 28]], "#a85428"); z.restore(); }
+    else if (n === 6) { body("#686c78", "#484c58", "#2c303c"); soft(z, [[26, 60], [28, 22], [60, 6], [92, 22], [94, 60], [84, 92], [36, 92]], "#4c7c8c"); F({ hair: "#a8a098", old: 1, smile: 0.08, nose: 1.15, skin: "#e8b894" }); soft(z, [[30, 46], [34, 20], [60, 12], [86, 20], [90, 46], [76, 28], [44, 28]], "#5c90a0"); z.strokeStyle = "#d8a838"; z.lineWidth = 3; z.beginPath(); z.arc(60, 112, 9, 0, TAU); z.stroke(); for (const d of [-6, 0, 6]) { line(z, 60 + d, 120, 60 + d * 1.5, 134, "#d8a838", 2.6); } }
+    else { z.save(); z.translate(60, 66); z.rotate(-0.08); box(z, -46, -34, 92, 64, "#6c4426", 2); box(z, -42, -30, 84, 56, "#d8bc90"); line(z, 0, -30, 0, 26, "#a88454", 7); z.rotate(0.16); box(z, -30, -18, 62, 40, "#fbf4e0", 1); for (let i = 0; i < 4; i++) curve(z, [[-24, -9 + i * 8], [-8, -11 + i * 8], [6, -8 + i * 8], [24 - i * 7, -10 + i * 8]], "#4c5c84", 1.6); z.restore(); ell(z, 22, 116, 17, 13, "#e08c3c"); ell(z, 30, 100, 11, 10, "#e89c4c"); poly(z, [[21, 96], [21, 83], [30, 92]], "#e89c4c"); poly(z, [[31, 91], [39, 83], [40, 96]], "#e89c4c"); for (const d of [-4, 4]) ell(z, 30 + d, 99, 1.7, 2.1, "#2c1810"); ell(z, 30, 103, 1.6, 1.2, "#c8584c"); }
+  }
+  const clientPic = (n) => layer(`cliente ${n}`, 120, 124, pxRatio * 1.1, (z) => { z.beginPath(); z.roundRect(0, 0, 120, 124, 12); z.clip(); client(z, n); });
+
+  // ---------- Tools and swab ----------
+  function cotton(q, x, y, s, c, kind = "stick", a = 0) { q.save(); q.translate(x, y); q.rotate(a); if (kind === "stick") { line(q, 0, 0, s * 1.5, -s * 2.1, "#c89858", s * 0.22); line(q, -s * 0.05, 0, s * 1.4, -s * 2.1, "#e8c48c", s * 0.07); } for (const [dx, dy, r] of [[-0.5, 0.1, 0.62], [0.4, -0.3, 0.66], [0.2, 0.42, 0.6], [-0.3, -0.42, 0.6]]) ell(q, dx * s, dy * s, r * s, r * s, rgb(c.map((v) => v * 0.86))); for (const [dx, dy, r] of [[-0.42, 0, 0.56], [0.34, -0.3, 0.56], [0.1, 0.3, 0.52], [-0.24, -0.4, 0.5]]) ell(q, dx * s, dy * s, r * s, r * s, rgb(c)); ell(q, -s * 0.3, -s * 0.44, s * 0.24, s * 0.17, "rgba(255,255,255,0.4)"); q.restore(); }
+  function crumb(q, x, y, s, c) { for (const [dx, dy, r] of [[-0.4, 0.1, 0.7], [0.45, 0, 0.66], [0, -0.4, 0.66], [0.1, 0.4, 0.6]]) ell(q, x + dx * s, y + dy * s, r * s, r * s, rgb(c.map((v) => v * 0.88))); ell(q, x - s * 0.1, y - s * 0.1, s * 0.86, s * 0.76, rgb(c)); for (let i = 0; i < 6; i++) ell(q, x + (hash(i) - 0.5) * s * 1.3, y + (hash(i + 9) - 0.5) * s * 1.1, s * 0.12, s * 0.09, "rgba(140,96,50,0.35)"); }
+  const scalpel = (q, x, y, s, a = -0.7) => { q.save(); q.translate(x, y); q.rotate(a); poly(q, [[0, 0], [s * 0.9, -s * 0.34], [s * 0.95, s * 0.12]], "#f0f4f8"); line(q, 0, 0, s * 0.95, s * 0.12, "#8c98a8", 1); box(q, s * 0.85, -s * 0.24, s * 1.9, s * 0.34, "#90a0b0", 2); box(q, s * 0.85, -s * 0.24, s * 1.9, s * 0.1, "#dce4ec", 2); q.restore(); };
+  function icon(q, id, x, y, s) {
+    const jar = (c, c2, t) => { box(q, x - s * 0.62, y - s * 0.5, s * 1.24, s * 1.5, "rgba(230,244,250,0.9)", 4); box(q, x - s * 0.52, y - s * 0.05, s * 1.04, s * 0.95, c, 3); box(q, x - s * 0.34, y - s * 0.95, s * 0.68, s * 0.5, c2, 2); box(q, x - s * 0.45, y + s * 0.08, s * 0.9, s * 0.5, "#fbf4e0", 1); label(q, t, x, y + s * 0.34, `800 ${s * 0.46}px ${SERIF}`, "#40302c", "center", 0); };
+    if (id === "pane") crumb(q, x, y, s * 0.9, [250, 236, 204]); else if (id === "acqua") { ell(q, x, y + s * 0.5, s * 1.1, s * 0.5, "#a8b8c4"); ell(q, x, y + s * 0.1, s * 1.1, s * 0.42, "#f0f4f8"); ell(q, x, y + s * 0.12, s * 0.9, s * 0.32, "#6cb8dc"); ell(q, x - s * 0.3, y + s * 0.04, s * 0.26, s * 0.08, "rgba(255,255,255,0.8)"); soft(q, [[x, y - s * 1.1], [x + s * 0.3, y - s * 0.5], [x, y - s * 0.3], [x - s * 0.3, y - s * 0.5]], "#6cb8dc"); } else if (id === "alcol") jar("#8cc4ec", "#3c6c9c", "A"); else if (id === "acetone") jar("#f4b070", "#b8482c", "X"); else if (id === "bisturi") scalpel(q, x - s * 0.9, y + s * 0.85, s * 0.78); else if (id === "lampada") { box(q, x - s * 0.9, y - s * 0.55, s * 1.8, s * 0.6, "#403c50", 4); box(q, x - s * 0.7, y - s * 0.02, s * 1.4, s * 0.16, "#b48cff", 2); poly(q, [[x - s * 0.7, y + s * 0.14], [x + s * 0.7, y + s * 0.14], [x + s * 1.1, y + s * 0.95], [x - s * 1.1, y + s * 0.95]], "rgba(160,110,255,0.5)"); } else { q.strokeStyle = "#a8e0e8"; q.lineWidth = 2; q.beginPath(); q.ellipse(x, y, s, s * 0.56, 0, 0, TAU); q.stroke(); ell(q, x, y, s * 0.36, s * 0.36, "#a8e0e8"); for (let i = 0; i < 5; i++) { const a = -2.5 + i * 0.47; line(q, x + Math.cos(a) * s * 0.85, y + Math.sin(a) * s * 0.75, x + Math.cos(a) * s * 1.2, y + Math.sin(a) * s * 1.15, "#a8e0e8", 1.8); } }
+  }
+  const NAMES = { pane: "MOLLICA", acqua: "ACQUA", alcol: "ALCOL", acetone: "ACETONE", bisturi: "BISTURI", lampada: "LAMPADA", raggi: "RAGGI" };
+  function card(q, b) {
+    const on = phase === "patch" ? tint === b.n : tool === b.id; box(q, b.x, b.y + 2, b.w, b.h, "rgba(0,0,0,0.45)", 8); box(q, b.x, b.y, b.w, b.h, on ? "#fff2d4" : "#4a3830", 8); if (on) { q.strokeStyle = "#ffc83c"; q.lineWidth = 3; q.beginPath(); q.roundRect(b.x + 1.5, b.y + 1.5, b.w - 3, b.h - 3, 7); q.stroke(); }
+    const cx = b.x + b.w / 2; if (b.c) { const y = b.y + b.h / 2; ell(q, cx, y + 2, b.w * 0.33, b.h * 0.32, "rgba(0,0,0,0.3)"); ell(q, cx, y, b.w * 0.33, b.h * 0.32, rgb(b.c)); ell(q, cx - b.w * 0.1, y - b.h * 0.12, b.w * 0.1, b.h * 0.06, "rgba(255,255,255,0.45)"); return; } icon(q, b.id, cx, b.y + b.h * 0.4, up ? 15 : 13.5); q.fillStyle = on ? "#40281c" : "#f4e8dc"; q.font = `700 ${up ? 10.5 : 8.6}px ${UI}`; q.textAlign = "center"; q.textBaseline = "middle"; q.fillText(NAMES[b.id], cx, b.y + b.h - 10, b.w - 4);
+  }
+  function bigButton(q, b, text) { box(q, b.x, b.y + 3, b.w, b.h, "rgba(0,0,0,0.5)", 12); box(q, b.x, b.y, b.w, b.h, "#a87010", 12); box(q, b.x + 1.5, b.y + 1.5, b.w - 3, b.h - 5, "#ffc83c", 11); q.fillStyle = "#3c2408"; q.font = `800 ${up ? 17 : 15}px ${UI}`; q.textAlign = "center"; q.textBaseline = "middle"; q.fillText(text, b.x + b.w / 2, b.y + b.h / 2 - 1); }
+  function panel(q) {
+    const x = up ? 8 : 424, y = up ? 324 : 50, pw = up ? 344 : 208, ph = up ? 72 : 100; box(q, x, y, pw, ph, "rgba(28,16,14,0.66)", 10); const hours = clamp(1 - g.t / (diff.light * job.long), 0, 1);
+    // the light that goes
+    const lx = x + 12, ly = up ? y + 58 : y + 86, lw = pw - 24; box(q, lx, ly - 2, lw, 5, "rgba(255,255,255,0.16)", 2); box(q, lx, ly - 2, lw * hours, 5, mix("#ff7a3c", "#ffe08a", hours), 2); const sx = lx + lw * hours; ell(q, sx, ly + 0.5, 7, 7, mix("#ff6a3c", "#ffd24a", hours)); ell(q, sx, ly + 0.5, 4.4, 4.4, "#fff4c8");
+    if (phase === "clean") {
+      const T = TOOLS[tool], cx = x + (up ? 34 : 38), cy = y + (up ? 26 : 38), s = up ? 15 : 19; if (!T) icon(q, tool, cx, cy, s); else if (tool === "bisturi") { scalpel(q, cx - 20, cy + 16, 17); ell(q, cx - 20, cy + 16, 5, 4, rgb(swab.c, dirt > 0.03 ? 1 : 0)); } else if (tool === "pane") crumb(q, cx, cy, s, swab.c); else cotton(q, cx - 4, cy + 8, s * 0.86, swab.c); if (fresh > 0) { q.strokeStyle = `rgba(255,255,255,${fresh * 2})`; q.lineWidth = 2; q.beginPath(); q.arc(cx, cy, 30 - fresh * 24, 0, TAU); q.stroke(); }
+      const tx = x + (up ? 74 : 78), hot = alarm > 0; q.textAlign = "left"; q.textBaseline = "middle"; q.fillStyle = hot ? "#ff9080" : "#fff4e0"; q.font = `800 ${hot ? 17 : 14}px ${UI}`; const what = !T ? (tool === "lampada" ? "verde: vernice" : "il quadro di sotto") : hot ? "COLORE!" : swab.t > 0 && swab.what ? swab.what : dirt > 0.72 ? "batuffolo sporco" : NAMES[tool].toLowerCase(); q.fillText(what, tx, y + (up ? 17 : 22), pw - (up ? 84 : 86)); q.font = `600 12px ${UI}`; q.fillStyle = "#e0ccb8"; q.fillText(!T ? (tool === "lampada" ? "scuro: dipinto dopo" : "attraverso la neve") : hot ? "è il quadro: fermati" : dirt > 0.72 ? (touchMode ? "stacca il dito" : "lascia il pulsante") : swab.what === "niente" && swab.t > 0 ? "qui non fa effetto" : "", tx, y + (up ? 35 : 41), pw - (up ? 84 : 86)); q.fillStyle = "#ffe08a"; q.font = `700 12px ${UI}`; q.textAlign = up ? "right" : "left"; q.fillText(`pulito ${Math.floor(clamp(stat.clean > 0.97 ? 1 : 1 - stat.left / w.left0, 0, 1) * 100)}%`, up ? x + pw - 12 : tx, y + (up ? 17 : 60));
+    } else { q.fillStyle = "#fff4e0"; q.textAlign = "left"; q.textBaseline = "middle"; q.font = `600 12.5px ${UI}`; wrapText(q, "Scegli il colore che manca e riempi le macchie bianche.", pw - 24).forEach((t, i) => q.fillText(t, x + 12, y + 17 + i * 17)); }
+  }
+
+  // ---------- Under the lamp ----------
+  let beam = null;
+  function lamp(q, mode) {
+    q.fillStyle = mode === "uv" ? "rgba(14,6,34,0.72)" : "rgba(6,14,18,0.72)"; q.fillRect(pic.x, pic.y, pic.w, pic.h); const r1 = 150, x = clamp(at.x, 0, QW), y = clamp(at.y - (touchMode && held && !keyed ? 60 : 0), 0, QH), b = [Math.max(0, (x - r1) | 0), Math.max(0, (y - r1) | 0), Math.min(QW, (x + r1) | 0), Math.min(QH, (y + r1) | 0)]; if (b[2] - b[0] < 2 || b[3] - b[1] < 2) return; if (!beam) beam = sheet(304, 304); const im = new ImageData(b[2] - b[0], b[3] - b[1]); look(w, art, im, b[0], b[1], b[2], b[3], mode); beam.getContext("2d").putImageData(im, 0, 0); const s = pic.w / QW, cx = pic.x + x * s, cy = pic.y + y * s, rr = r1 * s; q.save(); q.beginPath(); q.rect(pic.x, pic.y, pic.w, pic.h); q.clip(); q.beginPath(); q.arc(cx, cy, rr - 1, 0, TAU); q.clip(); q.drawImage(beam, 0, 0, im.width, im.height, pic.x + b[0] * s, pic.y + b[1] * s, im.width * s, im.height * s); q.restore(); q.save(); q.beginPath(); q.rect(pic.x, pic.y, pic.w, pic.h); q.clip(); q.strokeStyle = mode === "uv" ? "rgba(180,140,255,0.9)" : "rgba(168,224,232,0.9)"; q.lineWidth = 2; q.beginPath(); q.arc(cx, cy, rr, 0, TAU); q.stroke(); q.restore();
+  }
+  function bubbleText(q, text, x, y, bw, size, c = "#33241c", font = UI, st = "600") { q.font = `${st} ${size}px ${font}`; const a = wrapText(q, text, bw); q.fillStyle = c; q.textAlign = "left"; q.textBaseline = "middle"; a.forEach((t, i) => q.fillText(t, x, y + i * size * 1.3)); return a.length * size * 1.3; }
+
+  function draw() {
+    const q = ctx; q.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); q.drawImage(layer(`bottega ${W}`, W, H, pxRatio, paintRoom), 0, 0, W, H); if (!g || !job || !shown) return; const hours = clamp(1 - g.t / (diff.light * job.long), 0, 1), eve = 1 - hours; if (!up) { const s = -40 + eve * 200; q.globalAlpha = 0.16; poly(q, [[420 - s, 44], [560 - s, 44], [700 - s * 0.6, H], [500 - s * 0.6, H]], mix("#fff4c8", "#ff8a4a", eve)); q.globalAlpha = 1; } q.fillStyle = `rgba(30,16,50,${eve * 0.34})`; q.fillRect(0, 44, W, H - 44);
+    pictureBack(q); q.imageSmoothingQuality = pic.w * pxRatio < QW * 0.9 ? "high" : "low"; q.drawImage(shown, pic.x, pic.y, pic.w, pic.h); const s = pic.w / QW;
+    if (phase === "reveal") { if (wipe < 1) { const sw = QW * (1 - wipe); q.drawImage(before, QW - sw, 0, sw, QH, pic.x + pic.w * wipe, pic.y, pic.w * (1 - wipe), pic.h); } if (pt > 0.7 && wipe < 0.995 && wipe > 0.005) { const x = pic.x + pic.w * wipe; box(q, x - 1.5, pic.y, 3, pic.h, "#fff8e0"); ell(q, x, pic.y + pic.h / 2, 11, 11, "#fff8e0"); poly(q, [[x - 7, pic.y + pic.h / 2], [x - 2, pic.y + pic.h / 2 - 4], [x - 2, pic.y + pic.h / 2 + 4]], "#7c5430"); poly(q, [[x + 7, pic.y + pic.h / 2], [x + 2, pic.y + pic.h / 2 - 4], [x + 2, pic.y + pic.h / 2 + 4]], "#7c5430"); } frameOf(q, pt * 2.4); }
+    if (working()) {
+      const e = EDGE * s; if (phase === "clean" && tool !== "lampada" && tool !== "raggi") { q.setLineDash([5, 5]); q.strokeStyle = "rgba(255,244,210,0.55)"; q.lineWidth = 1.2; q.strokeRect(pic.x + e, pic.y + e, pic.w - e * 2, pic.h - e * 2); q.setLineDash([]); if (g.i < 3 && g.t < 9 && g.i > 0) label(q, "bordo di prova: poi ci va la cornice", pic.x + pic.w / 2, pic.y + e / 2, `700 10px ${UI}`, "#fff0c0", "center", 3); }
+      if (tool === "lampada" && phase === "clean") lamp(q, "uv"); else if (tool === "raggi" && phase === "clean") lamp(q, "rx");
+      else { const cx = pic.x + at.x * s, cy = pic.y + at.y * s, r1 = (phase === "patch" ? 20 : TOOLS[tool].r * (difficulty === "facile" ? 1.15 : 1)) * s, show = held || keyed || (!touchMode && hoverIn); if (phase === "patch") { for (let h = 0; h < w.means.length; h++) { const [hx, hy, hr] = job.holes[h], a = 0.4 + 0.3 * Math.sin(clock * 4 + h); q.strokeStyle = `rgba(255,224,120,${a})`; q.lineWidth = 2; q.beginPath(); q.arc(pic.x + hx * 2 * s, pic.y + hy * 2 * s, hr * 2 * s * 1.35, 0, TAU); q.stroke(); } } if (show) { q.strokeStyle = alarm > 0 && phase === "clean" ? "#ff5a4a" : "rgba(255,255,255,0.85)"; q.lineWidth = alarm > 0 ? 3 : 1.6; q.beginPath(); q.arc(cx, cy, r1, 0, TAU); q.stroke(); const far = touchMode && held && !keyed, x2 = cx + (far ? 0 : r1 * 0.2), y2 = cy - (far ? 52 : 0); if (phase === "patch") { line(q, x2 + 2, y2 - 4, x2 + 24, y2 - 40, "#a87440", 4); soft(q, [[x2, y2 + 4], [x2 + 8, y2 - 8], [x2 + 3, y2 - 13], [x2 - 4, y2 - 6]], rgb(w.pal[tint])); } else if (tool === "bisturi") scalpel(q, x2, y2, 13); else if (tool === "pane") crumb(q, x2, y2, 10, swab.c); else cotton(q, x2, y2, 9.5, swab.c); } }
+      panel(q);
+    }
+    // the strip at the top
+    const px = touchMode && !up ? 58 : 10; label(q, job.name, 12, 15, `italic 700 ${up ? 15 : 17}px ${SERIF}`, "#fff0d0", "left", 0); label(q, `quadro ${g.i + 1} di ${JOBS.length} · ${job.made}`, 12, 33, `600 11px ${UI}`, "#d8c0a0", "left", 0); label(q, nf(g.score), W - px, 15, `800 16px ${UI}`, "#fff", "right", 0); for (let i = 0; i < diff.trust; i++) { const x = W - px - 6 - i * 15, on = i < g.trust; soft(q, [[x, 39], [x - 8, 30], [x - 4, 25], [x, 29], [x + 4, 25], [x + 8, 30]], on ? "#f0604c" : "rgba(255,255,255,0.2)"); }
+    if (phase === "intro") intro(q); else if (phase === "reveal") outcome(q); for (const b of K) { if (b.id === "go") bigButton(q, b, phase === "intro" ? "AL LAVORO" : phase === "clean" ? (w.holes ? "AL RITOCCO" : "HO FINITO") : phase === "patch" ? "HO FINITO" : g.trust <= 0 || g.i + 1 >= JOBS.length ? "CHIUDI BOTTEGA" : "AVANTI UN ALTRO"); else card(q, b); }
+    let k = 0; for (const p of pops) { q.globalAlpha = clamp(Math.min(p.t * 6, (2.4 - p.t) * 3), 0, 1); q.font = `700 13px ${UI}`; const rows = wrapText(q, p.text, pic.w - 50), bw = Math.max(...rows.map((t) => q.measureText(t).width)) + 24, bh = rows.length * 17 + 10, y = pic.y + pic.h - 24 - bh - k; box(q, pic.x + pic.w / 2 - bw / 2, y, bw, bh, "rgba(24,12,10,0.9)", 9); q.fillStyle = p.c; q.textAlign = "center"; q.textBaseline = "middle"; rows.forEach((t, i) => q.fillText(t, pic.x + pic.w / 2, y + 14 + i * 17)); k += bh + 4; q.globalAlpha = 1; }
+  }
+  function intro(q) {
+    const k = clamp(pt * 3, 0, 1); q.globalAlpha = k; if (up) { box(q, 8, 322, 344, 240, "#fbf3e2", 12); q.drawImage(clientPic(g.i), 18, 332, 92, 95); q.fillStyle = "#a84830"; q.font = `800 12.5px ${UI}`; q.textAlign = "left"; q.textBaseline = "middle"; wrapText(q, job.who, 220).forEach((t, i) => q.fillText(t, 122, 342 + i * 15)); bubbleText(q, job.say, 122, 372 - (job.say.length > 130 ? 8 : 0), 220, 12.6); line(q, 20, 462, 340, 462, "#d8c4a0", 1); q.fillStyle = "#7c6040"; q.font = `italic 700 12px ${SERIF}`; q.fillText("Dal quaderno del maestro Nilo", 20, 475); bubbleText(q, job.note, 20, 493, 322, 12.8, "#4c3828", SERIF, "italic 400"); }
+    else { box(q, 422, 50, 212, 252, "#fbf3e2", 12); q.drawImage(clientPic(g.i), 430, 58, 62, 64); q.fillStyle = "#a84830"; q.font = `800 11.5px ${UI}`; q.textAlign = "left"; q.textBaseline = "middle"; wrapText(q, job.who, 128).forEach((t, i) => q.fillText(t, 500, 72 + i * 14)); const h = bubbleText(q, job.say, 432, 134, 194, 11.6); line(q, 432, 132 + h, 624, 132 + h, "#d8c4a0", 1); q.fillStyle = "#7c6040"; q.font = `italic 700 11px ${SERIF}`; q.fillText("Dal quaderno del maestro Nilo", 432, 142 + h); bubbleText(q, job.note, 432, 157 + h, 194, 11.3, "#4c3828", SERIF, "italic 400"); } q.globalAlpha = 1;
+  }
+  function star(q, x, y, r1, c) { q.fillStyle = c; q.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r2 = i % 2 ? r1 * 0.45 : r1; q.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); } q.closePath(); q.fill(); }
+  function outcome(q) {
+    const k = clamp((pt - 1.9) * 3, 0, 1); if (k <= 0) return; q.globalAlpha = k; const r1 = result, x = up ? 8 : 422, y = up ? 324 : 50, pw = up ? 344 : 212, ph = up ? 250 : 258; box(q, x, y, pw, ph, "#fbf3e2", 12); const im = up ? 66 : 50; q.drawImage(clientPic(g.i), x + 10, y + 10, im, im * 1.03); for (let i = 0; i < 3; i++) star(q, x + im + 36 + i * 30, y + 24, i < r1.stars ? 12 + (pt < 3 ? Math.sin(clamp((pt - 2.2 - i * 0.15) * 6, 0, 3.14)) * 5 : 0) : 11, i < r1.stars ? "#f0a820" : "#ddd0b8"); q.textAlign = "left"; q.textBaseline = "middle"; if (!r1.stars) { q.fillStyle = "#b83c2c"; q.font = `700 11px ${UI}`; q.fillText("un cliente in meno", x + im + 24, y + 46, pw - im - 30); } else { q.fillStyle = "#7c6040"; q.font = `700 11px ${UI}`; q.fillText(touchMode ? "trascina sul quadro: prima e dopo" : "trascina: prima e dopo", x + im + 24, y + 46, pw - im - 30); }
+    const h = bubbleText(q, r1.text, x + 12, y + im + 26, pw - 24, up ? 13 : 11.6); let yy = y + im + 28 + h; line(q, x + 12, yy - 6, x + pw - 12, yy - 6, "#d8c4a0", 1); const row = (t, v, m, c = "#4c3828") => { if (v === null) return; q.fillStyle = c; q.font = `600 ${up ? 13 : 11.5}px ${UI}`; q.textAlign = "left"; q.fillText(t, x + 12, yy + 4); q.textAlign = "right"; q.font = `800 ${up ? 13 : 11.5}px ${UI}`; q.fillText(m ? `${v} / ${m}` : v, x + pw - 12, yy + 4); yy += up ? 17 : 15; }; row("Pulizia", r1.clean, 200); row("Colore salvato", r1.care, 200); row(job.over === "tieni" ? "La zia Elvira" : job.over === "scegli" ? "Una scelta intera" : "Quello che c’era sotto", r1.find, 100); row("Ritocco", r1.patch, 100); row("Luce avanzata", r1.time, 100); row("In tutto", r1.sum, 0, "#a84830"); q.globalAlpha = 1;
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); overlay.scrollTop = 0; }
+  function difficultyHTML() {
+    const best = parseInt(load(bestKey(difficulty)), 10) || 0;
+    return `<div class="diff">${DIFF_IDS.map((id) => `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${DIFFICULTIES[id].color}">${DIFFICULTIES[id].label}</button>`).join("")}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu"; g = null; job = null; K = []; const q = saved();
+    showOverlay(
+      `<h1>IL <span>RESTAURATORE</span></h1>
+       <p>Otto vecchi quadri, neri di fumo e gialli di vernice. Strofina piano, strato dopo strato, e fermati in tempo: sotto può esserci una sorpresa, e il colore che togli non torna più.</p>
+       ${difficultyHTML()}
+       <div class="diff"><button class="start" data-start>COMINCIA</button></div>
+       <div class="diff">${q ? `<button data-load>RIPRENDI DAL QUADRO ${q.g.i + 1} · ${DIFFICULTIES[q.d].label}</button>` : ""}<button data-rules>COME SI FA</button></div>`);
+    syncControls();
+  }
+  function showRules() {
+    menu = showRules; showOverlay(`<h2>COME SI PULISCE</h2><ul class="rules">
+      <li><b>Strofina</b> tenendo premuto. Ogni attrezzo toglie certi strati e non altri, e cambia da quadro a quadro.</li>
+      <li><b>Prova sul bordo</b>, fuori dalla linea tratteggiata: lì poi va la cornice, e i danni non contano.</li>
+      <li><b>Guarda il batuffolo.</b> Nero è fumo, giallo è vernice. Se prende il colore del quadro, stai togliendo il quadro.</li>
+      <li><b>Batuffolo sporco</b> non pulisce: stacca un momento e ne prendi uno nuovo.</li>
+      <li><b>La lampada</b> fa brillare di verde la vernice e lascia scuro quello che è stato dipinto dopo. Ascolta chi porta il quadro: non sempre va tolto.</li>
+      <li><b>Il ritocco</b>: scegli il colore giusto e riempi le macchie bianche. Se sbagli, ci ripassi sopra.</li>
+      <li><b>La luce</b> cala: se finisci prima di sera prendi punti in più.</li>
+      ${touchMode ? "" : "<li><b>Tastiera</b>: frecce per muoversi, SPAZIO per strofinare, numeri per gli attrezzi, INVIO per andare avanti, P pausa.</li>"}
+    </ul><button class="start" data-title>HO CAPITO</button>`); syncControls();
+  }
+  function togglePause() {
+    if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = "play"; menu = null; overlay.classList.add("hidden"); lastT = performance.now(); }
+    held = null; keys.clear(); syncControls();
+  }
+  // "Termina partita" in the pause menu: end the game the usual way
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(true); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") togglePause(); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (t) => e.target.closest(t); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-start]")) { start(); return; }
+    if (q("[data-load]")) { const s1 = saved(); if (s1) { difficulty = s1.d; diff = DIFFICULTIES[s1.d]; store(DIFF_KEY, s1.d); start(s1.g); } return; }
+    if (q("[data-rules]")) { showRules(); return; }
+    if (q("[data-title]")) { showTitle(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now1) {
+    const dt = Math.min(0.05, (now1 - lastT) / 1000); lastT = now1;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+  // for the tests only
+  if (location.hash === "#prova") window.__rest = { get: () => ({ state, phase, g, w, K, tool, tint, dirt, job, result, pops, pic, stat, swab, alarm, wipe, keyed }), open: (i) => { g.i = i; openJob(); }, run: (sec) => { for (let t = 0; t < sec; t += 1 / 60) update(1 / 60); draw(); }, go, choose, refresh, touch: (x, y, first) => { if (first) { at = { x, y }; held = { id: "bot" }; } else touch(x, y); }, lift, idle: (t) => { g.t += t; }, patched, best: () => w.means.map((m) => w.pal.findIndex((c) => Math.hypot(c[0] - m[0], c[1] - m[1], c[2] - m[2]) < 2)) };
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="restauro-best-" data-kind="score"></script>
+</body>
+</html>

@@ -32,7 +32,6 @@ Per la scheda Telefonino restano due idee nuove, con schede di progetto e modell
 - **Il Caseificio**: dal latte alla forma: caglio, taglio della cagliata, sale e mesi di stagionatura, con le forme da girare e da battere col martelletto per sentire se sono buone.
 - **Il Liutaio**: batti il legno per sentire se suona, lo scavi un poco alla volta e lo vernici. Il violino finito lo prova una musicista, e la voce dipende da come l'hai fatto.
 - **Il Vignaiolo**: potatura, grandine, vendemmia e cantina. Decidi quando raccogliere guardando il cielo e assaggiando l'uva, e ogni annata lascia una bottiglia diversa.
-- **Il Restauratore**: un quadro annerito dal fumo. Provi il solvente in un angolo, pulisci strato dopo strato e ti fermi in tempo: sotto può esserci un altro quadro, e quello che togli non torna più.
 
 ### 👫 Sfide a due (sullo stesso telefono)
 - **La Sega a Due Mani**: tiri solo quando tocca a te, lasci andare quando tocca all'altro. Se si forza, la lama si pianta.
@@ -328,3 +327,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Vento in Tasca* (piattaforme: otto venti da riportare a casa, folate da spendere per salire o per soffiare)
 - *L'Ascensore del Tredicesimo* (Brividi: un corridoio d'albergo in prima persona, sempre uguale, e quarantadue stranezze da notare; se è tutto a posto si sale, se no si torna giù, fino al piano che non c'è)
 - *Il Ponte a Metà* (Sfide a due e Rompicapo: assi, travi e corde che reggono o si spezzano davvero; in due una metà per uno, da soli con i capimastri dell'altra riva, e alla fine passa la banda)
+- *Il Restauratore* (Simulazione e Relax: otto quadri a strati da pulire strofinando, il batuffolo che dice quando fermarsi, le ridipinture da togliere o da lasciare, il ritocco e il confronto fra prima e dopo)

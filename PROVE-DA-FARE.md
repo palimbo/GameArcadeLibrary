@@ -1695,6 +1695,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Quando il ponte cede, la frase e i colori fanno capire che cosa rinforzare?
 - [ ] I suoni: la marcetta della banda, il martello, il legno che si spezza (nessuno li ha ancora ascoltati)
 
+## Gioco nuovo: Il Restauratore
+
+- [ ] Strofinare col dito è piacevole, o dopo il terzo quadro stanca? Un quadro dura il giusto?
+- [ ] Sul telefono si vede bene il batuffolo sopra il dito, e si capisce quando è ora di fermarsi?
+- [ ] Si capisce da soli che conviene provare sul bordo e usare la lampada, o serve passare da «Come si fa»?
+- [ ] La luce che cala: mette fretta al punto giusto, o sarebbe meglio senza?
+- [ ] I suoni: lo strofinio, l'avviso quando si tocca il colore, la scoperta (nessuno li ha ancora ascoltati)
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
