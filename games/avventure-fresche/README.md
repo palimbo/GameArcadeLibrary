@@ -1,4 +1,4 @@
-# 🍦 Avventure Fresche
+# 🍦 Il Gran Gelato
 
 Piattaforme a scorrimento in quattro mondi. La gazza Arraffa ha rubato la ricetta del Gran Gelato e i cattivi se la sono divisa: bisogna riprenderla mondo per mondo.
 

@@ -99,7 +99,6 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | Gioco | Genere |
 | --- | --- |
 | [Agente Segreto](games/agente-segreto/) | Azione e ascensori |
-| [Avventure Fresche](games/avventure-fresche/) | Piattaforme in quattro mondi |
 | [Bolle di Drago](games/bolle-di-drago/) | Piattaforme e bolle |
 | [Capitan Miccia](games/capitan-miccia/) | Piattaforme a salti |
 | [Cavaliere in Mutande](games/cavaliere-in-mutande/) | Piattaforme e mostri |
@@ -108,6 +107,7 @@ Ecco tutti i giochi, divisi per famiglia di genere (un gioco con più famiglie c
 | [Cuori dal Cielo](games/cuori-dal-cielo/) | Pontili e scale |
 | [Giostra Volante](games/giostra-volante/) | Duelli in volo |
 | [Il Gomitolo](games/il-gomitolo/) | Piattaforme d'ingegno: il filo che usi lo togli a te stesso |
+| [Il Gran Gelato](games/avventure-fresche/) | Piattaforme in quattro mondi |
 | [Il Viaggio di Pallino](games/il-viaggio-di-pallino/) | Corsa a ostacoli |
 | [Isola della Frutta](games/isola-della-frutta/) | Corsa a piattaforme |
 | [Mamma Canguro](games/mamma-canguro/) | Piattaforme e pugni |
