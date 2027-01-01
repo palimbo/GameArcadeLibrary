@@ -14,6 +14,16 @@
       { id: "tre-generazioni", name: "Tre generazioni", desc: "una gallina nata dall'uovo di una gallina nata dall'uovo di una gallina" },
       { id: "otto-anelli", name: "Otto anelli", desc: "fai nascere una creatura con almeno otto anelli" },
     ],
+    "ventotasca-best-": [   // il-vento-in-tasca
+      { id: "rosa", name: "La rosa dei venti", desc: "riporta a casa tutti e otto i venti nella stessa partita" },
+      { id: "soffioni", name: "Soffia soffione", desc: "raccogli tutti e ventiquattro i soffioni in una partita" },
+      { id: "poppa", name: "Col vento in poppa", desc: "dal terzo vento in poi, riportane uno in 35 secondi e senza cadere" },
+    ],
+    "assediato-best-": [   // il-re-assediato
+      { id: "volpe", name: "Passo di volpe", desc: "porta il re al bordo senza perdere una guardia, su un tavoliere medio o grande" },
+      { id: "due", name: "Due in un colpo", desc: "prendi due pedine con la stessa mossa contro un ospite" },
+      { id: "disgelo", name: "Il disgelo", desc: "batti tutti e sei gli ospiti della locanda nella stessa partita" },
+    ],
     "muretto-best-": [   // il-muretto-a-secco
       { id: "scaglie", name: "Senza riempire", desc: "dal terzo tratto in poi, finiscine uno con quattro scaglie al massimo" },
       { id: "inquilini", name: "Casa per tutti", desc: "trova posto a tutti e sette gli inquilini nella stessa partita" },
