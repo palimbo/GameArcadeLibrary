@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "muretto-best-": [   // il-muretto-a-secco
+      { id: "scaglie", name: "Senza riempire", desc: "dal terzo tratto in poi, finiscine uno con quattro scaglie al massimo" },
+      { id: "inquilini", name: "Casa per tutti", desc: "trova posto a tutti e sette gli inquilini nella stessa partita" },
+      { id: "olivo", name: "Fino all'olivo", desc: "finisci tutti gli otto tratti e cammina lungo il muro" },
+    ],
     "vaporiera-best-": [   // la-vaporiera
       { id: "centimetro", name: "Al centimetro", desc: "ferma la cabina a meno di mezzo metro dal cartello della stazione" },
       { id: "silenziosa", name: "Neanche uno sbuffo", desc: "dalla seconda corsa in poi, arrivane in fondo a una senza mai far sfogare la valvola" },

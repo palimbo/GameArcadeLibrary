@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="../../shared/preferenze.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Il Muretto a Secco</title>
+<style>
+  :root {
+    --bg: #2c261e;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd98a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #2e3a4e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(20, 26, 36, 0.94);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #8a5a34, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay p.hint { color: #ffe9a8; font-weight: 600; }
+  #overlay button.two { border-color: #ffe296; color: #ffe296; }
+  @media (max-height: 560px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Il Muretto a Secco: a dry-stone wall up a hillside, one stone at a time, no cement and no hurry.
+//  - a stone let go drops and settles by itself until it rests on at least two points;
+//  - the less empty space the better, except for one gap per stretch that somebody would like to live in;
+//  - eight stretches from the gate to the olive tree; at the end you walk past the whole wall you built;
+//  - records under "muretto-best-<difficulty>", feats "scaglie", "inquilini", "olivo".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2, RAD = Math.PI / 180;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function drop(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
+
+  // tray: stones to choose from; cart: times the tray can be changed; chip: hammer blows; undo: stones that can be taken back
+  const DIFFICULTIES = {
+    facile:    { label: "FACILE",    color: "#7ee0a0", desc: "sei pietre fra cui scegliere, e si torna indietro quanto si vuole", tray: 6, cart: 5, chip: 5, undo: 99, ghost: true, soft: 1.3 },
+    normale:   { label: "NORMALE",   color: "#ffd25a", desc: "cinque pietre, tre martellate e tre ripensamenti a tratto", tray: 5, cart: 3, chip: 3, undo: 3, ghost: true, soft: 1 },
+    difficile: { label: "DIFFICILE", color: "#ff5a4a", desc: "quattro pietre, un ripensamento, e non si vede prima dove si posa", tray: 4, cart: 2, chip: 2, undo: 1, ghost: false, soft: 0.85 },
+  };
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  const DIFF_KEY = "muretto-difficulty", SAVE_KEY = "muretto-partita", SEEN_KEY = "muretto-visto";
+  const bestKey = (id) => `muretto-best-${id}`;
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Who would like a gap ----------
+  // zone: [from, to] as a share of the wall's height; min and max: the size of the gap, in square units
+  const GUESTS = {
+    lucertola: { name: "la lucertola", ask: "La lucertola cerca una fessura piccola nella metà alta, dove batte il sole.", min: 40, max: 80, zone: [0.45, 1] },
+    rospo:     { name: "il rospo", ask: "Il rospo vorrebbe un buco in basso, vicino a terra: ci sta fresco.", min: 120, max: 280, zone: [-1, 0.25] },
+    cappero:   { name: "il cappero", ask: "Un cappero cerca una fessura media, a mezza altezza.", min: 80, max: 150, zone: [0.3, 0.75] },
+    chiocciole:{ name: "le chiocciole", ask: "Tre chiocciole, tre fessure piccole. Vicine o lontane fa lo stesso.", min: 25, max: 60, zone: [-1, 1], n: 3 },
+    scricciolo:{ name: "lo scricciolo", ask: "Lo scricciolo vuole un buco grande in alto: ci deve stare il nido.", min: 170, max: 380, zone: [0.45, 1] },
+    riccio:    { name: "il riccio", ask: "Il riccio passa di qui ogni notte. Un buco grande in basso e si ferma.", min: 200, max: 480, zone: [-1, 0.35] },
+    gatto:     { name: "il gatto", ask: "Il gatto dell’olivo non vuole buchi: vuole un pezzo di cima liscio dove dormire.", flat: 60 },
+  };
+  // w: width, h: height of the string, both in units; ground(x): the soil under the wall
+  const W0 = 300;
+  const PARTS = [
+    { title: "Il cancello", h: 88, kind: "mix", light: 0, ground: () => 0,
+      intro: "Il muro del nonno è venuto giù con la pioggia, e la collina gli sta venendo dietro. Si comincia dal cancello. Ogni pietra ha un verso in cui sta ferma: girala, posala, guarda come si assesta.",
+      end: "Nonno Berto ci appoggia una mano e spinge. Non dice «bravo». Dice «tiene», e per lui è di più." },
+    { title: "La pendenza", h: 104, kind: "mix", light: 1, guest: "lucertola", ground: (x) => 26 * (x / W0),
+      intro: "Qui la terra sale, ma la cima del muro deve restare in piano: lo spago non mente. «Una pietra sopra due, e due sopra una», dice il nonno, così le fughe non si mettono in fila.",
+      end: "Dalla fessura esce una testa piccola, guarda a destra, guarda a sinistra, e rientra. Abitata." },
+    { title: "La radice", h: 112, kind: "mix", light: 2, guest: "rospo", ground: (x) => 30 * Math.exp(-(((x - 190) / 34) ** 2)) + 7 * Math.sin(x / 23) ** 2,
+      intro: "Una radice d’olivo passa proprio sotto. Tagliarla non si può: l’olivo ha quattrocento anni e noi no. Il muro le gira intorno.",
+      end: "La sera, da sotto il muro, qualcuno si schiarisce la voce. Poi comincia a cantare, male." },
+    { title: "La nicchia", h: 128, kind: "mix", light: 3, guest: "cappero", box: { x: 118, w: 54, h: 52 }, ground: (x) => 8 * (x / W0),
+      intro: "La nonna vuole una nicchia per il lume, come c’era prima. La cassetta di legno tiene il posto: sopra ci va una pietra lunga, che appoggi da tutt’e due le parti. Poi la cassetta si sfila.",
+      end: "La nonna toglie la cassetta, ci mette il lume, fa due passi indietro. «Un po’ storta», dice. «Come l’altra.»" },
+    { title: "Pietre di fiume", h: 112, kind: "round", light: 4, guest: "chiocciole", ground: (x) => 10 + 9 * Math.sin(x / 41),
+      intro: "Il carretto è tornato dal torrente con pietre tonde, lisce e testarde. Rotolano dove vogliono loro. Le tonde stanno bene negli avvallamenti, mai in cima a un’altra tonda.",
+      end: "Dopo la pioggia arrivano le chiocciole, in ordine di età. Ci mettono tutto il pomeriggio." },
+    { title: "La fascia alta", h: 156, kind: "mix", light: 5, guest: "scricciolo", ground: (x) => 14 - 14 * (x / W0),
+      intro: "Questa è la fascia dove il muro tiene su il campo intero, e deve salire. Le grosse in basso, le piatte man mano che si sale, e pazienza.",
+      end: "Uno scricciolo entra ed esce undici volte con un filo d’erba, sempre lo stesso. Poi si decide." },
+    { title: "Il muro vecchio", h: 132, kind: "mix", light: 6, guest: "riccio", ground: (x) => [34, 40, 22, 26, 8, 12, 30, 24, 44, 38][clamp(Math.floor(x / 30), 0, 9)] + 2 * Math.sin(x), old: true,
+      intro: "Qui è rimasto in piedi un pezzo del muro di prima. Le pietre di sotto le ha messe il bisnonno, e non si toccano: si continua da dove ha smesso lui.",
+      end: "Nonno Berto passa il dito sulla riga dove finiscono le pietre vecchie e cominciano le tue. Non la trova subito." },
+    { title: "L’olivo", h: 120, kind: "mix", light: 7, guest: "gatto", ground: (x) => 34 * (x / W0) ** 1.5,
+      intro: "L’ultimo tratto arriva all’olivo. C’è il gatto che aspetta da stamattina. Serve una cima piatta, da poterci dormire.",
+      end: "Il gatto sale, gira tre volte su se stesso, e si corica. Il muro è finito. Lo ha deciso lui." },
+  ];
+
+  // ---------- The engine (no drawing here, so the tests can build thousands of walls) ----------
+  const CW = 2, N = W0 / CW, OVER = 22, NEAR = 13, SINK = 1.8;   // column width, columns, how far a stone may stick out above the string, how close counts as level, how much rough faces bite into each other
+  const area = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; };
+  function centre(p) { let a = 0, x = 0, y = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length], c = p[i][0] * q[1] - q[0] * p[i][1]; a += c; x += (p[i][0] + q[0]) * c; y += (p[i][1] + q[1]) * c; } x /= 3 * a; y /= 3 * a; return p.map(([u, v]) => [u - x, v - y]); }
+  function hull(pts) { const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = (l) => { const h = []; for (const q of l) { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } h.pop(); return h; }; return half(p).concat(half(p.reverse())); }
+  const spin = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return p.map(([x, y]) => [x * c - y * s, x * s + y * c]); };
+  // stones: convex, with a flat side more often than not (y goes up)
+  function makeStone(kind, rnd = Math.random) {
+    const R = (a, b) => a + rnd() * (b - a); let w, h, pts;
+    if (kind === "scaglia") { w = R(24, 36); h = R(8, 12); pts = [[-w / 2, -h / 2], [w / 2, -h / 2 + R(0, 2)], [w / 2 - R(2, 5), h / 2 - R(0, 3)], [-w / 2 + R(2, 6), h / 2]]; }
+    else if (kind === "round") { w = R(40, 78); h = w * R(0.5, 0.72); const n = 11, o = R(0, 1); pts = []; for (let i = 0; i < n; i++) { const a = ((i + o) / n) * TAU, k = R(0.93, 1.05); pts.push([Math.cos(a) * w * 0.5 * k, Math.sin(a) * h * 0.5 * k]); } }
+    else {
+      const t = kind === "long" ? 0.99 : rnd(); if (t < 0.34) { w = R(48, 84); h = R(18, 28); } else if (t < 0.72) { w = R(38, 66); h = R(28, 42); } else if (t < 0.88) { w = R(44, 70); h = R(24, 40); } else { w = R(88, 108); h = R(20, 28); }
+      const wedge = t >= 0.72 && t < 0.88 ? R(0.35, 0.65) : 0, j = () => R(-0.06, 0.06) * h, c = () => R(0.04, 0.13) * Math.min(w, h * 1.4);
+      const hl = h / 2, hr = h / 2 - wedge * h; pts = [[-w / 2 + c(), -h / 2 + j()], [w / 2 - c(), -h / 2 + j()], [w / 2, -h / 2 + R(0.2, 0.4) * h], [w / 2 - R(0, 3), hr - R(0.1, 0.25) * h], [w / 2 - c(), hr + j()], [0, (hl + hr) / 2 + R(0, 0.07) * h], [-w / 2 + c(), hl + j()], [-w / 2, hl - R(0.2, 0.4) * h], [-w / 2 + R(0, 3), -h / 2 + R(0.15, 0.3) * h]];
+    }
+    const big = kind === "scaglia" ? 1 : 1.13, p = centre(hull(pts.map(([x, y]) => [x * big, y * big]))); return { p, a: kind === "scaglia" ? 0 : Math.floor(rnd() * 8) * 45 * RAD, kind: kind === "scaglia" ? "scaglia" : kind === "round" ? "round" : "stone", seed: Math.floor(rnd() * 1e6) };
+  }
+  // the bottom and the top of a turned stone, column by column, when its centre is at cx
+  const B = new Float32Array(N), T = new Float32Array(N);
+  function outline(p, cx) {
+    let x0 = 1e9, x1 = -1e9; for (const [x] of p) { if (x < x0) x0 = x; if (x > x1) x1 = x; } cx = clamp(cx, -x0 + 0.01, W0 - x1 - 0.01);
+    const i0 = Math.max(0, Math.ceil((cx + x0 - CW / 2) / CW)), i1 = Math.min(N - 1, Math.floor((cx + x1 - CW / 2) / CW)); for (let i = i0; i <= i1; i++) { B[i] = 1e9; T[i] = -1e9; }
+    for (let k = 0; k < p.length; k++) { let a = p[k], b = p[(k + 1) % p.length]; if (a[0] > b[0]) { const t = a; a = b; b = t; } const d = b[0] - a[0]; if (d < 1e-6) continue; const f = Math.max(i0, Math.ceil((cx + a[0] - CW / 2) / CW)), g = Math.min(i1, Math.floor((cx + b[0] - CW / 2) / CW)); for (let i = f; i <= g; i++) { const y = a[1] + ((i * CW + CW / 2 - cx - a[0]) / d) * (b[1] - a[1]); if (y < B[i]) B[i] = y; if (y > T[i]) T[i] = y; } }
+    return { i0, i1, cx, x0: cx + x0, x1: cx + x1 };
+  }
+  function rest(s, p, cx) { const o = outline(p, cx); let y = -1e9; for (let i = o.i0; i <= o.i1; i++) { const d = s.H[i] - B[i]; if (d > y) y = d; } o.y = y - SINK; return o; }
+  // let it go: it turns towards the lowest position it can reach, and stops when it rests on both sides of its weight
+  function settle(s, st, cx) {
+    let a = st.a, e = rest(s, spin(st.p, a), cx).y;
+    for (const d of [3, 1, 0.3]) for (let k = 0; k < 40; k++) { const l = rest(s, spin(st.p, a - d * RAD), cx).y, r = rest(s, spin(st.p, a + d * RAD), cx).y; if (l < e - 1e-4 && l <= r) { e = l; a -= d * RAD; } else if (r < e - 1e-4) { e = r; a += d * RAD; } else break; }
+    const p = spin(st.p, a), o = rest(s, p, cx); let hi = -1e9, lo = 1e9, l = 1e9, r = -1e9; const under = new Set(), gaps = []; let g = null;
+    for (let i = o.i0; i <= o.i1; i++) { const gap = o.y + B[i] - s.H[i], x = i * CW + CW / 2; hi = Math.max(hi, o.y + T[i]); lo = Math.min(lo, o.y + B[i]); if (gap < 1.6) { l = Math.min(l, x); r = Math.max(r, x); under.add(s.O[i]); } if (gap > 1) { if (!g) { g = { i0: i, lo: [], hi: [], area: 0 }; gaps.push(g); } g.lo.push(s.H[i]); g.hi.push(o.y + B[i]); g.area += gap * CW; } else g = null; }
+    // resting on the ends of two stones without touching them both still ties them together
+    for (let i = o.i0; i <= o.i1; i++) if (o.y + B[i] - s.H[i] < 5) under.add(s.O[i]);
+    return { p, a, x: o.cx, y: o.y, x0: o.x0, x1: o.x1, i0: o.i0, i1: o.i1, hi, lo, span: r - l, rocks: r - l < (o.x1 - o.x0) * 0.3, tie: under.size > 1, floor: under.size === 1 && under.has(-1), gaps: gaps.filter((q) => q.area > 14), high: hi > s.part.h + OVER };
+  }
+  function makePart(index, diff, rnd = Math.random) {
+    const part = PARTS[index], s = { index, part, diff, rnd, H: new Float32Array(N), O: new Int16Array(N).fill(-1), G: new Float32Array(N), stones: [], gaps: [], tray: [], cart: diff.cart, chip: diff.chip, undo: diff.undo, chips: 0, used: 0, back: [], long: part.box ? 2 : 0 };
+    for (let i = 0; i < N; i++) s.G[i] = s.H[i] = part.ground(i * CW + 1);
+    if (part.box) { const b = part.box; b.y = 0; for (let i = 0; i < N; i++) { const x = i * CW + 1; if (x > b.x && x < b.x + b.w) b.y = Math.max(b.y, s.G[i]); } for (let i = 0; i < N; i++) { const x = i * CW + 1; if (x > b.x && x < b.x + b.w) { s.H[i] = b.y + b.h; s.O[i] = -2; } } }
+    while (s.tray.length < diff.tray) s.tray.push(pick(s)); s.scaglia = makeStone("scaglia", rnd); return s;
+  }
+  function pick(s) { if (s.long && s.stones.length > (s.long > 1 ? 4 : 8)) { s.long--; return makeStone("long", s.rnd); } return makeStone(s.part.kind === "round" && s.rnd() < 0.72 ? "round" : "stone", s.rnd); }
+  function place(s, k, cx) {      // k: place in the tray, or -1 for a chip of stone
+    const st = k < 0 ? s.scaglia : s.tray[k], r = settle(s, st, cx); if (r.high) return null;
+    s.back.push({ H: s.H.slice(), O: s.O.slice(), gaps: s.gaps.length, st, k, scaglia: s.scaglia }); if (s.back.length > 40) s.back.shift();
+    const id = s.stones.length; for (let i = r.i0; i <= r.i1; i++) B[i] = 0; outline(r.p, r.x); for (let i = r.i0; i <= r.i1; i++) { s.H[i] = r.y + T[i]; s.O[i] = id; }
+    for (const g of r.gaps) { g.id = id; s.gaps.push(g); } const q = { p: r.p, x: r.x, y: r.y, x0: r.x0, x1: r.x1, lo: r.lo, hi: r.hi, rocks: r.rocks, tie: r.tie, floor: r.floor, kind: st.kind, seed: st.seed, a: r.a }; s.stones.push(q);
+    if (k < 0) { s.used++; s.scaglia = makeStone("scaglia", s.rnd); } else s.tray[k] = pick(s); return q;
+  }
+  function takeBack(s) { const b = s.back.pop(); if (!b || s.undo <= 0) { if (b) s.back.push(b); return false; } s.undo--; s.H = b.H; s.O = b.O; s.gaps.length = b.gaps; s.stones.pop(); if (b.k < 0) { s.used--; s.scaglia = b.scaglia; } else s.tray[b.k] = b.st; return true; }
+  function changeTray(s) { if (s.cart <= 0) return false; s.cart--; s.tray = s.tray.map(() => pick(s)); return true; }
+  // the corner the hammer would knock off: the sharpest one
+  function corner(st) { let best = 0, k = 0; const p = st.p, n = p.length; for (let i = 0; i < n; i++) { const a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], u = Math.atan2(b[1] - a[1], b[0] - a[0]), v = Math.atan2(c[1] - b[1], c[0] - b[0]); let t = v - u; while (t < 0) t += TAU; const r = Math.hypot(b[0], b[1]) * t; if (r > best) { best = r; k = i; } } return k; }
+  function hammer(s, st) { if (s.chip <= 0 || st.p.length < 4 || st.kind === "scaglia") return false; s.chip--; s.chips++; const i = corner(st), p = st.p, n = p.length, a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], cut = (q) => { const d = Math.hypot(q[0] - b[0], q[1] - b[1]), k = Math.min(0.5, 11 / d); return [b[0] + (q[0] - b[0]) * k, b[1] + (q[1] - b[1]) * k]; }; st.p = centre([...p.slice(0, i), cut(a), cut(c), ...p.slice(i + 1)]); return true; }
+  // slits too narrow for a hand fill up by themselves with rubble
+  const SLIT = 5, D1 = new Float32Array(N), D2 = new Float32Array(N);
+  function closed(s) { for (let i = 0; i < N; i++) { let m = -1e9; for (let j = Math.max(0, i - SLIT); j <= Math.min(N - 1, i + SLIT); j++) m = Math.max(m, s.H[j]); D1[i] = m; } for (let i = 0; i < N; i++) { let m = 1e9; for (let j = Math.max(0, i - SLIT); j <= Math.min(N - 1, i + SLIT); j++) m = Math.min(m, D1[j]); D2[i] = m; } return D2; }
+  const lowest = (s) => { const c = closed(s); let m = 1e9; for (let i = 0; i < N; i++) m = Math.min(m, c[i]); return m; };
+  const done = (s) => lowest(s) >= s.part.h - NEAR;
+  const mid = (g) => (g.lo[g.lo.length >> 1] + g.hi[g.hi.length >> 1]) / 2;
+  const fits = (s, g, u) => g.area >= u.min && g.area <= u.max && mid(g) / s.part.h >= u.zone[0] && mid(g) / s.part.h <= u.zone[1];
+  function flatTop(s) { let best = null, i = 0; while (i < N) { let j = i, lo = s.H[i], hi = s.H[i]; while (j + 1 < N && Math.max(hi, s.H[j + 1]) - Math.min(lo, s.H[j + 1]) < 8) { j++; lo = Math.min(lo, s.H[j]); hi = Math.max(hi, s.H[j]); } if (!best || j - i > best.j - best.i) best = { i, j }; i++; } return { x: (best.i + best.j + 1) * CW / 2, w: (best.j - best.i + 1) * CW, y: s.H[(best.i + best.j) >> 1] }; }
+  function homes(s) { const u = GUESTS[s.part.guest]; if (!u) return []; if (u.flat) { const f = flatTop(s); return f.w >= u.flat ? [f] : []; } const l = s.gaps.filter((g) => fits(s, g, u)); l.sort((a, b) => b.area - a.area); return l.length >= (u.n || 1) ? l.slice(0, u.n || 1) : []; }
+  const lintel = (s) => { const b = s.part.box; return !b || s.stones.some((q) => q.lo > b.y + b.h - 8 && q.x0 < b.x - 7 && q.x1 > b.x + b.w + 7 && q.y < b.y + b.h + 30); };
+  function judge(s) {
+    const h = homes(s), home = new Set(h), top = closed(s); let v = 0; for (const g of s.gaps) if (!home.has(g)) v += g.area; let all = 0, lev = 0; for (let i = 0; i < N; i++) { all += Math.max(0, s.part.h - s.G[i]) * CW; lev += Math.abs(top[i] - s.part.h); } if (s.part.box) all -= s.part.box.w * s.part.box.h;
+    const empty = v / all, up = s.stones.filter((q) => !q.floor && q.kind !== "scaglia"), tie = up.length ? up.filter((q) => q.tie).length / up.length : 1, rocks = s.stones.filter((q) => q.rocks && q.kind !== "scaglia").length, soft = s.diff.soft;
+    const r = { empty, full: Math.round(400 * clamp(1 - (empty / soft - 0.03) / 0.15, 0, 1)), tie: Math.round(200 * clamp((tie * 1.02 - 0.35) / 0.62, 0, 1)), level: Math.round(200 * clamp(1 - (lev / N / soft - 2) / 10, 0, 1)), scaglie: Math.max(0, 100 - s.used * 8), rocks: -10 * Math.min(8, rocks), guest: h.length ? 150 : 0, homes: h, box: s.part.box ? (lintel(s) ? 100 : 0) : null };
+    r.total = Math.max(0, r.full + r.tie + r.level + r.scaglie + r.rocks + r.guest + (r.box || 0)); return r;
+  }
+
+  // ---------- A builder for the tests ----------
+  function botMove(s, lv) {
+    const low = lowest(s), u = GUESTS[s.part.guest], need = u && !u.flat && homes(s).length === 0; let best = null, tries = lv.tries;
+    const look = (k, a, cx) => { const st = k < 0 ? s.scaglia : s.tray[k], keep = st.a; st.a = a; const r = settle(s, st, cx); st.a = keep; if (r.high) return; let v = 0; for (const g of r.gaps) { if (need && fits(s, g, u)) v -= lv.kind; else v += g.area; } const w = r.x1 - r.x0; let c = v / 9 + (r.lo - low) * 0.9 + (r.rocks ? 12 : 0) - (r.tie ? 14 : 0) - w * 0.12 + (k < 0 ? lv.scaglia : 0); const top = s.part.h - r.hi; if (top < 24 && top > NEAR - 1) c += top * 0.5; else if (top < 0) c += -top * 0.6; if (s.part.box && !lintel(s)) { const b = s.part.box; if (r.lo > b.y + b.h - 8) c += r.x0 < b.x - 7 && r.x1 > b.x + b.w + 7 ? -60 : r.x1 > b.x && r.x0 < b.x + b.w ? 60 : 0; } c += (Math.random() - 0.5) * lv.noise; if (!best || c < best.c) best = { k, a, x: cx, c }; };
+    let m = 0; const top = closed(s); for (let i = 0; i < N; i++) if (top[i] < top[m] - 0.01) m = i; let m2 = m; while (m2 < N - 1 && top[m2 + 1] < top[m] + 3) m2++; m = (m + m2) >> 1; const lx = m * CW;
+    for (let t = 0; t < tries; t++) { const k = Math.floor(Math.random() * s.tray.length), near = Math.random() < 0.6; look(k, Math.floor(Math.random() * 8) * 45 * RAD, near ? lx + (Math.random() - 0.5) * 70 : Math.random() * W0); }
+    for (let t = 0; t < 5; t++) look(-1, [0, 0, 90, 180, 45][t] * RAD, lx + (Math.random() - 0.5) * 16);
+    return best;
+  }
+  function botPart(s, lv) { for (let t = 0; t < 400 && !done(s); t++) { const m = botMove(s, lv); if (!m) return false; if (m.c > lv.swap && s.cart > 0) { changeTray(s); continue; } (m.k < 0 ? s.scaglia : s.tray[m.k]).a = m.a; place(s, m.k, m.x); } return done(s); }
+
+  // ---------- Canvas: the wall on one side, the heap of stones on the other (below, on a phone held upright) ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, V = null, K = null, up = false, sprites = {};
+  const calm = () => !!window.SalaCalma;
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function resize() {
+    up = window.innerHeight > window.innerWidth * 1.05; const oldW = W, oldR = pxRatio;
+    W = up ? 360 : 640; H = up ? 640 : 360;
+    const k = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, k * (window.devicePixelRatio || 1));
+    canvas.style.width = W * k + "px"; canvas.style.height = H * k + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    // V: where the wall stands (x, y of its foot, size of a unit); K: the heap and the buttons
+    V = up ? { x: 9, y: 322, k: 1.14, w: 360, h: 384 } : { x: 11, y: 306, k: 1.34, w: 424, h: 360 };
+    K = { cells: [], btn: {} };
+    const grid = (x, y, w, h, c, n) => { for (let i = 0; i < n; i++) K.cells.push({ x: x + (i % c) * w, y: y + Math.floor(i / c) * h, w: w - 4, h: h - 4 }); };
+    if (up) { grid(8, 392, 116, 74, 3, diff.tray); const y = 544; K.scaglia = { x: 8, y, w: 82, h: 86 }; K.btn = { undo: { x: 94, y, w: 84, h: 86 }, chip: { x: 182, y, w: 84, h: 86 }, cart: { x: 270, y, w: 82, h: 86 }, end: { x: 90, y: 342, w: 180, h: 38 } }; }
+    else { grid(430, 42, 104, diff.tray > 4 ? 66 : 96, 2, diff.tray); K.scaglia = { x: 430, y: 242, w: 100, h: 54 }; K.btn = { undo: { x: 534, y: 242, w: 100, h: 54 }, chip: { x: 430, y: 300, w: 100, h: 54 }, cart: { x: 534, y: 300, w: 100, h: 54 }, end: { x: 122, y: 319, w: 180, h: 34 } }; }
+    if (oldW !== W || oldR !== pxRatio) sprites = {};
+  }
+  window.addEventListener("resize", () => syncControls());
+  const SX = (x) => V.x + x * V.k, SY = (y) => V.y - y * V.k, UX = (x) => (x - V.x) / V.k;
+
+  // ---------- Sound (starts on the first click, as browsers require) ----------
+  let audioCtx = null, noiseBuf = null;
+  function wake() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, to = 0, rise = 0.005) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, freq, q = 0.8, delay = 0, rise = 0.01) {
+    if (!audioCtx) return;
+    if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = audioCtx.currentTime + delay, b = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    b.buffer = noiseBuf; b.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    b.connect(f).connect(g).connect(audioCtx.destination); b.start(t, Math.random()); b.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    prendi: () => hiss(0.09, 0.02, 1500, 0.7),
+    gira: () => hiss(0.07, 0.022, 2100, 1.2),
+    posa: (m) => { const k = clamp(m / 3000, 0.1, 1); tone(150 - 70 * k, 0.16, "sine", 0.06 + 0.06 * k, 0, 48); hiss(0.07, 0.06, 900 - 400 * k, 0.9); hiss(0.14, 0.02, 2400, 0.8, 0.05); },
+    assesta: () => { hiss(0.12, 0.025, 620, 1.4, 0.1); tone(190, 0.05, "sine", 0.03, 0.16, 120); },
+    lega: () => { tone(880, 0.25, "sine", 0.018, 0.12); tone(1320, 0.3, "sine", 0.012, 0.18); },
+    martello: () => { for (const d of [0, 0.16]) { tone(2400, 0.05, "square", 0.012, d, 1700); hiss(0.05, 0.05, 3000, 1, d); } hiss(0.15, 0.02, 1400, 0.8, 0.22); },
+    carretto: () => { for (let i = 0; i < 5; i++) { hiss(0.1, 0.03, 420 + Math.random() * 500, 1, i * 0.09); tone(95, 0.08, "sine", 0.03, i * 0.09, 70); } },
+    togli: () => { hiss(0.14, 0.025, 800, 1); tone(150, 0.1, "sine", 0.03, 0.05, 210); },
+    no: () => tone(160, 0.16, "triangle", 0.04, 0, 130),
+    ospite: () => [988, 1319].forEach((f, i) => tone(f, 0.3, "sine", 0.025, 0.2 + i * 0.1)),
+    spago: () => { tone(330, 0.7, "triangle", 0.04, 0, 322); [392, 494, 587, 784].forEach((f, i) => tone(f, 0.6, "triangle", 0.032, 0.25 + i * 0.16)); },
+    fine: () => [392, 494, 587, 494, 659, 784].forEach((f, i) => { tone(f, 0.7, "triangle", 0.034, i * 0.22); tone(f / 2, 0.8, "sine", 0.02, i * 0.22); }),
+    cicala: () => { for (let i = 0; i < 9; i++) hiss(0.05, 0.004, 5600, 6, i * 0.07); },
+    grillo: () => { for (let i = 0; i < 3; i++) tone(4300, 0.05, "sine", 0.004, i * 0.09); },
+    uccello: () => { const f = 2300 + Math.random() * 900; for (let i = 0; i < 3; i++) tone(f, 0.09, "sine", 0.006, i * 0.14, f * 1.25); },
+  };
+
+  // ---------- State ----------
+  // held: the stone in hand {k, x, y (on screen), key}; sel: the last stone touched; fall: the one that is settling
+  let state = "menu", menu = null, clock = 0, run = 0, score = 0, s = null, wall = [], held = null, sel = 0, fall = null, msg = null, pops = [], dust = [], endT = 0, verdict = null, ghost = null, ghostKey = "", walk = 0, ambient = 2, learn = load(SEEN_KEY) ? 0 : 1, guests = 0, bot = null, botT = 0;
+
+  function startGame() { wake(); drop(SAVE_KEY); run = 0; score = 0; wall = []; guests = 0; showPart(); }
+  function saved() { try { const q = JSON.parse(load(SAVE_KEY)); return q && DIFFICULTIES[q.diff] && q.run > 0 && q.run < PARTS.length && Array.isArray(q.wall) ? q : null; } catch { return null; } }
+  function resumeGame() { const q = saved(); if (!q) { showTitle(); return; } wake(); setDifficulty(q.diff, true); run = q.run; score = q.score; guests = q.guests; wall = q.wall; showPart(); }
+  function startPart() {
+    wake(); s = makePart(run, diff); held = null; fall = null; msg = null; pops = []; dust = []; verdict = null; ghost = null; ghostKey = ""; sel = 0; sprites = {}; for (const k in keys) keys[k] = false;
+    state = "play"; menu = null; overlay.classList.add("hidden"); syncControls(); sfx.carretto();
+  }
+  const say = (text, life = 3, color = "#fff") => { msg = { text, t: 0, life, color }; };
+  const pop = (text, x, y, color = "#ffe9a8") => pops.push({ text, x, y, color, t: 0 });
+  const stoneOf = (k) => (k < 0 ? s.scaglia : s.tray[k]);
+  function dropStone(k, cx, from) {
+    const st = stoneOf(k), a0 = st.a, r = place(s, k, cx); ghost = null; ghostKey = "";
+    if (!r) { sfx.no(); say("Così sporge troppo sopra lo spago. Serve una pietra più bassa, o girata.", 2.8, "#ffc07a"); return false; }
+    fall = { q: r, x: from ? UX(from.x) : r.x, y: from ? Math.max(r.y + 3, (V.y - from.y) / V.k) : r.y + 60, da: a0 - r.a, t: 0, hit: false }; fall.T = clamp(Math.sqrt(Math.max(4, fall.y - r.y)) * 0.026, 0.1, 0.34);
+    return true;
+  }
+  function landed(q) {
+    const w = q.x1 - q.x0, n = s.stones.indexOf(q); sfx.posa(w * (q.hi - q.lo)); if (Math.abs(fall.da) > 0.06) sfx.assesta();
+    for (let i = 0; i < 9; i++) dust.push({ x: q.x0 + Math.random() * w, y: q.lo + 2, vx: (Math.random() - 0.5) * 34, vy: Math.random() * 16, r: 1 + Math.random() * 2, t: 0, life: 0.4 + Math.random() * 0.4 });
+    const mine = s.gaps.filter((g) => g.id === n), u = GUESTS[s.part.guest], had = s.home; s.home = homes(s).length > 0;
+    if (s.home && !had) { sfx.ospite(); pop(u.flat ? "ci starebbe il gatto" : `buono per ${u.name}`, q.x, q.hi + 12, "#a8f0b0"); }
+    else if (q.rocks && q.kind !== "scaglia") pop("balla un po’", q.x, q.hi + 10, "#ffc07a");
+    else if (q.tie && !q.floor && q.kind !== "scaglia") { sfx.lega(); pop("lega", q.x, q.hi + 10); }
+    else if (mine.some((g) => g.area > 190)) pop("lì sotto resta un buco", q.x, q.hi + 10, "#ffc07a");
+    if (!s.told && done(s)) { s.told = true; say("Ci siamo: tutto il muro arriva allo spago. Puoi finire, o pareggiare ancora.", 4, "#a8f0b0"); }
+  }
+  function finishPart() {
+    if (!s || state !== "play" || !done(s) || fall) return; held = null; verdict = judge(s); state = "stretto"; endT = 4.2; sfx.spago(); score += verdict.total; store(SEEN_KEY, "1"); learn = 0;
+    if (run > 1 && s.used <= 4) feat("scaglie"); if (verdict.guest) guests++; if (guests === 7) feat("inquilini");
+    const r1 = (v) => Math.round(v * 10) / 10;
+    wall.push({ s: s.stones.map((q) => [q.p.map((c) => c.map(r1)), r1(q.x), r1(q.y), q.seed, q.kind === "scaglia" ? 1 : 0]), g: verdict.homes.map((g) => (g.area ? [r1((g.i0 + g.lo.length / 2) * CW), r1(mid(g)), r1(g.area)] : [r1(g.x), r1(g.y), 0])), b: s.part.box ? Math.round(s.part.box.y) : 0 }); syncControls();
+  }
+  function showVerdict() {
+    const v = verdict, last = run === PARTS.length - 1, row = (n, p, t) => `${n} <b>${p}</b>${t ? ` (${t})` : ""}`, text = PARTS[run].end, u = GUESTS[s.part.guest];
+    const rows = [row("Pieno", v.full, `vuoto ${(v.empty * 100).toFixed(1).replace(".", ",")}%`), row("Legato", v.tie), row("In piano", v.level), row("Scaglie", v.scaglie, `${s.used}`)]; if (v.rocks) rows.push(row("Pietre che ballano", v.rocks)); if (v.box !== null) rows.push(v.box ? row("Architrave", v.box) : "Manca l’architrave: la nicchia si è abbassata un po’"); if (u) rows.push(v.guest ? row("Ospite", 150, u.name) : `${u.name[0].toUpperCase()}${u.name.slice(1)} non ha trovato posto`);
+    run++; if (!last) store(SAVE_KEY, JSON.stringify({ diff: difficulty, run, score, guests, wall })); else drop(SAVE_KEY);
+    state = "card"; menu = () => showOverlay(`<h2>${v.guest || !u ? "IL MURO TIENE" : "IL MURO TIENE"}</h2><p>${v.guest || !u || u.flat ? (u && u.flat && !v.guest ? "Il gatto sale, gira tre volte su se stesso, scivola, e va a dormire sul muro del vicino. Però è finito. Ed è dritto." : text) : "Il muro è su. Nelle fessure, per adesso, ci passa solo il vento."}</p><p>+<b>${nf(v.total)}</b> punti, in tutto ${nf(score)}</p><p class="muted">${rows.join(" · ")}</p><button class="start" ${last ? "data-walk" : "data-next"}>${last ? "CAMMINA LUNGO IL MURO" : "PIÙ SU"}</button>`);
+    menu(); syncControls();
+  }
+  function startWalk() { state = "passeggiata"; walk = 0; overlay.classList.add("hidden"); menu = null; sprites = {}; sfx.fine(); feat("olivo"); syncControls(); }
+  function gameOver(quit) {
+    if (state === "over") return;
+    if (quit && s && !verdict) score += Math.round(judge(s).total * clamp(lowest(s) / s.part.h, 0, 1) * 0.5);
+    state = "over"; drop(SAVE_KEY);
+    const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = score > prev;
+    if (record) store(bestKey(difficulty), String(score));
+    menu = () => showOverlay(
+      `<h2>${quit ? "PER OGGI BASTA" : "FINO ALL’OLIVO"}</h2>
+       <p>${quit ? `Tratti finiti: ${wall.length} di ${PARTS.length}. Le pietre sono lì, non scappano.` : `${wall.reduce((a, q) => a + q.s.length, 0)} pietre, niente cemento, e ${guests === 7 ? "una casa per tutti" : guests ? `${guests} inquilini su 7` : "nessun inquilino, per ora"}. Nonno Berto lo guarda da sotto in su. «Fra cent’anni», dice, «qualcuno dirà che l’ha fatto il bisnonno.»`}</p>
+       <p>Punti: <b>${nf(score)}</b> · ${diff.label}</p>
+       ${record && score ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}
+       ${difficultyHTML()}
+       <div class="diff"><button class="start" data-start>DA CAPO</button><button data-title>MENU</button></div>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; if (msg && (msg.t += dt) > msg.life) msg = null;
+    for (const p of pops.slice()) if ((p.t += dt) > 1.7) pops.splice(pops.indexOf(p), 1);
+    for (const p of dust.slice()) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 3; if (p.t > p.life) dust.splice(dust.indexOf(p), 1); }
+    if (state !== "menu" && state !== "over" && (ambient -= dt) < 0) { const l = PARTS[Math.min(run, 7)].light; ambient = 2.5 + Math.random() * 4; if (l > 5) sfx.grillo(); else if (Math.random() < 0.55 && l > 1) sfx.cicala(); else sfx.uccello(); }
+    if (fall) { const f = fall; f.t += dt; if (!f.hit && f.t >= f.T) { f.hit = true; landed(f.q); } if (f.t > f.T + 0.28) fall = null; }
+    if (state === "stretto") { endT -= dt; if (endT <= 0) showVerdict(); return; }
+    if (state === "passeggiata") { walk += dt; if (walk > walkTime() + 3.5) gameOver(false); return; }
+    if (state !== "play") return;
+    if (held && held.key) { const d = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0); if (d) { held.run = Math.min(1, (held.run || 0) + dt * 2); held.x = clamp(held.x + d * dt * (50 + 220 * held.run), V.x, SX(W0)); } else held.run = 0; }
+    if (bot && !fall && (botT -= dt) <= 0) { botT = bot.wait || 0; if (done(s)) finishPart(); else { const m = botMove(s, bot); if (m) { stoneOf(m.k).a = m.a; dropStone(m.k, m.x); } } }
+    const k = held && overWall(held) ? `${held.k} ${Math.round(UX(held.x))} ${stoneOf(held.k).a.toFixed(3)} ${s.stones.length} ${s.chips}` : ""; if (k !== ghostKey) { ghostKey = k; ghost = k ? settle(s, stoneOf(held.k), UX(held.x)) : null; }
+  }
+  const overWall = (h) => h.key || (up ? h.y < V.h + 4 : h.x < V.w);
+
+  // ---------- Input: keyboard, mouse and touch ----------
+  const keys = {}; let press = null;
+  const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  const inside = (p, r, m = 2) => p.x >= r.x - m && p.x <= r.x + r.w + m && p.y >= r.y - m && p.y <= r.y + r.h + m;
+  const turn = (k, d) => { const st = stoneOf(k); st.a += d; sel = k; sfx.gira(); };
+  function doUndo() { if (fall) return; held = null; if (!s.back.length) { sfx.no(); return; } if (takeBack(s)) { sfx.togli(); ghostKey = ""; s.home = homes(s).length > 0; } else { sfx.no(); say("Niente più ripensamenti in questo tratto.", 2); } }
+  function doCart() { held = null; if (changeTray(s)) { sfx.carretto(); say("Il carretto porta altre pietre.", 1.6); } else { sfx.no(); say("Il carretto è già passato. Bastano queste, e le scaglie.", 2.2); } }
+  function doChip() { const st = sel >= 0 ? s.tray[sel] : null; if (!st) { sfx.no(); return; } if (hammer(s, st)) { sfx.martello(); ghostKey = ""; } else { sfx.no(); say(s.chip <= 0 ? "Il martello per questo tratto riposa." : "Questa è già piccola abbastanza.", 2); } }
+  const lift = () => (touchMode ? 46 : 0);
+  const wrap = document.getElementById("wrap");
+  wrap.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); if (state === "passeggiata") { if (walk > 1) walk = Math.max(walk, walkTime() + 3.3); return; } if (state === "stretto") { if (endT < 3) endT = 0; return; }
+    if (state !== "play" || press || fall) return; const p = toCanvas(e); if (held && held.key) held = null;
+    let k = K.cells.findIndex((r) => inside(p, r, 1)); if (k < 0 && inside(p, K.scaglia, 1)) k = -1; else if (k < 0) k = -2;
+    if (k > -2) { press = { id: e.pointerId, k, x: p.x, y: p.y, moved: false }; sel = k; return; }
+    if (done(s) && inside(p, K.btn.end, 4)) finishPart(); else if (inside(p, K.btn.undo)) doUndo(); else if (inside(p, K.btn.cart)) doCart(); else if (inside(p, K.btn.chip)) doChip();
+  });
+  window.addEventListener("pointermove", (e) => { if (!press || e.pointerId !== press.id || state !== "play") return; const p = toCanvas(e); if (!press.moved && Math.hypot(p.x - press.x, p.y - press.y) > 7) { press.moved = true; sfx.prendi(); } if (press.moved) held = { k: press.k, x: p.x, y: p.y - lift() }; });
+  function letGo(e, cancel) {
+    if (!press || e.pointerId !== press.id) return; const q = press; press = null; if (state !== "play") { held = null; return; }
+    if (!q.moved) { if (!cancel) turn(q.k, 45 * RAD); return; }
+    const h = held; held = null; if (h && !cancel && overWall(h)) dropStone(h.k, UX(h.x), h);
+  }
+  window.addEventListener("pointerup", (e) => letGo(e)); window.addEventListener("pointercancel", (e) => letGo(e, true));
+  window.addEventListener("wheel", (e) => { if (state !== "play") return; const k = held ? held.k : sel; turn(k, (e.deltaY > 0 ? -15 : 15) * RAD); }, { passive: true });
+  window.addEventListener("contextmenu", (e) => e.preventDefault());
+  window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+  const keyName = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
+  window.addEventListener("keydown", (e) => {
+    const k = keyName(e);
+    if (!["play", "paused", "stretto", "passeggiata"].includes(state) && e.key === "Enter" && !e.repeat) { const b = overlay.querySelector("button.start"); if (b && !(document.activeElement && document.activeElement.tagName === "BUTTON")) { b.click(); e.preventDefault(); } return; }
+    if ((k === "p" || k === "Escape") && !e.repeat) { togglePause(); return; }
+    if (state === "passeggiata" || state === "stretto") { if (!e.repeat && (k === "Enter" || k === " ")) { if (state === "stretto") { if (endT < 3) endT = 0; } else if (walk > 1) walk = Math.max(walk, walkTime() + 3.3); } return; }
+    if (state !== "play") return;
+    if (k.startsWith("Arrow") || k === " " || k === "Backspace") e.preventDefault();
+    const take = (n) => { if (press || fall) return; sel = n; held = { k: n, x: held ? held.x : SX(W0 / 2), y: SY(s.part.h) - 34, key: true }; sfx.prendi(); };
+    if (!e.repeat) {
+      if (/^[1-6]$/.test(k) && +k <= s.tray.length) take(+k - 1); else if (k === "z" || k === "0") take(-1);
+      else if (k === "ArrowUp" || k === "w") turn(held ? held.k : sel, 45 * RAD); else if (k === "ArrowDown" || k === "s") turn(held ? held.k : sel, -15 * RAD);
+      else if (k === "ArrowLeft" || k === "ArrowRight" || k === "a" || k === "d") { if (!held) take(sel); }
+      else if (k === " " || k === "Enter") { if (held && held.key) { const h = held; if (dropStone(h.k, UX(h.x), h)) held = null; } else if (!held && !fall) take(sel); }
+      else if (k === "m") doChip(); else if (k === "g") doCart(); else if (k === "u" || k === "Backspace") doUndo(); else if (k === "f") { if (done(s)) finishPart(); else { sfx.no(); say("Il muro non arriva ancora allo spago dappertutto.", 2); } }
+    }
+    keys[k] = true;
+  });
+  window.addEventListener("keyup", (e) => { keys[keyName(e)] = false; });
+  // the first real touch switches to touch play (pause button, touch hints)
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); } }, true);
+
+  // ---------- Drawing: small helpers ----------
+  const INK = "#2a2420";
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+  const ell = (q, x, y, rx, ry, fill, a = 0) => { q.fillStyle = fill; q.beginPath(); q.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a, 0, TAU); q.fill(); };
+  const poly = (q, pts, fill) => { q.fillStyle = fill; q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.fill(); };
+  const box = (q, x, y, w, h, fill, r = 0) => { q.fillStyle = fill; q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+  const line = (q, x0, y0, x1, y1, c, w = 1) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); };
+  const mix = (a, b, k) => { const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join(""); };
+  function wrapText(q, text, width) { const rows = [""]; for (const w of text.split(" ")) { const t = rows[rows.length - 1]; if (t && q.measureText(`${t} ${w}`).width > width) rows.push(w); else rows[rows.length - 1] = t ? `${t} ${w}` : w; } return rows; }
+  // ready-made pictures, painted once
+  function layer(key, w, h, k, paint) { let c = sprites[key]; if (!c) { c = sprites[key] = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k)); const z = c.getContext("2d"); z.scale(c.width / w, c.height / h); paint(z); } return c; }
+
+  // ---------- A stone ----------
+  const ROCK = ["#b9ab92", "#a79c8a", "#c6b48f", "#9a958c", "#b4a07c", "#a8a49a", "#c0a888", "#8f8c86"];
+  const rounded = (q, p, r) => { q.beginPath(); const n = p.length; for (let i = 0; i < n; i++) { const a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], cut = (o) => { const d = Math.hypot(o[0] - b[0], o[1] - b[1]) || 1, k = Math.min(0.45, r / d); return [b[0] + (o[0] - b[0]) * k, b[1] + (o[1] - b[1]) * k]; }, u = cut(a), v = cut(c); if (i) q.lineTo(...u); else q.moveTo(...u); q.quadraticCurveTo(b[0], b[1], v[0], v[1]); } q.closePath(); };
+  // p: the outline already turned (y up, around the centre); the light always comes from above
+  function rock(q, p, seed, x, y, k, key) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [u, v] of p) { x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); } const M = 2, w = x1 - x0 + M * 2, h = y1 - y0 + M * 2;
+    if (Object.keys(sprites).length > 420) sprites = {};
+    const c = layer(key || `p${seed} ${Math.round(x0 * 10)} ${Math.round(y1 * 10)} ${Math.round(x1 * 10)}`, w, h, pxRatio * V.k, (z) => {
+      const P = p.map(([u, v]) => [u - x0 + M, y1 - v + M]), R = (i) => hash(seed % 9973 + i * 3.3), base = ROCK[Math.floor(R(1) * ROCK.length)], g = z.createLinearGradient(0, 0, w * 0.15, h); g.addColorStop(0, mix(base, "#fff6dc", 0.34)); g.addColorStop(0.45, base); g.addColorStop(1, mix(base, "#3a3038", 0.42));
+      rounded(z, P, Math.min(w, h) * 0.16); z.fillStyle = g; z.fill(); z.save(); z.clip();
+      for (let i = 0; i < 16; i++) ell(z, R(i + 10) * w, R(i + 30) * h, 2 + R(i + 50) * w * 0.14, 1.2 + R(i + 70) * h * 0.13, R(i + 90) < 0.5 ? "rgba(255,248,225,0.13)" : "rgba(50,40,50,0.10)", R(i) - 0.5);
+      for (let i = 0; i < w * h / 50; i++) { z.fillStyle = R(i + 200) < 0.5 ? "rgba(40,32,36,0.22)" : "rgba(255,250,235,0.28)"; z.fillRect(R(i + 300) * w, R(i + 500) * h, 0.9, 0.9); }
+      if (R(2) < 0.5) { z.strokeStyle = "rgba(40,30,34,0.35)"; z.lineWidth = 0.8; z.beginPath(); let u = w * (0.2 + R(3) * 0.5), v = h * 0.1; z.moveTo(u, v); for (let i = 0; i < 4; i++) { u += (R(i + 4) - 0.35) * w * 0.16; v += h * 0.2; z.lineTo(u, v); } z.stroke(); }
+      if (R(5) < 0.45) for (let i = 0; i < 4; i++) ell(z, w * (0.15 + R(6) * 0.6) + R(i + 7) * 9, h * (0.2 + R(8) * 0.4) + R(i + 12) * 6, 1.6 + R(i + 15) * 2.4, 1.3 + R(i + 18) * 1.6, R(9) < 0.5 ? "rgba(214,160,58,0.55)" : "rgba(226,230,206,0.5)");
+      z.restore(); z.save(); rounded(z, P, Math.min(w, h) * 0.16); z.clip(); z.lineWidth = 3; z.strokeStyle = "rgba(40,28,34,0.30)"; z.stroke(); z.translate(0, 1.6); z.strokeStyle = "rgba(255,246,220,0.30)"; z.lineWidth = 1.5; rounded(z, P, Math.min(w, h) * 0.16); z.stroke(); z.restore();
+      rounded(z, P, Math.min(w, h) * 0.16); z.strokeStyle = "rgba(42,32,34,0.8)"; z.lineWidth = 0.9; z.stroke();
+    });
+    q.drawImage(c, x + (x0 - M) * k, y - (y1 + M) * k, w * k, h * k);
+  }
+
+  // ---------- The hillside, from the early morning to the last light ----------
+  const LIGHT = [
+    { top: "#8fb4d8", low: "#fbe3bc", sea: "#8fb6cc", hill: "#8ea678", grass: "#86a054", soil: "#7a5a40", tint: null },
+    { top: "#6fa8dc", low: "#e4f0ea", sea: "#6fa8c8", hill: "#84a46c", grass: "#7f9f4c", soil: "#7c5c40", tint: null },
+    { top: "#5a9cdc", low: "#dff0f4", sea: "#5a9cc4", hill: "#7fa266", grass: "#7c9e48", soil: "#7c5c40", tint: null },
+    { top: "#4f96dc", low: "#e6f2f2", sea: "#4f96c0", hill: "#82a264", grass: "#829e48", soil: "#806042", tint: null },
+    { top: "#8a9cac", low: "#d8dcd6", sea: "#8aa0a8", hill: "#76906a", grass: "#6c9048", soil: "#6a4e3a", tint: "rgba(70,84,110,0.10)" },
+    { top: "#6a9cd0", low: "#fbe6b8", sea: "#78a4bc", hill: "#94a060", grass: "#94a04a", soil: "#80603e", tint: "rgba(255,200,90,0.07)" },
+    { top: "#7a86bc", low: "#fcc48c", sea: "#a08a9c", hill: "#8a8a5c", grass: "#8c8c48", soil: "#74543c", tint: "rgba(255,140,60,0.11)" },
+    { top: "#4a4c88", low: "#f49a78", sea: "#74608a", hill: "#62665a", grass: "#6c7246", soil: "#5e4438", tint: "rgba(70,40,110,0.17)" },
+  ];
+  function olive(q, x, y, k, L, seed) { q.strokeStyle = mix("#5c4a3a", L.soil, 0.3); q.lineCap = "round"; for (const [a, b, w] of [[-9, -22, 5], [7, -25, 4.5], [0, -14, 7]]) { q.lineWidth = w * k; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + a * 0.1 * k, y - 10 * k, x + a * k, y + b * k); q.stroke(); } const c = mix("#7c9070", L.hill, 0.35); for (let i = 0; i < 9; i++) ell(q, x + (hash(seed + i) - 0.5) * 42 * k, y - (26 + hash(seed + i + 20) * 20) * k, (9 + hash(seed + i + 40) * 6) * k, (6 + hash(seed + i + 60) * 4) * k, i % 3 ? mix(c, "#2c3a2c", i % 2 ? 0.12 : 0.26) : mix(c, "#f2f4dc", 0.28)); q.lineCap = "butt"; }
+  function drawSky(q, w, h, l, hz) {
+    const L = LIGHT[l]; q.drawImage(layer(`cielo ${l} ${w}`, w, h, pxRatio, (z) => {
+      const g = z.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, L.top); g.addColorStop(1, L.low); z.fillStyle = g; z.fillRect(0, 0, w, h);
+      if (l === 7 || l === 0) { const sx = w * (l ? 0.72 : 0.24), sy = hz - 8, r = z.createRadialGradient(sx, sy, 2, sx, sy, 110); r.addColorStop(0, "rgba(255,240,190,0.95)"); r.addColorStop(0.12, "rgba(255,210,140,0.6)"); r.addColorStop(1, "rgba(255,200,130,0)"); z.fillStyle = r; z.fillRect(0, 0, w, hz + 40); }
+      for (let i = 0; i < 5; i++) { const x = hash(l * 7 + i) * w, y = 26 + hash(l * 5 + i + 9) * hz * 0.45, k = 0.6 + hash(i + l) * 0.8; z.globalAlpha = l === 4 ? 0.6 : 0.5; for (const [a, b, r] of [[0, 0, 15], [14, -4, 11], [-15, 2, 10], [28, 2, 8]]) ell(z, x + a * k, y + b * k, r * 1.5 * k, r * 0.55 * k, mix(L.low, "#ffffff", l === 4 ? 0.1 : 0.55)); z.globalAlpha = 1; }
+      box(z, 0, hz - 16, w, 40, L.sea); for (let i = 0; i < 26; i++) box(z, hash(i) * w, hz - 14 + hash(i + 40) * 16, 6 + hash(i + 80) * 18, 0.8, "rgba(255,255,255,0.25)");
+      const hill = (b, a, s, c) => { z.fillStyle = c; z.beginPath(); z.moveTo(0, h); for (let x = 0; x <= w; x += 6) z.lineTo(x, b - a * (0.5 + 0.5 * Math.sin(x / (w * 0.19) + s)) - x * 0.06); z.lineTo(w, h); z.fill(); };
+      hill(hz + 6, 26, l * 1.3, mix(L.hill, L.low, 0.55)); hill(hz + 18, 20, l * 2.1 + 2, mix(L.hill, L.low, 0.28));
+      for (let i = 0; i < 4; i++) { const x = hash(l + i * 3) * w, y = hz + 4 + i * 4 - x * 0.06; for (let j = 0; j < 4; j++) { const bw = 7 + hash(i * 4 + j) * 6, bh = 7 + hash(i * 7 + j) * 7; box(z, x + j * 8, y - bh, bw, bh + 4, mix(["#f0d8b0", "#e8b890", "#f4e6cc"][j % 3], L.low, 0.3)); poly(z, [[x + j * 8 - 1, y - bh], [x + j * 8 + bw / 2, y - bh - 3.4], [x + j * 8 + bw + 1, y - bh]], mix("#b8603e", L.low, 0.25)); } }
+      for (let t = 0; t < 4; t++) { const y = hz + 26 + t * 24, f = (x) => y - x * 0.06 + Math.sin(x / 60 + t) * 3; z.fillStyle = mix(L.grass, L.hill, 0.7 - t * 0.2); z.beginPath(); z.moveTo(0, h); for (let x = 0; x <= w; x += 8) z.lineTo(x, f(x)); z.lineTo(w, h); z.fill(); z.strokeStyle = mix("#a09478", L.hill, 0.35); z.lineWidth = 3.4; z.beginPath(); for (let x = 0; x <= w; x += 8) z.lineTo(x, f(x) + 4); z.stroke(); for (let i = 0; i < 5; i++) { const x = hash(t * 11 + i + l) * w; olive(z, x, f(x) + 1, 0.34 + t * 0.1, L, i + t * 9); } }
+    }), 0, 0, w, h);
+  }
+
+  // ---------- Who moved in ----------
+  function guestAt(q, kind, x, y, k, t, i = 0) {
+    q.save(); q.translate(x, y); q.scale(k, k); const b = calm() ? 0 : Math.sin(clock * 2.4 + i); q.globalAlpha = clamp(t, 0, 1);
+    if (kind === "lucertola") { const o = clamp(t, 0, 1) * 5; q.strokeStyle = "#5c9a3c"; q.lineWidth = 4; q.lineCap = "round"; q.beginPath(); q.moveTo(-9, 2); q.quadraticCurveTo(-3, -2, o, -1 + b * 0.5); q.stroke(); ell(q, o + 3, -1.6 + b * 0.5, 4, 2.6, "#74b44a"); ell(q, o + 4.6, -2.6 + b * 0.5, 0.8, 0.8, INK); q.lineCap = "butt"; }
+    if (kind === "rospo") { ell(q, 0, 0, 9, 6, "#7c7a44"); ell(q, 4, -4, 4, 3.4, "#8c8a50"); ell(q, 5.5, -6, 1.8, 1.8, "#e8c84a"); ell(q, 5.8, -6, 0.8, 1, INK); ell(q, 4, 0.6, 4, 2 + Math.max(0, b) * 1.6, "#c8c08a"); ell(q, -5, 4, 4, 2, "#6c6a3a"); for (const [u, v] of [[-4, -2], [-1, -3.4], [-6, 1]]) ell(q, u, v, 0.9, 0.9, "#5c5a30"); }
+    if (kind === "cappero") { const g = clamp(t, 0, 1); q.strokeStyle = "#5a7a3a"; q.lineWidth = 1.3; for (let j = 0; j < 5; j++) { const a = 0.5 + j * 0.5, lx = Math.cos(a) * 20 * g - 2, ly = Math.sin(a) * 15 * g - 3 + b * 0.5; q.beginPath(); q.moveTo(0, 0); q.quadraticCurveTo(lx * 0.5, ly * 0.3 - 4, lx, ly); q.stroke(); for (let m = 1; m < 5; m++) ell(q, lx * m / 4.4, ly * m / 4.4 - 3 * (1 - m / 5), 2.7, 2.2, m % 2 ? "#6c9448" : "#7ea858"); if (j % 2 === 0) { for (let m = 0; m < 4; m++) ell(q, lx + Math.cos(m * 1.57) * 2.4, ly + Math.sin(m * 1.57) * 2.4, 2, 2, "#fbf4f6"); ell(q, lx, ly, 1.1, 1.1, "#b070c0"); } } }
+    if (kind === "chiocciole") { const o = calm() ? 0 : Math.sin(clock * 0.5 + i * 2) * 3; ell(q, 2 + o, 3, 7, 1.9, "#d8c4a0"); ell(q, o, -1, 4.6, 4.4, "#b0744a"); ell(q, o + 0.4, -0.6, 2.8, 2.6, "#d09a68"); ell(q, o + 0.6, -0.4, 1.2, 1.1, "#8a5634"); line(q, 7 + o, 2, 9 + o, -2, "#d8c4a0", 0.9); line(q, 8 + o, 2, 11 + o, -1, "#d8c4a0", 0.9); }
+    if (kind === "scricciolo") { q.strokeStyle = "#a88a54"; q.lineWidth = 1.2; for (let j = 0; j < 9; j++) { q.beginPath(); q.arc(0, 2, 7 + (j % 3), 0.1 + j * 0.1, 2.6 + j * 0.05); q.stroke(); } const h = Math.abs(b) * 1.2; ell(q, 0, -3 - h, 6, 5, "#9a6a40"); ell(q, 4, -6.4 - h, 3.5, 3.2, "#a87848"); ell(q, 1, -1.5 - h, 4, 3, "#d8bc90"); line(q, 7, -6.4 - h, 10, -6 - h, "#5a4030", 1.2); ell(q, 5, -7 - h, 0.7, 0.7, INK); q.strokeStyle = "#8a5c38"; q.lineWidth = 2.4; q.beginPath(); q.moveTo(-4, -5 - h); q.lineTo(-7, -11 - h); q.stroke(); }
+    if (kind === "riccio") { for (let j = 0; j < 15; j++) { const a = Math.PI * (1.02 + j * 0.06); line(q, -1, 2, -1 + Math.cos(a) * 12, 2 + Math.sin(a) * 10.5, j % 2 ? "#6a5040" : "#8a6c54", 2); } ell(q, -1, 1, 9, 5.6, "#7a5e48"); ell(q, 8, 2, 4.6, 3.3, "#d8b890"); ell(q, 12.4, 1.8 + b * 0.3, 1.2, 1.1, INK); ell(q, 8.4, 0.4, 0.8, 0.8, INK); }
+    if (kind === "gatto") { const z = b * 0.5; ell(q, 0, -6, 15, 7 + z * 0.5, "#d88a3c"); q.strokeStyle = "#d88a3c"; q.lineWidth = 4; q.lineCap = "round"; q.beginPath(); q.moveTo(-13, -4); q.quadraticCurveTo(-22, 0, -9, 0); q.stroke(); q.lineCap = "butt"; for (const d of [-6, -1, 4]) line(q, d, -12.4 - z * 0.3, d + 1, -7, "#b06a28", 1.6); ell(q, 11, -6.5, 6, 5.2, "#e09a4c"); poly(q, [[6.5, -9], [7, -14], [10.4, -11]], "#e09a4c"); poly(q, [[12, -11], [15.4, -14], [15.8, -8.6]], "#e09a4c"); line(q, 8, -6.4, 10, -6, INK, 0.9); line(q, 12.4, -6, 14.4, -6.4, INK, 0.9); ell(q, 11.2, -4.6, 0.9, 0.7, "#c86a6a"); }
+    q.restore();
+  }
+  function lamp(q, b, y, X, Y, k, t) { const x = X(b.x + b.w / 2), f = Y(y); q.save(); q.globalAlpha = clamp(t, 0, 1); const g = q.createRadialGradient(x, f - 18 * k, 1, x, f - 18 * k, 46 * k); g.addColorStop(0, `rgba(255,214,120,${0.75 + (calm() ? 0 : Math.sin(clock * 9) * 0.06)})`); g.addColorStop(1, "rgba(255,190,90,0)"); q.fillStyle = g; q.fillRect(x - 46 * k, f - 64 * k, 92 * k, 92 * k); box(q, x - 7 * k, f - 4 * k, 14 * k, 4 * k, "#5a4a3c", 1); box(q, x - 5.5 * k, f - 22 * k, 11 * k, 18 * k, "rgba(255,236,170,0.9)", 2); poly(q, [[x - 7.5 * k, f - 22 * k], [x, f - 29 * k], [x + 7.5 * k, f - 22 * k]], "#5a4a3c"); ell(q, x, f - 11 * k, 2 * k, 4.4 * k, "#ff9a3a"); q.restore(); }
+
+  // ---------- The wall being built ----------
+  function soilUnder(q, G, X, Y, L, bottom, k) { q.fillStyle = L.soil; q.beginPath(); q.moveTo(X(-40), bottom); q.lineTo(X(-40), Y(G[0])); for (let i = 0; i < N; i++) q.lineTo(X(i * CW), Y(G[i])); q.lineTo(X(W0 + 40), Y(G[N - 1])); q.lineTo(X(W0 + 40), bottom); q.fill(); for (let i = 0; i < 60; i++) { const x = hash(i + 7) * (W0 + 20) - 10, g = G[clamp(Math.floor(x / CW), 0, N - 1)]; ell(q, X(x), Y(g) + (4 + hash(i + 70) * 34) * k, (1 + hash(i + 9) * 2.4) * k, (0.8 + hash(i + 19) * 1.4) * k, hash(i) < 0.5 ? "rgba(0,0,0,0.16)" : "rgba(255,230,190,0.16)"); } }
+  function drawWall(q) {
+    const L = LIGHT[s.part.light], k = V.k, X = SX, Y = SY, end = state !== "play" && verdict, t = end ? 4.2 - endT : 0, top = closed(s);
+    q.save(); q.beginPath(); q.rect(0, 0, V.w, V.h); q.clip(); drawSky(q, V.w, V.h, s.part.light, up ? 132 : 112);
+    // the field behind the wall, held up by it
+    q.fillStyle = mix(L.soil, "#2a1c14", 0.42); q.beginPath(); q.moveTo(X(0), Y(s.G[0])); for (let i = 0; i < N; i++) q.lineTo(X(i * CW + 1), Y(Math.max(s.H[i], s.G[i]) - 1)); q.lineTo(X(W0), Y(s.G[N - 1])); q.closePath(); q.fill();
+    q.fillStyle = mix(L.grass, L.soil, 0.25); q.strokeStyle = mix(L.grass, "#ffffff", 0.1);
+    soilUnder(q, s.G, X, Y, L, V.h + 4, k);
+    if (s.part.title === "La radice") { q.strokeStyle = "#6a523e"; q.lineWidth = 9 * k; q.lineCap = "round"; q.beginPath(); q.moveTo(X(140), Y(-22)); q.bezierCurveTo(X(160), Y(4), X(176), Y(26), X(192), Y(24)); q.bezierCurveTo(X(214), Y(20), X(222), Y(-4), X(250), Y(-26)); q.stroke(); q.strokeStyle = "rgba(255,230,190,0.22)"; q.lineWidth = 2 * k; q.stroke(); q.lineCap = "butt"; }
+    if (s.part.old) for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { const x = i * 34 + (r % 2) * 17, g = s.G[clamp(Math.floor(x / CW), 0, N - 1)], y = r * 11 + 4; if (y + 4 > g || x > W0) continue; box(q, X(x - 15), Y(y + 5), 31 * k, 10.5 * k, mix(["#8a8478", "#7c7a70", "#94897a"][(i + r) % 3], "#3a4a34", 0.16), 3.5 * k); ell(q, X(x + 4), Y(y + 5), 8 * k, 1.5 * k, "rgba(120,150,80,0.5)"); }
+    for (let i = 0; i < 42; i++) { const x = i * 7.4 - 4, g = s.G[clamp(Math.floor(x / CW), 0, N - 1)], y = Y(Math.min(g, 0) - 15 - hash(i) * 12); q.strokeStyle = hash(i + 3) < 0.5 ? L.grass : mix(L.grass, "#f4f0a8", 0.25); q.lineWidth = 1.3; q.beginPath(); for (const d of [-3, 0, 3]) { q.moveTo(X(x), y); q.lineTo(X(x) + d * 1.3, y - 6 - hash(i + d + 9) * 5); } q.stroke(); }
+    const b = s.part.box; if (b && !(end && t > 0.9)) { const lx = X(b.x), ly = Y(b.y + b.h); q.save(); if (end) q.globalAlpha = clamp(1.4 - t * 1.6, 0, 1); box(q, lx, ly, b.w * k, b.h * k, "#b8864e", 2); for (let i = 1; i < 5; i++) line(q, lx, ly + i * b.h * k / 5, lx + b.w * k, ly + i * b.h * k / 5, "rgba(70,40,20,0.45)", 1.2); line(q, lx + 3, ly + 3, lx + b.w * k - 3, ly + b.h * k - 3, "#8c6236", 4); q.strokeStyle = "#7a5430"; q.lineWidth = 2; q.strokeRect(lx + 1, ly + 1, b.w * k - 2, b.h * k - 2); q.restore(); } else if (b) { box(q, X(b.x), Y(b.y + b.h), b.w * k, b.h * k, "#2e221c"); lamp(q, b, b.y, X, Y, k, t - 1); }
+    // rubble fills the thin slits on its own when the stretch is finished
+    if (end) for (let i = 1; i < N - 1; i += 2) for (let y = s.H[i]; y < top[i] - 2; y += 4.4) ell(q, X(i * CW), Y(y + 2), 2.7 * k, 2.3 * k, mix(ROCK[(i + Math.round(y)) & 7], "#4a3c38", 0.25), i);
+    s.stones.forEach((st, i) => { if (fall && fall.q === st) return; const wob = st.rocks && !end && i === s.stones.length - 1 && !calm() ? Math.sin(clock * 7) * 0.012 : 0; if (wob) { q.save(); q.translate(X(st.x), Y(st.lo)); q.rotate(wob); rock(q, st.p, st.seed, 0, Y(st.y) - Y(st.lo), k); q.restore(); } else rock(q, st.p, st.seed, X(st.x), Y(st.y), k); });
+    if (fall) { const f = fall, a = clamp(f.t / f.T, 0, 1), e = a * a, m = f.hit ? clamp((f.t - f.T) / 0.26, 0, 1) : 0, rot = f.da * (1 - m) * (m ? Math.cos(m * 5) : 1); q.save(); q.translate(X(f.x + (f.q.x - f.x) * Math.min(1, a * 1.4)), Y(f.y + (f.q.y - f.y) * e) - (f.hit ? Math.sin(m * Math.PI) * 1.6 : 0)); q.rotate(-rot); rock(q, f.q.p, f.q.seed, 0, 0, k); q.restore(); }
+    if (L.tint) { q.fillStyle = L.tint; q.fillRect(0, 0, V.w, V.h); }
+    // the stakes and the string
+    const sy = Y(s.part.h), pull = end ? clamp(t * 1.2, 0, 1) : 0; for (const x of [X(0) - 6, X(W0) + 1]) { box(q, x, Y(s.part.h + 24) + pull * 40, 5, V.h, "#8a6a44", 1); box(q, x, Y(s.part.h + 24) + pull * 40, 1.6, V.h, "#b08c5c", 1); }
+    if (pull < 1) { q.globalAlpha = 1 - pull; line(q, X(0) - 3, sy, X(W0) + 3, sy, "rgba(60,20,10,0.4)", 3); line(q, X(0) - 3, sy, X(W0) + 3, sy, "#ff5a3a", 1.6); ell(q, X(0) - 3.5, sy, 3.2, 3.2, "#ff5a3a"); ell(q, X(W0) + 3.5, sy, 3.2, 3.2, "#ff5a3a"); q.globalAlpha = 1; }
+    if (end && t > 1.2) { const gt = (t - 1.2) * 0.9; verdict.homes.forEach((g, i) => guestAt(q, s.part.guest, X(clamp(g.area ? (g.i0 + g.lo.length / 2) * CW : g.x, 14, W0 - 16)), Y(g.area ? mid(g) : g.y), k, gt - i * 0.35, i)); for (let i = 0; i < N; i += 9) { const h = hash(i + run * 13); if (h < 0.55) { const x = X(i * CW), y = Y(top[i]) + 1, r = clamp(gt * 1.3 - h, 0, 1) * 7 * k; q.strokeStyle = mix(L.grass, "#4a7a34", 0.4); q.lineWidth = 1.3; q.beginPath(); for (const d of [-0.6, 0, 0.6]) { q.moveTo(x, y); q.lineTo(x + d * r, y - r); } q.stroke(); if (h < 0.2) ell(q, x, y - r, 1.8, 1.8, ["#f4d24a", "#f4f0f4", "#e07a9a"][i % 3]); } } }
+    // the gap somebody likes, while you build
+    if (!end && s.home) for (const g of homes(s)) { const a = 0.55 + (calm() ? 0 : Math.sin(clock * 3) * 0.2); q.strokeStyle = `rgba(150,240,160,${a})`; q.lineWidth = 2; q.beginPath(); if (g.area) q.ellipse(X((g.i0 + g.lo.length / 2) * CW), Y(mid(g)), Math.max(9, g.lo.length * CW * k * 0.55), 11, 0, 0, TAU); else { q.moveTo(X(g.x - g.w / 2), Y(g.y) - 4); q.lineTo(X(g.x + g.w / 2), Y(g.y) - 4); } q.stroke(); }
+    // what is in the hand, and where it would end up
+    if (held && state === "play") { const st = stoneOf(held.k), p = spin(st.p, st.a); if (ghost) { const c = ghost.high ? "#ff6a4a" : "#fff"; if (diff.ghost) { q.save(); q.globalAlpha = 0.4; rock(q, ghost.p, st.seed, X(ghost.x), Y(ghost.y), k); q.globalAlpha = 0.95; rounded(q, ghost.p.map(([u, v]) => [X(ghost.x + u), Y(ghost.y + v)]), 4); q.setLineDash([4, 3]); q.strokeStyle = c; q.lineWidth = 1.5; q.stroke(); q.restore(); if (ghost.tie && !ghost.floor && !ghost.high && st.kind !== "scaglia") ell(q, X(ghost.x), Y(ghost.y), 3, 3, "#a8f0b0"); } else { q.save(); q.setLineDash([3, 5]); for (const x of [ghost.x0, ghost.x1]) line(q, X(x), held.y, X(x), Y(s.H[clamp(Math.floor(x / CW), 0, N - 1)]), "rgba(255,255,255,0.6)", 1.2); q.restore(); } rock(q, p, st.seed, X(ghost.x), Math.min(held.y, Y(ghost.y) - 4), k); } }
+    for (const p of dust) ell(q, X(p.x), Y(p.y), p.r * (1 + p.t * 2), p.r * (1 + p.t * 2), `rgba(226,206,170,${0.5 * (1 - p.t / p.life)})`);
+    for (const p of pops) { const a = p.t / 1.7; q.globalAlpha = 1 - a * a; q.font = "800 13px system-ui, sans-serif"; q.textAlign = "center"; q.textBaseline = "middle"; const w = q.measureText(p.text).width / 2 + 5, x = clamp(X(p.x), w, V.w - w), y = Math.max(74, Y(p.y)) - a * 20; q.lineWidth = 4; q.strokeStyle = "rgba(30,20,14,0.75)"; q.strokeText(p.text, x, y); q.fillStyle = p.color; q.fillText(p.text, x, y); q.globalAlpha = 1; }
+    q.restore();
+  }
+
+  // ---------- The heap and the tools ----------
+  function button(q, r, text, sub, color, dim) { box(q, r.x, r.y + 2, r.w, r.h, "rgba(0,0,0,0.35)", 8); box(q, r.x, r.y, r.w, r.h - 2, dim ? "#5a5248" : color, 8); box(q, r.x + 2, r.y + 2, r.w - 4, r.h * 0.3, "rgba(255,255,255,0.10)", 6); q.textAlign = "center"; q.textBaseline = "middle"; q.fillStyle = dim ? "#a89e90" : "#fff8ea"; q.font = "800 12px system-ui, sans-serif"; q.fillText(text, r.x + r.w / 2, r.y + r.h / 2 - (sub ? 8 : 1), r.w - 8); if (sub) { q.font = "600 11px system-ui, sans-serif"; q.fillStyle = dim ? "#a89e90" : "#f0dcb8"; q.fillText(sub, r.x + r.w / 2, r.y + r.h / 2 + 9, r.w - 8); } }
+  const times = (n) => (n > 50 ? "quante volte vuoi" : n === 1 ? "ancora 1" : n ? `ancora ${n}` : "finito");
+  function cell(q, r, st, k, name) {
+    const on = sel === k, gone = held && held.k === k; box(q, r.x, r.y, r.w, r.h, on ? "#6e5c44" : "#4c4234", 8); if (on) { q.strokeStyle = "#ffd98a"; q.lineWidth = 1.6; q.beginPath(); q.roundRect(r.x + 0.8, r.y + 0.8, r.w - 1.6, r.h - 1.6, 7); q.stroke(); }
+    const p = spin(st.p, st.a); let w = 0, h = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [u, v] of p) { x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); } w = x1 - x0; h = y1 - y0; const f = Math.min(up ? 1 : 0.92, (r.w - 8) / w, (r.h - (name ? 22 : 8)) / h), cx = r.x + r.w / 2 - ((x0 + x1) / 2) * f, cy = r.y + (r.h - (name ? 15 : 0)) / 2 + ((y0 + y1) / 2) * f;
+    if (!gone) { ell(q, r.x + r.w / 2, cy - y0 * f + 1, w * f * 0.45, 3, "rgba(0,0,0,0.3)"); rock(q, p, st.seed, cx, cy, f); if (on && s.chip > 0 && st.kind !== "scaglia") { const c = spin([st.p[corner(st)]], st.a)[0]; q.strokeStyle = "#fff"; q.lineWidth = 1.5; const u = cx + c[0] * f * 0.9, v = cy - c[1] * f * 0.9; q.beginPath(); q.moveTo(u - 3, v - 3); q.lineTo(u + 3, v + 3); q.moveTo(u + 3, v - 3); q.lineTo(u - 3, v + 3); q.stroke(); } }
+    q.textBaseline = "middle"; if (name) { q.textAlign = "center"; q.fillStyle = "#f0dcb8"; q.font = "700 11px system-ui, sans-serif"; q.fillText(name, r.x + r.w / 2, r.y + r.h - 10, r.w - 6); } else if (!touchMode) { q.textAlign = "left"; q.fillStyle = "rgba(255,240,210,0.5)"; q.font = "700 9px system-ui, sans-serif"; q.fillText(k + 1, r.x + 5, r.y + 8); }
+  }
+  function drawHeap(q) {
+    const x = up ? 0 : V.w, y = up ? V.h : 0; box(q, x, y, W - x, H - y, "#3a3228"); q.fillStyle = "#caa46a"; if (up) q.fillRect(0, y, W, 2); else q.fillRect(x, 0, 2, H);
+    K.cells.forEach((r, k) => cell(q, r, s.tray[k], k)); cell(q, K.scaglia, s.scaglia, -1, s.used ? `SCAGLIA · ${s.used}` : "SCAGLIA"); const key = (t) => (touchMode ? "" : ` (${t})`);
+    button(q, K.btn.undo, "TOGLI" + key("U"), times(s.undo), "#6c5a78", !s.undo || !s.back.length); button(q, K.btn.chip, "MARTELLO" + key("M"), times(s.chip), "#7c5638", !s.chip); button(q, K.btn.cart, "CARRETTO" + key("G"), times(s.cart), "#4e6a50", !s.cart);
+    if (state === "play" && done(s)) { const r = K.btn.end, g = calm() ? 0 : Math.sin(clock * 4) * 1.5; button(q, { x: r.x - g, y: r.y - g / 2, w: r.w + g * 2, h: r.h + g }, `FINITO${key("F")}`, "", "#c8542e"); }
+    if (!up) { q.textAlign = "right"; q.textBaseline = "middle"; q.fillStyle = "#fff"; q.font = "800 14px system-ui, sans-serif"; const e = W - (touchMode ? 62 : 8); q.fillText(nf(score), e, 14); q.font = "600 11px system-ui, sans-serif"; q.fillStyle = "#d8c8a8"; q.fillText(`tratto ${run + 1} di ${PARTS.length}`, e, 30); }
+  }
+  function hint() {
+    if (state !== "play" || fall) return null; const T = touchMode, n = s.stones.length, tip = (t) => ({ text: t, color: "#ffe9a8" });
+    if (learn && run === 0) {
+      if (held) return diff.ghost ? tip("Il contorno fa vedere dove si ferma. Lasciala quando ti piace.") : null;
+      if (n === 0) return tip(T ? "Tocca una pietra per girarla. Trascinala sul muro per posarla." : "Clicca una pietra per girarla, trascinala sul muro per posarla.");
+      if (n === 1) return tip("Accostale: meno buio resta fra una pietra e l’altra, meglio è.");
+      if (n === 2) return tip("Su un lato piatto sta meglio. Girala finché il verso è quello buono.");
+      if (n === 4) return tip("Una pietra sopra due, e due sopra una: il puntino verde dice che lega.");
+      if (n === 6) return tip("Il MARTELLO smussa l’angolo segnato. Il CARRETTO cambia tutto il mucchio.");
+      if (n === 8) return tip("Dove non entra niente c’è la SCAGLIA. Ma meno se ne usano, meglio è.");
+    }
+    if (held) return null; const u = GUESTS[s.part.guest]; if (u && n < 2) return tip(u.ask); if (u && !s.home && n > 3 && n % 6 === 0) return tip(u.ask);
+    if (s.part.box && !lintel(s) && !s.O.includes(-2) ) return null; if (s.part.box && !lintel(s) && lowest(s) > s.part.box.y + s.part.box.h - 30) return tip("Sopra la cassetta serve una pietra lunga, che appoggi da tutt’e due le parti.");
+    return null;
+  }
+  function drawTop(q) {
+    const g = q.createLinearGradient(0, 0, 0, 44); g.addColorStop(0, "rgba(34,24,16,0.62)"); g.addColorStop(1, "rgba(34,24,16,0)"); q.fillStyle = g; q.fillRect(0, 0, V.w, 44); q.textAlign = "left"; q.textBaseline = "middle"; q.fillStyle = "#ffe9a8"; q.font = "800 14px system-ui, sans-serif"; q.fillText(s.part.title, 9, 14); const v = judge(s), u = GUESTS[s.part.guest];
+    q.font = "600 11px system-ui, sans-serif"; q.fillStyle = "#fff"; q.fillText(`vuoto ${(v.empty * 100).toFixed(1).replace(".", ",")}%${u ? ` · ${u.name}: ${s.home ? "contento" : "cerca casa"}`.replace("contento", s.part.guest === "lucertola" ? "contenta" : s.part.guest === "chiocciole" ? "contente" : "contento").replace("chiocciole: cerca", "chiocciole: cercano") : ""}`, 9, 31);
+    if (up) { q.textAlign = "right"; q.fillStyle = "#fff"; q.font = "800 14px system-ui, sans-serif"; q.fillText(nf(score), W - 9, 14); q.font = "600 11px system-ui, sans-serif"; q.fillText(`tratto ${run + 1} di ${PARTS.length}`, W - 9, 31); }
+    const h = msg ? { text: msg.text, color: msg.color, a: clamp((msg.life - msg.t) * 3, 0, 1) } : hint(); if (!h) return; q.font = "700 12px system-ui, sans-serif"; const rows = wrapText(q, h.text, V.w - 44), w = Math.max(...rows.map((r) => q.measureText(r).width)) + 20, hh = rows.length * 15 + 9; q.globalAlpha = h.a === undefined ? 1 : h.a; box(q, V.w / 2 - w / 2, 43, w, hh, "rgba(34,24,16,0.84)", 8); q.fillStyle = h.color; q.textAlign = "center"; rows.forEach((r, i) => q.fillText(r, V.w / 2, 55 + i * 15)); q.globalAlpha = 1;
+  }
+
+  // ---------- The walk along the finished wall ----------
+  const PK = 0.94; let feet = null;
+  function footing() { if (!feet) { let y = 0; feet = PARTS.map((p, i) => { if (i) y += PARTS[i - 1].ground(W0 - 1) - p.ground(1) + 6; return y; }); } return feet; }
+  const walkTime = () => 24;
+  // colours that change slowly from one stretch to the next
+  function along(q, X, pick) { const g = q.createLinearGradient(X(0), 0, X(PARTS.length * W0), 0); PARTS.forEach((p, i) => g.addColorStop((i + 0.5) / PARTS.length, pick(LIGHT[i]))); return g; }
+  function drawWalk(q) {
+    const F = footing(), e = clamp((walk - 0.6) / walkTime(), 0, 1), e2 = e * e * (3 - 2 * e), len = PARTS.length * W0, kk = up ? 0.8 : PK, vis = W / kk, cx = -60 + e2 * (len + 190 - vis + 60), at = clamp((cx + vis / 2) / W0 - 0.5, 0, 7), pi = Math.min(6, Math.floor(at)), fr = at - pi, mi = clamp((cx + vis / 2) / W0, 0, 7.999), fi = Math.floor(mi), fy = F[fi] + (F[Math.min(7, fi + 1)] - F[fi]) * (mi - fi), hz = up ? 330 : 130, base = up ? 560 : 292;
+    drawSky(q, W, H, pi, hz); if (fr > 0.01) { q.globalAlpha = fr; drawSky(q, W, H, pi + 1, hz); q.globalAlpha = 1; }
+    const X = (x) => (x - cx) * kk, Y = (y) => base - (y - fy) * kk, last = PARTS[7], top = F[7] + last.h, foot = F[7] + last.ground(W0), vf = Math.max(0, Math.floor(cx / W0)), vl = Math.min(7, Math.floor((cx + vis) / W0));
+    const grass = along(q, X, (L) => L.grass), soil = along(q, X, (L) => L.soil), dark = along(q, X, (L) => mix(L.soil, "#2a1c14", 0.42));
+    // the field the wall holds up, and where it ends in the olive's meadow
+    q.fillStyle = grass; q.beginPath(); q.moveTo(X(-1), Y(-80)); PARTS.forEach((p, i) => { const y = F[i] + p.h + 9, x = i * W0; q.lineTo(X(x), Y(y)); q.lineTo(X(x + W0 - 14), Y(y)); }); q.bezierCurveTo(X(len + 60), Y(top + 12), X(len + 100), Y(top - 6), X(len + 260), Y(foot + 26)); q.lineTo(X(len + 260), Y(-80)); q.fill();
+    q.fillStyle = dark; PARTS.forEach((p, i) => { if (i >= vf && i <= vl) q.fillRect(X(i * W0), Y(F[i] + p.h - 2), W0 * kk + 0.6, (p.h + 30) * kk); });
+    for (let i = vf; i <= vl; i++) { const p = PARTS[i], L = LIGHT[i], y = F[i] + p.h + 8; for (let j = 0; j < 46; j++) { const u = i * W0 + j * 6.5; q.strokeStyle = mix(L.grass, j % 2 ? "#4a6a34" : "#f0eca0", 0.2); q.lineWidth = 1.2; q.beginPath(); q.moveTo(X(u), Y(y - 1)); q.lineTo(X(u) + 2 - hash(j) * 4, Y(y + 5 + hash(j + 4) * 6)); q.stroke(); } if (i === 2 || i === 5) olive(q, X(i * W0 + 70), Y(y), 1.5, L, i * 5); }
+    if (vl === 7) olive(q, X(len + 74), Y(top + 1), 2.8, LIGHT[7], 77);
+    for (let i = vf; i <= vl; i++) { const ox = i * W0, p = PARTS[i], w = wall[i], x = (u) => X(ox + u), y = (v) => Y(F[i] + v); if (!w) continue; if (p.box) box(q, x(p.box.x), y(w.b + p.box.h), p.box.w * kk, p.box.h * kk, "#2e221c"); for (const [pts, sx, syy, seed] of w.s) rock(q, pts, seed, x(sx), y(syy), kk, `m${i} ${seed} ${sx}`); }
+    q.fillStyle = soil; q.beginPath(); q.moveTo(X(-400), H + 9); q.lineTo(X(-400), Y(F[0] - 4)); q.lineTo(X(-1), Y(F[0])); for (let x = 2; x <= len; x += 4) { const i = Math.min(7, Math.floor(x / W0)), u = x - i * W0, y = F[i] + PARTS[i].ground(u); q.lineTo(X(x), Y(y)); } q.bezierCurveTo(X(len + 40), Y(foot), X(len + 90), Y(foot + 24), X(len + 260), Y(foot + 24)); q.lineTo(X(len + 260), H + 9); q.fill();
+    for (let i = Math.floor(cx / 7); i < (cx + vis) / 7; i++) { if (i < 1 || i * 7 > len) continue; const n = Math.min(7, Math.floor(i * 7 / W0)), g = F[n] + PARTS[n].ground(i * 7 - n * W0); ell(q, X(i * 7), Y(g) + (5 + hash(i + 70) * 60) * kk, 1 + hash(i + 9) * 2.4, 0.8 + hash(i + 19) * 1.4, hash(i) < 0.5 ? "rgba(0,0,0,0.16)" : "rgba(255,230,190,0.16)"); q.strokeStyle = mix(LIGHT[n].grass, "#3a5a2c", hash(i) * 0.4); q.lineWidth = 1.2; const gy = Y(g - 10 - hash(i + 5) * 26); q.beginPath(); for (const d of [-3, 0, 3]) { q.moveTo(X(i * 7), gy); q.lineTo(X(i * 7) + d, gy - 5); } q.stroke(); }
+    for (let i = vf; i <= vl; i++) { const ox = i * W0, p = PARTS[i], w = wall[i], x = (u) => X(ox + u), y = (v) => Y(F[i] + v); if (!w) continue; if (p.box) lamp(q, p.box, w.b, x, y, kk, 1); w.g.forEach((g, j) => guestAt(q, p.guest, x(clamp(g[0], 14, W0 - 16)), y(g[1]), kk, 1, j)); }
+    if (vf === 0) { for (const u of [-30, -6]) box(q, X(u), Y(F[0] + 74), 5, 74 * kk + 6, "#6a4e34", 1); for (const v of [20, 38, 56]) box(q, X(-30), Y(F[0] + v), 28 * kk, 4, "#8a6a48", 1); }
+    for (const [i, a] of [[pi, 1 - fr], [pi + 1, fr]]) if (LIGHT[i].tint) { q.globalAlpha = a; q.fillStyle = LIGHT[i].tint; q.fillRect(0, 0, W, H); } q.globalAlpha = 1;
+    q.textAlign = "center"; q.textBaseline = "middle"; if (walk < 3.4) { q.globalAlpha = clamp(3.4 - walk, 0, 1); q.font = "800 17px system-ui, sans-serif"; q.lineWidth = 5; q.strokeStyle = "rgba(30,20,14,0.6)"; q.strokeText("Dal cancello all’olivo", W / 2, up ? 90 : 40); q.fillStyle = "#fff4d8"; q.fillText("Dal cancello all’olivo", W / 2, up ? 90 : 40); q.globalAlpha = 1; }
+  }
+  function draw() {
+    const q = ctx; q.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); q.fillStyle = "#3a3228"; q.fillRect(0, 0, W, H);
+    if (state === "passeggiata" || (state === "over" && wall.length === PARTS.length)) { drawWalk(q); return; }
+    if (!s) return; drawWall(q); drawHeap(q); drawTop(q);
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); overlay.scrollTop = 0; }
+  function difficultyHTML() {
+    const best = parseInt(load(bestKey(difficulty)), 10) || 0;
+    return `<div class="diff">${DIFF_IDS.map((id) => `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${DIFFICULTIES[id].color}">${DIFFICULTIES[id].label}</button>`).join("")}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id, quiet) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu && !quiet) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu"; s = null; wall = []; const q = saved();
+    showOverlay(
+      `<h1>IL MURETTO <span>A SECCO</span></h1>
+       <p>Pietre tutte diverse, e niente cemento. Le giri, le provi, trovi quella che ci sta. Il muro sale lungo la collina, e nelle fessure giuste qualcuno viene ad abitare. Non c’è fretta e non si perde.</p>
+       <p class="muted help">${touchMode ? "Tocca una pietra per girarla, trascinala sul muro e lasciala: si assesta da sola." : "Clicca per girare, trascina per posare, rotella per girare di poco. Da tastiera: 1-6 prende, ← → sposta, ↑ ↓ gira, SPAZIO lascia, Z scaglia, M martello, G carretto, U togli, F finito, P pausa."}</p>
+       ${difficultyHTML()}
+       <div class="diff"><button class="start" data-start>${q ? "DA CAPO" : "COMINCIA"}</button>${q ? `<button class="two" data-riprendi>CONTINUA DAL TRATTO ${q.run + 1}</button>` : ""}</div>`);
+    syncControls();
+  }
+  function showPart() {
+    const r = PARTS[run], u = GUESTS[r.guest]; state = "card"; s = null;
+    menu = () => showOverlay(`<p class="muted">TRATTO ${run + 1} DI ${PARTS.length}</p><h2>${r.title.toUpperCase()}</h2><p>${r.intro}</p>${u ? `<p class="hint">${u.ask}</p>` : ""}<button class="start" data-go>AL LAVORO</button>`);
+    menu(); syncControls();
+  }
+  let back = "play"; const LIVE = ["play", "stretto", "passeggiata"];
+  function togglePause() {
+    if (LIVE.includes(state)) { back = state; state = "paused"; showOverlay(`<h2>PAUSA</h2><button class="start" data-resume>CONTINUA</button>`); }
+    else if (state === "paused") { state = back; overlay.classList.add("hidden"); lastT = performance.now(); }
+    held = null; press = null; for (const k in keys) keys[k] = false; syncControls();
+  }
+  // "Termina partita" in the pause menu: end the game the usual way
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); gameOver(back !== "passeggiata"); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && LIVE.includes(state)) togglePause(); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => {
+    const q = (t) => e.target.closest(t); let el;
+    if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; }
+    if (q("[data-riprendi]")) { resumeGame(); return; }
+    if (q("[data-start]")) { startGame(); startPart(); return; }
+    if (q("[data-next]")) { showPart(); return; }
+    if (q("[data-walk]")) { startWalk(); return; }
+    if (q("[data-go]")) { startPart(); return; }
+    if (q("[data-title]")) { showTitle(); return; }
+    if (q("[data-resume]")) { togglePause(); return; }
+  });
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  resize();
+  showTitle();
+  requestAnimationFrame(frame);
+  // for the tests only: jump to a stretch, let the bot build
+  if (location.hash === "#prova") window.__muro = { get: () => ({ state, s, run, score, wall, held, fall, ghost, K, V, touchMode, guests, walk }), warp: (n) => { run = n; startPart(); }, bot: (lv) => { bot = lv; }, build: (lv, n) => { for (let i = 0; i < n && !done(s); i++) { const m = botMove(s, lv); if (!m) break; stoneOf(m.k).a = m.a; place(s, m.k, m.x); } s.home = homes(s).length > 0; }, end: () => finishPart(), run: (sec) => { for (let t = 0; t < sec; t += 1 / 30) update(1 / 30); draw(); } };
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="muretto-best-" data-kind="score"></script>
+</body>
+</html>

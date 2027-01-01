@@ -45,7 +45,6 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 - **Il Finestrino**: un viaggio in treno senza fretta. Guardi fuori, noti le cose, le disegni sul taccuino, e il paesaggio cambia con le ore e le stagioni.
 - **Il Giardino in Bottiglia**: sassi, terra, muschio e piantine in un vaso di vetro. Trovi l'equilibrio fra acqua e luce, e nei giorni cresce da solo.
 - **Il Bonsai**: poti, pieghi col filo e aspetti. L'albero ricorda ogni taglio e invecchia bene.
-- **Il Muretto a Secco**: pietre tutte diverse e niente cemento. Le giri, le provi, trovi quella che ci sta. Il muro sale lungo la collina, e nelle fessure crescono fiori e lucertole.
 - **Cocci d'Oro**: una ciotola rotta da ricomporre senza fretta. Le crepe si riparano con la lacca e la polvere d'oro, e alla fine è più bella di prima; ogni ciotola ricorda come si era rotta.
 - **La Spiaggia dopo la Mareggiata**: cammini sulla riva al mattino e raccogli vetrini levigati, conchiglie e legni. A casa li metti in fila sulla mensola, e qualcuno ha una storia da raccontare.
 
@@ -327,3 +326,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Rubabandiera* (Sfide a due, il gioco del fazzoletto: si finta, si aspetta, si scappa; torneo contro sei strade del paese o in due sullo stesso telefono)
 - *Nebbia in Laguna* (Brividi e Rompicapo, la posta di notte a orecchio: si contano i rintocchi, si tracciano righe sulla carta e dove si incrociano ci sei tu; una campana mente)
 - *La Vaporiera* (Simulazione, una locomotiva a vapore su una linea di montagna: il carbone ci mette un po' a prendere, l'acqua raffredda la caldaia, e le salite si preparano guardando il profilo; sei corse con segnali, mucche, foglie bagnate, gallerie e neve)
+- *Il Muretto a Secco* (Relax e Rompicapo, pietre tutte diverse che si assestano da sole: si riempie, si lega, si arriva allo spago, e si lascia la fessura giusta a lucertole, rospi e ricci; otto tratti fino all'olivo e alla fine si cammina lungo il proprio muro)

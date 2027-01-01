@@ -1612,6 +1612,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Gli sbuffi, il fischio e la valvola sembrano quelli di una vaporiera? Dopo sei corse stancano? Nessuno li ha ancora sentiti
 - [ ] Una partita intera dura circa mezz'ora: va bene, o sei corse sono troppe?
 
+## Gioco nuovo: Il Muretto a Secco
+
+- [ ] Si capisce da soli che un tocco gira la pietra e trascinandola si posa? E che la pietra si assesta da sola quando la si lascia?
+- [ ] È rilassante davvero, o si finisce per cercare la pietra perfetta e innervosirsi?
+- [ ] Le scaglie da infilare alla fine sono troppe? (il bot bravo ne usa circa nove a tratto)
+- [ ] Sul telefono, col dito sopra il muro, si vede bene dove va a finire la pietra?
+- [ ] La fessura per l'inquilino si trova apposta o capita per caso? Al bot capita quasi sempre, tranne che col gatto
+- [ ] Il tonfo delle pietre dà soddisfazione? Nessuno l'ha ancora sentito
+- [ ] La passeggiata finale lungo il muro vale i venti minuti prima?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

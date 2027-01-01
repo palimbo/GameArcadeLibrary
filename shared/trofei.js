@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "muretto-best-": [3300, 4400, 4500],   // il-muretto-a-secco (muri costruiti da un bot con tre livelli di mano: chi prova poche pietre a caso arriva al bronzo sempre a Normale e quasi sempre a Difficile, uno medio all'argento a Normale circa due volte su tre, uno bravo all'oro a Difficile quattro volte su cinque; una persona ci mette più occhio del bot, ma meno pazienza)
     "vaporiera-best-": [2500, 4800, 5400],   // la-vaporiera (partite simulate con tre livelli di macchinista: il principiante supera il bronzo sempre a Facile e a Normale, e arriva all'argento circa una volta su due; un macchinista medio prende l'oro a Difficile circa una volta su due, uno bravo sempre)
     "laguna-best-": [3000, 6000, 5500],   // nebbia-in-laguna (partite simulate con tre livelli di giocatore: il principiante arriva al bronzo quasi sempre a Facile e quattro volte su cinque a Normale, un giocatore medio supera l'argento a Normale nove volte su dieci, uno bravo l'oro a Difficile quasi una volta su due; soglie tenute basse perché una persona ci mette più tempo del bot a contare)
     "rubabandiera-best-": [3000, 6500, 6000],   // rubabandiera (tornei simulati con tre livelli di giocatore: il principiante arriva al bronzo a Facile nove volte su dieci, un giocatore medio all'argento a Normale circa una volta su due, uno bravo all'oro a Difficile una volta su tre)
