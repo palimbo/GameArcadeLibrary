@@ -1632,6 +1632,15 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] In due: lo scambio delle parti è chiaro, e chi vince alla fine sembra giusto?
 - [ ] Il rumore delle pedine sul legno, il fuoco e il vento stanno bene insieme? Nessuno li ha ancora sentiti
 
+## Gioco nuovo: Il Vento in Tasca
+
+- [ ] I salti: la corsa e il salto rispondono bene, e la spinta in aria arriva quando la vuoi?
+- [ ] Sul telefono: i quattro tasti si trovano senza guardarli, e in orizzontale coprono qualcosa che serve?
+- [ ] Si capisce da soli che la cesta si muove soffiando, e da che parte va?
+- [ ] La difficoltà a Normale: fino a quale vento si arriva alla prima partita? L'hanno misurata solo dei bot
+- [ ] Il campanile (Grecale): cadere in basso e rifare la salita è troppo severo?
+- [ ] I suoni: la folata, il soffio, la musichetta di ogni vento (nessuno li ha ancora ascoltati)
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

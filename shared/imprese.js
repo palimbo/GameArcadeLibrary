@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "ventotasca-best-": [   // il-vento-in-tasca
+      { id: "rosa", name: "La rosa dei venti", desc: "riporta a casa tutti e otto i venti nella stessa partita" },
+      { id: "soffioni", name: "Soffia soffione", desc: "raccogli tutti e ventiquattro i soffioni in una partita" },
+      { id: "poppa", name: "Col vento in poppa", desc: "dal terzo vento in poi, riportane uno in 35 secondi e senza cadere" },
+    ],
     "assediato-best-": [   // il-re-assediato
       { id: "volpe", name: "Passo di volpe", desc: "porta il re al bordo senza perdere una guardia, su un tavoliere medio o grande" },
       { id: "due", name: "Due in un colpo", desc: "prendi due pedine con la stessa mossa contro un ospite" },

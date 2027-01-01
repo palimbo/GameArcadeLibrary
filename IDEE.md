@@ -154,7 +154,6 @@ Per la scheda Telefonino restano tre idee nuove, con schede di progetto e modell
 
 ### 🦘 Piattaforme
 - **L'Ombra di Sotto**: due mondi sullo stesso schermo: sopra cammini sulle cose, sotto sulle loro ombre. Spostando la lampada le ombre si allungano e si apre la strada.
-- **Il Vento in Tasca**: raccogli folate in un sacchetto e le liberi quando servono: per saltare più in alto, spingere una barca o spegnere una candela. Ce ne stanno solo tre.
 - **La Casa di Bambola**: stanze come cassetti da sfilare e girare. Il pavimento di una diventa la parete dell'altra, e la bambola attraversa la casa mentre tu la rimonti.
 - **Il Vicolo del Bucato**: si corre sui fili tesi fra le finestre. Le lenzuola fanno da vela, da scivolo e da trampolino, e cambiano a seconda di quanto sono bagnate e di come tira il vento.
 
@@ -327,3 +326,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *La Vaporiera* (Simulazione, una locomotiva a vapore su una linea di montagna: il carbone ci mette un po' a prendere, l'acqua raffredda la caldaia, e le salite si preparano guardando il profilo; sei corse con segnali, mucche, foglie bagnate, gallerie e neve)
 - *Il Muretto a Secco* (Relax e Rompicapo, pietre tutte diverse che si assestano da sole: si riempie, si lega, si arriva allo spago, e si lascia la fessura giusta a lucertole, rospi e ricci; otto tratti fino all'olivo e alla fine si cammina lungo il proprio muro)
 - *Il Re Assediato* (Giochi da tavolo, Sfide a due e Strategia: il re scappa al bordo, gli assedianti sono il doppio; sei ospiti di una locanda sotto la neve, tre tavolieri, si cambia parte ogni volta; oppure in due, una partita per parte)
+- *Il Vento in Tasca* (piattaforme: otto venti da riportare a casa, folate da spendere per salire o per soffiare)
