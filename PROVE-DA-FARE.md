@@ -1929,6 +1929,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] In cantina si capisce quando conviene vendere e quando aspettare?
 - [ ] Cinque annate sono la lunghezza giusta?
 
+## Gioco nuovo: Il Telegramma
+
+- [ ] Si capisce subito che un pezzo si accorcia, poi si cancella, poi torna intero?
+- [ ] I malintesi fanno ridere, e quando arriva un reclamo sembra giusto?
+- [ ] C'è un telegramma in cui il gioco rifiuta una parola che per te bastava, o ne accetta una che non si capisce?
+- [ ] Sul telefono i pezzi si toccano bene e il testo si legge?
+- [ ] Dieci telegrammi sono la lunghezza giusta, o stancano?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

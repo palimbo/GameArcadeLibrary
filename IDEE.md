@@ -65,7 +65,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **Sei Caffè**: una mattina al bancone di un bar e sei clienti che si conoscono fra loro. Quello che dici al primo cambia l'umore del quarto, e il giorno dopo il paese non è più lo stesso.
 
 ### 🔤 Parole
-- **Il Telegramma**: ogni parola costa. Accorci il messaggio di un cliente senza cambiarne il senso, e la risposta che arriva fa capire se l'hanno capito.
 - **Il Rebus del Giorno**: un rebus al giorno, disegnato: figure, lettere e spazi da contare, dai più facili a quelli da settimanale.
 - **Una Parola Sola**: due figure che non c'entrano niente, una lenza nel lago e un frutto maturo: la parola è la stessa per tutt'e due. Riso, vite, tasso, lira: ogni quadro nasconde un doppio senso.
 - **Preso alla Lettera**: qualcuno piove a catinelle, un altro ha le mani bucate, e il disegno li prende sul serio. Trovi il modo di dire, poi lo usi nella frase giusta.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *La Voce nel Pozzo* (Brividi: sette notti di domande a un'eco che cambia sempre una parola; si deduce chi viene, da dove, a che ora e che cosa teme, e ogni notte ha una regola sua)
 - *Dentro il Formaggio* (Labirinti: il labirinto lo scava il topo a morsi; le gallerie troppo dritte crollano, il gatto le segue e un crollo lo blocca; otto formaggi diversi)
 - *Il Vignaiolo* (Simulazione: cinque annate su tre filari; si pota, si difende la vigna con poche giornate di lavoro, si sceglie il giorno della vendemmia e si decide quali bottiglie far invecchiare)
+- *Il Telegramma* (Parole: ogni parola costa una lira; si accorciano i messaggi di quaranta clienti, e se si toglie la parola sbagliata la risposta racconta che cosa hanno capito)

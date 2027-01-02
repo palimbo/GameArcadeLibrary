@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "telegramma-best-": [600, 1500, 2100],   // il-telegramma (da 12.000 partite simulate: chi sbaglia spesso arriva a circa 800 punti a Facile, chi sta attento a circa 1.600 a Normale e 2.000 a Difficile; il massimo è 2.400)
     "vigna-best-": [600, 1400, 1900],   // il-vignaiolo (da 3.600 partite simulate: chi fa a caso ottiene circa 430 punti a Facile, chi sta attento al cielo circa 1.350 a Normale e circa 1.400 a Difficile; a 1.900 a Difficile arriva una partita attenta su quattro o cinque)
     "cacio-best-": [500, 2500, 3500],   // dentro-il-formaggio (da 360 partite simulate: un topo distratto fa di solito circa 2.100 punti a Normale e 1.500 a Difficile, uno attento fra 5.000 e 6.000 a Normale e fra 2.000 e 4.500 a Difficile; una persona ha riflessi più lenti, quindi le soglie stanno più in basso)
     "pozzo-best-": [600, 2000, 2600],   // la-voce-nel-pozzo (da 3.000 partite simulate: chi ha fretta ottiene circa 800 punti a Facile, chi ragiona e ogni tanto sbaglia circa 2.250 a Normale, chi non sbaglia mai un ragionamento circa 2.800 a Difficile)

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "telegramma-best-": [   // il-telegramma
+      { id: "perfetti", name: "Nemmeno una di troppo", desc: "spedisci cinque telegrammi perfetti di fila" },
+      { id: "reclami", name: "Zero reclami", desc: "arriva alla fine della giornata senza nemmeno un reclamo" },
+      { id: "occhio", name: "Occhio d’ufficio", desc: "arriva alla fine della giornata senza chiedere riletture" },
+    ],
     "vigna-best-": [   // il-vignaiolo
       { id: "stelle", name: "Cinque stelle", desc: "vendemmia un vino da cinque stelle" },
       { id: "rete", name: "Venga pure la grandine", desc: "fai grandinare su tre filari tutti coperti dalla rete" },
