@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "mulino-best-": [   // il-mulino-sul-torrente
+      { id: "piena", name: "La piena in tasca", desc: "supera un temporale senza che la gora trabocchi, e finiscilo con la gora piena almeno al 90%" },
+      { id: "verde", name: "Tutte al loro passo", desc: "tieni le tre macchine nel verde insieme per venti secondi" },
+      { id: "paese", name: "Il paese è cresciuto", desc: "porta il mulino al grado 8, quando diventa il mulino della città" },
+    ],
     "granchi-best-": [   // la-zuffa-dei-granchi
       { id: "ribalta", name: "Spalle al mare", desc: "dal bordo dello scoglio, butta l’altro in acqua con una presa" },
       { id: "onda", name: "Ci pensa il mare", desc: "resisti all’onda che porta via l’altro granchio" },

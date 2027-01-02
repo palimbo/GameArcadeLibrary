@@ -1889,6 +1889,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Briciola a Facile è alla portata di un bambino di otto anni?
 - [ ] La Granseola a Difficile è dura al punto giusto?
 
+## Gioco nuovo: Il Mulino sul Torrente
+
+- [ ] Nei primi due minuti si capisce che cosa fare con la paratoia e con le leve?
+- [ ] Sul telefono le leve si toccano bene, senza prendere il numero accanto?
+- [ ] Il mulino cresce a un ritmo che fa venire voglia di continuare? E dopo la prima mezz'ora?
+- [ ] Dopo una notte a gioco chiuso, quello che il mulino ha fatto da solo sembra giusto?
+- [ ] L'oro a 450.000 a Difficile è lontano al punto giusto?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

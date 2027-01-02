@@ -113,7 +113,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **Il Tamburello**: palla veloce, campo lungo e un tamburo al posto della racchetta. Conta dove la palla batte sulla pelle, e un colpo storto si sente dal suono. Le regole sono da controllare sul regolamento prima di cominciare.
 
 ### ⏳ Idle e gestione
-- **Il Mulino sul Torrente**: una ruota sola fa girare macina, sega e maglio. Decidi dove mandare la forza dell'acqua, che cambia con le piogge anche quando non giochi.
 - **La Serra delle Farfalle**: ogni bruco mangia una pianta sola. Coltivi quella giusta, aspetti la crisalide e a poco a poco riempi la serra di ali, con specie rare che arrivano di notte.
 - **Il Paese delle Lumache**: tutto va lentissimo, e proprio questo è il gioco. Posta, mercato e cantieri durano ore vere, e ogni volta che torni trovi una piccola novità.
 - **L'Albero dei Nidi**: un albero solo che cresce per anni. Ogni ramo attira un inquilino diverso, dal picchio al ghiro, e i buchi di chi se ne va diventano la casa di chi arriva.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *L'Orologio Fermo* (Gialli e misteri: qualcuno ha fermato apposta l'orologio della torre, e si scopre chi ricostruendo la mattina del paese su una mappa, persona per persona e ora per ora; i casi nascono sul momento, con una soluzione sola che si trova ragionando, e ognuno ha un motivo gentile)
 - *Il Gioco del Faraone* (Giochi da tavolo: il senet, la corsa di pedine dell'antico Egitto con i bastoncini al posto dei dadi; le regole sono una ricostruzione moderna semplificata, con tre avversari, l'ultima è una gatta, oppure in due)
 - *La Zuffa dei Granchi* (Picchiaduro: due granchi su uno scoglio che si stringe a ogni onda; spinta, presa e parata si battono a vicenda; cinque rivali da soli, oppure in due sullo stesso schermo)
+- *Il Mulino sul Torrente* (Idle e gestione: una ruota sola per macina, sega e maglio; si regola la paratoia secondo il tempo che fa e si divide la forza con tre leve; il paese cresce con la fama e il mulino lavora anche a gioco chiuso)
