@@ -76,7 +76,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **La Lettera in Sciopero**: una mattina la E non si presenta al lavoro, e il paese deve cavarsela senza. Riscrivi insegne, menu e avvisi con altre parole, finché la E accetta di tornare e sciopera la A.
 
 ### 🕵️ Gialli e misteri
-- **L'Orologio Fermo**: nessun morto, ma un orologio da torre fermato apposta. Ricostruisci la giornata del paese spostando le persone su una piantina, minuto per minuto.
 - **La Guardarobiera**: a teatro sparisce una collana. Hai solo i cappotti: tasche, biglietti, fango e capelli raccontano dov'è stato ognuno.
 - **Il Processo al Gatto**: in un'aula di campagna difendi un gatto accusato del furto del salame. Ascolti i testimoni e mostri la prova giusta quando si contraddicono.
 - **La Ricetta Rubata**: due pasticcerie vendono lo stesso dolce. Assaggi, confronti briciole, scontrini e macchie sul quaderno, e capisci chi ha copiato chi.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Domino delle Contrade* (Giochi da tavolo e Strategia: una valle di cinque per cinque intorno al campanile, 48 tessere da dividere con due contrade rivali e due usanze diverse a ogni partita; chi prende la tessera ricca poi sceglie per ultimo)
 - *Un Mattone alla Volta* (Parole e Rompicapo: da una parola all'altra cambiando una lettera, con le parole che diventano le pietre di un acquedotto; 109 strade, e con una parola rara si batte il progetto della capomastra)
 - *Il Tandem* (Sfide a due e Corse: uno sterza, l'altro frena, e si pedala una volta per uno a tempo; dodici uova nella cassetta da consegnare in tre tappe, con buche, fieno, galline e oche. Da soli, dietro pedala Ines)
+- *L'Orologio Fermo* (Gialli e misteri: qualcuno ha fermato apposta l'orologio della torre, e si scopre chi ricostruendo la mattina del paese su una mappa, persona per persona e ora per ora; i casi nascono sul momento, con una soluzione sola che si trova ragionando, e ognuno ha un motivo gentile)

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="../../shared/preferenze.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>L’Orologio Fermo</title>
+<style>
+  :root {
+    --bg: #1c1612;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd25a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #6a4a34, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(38, 26, 20, 0.88);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #a83a20, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay ul.rules { flex: none; width: min(560px, 92vw); margin: 0; padding-left: 20px; text-align: left; font-size: 13.5px; line-height: 1.4; }
+  #overlay ul.rules li { margin-bottom: 5px; }
+  /* small phones: keep the start button in sight */
+  @media (max-width: 480px) and (max-height: 760px) { #overlay { gap: 8px; } #overlay h1 { font-size: 28px; } #overlay p { line-height: 1.35; font-size: 12.5px; } #overlay .diff button { padding: 8px 12px; font-size: 13px; } #overlay .help { display: none; } }
+  @media (max-height: 700px) and (min-width: 481px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// L'Orologio Fermo: someone stopped the tower clock on purpose, and the whole morning has to be rebuilt.
+//  - three to five people, five or six hours, six or seven places: fill in where everybody was, hour by hour;
+//  - every hour a person stays or walks one lane; the first column is known, the testimonies are all true;
+//  - every morning is made on the spot and has one answer only, reachable by reasoning without guesses (reason() in the rules proves it);
+//  - whoever was alone at the tower when the clock stopped is the one, and always for a kind reason;
+//  - records under "fermo-best-<difficulty>", feats "orologiaio", "svelto", "motivi".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFF_KEY = "fermo-difficulty", FOUND_KEY = "fermo-motivi";
+  const bestKey = (id) => `fermo-best-${id}`;
+
+  // Why: two reasons each. {h} is the hour when the clock stopped.
+  const WHY = {
+    Nino: ["Tutte le mattine correva dietro a quell’orologio. Alle {h} ha infilato una cartolina fra gli ingranaggi: voleva bere un caffè da seduto, almeno una volta.", "Aveva in borsa una lettera brutta per una persona buona. Finché l’orologio non batteva, la posta poteva ancora aspettare."],
+    Olga: ["In classe c’era un compito difficile, e un bambino a una riga dalla fine. Fermando l’orologio gli ha regalato i dieci minuti che gli mancavano.", "Ha insegnato a leggere l’ora a mezzo paese. Voleva vedere chi se ne accorgeva: solo la classe prima."],
+    Tullio: ["Il battito della torre copriva il rumore del mulino, e la macina si regola a orecchio. Alle {h} si è preso un’ora di silenzio.", "Dentro l’orologio una rondine aveva fatto il nido. L’ha fermato piano piano, con un pezzo di spago, finché i piccoli non volano."],
+    Gemma: ["Il rintocco svegliava ogni volta il bambino della vicina, che finalmente dormiva. Alle {h} ha legato il batacchio con una federa pulita.", "Sua sorella doveva partire. Ha pensato che con la torre ferma il treno avrebbe aspettato un poco, e ha funzionato."],
+    Ettore: ["Aveva promesso i capelli pronti per le {h} a due spose diverse. Con la torre ferma, le {h} sono arrivate quando voleva lui.", "Ha scommesso che nessuno avrebbe notato l’orologio fermo. Ha perso, e per un mese fa la barba gratis a tutti."],
+    Ada: ["Il pane quel giorno lievitava piano. Invece di dire che era in ritardo, ha preferito che in ritardo fosse la torre.", "Suo padre curava l’orologio, e lassù aveva inciso il suo nome. È salita a cercarlo, e la manica è rimasta fra gli ingranaggi."],
+    Bruno: ["In trent’anni nessun suo treno è mai arrivato tardi. Quella mattina uno tardava di sette minuti, e ha preferito fermare l’ora.", "Alle {h} in punto andava in pensione. Non era pronto, e si è preso ancora un po’ di mattina."],
+    Ivana: ["Un rampicante era arrivato fino alle lancette e stava per fiorire. Fermarle era l’unico modo per non spezzarlo.", "Ogni giorno alla stessa ora un signore comprava un fiore senza dire niente. Voleva che quell’ora durasse un po’ di più."],
+  };
+
+  // ---------- The town and its people ----------
+  const PLACES = [
+    { id: "torre", name: "torre", at: "alla torre", x: 176, y: 66, c: "#c8553a" }, { id: "piazza", name: "piazza", at: "in piazza", x: 200, y: 132, c: "#e0a63a" }, { id: "forno", name: "forno", at: "al forno", x: 104, y: 112, c: "#b8763a" },
+    { id: "scuola", name: "scuola", at: "a scuola", x: 290, y: 92, c: "#4a86b8" }, { id: "mulino", name: "mulino", at: "al mulino", x: 44, y: 64, c: "#8a6ab0" }, { id: "ponte", name: "ponte", at: "al ponte", x: 96, y: 166, c: "#4a9a8a" }, { id: "stazione", name: "stazione", at: "alla stazione", x: 300, y: 160, c: "#7a8a3a" },
+  ];
+  const LANES = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 5], [1, 6], [2, 4], [2, 5], [3, 6]];
+  const PEOPLE = [
+    { n: "Nino", job: "il postino", g: "m", c: "#3f74b0" }, { n: "Olga", job: "la maestra", g: "f", c: "#b0487a" }, { n: "Tullio", job: "il mugnaio", g: "m", c: "#8a7a5a" }, { n: "Gemma", job: "la lavandaia", g: "f", c: "#3f9a8a" },
+    { n: "Ettore", job: "il barbiere", g: "m", c: "#c8553a" }, { n: "Ada", job: "la fornaia", g: "f", c: "#d08a2a" }, { n: "Bruno", job: "il capostazione", g: "m", c: "#5a5a9a" }, { n: "Ivana", job: "la fioraia", g: "f", c: "#6a9a3a" },
+  ];
+  const DIFFICULTIES = {
+    facile: { label: "FACILE", color: "#8fe08f", cases: [[3, 4, 5], [3, 4, 5], [3, 5, 5]], par: [180, 180, 220], direct: 3, kinds: 0, live: 2, mul: 0.8, desc: "tre persone, poche ore, e le testimonianze si colorano" },
+    normale: { label: "NORMALE", color: "#ffd25a", cases: [[3, 5, 6], [4, 5, 6], [4, 5, 6]], par: [210, 280, 280], direct: 2, kinds: 1, live: 1, mul: 1, desc: "quattro persone, e si accende solo quello che non torna" },
+    difficile: { label: "DIFFICILE", color: "#ff9a8a", cases: [[4, 5, 7], [4, 6, 7], [5, 5, 7]], par: [300, 360, 360], direct: 1, kinds: 2, live: 0, mul: 1.25, desc: "fino a cinque persone, e nessuno dice se sbagli" },
+  };
+  const pick = (a, rnd) => a[Math.floor(rnd() * a.length)], shuffle = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const START = 8, hour = (t) => `alle ${START + t}`, Hour = (t) => `Alle ${START + t}`, and = (a, b) => `${a} ${/^E/.test(b) ? "ed" : "e"} ${b}`, NUM = ["nessuna", "una", "due", "tre", "quattro", "cinque", "sei"];
+
+  // ---------- Testimonies. Each says something about one path (one), or about places hour by hour ----------
+  const visits = (w, p) => { let n = 0; for (const x of w) if (x === p) n++; return n; };
+  const ONE = {
+    at: (c, w) => w[c.t] === c.p, notat: (c, w) => w[c.t] !== c.p, never: (c, w) => !w.includes(c.p), times: (c, w) => visits(w, c.p) === c.n, still: (c, w) => w[c.t] === w[c.t + 1],
+    restless: (c, w) => w.every((x, i) => !i || x !== w[i - 1]), before: (c, w) => { const a = w.indexOf(c.p); return a >= 0 && a < w.lastIndexOf(c.q); }, loop: (c, w) => w[0] === w[w.length - 1], distinct: (c, w) => new Set(w).size === c.n,
+  };
+  const ALL = { // all: the paths of everybody
+    together: (c, W) => W[c.a][c.t] === W[c.b][c.t], nevermet: (c, W) => W[c.a].every((x, i) => x !== W[c.b][i]), metonce: (c, W) => W[c.a].filter((x, i) => x === W[c.b][i]).length === 1, follow: (c, W) => W[c.a][c.t] === W[c.b][c.t - 1],
+    count: (c, W) => W.filter((w) => w[c.t] === c.p).length === c.n, alone: (c, W) => W.every((w, i) => i === c.a || w[c.t] !== W[c.a][c.t]),
+  };
+  const holds = (c, W) => (ONE[c.k] ? ONE[c.k](c, W[c.a]) : ALL[c.k](c, W));
+  function say(c, who) { // in Italian, with the right endings
+    const A = who[c.a], B = who[c.b], P = PLACES[c.p], o = A && A.g === "f" ? "a" : "o", pair = A && B && A.g === "f" && B.g === "f" ? "e" : "i"; switch (c.k) {
+      case "at": return `${Hour(c.t)} ${A.n} era ${P.at}.`; case "notat": return `${Hour(c.t)} ${A.n} non era ${P.at}.`; case "never": return `${A.n} non è mai stat${o} ${P.at}.`; case "times": return `${A.n} è stat${o} ${P.at} ${c.n === 1 ? "per un rintocco solo" : `per ${NUM[c.n]} rintocchi in tutto`}.`;
+      case "still": return `Dalle ${START + c.t} alle ${START + c.t + 1} ${A.n} non si è moss${o}.`; case "restless": return `${A.n} ha cambiato posto a ogni rintocco.`; case "before": return `${A.n} è stat${o} prima ${P.at} e poi, più tardi, ${PLACES[c.q].at}.`; case "loop": return `${A.n} ha finito la mattina dove l’aveva cominciata.`; case "distinct": return c.n === 1 ? `${A.n} non si è mai moss${o}.` : `${A.n} è stat${o} in ${NUM[c.n]} posti diversi.`;
+      case "together": return `${Hour(c.t)} ${and(A.n, B.n)} erano insieme.`; case "nevermet": return `${and(A.n, B.n)} non si sono mai incontrat${pair}.`; case "metonce": return `${and(A.n, B.n)} si sono incontrat${pair} una volta sola.`; case "follow": return `${Hour(c.t)} ${A.n} era dove ${hour(c.t - 1)} era stat${B.g === "f" ? "a" : "o"} ${B.n}.`;
+      case "count": return c.top ? `L’orologio si è fermato ${hour(c.t)}: alla torre c’era una persona sola.` : `${Hour(c.t)} ${P.at} ${c.n === 0 ? "non c’era nessuno" : c.n === 1 ? "c’era una persona sola" : `c’erano ${NUM[c.n]} persone`}.`; default: return `${Hour(c.t)} ${A.n} era da sol${o}.`;
+    }
+  }
+
+  // ---------- Reasoning: every person keeps the list of the mornings still possible ----------
+  function walks(near, places, H) { let a = places.map((p) => [p]); for (let t = 1; t < H; t++) { const b = []; for (const w of a) for (const q of near[w[t - 1]]) b.push([...w, q]); a = b; } return a; }
+  const domains = (L, H) => { const d = new Array(H).fill(0); for (const w of L) for (let t = 0; t < H; t++) d[t] |= 1 << w[t]; return d; }, one = (m) => m && !(m & (m - 1));
+  function reason(S, clues, H, stop) { // sound steps only, the same a person could do: no guessing
+    const L = S.map((l) => l), N = L.length; for (const c of clues) if (ONE[c.k]) L[c.a] = L[c.a].filter((w) => ONE[c.k](c, w)); const D = L.map((l) => domains(l, H)); let again = true, rounds = 0; const pairs = clues.filter((c) => !ONE[c.k]);
+    const keep = (i, f) => { const n = L[i].length, l = L[i].filter(f); if (l.length !== n) { L[i] = l; D[i] = domains(l, H); again = true; } };
+    while (again && rounds < 40) { again = false; rounds++; for (const c of pairs) { const { a, b, t, p } = c; switch (c.k) {
+      case "together": { const m = D[a][t] & D[b][t]; keep(a, (w) => m >> w[t] & 1); keep(b, (w) => m >> w[t] & 1); break; } case "follow": { const m = D[a][t] & D[b][t - 1]; keep(a, (w) => m >> w[t] & 1); keep(b, (w) => m >> w[t - 1] & 1); break; }
+      case "nevermet": for (const [x, y] of [[a, b], [b, a]]) keep(x, (w) => w.every((q, i) => D[y][i] !== 1 << q)); break;
+      case "metonce": for (const [x, y] of [[a, b], [b, a]]) keep(x, (w) => { let sure = 0, may = 0; for (let i = 0; i < H; i++) { if (D[y][i] >> w[i] & 1) { may++; if (one(D[y][i])) sure++; } } return may > 0 && sure < 2; }); break;
+      case "count": { let sure = 0, may = 0; for (let i = 0; i < N; i++) { if (D[i][t] >> p & 1) { may++; if (one(D[i][t])) sure++; } } if (sure === c.n && may > sure) { for (let i = 0; i < N; i++) if (!one(D[i][t])) keep(i, (w) => w[t] !== p); } else if (may === c.n && may > sure) for (let i = 0; i < N; i++) if (D[i][t] >> p & 1) keep(i, (w) => w[t] === p); break; }
+      case "alone": for (let i = 0; i < N; i++) if (i !== a) { if (one(D[i][t])) keep(a, (w) => D[i][t] !== 1 << w[t]); if (one(D[a][t])) keep(i, (w) => D[a][t] !== 1 << w[t]); } break;
+    } if (stop && stop(D)) return { L, D, rounds }; } }
+    return { L, D, rounds };
+  }
+  const left = (L) => L.reduce((s, l) => s + Math.log2(l.length), 0);
+
+  // ---------- A new morning ----------
+  function makeCase(D, k, rnd, avoid = [], limit = 400) {
+    const [N, H, M] = D.cases[k]; for (let tries = 0; tries < limit; tries++) {
+      const places = [0, 1, ...shuffle([2, 3, 4, 5, 6], rnd).slice(0, M - 2)].sort((a, b) => a - b); let lanes = LANES.filter(([a, b]) => places.includes(a) && places.includes(b)); if (lanes.length > M) lanes = shuffle([...lanes], rnd).slice(0, lanes.length - (M > 5 ? 2 : 1)); // a lane or two is shut today
+      const seen = new Set([0]); for (let i = 0; i < M; i++) for (const [a, b] of lanes) { if (seen.has(a)) seen.add(b); if (seen.has(b)) seen.add(a); } if (seen.size < M) continue; const near = PLACES.map((_, i) => [i, ...lanes.filter((l) => l.includes(i)).map(([a, b]) => (a === i ? b : a))]);
+      const who = shuffle(PEOPLE.map((_, i) => i), rnd).slice(0, N), paths = who.map(() => { const w = [pick(places, rnd)]; for (let t = 1; t < H; t++) { const o = near[w[t - 1]]; w.push(rnd() < 0.24 ? w[t - 1] : pick(o.slice(1), rnd)); } return w; });
+      const T = []; for (let t = 1; t < H; t++) if (paths.filter((w) => w[t] === 0).length === 1) T.push(t); if (!T.length) continue; const stop = pick(T, rnd), guilty = paths.findIndex((w) => w[stop] === 0); if (avoid.includes(who[guilty])) continue; if (!paths.some((w, i) => i !== guilty && w.includes(0))) continue;
+      const pool = [], add = (c, w) => pool.push([c, w * (0.5 + rnd())]), K = D.kinds; for (let a = 0; a < N; a++) { const w = paths[a], full = w.every((x, i) => !i || x !== w[i - 1]);
+        for (let t = 0; t < H; t++) { if (t && !(w[t] === 0 && t === stop)) add({ k: "at", a, t, p: w[t] }, K ? 0.5 : 1); if (t < H - 1 && w[t] === w[t + 1]) add({ k: "still", a, t }, 1.1); const no = pick(places.filter((p) => p !== w[t]), rnd); if (t) add({ k: "notat", a, t, p: no }, 0.35); }
+        for (const p of places) { const n = visits(w, p); if (!n) add({ k: "never", a, p }, 0.7); else if (K || n > 1) add({ k: "times", a, p, n }, n > 1 ? 1.2 : 0.7); for (const q of places) if (q !== p && w.includes(p) && w.includes(q) && w.lastIndexOf(p) < w.indexOf(q)) add({ k: "before", a, p, q }, 0.7); } if (full) add({ k: "restless", a }, 0.9); if (w[0] === w[H - 1]) add({ k: "loop", a }, 1.1); const d = new Set(w).size; if (d < 4) add({ k: "distinct", a, n: d }, 1);
+        for (let b = 0; b < N; b++) if (b !== a) { const u = paths[b]; for (let t = 1; t < H; t++) if (w[t] === u[t - 1]) add({ k: "follow", a, b, t }, K ? 0.8 : 0.25); if (b > a) { let m = 0; for (let t = 0; t < H; t++) if (w[t] === u[t]) { m++; if (t) add({ k: "together", a, b, t }, 1.4); } if (!m) add({ k: "nevermet", a, b }, K ? 0.9 : 0.4); if (m === 1 && K) add({ k: "metonce", a, b }, 0.8); } } for (let t = 1; t < H; t++) if (!(t === stop && a === guilty) && paths.every((u, i) => i === a || u[t] !== w[t])) add({ k: "alone", a, t }, K ? 0.5 : 0.3); }
+      for (let t = 1; t < H; t++) for (const p of places) { const n = paths.filter((w) => w[t] === p).length; if (t === stop && !p) continue; add({ k: "count", t, p, n }, n > 1 ? 1.3 : n ? 0.35 : 0.25); }
+      pool.sort((a, b) => b[1] - a[1]); const all = walks(near, places, H), S = who.map((_, i) => all.filter((w) => w[0] === paths[i][0])); let clues = [{ k: "count", t: stop, p: 0, n: 1, top: true }], direct = 0, r = reason(S, clues, H), bits = left(r.L); const used = {}, cap = (c) => (c.k === "at" ? D.direct : c.k === "notat" ? 1 : 3);
+      for (const [c] of pool) { if ((used[c.k] || 0) >= cap(c)) continue; const q = reason(r.L, [...clues, c], H), b = left(q.L); if (bits - b < (bits > 12 ? 1.6 : 0.4)) continue; clues.push(c); used[c.k] = (used[c.k] || 0) + 1; r = q; bits = b; if (b === 0) break; if (clues.length > 14) break; } void direct;
+      if (bits > 0) continue; for (const c of shuffle(clues.slice(1), rnd)) { const less = clues.filter((x) => x !== c); if (left(reason(S, less, H).L) === 0) clues = less; } const n = clues.length, lo = [4, 6, 7][K] + (k > 1 ? 0 : -1), hi = [7, 9, 11][K]; if (n < lo || n > hi) continue; if (who.some((_, a) => !clues.some((c) => c.a === a || c.b === a))) continue;
+      const [top, ...rest] = clues; shuffle(rest, rnd); return { N, H, M, places, lanes, near, who, paths, stop, guilty, clues: [top, ...rest], S, shut: LANES.filter((l) => places.includes(l[0]) && places.includes(l[1]) && !lanes.includes(l)), rounds: reason(S, clues, H).rounds, tries };
+    } return null;
+  }
+
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, up = false, sprites = {}, K = [];
+  const calm = () => !!window.SalaCalma;
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function resize() {
+    up = window.innerHeight > window.innerWidth * 1.05; const oldW = W, oldR = pxRatio;
+    W = up ? 360 : 640; H = up ? 640 : 360;
+    const k = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, k * (window.devicePixelRatio || 1));
+    canvas.style.width = W * k + "px"; canvas.style.height = H * k + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    if (oldW !== W || oldR !== pxRatio) sprites = {};
+    layout();
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound (starts on the first click, as browsers require) ----------
+  let audioCtx = null, noiseBuf = null;
+  function wake() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, to = 0, rise = 0.005) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, freq, q = 0.8, delay = 0, rise = 0.01) {
+    if (!audioCtx) return;
+    if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = audioCtx.currentTime + delay, b = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    b.buffer = noiseBuf; b.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    b.connect(f).connect(g).connect(audioCtx.destination); b.start(t, Math.random()); b.stop(t + dur + 0.02);
+  }
+
+  // ---------- Drawing: small helpers ----------
+  const INK = "#2a1a14";
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+  const ell = (q, x, y, rx, ry, fill, a = 0) => { q.fillStyle = fill; q.beginPath(); q.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a, 0, TAU); q.fill(); };
+  const poly = (q, pts, fill) => { q.fillStyle = fill; q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.fill(); };
+  const box = (q, x, y, w, h, fill, r = 0) => { q.fillStyle = fill; q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+  const line = (q, x0, y0, x1, y1, c, w = 1) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); };
+  const mix = (a, b, k) => { const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join(""); };
+  function wrapText(q, text, width) { const rows = [""]; for (const w of text.split(" ")) { const t = rows[rows.length - 1]; if (t && q.measureText(`${t} ${w}`).width > width) rows.push(w); else rows[rows.length - 1] = t ? `${t} ${w}` : w; } return rows; }
+  // ready-made pictures, painted once
+  function layer(key, w, h, k, paint) { let c = sprites[key]; if (!c) { c = sprites[key] = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k)); const z = c.getContext("2d"); z.scale(c.width / w, c.height / h); paint(z); } return c; }
+
+  const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif', SERIF = 'Georgia, "Times New Roman", serif', PAPER = "#fbf1da";
+  function text(s, x, y, size, color, align = "left", weight = "700", family = FONT, edge, q = ctx) { q.font = `${weight} ${size}px ${family}`; q.textAlign = align; q.textBaseline = "middle"; if (edge) { q.strokeStyle = edge; q.lineWidth = Math.max(3, size * 0.24); q.lineJoin = "round"; q.strokeText(s, x, y); } q.fillStyle = color; q.fillText(s, x, y); }
+
+  // the sign of each place: white on its colour, readable at 14 px
+  function sign(q, p, x, y, s, a = 1) {
+    const k = s / 16; q.save(); q.globalAlpha *= a; q.translate(x, y); q.scale(k, k); box(q, -8, -8, 16, 16, PLACES[p].c, 4); q.fillStyle = q.strokeStyle = "#fff"; q.lineWidth = 1.6; q.lineCap = "round"; q.lineJoin = "round"; q.beginPath(); switch (p) {
+      case 0: q.rect(-3, -3.5, 6, 9); q.fill(); poly(q, [[-4, -3.5], [0, -7], [4, -3.5]], "#fff"); ell(q, 0, -0.6, 1.9, 1.9, PLACES[0].c); break;
+      case 1: q.rect(-5.5, 3.4, 11, 2); q.rect(-0.9, -1, 1.8, 5); q.fill(); q.beginPath(); q.arc(-2.5, -1, 2.5, Math.PI, 0); q.stroke(); q.beginPath(); q.arc(2.5, -1, 2.5, Math.PI, 0); q.stroke(); break;
+      case 2: q.ellipse(0, 0.6, 6, 3.9, 0, 0, TAU); q.fill(); for (const d of [-2.6, 0, 2.6]) line(q, d - 0.8, 2, d + 0.8, -1.2, PLACES[2].c, 1.2); break;
+      case 3: q.moveTo(0, -3); q.quadraticCurveTo(-3, -5, -6, -4); q.lineTo(-6, 4); q.quadraticCurveTo(-3, 3, 0, 5); q.quadraticCurveTo(3, 3, 6, 4); q.lineTo(6, -4); q.quadraticCurveTo(3, -5, 0, -3); q.fill(); line(q, 0, -2.4, 0, 4, PLACES[3].c, 1.1); break;
+      case 4: for (let i = 0; i < 4; i++) { q.save(); q.rotate(0.45 + (i * Math.PI) / 2); q.fillStyle = "#fff"; q.fillRect(-0.7, 0, 1.4, 6.4); q.fillRect(0.4, 1.8, 2.6, 4.4); q.restore(); } break;
+      case 5: q.moveTo(-6.5, 4); q.quadraticCurveTo(0, -7, 6.5, 4); q.lineTo(3.4, 4); q.quadraticCurveTo(0, -1.6, -3.4, 4); q.fill(); break;
+      default: box(q, -4.6, -5.6, 9.2, 8.6, "#fff", 2); box(q, -3.2, -4, 6.4, 3.2, PLACES[6].c, 0.8); ell(q, -2.4, 1.2, 0.9, 0.9, PLACES[6].c); ell(q, 2.4, 1.2, 0.9, 0.9, PLACES[6].c); line(q, -3.4, 4, -5, 6.2, "#fff", 1.4); line(q, 3.4, 4, 5, 6.2, "#fff", 1.4);
+    } q.restore();
+  }
+
+  // eight faces that can be told apart by the hat, not only by the colour
+  function face(q, i, x, y, r, mood = 0) {
+    const P = PEOPLE[i], k = r / 20, skin = ["#f0c49a", "#f4cfae", "#e6b288", "#edc09a", "#e8b890", "#f2c8a4", "#dca880", "#d8a078"][i], hair = ["#5a3a22", "#3a2a24", "#e8e0d4", "#8a4a24", "#2a2220", "#c8742a", "#8a8680", "#4a2a1a"][i], dark = mix(P.c, "#201810", 0.3); q.save(); q.translate(x, y); q.scale(k, k); ell(q, 0, 0, 20, 20, "#fff8e8"); ell(q, 0, 0, 18, 18, mix(P.c, "#ffffff", 0.55)); q.save(); q.beginPath(); q.arc(0, 0, 18, 0, TAU); q.clip();
+    ell(q, 0, 20, 15, 9, P.c); box(q, -3.5, 7, 7, 7, mix(skin, "#a06040", 0.15)); if (P.g === "f") { ell(q, 0, 0, i === 7 ? 14 : 11.6, i === 1 ? 11 : 13, hair); if (i === 3) ell(q, 9, 8, 5, 8, hair); } else ell(q, 0, -2, 10.8, 10.8, hair); ell(q, -9.6, 1.6, 2, 2.8, skin); ell(q, 9.6, 1.6, 2, 2.8, skin); ell(q, 0, 1.6, 9.4, 10.2, skin);
+    switch (i) {
+      case 0: box(q, -10.5, -11, 21, 6, P.c, 3); ell(q, 0, -9, 9.5, 5, P.c); box(q, -11, -6.4, 22, 3, dark, 1.5); box(q, -2.5, -11, 5, 3.6, "#ffd25a", 1); break;
+      case 1: q.fillStyle = hair; q.beginPath(); q.ellipse(0, -4.5, 10, 5.6, 0, Math.PI, 0); q.fill(); ell(q, 0, -13.4, 5, 4.4, hair); q.strokeStyle = "#4a3424"; q.lineWidth = 1.2; for (const d of [-4, 4]) { q.beginPath(); q.arc(d, 1, 3, 0, TAU); q.stroke(); } line(q, -1, 1, 1, 1, "#4a3424", 1.2); break;
+      case 2: ell(q, 0, -8.4, 11, 4.2, "#fbf8f0"); ell(q, 0, -11.5, 8.4, 4.6, "#f0eadc"); ell(q, 0, 7.4, 7.6, 5, hair); ell(q, 0, 5.4, 2.8, 1.2, "#a8584a"); break;
+      case 3: q.fillStyle = "#fff"; q.beginPath(); q.ellipse(0, -5, 11, 8.4, 0, Math.PI, 0); q.fill(); box(q, -11, -6, 22, 2.8, P.c, 1); break;
+      case 4: q.fillStyle = hair; q.beginPath(); q.moveTo(-10, -2); q.quadraticCurveTo(-8, -15, 4, -12); q.quadraticCurveTo(11, -11, 10, -2); q.quadraticCurveTo(4, -8, -10, -2); q.fill(); q.strokeStyle = hair; q.lineWidth = 2; q.beginPath(); q.moveTo(-6, 5); q.quadraticCurveTo(-3, 3.6, 0, 5); q.quadraticCurveTo(3, 3.6, 6, 5); q.stroke(); break;
+      case 5: box(q, -7.5, -15, 15, 9, "#fff", 4); ell(q, -5, -13.5, 5, 4.4, "#fff"); ell(q, 5, -13.5, 5, 4.4, "#fff"); ell(q, 0, -15, 5, 4.4, "#fff"); box(q, -9.4, -8, 18.8, 3.4, "#f0e6d8", 1); break;
+      case 6: box(q, -10, -13, 20, 7.4, "#c83a2a", 2.5); box(q, -10, -8, 20, 2.2, "#ffd25a"); box(q, -11.5, -6, 23, 2.8, "#2a2230", 1.4); ell(q, 0, 6, 5.6, 2, hair); break;
+      default: q.fillStyle = hair; q.beginPath(); q.ellipse(0, -4, 10, 6.4, 0, Math.PI, 0); q.fill(); for (const [a, b, c] of [[-8, -8, "#e84a6a"], [0, -11, "#ffd23a"], [8, -8, "#f4f0e6"]]) { for (let j = 0; j < 5; j++) ell(q, a + Math.cos(j * 1.257) * 2.6, b + Math.sin(j * 1.257) * 2.6, 2.1, 2.1, c); ell(q, a, b, 1.5, 1.5, "#8a5a1a"); }
+    }
+    if (mood >= 0) for (const d of [-4, 4]) ell(q, d, 1.2, 1.35, mood ? 0.7 : 1.7, "#2a1c14"); for (const d of [-6, 6]) ell(q, d, 5, 1.9, 1.2, "rgba(230,110,90,.4)"); if (i !== 2) { q.strokeStyle = "#a8483a"; q.lineWidth = 1.3; q.beginPath(); q.arc(0, i === 4 || i === 6 ? 6 : 4.6, 3, 0.35, Math.PI - 0.35); q.stroke(); } q.restore(); q.strokeStyle = P.c; q.lineWidth = 3; q.beginPath(); q.arc(0, 0, 18.5, 0, TAU); q.stroke(); q.restore();
+  }
+
+  // ---------- The town, seen from the hill ----------
+  const MW = 350, MH = 200;
+  function roof(q, x, y, w, h, d, wall, tile, sun) { // a small house: front, side in shade, roof
+    q.fillStyle = `rgba(50,50,30,${0.18 + Math.abs(sun) * 0.06})`; q.beginPath(); q.moveTo(x - w / 2, y); q.lineTo(x + w / 2 + d, y); q.lineTo(x + w / 2 + d + sun * 16, y + 5); q.lineTo(x - w / 2 + sun * 16, y + 5); q.fill(); box(q, x - w / 2, y - h, w, h, wall); poly(q, [[x + w / 2, y], [x + w / 2 + d, y - d * 0.4], [x + w / 2 + d, y - h - d * 0.4], [x + w / 2, y - h]], mix(wall, "#4a3a50", sun > 0 ? 0.32 : 0.16)); poly(q, [[x - w / 2 - 2, y - h + 1], [x + w / 2 + 1, y - h + 1], [x + w / 2 + d + 1, y - h - d * 0.4], [x + d * 0.5 + w * 0.2, y - h - d * 0.9 - 4], [x - w * 0.3, y - h - d * 0.5 - 5]], tile); line(q, x - w / 2 - 2, y - h + 1, x + w / 2 + 1, y - h + 1, mix(tile, "#3a1a10", 0.4), 1.2);
+  }
+  const win = (q, x, y, w = 4, h = 5) => { box(q, x, y, w, h, "#4a5a6a", 0.6); box(q, x - 1.6, y, 1.4, h, "#5a8a6a"); box(q, x + w + 0.2, y, 1.4, h, "#5a8a6a"); };
+  function tree(q, x, y, s, i, sun) { ell(q, x + sun * s * 0.7, y, s * 0.9, s * 0.28, "rgba(50,60,30,.22)"); if (i % 3 === 0) { q.fillStyle = "#3f6f42"; q.beginPath(); q.ellipse(x, y - s * 1.1, s * 0.38, s * 1.25, 0, 0, TAU); q.fill(); ell(q, x - s * 0.1, y - s * 1.3, s * 0.16, s * 0.8, "#5a8a50"); return; } box(q, x - s * 0.1, y - s * 0.6, s * 0.2, s * 0.6, "#7a5a3a"); for (const [a, b, c, d] of [[0, -1.1, 0.72, "#5a8f42"], [-0.35, -0.85, 0.5, "#4c8038"], [0.35, -0.9, 0.5, "#6aa04c"], [-0.1, -1.35, 0.42, "#86b85c"]]) ell(q, x + a * s, y + b * s, c * s, c * s * 0.86, d); }
+  function town(q, C, t) { // the light moves with the hour
+    const u = t / 5, sun = 0.9 - u * 1.7, g = q.createLinearGradient(0, 0, 0, MH); g.addColorStop(0, "#b4cf7c"); g.addColorStop(1, "#98bd60"); q.fillStyle = g; q.fillRect(0, 0, MW, MH); for (let i = 0; i < 16; i++) ell(q, hash(i * 3 + 1) * MW, hash(i * 5 + 2) * MH, 30 + hash(i) * 34, 9 + hash(i * 7) * 9, i % 2 ? "rgba(214,222,140,.35)" : "rgba(110,160,80,.28)");
+    for (const [x, y, w, h, c] of [[226, 24, 50, 22, "#d8c468"], [128, 176, 46, 15, "#c8b85a"], [326, 52, 40, 20, "#a8c060"]]) { q.save(); q.beginPath(); q.ellipse(x, y, w / 2, h / 2, 0.1, 0, TAU); q.clip(); q.fillStyle = c; q.fillRect(x - w, y - h, w * 2, h * 2); for (let i = -6; i < 7; i++) line(q, x + i * 6 - 8, y - h, x + i * 6 + 8, y + h, "rgba(110,90,30,.3)", 1.4); q.restore(); }
+    const river = (w, c) => { q.strokeStyle = c; q.lineWidth = w; q.lineCap = "round"; q.beginPath(); q.moveTo(-14, 20); q.bezierCurveTo(6, 60, 2, 110, 36, 136); q.bezierCurveTo(66, 160, 90, 158, 96, 168); q.bezierCurveTo(104, 184, 140, 186, 150, 214); q.stroke(); }; river(27, "#c8b88a"); river(21, "#5aa8c0"); river(13, "#74c0d2"); for (let i = 0; i < 12; i++) { const k = i / 11, x = 2 + k * 92 + (k > 0.8 ? 6 : 0), y = 46 + k * 120; line(q, x - 3 + hash(i) * 5, y, x + 3 + hash(i) * 5, y + 1, "rgba(255,255,255,.55)", 1.2); }
+    if (C.places.includes(6)) { line(q, 214, MH + 4, MW + 6, 148, "#9a8a70", 9); for (let i = 0; i < 17; i++) { const k = i / 16, x = 214 + k * 142, y = MH + 4 - k * 56; line(q, x - 1, y - 5, x + 3, y + 5, "#6a4a30", 2); } line(q, 212, MH + 1, MW + 4, 145, "#c8c8c0", 1.3); line(q, 216, MH + 6, MW + 8, 150, "#c8c8c0", 1.3); }
+    const way = ([a, b], w, c) => { const A = PLACES[a], B = PLACES[b], mx = (A.x + B.x) / 2 + (B.y - A.y) * 0.1, my = (A.y + B.y) / 2 - (B.x - A.x) * 0.06; q.strokeStyle = c; q.lineWidth = w; q.lineCap = "round"; q.beginPath(); q.moveTo(A.x, A.y); q.quadraticCurveTo(mx, my, B.x, B.y); q.stroke(); }; for (const l of C.lanes) way(l, 11, "#b89a64"); for (const l of C.lanes) way(l, 8, "#f2e0b4"); q.setLineDash([3, 5]); for (const l of C.lanes) way(l, 1.1, "rgba(170,130,80,.7)"); q.setLineDash([]);
+    for (const [a, b] of C.shut) { const x = (PLACES[a].x + PLACES[b].x) / 2, y = (PLACES[a].y + PLACES[b].y) / 2; q.globalAlpha = 0.5; way([a, b], 5, "#c8c08a"); q.globalAlpha = 1; line(q, x - 9, y - 1, x - 9, y + 6, "#7a5a3a", 2); line(q, x + 9, y - 1, x + 9, y + 6, "#7a5a3a", 2); box(q, x - 12, y - 5, 24, 6, "#fff", 1); for (let i = 0; i < 3; i++) poly(q, [[x - 11 + i * 8, y - 5], [x - 7 + i * 8, y - 5], [x - 10 + i * 8, y + 1], [x - 12 + i * 8 + (i ? -2 : 0), y + 1]], "#d8402c"); }
+    if (C.places.includes(1)) { const P = PLACES[1]; ell(q, P.x, P.y, 31, 15, "#c8ac78"); ell(q, P.x, P.y - 1, 29, 13.4, "#f4e6c4"); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; line(q, P.x + Math.cos(a) * 12, P.y - 1 + Math.sin(a) * 5.5, P.x + Math.cos(a) * 28, P.y - 1 + Math.sin(a) * 12.6, "#e0cc9c", 1); } }
+    const spots = []; for (let i = 0; i < 90 && spots.length < 22; i++) { const x = 8 + hash(i * 11 + 3) * (MW - 16), y = 16 + hash(i * 17 + 5) * (MH - 20); if (PLACES.some((p, j) => C.places.includes(j) && Math.abs(p.x - x) < 40 && y > p.y - 52 && y < p.y + 36)) continue; if (y > 20 && x < 30 + y * 0.5 && x > y * 0.5 - 40 && y < 196) continue; if (x > 205 && y > 145) continue; let ok = true; for (const [a, b] of C.lanes) for (let k = 0; k <= 8; k++) if (Math.hypot(PLACES[a].x + ((PLACES[b].x - PLACES[a].x) * k) / 8 - x, PLACES[a].y + ((PLACES[b].y - PLACES[a].y) * k) / 8 - y) < 15) ok = false; if (ok && spots.every(([a, b]) => Math.hypot(a - x, b - y) > 13)) spots.push([x, y, 7 + hash(i) * 4, i]); }
+    const things = spots.map(([x, y, s, i]) => [y, () => tree(q, x, y, s, i, sun)]); for (const p of C.places) things.push([PLACES[p].y, () => building(q, p, sun)]); things.sort((a, b) => a[0] - b[0]).forEach((z) => z[1]());
+    q.fillStyle = `rgba(255,${t < 2 ? 190 : 236},${t < 2 ? 120 : 190},${Math.max(0, 0.2 - u * 0.24)})`; q.fillRect(0, 0, MW, MH);
+  }
+  function building(q, p, sun) {
+    const { x, y } = PLACES[p]; switch (p) {
+      case 0: q.fillStyle = "rgba(50,50,30,.24)"; q.beginPath(); q.moveTo(x - 9, y); q.lineTo(x + 13, y); q.lineTo(x + 13 + sun * 30, y + 9); q.lineTo(x - 9 + sun * 30, y + 9); q.fill(); box(q, x - 9, y - 44, 18, 44, "#f0dcb4"); poly(q, [[x + 9, y], [x + 15, y - 3], [x + 15, y - 46], [x + 9, y - 44]], sun > 0 ? "#c0a07c" : "#dcc49a"); box(q, x - 11, y - 46, 21, 3, "#c8a878"); poly(q, [[x - 11, y - 46], [x + 1, y - 62], [x + 16, y - 48], [x + 10, y - 46]], "#b9503a"); poly(q, [[x + 1, y - 62], [x + 16, y - 48], [x + 10, y - 46]], "#983c2c"); box(q, x - 3, y - 11, 7, 11, "#7a4a2a", 3); win(q, x - 2, y - 22); break;
+      case 1: ell(q, x, y - 1, 11, 5, "#a89878"); ell(q, x, y - 2.4, 10, 4.2, "#7ac4d8"); box(q, x - 1.5, y - 15, 3, 13, "#c8b898"); ell(q, x, y - 15, 5, 2, "#a89878"); q.strokeStyle = "#d8f4fa"; q.lineWidth = 1.4; for (const d of [-1, 1]) { q.beginPath(); q.moveTo(x, y - 17); q.quadraticCurveTo(x + d * 6, y - 20, x + d * 7, y - 4); q.stroke(); } for (const [a, b, w, h, c, r] of [[-26, -9, 16, 17, "#f2d0a0", "#c05a40"], [24, -10, 17, 19, "#f0b898", "#b04a38"]]) { roof(q, x + a, y + b, w, h, 6, c, r, sun); win(q, x + a - 5, y + b - 13); win(q, x + a + 2, y + b - 13); } break;
+      case 2: roof(q, x - 2, y, 28, 18, 9, "#f6d8a0", "#c0603c", sun); box(q, x + 8, y - 36, 6, 14, "#c8785a"); for (const [a, b, r] of [[12, -41, 4], [16, -47, 5], [12, -54, 4]]) ell(q, x + a, y + b, r, r * 0.8, "rgba(255,255,255,.75)"); box(q, x - 13, y - 11, 13, 7, "#6a4428", 1); for (const d of [-10, -6.5, -3]) ell(q, x + d, y - 7, 1.7, 2.2, "#e0a050"); box(q, x + 3, y - 12, 7, 12, "#7a4a2a", 1); poly(q, [[x - 15, y - 12], [x + 1, y - 12], [x + 3, y - 8], [x - 17, y - 8]], "#d8402c"); break;
+      case 3: roof(q, x - 3, y, 38, 19, 9, "#f4e4bc", "#a8503a", sun); for (const d of [-18, -9, 9]) win(q, x + d, y - 15, 5, 7); box(q, x - 1, y - 12, 7, 12, "#4a6a8a", 1); box(q, x - 4, y - 35, 9, 10, "#f4e4bc"); poly(q, [[x - 6, y - 34], [x + 0.5, y - 41], [x + 7, y - 34]], "#a8503a"); ell(q, x + 0.5, y - 29, 2.2, 2.6, "#e0b040"); line(q, x + 20, y - 8, x + 20, y - 36, "#8a8a80", 1.3); box(q, x + 20, y - 36, 4, 7, "#3f9a5a"); box(q, x + 24, y - 36, 4, 7, "#fff"); box(q, x + 28, y - 36, 4, 7, "#d8402c"); break;
+      case 4: q.fillStyle = "rgba(50,50,30,.22)"; q.beginPath(); q.ellipse(x + sun * 14, y, 17, 5, 0, 0, TAU); q.fill(); poly(q, [[x - 12, y], [x - 8, y - 31], [x + 8, y - 31], [x + 12, y]], "#f4e6c8"); poly(q, sun > 0 ? [[x + 3, y - 31], [x + 8, y - 31], [x + 12, y], [x + 4, y]] : [[x - 12, y], [x - 8, y - 31], [x - 3, y - 31], [x - 4, y]], "#d8c49c"); poly(q, [[x - 10, y - 30], [x, y - 42], [x + 10, y - 30]], "#8a4a34"); box(q, x - 3, y - 11, 7, 11, "#7a4a2a", 3); break;
+      case 5: q.fillStyle = "#b8a488"; q.beginPath(); q.moveTo(x - 31, y + 5); q.quadraticCurveTo(x, y - 20, x + 31, y + 5); q.lineTo(x + 24, y + 8); q.quadraticCurveTo(x, y - 7, x - 24, y + 8); q.fill(); q.strokeStyle = "#8a765c"; q.lineWidth = 1; for (let i = -4; i < 5; i++) line(q, x + i * 6.4, y - 7.4 + i * i * 0.66, x + i * 5.6, y - 0.6 + i * i * 0.5, "#9a866c", 1); q.strokeStyle = "#e0d0b0"; q.lineWidth = 3; q.beginPath(); q.moveTo(x - 31, y + 3); q.quadraticCurveTo(x, y - 22, x + 31, y + 3); q.stroke(); break;
+      default: roof(q, x - 4, y, 40, 17, 9, "#f0c890", "#8a5a48", sun); box(q, x - 24, y - 9, 40, 2.4, "#6a4a38"); for (const d of [-20, -6, 8]) { box(q, x + d, y - 7, 6, 7, "#5a3a28", 2); } ell(q, x - 4, y - 23, 4.6, 4.6, "#6a4a38"); ell(q, x - 4, y - 23, 3.5, 3.5, "#fff"); line(q, x - 4, y - 23, x - 4, y - 25.6, INK, 1); line(q, x - 4, y - 23, x - 2, y - 22.4, INK, 1);
+    }
+  }
+  function sails(q, a) { const { x, y } = PLACES[4]; for (let i = 0; i < 4; i++) { q.save(); q.translate(x, y - 32); q.rotate(a + (i * Math.PI) / 2); box(q, -0.9, 0, 1.8, 21, "#7a5632"); box(q, 0.8, 5, 6, 15, "#fffaf0"); for (let k = 0; k < 3; k++) line(q, 0.8, 9 + k * 4, 6.8, 9 + k * 4, "#c8a878", 0.8); q.restore(); } }
+  function dial(q, x, y, r, t, tilt = 0) { q.save(); q.translate(x, y); q.rotate(tilt); ell(q, 0, 0, r, r, "#5a3a24"); ell(q, 0, 0, r * 0.88, r * 0.88, "#fffaf0"); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; line(q, Math.cos(a) * r * 0.7, Math.sin(a) * r * 0.7, Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.82, INK, r * (i % 3 ? 0.04 : 0.09)); } const H = (START + t) / 12 * TAU - Math.PI / 2, M = (t % 1) * TAU - Math.PI / 2; q.lineCap = "round"; line(q, 0, 0, Math.cos(H) * r * 0.45, Math.sin(H) * r * 0.45, INK, r * 0.12); line(q, 0, 0, Math.cos(M) * r * 0.68, Math.sin(M) * r * 0.68, INK, r * 0.08); ell(q, 0, 0, r * 0.1, r * 0.1, "#c8382a"); q.restore(); }
+
+  // ---------- Where things are ----------
+  let MAP = {}, TAB = {}, SAY = {}, BTN = {}, CARD = {}, NEXT = {};
+  function layout() {
+    if (up) { MAP = { x: 5, y: 32 }; TAB = { x: 5, y: 236, w: 350, h: 148 }; SAY = { x: 5, y: 389, w: 350, h: 202 }; const y = 596, h = 40; BTN = { forse: { x: 5, y, w: 84, h }, aiuto: { x: 94, y, w: 92, h }, chi: { x: 191, y, w: 164, h } }; CARD = { x: 16, y: 86, w: 328, h: 430 }; }
+    else { MAP = { x: 5, y: 29 }; TAB = { x: 5, y: 232, w: 350, h: 125 }; SAY = { x: 360, y: 29, w: 275, h: 286 }; const y = 320, h = 37; BTN = { forse: { x: 360, y, w: 58, h }, aiuto: { x: 422, y, w: 84, h }, chi: { x: 510, y, w: 125, h } }; CARD = { x: 70, y: 38, w: 500, h: 290 }; }
+    NEXT = { x: CARD.x + CARD.w / 2 - 96, y: CARD.y + CARD.h - 50, w: 192, h: 38 }; lines = null;
+  }
+  const NAMEW = 84, HEAD = 20, rowH = () => (TAB.h - HEAD) / C.N, colW = () => (TAB.w - NAMEW) / C.H, cellAt = (a, t) => ({ x: TAB.x + NAMEW + t * colW(), y: TAB.y + HEAD + a * rowH(), w: colW(), h: rowH() });
+
+  // ---------- Sounds ----------
+  const sfx = {
+    put: (t) => { hiss(0.03, 0.07, 1900, 2); tone(523 * Math.pow(2, [0, 2, 4, 7, 9, 12][t] / 12), 0.16, "triangle", 0.04); }, off: () => hiss(0.05, 0.05, 900, 1), pen: () => hiss(0.06, 0.05, 4200, 3), sel: () => tone(880, 0.03, "sine", 0.018), no: () => tone(190, 0.14, "triangle", 0.05, 0, 150), bad: () => [330, 277].forEach((f, i) => tone(f, 0.24, "triangle", 0.045, i * 0.16)), help: () => [784, 988].forEach((f, i) => tone(f, 0.18, "sine", 0.035, i * 0.1)),
+    tick: (k) => { hiss(0.02, 0.1, k ? 2400 : 1700, 6); tone(k ? 300 : 240, 0.03, "square", 0.01); }, stop: () => { hiss(0.1, 0.22, 500, 1); tone(110, 0.6, "triangle", 0.09, 0, 70); tone(1400, 0.1, "sine", 0.02, 0.05, 700); }, bell: (n = 1) => { for (let i = 0; i < n; i++) { tone(392, 1.3, "sine", 0.05, i * 0.45); tone(941, 0.8, "sine", 0.02, i * 0.45); tone(1176, 0.5, "sine", 0.014, i * 0.45); } }, step: () => hiss(0.03, 0.03, 700, 1),
+    found: () => [[523, 0], [659, 1], [784, 2], [1047, 4]].forEach(([f, n]) => { tone(f, 0.34, "triangle", 0.04, n * 0.14); tone(f / 2, 0.3, "sine", 0.03, n * 0.14); }), end: () => [[392, 0], [523, 1], [659, 2], [784, 3], [659, 4], [1047, 6]].forEach(([f, n]) => { tone(f, 0.32, "triangle", 0.036, n * 0.14); tone(f / 2, 0.3, "sine", 0.025, n * 0.14); }),
+  };
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0, g = null, C = null, next = null, phase = "alba", pt = 0, sel = { a: 0, t: 1 }, cell = [], may = [], struck = new Set(), flag = new Set(), glow = null, forse = false, grab = null, talk = null, secs = 0, errs = 0, tips = 0, verdict = [], jumps = [], lines = null, pay = null, rep = 0, beat = 0, hover = null;
+  const go = (p) => { phase = p; pt = 0; }, who = (a) => PEOPLE[C.who[a]], tell = (s, c = "#fff2c8", d = 3.4) => { talk = { s, c, t: 0, d }; }, full = () => cell.every((r) => r.every((p) => p !== null));
+  function begin() { wake(); menu = null; state = "play"; g = { i: 0, score: 0, rows: [], used: [], clean: true }; next = null; overlay.classList.add("hidden"); openCase(); syncControls(); }
+  const cook = (k, n) => { if (!next) next = makeCase(diff, k, Math.random, g.used, n); }; // a few tries per frame: the page never stops
+  function openCase() { C = next; if (!C) { go("alba"); return; } next = null; const k = (n) => Array.from({ length: C.N }, () => new Array(C.H).fill(n)); cell = k(null); may = k(0); for (let a = 0; a < C.N; a++) cell[a][0] = C.paths[a][0]; for (const key of Object.keys(sprites)) if (key.startsWith("town")) { sprites[key].width = 0; delete sprites[key]; } sel = { a: 0, t: 1 }; struck = new Set(); flag = new Set(); glow = null; forse = false; grab = null; secs = errs = tips = 0; lines = null; talk = null; look(); go("sveglia"); }
+
+  // ---------- What the player's table says ----------
+  const dist = (p, q) => { if (p === q) return 0; let f = [p], d = 0; const s = new Set(f); while (f.length) { d++; const n = []; for (const x of f) for (const y of C.near[x]) if (!s.has(y)) { if (y === q) return d; s.add(y); n.push(y); } f = n; } return 9; };
+  const mine = (a) => C.S[a].filter((w) => cell[a].every((p, t) => p === null || w[t] === p));
+  function look() { // marks what cannot be: impossible walks, and testimonies already denied
+    const L = C.who.map((_, a) => mine(a)); jumps = []; for (let a = 0; a < C.N; a++) { let b = 0; for (let t = 1; t < C.H; t++) if (cell[a][t] !== null) { if (dist(cell[a][b], cell[a][t]) > t - b) jumps.push([a, b, t]); b = t; } }
+    const done = L.map((l) => l.length === 1); verdict = C.clues.map((c) => { if (L.some((l) => !l.length)) return 0; if (ONE[c.k]) { const n = L[c.a].filter((w) => ONE[c.k](c, w)).length; return !n ? -1 : n === L[c.a].length ? 1 : 0; } const r = reason(L, [c], C.H); if (r.L.some((l) => !l.length)) return -1; if (c.k === "together" || c.k === "follow") { const t2 = c.k === "follow" ? c.t - 1 : c.t; return cell[c.a][c.t] !== null && cell[c.a][c.t] === cell[c.b][t2] ? 1 : 0; } if (c.k === "count" || c.k === "alone") { const col = cell.map((w) => w[c.t]); if (c.k === "count" && col.filter((p) => p === c.p).length > c.n) return -1; if (c.k === "alone" && col[c.a] !== null && col.some((p, i) => i !== c.a && p === col[c.a])) return -1; if (col.some((p) => p === null)) return 0; return holds(c, cell) ? 1 : -1; } return done[c.a] && done[c.b] ? (holds(c, L.map((l) => l[0])) ? 1 : -1) : 0; });
+  }
+  function choose(a, t) { sel = { a, t }; sfx.sel(); glow = null; }
+  function put(p) { // the place for the chosen person at the chosen hour
+    if (phase !== "gioca") return; const { a, t } = sel; if (!t) { sfx.no(); tell(`${hour(0)[0].toUpperCase()}${hour(0).slice(1)} ${who(a).n} era ${PLACES[cell[a][0]].at}: questo si sa già.`); return; } if (!C.places.includes(p)) return; flag.clear();
+    if (forse) { if (cell[a][t] !== null) cell[a][t] = null; may[a][t] ^= 1 << p; sfx.pen(); } else if (cell[a][t] === p) { cell[a][t] = null; sfx.off(); } else { cell[a][t] = p; may[a][t] = 0; sfx.put(t); } look(); const j = jumps.find((z) => z[0] === a && (z[1] === t || z[2] === t)); if (j && !forse) { sfx.no(); tell(`In ${j[2] - j[1] === 1 ? "un’ora" : `${j[2] - j[1]} ore`} ${who(a).n} non può arrivare ${PLACES[cell[a][j[2]]].at}: si fa una strada sola all’ora.`, "#ffc8b0", 4); } else if (!forse && full() && !jumps.length) tell("La tabella è piena. Premi «CHI È STATO?» quando torna tutto.");
+  }
+  function clear() { if (phase !== "gioca" || !sel.t) return; const { a, t } = sel; if (cell[a][t] === null && !may[a][t]) return; cell[a][t] = null; may[a][t] = 0; flag.clear(); sfx.off(); look(); }
+
+  // ---------- Advice: first which testimony to read again, then the answer ----------
+  function advise() {
+    if (phase !== "gioca") return; if (glow && glow.a !== undefined && !glow.told) { const { a, t } = glow; glow.told = true; cell[a][t] = C.paths[a][t]; may[a][t] = 0; sel = { a, t }; tips++; g.clean = false; sfx.help(); look(); tell(`${Hour(t)} ${who(a).n} era ${PLACES[C.paths[a][t]].at}. (−20)`); return; }
+    for (let a = 0; a < C.N; a++) for (let t = 1; t < C.H; t++) if (cell[a][t] !== null && cell[a][t] !== C.paths[a][t]) { tips++; g.clean = false; glow = { a, t, c: [] }; sel = { a, t }; sfx.help(); tell(`Riguarda ${who(a).n} ${hour(t)}: lì non torna. (−20)`, "#ffd8a0", 4); return; }
+    const S = C.who.map((_, a) => mine(a)), fresh = (r) => { for (let t = 1; t < C.H; t++) for (let a = 0; a < C.N; a++) if (cell[a][t] === null && one(r.D[a][t])) return [a, t]; return null; }, rest = C.clues; if (full()) { tell("Torna tutto: premi «CHI È STATO?»."); return; } let best = null; const base = fresh(reason(S, [], C.H)); if (base) best = [base, []]; for (let i = 0; i < rest.length && !best; i++) { const f = fresh(reason(S, [rest[i]], C.H)); if (f) best = [f, [i]]; } for (let i = 0; i < rest.length && !best; i++) for (let j = i + 1; j < rest.length && !best; j++) { const f = fresh(reason(S, [rest[i], rest[j]], C.H)); if (f) best = [f, [i, j]]; } if (!best) { const all = fresh(reason(S, rest, C.H)); if (!all) return; let use = rest.map((_, i) => i); for (const i of [...use]) { const less = use.filter((x) => x !== i), f = reason(S, less.map((x) => rest[x]), C.H); if (one(f.D[all[0]][all[1]])) use = less; } best = [all, use]; }
+    const [[a, t], cs] = best; tips++; g.clean = false; glow = { a, t, c: cs }; sel = { a, t }; sfx.help(); tell(cs.length ? `Si può capire dov’era ${who(a).n} ${hour(t)}: rileggi ${cs.length === 1 ? "la testimonianza accesa" : "le testimonianze accese"}. (−20)` : `Guarda le strade: ${hour(t)} ${who(a).n} poteva essere in un posto solo. (−20)`, "#ffd8a0", 5);
+  }
+  function accuse() {
+    if (phase !== "gioca") return; if (!full()) { let n = 0; for (const r of cell) for (const p of r) if (p === null) n++; sfx.no(); tell(n === 1 ? "Manca ancora una casella." : `Mancano ancora ${n} caselle.`); return; } look(); const bad = C.clues.map((c, i) => i).filter((i) => !holds(C.clues[i], cell)), n = bad.length + jumps.length;
+    if (n) { errs++; g.clean = false; sfx.bad(); if (diff.live && bad.length) bad.forEach((i) => flag.add(i)); tell(bad.length ? `${bad.length === 1 ? "Una testimonianza dice" : `${NUM[bad.length][0].toUpperCase()}${NUM[bad.length].slice(1)} testimonianze dicono`} un’altra cosa. (−30)` : "C’è una strada che non si può fare. (−30)", "#ffc8b0", 4); return; }
+    grab = null; glow = null; rep = 0; beat = 0; sfx.found(); go("giorno");
+  }
+  function wages() { const par = diff.par[g.i], time = Math.round(120 * clamp((par * 2 - secs) / (par * 1.5), 0, 1)), a = { base: 150, time, clean: Math.max(0, 60 - errs * 30), tips: -20 * tips }; a.sum = Math.max(50, a.base + a.time + a.clean + a.tips); return a; }
+  function settle() {
+    const id = C.who[C.guilty], P = PEOPLE[id]; pay = { ...wages(), id, n: P.n, secs, errs, nt: tips, why: WHY[P.n][Math.random() < 0.5 ? 0 : 1].replaceAll("{h}", START + C.stop) }; g.score += pay.sum; g.rows.push(pay); g.used.push(id); if (secs < 120 && difficulty !== "facile") feat("svelto"); const old = new Set((load(FOUND_KEY) || "").split(",").filter(Boolean)); old.add(P.n); store(FOUND_KEY, [...old].join(",")); pay.found = old.size; if (PEOPLE.every((p) => old.has(p.n))) feat("motivi"); next = null; go("motivo"); sfx.end();
+  }
+  function follow() { g.i++; if (g.i < 3) { if (next) openCase(); else go("alba"); } else { if (g.clean) feat("orologiaio"); gameOver(false); } }
+  function gameOver(quit) {
+    if (state === "over") return; state = "over"; const raw = g.score; g.score = Math.round(raw * diff.mul); const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = g.score > prev; if (record) store(bestKey(difficulty), String(g.score));
+    menu = () => showOverlay(`<h2>${quit ? "L’OROLOGIO PUÒ ASPETTARE" : g.clean ? "PRECISI COME UNA TORRE" : "L’OROLOGIO HA RIPRESO A BATTERE"}</h2>
+       <p>${g.rows.length ? g.rows.map((w) => `<b>${w.n}</b> ${w.sum}`).join(" · ") + (diff.mul !== 1 ? ` · × ${String(diff.mul).replace(".", ",")}` : "") : "Nessuna mattina ricostruita"}</p>
+       ${quit ? "" : "<p class='muted'>Il sindaco ha chiuso un occhio, tutt’e tre le volte.</p>"}
+       <p>Punti: <b>${nf(g.score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}${difficultyHTML()}<button class="start" data-start>ALTRE TRE MATTINE</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Input ----------
+  const inside = (b, x, y, e = 0) => x >= b.x - e && x <= b.x + b.w + e && y >= b.y - e && y <= b.y + b.h + e;
+  const placeAt = (x, y) => { let best = -1, d = 34; for (const p of C.places) { const q = PLACES[p], k = Math.hypot(x - MAP.x - q.x, (y - MAP.y - q.y + 4) * 0.9); if (k < d) { d = k; best = p; } } return best; };
+  function tokens(t) { // where the faces are at that hour: on the map, or waiting in the corner
+    const by = {}, out = []; for (let a = 0; a < C.N; a++) { const p = cell[a][t]; if (p === null) { for (const q of C.places) if (may[a][t] >> q & 1) (by[q] ||= []).push([a, true]); out.push({ a, x: 0, y: 0, p: null }); } else (by[p] ||= []).push([a, false]); } for (const p in by) by[p].forEach(([a, m], i) => { const n = by[p].length, d = Math.min(19, 58 / n); out.push({ a, p: +p, m, x: clamp(MAP.x + PLACES[p].x, MAP.x + 10 + ((n - 1) * d) / 2, MAP.x + MW - 10 - ((n - 1) * d) / 2) + (i - (n - 1) / 2) * d, y: MAP.y + PLACES[p].y + 21 }); }); const w = out.filter((o) => o.p === null); w.forEach((o, i) => { o.x = MAP.x + MW - 14 - (w.length - 1 - i) * 23; o.y = MAP.y + 15; }); return out;
+  }
+  const faceAt = (x, y) => { let b = null, d = 14; for (const o of tokens(sel.t)) { if (o.m) continue; const k = Math.hypot(o.x - x, o.y - y); if (k < d) { d = k; b = o; } } return b; };
+  function press(x, y) {
+    if (phase === "sveglia") { if (pt > 0.4) go("gioca"); return; } if (phase === "giorno") { if (pt > 0.5) { rep = C.stop; beat = 1; go("fermo"); sfx.stop(); } return; } if (phase === "fermo") { if (pt > 0.5) settle(); return; } if (phase === "motivo") { if (pt > 0.6 && inside(NEXT, x, y, 10)) follow(); return; } if (phase !== "gioca") return;
+    if (inside(BTN.forse, x, y)) { forse = !forse; sfx.pen(); return; } if (inside(BTN.aiuto, x, y)) { advise(); return; } if (inside(BTN.chi, x, y)) { accuse(); return; }
+    if (inside(TAB, x, y)) { const t = Math.floor((x - TAB.x - NAMEW) / colW()), a = Math.floor((y - TAB.y - HEAD) / rowH()); if (a < 0) { if (t >= 0) choose(sel.a, clamp(t, 0, C.H - 1)); return; } choose(clamp(a, 0, C.N - 1), t < 0 ? sel.t : clamp(t, 0, C.H - 1)); return; }
+    if (inside({ ...MAP, w: MW, h: MH }, x, y)) { const o = faceAt(x, y); if (o) { grab = { a: o.a, x, y, x0: x, y0: y, on: false, was: o.a === sel.a }; return; } const p = placeAt(x, y); if (p >= 0) put(p); return; }
+    if (inside(SAY, x, y)) { const i = (lines || { rows: [] }).rows.findIndex((r) => y >= r.y && y < r.y + r.h); if (i >= 0) { struck.has(i) ? struck.delete(i) : struck.add(i); sfx.pen(); } }
+  }
+  function drag(x, y) { if (!grab) return; grab.x = x; grab.y = y; if (!grab.on && Math.hypot(x - grab.x0, y - grab.y0) > 7) { grab.on = true; if (grab.a !== sel.a) choose(grab.a, sel.t); } }
+  function release(x, y) { const z = grab; grab = null; if (!z || phase !== "gioca") return; if (!z.on) { const p = cell[z.a][sel.t]; if (z.was && p !== null) put(p); else choose(z.a, sel.t); return; } const p = inside({ ...MAP, w: MW, h: MH }, x, y, 6) ? placeAt(x, y) : -1; if (p >= 0 && cell[z.a][sel.t] !== p) put(p); else if (p < 0) clear(); }
+  function key(k) {
+    if (phase === "sveglia" || phase === "giorno" || phase === "fermo") { if (k === "Enter" || k === " ") press(0, 0); return; } if (phase === "motivo") { if ((k === "Enter" || k === " ") && pt > 0.6) follow(); return; } if (phase !== "gioca") return; const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[k];
+    if (d) { choose((sel.a + d[0] + C.N) % C.N, (sel.t + d[1] + C.H) % C.H); return; } if (/^[1-7]$/.test(k)) { const p = C.places[+k - 1]; if (p !== undefined) put(p); } else if (k === "f" || k === "F") { forse = !forse; sfx.pen(); } else if (k === "c" || k === "C") advise(); else if (k === "Enter") accuse(); else if (k === "Backspace" || k === "Delete" || k === " ") clear();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; if (state !== "play") return; pt += dt; if (talk && (talk.t += dt) > talk.d) talk = null;
+    if (phase === "alba") { cook(g.i, 2); if (next && pt > 0.35) openCase(); return; } if (phase === "gioca") { secs += dt; if (g.i < 2 && !next) { /* the next morning needs to know who did this one: made on the card */ } return; } if (phase === "sveglia") { if (pt > 2.8) go("gioca"); return; }
+    if (phase === "giorno") { const o = rep; rep = Math.min(C.stop, Math.max(0, pt - 0.5) / 1.35); if (Math.floor(rep * 4) !== Math.floor(o * 4)) { beat++; sfx.tick(beat % 2); } if (Math.floor(rep) !== Math.floor(o) && rep < C.stop) sfx.bell(1); if (rep >= C.stop) { go("fermo"); sfx.stop(); } return; }
+    if (phase === "fermo") { if (pt > 2.2) settle(); return; } if (phase === "motivo" && g.i < 2 && pt > 0.7) cook(g.i + 1, 2);
+  }
+
+  // ---------- Drawing ----------
+  const PANEL = "#2b2420", WOOD = "#4a382c"; const handy = new Map();
+  const img = (i, r) => { const k = `face${i}-${r}`; return layer(k, r * 2 + 2, r * 2 + 2, pxRatio * 1.2, (q) => face(q, i, r + 1, r + 1, r)); }, head = (i, x, y, r, a = 1) => { ctx.globalAlpha *= a; ctx.drawImage(img(i, r), x - r - 1, y - r - 1, r * 2 + 2, r * 2 + 2); ctx.globalAlpha /= a; };
+  const icon = (p, x, y, s, a = 1) => { const im = layer(`sign${p}`, 20, 20, pxRatio * 1.6, (q) => sign(q, p, 10, 10, 20)); ctx.globalAlpha *= a; ctx.drawImage(im, x - s / 2, y - s / 2, s, s); ctx.globalAlpha /= a; };
+  function pathPoint(a, b, k) { const A = PLACES[a], B = PLACES[b], mx = (A.x + B.x) / 2 + (B.y - A.y) * 0.1, my = (A.y + B.y) / 2 - (B.x - A.x) * 0.06, i = 1 - k; return a === b ? [A.x, A.y] : [i * i * A.x + 2 * i * k * mx + k * k * B.x, i * i * A.y + 2 * i * k * my + k * k * B.y]; }
+  function lane(a, b) { return C.lanes.find(([x, y]) => (x === a && y === b) || (x === b && y === a)); }
+  function reach() { const { a, t } = sel, w = cell[a]; return C.places.filter((p) => { for (let i = 0; i < C.H; i++) if (i !== t && w[i] !== null && dist(w[i], p) > Math.abs(i - t)) return false; return true; }); }
+  function map() {
+    const show = phase === "giorno" || phase === "fermo" || phase === "motivo", t = show ? Math.min(C.H - 1, rep) : sel.t, { x, y } = MAP; ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, MW, MH, 10); ctx.clip(); const T = Math.round(t), im = layer(`town${T}`, MW, MH, Math.min(3, pxRatio * 1.15), (q) => town(q, C, T)); ctx.drawImage(im, x, y, MW, MH); ctx.translate(x, y); if (C.places.includes(4)) sails(ctx, calm() ? 0.4 : clock * 0.7); dial(ctx, PLACES[0].x, PLACES[0].y - 34, 7.4, show ? rep : sel.t);
+    if (phase === "gioca") { const ok = reach(); if (sel.t) for (const p of ok) { const P = PLACES[p]; ctx.beginPath(); ctx.ellipse(P.x, P.y + 1, 30, 13, 0, 0, TAU); ctx.setLineDash([]); ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = who(sel.a).c; ctx.lineWidth = 2.4; ctx.setLineDash([5, 4]); ctx.lineDashOffset = calm() ? 0 : -clock * 9; ctx.stroke(); } ctx.setLineDash([]); // footprints: where this person was the hour before, and will be the hour after
+      const w = cell[sel.a], c = who(sel.a).c; for (const [t0, t1] of [[sel.t - 1, sel.t], [sel.t, sel.t + 1]]) if (t0 >= 0 && t1 < C.H && w[t0] !== null && w[t1] !== null && w[t0] !== w[t1]) { const l = lane(w[t0], w[t1]); for (let i = 1; i < 9; i++) { const k = i / 9, [px, py] = l ? (l[0] === w[t0] ? pathPoint(l[0], l[1], k) : pathPoint(l[0], l[1], 1 - k)) : [PLACES[w[t0]].x + (PLACES[w[t1]].x - PLACES[w[t0]].x) * k, PLACES[w[t0]].y + (PLACES[w[t1]].y - PLACES[w[t0]].y) * k]; ell(ctx, px, py + (i % 2 ? 1.6 : -1.6), 2, 1.5, l ? (t0 < sel.t ? c : mix(c, "#ffffff", 0.5)) : "#e02a1a"); } } }
+    for (const p of C.places) { const P = PLACES[p], s = P.name.toUpperCase(); ctx.font = `900 9px ${FONT}`; const wd = ctx.measureText(s).width + 20, lx = clamp(P.x - wd / 2, 2, MW - wd - 2); box(ctx, lx, P.y + 1.6, wd, 12, "rgba(255,250,236,.95)", 6); icon(p, lx + 7, P.y + 7.6, 11); text(s, lx + 15, P.y + 8, 9, INK, "left", "900"); } ctx.translate(-x, -y);
+    if (show) { const i = Math.min(C.H - 2, Math.floor(rep)), k = ease((rep - i - 0.1) / 0.8), pos = C.paths.map((w, a) => { const p = w[i], q = w[Math.min(C.H - 1, i + 1)], l = lane(p, q), [px, py] = p === q || !l ? [PLACES[p].x, PLACES[p].y] : l[0] === p ? pathPoint(l[0], l[1], k) : pathPoint(l[0], l[1], 1 - k); return { a, x: px, y: py + 21, m: p !== q && k > 0 && k < 1 }; }); for (const o of pos) { const same = pos.filter((z) => Math.hypot(z.x - o.x, z.y - o.y) < 9), j = same.indexOf(o); o.dx = (j - (same.length - 1) / 2) * 17; } for (const o of pos) { const star = phase !== "giorno" && o.a === C.guilty; if (star) { ctx.strokeStyle = "#ffd23a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + o.x + o.dx, y + o.y, 14 + (calm() ? 0 : Math.sin(clock * 6) * 1.5), 0, TAU); ctx.stroke(); } head(C.who[o.a], clamp(x + o.x + o.dx, x + 11, x + MW - 11), y + o.y - (o.m && !calm() ? Math.abs(Math.sin(clock * 11 + o.a)) * 3 : 0), star ? 12 : 10); }
+      const cx = x + MW - 34, cy = y + 36; dial(ctx, cx, cy, 27, rep); if (phase !== "giorno") { text("TAC!", cx - 34, cy + 20, 15, "#fff", "right", "900", FONT, "#8a2a1a"); } }
+    else { const toks = tokens(sel.t), free = toks.filter((o) => o.p === null); if (free.length && phase === "gioca") { const w0 = free.length * 23 + 30; box(ctx, x + MW - w0, y + 1, w0 + 9, 28, "rgba(40,30,22,.72)", 9); text("?", x + MW - w0 + 12, y + 15, 15, "#ffe27a", "center", "900"); } for (const o of toks) { if (grab && grab.on && grab.a === o.a) continue; const s = o.a === sel.a; if (s && !o.m) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(o.x, o.y, 12, 0, TAU); ctx.stroke(); } head(C.who[o.a], o.x, o.y, 10, o.m ? 0.5 : 1); if (o.m) text("?", o.x + 7, o.y - 7, 10, "#fff", "center", "900", FONT, INK); }
+      box(ctx, x + 5, y + 5, 64, 22, "rgba(40,30,22,.82)", 8); text(`ore ${START + sel.t}`, x + 37, y + 16.5, 14, sel.t === C.stop ? "#ffb09a" : "#ffe27a", "center", "900"); }
+    ctx.restore(); ctx.strokeStyle = WOOD; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, MW, MH, 10); ctx.stroke(); if (grab && grab.on) { const p = inside({ ...MAP, w: MW, h: MH }, grab.x, grab.y, 6) ? placeAt(grab.x, grab.y) : -1; if (p >= 0) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(MAP.x + PLACES[p].x, MAP.y + PLACES[p].y + 1, 33, 15, 0, 0, TAU); ctx.stroke(); } head(C.who[grab.a], grab.x, grab.y - 10, 15); }
+  }
+  function table() {
+    const { x, y, w, h } = TAB, cw = colW(), rh = rowH(); box(ctx, x, y, w, h, PAPER, 7); for (let t = 0; t < C.H; t++) { const cx = x + NAMEW + t * cw, s = t === C.stop, on = t === sel.t; box(ctx, cx + 1, y + 2, cw - 2, HEAD - 3, on ? "#4a382c" : s ? "#f2c4b0" : "#efe0bc", 4); if (s) { dial(ctx, cx + cw / 2 - 13, y + 10.5, 6.4, C.stop, 0.12); } text(`${START + t}`, cx + cw / 2 + (s ? 5 : 0), y + 11, 13, on ? (s ? "#ffb09a" : "#ffe27a") : s ? "#a83a20" : INK, "center", "900"); }
+    for (let a = 0; a < C.N; a++) { const ry = y + HEAD + a * rh, on = a === sel.a; if (on) box(ctx, x + 1, ry + 0.5, NAMEW - 3, rh - 1.5, mix(who(a).c, "#ffffff", 0.68), 5); head(C.who[a], x + 13, ry + rh / 2, Math.min(11, rh / 2 - 0.8)); text(who(a).n, x + 28, ry + rh / 2, 13, INK, "left", "800"); if (a) line(ctx, x + 4, ry, x + w - 4, ry, "rgba(120,90,50,.22)", 1);
+      for (let t = 0; t < C.H; t++) { const b = cellAt(a, t), cx = b.x + b.w / 2, cy = b.y + b.h / 2, p = cell[a][t], s = on && t === sel.t; if (t === C.stop) { ctx.fillStyle = "rgba(216,80,40,.1)"; ctx.fillRect(b.x, b.y, b.w, b.h); } if (!t) { ctx.fillStyle = "rgba(120,90,50,.13)"; ctx.fillRect(b.x, b.y, b.w, b.h); } if (glow && glow.a === a && glow.t === t) { ctx.globalAlpha = calm() ? 0.7 : 0.45 + Math.sin(clock * 5) * 0.3; box(ctx, b.x + 1, b.y + 1, b.w - 2, b.h - 2, "#ffc93a", 5); ctx.globalAlpha = 1; } if (s) { ctx.strokeStyle = who(a).c; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.roundRect(b.x + 1.8, b.y + 1.6, b.w - 3.6, b.h - 3.2, 5); ctx.stroke(); }
+        if (p !== null) { const z = Math.min(rh - 4, 21); icon(p, cx, cy, z); } else if (may[a][t]) { const m = C.places.filter((q) => may[a][t] >> q & 1), z = Math.min(12, (b.w - 6) / Math.min(m.length, 4)), per = Math.min(4, m.length); m.forEach((q, i) => icon(q, cx + ((i % 4) - (per - 1) / 2) * z, cy + (m.length > 4 ? (i < 4 ? -5.5 : 5.5) : 0), z - 1, 0.75)); } } }
+    for (const [a, t0, t1] of jumps) { const A = cellAt(a, t0), B = cellAt(a, t1), yy = A.y + A.h / 2, x0 = A.x + A.w / 2 + 11, x1 = B.x + B.w / 2 - 11; line(ctx, x0, yy, x1, yy, "#e02a1a", 2.4); const mx = (x0 + x1) / 2; line(ctx, mx - 4, yy - 4, mx + 4, yy + 4, "#e02a1a", 2.4); line(ctx, mx + 4, yy - 4, mx - 4, yy + 4, "#e02a1a", 2.4); }
+  }
+  function setLines() { const names = C.who.map((i) => PEOPLE[i]), all = C.clues.map((c) => say(c, names)); for (let f = 13.5; f >= 9.5; f -= 0.5) { ctx.font = `600 ${f}px ${FONT}`; const gap = 5, rows = all.map((s) => wrapText(ctx, s, SAY.w - 40)), h = rows.reduce((z, r) => z + r.length * f * 1.16 + gap, 0); if (h > SAY.h - 10 && f > 9.5) continue; const extra = Math.min(6, (SAY.h - 10 - h) / rows.length); let y = SAY.y + 5; lines = { f, rows: rows.map((r) => { const o = { r, y, h: r.length * f * 1.16 + gap + extra }; y += o.h; return o; }) }; return; } }
+  function sayings() {
+    const { x, y, w, h } = SAY; box(ctx, x, y, w, h, PAPER, 8); if (!lines) setLines(); lines.rows.forEach((o, i) => { const v = verdict[i], live = diff.live, bad = flag.has(i) || (live && v < 0), ok = live > 1 && v > 0, lit = glow && glow.c.includes(i), dim = struck.has(i); if (lit || bad) box(ctx, x + 3, o.y, w - 6, o.h - 1, bad ? "#ffd0c0" : "#ffe48a", 6); else if (i) line(ctx, x + 24, o.y - 0.5, x + w - 8, o.y - 0.5, "rgba(120,90,50,.16)", 1); ctx.globalAlpha = dim ? 0.42 : 1; const cy = o.y + o.h / 2, bx = x + 14; if (!i) dial(ctx, bx, cy, 8, C.stop); else { ell(ctx, bx, cy, 7, 7, bad ? "#d8402c" : ok ? "#4a9a3a" : "#d8c49a"); if (bad) { line(ctx, bx - 3, cy - 3, bx + 3, cy + 3, "#fff", 2); line(ctx, bx + 3, cy - 3, bx - 3, cy + 3, "#fff", 2); } else if (ok || dim) { ctx.strokeStyle = ok ? "#fff" : "#7a6040"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx - 3.4, cy); ctx.lineTo(bx - 0.8, cy + 2.8); ctx.lineTo(bx + 3.6, cy - 3); ctx.stroke(); } else text(String(i), bx, cy + 0.5, 9.5, "#6a5030", "center", "900"); }
+      o.r.forEach((s, j) => text(s, x + 27, cy + (j - (o.r.length - 1) / 2) * lines.f * 1.16, lines.f, i ? INK : "#a83a20", "left", i ? "600" : "800")); ctx.globalAlpha = 1; });
+  }
+  function button(b, s, on, c = "#6a5240", ink = "#fff4dc", f = 13) { box(ctx, b.x, b.y + 2, b.w, b.h - 2, "rgba(0,0,0,.4)", 9); box(ctx, b.x, b.y, b.w, b.h - 3, on ? "#ffd25a" : c, 9); text(s, b.x + b.w / 2, b.y + b.h / 2 - 1, f, on ? "#4a2808" : ink, "center", "900"); }
+  function bar() { ctx.fillStyle = "#1c1612"; ctx.fillRect(0, 0, W, up ? 30 : 26); const y = up ? 15.5 : 13.5, t = Math.floor(secs); text(`MATTINA ${g.i + 1} / 3`, 10, y, 13.5, "#ffe27a", "left", "900"); if (C) text(`orologio fermo alle ${START + C.stop}`, up ? 122 : W / 2, y, up ? 12 : 13, "#ffb09a", up ? "left" : "center", "800"); if (up && touchMode) return; text(`${up ? "" : `punti ${nf(g.score)}   `}${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`, W - (touchMode ? 64 : 10), y, 13, PAPER, "right", "900"); }
+  function speak() { if (!talk || phase !== "gioca") return; const k = Math.min(1, talk.t * 7, (talk.d - talk.t) * 4); ctx.globalAlpha = Math.max(0, k); ctx.font = `700 13px ${FONT}`; const r = wrapText(ctx, talk.s, 290), w = Math.max(...r.map((s) => ctx.measureText(s).width)) + 26, h = r.length * 16 + 12, x = MAP.x + MW / 2 - w / 2, y = MAP.y + MH - h - 5; box(ctx, x, y, w, h, "rgba(36,26,18,.93)", 10); r.forEach((s, i) => text(s, x + w / 2, y + 14.5 + i * 16, 13, talk.c, "center", "700")); ctx.globalAlpha = 1; }
+  function dawn() { const k = phase === "sveglia" ? Math.min(ease(pt / 0.3), 1 - ease((pt - 2.5) / 0.3)) : 1, w = Math.min(330, W - 24), x = W / 2 - w / 2, y = H / 2 - 84; ctx.globalAlpha = k * 0.55; ctx.fillStyle = "#1a120c"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = k; box(ctx, x, y + 4, w, 168, "rgba(0,0,0,.4)", 14); box(ctx, x, y, w, 168, PAPER, 14); dial(ctx, W / 2, y + 42, 28, C ? C.stop : (clock * 2) % 4, C ? Math.sin(Math.min(pt, 1) * 20) * 0.12 * (1 - Math.min(pt, 1)) : 0); if (phase === "alba") text("Il paese si sveglia…", W / 2, y + 104, 18, INK, "center", "700", SERIF); else { text(`Alle ${START + C.stop} l’orologio si è fermato`, W / 2, y + 92, 18, "#a83a20", "center", "700", SERIF); text(`${NUM[C.N][0].toUpperCase()}${NUM[C.N].slice(1)} persone in giro, una sola alla torre.`, W / 2, y + 117, 14, INK, "center", "700"); C.who.forEach((i, j) => head(i, W / 2 + (j - (C.N - 1) / 2) * 36, y + 145, 13)); } ctx.globalAlpha = 1; }
+  function card() {
+    const c = CARD, k = ease(pt / 0.3), P = PEOPLE[pay.id], y = c.y + (1 - k) * 24, x = c.x + c.w / 2; ctx.globalAlpha = k * 0.6; ctx.fillStyle = "#1a120c"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = k; box(ctx, c.x, y + 5, c.w, c.h, "rgba(0,0,0,.45)", 16); box(ctx, c.x, y, c.w, c.h, PAPER, 16); const title = `È ${P.g === "f" ? "STATA" : "STATO"} ${P.n.toUpperCase()}`; ctx.font = `600 italic 15.5px ${SERIF}`; const rows = [["mattina ricostruita", pay.base], [`tempo ${Math.floor(pay.secs / 60)}:${String(Math.floor(pay.secs) % 60).padStart(2, "0")}`, pay.time], [pay.errs ? `${pay.errs} ${pay.errs === 1 ? "errore" : "errori"}` : "nessun errore", pay.clean]]; if (pay.nt) rows.push([`${pay.nt} ${pay.nt === 1 ? "consiglio" : "consigli"}`, pay.tips]); const val = (v) => `${v < 0 ? "−" : "+"}${Math.abs(v)}`;
+    if (up) { head(pay.id, x, y + 56, 40); text(title, x, y + 116, 24, "#a83a20", "center", "900"); text(P.job, x, y + 138, 14, "#7a6040", "center", "700"); ctx.font = `600 italic 16px ${SERIF}`; wrapText(ctx, pay.why, c.w - 44).forEach((s, i) => text(s, x, y + 166 + i * 20, 16, INK, "center", "600 italic", SERIF)); rows.forEach(([s, v], i) => { text(s, c.x + 34, y + 284 + i * 20, 14, "#5a4630", "left", "700"); text(val(v), c.x + c.w - 34, y + 284 + i * 20, 14.5, v < 0 ? "#b8401e" : "#2f6a8a", "right", "900"); }); text(`In tutto ${nf(g.score)} · motivi scoperti ${pay.found} su 8`, x, y + 365, 13, "#7a5020", "center", "800"); }
+    else { head(pay.id, c.x + 62, y + 70, 42); text(P.job, c.x + 62, y + 128, 13, "#7a6040", "center", "700"); text(title, c.x + 124, y + 34, 24, "#a83a20", "left", "900"); ctx.font = `600 italic 16px ${SERIF}`; wrapText(ctx, pay.why, c.w - 150).forEach((s, i) => text(s, c.x + 124, y + 62 + i * 19, 16, INK, "left", "600 italic", SERIF)); rows.forEach(([s, v], i) => { const a = c.x + 124 + (i % 2) * 186, b = y + 166 + ((i / 2) | 0) * 22; text(s, a, b, 13.5, "#5a4630", "left", "700"); text(val(v), a + 166, b, 14, v < 0 ? "#b8401e" : "#2f6a8a", "right", "900"); }); text(`In tutto ${nf(g.score)} · motivi scoperti ${pay.found} su 8`, x, y + 218, 13, "#7a5020", "center", "800"); }
+    button({ ...NEXT, y: NEXT.y + y - c.y }, g.i < 2 ? "ALTRA MATTINA ▸" : "FINE ▸", true, "", "", 15); ctx.globalAlpha = 1;
+  }
+
+  function draw() {
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0); ctx.imageSmoothingEnabled = true; if (!g) { g = { i: 0, score: 0, rows: [], used: [], clean: true }; } if (!C && state === "menu") { cook(0, 60); if (next) { const s = state; openCase(); phase = "gioca"; state = s; } }
+    ctx.fillStyle = PANEL; ctx.fillRect(0, 0, W, H); if (C) { map(); table(); sayings(); button(BTN.forse, "FORSE", forse, "#6a5240", "#fff4dc", up ? 13 : 12); button(BTN.aiuto, "CONSIGLIO", false, "#4a6a7a", "#fff4dc", up ? 13 : 11.5); button(BTN.chi, "CHI È STATO?", phase === "gioca" && full() && !jumps.length, "#8a3a28", "#ffe8d0", up ? 15 : 14); speak(); } bar(); if (state !== "menu") { if (phase === "sveglia" || phase === "alba") dawn(); if (phase === "motivo") card(); }
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join(""), best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(`<h1>L’OROLOGIO <span style='display:inline-block'>FERMO</span></h1>
+       <p>Qualcuno ha fermato apposta l’orologio della torre. Nessuno ha visto chi, ma tutti hanno visto qualcosa.</p>
+       <ul class="rules help"><li><b>Dove erano tutti?</b> Scegli una casella (una persona e un’ora), poi tocca il posto sulla mappa.</li><li><b>Una strada all’ora:</b> la tabella dice dov’erano a ogni rintocco. Fra uno e l’altro si resta fermi o si fa una strada sola. Le strade sbarrate oggi non si fanno.</li><li><b>Dicono tutti il vero:</b> c’è una sola mattina possibile, e ci si arriva ragionando. Con FORSE segni i dubbi.</li></ul>
+       <p class="muted help">${touchMode ? "Le facce si possono anche trascinare. Tocca una testimonianza per spuntarla." : "Mouse, o tastiera: frecce per la casella, 1–7 per il posto, F forse, Canc toglie, C consiglio, Invio chi è stato, Esc pausa."}</p>
+       ${difficultyHTML()}<button class="start" data-start>COMINCIA</button>`);
+    syncControls();
+  }
+  function togglePause() { if (state === "play") { grab = null; state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">Il tempo si ferma anche per te.</p><button class="start" data-resume>CONTINUA</button>`); } else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); } syncControls(); }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); state = "play"; gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => { const q = (s) => e.target.closest(s); let el; if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; } if (q("[data-start]")) { begin(); return; } if (q("[data-resume]")) togglePause(); });
+
+  // ---------- Input ----------
+  const at = (e) => { const r = canvas.getBoundingClientRect(); return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height]; }; let finger = null;
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); if (state !== "play" || finger !== null) return; finger = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } press(...at(e)); });
+  canvas.addEventListener("pointermove", (e) => { if (e.pointerId === finger) drag(...at(e)); });
+  const lift = (e) => { if (e.pointerId === finger) { finger = null; if (e.type === "pointerup") release(...at(e)); else grab = null; } }; canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift); canvas.addEventListener("lostpointercapture", lift); canvas.addEventListener("contextmenu", (e) => e.preventDefault()); canvas.addEventListener("touchend", (e) => e.preventDefault(), { passive: false });
+  window.addEventListener("keydown", (e) => {
+    const onButton = e.target.closest && e.target.closest("button"); if (e.repeat) return; if ((state === "menu" || state === "over") && e.key === "Enter" && !onButton) { e.preventDefault(); begin(); return; } if (e.key === "Escape" || ((e.key === "p" || e.key === "P") && state === "paused")) { togglePause(); return; } if (state !== "play") return; if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key.startsWith("Arrow") || [" ", "Enter", "Tab", "Backspace", "Delete"].includes(e.key)) e.preventDefault(); key(e.key);
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; if (state !== "paused") update(dt); draw(); requestAnimationFrame(frame); }
+  if (location.hash === "#prova") window.__fermo = { get: () => ({ state, phase, pt, g, C, W, H, sel, cell, may, verdict, jumps, glow, secs, errs, tips, pay, talk, forse, MAP, TAB, SAY, BTN, NEXT, lines, flag: [...flag], struck: [...struck], full: C && full() }), run: (s) => { for (let t = 0; t < s; t += 1 / 60) update(1 / 60); draw(); }, press, drag, release, key, put, advise, accuse, choose, cellAt, tokens, go, PLACES, PEOPLE, say, holds, reason, makeCase, DIFFICULTIES, tune: (f) => f(g, C), solve: () => { cell = C.paths.map((w) => [...w]); look(); }, time: (s) => { secs = s; }, load: (c, i = g.i) => { g.i = i; next = c; openCase(); } };
+  resize(); showTitle(); requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="fermo-best-" data-kind="score"></script>
+</body>
+</html>

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "fermo-best-": [   // l-orologio-fermo
+      { id: "orologiaio", name: "Testa da orologiaio", desc: "chiudi tutte e tre le mattine senza errori e senza consigli" },
+      { id: "svelto", name: "Prima del rintocco", desc: "ricostruisci una mattina in meno di due minuti, a Normale o a Difficile" },
+      { id: "motivi", name: "Otto buone ragioni", desc: "scopri almeno un motivo di tutti e otto i paesani, anche in partite diverse" },
+    ],
     "tandem-best-": [   // il-tandem
       { id: "intere", name: "Nemmeno una crepa", desc: "consegna tutte e dodici le uova di una tappa intere" },
       { id: "intesa", name: "Due paia di gambe", desc: "fate quaranta spinte giuste di fila" },

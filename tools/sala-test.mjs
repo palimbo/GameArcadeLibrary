@@ -433,7 +433,8 @@ await p.click('#cambiaSfida');
 const s1 = await json(p, 'sala-sfida');
 ok(s1.id !== s0.id && await p.locator('#cambiaSfida').count() === 0, 'la sfida si cambia una volta sola al giorno');
 await set(p, { 'sala-sfida': JSON.stringify({ ...s1, serie: 2, ultimo: await day(p, -1), migliore: 2 }) });
-const recKey = await p.evaluate(async (id) => (await (await fetch(`games/${id}/index.html`)).text()).match(/data-record="([^"]+)"/)[1], s1.id);
+// Space Defender (data-sd) keeps its old keys: «chiave-facile» instead of «chiave» + «facile»
+const recKey = await p.evaluate(async (id) => { const t = await (await fetch(`games/${id}/index.html`)).text(); return t.match(/data-record="([^"]+)"/)[1] + (/data-sd\b/.test(t) ? '-' : ''); }, s1.id);
 await p.reload();
 ok(!(await p.locator('#sfida.fatta').count()), 'senza un record nuovo la sfida non è fatta');
 await set(p, { [recKey + 'facile']: '77' });

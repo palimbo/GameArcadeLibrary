@@ -1865,6 +1865,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Ines frena al momento giusto o rallenta troppo?
 - [ ] Le oche si vedono in tempo per frenare?
 
+## Gioco nuovo: L'Orologio Fermo
+
+- [ ] Si capisce subito che prima si sceglie la casella e poi il posto sulla mappa?
+- [ ] «Per due rintocchi in tutto» e «Alle 11 era dove alle 10 era stata Ada» si capiscono alla prima lettura?
+- [ ] Quanto dura davvero una mattina a Normale? I trofei sono stimati su circa quattro minuti e mezzo
+- [ ] Sul telefono in verticale le testimonianze si leggono bene a Difficile?
+- [ ] Il consiglio aiuta a ragionare o dice troppo?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
