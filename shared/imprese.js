@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "vigna-best-": [   // il-vignaiolo
+      { id: "stelle", name: "Cinque stelle", desc: "vendemmia un vino da cinque stelle" },
+      { id: "rete", name: "Venga pure la grandine", desc: "fai grandinare su tre filari tutti coperti dalla rete" },
+      { id: "riserva", name: "La riserva del nonno", desc: "vendi un vino da almeno quattro stelle dopo tre anni di cantina" },
+    ],
     "cacio-best-": [   // dentro-il-formaggio
       { id: "trappola", name: "Gatto al formaggio", desc: "blocca un gatto facendogli cadere addosso il soffitto" },
       { id: "intera", name: "Quasi intera", desc: "esci da una forma lasciando almeno l’86% del formaggio" },

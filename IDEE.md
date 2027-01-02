@@ -30,7 +30,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **L'Orologiaio**: apri orologi e pendole, trovi il guasto, pulisci, rimonti e regoli il battito a orecchio.
 - **Il Caseificio**: dal latte alla forma: caglio, taglio della cagliata, sale e mesi di stagionatura, con le forme da girare e da battere col martelletto per sentire se sono buone.
 - **Il Liutaio**: batti il legno per sentire se suona, lo scavi un poco alla volta e lo vernici. Il violino finito lo prova una musicista, e la voce dipende da come l'hai fatto.
-- **Il Vignaiolo**: potatura, grandine, vendemmia e cantina. Decidi quando raccogliere guardando il cielo e assaggiando l'uva, e ogni annata lascia una bottiglia diversa.
 
 ### 👫 Sfide a due (sullo stesso telefono)
 - **A Occhi Chiusi**: uno vede un disegno e lo descrive a voce, l'altro lo rifà senza vederlo. Poi si confrontano i due fogli, e di solito si ride.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Solitario del Ragno* (Carte: due mazzi, dieci colonne, otto scale con uno, due o quattro semi; 840 smazzate tutte risolvibili, un ragno che dà consigli e che alla fine dice fino a che mossa si poteva ancora vincere)
 - *La Voce nel Pozzo* (Brividi: sette notti di domande a un'eco che cambia sempre una parola; si deduce chi viene, da dove, a che ora e che cosa teme, e ogni notte ha una regola sua)
 - *Dentro il Formaggio* (Labirinti: il labirinto lo scava il topo a morsi; le gallerie troppo dritte crollano, il gatto le segue e un crollo lo blocca; otto formaggi diversi)
+- *Il Vignaiolo* (Simulazione: cinque annate su tre filari; si pota, si difende la vigna con poche giornate di lavoro, si sceglie il giorno della vendemmia e si decide quali bottiglie far invecchiare)

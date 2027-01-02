@@ -1921,6 +1921,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Riesci a far cadere apposta il soffitto in testa al gatto?
 - [ ] Nell'Affumicato, al buio, si vede abbastanza?
 
+## Gioco nuovo: Il Vignaiolo
+
+- [ ] Alla prima annata si capisce che cosa fare in ogni stagione, senza spiegazioni in più?
+- [ ] Sul telefono i tralci si tagliano bene col dito, e le percentuali del tempo si leggono?
+- [ ] Quando va male per colpa del cielo, sembra giusto o dà fastidio?
+- [ ] In cantina si capisce quando conviene vendere e quando aspettare?
+- [ ] Cinque annate sono la lunghezza giusta?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
