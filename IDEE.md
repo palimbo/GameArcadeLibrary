@@ -159,7 +159,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **La Scatola Segreta**: una scatola di legno senza coperchio. Un listello scorre, un angolo gira, qualcosa dentro rotola: ogni mossa ne libera un'altra, e in fondo c'è un'altra scatola.
 
 ### 🚀 Sparatutto senza guerra
-- **Semi al Vento**: un dirigibile sopra un deserto. Spari semi e nuvole invece di colpi: dove centri nasce un prato, e le tempeste di sabbia provano a riprenderselo.
 - **La Notte degli Spauracchi**: uno spaventapasseri con la fionda e un frutteto da difendere fino all'alba. Tiri torsoli e campanelli per far scappare gli uccelli golosi, senza fare male a nessuno.
 - **Il Lavavetri**: una navicella appesa a un grattacielo e una lancia di schiuma. Colpisci macchie, fuliggine e impronte misteriose, mentre il vento ti dondola e i piccioni ripassano dove hai appena pulito.
 - **La Zanzara delle Tre**: una camera al buio, un cuscino e un ronzio che gira. La trovi con l'orecchio e con la sua ombra sulla lampada, e la rispedisci fuori dalla finestra senza svegliare chi dorme.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Dentro il Formaggio* (Labirinti: il labirinto lo scava il topo a morsi; le gallerie troppo dritte crollano, il gatto le segue e un crollo lo blocca; otto formaggi diversi)
 - *Il Vignaiolo* (Simulazione: cinque annate su tre filari; si pota, si difende la vigna con poche giornate di lavoro, si sceglie il giorno della vendemmia e si decide quali bottiglie far invecchiare)
 - *Il Telegramma* (Parole: ogni parola costa una lira; si accorciano i messaggi di quaranta clienti, e se si toglie la parola sbagliata la risposta racconta che cosa hanno capito)
+- *Semi al Vento* (Sparatutto: un dirigibile spara semi e nuvole su un deserto ad anello; il prato cresce, fa alberi e sorgenti, e al tramonto gli alberi frenano la tempesta di sabbia)

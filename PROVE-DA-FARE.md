@@ -1937,6 +1937,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Sul telefono i pezzi si toccano bene e il testo si legge?
 - [ ] Dieci telegrammi sono la lunghezza giusta, o stancano?
 
+## Gioco nuovo: Semi al Vento
+
+- [ ] Nel primo giorno si capisce che servono seme e pioggia insieme, e dove si riprende l'acqua?
+- [ ] Sul telefono si vola bene col pollice sinistro mentre si spara col destro, in verticale e in orizzontale?
+- [ ] Col mouse il dirigibile segue il puntatore nel modo giusto, o scappa?
+- [ ] La tempesta fa venire voglia di piantare alberi, o sembra solo che porti via il lavoro?
+- [ ] I suoni del prato che cresce piacciono, o dopo un po' stancano?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

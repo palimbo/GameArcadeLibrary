@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "semi-best-": [   // semi-al-vento
+      { id: "muro", name: "Il muro d’alberi", desc: "ferma una tempesta di sabbia con gli alberi del tuo prato" },
+      { id: "sorgente", name: "Acqua nuova", desc: "fai nascere una sorgente da un prato lungo e cresciuto" },
+      { id: "prato", name: "Più verde che sabbia", desc: "arriva a un tramonto con almeno il 60% del deserto rinverdito" },
+    ],
     "telegramma-best-": [   // il-telegramma
       { id: "perfetti", name: "Nemmeno una di troppo", desc: "spedisci cinque telegrammi perfetti di fila" },
       { id: "reclami", name: "Zero reclami", desc: "arriva alla fine della giornata senza nemmeno un reclamo" },
