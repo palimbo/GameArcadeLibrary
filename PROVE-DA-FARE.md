@@ -1961,6 +1961,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Ribaltarsi fa ridere o fa arrabbiare? Il tempo che si perde è giusto?
 - [ ] Il rumore del motore sta bene sotto, o dopo un po' dà fastidio?
 
+## Gioco nuovo: La Credenza della Nonna
+
+- [ ] Nella prima credenza si capisce che c'è una regola da scoprire, o sembra che la nonna dica «mah» a caso?
+- [ ] Il taccuino con le sei frasi aiuta, o toglie il gusto di arrivarci da soli?
+- [ ] Le cose grandi e quelle piccole si distinguono bene sul telefono, e anche i disegni?
+- [ ] Le crocette rimaste nei posti sbagliati servono a ricordare, o fanno confusione?
+- [ ] Le due manie insieme, a Difficile, sono una bella sfida o un mal di testa?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

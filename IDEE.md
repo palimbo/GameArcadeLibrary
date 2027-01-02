@@ -150,7 +150,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **Il Colpo della Dispensa**: cinque topi, un gatto e un formaggio. Prepari le mosse di tutti insieme, poi premi via e guardi il piano compiersi, o andare in briciole: allora riavvolgi e correggi.
 
 ### 🧩 Rompicapo
-- **La Credenza della Nonna**: tazze, zuppiere e statuine da rimettere a posto. Non ti dicono le regole: la nonna storce il naso, e tu capisci quali sono dai suoi «mah».
 - **Un Buco nella Tovaglia**: pieghi la tovaglia, fai un taglio solo e la riapri. Devi ottenere proprio quel disegno, col minor numero di pieghe: prima lo immagini, poi lo provi.
 - **I Tappeti Arrotolati**: ogni tappeto si srotola in una direzione e copre quello che trova. In che ordine li apri, perché si veda il disegno giusto e nessuno resti chiuso in camera?
 - **Nodi da Marinaio**: una cima, un anello e una bitta. Passi la corda sopra o sotto, poi il gioco tira: il nodo tiene, scorre o si scioglie, e capisci perché.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Semi al Vento* (Sparatutto: un dirigibile spara semi e nuvole su un deserto ad anello; il prato cresce, fa alberi e sorgenti, e al tramonto gli alberi frenano la tempesta di sabbia)
 - *Il Mercante in Fiera* (Carte: aste, scambi e trattative coi parenti; qualcuno ha sbirciato le carte, e un gesto che si ripete lo tradisce)
 - *Il Sidecar* (Corse: si gioca dalla parte del passeggero, che si sporge per tenere giù la ruota; quattro tappe, balle di fieno, dossi e sette avversari)
+- *La Credenza della Nonna* (Rompicapo: stoviglie da sistemare senza sapere la regola; la nonna dice solo «mah», e la mania si scopre ragionando sul taccuino)

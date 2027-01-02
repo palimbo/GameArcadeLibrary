@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "credenza-best-": [   // la-credenza-della-nonna
+      { id: "occhio", name: "Occhio di lince", desc: "capisci una mania con almeno cinque cose ancora da sistemare" },
+      { id: "zitta", name: "Nemmeno un mah", desc: "riempi una credenza senza far storcere il naso alla nonna" },
+      { id: "tutte", name: "Nipote dell’anno", desc: "capisci le manie di tutte e otto le credenze" },
+    ],
     "sidecar-best-": [   // il-sidecar
       { id: "volo", name: "Su due ruote", desc: "tieni una ruota in aria per quasi due secondi senza ribaltarti" },
       { id: "podio", name: "Spumante sul podio", desc: "arriva in paese fra i primi tre" },
