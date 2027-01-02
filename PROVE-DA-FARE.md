@@ -1873,6 +1873,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Sul telefono in verticale le testimonianze si leggono bene a Difficile?
 - [ ] Il consiglio aiuta a ragionare o dice troppo?
 
+## Gioco nuovo: Il Gioco del Faraone
+
+- [ ] Le quattro regole scritte prima della prima sera bastano per cominciare?
+- [ ] Tre sere durano circa un quarto d'ora: è giusto o è troppo lungo?
+- [ ] Si capisce quando conviene usare lo scarabeo?
+- [ ] La gatta a Difficile è una sfida vera, o conta solo la fortuna?
+- [ ] In due, sul telefono, si capisce bene di chi è il turno?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

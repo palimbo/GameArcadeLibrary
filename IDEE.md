@@ -49,7 +49,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 
 ### 🎲 Giochi da tavolo
 - **La Volpe e le Oche**: tredici oche contro una volpe sola, sulla stessa tavola a croce. Le due parti hanno regole diverse, e si gioca una volta per parte.
-- **Il Gioco del Faraone**: il senet, la corsa di pedine dell'antico Egitto, con quattro bastoncini al posto dei dadi. Le regole vere sono perdute: si usa una ricostruzione, e il gioco lo dice.
 - **Fanorona**: il gioco del Madagascar dove si cattura andando incontro ai pezzi oppure scappando via da loro. Una mossa può prenderne una fila intera. Le regole sono da controllare su una fonte seria prima di cominciare.
 
 ### 🎨 Crea e disegna
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Un Mattone alla Volta* (Parole e Rompicapo: da una parola all'altra cambiando una lettera, con le parole che diventano le pietre di un acquedotto; 109 strade, e con una parola rara si batte il progetto della capomastra)
 - *Il Tandem* (Sfide a due e Corse: uno sterza, l'altro frena, e si pedala una volta per uno a tempo; dodici uova nella cassetta da consegnare in tre tappe, con buche, fieno, galline e oche. Da soli, dietro pedala Ines)
 - *L'Orologio Fermo* (Gialli e misteri: qualcuno ha fermato apposta l'orologio della torre, e si scopre chi ricostruendo la mattina del paese su una mappa, persona per persona e ora per ora; i casi nascono sul momento, con una soluzione sola che si trova ragionando, e ognuno ha un motivo gentile)
+- *Il Gioco del Faraone* (Giochi da tavolo: il senet, la corsa di pedine dell'antico Egitto con i bastoncini al posto dei dadi; le regole sono una ricostruzione moderna semplificata, con tre avversari, l'ultima è una gatta, oppure in due)

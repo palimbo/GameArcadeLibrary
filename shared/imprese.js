@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "faraone-best-": [   // il-gioco-del-faraone
+      { id: "tre", name: "Alla corte del faraone", desc: "vinci tutte e tre le sere della stessa partita" },
+      { id: "netta", name: "Nessuno in porto", desc: "vinci una sera prima che l’avversario porti fuori una pedina" },
+      { id: "acqua", name: "Più forte dell’acqua", desc: "vinci una sera dopo essere finiti nell’acqua almeno due volte" },
+    ],
     "fermo-best-": [   // l-orologio-fermo
       { id: "orologiaio", name: "Testa da orologiaio", desc: "chiudi tutte e tre le mattine senza errori e senza consigli" },
       { id: "svelto", name: "Prima del rintocco", desc: "ricostruisci una mattina in meno di due minuti, a Normale o a Difficile" },
