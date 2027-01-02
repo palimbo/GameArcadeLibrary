@@ -1737,6 +1737,11 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Cinque oggetti a partita sono giusti, o sono troppi?
 - [ ] I suoni: rottura, cocci che combaciano, oro, oggetto finito (nessuno li ha ancora ascoltati)
 
+## Un tocco, una cosa sola (tutti i giochi, sul telefono)
+
+- [ ] Quando una partita finisce mentre tocchi lo schermo, il menu resta lì e non si preme da solo?
+- [ ] I pulsanti dei menu rispondono sempre al primo tocco?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
