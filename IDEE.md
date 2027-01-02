@@ -28,7 +28,6 @@ Le trenta idee per la scheda Telefonino, con i modelli 3D fatti in Blender, sono
 
 ### 🏭 Simulazione
 - **L'Orologiaio**: apri orologi e pendole, trovi il guasto, pulisci, rimonti e regoli il battito a orecchio.
-- **Il Veterinario di Campagna**: giri le cascine, osservi i sintomi, fai le visite giuste e curi mucche, cani e un'oca permalosa.
 - **Il Caseificio**: dal latte alla forma: caglio, taglio della cagliata, sale e mesi di stagionatura, con le forme da girare e da battere col martelletto per sentire se sono buone.
 - **Il Liutaio**: batti il legno per sentire se suona, lo scavi un poco alla volta e lo vernici. Il violino finito lo prova una musicista, e la voce dipende da come l'hai fatto.
 - **Il Vignaiolo**: potatura, grandine, vendemmia e cantina. Decidi quando raccogliere guardando il cielo e assaggiando l'uva, e ogni annata lascia una bottiglia diversa.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Machiavelli al Bar* (Carte: il ramino in cui ogni turno si smonta e si rimonta tutto il tavolo, contro due avversari del bar; un risolutore esatto gioca per loro e dà gli aiuti)
 - *Cocci d'Oro* (Relax: dodici oggetti rotti da ricomporre, laccare e coprire d'oro, ognuno con la storia di come si è rotto; la rottura è diversa ogni volta e i riparati restano sulla mensola)
 - *La Sega a Due Mani* (In due e Ritmo: una lama con due manici, si tira a turno e non insieme; nodi, resina e uno scoiattolo, sei tronchi contro sei coppie rivali; da soli il socio lo fa il Nonno)
+- *Il Veterinario di Campagna* (Simulazione e Rompicapo: sei visite in cascina, esami con lente, fonendoscopio e termometro, un libro dei malanni da confrontare con i segni e cure fatte a mano; gli animali abbassano le orecchie prima di spaventarsi)

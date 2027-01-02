@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "vete-best-": [   // il-veterinario-di-campagna
+      { id: "clinico", name: "Occhio clinico", desc: "sei diagnosi giuste al primo colpo nello stesso giro" },
+      { id: "velluto", name: "Mano di velluto", desc: "finisci un giro senza spaventare nessun animale" },
+      { id: "cuori", name: "Due cuori", desc: "scopri che un animale aspetta i piccoli" },
+    ],
     "sega-best-": [   // la-sega-a-due-mani
       { id: "orologio", name: "Come un orologio", desc: "quindici passaggi perfetti di fila sullo stesso tronco" },
       { id: "sei", name: "Campioni della festa", desc: "vinci la gara su tutti e sei i tronchi" },

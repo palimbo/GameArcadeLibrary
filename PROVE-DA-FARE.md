@@ -1825,6 +1825,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Con il Nonno come socio: tira al momento giusto o ti sembra in ritardo?
 - [ ] A Normale, senza freccia dal secondo tronco in poi, si va ancora a tempo? I rivali sono troppo svelti?
 
+## Gioco nuovo: Il Veterinario di Campagna
+
+- [ ] Alla prima visita si capisce da soli che bisogna tenere premuto sul cerchietto, e che poi si apre il libro?
+- [ ] Quando l'animale abbassa le orecchie fai in tempo a togliere la mano, soprattutto a Difficile?
+- [ ] Sul telefono le scritte del libro e le figure dei segni si leggono bene?
+- [ ] Le cure a mano (pinzette, benda, misurino, gocce, lima, bagno, coccole): ce n'è una che non risponde come ti aspetti?
+- [ ] A Normale, con le sole figure, è un bel ragionamento o si va a caso?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

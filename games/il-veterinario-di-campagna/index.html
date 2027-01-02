@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="../../shared/preferenze.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Il Veterinario di Campagna</title>
+<style>
+  :root {
+    --bg: #2a1c14;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd25a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #6a4a2e, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(38, 26, 18, 0.9);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #2f7a44, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay ul.rules { flex: none; width: min(560px, 92vw); margin: 0; padding-left: 20px; text-align: left; font-size: 13.5px; line-height: 1.4; }
+  #overlay ul.rules li { margin-bottom: 5px; }
+  /* small phones: keep the start button in sight */
+  @media (max-width: 480px) and (max-height: 760px) { #overlay { gap: 8px; } #overlay h1 { font-size: 28px; } #overlay p { line-height: 1.35; font-size: 12.5px; } #overlay .diff button { padding: 8px 12px; font-size: 13px; } #overlay .help { display: none; } }
+  @media (max-height: 700px) and (min-width: 481px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Il Veterinario di Campagna: six farms, six animals that cannot say where it hurts.
+//  - pick a tool and hold it on the animal: magnifier, stethoscope, thermometer; every exam gives one sign, drawn, for the notebook;
+//  - animals get nervous: stroke them, and take the hand away when the ears go back;
+//  - the book lists every trouble with its signs (the same little pictures): find the one that matches, then treat it by hand;
+//  - normal temperatures are those of the Merck Veterinary Manual; for the goose, which never gets a fever here, a single published mean;
+//  - records under "vete-best-<difficulty>", feats "clinico", "velluto", "cuori".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFF_KEY = "vete-difficulty";
+  const bestKey = (id) => `vete-best-${id}`;
+  // ---------- Animals, troubles and signs ----------
+  const DIFFICULTIES = {
+    facile: { label: "FACILE", color: "#8be08b", nerve: 0.7, alert: 0.2, react: 0.95, mul: 0.8, words: true, desc: "i segni sono spiegati a parole, e il libro cancella da solo quello che non torna" },
+    normale: { label: "NORMALE", color: "#ffd25a", nerve: 1, alert: 0.4, react: 0.75, mul: 1, words: false, desc: "i segni si vedono e si sentono: confrontali con le figure del libro" },
+    difficile: { label: "DIFFICILE", color: "#ff7a6a", nerve: 1.3, alert: 0.6, react: 0.55, mul: 1.3, words: false, desc: "animali più nervosi, e padroni convinti di sapere già tutto" },
+  };
+  // who: owner; f: female; temp: normal range; nerve: how touchy; ama / odia: where to stroke, what to be careful with
+  const ANIMALS = {
+    mucca: { n: "Bettina", f: 1, art: "la mucca", owner: "Ines", place: "Cascina Ines", temp: [38, 39.3], nerve: 0.15, ama: "collo", odia: "pancia", gift: "una forma di formaggio", bg: 0 },
+    cavallo: { n: "Brigante", f: 0, art: "il cavallo", owner: "Osvaldo", place: "Il Maneggio", temp: [37.2, 38.2], nerve: 0.24, ama: "collo", odia: "zampa", gift: "un ferro portafortuna", bg: 1 },
+    cane: { n: "Tappo", f: 0, art: "il cane", owner: "Gino", place: "Casa di Gino", temp: [37.5, 39.2], nerve: 0.17, ama: "schiena", odia: "temp", gift: "una bottiglia d’olio", bg: 2 },
+    gatto: { n: "Pallina", f: 1, art: "la gatta", owner: "Marta", place: "La Bottega", temp: [38.1, 39.2], nerve: 0.3, ama: "testa", odia: "pancia", gift: "un vasetto di marmellata", bg: 2 },
+    pecora: { n: "Nuvola", f: 1, art: "la pecora", owner: "Elio", place: "L’Ovile", temp: [38.3, 39.9], nerve: 0.21, ama: "schiena", odia: "bocca", gift: "un gomitolo di lana", bg: 1 },
+    capra: { n: "Ginestra", f: 1, art: "la capra", owner: "Rosa", place: "La Costa", temp: [38.5, 39.7], nerve: 0.25, ama: "testa", odia: "petto", gift: "un mazzo di erbe", bg: 1 },
+    maiale: { n: "Tartufo", f: 0, art: "il maiale", owner: "Duilio", place: "Podere Duilio", temp: [38.7, 39.8], nerve: 0.18, ama: "schiena", odia: "occhi", gift: "un cesto di mele", bg: 0 },
+    oca: { n: "Contessa", f: 1, art: "l’oca", owner: "Adele", place: "L’Aia di Adele", temp: [40, 40], nerve: 0.36, ama: "collo", odia: "zampa", gift: "sei uova fresche", bg: 2 },
+  };
+  const EXAMS = { bocca: { n: "Bocca", tool: "lente", ok: "sana" }, occhi: { n: "Occhi", tool: "lente", ok: "limpidi" }, pelo: { n: "Pelo", tool: "lente", ok: "lucido" }, zampa: { n: "Zampa", tool: "lente", ok: "a posto" }, petto: { n: "Petto", tool: "steto", ok: "regolare" }, pancia: { n: "Pancia", tool: "steto", ok: "tranquilla" }, temp: { n: "Febbre", tool: "termo", ok: "normale" } };
+  const EX = Object.keys(EXAMS), OKAY = "ok";
+  const WORDS = { dente: "un dente rotto", pallide: "gengive pallide", traverso: "qualcosa di traverso", uno: "uno è rosso", due: "rossi tutt’e due", opaco: "opaco", zecche: "ci sono zecche", croste: "puntini e croste", sasso: "un sassolino", spina: "una spina", gonfia: "gonfia", fischio: "fischia", veloce: "batte forte", tamburo: "tesa, un tamburo", brontola: "brontola", cuori: "due battiti!", febbre: "febbre" };
+  const HOOF = ["mucca", "cavallo", "pecora", "capra", "maiale"], PAW = ["cane", "gatto", "oca"], FURRY = Object.keys(ANIMALS).filter((k) => k !== "oca"), ALL = Object.keys(ANIMALS);
+  const SAYS = {
+    zoppica: ["{n} da stamattina zoppica.", "Guardi {n}: appoggia male la zampa.", "{n} cammina su tre zampe e mezzo."],
+    tosse: ["{n} tossisce da ieri.", "Sente che tosse, {n}? Tutta la notte."],
+    digiuno: ["{n} non tocca cibo da ieri sera.", "La cena di {n} è ancora lì."],
+    fiacca: ["{n} sta sempre a dormire.", "{n} non ha più voglia di far niente."],
+    occhio: ["{n} si strofina l’occhio di continuo.", "{n} tiene un occhio mezzo chiuso."],
+    gratta: ["{n} si gratta contro ogni palo.", "{n} non smette di grattarsi."],
+    agitata: ["{n} gira in tondo e non trova pace.", "{n} è in agitazione da stanotte."],
+  };
+  const SAYN = { zoppica: "zoppica", tosse: "tossisce", digiuno: "non mangia", fiacca: "dorme sempre", occhio: "strofina l’occhio", gratta: "si gratta", agitata: "non trova pace" };
+  const ILLS = [
+    { id: "sasso", n: "Sassolino nello zoccolo", who: HOOF, say: ["zoppica"], s: { zampa: "sasso" }, cure: "pinza", does: "Togli il sassolino, piano", why: "Via il sassolino, via il dolore: ora cammina dritto." },
+    { id: "spina", n: "Spina nella zampa", who: PAW, say: ["zoppica"], s: { zampa: "spina" }, cure: "pinza", does: "Sfila la spina, piano", why: "Una spina così piccola, e un’intera zampa fuori uso." },
+    { id: "storta", n: "Storta", who: ALL, say: ["zoppica", "fiacca"], s: { zampa: "gonfia" }, cure: "fascia", does: "Fai girare la benda attorno alla zampa", why: "Gonfia ma senza febbre: è una storta. Benda e riposo." },
+    { id: "infezione", n: "Infezione alla zampa", who: FURRY, say: ["zoppica", "fiacca"], s: { zampa: "gonfia", temp: "febbre" }, cure: "dose", does: "Riempi la siringa fino al segno", why: "Gonfiore e febbre insieme: non è una storta, serve la medicina." },
+    { id: "bronchite", n: "Bronchite", who: FURRY, say: ["tosse", "fiacca", "digiuno"], s: { petto: "fischio", temp: "febbre" }, cure: "dose", does: "Riempi la siringa fino al segno", why: "Il petto fischia e c’è febbre: medicina, e niente corse." },
+    { id: "polvere", n: "Polvere nel fieno", who: ["cavallo", "mucca", "pecora", "capra"], say: ["tosse", "agitata"], s: { petto: "fischio" }, cure: "dose", does: "Bagna il fieno: acqua fino al segno", why: "Fischia ma non ha febbre: dà fastidio la polvere. Fieno bagnato e aria buona." },
+    { id: "gonfiore", n: "Pancia gonfia d’erba", who: ["mucca", "pecora", "capra"], say: ["digiuno", "agitata"], s: { pancia: "tamburo" }, cure: "mani", does: "Massaggia il fianco, lento", why: "Troppa erba tenera tutta insieme. Ma con la pancia così si chiama subito, sempre." },
+    { id: "scorpacciata", n: "Scorpacciata", who: ALL, say: ["digiuno", "agitata"], s: { pancia: "brontola" }, cure: "dose", does: "Versa la tisana fino al segno", why: "Ha mangiato di nascosto qualcosa di troppo. Domani passa." },
+    { id: "dente", n: "Dente rotto", who: FURRY, say: ["digiuno"], s: { bocca: "dente" }, cure: "lima", does: "Lima la punta, avanti e indietro", why: "Voleva mangiare, ma ogni boccone pungeva." },
+    { id: "vermi", n: "Vermi", who: FURRY, say: ["fiacca", "digiuno"], s: { bocca: "pallide", pelo: "opaco" }, cure: "dose", does: "Riempi il misurino fino al segno", why: "Gengive pallide e pelo spento: qualcuno mangiava al posto suo." },
+    { id: "zecche", n: "Zecche", who: ["cane", "gatto", "mucca", "cavallo", "pecora", "capra"], say: ["fiacca", "gratta", "digiuno"], s: { bocca: "pallide", pelo: "zecche" }, cure: "pinza", does: "Togli le zecche, una alla volta", why: "Erano così tante da lasciare le gengive pallide." },
+    { id: "pulci", n: "Pulci", who: ["cane", "gatto", "maiale", "pecora"], say: ["gratta", "agitata"], s: { pelo: "croste" }, cure: "bagno", does: "Un bel bagno: strofina la schiuma", why: "Bagno fatto. Ora si lava anche la cuccia, se no tornano." },
+    { id: "bruscolo", n: "Bruscolino nell’occhio", who: ALL, say: ["occhio", "gratta"], s: { occhi: "uno" }, cure: "goccia", does: "Una goccia quando l’occhio è aperto", why: "Un occhio solo arrossato: dentro c’era un bruscolino." },
+    { id: "congiuntivite", n: "Congiuntivite", who: ALL, say: ["occhio", "gratta"], s: { occhi: "due" }, cure: "goccia", does: "Una goccia quando l’occhio è aperto", why: "Rossi tutt’e due: collirio per qualche giorno." },
+    { id: "traverso", n: "Boccone di traverso", who: ["cane", "gatto", "maiale", "oca"], say: ["tosse", "digiuno", "agitata"], s: { bocca: "traverso" }, cure: "pinza", does: "Sfila quel che è rimasto, piano", why: "Un pezzetto di spago, rimasto proprio lì. Ora si respira meglio." },
+    { id: "mangime", n: "Mangime troppo povero", who: FURRY, say: ["fiacca", "gratta"], s: { pelo: "opaco" }, cure: "dose", does: "Versa il mangime buono fino al segno", why: "Pelo spento ma gengive rosa: non sono vermi, è la dieta." },
+    { id: "caldo", n: "Colpo di caldo", who: FURRY, say: ["fiacca", "agitata"], s: { petto: "veloce", temp: "febbre" }, cure: "bagno", does: "Acqua fresca: passa la spugna", why: "Troppo sole e niente ombra. Spugna fresca, acqua e un albero sopra la testa." },
+    { id: "spavento", n: "Spavento", who: ALL, say: ["agitata", "digiuno"], s: { petto: "veloce" }, cure: "mani", does: "Carezze lente, finché il cuore rallenta", why: "I botti di ieri sera alla festa. Serviva solo calma." },
+    { id: "piccoli", n: "Aspetta i piccoli", who: ["mucca", "gatto", "pecora", "capra"], say: ["fiacca", "agitata"], s: { pancia: "cuori" }, cure: "mani", does: "Nessuna medicina: carezze lente", why: "Non è una malattia: nella pancia c’è un altro cuore che batte." },
+    { id: "gelosia", n: "Sta benissimo", who: ALL, say: ["zoppica", "digiuno", "agitata"], s: {}, cure: "mani", does: "Voleva solo attenzioni: dagliele", why: "Tutto a posto. Voleva solo che qualcuno venisse apposta." },
+  ];
+  const signOf = (ill, ex) => ill.s[ex] || OKAY;
+  const bookFor = (sp) => ILLS.filter((z) => z.who.includes(sp));
+  const fits = (ill, seen, say) => ill.say.includes(say) && Object.keys(seen).every((e) => signOf(ill, e) === seen[e]);
+  // the fewest exams that leave one trouble only
+  function fewest(sp, ill, say) {
+    let best = EX.length, pick = EX; for (let b = 0; b < 1 << EX.length; b++) { const set = EX.filter((_, i) => b & (1 << i)); if (set.length >= best) continue; const seen = {}; for (const e of set) seen[e] = signOf(ill, e); if (bookFor(sp).filter((z) => fits(z, seen, say)).length === 1) { best = set.length; pick = set; } } return { n: best, set: pick };
+  }
+  // six visits, six different animals, six different troubles; the first one is easy, and one is a surprise
+  function newRound(rnd = Math.random) {
+    const mix2 = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    for (;;) {
+      const sp = mix2(ALL).slice(0, 6), used = new Set(), out = []; for (const [i, s] of sp.entries()) { const c = mix2(bookFor(s).filter((z) => !used.has(z.id) && (i ? true : ["sasso", "spina", "bruscolo", "dente", "congiuntivite"].includes(z.id)))); if (!c.length) break; used.add(c[0].id); const say = c[0].say[Math.floor(rnd() * c[0].say.length)]; out.push({ sp: s, ill: c[0], say, line: SAYS[say][Math.floor(rnd() * SAYS[say].length)], least: fewest(s, c[0], say) }); }
+      if (out.length === 6 && ["spavento", "piccoli", "gelosia"].some((k) => used.has(k)) && out.filter((v) => Object.keys(v.ill.s).length === 2).length >= 1) return out;
+    }
+  }
+  function newVisit(v, diff, rnd = Math.random) { const a = ANIMALS[v.sp]; return { ...v, a, diff, seen: {}, order: [], nerve: 0.15 + rnd() * 0.2, hold: null, prog: {}, alert: null, rest: 0, jumps: 0, jump: 0, wrong: [], deg: v.ill.s.temp ? a.temp[1] + 0.9 + rnd() * 0.5 : v.sp === "oca" ? 40 : a.temp[0] + (0.3 + rnd() * 0.5) * (a.temp[1] - a.temp[0]), ev: [] }; }
+  const LONG = 1.5;
+  // the hand is on a place of the body (or nowhere: null)
+  function examine(v, dt, place) {
+    const k = v.diff; v.rest = Math.max(0, v.rest - dt); v.jump = Math.max(0, v.jump - dt); if (!place) v.nerve = Math.max(0.05, v.nerve - dt * 0.015);
+    if (v.alert) { v.alert.t += dt; if (place && v.alert.t > k.react) return startle(v); if (!place && v.alert.t > 0.25) { v.alert = null; v.rest = 0.25; } if (v.alert && v.alert.t > 2) v.alert = null; return; }
+    if (!place || v.rest > 0 || v.jump > 0 || v.seen[place]) return; const p = (v.prog[place] ||= { t: 0, at: Math.random() < k.alert ? 0.35 + Math.random() * 0.85 : 9 });
+    p.t += dt; v.nerve += dt * v.a.nerve * k.nerve * (v.a.odia === place ? 1.7 : 1); if (v.nerve >= 1) return startle(v); if (p.t >= p.at) { p.at = 9; v.alert = { t: 0 }; v.ev.push("alert"); return; }
+    if (p.t >= LONG) { v.seen[place] = signOf(v.ill, place); v.order.push(place); v.ev.push("found"); }
+  }
+  function startle(v) { v.alert = null; v.jumps++; v.jump = 0.9; v.nerve = 0.55; v.rest = 0.9; for (const p of Object.values(v.prog)) if (p.t < LONG) p.t = 0; v.ev.push("jump"); }
+  const stroke = (v, dist, loved) => { v.nerve = Math.max(0, v.nerve - dist * (loved ? 0.0016 : 0.0007)); };
+  const points = (v) => { const first = [100, 55, 25][v.wrong.length] ?? 10, sure = bookFor(v.sp).filter((z) => fits(z, v.seen, v.say)).length === 1, extra = Math.max(0, v.order.length - v.least.n - 1); return { first, sure: sure ? Math.max(0, 60 - 12 * extra) : 0, guess: !sure, extra, calm: Math.max(0, 40 - 20 * v.jumps), cure: Math.round(50 * clamp(v.q ?? 0, 0, 1)) }; };
+
+
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, up = false, sprites = {}, K = [];
+  const calm = () => !!window.SalaCalma;
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function resize() {
+    up = window.innerHeight > window.innerWidth * 1.05; const oldW = W, oldR = pxRatio;
+    W = up ? 360 : 640; H = up ? 640 : 360;
+    const k = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, k * (window.devicePixelRatio || 1));
+    canvas.style.width = W * k + "px"; canvas.style.height = H * k + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    if (oldW !== W || oldR !== pxRatio) sprites = {};
+    layout();
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound (starts on the first click, as browsers require) ----------
+  let audioCtx = null, noiseBuf = null;
+  function wake() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, to = 0, rise = 0.005) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, freq, q = 0.8, delay = 0, rise = 0.01) {
+    if (!audioCtx) return;
+    if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = audioCtx.currentTime + delay, b = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    b.buffer = noiseBuf; b.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    b.connect(f).connect(g).connect(audioCtx.destination); b.start(t, Math.random()); b.stop(t + dur + 0.02);
+  }
+
+  // ---------- Drawing: small helpers ----------
+  const INK = "#2a1a14";
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+  const ell = (q, x, y, rx, ry, fill, a = 0) => { q.fillStyle = fill; q.beginPath(); q.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a, 0, TAU); q.fill(); };
+  const poly = (q, pts, fill) => { q.fillStyle = fill; q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.fill(); };
+  const box = (q, x, y, w, h, fill, r = 0) => { q.fillStyle = fill; q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+  const line = (q, x0, y0, x1, y1, c, w = 1) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); };
+  const mix = (a, b, k) => { const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join(""); };
+  function wrapText(q, text, width) { const rows = [""]; for (const w of text.split(" ")) { const t = rows[rows.length - 1]; if (t && q.measureText(`${t} ${w}`).width > width) rows.push(w); else rows[rows.length - 1] = t ? `${t} ${w}` : w; } return rows; }
+  // ready-made pictures, painted once
+  function layer(key, w, h, k, paint) { let c = sprites[key]; if (!c) { c = sprites[key] = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k)); const z = c.getContext("2d"); z.scale(c.width / w, c.height / h); paint(z); } return c; }
+
+  // ---------- Layout ----------
+  let SC = {}, AN = {}, CELLS = [], TB = [], BOOKB = {}, CU = {}, ROWS = [], BACK = {}, GO = {};
+  const TOOLS = [["lente", "Lente"], ["steto", "Fonendo"], ["termo", "Termometro"], ["mano", "Carezza"]];
+  function layout() {
+    if (up) { SC = { x: 0, y: 24, w: 360, h: 292 }; AN = { x: 196, y: 288, s: 1.28 }; CELLS = [...Array(8)].map((_, i) => ({ x: 6 + (i % 4) * 88, y: 322 + Math.floor(i / 4) * 92, w: 84, h: 88 })); TB = TOOLS.map((_, i) => ({ x: 6 + i * 88, y: 510, w: 84, h: 60 })); BOOKB = { x: 6, y: 578, w: 348, h: 54 }; CU = { x: 180, y: 300, r: 138 }; }
+    else { SC = { x: 0, y: 24, w: 424, h: 262 }; AN = { x: 232, y: 262, s: 1.25 }; CELLS = [...Array(8)].map((_, i) => ({ x: 430 + (i % 2) * 104, y: 28 + Math.floor(i / 2) * 65, w: 100, h: 62 })); TB = TOOLS.map((_, i) => ({ x: 6 + i * 104, y: 292, w: 100, h: 62 })); BOOKB = { x: 430, y: 292, w: 204, h: 62 }; CU = { x: 212, y: 178, r: 116 }; if (phase === "arrivo" || phase === "esito") { SC = { x: 0, y: 24, w: 640, h: 262 }; AN = phase === "esito" ? { x: 330, y: 200, s: 1.02 } : { x: 330, y: 234, s: 1.2 }; } }
+  }
+
+  // ---------- Drawing ----------
+  const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+  function text(s, x, y, size, c, align = "left", w = "800", font = FONT, q = ctx) { q.font = `${w} ${size}px ${font}`; q.textAlign = align; q.textBaseline = "middle"; q.fillStyle = c; q.fillText(s, x, y); }
+  const P = {
+    ell: (x, y, rx, ry, a = 0) => { const p = new Path2D(); p.ellipse(x, y, rx, ry, a, 0, TAU); return p; },
+    limb: (x0, y0, w0, x1, y1, w1) => { const a = Math.atan2(y1 - y0, x1 - x0), p = new Path2D(); p.arc(x0, y0, w0, a + Math.PI / 2, a - Math.PI / 2); p.arc(x1, y1, w1, a - Math.PI / 2, a + Math.PI / 2); p.closePath(); return p; },
+    blob: (L) => { const p = new Path2D(), n = L.length, m = (i) => [(L[i % n][0] + L[(i + 1) % n][0]) / 2, (L[i % n][1] + L[(i + 1) % n][1]) / 2]; p.moveTo(...m(0)); for (let i = 1; i <= n; i++) p.quadraticCurveTo(...L[i % n], ...m(i)); p.closePath(); return p; },
+    poly: (L) => { const p = new Path2D(); L.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); return p; },
+  };
+  // shapes of one piece: one outline around all of them, then the colours
+  const group = (q, L, w = 2.2) => { q.strokeStyle = INK; q.lineWidth = w * 2; q.lineJoin = "round"; for (const [p] of L) q.stroke(p); for (const [p, c] of L) { q.fillStyle = c; q.fill(p); } };
+  const arcs = (q, x, y, r, a, b, c, w) => { q.strokeStyle = c; q.lineWidth = w; q.lineCap = "round"; q.beginPath(); q.arc(x, y, r, a, b); q.stroke(); };
+  const curve = (q, pts, c, w) => { q.strokeStyle = c; q.lineWidth = w; q.lineCap = "round"; q.beginPath(); q.moveTo(pts[0], pts[1]); q.bezierCurveTo(...pts.slice(2)); q.stroke(); };
+
+  // every four-legged animal is the same drawing with different numbers (facing left, the ground is y = 0)
+  const SHAPE = {
+    mucca: { bl: 68, bh: 35, leg: 46, lw: 9, hx: -96, hy: -112, hr: 18, mz: [-13, 12, 14, 11], nw: 21, c: "#f7f1e6", far: "#d8cdbd", mzc: "#f0b8a8", hoof: "#4a3a34", ear: "lato", tail: "fiocco" },
+    cavallo: { bl: 62, bh: 31, leg: 58, lw: 8, hx: -90, hy: -146, hr: 14, mz: [-15, 13, 11, 10], nw: 17, c: "#b4683a", far: "#8a4c28", mzc: "#7a4226", hoof: "#2e211c", ear: "su", tail: "coda" },
+    cane: { bl: 46, bh: 22, leg: 36, lw: 7.5, hx: -62, hy: -92, hr: 20, mz: [-17, 7, 13, 9], nw: 14, c: "#d8a05a", far: "#b07a3c", mzc: "#f6e6cc", hoof: "#f6e6cc", ear: "giu", tail: "dritta" },
+    gatto: { bl: 42, bh: 20, leg: 30, lw: 6, hx: -56, hy: -80, hr: 19, mz: [-9, 7, 9, 6.5], nw: 12, c: "#8a8fa0", far: "#686d80", mzc: "#f2f0f2", hoof: "#f2f0f2", ear: "punta", tail: "gatto" },
+    pecora: { bl: 52, bh: 34, leg: 32, lw: 6.5, hx: -76, hy: -88, hr: 15, mz: [-10, 9, 10, 9], nw: 15, c: "#4a4048", far: "#332b32", mzc: "#5a4e58", hoof: "#241c20", ear: "lato", tail: "lana" },
+    capra: { bl: 50, bh: 26, leg: 42, lw: 6.5, hx: -74, hy: -110, hr: 15, mz: [-13, 10, 10, 8.5], nw: 13, c: "#e8dcc8", far: "#bdae96", mzc: "#a87a54", hoof: "#3c2c24", ear: "lato", tail: "su" },
+    maiale: { bl: 62, bh: 36, leg: 24, lw: 9, hx: -78, hy: -68, hr: 25, mz: [-20, 8, 9, 10.5], nw: 27, c: "#f4b0a4", far: "#d48a80", mzc: "#f8c8bc", hoof: "#a86a60", ear: "punta", tail: "riccio" },
+  };
+  // where each exam is done
+  function placesOf(sp) { if (sp === "oca") return { bocca: [-61, -113], occhi: [-43, -122], pelo: [16, -62], zampa: [-4, -9], petto: [-32, -52], pancia: [4, -34], temp: [-24, -88] }; const s = SHAPE[sp], cy = -s.leg - s.bh; return { bocca: [s.hx + s.mz[0] - 3, s.hy + s.mz[1] + 2], occhi: [s.hx - s.hr * 0.25, s.hy - s.hr * 0.3], pelo: [s.bl * 0.35, cy - s.bh * 0.55], zampa: [-s.bl * 0.66, -12], petto: [-s.bl * 0.52, cy + s.bh * 0.35], pancia: [s.bl * 0.3, cy + s.bh * 0.5], temp: [s.hx + s.hr * 0.95, s.hy - s.hr * 0.75] }; }
+  const LOVE = { collo: (s, o) => (o ? [-34, -92] : [(s.hx - s.bl * 0.7) / 2, (s.hy - s.leg - s.bh * 1.2) / 2]), testa: (s) => [s.hx + 3, s.hy - s.hr * 0.7], schiena: (s) => [s.bl * 0.1, -s.leg - s.bh * 1.75] };
+  const loveOf = (sp) => LOVE[ANIMALS[sp].ama](SHAPE[sp], sp === "oca");
+  function ears(q, s, k, front) { // k: 0 up, 1 back
+    const x = s.hx + s.hr * 0.5, y = s.hy - s.hr * 0.75, c = front ? s.c : s.far; q.save(); q.translate(x + (front ? 2 : -s.hr * 0.75), y + (front ? 0 : -2)); if (s.ear === "giu") { q.rotate(-0.1 - k * 0.7); group(q, [[P.blob([[-5, -5], [6, -6], [11, 10], [8, 27], [-1, 28], [-6, 12]]), mix(s.c, "#5a3010", 0.45)]]); } else if (s.ear === "lato") { q.rotate(-0.35 + k * 1.1); group(q, [[P.blob([[-3, -5], [10, -10], [25, -7], [22, 3], [6, 6], [-4, 4]]), c]]); ell(q, 13, -2.5, 7, 2.6, "#e8a898", -0.15); } else { const h = s.ear === "su" ? 20 : 21, w = s.ear === "su" ? 6 : 9; q.rotate(0.1 + k * 1.15); group(q, [[P.blob([[-w, 4], [-w * 0.8, -h * 0.6], [0, -h * 1.35], [w * 0.8, -h * 0.6], [w, 4]]), c]]); ell(q, 0, -h * 0.36, w * 0.4, h * 0.4, "#e8a898"); } q.restore(); }
+  function face(q, s, sp, o) { const x = s.hx - s.hr * 0.3, y = s.hy - s.hr * 0.2, mx = s.hx + s.mz[0], my = s.hy + s.mz[1]; const red = o.red ? "#f0a090" : "#fff", big = o.k > 0.6; if (o.shut) arcs(q, x, y - 1, 4, 0.2, Math.PI - 0.2, sp === "pecora" ? "#f0e6e0" : INK, 2.2); else { const r = big ? 5.4 : 4.6; ell(q, x, y, r + (sp === "pecora" ? 0.6 : 0), r + 0.6, red); ell(q, x - 1, y + 0.4, big ? 2.1 : 3, big ? 2.4 : 3.5, INK); ell(q, x - 2, y - 1, 1.1, 1.1, "#fff"); } line(q, x - 6, y - 8 - (big ? 2 : 0), x + 4, y - 9 + (big ? 3 : 0), mix(s.c, "#1a1010", 0.6), 2); if (sp === "maiale") { ell(q, mx - 4, my, 4.6, 8, "#f6bcae"); ell(q, mx - 5.5, my - 3, 1.5, 2.2, "#a85a50"); ell(q, mx - 5.5, my + 3.4, 1.5, 2.2, "#a85a50"); } else if (sp === "cane" || sp === "gatto") ell(q, mx - s.mz[2] * 0.72, my - s.mz[3] * 0.45, sp === "cane" ? 4.4 : 2.8, sp === "cane" ? 3.4 : 2.1, sp === "cane" ? "#2a1a14" : "#e88a90"); else ell(q, mx - s.mz[2] * 0.6, my - 2, 1.9, 2.5, "rgba(40,20,20,.75)"); arcs(q, mx - 1, my + (o.sad ? s.mz[3] * 0.95 : s.mz[3] * 0.05), s.mz[2] * 0.5, o.sad ? -2.2 : 0.35, o.sad ? -0.9 : 2, "#4a2420", 1.9); if (sp === "gatto") for (let i = -1; i < 2; i++) line(q, mx + 2, my + i * 2, mx - 19, my + i * 6 - 1, "rgba(255,255,255,.8)", 1); }
+  function animal(q, sp, o) { // o: k nervous 0..1, t clock, lame, bloat, dull, red, shut, sad, bandage, wet
+    const br = Math.sin(o.t * 2.1) * 0.8; if (sp === "oca") return goose(q, o, br); const s = SHAPE[sp], cy = -s.leg - s.bh, c = o.dull ? mix(s.c, "#8a8478", 0.38) : s.c, B = s.bl, h = s.bh, wag = Math.sin(o.t * (sp === "cane" ? 9 : 2.4)) * (sp === "cane" ? 7 * (1 - o.k) : 5), leg = (x, far, up2) => { const col = far ? s.far : c, fx = up2 ? x - 12 : x, fy = up2 ? -15 : -5; group(q, [[P.limb(x, cy + h * 0.35, s.lw * 1.45, fx, fy, s.lw * 0.8), col], [P.blob([[fx - s.lw * 1.3, fy + 6], [fx - s.lw * 0.9, fy - 5], [fx + s.lw * 0.9, fy - 5], [fx + s.lw, fy + 6]]), far ? mix(s.hoof, "#1a1010", 0.25) : s.hoof]]); if (!far && sp !== "pecora") { const r = s.lw * 1.45; ell(q, x, cy + h * 0.35 - r * 0.15, r + 3.2, r + 3.4, c); } };
+    // tail, far legs, far ear
+    const tx = B * 0.97, ty = cy - h * 0.45; if (s.tail === "fiocco") { curve(q, [tx, ty, tx + 14, ty + 8, tx + 8 + wag, ty + 40, tx + 9 + wag, ty + 55], INK, 7); curve(q, [tx, ty, tx + 14, ty + 8, tx + 8 + wag, ty + 40, tx + 9 + wag, ty + 55], c, 3.4); group(q, [[P.ell(tx + 9 + wag, ty + 60, 5, 9), "#3a3230"]]); } else if (s.tail === "coda") group(q, [[P.blob([[tx - 8, ty - 6], [tx + 8, ty - 4], [tx + 18 + wag * 0.5, ty + 30], [tx + 13 + wag, ty + 72], [tx + 2 + wag, ty + 60], [tx + 3, ty + 22]]), "#3a241a"]]); else if (s.tail === "dritta") group(q, [[P.limb(tx - 4, ty, 6, tx + 15 + wag * 0.5, ty - 30, 3.5), c]]); else if (s.tail === "gatto") { curve(q, [tx - 4, ty + 4, tx + 26, ty + 6, tx + 8 + wag, ty - 32, tx + 22 + wag, ty - 48], INK, 13); curve(q, [tx - 4, ty + 4, tx + 26, ty + 6, tx + 8 + wag, ty - 32, tx + 22 + wag, ty - 48], c, 8.6); } else if (s.tail === "su") group(q, [[P.limb(tx - 4, ty + 2, 6, tx + 8, ty - 13 + wag * 0.4, 3.5), c]]); else if (s.tail === "riccio") { q.strokeStyle = INK; q.lineWidth = 7.5; q.beginPath(); q.arc(tx + 7, ty + 6, 6, 2.6, 8); q.stroke(); q.strokeStyle = c; q.lineWidth = 3.8; q.beginPath(); q.arc(tx + 7, ty + 6, 6, 2.6, 8); q.stroke(); }
+    leg(-B * 0.45, true); leg(B * 0.78, true); ears(q, s, o.k, false); if (sp === "capra" || sp === "mucca") for (const d of [-6, 4]) { const hx = s.hx + d, hy = s.hy - s.hr * 0.8; if (sp === "capra") { curve(q, [hx, hy, hx + 4, hy - 20, hx + 14, hy - 26, hx + 26, hy - 24], INK, 9); curve(q, [hx, hy, hx + 4, hy - 20, hx + 14, hy - 26, hx + 26, hy - 24], "#c8b08a", 5); } else { curve(q, [hx, hy, hx - 2, hy - 8, hx - 6, hy - 14, hx - 12, hy - 15], INK, 8.5); curve(q, [hx, hy, hx - 2, hy - 8, hx - 6, hy - 14, hx - 12, hy - 15], "#f2e2bc", 4.6); } }
+    // body, neck, head: one piece
+    const fat = o.bloat ? 10 : 0, body = P.blob([[-B * 1.12, cy - h * 0.25], [-B * 0.8, cy - h * 1.02], [-B * 0.1, cy - h * 0.92], [B * 0.6, cy - h * 1.06 - fat * 0.5], [B * 1.13, cy - h * 0.6], [B * 1.1, cy + h * 0.55], [B * 0.45, cy + h * 1.12 + br + fat], [-B * 0.3, cy + h * 1.1 + br + fat * 0.6], [-B * 1.02, cy + h * 0.72]]), neck = P.limb(-B * 0.72, cy - h * 0.1, s.nw * 1.25, s.hx + s.hr * 0.35, s.hy + s.hr * 0.25, s.nw * 0.72), head = P.ell(s.hx, s.hy, s.hr, s.hr * 0.96), muz = P.ell(s.hx + s.mz[0], s.hy + s.mz[1], s.mz[2], s.mz[3], 0.25), bridge = P.limb(s.hx - 2, s.hy + 2, s.hr * 0.72, s.hx + s.mz[0] * 0.8, s.hy + s.mz[1] * 0.85, s.mz[3] * 0.9);
+    if (sp === "cavallo") group(q, [[P.blob([[s.hx + 2, s.hy - 22], [s.hx + 18, s.hy - 12], [s.hx + 32, s.hy + 18], [-B * 0.5, cy - h * 0.9], [-B * 0.72, cy - h * 1.15], [s.hx + 12, s.hy + 8]]), "#3a241a"]]);
+    if (sp === "pecora") { const L = []; for (let i = 0; i < 13; i++) { const a = (i / 13) * TAU; L.push([P.ell(Math.cos(a) * B * 0.92, cy + Math.sin(a) * h * 0.86 + (Math.sin(a) > 0 ? br : 0), 17, 16), o.dull ? "#cfc8bc" : "#fbf7ee"]); } group(q, [[neck, c], [head, c], [bridge, c], [muz, s.mzc]]); leg(B * 0.58, false); leg(-B * 0.6, false, o.lame); group(q, [...L, [P.ell(0, cy, B, h), o.dull ? "#cfc8bc" : "#fbf7ee"]]); for (let i = 0; i < 16; i++) { const x = (hash(i * 3) - 0.5) * B * 1.7, y = cy + (hash(i * 7) - 0.5) * h * 1.5; arcs(q, x, y, 6, 0.3, 2.5, "rgba(150,130,110,.35)", 1.8); } group(q, [[P.ell(s.hx + 6, s.hy - s.hr * 0.85, 12, 8), "#fbf7ee"], [P.ell(s.hx - 5, s.hy - s.hr * 0.9, 8, 6), "#fbf7ee"]]); } else {
+      group(q, [[body, c], [neck, c], [head, c], [bridge, c], [muz, s.mzc]]); q.save(); q.clip(body); const g = q.createLinearGradient(0, cy - h, 0, cy + h * 1.1); g.addColorStop(0, "rgba(255,255,255,.18)"); g.addColorStop(0.55, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(50,20,10,.22)"); if (sp === "mucca") for (const [x, y, rx, ry, a] of [[-36, -16, 24, 20, 0.3], [18, -22, 26, 15, -0.2], [54, 8, 20, 24, 0.5], [-2, 24, 17, 10, 0]]) ell(q, x, cy + y, rx, ry, "#4a3c38", a); if (sp === "cavallo") ell(q, B * 0.5, cy + h * 1.1, 40, 12, "rgba(60,30,16,.25)"); if (sp === "gatto") for (let i = 0; i < 6; i++) curve(q, [-26 + i * 14, cy - h * 1.1, -24 + i * 14, cy - h * 0.6, -28 + i * 14, cy - h * 0.3, -25 + i * 14, cy + 3], "rgba(50,52,70,.55)", 4); if (sp === "maiale") { ell(q, 24, cy - 8, 26, 20, "rgba(200,110,100,.3)", 0.3); } if (sp === "capra") { ell(q, 30, cy, 30, 24, "#a87a54", 0.3); } if (sp === "cane") ell(q, 14, cy - 14, 26, 15, "rgba(130,76,30,.55)", 0.1); q.fillStyle = g; q.fillRect(-140, cy - h * 1.3, 280, h * 2.9); q.restore(); if (sp === "mucca") { ell(q, s.hx + 5, s.hy - 3, 11, 12, "#4a3c38", 0.3); group(q, [[P.blob([[22, cy + h * 0.95], [46, cy + h * 0.9], [48, cy + h * 1.34], [34, cy + h * 1.46], [22, cy + h * 1.3]]), "#f0b4a8"]], 1.8); } if (sp === "cavallo") { poly(q, [[s.hx - 9, s.hy - 9], [s.hx - 3, s.hy - 12], [s.hx - 12, s.hy + 10], [s.hx - 16, s.hy + 8]], "#f6eee0"); }
+      leg(B * 0.7, false); leg(-B * 0.62, false, o.lame); }
+    if (sp === "capra") group(q, [[P.blob([[s.hx - 10, s.hy + 17], [s.hx - 2, s.hy + 16], [s.hx - 4, s.hy + 32], [s.hx - 10, s.hy + 36]]), "#f6f0e2"]], 1.8); if (sp === "gatto") for (let i = -1; i < 2; i++) line(q, s.hx + 3 + i * 5, s.hy - s.hr * 0.9, s.hx + 2 + i * 4, s.hy - s.hr * 0.5, "rgba(50,52,70,.6)", 2.6); if (sp === "cavallo") group(q, [[P.blob([[s.hx - 6, s.hy - 20], [s.hx + 7, s.hy - 20], [s.hx, s.hy - 4], [s.hx - 7, s.hy + 2]]), "#3a241a"]], 1.6);
+    if (sp === "cane") { curve(q, [s.hx + 1, s.hy + 21, s.hx + 7, s.hy + 24, s.hx + 16, s.hy + 21, s.hx + 21, s.hy + 13], "#d0382c", 6); ell(q, s.hx + 7, s.hy + 26, 4, 4, "#ffd25a"); } if (sp === "mucca") { curve(q, [s.hx + 6, s.hy + 24, s.hx + 14, s.hy + 24, s.hx + 24, s.hy + 14, s.hx + 28, s.hy + 2], "#8a4a2c", 5); group(q, [[P.blob([[s.hx + 5, s.hy + 26], [s.hx + 15, s.hy + 26], [s.hx + 19, s.hy + 40], [s.hx + 1, s.hy + 40]]), "#e8b840"]], 1.6); }
+    ears(q, s, o.k, true); face(q, s, sp, o); if (o.bandage) { const fx = -B * 0.62; group(q, [[P.limb(fx, -26, s.lw * 1.25, fx, -13, s.lw * 1.15), "#fbfbf6"]], 1.8); for (let i = 0; i < 3; i++) line(q, fx - s.lw, -26 + i * 6, fx + s.lw, -23 + i * 6, "#c8d0d0", 1.4); }
+    if (o.swell) { ell(q, -B * 0.62 - (o.lame ? 7 : 0), -20, s.lw * 1.35, 9, "rgba(230,70,50,.45)"); }
+  }
+  function goose(q, o, br) { const W2 = "#fbfaf4", k = o.k, hx = -43 - k * 8, hy = -120 + k * 10, leg = (x, up2) => { const fy = up2 ? -12 : 0; group(q, [[P.limb(x, -28, 3.6, x - (up2 ? 5 : 0), fy - 4, 3), "#f09030"], [P.poly([[x - 17, fy], [x - 3, fy - 7], [x + 6, fy]]), "#f09030"]], 1.8); }; leg(14); leg(-2, o.lame); group(q, [[P.blob([[56, -76], [72, -72], [50, -48], [34, -56]]), W2], [P.blob([[-44, -62], [-30, -82], [6, -84], [44, -72], [56, -52], [34, -26], [-4, -19 + br], [-34, -28 + br]]), W2], [P.limb(-28, -62, 15, hx + 9, hy + 12, 8.5), W2], [P.ell(hx, hy, 14, 12.5), W2]]); const g = q.createLinearGradient(0, -84, 0, -18); g.addColorStop(0.5, "rgba(120,140,170,0)"); g.addColorStop(1, "rgba(110,130,170,.35)"); q.fillStyle = g; q.fill(P.blob([[-44, -62], [-30, -82], [6, -84], [44, -72], [56, -52], [34, -26], [-4, -19 + br], [-34, -28 + br]])); const f = k > 0.6 ? Math.sin(o.t * 16) * 4 - 7 : 0; group(q, [[P.blob([[-16, -70], [14, -76 + f], [50, -66 + f], [60, -54 + f], [28, -42], [-4, -46]]), "#eef0ee"]], 1.8); for (let i = 0; i < 3; i++) curve(q, [8 + i * 13, -62 + f * 0.5, 14 + i * 13, -56, 20 + i * 12, -52, 28 + i * 10, -51 + f * 0.5], "rgba(90,110,140,.5)", 1.8); const open = k > 0.6 ? 4 + Math.sin(o.t * 18) * 2 : 1; group(q, [[P.blob([[hx - 10, hy - 6], [hx - 28, hy + 1 - open], [hx - 29, hy + 4 - open], [hx - 9, hy + 5]]), "#f09030"], [P.blob([[hx - 9, hy + 3], [hx - 25, hy + 5 + open], [hx - 9, hy + 9]]), "#d87820"]], 1.8); if (o.shut) arcs(q, hx - 3, hy - 3, 3.6, 0.2, Math.PI - 0.2, INK, 2); else { ell(q, hx - 3, hy - 3, 4, 4.4, o.red ? "#f0a090" : "#8ac0e0"); ell(q, hx - 3.6, hy - 3, 2.3, 2.8, INK); ell(q, hx - 4.4, hy - 4, 0.9, 0.9, "#fff"); } line(q, hx - 9, hy - 10, hx + 3, hy - 9 + (k > 0.6 ? 4 : 0), "#8a8478", 2); curve(q, [-26, -74, -22, -68, -12, -74, -14, -84], "#3a6ea8", 5); if (o.bandage) group(q, [[P.limb(-2, -20, 5, -2, -10, 5), "#fff"]], 1.6); if (o.swell) ell(q, -4, -16, 8, 8, "rgba(230,70,50,.5)"); }
+
+  // ---------- The little pictures of the signs (a circle of radius 50) ----------
+  function sign(q, x, y, r, ex, val, sp, deg, t = 0) {
+    q.save(); q.translate(x, y); q.scale(r / 50, r / 50); const c = P.ell(0, 0, 50, 50); q.fillStyle = "#fff8ea"; q.fill(c); q.save(); q.clip(c); const s = SHAPE[sp] || { c: "#fbfaf4", hoof: "#f09030" }, fur = sp === "pecora" ? "#f4eee2" : sp === "oca" ? "#f6f6f2" : s.c, skin = sp === "oca" ? "#f4f4ee" : sp === "pecora" ? "#6a5c66" : s.c;
+    if (ex === "bocca") { const gum = val === "pallide" ? "#f0e2dc" : "#e87880"; ell(q, 0, 0, 52, 52, sp === "oca" ? "#f09030" : mix(skin, "#4a2018", 0.15)); q.fillStyle = "#6a1c24"; q.fill(P.blob([[-46, -6], [-30, -40], [30, -40], [46, -6], [32, 42], [-32, 42]])); ell(q, 0, 28, 26, 15, val === "pallide" ? "#dcb0ac" : "#f08a90"); q.fillStyle = gum; q.fill(P.blob([[-46, -10], [-34, -46], [34, -46], [46, -10], [26, -16], [-26, -16]])); if (sp !== "oca") for (let i = -3; i < 4; i++) { const bad = val === "dente" && i === 1; if (bad) { poly(q, [[i * 11 - 5, -18], [i * 11 + 5, -18], [i * 11 + 4, -9], [i * 11, -12], [i * 11 - 3, -5]], "#c8a060"); line(q, i * 11 - 1, -18, i * 11 + 1, -10, "#4a2a10", 2); } else box(q, i * 11 - 5, -19, 10, 17 - Math.abs(i) * 1.5, "#fffdf4", 3); } if (val === "dente") { for (const a of [-0.6, 0, 0.6]) line(q, 11 + Math.sin(a) * 14, 2 + Math.cos(a) * 6, 11 + Math.sin(a) * 24, 2 + Math.cos(a) * 16, "#ffd25a", 3.4); } if (val === "traverso") { curve(q, [-22, 6, -6, 24, 8, -6, 24, 16], "#3a1a10", 10); curve(q, [-22, 6, -6, 24, 8, -6, 24, 16], "#58b0e0", 6); } }
+    else if (ex === "occhi") { ell(q, 0, 0, 52, 52, skin); for (const d of [-1, 1]) { const red = val === "due" || (val === "uno" && d > 0), X = d * 22; ell(q, X, 2, 18, 17, INK); ell(q, X, 2, 15.5, 14.5, red ? "#f6a090" : "#fff"); if (red) for (let i = 0; i < 5; i++) { const a = i * 1.25 + 0.3; line(q, X + Math.cos(a) * 15, 2 + Math.sin(a) * 14, X + Math.cos(a + 0.2) * 8, 2 + Math.sin(a + 0.2) * 8, "#d8281c", 2.2); } ell(q, X, 2, 7.5, 8.5, "#2a1a14"); ell(q, X - 3, -2, 2.6, 2.6, "#fff"); if (val === "uno" && d > 0) ell(q, X + 9, 8, 3, 2.4, "#3a2a10"); if (val === "due") ell(q, X, 24, 3.4, 5, "#8ad0f4"); } }
+    else if (ex === "pelo") { ell(q, 0, 0, 52, 52, val === "opaco" ? mix(fur, "#7a7468", 0.45) : fur); const ln = mix(fur, "#2a1408", val === "opaco" ? 0.35 : 0.25); for (let i = 0; i < 40; i++) { const X = (hash(i) - 0.5) * 100, Y = (hash(i * 3) - 0.5) * 100, a = val === "opaco" ? hash(i * 5) * 6 : 0.5; line(q, X, Y, X + Math.cos(a) * 15, Y + Math.sin(a) * 11, ln, 2); } if (val === OKAY) { for (const [X, Y, z] of [[-18, -14, 11], [16, 12, 8], [22, -24, 6]]) { poly(q, [[X, Y - z], [X + z * 0.28, Y - z * 0.28], [X + z, Y], [X + z * 0.28, Y + z * 0.28], [X, Y + z], [X - z * 0.28, Y + z * 0.28], [X - z, Y], [X - z * 0.28, Y - z * 0.28]], "#e8b020"); } } if (val === "zecche") for (const [X, Y] of [[-20, -12], [16, -18], [4, 20]]) tick(q, X, Y, 1); if (val === "croste") for (let i = 0; i < 15; i++) { const X = (hash(i * 7) - 0.5) * 76, Y = (hash(i * 11) - 0.5) * 76; ell(q, X, Y, 4.6, 4, "#e04a38"); if (i % 3 === 0) ell(q, X + 7, Y + 4, 2.4, 1.8, "#1a1010"); } }
+    else if (ex === "zampa") { ell(q, 0, 0, 52, 52, "#dfeec8"); const bad = val === "gonfia"; if (sp === "oca") { group(q, [[P.limb(0, -60, 7, 0, 4, 6), "#f09030"], [P.poly([[-32, 32], [0, -4], [32, 32], [12, 26], [0, 36], [-12, 26]]), "#f09030"]], 3); if (bad) ell(q, 0, -14, 17, 20, "#e8483a"); } else if (HOOF.includes(sp)) { if (bad) group(q, [[P.limb(0, -60, 15, 0, 14, 14), s.c], [P.ell(0, -8, 24, 22), "#f0685a"], [P.blob([[-20, 40], [-16, 16], [16, 16], [20, 40]]), s.hoof]], 3); else { group(q, [[P.blob([[-32, 34], [-38, -8], [-18, -38], [18, -38], [38, -8], [32, 34], [0, 24]]), mix(s.hoof, "#8a7464", 0.35)]], 3); q.fillStyle = mix(s.hoof, "#d8c0a8", 0.7); q.fill(P.blob([[-20, 24], [-24, -8], [0, -26], [24, -8], [20, 24], [0, 4]])); } } else { if (bad) group(q, [[P.limb(0, -60, 14, 0, 16, 14), s.c], [P.ell(0, 0, 23, 22), "#f0685a"], [P.ell(-4, 32, 22, 12), s.hoof]], 3); else { group(q, [[P.ell(0, 6, 38, 36), s.c]], 3); ell(q, 0, 16, 18, 14, "#c87878"); for (const [X, Y] of [[-24, -6], [-9, -18], [9, -18], [24, -6]]) ell(q, X, Y, 7, 8.5, "#c87878"); } } if (bad) for (const d of [-1, 1]) arcs(q, d * 20, -4, 16, d > 0 ? -0.6 : Math.PI - 0.6, d > 0 ? 0.6 : Math.PI + 0.6, "#c8281c", 3); if (val === "sasso") stone(q, 2, 6, 1); if (val === "spina") thorn(q, 4, sp === "oca" ? 14 : 12, 1); }
+    else if (ex === "petto" || ex === "pancia") { const B = ex === "petto"; ell(q, 0, 0, 52, 52, B ? "#1c3444" : "#3a2a44"); const col = val === OKAY ? "#8af0b0" : "#ffb060"; q.strokeStyle = col; q.lineWidth = 4; q.lineJoin = "round"; if (B) { heart(q, 0, -24, 11 + Math.max(0, Math.sin(t * (val === "veloce" ? 15 : 6))) * 2, "#f05a5a"); q.beginPath(); const n = val === "veloce" ? 5 : 2; q.moveTo(-50, 12); for (let i = 0; i < n; i++) { const X = -46 + (i + 0.5) * (92 / n); q.lineTo(X - 7, 12); q.lineTo(X - 3, -4); q.lineTo(X + 2, 28); q.lineTo(X + 6, 12); } q.lineTo(50, 12); q.stroke(); if (val === "fischio") { q.strokeStyle = "#8ad0ff"; q.lineWidth = 3.6; for (const Y of [28, 38]) { q.beginPath(); for (let X = -34; X <= 34; X += 2) q[X === -34 ? "moveTo" : "lineTo"](X, Y + Math.sin(X * 0.35 + t * 6) * 3.4); q.stroke(); } text("♪", 26, -16, 26, "#8ad0ff", "center", "900", FONT, q); } } else if (val === "cuori") { heart(q, -12, -6, 19 + Math.max(0, Math.sin(t * 6)) * 2, "#f05a5a"); heart(q, 20, 15, 10 + Math.max(0, Math.sin(t * 13)) * 2, "#ffb0c8"); } else if (val === "tamburo") { ell(q, 0, 4, 33, 30, "#e8c890"); ell(q, 0, 4, 26, 23, "#f8e4b8"); for (const a of [-2.4, -1.57, -0.74]) line(q, Math.cos(a) * 37, 4 + Math.sin(a) * 34, Math.cos(a) * 46, 4 + Math.sin(a) * 43, "#ffb060", 4); } else { q.beginPath(); for (let X = -40; X <= 40; X += 2) { const Y = val === "brontola" ? Math.sin(X * 0.5 + t * 9) * 15 * (0.6 + 0.4 * Math.sin(X * 0.17)) : Math.sin(X * 0.13 + t * 2) * 6; q[X === -40 ? "moveTo" : "lineTo"](X, Y); } q.stroke(); if (val === "brontola") for (const [X, Y, z] of [[-22, -28, 6], [8, -32, 4], [20, 28, 6], [-10, 31, 4]]) { q.lineWidth = 2.6; q.beginPath(); q.arc(X, Y, z, 0, TAU); q.stroke(); } } }
+    else if (ex === "temp") { const hot = val === "febbre"; ell(q, 0, 0, 52, 52, hot ? "#ffe0d0" : "#e0f2e8"); q.save(); q.rotate(0.5); box(q, -8, -44, 16, 66, INK, 8); ell(q, 0, 27, 15, 15, INK); box(q, -5, -41, 10, 62, "#fff", 5); const top = hot ? -36 : -6; box(q, -3.4, top, 6.8, 26 - top, "#e0301c", 3); ell(q, 0, 27, 11.5, 11.5, "#e0301c"); q.restore(); if (hot && !deg) for (const d of [0, 1, 2]) line(q, 20 + d * 8, -30 + d * 8, 26 + d * 8, -36 + d * 8, "#e0301c", 4); }
+    if (deg) { box(q, -46, 2, 92, 29, "#16242c", 7); text(`${deg.toFixed(1).replace(".", ",")}°`, 0, 17.5, 26, "#9af0c0", "center", "900", FONT, q); } q.restore(); q.strokeStyle = "#5a3c28"; q.lineWidth = 4; q.stroke(c); q.restore();
+  }
+  function heart(q, x, y, r, c) { q.fillStyle = c; q.beginPath(); q.moveTo(x, y + r); q.bezierCurveTo(x - r * 1.5, y, x - r * 0.9, y - r * 1.1, x, y - r * 0.35); q.bezierCurveTo(x + r * 0.9, y - r * 1.1, x + r * 1.5, y, x, y + r); q.fill(); }
+  function tick(q, x, y, k) { q.save(); q.translate(x, y); q.scale(k, k); for (const d of [-1, 1]) for (let i = -1; i < 2; i++) line(q, 0, i * 3 - 2, d * 12, i * 6 - 4, "#2a1610", 2.2); ell(q, 0, 2, 8, 10, "#2a1610"); ell(q, 0, 3, 6.2, 8, "#8a6a5a"); ell(q, -2, 0, 2, 3, "#c0a898"); q.restore(); }
+  function stone(q, x, y, k) { q.save(); q.translate(x, y); q.scale(k, k); group(q, [[P.blob([[-11, 5], [-9, -8], [3, -11], [12, -3], [9, 8], [-2, 10]]), "#b8b4ac"]], 2); ell(q, -3, -4, 4, 2.4, "#e4e0d8", -0.4); q.restore(); }
+  function thorn(q, x, y, k) { q.save(); q.translate(x, y); q.scale(k, k); group(q, [[P.poly([[-3, 4], [3, 6], [15, -26], [11, -28]]), "#9a6a34"]], 1.8); ell(q, 0, 6, 5, 3, "#d8382c"); q.restore(); }
+  const CALLS = { mucca: () => tone(165, 0.9, "sawtooth", 0.035, 0, 120, 0.12), cavallo: () => { for (let i = 0; i < 7; i++) tone(900 - i * 70, 0.09, "sawtooth", 0.02, i * 0.07, 760 - i * 70); }, cane: () => [0, 0.17].forEach((d) => { tone(330, 0.1, "sawtooth", 0.05, d, 190); hiss(0.07, 0.06, 900, 1, d); }), gatto: () => tone(520, 0.45, "sawtooth", 0.022, 0, 760, 0.1), pecora: () => { for (let i = 0; i < 8; i++) tone(330 + (i % 2) * 28, 0.07, "sawtooth", 0.03, i * 0.06); }, capra: () => { for (let i = 0; i < 9; i++) tone(440 + (i % 2) * 40, 0.06, "sawtooth", 0.028, i * 0.05); }, maiale: () => [0, 0.14, 0.3].forEach((d) => hiss(0.1, 0.12, 420, 3, d)), oca: () => [0, 0.18, 0.34].forEach((d) => tone(480, 0.13, "square", 0.028, d, 360)) };
+  const sfx = {
+    tool: () => tone(520, 0.05, "triangle", 0.03), found: () => [660, 880].forEach((f, i) => tone(f, 0.11, "triangle", 0.035, i * 0.07)), alert: () => tone(980, 0.09, "square", 0.018, 0, 1300), beat: (v) => { tone(70, 0.1, "sine", 0.16 * v); tone(56, 0.12, "sine", 0.13 * v, 0.13); }, whistle: () => tone(1100, 0.35, "sine", 0.018, 0, 1500, 0.1), gurgle: (k) => tone(120 + Math.random() * 120, 0.16, "sine", 0.05 * k, 0, 70 + Math.random() * 240), drum: () => tone(95, 0.2, "sine", 0.14, 0, 70), page: () => hiss(0.13, 0.06, 2600, 0.8), wrong: () => [330, 262].forEach((f, i) => tone(f, 0.18, "triangle", 0.035, i * 0.14)), right: () => [523, 659, 784].forEach((f, i) => tone(f, 0.16, "triangle", 0.035, i * 0.09)), done: () => [[523, 0], [659, 1], [784, 2], [1047, 3]].forEach(([f, n]) => tone(f, 0.22, "triangle", 0.035, n * 0.1)), pull: () => tone(240, 0.09, "triangle", 0.05, 0, 520), plop: () => tone(700, 0.08, "sine", 0.05, 0, 320), rub: () => hiss(0.08, 0.035, 1700, 0.8), wrap: () => hiss(0.1, 0.03, 900, 0.8), fill: (k) => tone(260 + k * 420, 0.06, "sine", 0.025),
+    fine: () => [[392, 0], [523, 1], [659, 2], [784, 3], [659, 4], [784, 5], [1047, 7]].forEach(([f, n]) => { tone(f, 0.3, "triangle", 0.035, n * 0.13); tone(f / 2, 0.3, "sine", 0.025, n * 0.13); }),
+  };
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0, g = null, v = null, phase = "arrivo", pt = 0, tool = "lente", bubble = null, say = null, hearts = [], foam = [], cu = null, pick = null, beat = 0;
+  const ptr = { x: 0, y: 0, on: false, place: null, move: 0, speed: 0 };
+  const toast = (s, c = "#fff") => { say = { s, c, t: 0 }; };
+  const named = (s) => s.replace("{n}", v.a.n);
+  function begin() { wake(); menu = null; state = "play"; g = { list: newRound(), i: 0, score: 0, first: 0, jumps: 0, gifts: [], done: 0 }; overlay.classList.add("hidden"); arrive(); syncControls(); }
+  function arrive() { v = newVisit(g.list[g.i], diff); go("arrivo"); tool = "lente"; bubble = null; say = null; hearts = []; foam = []; cu = null; pick = null; (CALLS[v.sp] || (() => {}))(); }
+  function go(p) { phase = p; pt = 0; ptr.on = false; ptr.place = null; layout(); if (p === "cura") say = null; if (p === "libro") sfx.page(); }
+  function decide() {
+    const z = ILLS.find((q) => q.id === pick); if (!z || v.wrong.includes(z.id)) return; if (z === v.ill) { sfx.right(); feat2(z); startCure(); return; }
+    v.wrong.push(z.id); pick = null; sfx.wrong(); const bad = Object.keys(v.seen).find((e) => signOf(z, e) !== v.seen[e]); go("visita"); toast(bad ? `Non torna: ${EXAMS[bad].n.toLowerCase()} dice un’altra cosa` : z.say.includes(v.say) ? `${v.a.n} sta come prima. Controlla ancora` : `Non spiega perché ${SAYN[v.say]}`, "#ffc8a0");
+  }
+  const feat2 = (z) => { if (z.id === "piccoli") feat("cuori"); };
+  function startCure() { const k = v.ill.cure; cu = { k, p: 0, q: 1, n: 0, t: 0, a: null, lv: 0, goal: 0.58 + Math.random() * 0.24, drop: null, warn: null, next: 1.2 + Math.random() * 1.6, things: [] }; if (k === "pinza") cu.things = (v.ill.id === "zecche" ? [[-0.4, -0.24], [0.32, -0.36], [0.08, 0.4]] : [[0.04, 0.16]]).map(([x, y]) => ({ x, y, x0: x, y0: y, out: false })); go("cura"); }
+  function cured() {
+    v.q = clamp(cu.q, 0.2, 1); const p = (v.pts = points(v)); v.sum = p.first + p.sure + p.calm + p.cure; g.score += v.sum; g.jumps += v.jumps; if (!v.wrong.length) g.first++; g.gifts.push(v.a.gift); g.done++; go("esito"); sfx.done(); setTimeout(() => { if (state === "play" && phase === "esito") CALLS[v.sp](); }, 500); for (let i = 0; i < 14; i++) hearts.push({ x: SC.x + SC.w * (0.25 + Math.random() * 0.5), y: SC.y + SC.h * 0.6, t: -Math.random() * 0.8 });
+  }
+  function onward() { if (phase === "arrivo" && pt > 0.3) { go("visita"); if (!g.i) toast("Scegli uno strumento, poi tienilo premuto su un cerchietto"); } else if (phase === "esito" && pt > 0.5) { g.i++; if (g.i < 6) arrive(); else { if (g.first === 6) feat("clinico"); if (!g.jumps) feat("velluto"); sfx.fine(); gameOver(false); } } }
+  function gameOver(quit) {
+    if (state === "over") return; state = "over"; ptr.on = false; const raw = g.score; g.score = Math.round(raw * diff.mul); const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = g.score > prev; if (record) store(bestKey(difficulty), String(g.score)); const L = g.gifts, n = g.done;
+    menu = () => showOverlay(`<h2>${quit ? "GIRO FINITO" : g.first === 6 ? "OCCHIO CLINICO!" : g.first > 3 ? "CHE GIORNATA!" : "TUTTI IN PIEDI!"}</h2>
+       <p>${n ? `${n === 1 ? "Un animale guarito" : `${n} animali guariti`}, ${g.first === 0 ? "nessuno al primo colpo" : g.first === 1 ? "uno al primo colpo" : `${g.first} al primo colpo`}.` : "La borsa torna a casa ancora chiusa."}${L.length ? ` Nel cestino della macchina: ${L.length > 1 ? `${L.slice(0, -1).join(", ")} e ${L[L.length - 1]}` : L[0]}.` : ""}</p>
+       <p class="muted">Punti delle visite: ${nf(raw)}${diff.mul !== 1 ? ` · ${diff.label} × ${String(diff.mul).replace(".", ",")}` : ""}</p><p>Punti: <b>${nf(g.score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}${difficultyHTML()}<button class="start" data-start>UN ALTRO GIRO</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- The hand ----------
+  const spot = ([x, y]) => [AN.x + x * AN.s, AN.y + y * AN.s];
+  const overAnimal = (x, y) => { const s = SHAPE[v.sp], b = s ? s.bl : 50, top = s ? s.hy - s.hr : -130; const X = (x - AN.x) / AN.s, Y = (y - AN.y) / AN.s; return X > (s ? s.hx - s.hr : -62) - 6 && X < b * 1.2 + 8 && Y > top - 8 && Y < 6; };
+  function near(x, y, r) { let best = null, d = r; const L = placesOf(v.sp); for (const e of EX) if (EXAMS[e].tool === tool) { const [a, b] = spot(L[e]), q = Math.hypot(a - x, b - y); if (q < d) { d = q; best = e; } } return best; }
+  const inside = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+  function press(x, y) {
+    Object.assign(ptr, { x, y, on: true, move: 0, speed: 0, place: null }); if (phase === "arrivo" || phase === "esito") { onward(); return; }
+    if (phase === "libro") { if (pt < 0.2) return; if (inside(BACK, x, y)) { go("visita"); sfx.page(); return; } if (pick && inside(GO, x, y)) { decide(); return; } const r = ROWS.find((q) => inside(q, x, y)); if (r && !v.wrong.includes(r.id)) { pick = pick === r.id ? null : r.id; sfx.tool(); } return; }
+    if (phase === "visita") { const i = TB.findIndex((b) => inside(b, x, y)); if (i >= 0) { tool = TOOLS[i][0]; sfx.tool(); return; } if (inside(BOOKB, x, y)) { go("libro"); return; } if (tool !== "mano" && inside(SC, x, y)) { const e = near(x, y, 34); if (e) { ptr.place = e; if (v.seen[e]) { bubble = { e, t: 0.6 }; ptr.place = null; } } } return; }
+    if (phase === "cura") curePress(x, y);
+  }
+  function drag(x, y) { if (!ptr.on) return; const d = Math.hypot(x - ptr.x, y - ptr.y); ptr.move += d; const ox = ptr.x, oy = ptr.y; ptr.x = x; ptr.y = y; if (phase === "visita") { if (ptr.place && near(x, y, 44) !== ptr.place) ptr.place = null; else if (!ptr.place && tool !== "mano" && !v.alert && !(v.jump > 0) && inside(SC, x, y)) { const e = near(x, y, 20); if (e && !v.seen[e]) ptr.place = e; } if (tool === "mano" && overAnimal(x, y)) { const [a, b] = spot(loveOf(v.sp)), loved = Math.hypot(a - x, b - y) < 44; if (!v.alert) stroke(v, d, loved); ptr.acc = (ptr.acc || 0) + d; if (ptr.acc > 70) { ptr.acc = 0; hearts.push({ x, y: y - 12, t: 0, s: loved ? 1 : 0.6 }); sfx.rub(); } } } if (phase === "cura") cureDrag(x, y, ox, oy, d); }
+  const release = () => { if (phase === "cura" && ptr.on) cureUp(); ptr.on = false; ptr.place = null; };
+
+  // ---------- Treatments ----------
+  const loc = (x, y) => [(x - CU.x) / CU.r, (y - CU.y) / CU.r];
+  const less = (k, s) => { cu.q = Math.max(0, cu.q - k); if (s) toast(s, "#ffc8a0"); };
+  function curePress(x, y) { const [X, Y] = loc(x, y); cu.a = null; if (cu.k === "pinza") cu.a = cu.things.find((z) => !z.out && Math.hypot(z.x - X, z.y - Y) < 0.27) || null; if (cu.k === "goccia" && !cu.drop && cu.n < 3) { cu.drop = { t: 0 }; sfx.tool(); } }
+  function cureDrag(x, y, ox, oy, d) {
+    const [X, Y] = loc(x, y), [A, B] = loc(ox, oy); if (cu.k === "fascia") { const r = Math.hypot(X, Y); if (r > 0.18 && r < 1.35) { let a = Math.atan2(Y, X) - Math.atan2(B, A); a = Math.atan2(Math.sin(a), Math.cos(a)); cu.lv += a; cu.p = clamp(Math.abs(cu.lv) / (TAU * 4), 0, 1); warnCheck(d); if (Math.floor(Math.abs(cu.lv) / 1.6) !== cu.snd) { cu.snd = Math.floor(Math.abs(cu.lv) / 1.6); sfx.wrap(); } } }
+    if (cu.k === "lima" && Math.hypot(X, Y) < 1.1) { cu.p = clamp(cu.p + d / CU.r / 15, 0, 1); warnCheck(d); ptr.acc = (ptr.acc || 0) + d; if (ptr.acc > 40) { ptr.acc = 0; sfx.rub(); } }
+    if (cu.k === "bagno" && overAnimal(x, y)) { cu.p = clamp(cu.p + d / 1700, 0, 1); warnCheck(d); ptr.acc = (ptr.acc || 0) + d; if (ptr.acc > 16) { ptr.acc = 0; foam.push({ x: x + (Math.random() - 0.5) * 24, y: y + (Math.random() - 0.5) * 24, r: 5 + Math.random() * 8 }); if (Math.random() < 0.4) sfx.rub(); } }
+    cu.moved = (cu.moved || 0) + d;
+  }
+  // now and then the animal stirs: stop for a moment
+  function warnCheck(d) { if (cu.warn && cu.warn.t > diff.react && d > 0.5 && !cu.warn.hit) { cu.warn.hit = true; less(0.25, "Fermati quando abbassa le orecchie!"); sfx.alert(); } }
+  function cureUp() { if (cu.k === "dose" && cu.lv > 0.12 && !cu.end) { const e = Math.abs(cu.lv - cu.goal); cu.q = e < 0.025 ? 1 : clamp(1.05 - e * 4.5, 0.2, 1); toast(e < 0.025 ? "Giusta al millimetro" : cu.lv > cu.goal ? "Un po’ troppo" : "Un po’ poco", e < 0.06 ? "#c8f0c0" : "#ffc8a0"); cu.end = 0.01; } if (cu.a) { cu.a = null; } }
+  const DONE = { pinza: "Fatto!", fascia: "Ben stretta, non troppo", goccia: "Tre gocce, perfetto", lima: "Liscio come un sasso di fiume", bagno: "Pulito!", mani: "Ecco, così va meglio" };
+  function cureStep(dt) {
+    cu.t += dt; const sp = ptr.on ? (cu.moved || 0) / Math.max(dt, 0.001) : 0; cu.moved = 0; cu.sp = (cu.sp || 0) * 0.9 + sp * 0.1; if (cu.end) { cu.end += dt; if (cu.end > 0.8) cured(); return; }
+    if (["fascia", "lima", "bagno"].includes(cu.k)) { if (cu.warn) { cu.warn.t += dt; if (cu.warn.t > diff.react + 0.6) { cu.warn = null; cu.next = 1.6 + Math.random() * 2; } } else { if (ptr.on) cu.next -= dt; if (cu.next < 0 && cu.p < 0.9) { cu.warn = { t: 0 }; sfx.alert(); } } if (cu.p >= 1) finish(); }
+    if (cu.k === "pinza") { const z = cu.a; if (z && ptr.on) { const [X, Y] = loc(ptr.x, ptr.y), dx = X - z.x, dy = Y - z.y, d = Math.hypot(dx, dy), step = Math.min(d, 0.62 * dt); cu.pull = d; if (d > 0.36) { cu.a = null; z.x = z.x0; z.y = z.y0; less(0.2, "Troppo in fretta: è scappata di mano"); sfx.wrong(); } else if (d > 0.01) { z.x += (dx / d) * step; z.y += (dy / d) * step; } if (!z.out && Math.hypot(z.x - z.x0, z.y - z.y0) > 0.66) { z.out = true; cu.a = null; cu.n++; sfx.pull(); } } else cu.pull = 0; cu.p = cu.n / cu.things.length; if (cu.p >= 1) finish(); }
+    if (cu.k === "dose" && ptr.on && !cu.end) { cu.lv = Math.min(1, cu.lv + dt * 0.36); beat -= dt; if (beat < 0) { beat = 0.08; sfx.fill(cu.lv); } if (cu.lv >= 1) { cureUp(); } }
+    if (cu.k === "goccia") { if (cu.drop) { cu.drop.t += dt; if (cu.drop.t > 0.32) { cu.drop = null; if (lid() > 0.55) { cu.n++; cu.p = cu.n / 3; sfx.plop(); } else { less(0.2, "Ha chiuso l’occhio: aspetta che lo riapra"); sfx.wrong(); } } } if (cu.n >= 3) finish(); }
+    if (cu.k === "mani" && ptr.on && overAnimal(ptr.x, ptr.y)) { if (cu.sp > 30 && cu.sp < 330) cu.p = Math.min(1, cu.p + dt / 4.2); else if (cu.sp > 430) { cu.q = Math.max(0, cu.q - dt * 0.3); if (!say || say.t > 0.9) toast("Più piano…", "#ffc8a0"); } cu.hh = (cu.hh || 0) + dt; if (cu.hh > 0.4 && cu.sp > 30) { cu.hh = 0; hearts.push({ x: ptr.x, y: ptr.y - 14, t: 0, s: 0.9 }); } if (cu.p >= 1) finish(); }
+    if (cu.k === "mani") { beat -= dt; if (beat < 0) { beat = 0.42 + cu.p * 0.6; sfx.beat(0.5); cu.bt = 0; } cu.bt = (cu.bt || 0) + dt; }
+  }
+  const finish = () => { if (!cu.end) { cu.end = 0.01; toast(DONE[cu.k], "#c8f0c0"); sfx.found(); } };
+  const lid = () => { const c = (cu.t % 2.3) / 2.3; return c < 0.52 ? 1 : c < 0.6 ? 1 - (c - 0.52) / 0.08 : c < 0.92 ? 0 : (c - 0.92) / 0.08; };
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; if (state !== "play") return; pt += dt; if (say) { say.t += dt; if (say.t > 3.2) say = null; } for (const h of hearts) h.t += dt; hearts = hearts.filter((h) => h.t < 1.1); if (bubble) { bubble.t += dt; if (bubble.t > 2.6) bubble = null; }
+    if (phase === "visita") {
+      const e = ptr.on ? ptr.place : null; examine(v, dt, e); if (e && !v.seen[e]) { beat -= dt; if (beat < 0) { const s = signOf(v.ill, e); if (e === "petto") { beat = s === "veloce" ? 0.36 : 0.86; sfx.beat(1); if (s === "fischio") sfx.whistle(); } else if (e === "pancia") { if (s === "cuori") { cu2 = !cu2; beat = 0.3; cu2 ? sfx.beat(1) : tone(150, 0.07, "sine", 0.08); } else if (s === "tamburo") { beat = 0.5; sfx.drum(); } else { beat = s === "brontola" ? 0.13 : 0.6; sfx.gurgle(s === "brontola" ? 1.3 : 0.5); } } else beat = 0.5; } }
+      for (const q of v.ev) { if (q === "found") { const k = v.order[v.order.length - 1]; bubble = { e: k, t: 0 }; sfx.found(); ptr.place = null; } if (q === "alert") { sfx.alert(); if (!g.i) toast("Ha abbassato le orecchie: togli la mano!", "#ffe27a"); } if (q === "jump") { CALLS[v.sp](); ptr.place = null; ptr.on = false; toast(v.sp === "oca" ? "Ahi! Ha beccato" : `${v.a.n} si è spaventat${v.a.f ? "a" : "o"}: qualche carezza`, "#ffb0a0"); } } v.ev.length = 0;
+    } else if (phase === "cura") cureStep(dt);
+  }
+  let cu2 = false;
+
+  // ---------- Places and people ----------
+  function paintPlace(q, kind) {
+    const w = SC.w, h = SC.h, gy = h * 0.66, sky = q.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, ["#7ab8e0", "#6aaee0", "#8ac4e4"][kind]); sky.addColorStop(1, "#f4ecd0"); q.fillStyle = sky; q.fillRect(0, 0, w, h); for (const [x, y, k] of [[0.2, 0.14, 1], [0.66, 0.1, 0.8]]) for (let i = 0; i < 5; i++) ell(q, w * x + (i - 2) * 15 * k, h * y + Math.abs(i - 2) * 4, 15 * k, (10 - Math.abs(i - 2) * 2) * k, "rgba(255,255,255,.85)");
+    const hill = (y, a, c, f) => { q.fillStyle = c; q.beginPath(); q.moveTo(0, h); for (let x = 0; x <= w; x += 8) q.lineTo(x, y + Math.sin(x * f + kind * 2) * a); q.lineTo(w, h); q.fill(); }; hill(gy - 44, 14, "#a8c8a0", 0.013); hill(gy - 22, 10, "#8ab878", 0.019); for (let i = 0; i < 12; i++) { const x = hash(i + kind * 9) * w, y = gy - 20 - hash(i * 3) * 16; ell(q, x, y - 8, 8, 10, i % 2 ? "#5a8a50" : "#6a9a58"); box(q, x - 1, y - 2, 2, 7, "#6a4a30"); } for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) ell(q, w * 0.06 + i * 9 + r * 4, gy - 32 + r * 6, 3, 2.2, "#7a9a48");
+    const gr = q.createLinearGradient(0, gy - 8, 0, h); gr.addColorStop(0, kind === 1 ? "#90c460" : "#d8c088"); gr.addColorStop(1, kind === 1 ? "#5e9640" : "#b0905c"); q.fillStyle = gr; q.fillRect(0, gy - 4, w, h);
+    if (kind === 0) { box(q, w * 0.62, gy - 128, w * 0.5, 130, "#c8785a"); for (let r = 0; r < 13; r++) for (let i = 0; i < 12; i++) box(q, w * 0.62 + i * 22 - (r % 2) * 11, gy - 127 + r * 10, 20, 8.4, mix("#c8785a", r * i % 3 ? "#e0967a" : "#a85c44", 0.35), 1); poly(q, [[w * 0.57, gy - 126], [w * 1.1, gy - 126], [w * 1.1, gy - 172], [w * 0.7, gy - 172]], "#8a4430"); for (let i = 0; i < 16; i++) line(q, w * 0.7 + i * 13, gy - 172, w * 0.57 + i * 17, gy - 126, "rgba(40,10,6,.25)", 2); box(q, w * 0.72, gy - 88, 66, 90, "#4a2c20", 4); line(q, w * 0.72, gy - 88, w * 0.72 + 66, gy, "#6a4230", 5); line(q, w * 0.72 + 66, gy - 88, w * 0.72, gy, "#6a4230", 5); for (const [x, y] of [[0.08, 0], [0.2, 0], [0.14, -24]]) { box(q, w * x - 24, gy - 20 + y, 50, 25, "#e0b850", 6); for (let i = 0; i < 9; i++) line(q, w * x - 20 + i * 5, gy - 16 + y, w * x - 17 + i * 5, gy + y, "rgba(150,100,20,.5)", 1.5); } }
+    if (kind === 1) { for (let x = -10; x < w; x += 54) { box(q, x, gy - 34, 8, 44, "#a87a50", 2); } box(q, 0, gy - 28, w, 6, "#c09468", 2); box(q, 0, gy - 12, w, 6, "#c09468", 2); q.fillStyle = "#6a4630"; q.beginPath(); q.moveTo(w * 0.9, gy + 8); q.quadraticCurveTo(w * 0.93, gy - 50, w * 0.88, gy - 98); q.lineTo(w * 0.95, gy - 98); q.quadraticCurveTo(w * 0.97, gy - 40, w, gy + 8); q.fill(); for (let i = 0; i < 13; i++) ell(q, w * 0.91 + Math.cos(i * 2.4) * 34 * hash(i), gy - 112 + Math.sin(i * 2.4) * 28 * hash(i * 2), 24, 20, i % 2 ? "#4e8a44" : "#62a050"); }
+    if (kind === 2) { box(q, -4, gy - 118, w * 0.4, 122, "#f4e0b8"); poly(q, [[-4, gy - 118], [w * 0.43, gy - 118], [w * 0.36, gy - 152], [-4, gy - 152]], "#c06444"); for (let i = 0; i < 12; i++) arcs(q, i * 15, gy - 118, 7, 0, Math.PI, "#a04c34", 3); box(q, w * 0.05, gy - 88, 34, 42, "#6a96b0", 3); line(q, w * 0.05 + 17, gy - 88, w * 0.05 + 17, gy - 46, "#fff", 3); box(q, w * 0.05 - 9, gy - 90, 9, 46, "#4a7a5a", 2); box(q, w * 0.05 + 34, gy - 90, 9, 46, "#4a7a5a", 2); for (let i = 0; i < 6; i++) ell(q, w * 0.05 + i * 7, gy - 43, 5, 5, i % 2 ? "#e0503c" : "#f09a3c"); box(q, w * 0.22, gy - 76, 34, 78, "#7a4a2c", 4); ell(q, w * 0.22 + 28, gy - 38, 2.4, 2.4, "#ffd25a"); line(q, w * 0.42, gy - 84, w, gy - 96, "#5a4a3a", 1.6); for (let i = 0; i < 5; i++) { const x = w * (0.5 + i * 0.1), y = gy - 86 - i * 2; box(q, x, y, 24, 28, ["#fff", "#e88a7a", "#8ab8d8", "#ffe09a", "#fff"][i], 2); } }
+    for (let i = 0; i < 90; i++) { const x = hash(i * 5 + kind) * w, y = gy + 4 + hash(i * 7) * (h - gy); if (kind === 1) line(q, x, y, x + 2, y - 6, "rgba(30,80,30,.35)", 1.4); else { ell(q, x, y, 2, 1, "rgba(90,60,30,.25)"); if (i % 4 === 0) line(q, x, y, x + 8, y - 2, "#e8c868", 1.5); } } ell(q, AN.x - SC.x, AN.y - SC.y + 1, 112 * AN.s, 9 * AN.s, "rgba(50,40,20,.28)");
+  }
+  const FOLK = { Ines: ["#f0bc94", "#8a8a90", "#c8506a", "fazzoletto", "#e0503c"], Osvaldo: ["#d89a70", "#4a3020", "#4a6a8a", "cappello", "#8a5a30", "baffi"], Gino: ["#f0c4a0", "#f0ece4", "#7a6a4a", "coppola", "#5a5a50", "baffi"], Marta: ["#b87a52", "#2a1a18", "#3a8a7a", "ricci", ""], Elio: ["#e8b088", "#c87030", "#6a7a3a", "paglia", "#e8cc84", "barba"], Rosa: ["#f4caa8", "#6a3a20", "#8a5a9a", "crocchia", ""], Duilio: ["#e0a078", "#3a2a20", "#3a62a0", "nudo", "", "baffi"], Adele: ["#f4d0b0", "#f4f0ea", "#3a6a5a", "crocchia", "", "occhiali"] };
+  function person(q, x, y, s, who, talk) {
+    const [skin, hair, shirt, kind, hat, more] = FOLK[who]; q.save(); q.translate(x, y); q.scale(s, s); group(q, [[P.blob([[-36, 52], [-32, 18], [-12, 8], [12, 8], [32, 18], [36, 52]]), shirt]]); if (kind === "crocchia") group(q, [[P.ell(0, -44, 11, 10), hair]]); if (kind === "ricci") group(q, [...Array(9)].map((_, i) => [P.ell(Math.cos(Math.PI + (i / 8) * Math.PI) * 22, -14 + Math.sin(Math.PI + (i / 8) * Math.PI) * 24, 11, 11), hair])); else if (kind !== "nudo") group(q, [[P.ell(0, -17, 23, 23), hair]]); group(q, [[P.ell(-20, -10, 4.5, 6), skin], [P.ell(20, -10, 4.5, 6), skin], [P.ell(0, -12, 19.5, 22), skin]]); if (kind === "nudo") { q.fillStyle = hair; for (const d of [-1, 1]) { q.beginPath(); q.ellipse(d * 19, -18, 3.6, 7, 0, 0, TAU); q.fill(); } } else if (!["fazzoletto", "coppola", "paglia", "cappello"].includes(kind)) { q.fillStyle = hair; q.beginPath(); q.ellipse(0, -24, 19.5, 11, 0, Math.PI, TAU); q.quadraticCurveTo(4, -18, -19.5, -24); q.fill(); }
+    if (kind === "fazzoletto") { group(q, [[P.blob([[-23, -16], [-20, -42], [20, -42], [23, -16], [0, -28]]), hat]]); for (let i = 0; i < 6; i++) ell(q, -14 + i * 6, -33 + (i % 2) * 5, 1.6, 1.6, "#fff"); } if (kind === "coppola") group(q, [[P.blob([[-25, -24], [-20, -42], [18, -42], [26, -26], [8, -24]]), hat]]); if (kind === "paglia" || kind === "cappello") group(q, [[P.ell(0, -27, 34, 6), hat], [P.blob([[-17, -28], [-15, -48], [15, -48], [17, -28]]), hat]]);
+    const bl = Math.sin(clock * 0.9 + x) > 0.985; for (const d of [-1, 1]) { ell(q, d * 7.5, -12, 2.2, bl ? 0.5 : 2.8, INK); line(q, d * 11, -19, d * 4.5, -20, mix(hair, "#2a1a14", 0.3), 2); } if (more === "occhiali") for (const d of [-1, 1]) { q.strokeStyle = "#8a5a20"; q.lineWidth = 1.8; q.beginPath(); q.arc(d * 7.5, -12, 6, 0, TAU); q.stroke(); } if (more === "barba") { q.fillStyle = hair; q.beginPath(); q.moveTo(-19, -8); q.quadraticCurveTo(-18, 18, 0, 19); q.quadraticCurveTo(18, 18, 19, -8); q.quadraticCurveTo(8, -1, 0, -2); q.quadraticCurveTo(-8, -1, -19, -8); q.fill(); } ell(q, 0, -5, 3.2, 4, mix(skin, "#a04a30", 0.3)); const o = talk ? 1.5 + Math.abs(Math.sin(clock * 11)) * 3 : 1.2; ell(q, 0, 4, 5, o, "#7a2420"); if (more === "baffi") { q.fillStyle = mix(hair, "#2a1a14", 0.1); q.beginPath(); q.ellipse(-5, -0.5, 7, 3, 0.25, 0, TAU); q.ellipse(5, -0.5, 7, 3, -0.25, 0, TAU); q.fill(); } q.restore();
+  }
+
+  // ---------- Screens ----------
+  const PAPER = "#fbf3df", WOOD = "#4a3424";
+  function button(b, s, on = true, size = 14) { box(ctx, b.x, b.y + 3, b.w, b.h, "rgba(0,0,0,.35)", 9); box(ctx, b.x, b.y, b.w, b.h, on ? "#ffd25a" : "#a89a84", 9); text(s, b.x + b.w / 2, b.y + b.h / 2 + 0.5, size, on ? "#3a2408" : "#5a4c3c", "center", "900"); }
+  function ribbon(s, c, y) { ctx.font = `800 12.5px ${FONT}`; const L = wrapText(ctx, s, SC.w - 40), w = Math.max(...L.map((r) => ctx.measureText(r).width)) + 24, h = L.length * 16 + 10; box(ctx, SC.x + SC.w / 2 - w / 2, y - h, w, h, "rgba(40,26,18,.88)", 10); L.forEach((r, i) => text(r, SC.x + SC.w / 2, y - h + 13 + i * 16, 12.5, c, "center", "800")); }
+  function toolIcon(q, k, x, y, s) { q.save(); q.translate(x, y); q.scale(s, s); q.lineCap = "round"; if (k === "lente") { line(q, 6, 6, 15, 15, INK, 8); line(q, 7, 7, 15, 15, "#a8622e", 4.6); ell(q, -2, -2, 12, 12, INK); ell(q, -2, -2, 9.6, 9.6, "#ffd25a"); ell(q, -2, -2, 7.6, 7.6, "#bfe6f4"); ell(q, -5, -5, 2.6, 2, "#fff", 0.7); } if (k === "steto") { curve(q, [-10, -14, -10, 4, 2, 8, 4, -2], "#2a3a4a", 4); curve(q, [2, -14, 4, 4, -6, 8, -4, 4], "#2a3a4a", 4); curve(q, [-3, 5, -2, 16, 12, 16, 12, 6], "#2a3a4a", 4); ell(q, 12, 2, 7, 7, INK); ell(q, 12, 2, 5, 5, "#d8e0e4"); ell(q, -10, -14, 2.6, 2.6, "#e0503c"); ell(q, 2, -14, 2.6, 2.6, "#e0503c"); } if (k === "termo") { q.rotate(0.6); box(q, -4.6, -17, 9.2, 27, INK, 4.6); ell(q, 0, 11, 8, 8, INK); box(q, -2.6, -15, 5.2, 24, "#fff", 2.6); box(q, -1.6, -4, 3.2, 14, "#e0301c"); ell(q, 0, 11, 5.6, 5.6, "#e0301c"); } if (k === "mano") { group(q, [[P.blob([[-10, 14], [-13, 0], [-6, -4], [8, -4], [12, 4], [9, 15]]), "#f4c49c"], ...[-7, -2.3, 2.4, 7].map((d, i) => [P.limb(d, 0, 2.8, d * 1.15, [-10, -14, -13.5, -10][i], 2.5), "#f4c49c"]), [P.limb(-9, 5, 3, -16, -1, 2.7), "#f4c49c"]], 1.6); } if (k === "libro") { group(q, [[P.poly([[0, -9], [-18, -13], [-18, 10], [0, 14], [18, 10], [18, -13]]), "#c8443a"]], 1.8); poly(q, [[0, -9], [-15, -12.5], [-15, 7], [0, 11]], "#fff8e6"); poly(q, [[0, -9], [15, -12.5], [15, 7], [0, 11]], "#f4ead0"); for (let i = 0; i < 4; i++) { line(q, -12, -8 + i * 4, -3, -6 + i * 4, "#a89878", 1.3); line(q, 12, -8 + i * 4, 3, -6 + i * 4, "#a89878", 1.3); } } q.restore(); }
+  function scene() {
+    ctx.save(); ctx.beginPath(); ctx.rect(SC.x, SC.y, SC.w, SC.h); ctx.clip(); ctx.drawImage(layer(`place${v.a.bg}-${SC.w}-${AN.y}`, SC.w, SC.h, pxRatio, (q) => paintPlace(q, v.a.bg)), SC.x, SC.y, SC.w, SC.h); const healed = phase === "esito", sg = v.ill.s, lame = !healed && v.say === "zoppica", warn = (v.alert || (cu && cu.warn && phase === "cura")) ? 1 : 0, jy = v.jump > 0 ? Math.abs(Math.sin(v.jump * 7)) * 20 : healed ? Math.abs(Math.sin(clock * 5)) * 6 * (pt < 2.5 ? 1 : 0) : 0, sh = !calm() && v.jump > 0 ? Math.sin(clock * 45) * 3 : 0;
+    ctx.save(); ctx.translate(AN.x + sh, AN.y - jy); ctx.scale(AN.s, AN.s); ctx.lineCap = "round"; animal(ctx, v.sp, { t: clock, k: Math.max(warn, v.jump > 0 ? 1 : healed ? 0 : v.nerve * 0.65), lame, bloat: !healed && sg.pancia === "tamburo", dull: !healed && sg.pelo === "opaco", red: !healed && sg.occhi, shut: Math.sin(clock * 1.3) > 0.985 || (!healed && v.say === "occhio" && Math.sin(clock * 3) > 0.4), sad: !healed && v.ill.id !== "gelosia", swell: !healed && sg.zampa === "gonfia" && !(cu && cu.p > 0.9), bandage: healed && v.ill.cure === "fascia" }); ctx.restore();
+    if (!healed && v.say === "tosse" && Math.sin(clock * 1.7) > 0.93 && phase !== "cura") { const [a, b] = spot(placesOf(v.sp).bocca); text("cof!", a - 14, b - 16, 15, "#fff", "center", "900"); } if (!healed && v.say === "fiacca" && phase !== "cura") { const [a, b] = spot(placesOf(v.sp).occhi); for (let i = 0; i < 2; i++) { const t = (clock * 0.5 + i * 0.5) % 1; ctx.globalAlpha = 1 - t; text("z", a - 8 - t * 16, b - 24 - t * 26, 12 + t * 8, "#fff", "center", "900"); ctx.globalAlpha = 1; } }
+    for (const f of foam) { ell(ctx, f.x, f.y, f.r, f.r, "rgba(255,255,255,.88)"); ell(ctx, f.x - f.r * 0.3, f.y - f.r * 0.3, f.r * 0.35, f.r * 0.3, "#cfeaf8"); } if (healed) foam.length = Math.max(0, foam.length - 2);
+    if (warn || v.jump > 0) { const [a, b] = spot(placesOf(v.sp).temp), k = 1 + Math.sin(clock * 20) * 0.12; ell(ctx, a + 20, b - 26, 15 * k, 15 * k, "#e0382e"); text("!", a + 20, b - 25, 21 * k, "#fff", "center", "900"); }
+    if (phase === "visita") { const L = placesOf(v.sp); if (tool !== "mano") { for (const e of EX) if (EXAMS[e].tool === tool) { const [a, b] = spot(L[e]), seen = v.seen[e], p = v.prog[e], on = ptr.place === e && ptr.on; ctx.lineWidth = 6; ctx.strokeStyle = "rgba(40,20,10,.5)"; ctx.beginPath(); ctx.arc(a, b, on ? 26 : 15, 0, TAU); ctx.stroke(); ctx.lineWidth = 2.6; ctx.strokeStyle = seen ? "rgba(120,220,140,.9)" : `rgba(255,255,255,${0.75 + Math.sin(clock * 5) * 0.25})`; ctx.setLineDash(seen ? [] : [5, 4]); ctx.beginPath(); ctx.arc(a, b, on ? 26 : 15, 0, TAU); ctx.stroke(); ctx.setLineDash([]); if (seen) text("✓", a, b + 1, 15, "#c8ffd0", "center", "900"); if (p && !seen && p.t > 0) { ctx.strokeStyle = "#ffd25a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(a, b, on ? 26 : 15, -TAU / 4, -TAU / 4 + (p.t / LONG) * TAU); ctx.stroke(); } if (on) toolIcon(ctx, tool, a + 4, b + 2, 1.1); } } else { const [a, b] = spot(loveOf(v.sp)); heart(ctx, a, b - 4, 9 + Math.sin(clock * 4), "rgba(255,120,140,.75)"); if (ptr.on && inside(SC, ptr.x, ptr.y)) toolIcon(ctx, "mano", ptr.x, ptr.y, 1.3); } }
+    for (const h of hearts) if (h.t > 0) { ctx.globalAlpha = clamp(1.1 - h.t, 0, 1); heart(ctx, h.x + Math.sin(h.t * 5 + h.x) * 5, h.y - h.t * 42, 8 * (h.s || 1), "#ff6a80"); ctx.globalAlpha = 1; }
+    if (phase === "visita") { const x = SC.x + 8, y = SC.y + 8; box(ctx, x, y, 128, 22, "rgba(40,26,18,.8)", 8); text("nervi", x + 8, y + 11.5, 10.5, "#ffeccb"); box(ctx, x + 42, y + 7, 78, 8, "rgba(255,255,255,.2)", 4); box(ctx, x + 42, y + 7, Math.max(5, 78 * v.nerve), 8, v.nerve > 0.72 ? "#ff6a50" : v.nerve > 0.45 ? "#ffc24a" : "#8ad88a", 4); }
+    ctx.restore(); ctx.strokeStyle = WOOD; ctx.lineWidth = 2;
+  }
+  function panel() {
+    EX.forEach((e, i) => { const b = CELLS[i], s = v.seen[e], m = up ? { x: b.x + b.w / 2, y: b.y + 33, r: 27 } : { x: b.x + 29, y: b.y + 31, r: 24 }; box(ctx, b.x, b.y, b.w, b.h, s ? PAPER : "rgba(251,243,223,.16)", 8); if (s) { sign(ctx, m.x, m.y, m.r, e, s, v.sp, e === "temp" ? v.deg : 0, clock); const tx = up ? b.x + b.w / 2 : b.x + 58, al = up ? "center" : "left"; text(EXAMS[e].n, tx, up ? b.y + 68 : b.y + 18, 10.5, "#5a3c28", al, "900"); if (diff.words) { ctx.font = `700 9.5px ${FONT}`; const L = wrapText(ctx, s === OKAY ? EXAMS[e].ok : WORDS[s], up ? 80 : 42); L.forEach((r, j) => text(r, tx, (up ? b.y + 79 : b.y + 31) + j * 10, 9.5, s === OKAY ? "#3a7a48" : "#b83820", al, "800")); } } else { toolIcon(ctx, EXAMS[e].tool, m.x, m.y, 0.8); text(EXAMS[e].n, up ? b.x + b.w / 2 : b.x + 52, up ? b.y + 68 : b.y + 31, 10.5, "#f0dcc0", up ? "center" : "left", "800"); } });
+    const b = CELLS[7], a = v.a, R = a.temp, t = v.sp === "oca" ? "circa 40°" : `${String(R[0].toFixed(1)).replace(".", ",")}–${String(R[1].toFixed(1)).replace(".", ",")}°`; box(ctx, b.x, b.y, b.w, b.h, "#3a5a48", 8); const cx = b.x + b.w / 2; text(a.n, cx, b.y + 13, 12, "#ffe27a", "center", "900"); text("di solito ha", cx, b.y + (up ? 30 : 27), 9, "#d8ecd8", "center", "700"); text(t, cx, b.y + (up ? 44 : 39), 11, "#fff", "center", "900"); text(`non ama: ${a.odia === "temp" ? "orecchio" : EXAMS[a.odia].n.toLowerCase()}`, cx, b.y + (up ? 66 : 53), up ? 9 : 9.5, "#ffc8a8", "center", "800");
+    TOOLS.forEach(([k, n], i) => { const q = TB[i], on = tool === k && phase === "visita"; box(ctx, q.x, q.y + 2, q.w, q.h, "rgba(0,0,0,.3)", 9); box(ctx, q.x, q.y, q.w, q.h - 2, on ? "#ffe9b0" : "#c8a882", 9); if (on) { ctx.strokeStyle = "#ffb020"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(q.x + 1, q.y + 1, q.w - 2, q.h - 4, 8); ctx.stroke(); } toolIcon(ctx, k, q.x + q.w / 2, q.y + 23, 1.05); text(n, q.x + q.w / 2, q.y + q.h - 11, 10.5, "#3a2414", "center", "900"); });
+    box(ctx, BOOKB.x, BOOKB.y + 2, BOOKB.w, BOOKB.h, "rgba(0,0,0,.35)", 9); box(ctx, BOOKB.x, BOOKB.y, BOOKB.w, BOOKB.h - 2, "#ffd25a", 9); toolIcon(ctx, "libro", BOOKB.x + 32, BOOKB.y + BOOKB.h / 2, 1.2); text("HO CAPITO!", BOOKB.x + 62, BOOKB.y + BOOKB.h / 2 - 7, 15, "#3a2408", "left", "900"); text("apri il libro e scegli", BOOKB.x + 62, BOOKB.y + BOOKB.h / 2 + 10, 10.5, "#6a4a18", "left", "700");
+  }
+  function bubbleBox() { if (!bubble || phase !== "visita") return; const r = up ? 46 : 44, x = SC.x + SC.w - r - 14, y = SC.y + r + 12, k = clamp(bubble.t * 8, 0, 1); ctx.save(); ctx.globalAlpha = clamp((2.6 - bubble.t) * 4, 0, 1); ctx.translate(x, y); ctx.scale(k, k); sign(ctx, 0, 0, r, bubble.e, v.seen[bubble.e], v.sp, bubble.e === "temp" ? v.deg : 0, clock); if (diff.words) { const s = v.seen[bubble.e], w = s === OKAY ? EXAMS[bubble.e].ok : WORDS[s]; ctx.font = `900 12px ${FONT}`; const q = ctx.measureText(w).width + 14; box(ctx, Math.min(-q / 2, r + 8 - q), r - 6, q, 20, s === OKAY ? "#3a8a50" : "#c8402c", 9); text(w, Math.min(-q / 2, r + 8 - q) + q / 2, r + 4.5, 12, "#fff", "center", "900"); } ctx.restore(); }
+  function arrival() {
+    const h = up ? 232 : 118, y = up ? 330 : 236, w = W - 16; box(ctx, 8, y + 3, w, h, "rgba(0,0,0,.4)", 12); box(ctx, 8, y, w, h, PAPER, 12); ctx.save(); ctx.beginPath(); ctx.roundRect(16, y + 8, up ? 92 : 96, up ? 102 : 102, 9); ctx.clip(); box(ctx, 16, y + 8, 96, 102, "#bcd8c0"); person(ctx, up ? 62 : 64, y + 66, up ? 0.95 : 1, v.a.owner, pt < 2.2); ctx.restore(); const x = up ? 118 : 124, tw = up ? W - x - 18 : 340; text(`${g.i + 1}. ${v.a.place}`, x, y + 20, 15, "#8a3a20", "left", "italic 900", SERIF); text(`${v.a.art[0].toUpperCase()}${v.a.art.slice(1)} ${v.a.n}, di ${v.a.owner}`, x, y + 38, 11, "#7a6450", "left", "700"); const extra = v.fuss ||= difficulty === "facile" ? "" : [" Mio cugino dice che è la luna.", " Secondo me è l’invidia dei vicini.", " L’ho cercato sul calendario: brutto mese.", " Io un’idea ce l’avrei, ma dica lei.", " A me non risponde."][(g.i * 3 + v.line.length) % 5]; ctx.font = `600 14px ${SERIF}`; wrapText(ctx, `«${named(v.line)}${extra}»`, tw).forEach((r, i) => text(r, x, y + 60 + i * 18, 14, "#2e1c12", "left", "600", SERIF)); GO = up ? { x: 90, y: y + h - 52, w: 180, h: 40 } : { x: 486, y: y + 62, w: 138, h: 40 }; button(GO, "ECCOMI", true, 15);
+    const gx = up ? 180 : 555, gy = up ? y + 152 : y + 30; text("giro di oggi", gx, gy - 8, 10, "#7a6450", "center", "700"); for (let i = 0; i < 6; i++) { const X = gx - 50 + i * 20; if (i < 5) line(ctx, X + 6, gy + 9, X + 14, gy + 9, "#c8b494", 2); ell(ctx, X, gy + 9, 6, 6, i < g.i ? "#5aa860" : i === g.i ? "#e0503c" : "#d8c8a8"); }
+  }
+  function book() {
+    box(ctx, 0, 24, W, H - 24, "#6a3a28"); box(ctx, 6, 29, W - 12, H - 36, PAPER, 8); const L = bookFor(v.sp), cols = up ? 1 : 2, per = Math.ceil(L.length / cols), y0 = up ? 88 : 68, bot = up ? 62 : 48, rh = Math.min(up ? 32 : 29, (H - y0 - bot) / per), cw = (W - 24) / cols; ROWS = []; text(`Che cos’ha ${v.a.n}?`, 16, 45, 17, "#8a3a20", "left", "italic 900", SERIF); text(`${v.a.n} ${SAYN[v.say]}`, up ? 16 : 200, up ? 66 : 46, 11.5, "#7a6450", "left", "800"); EX.filter((e) => v.seen[e]).forEach((e, i) => sign(ctx, W - 24 - i * 27, up ? 66 : 46, 11.5, e, v.seen[e], v.sp, 0, clock)); if (!v.order.length) text("non hai ancora controllato niente", W - 14, up ? 78 : 46, 10.5, "#b83820", "right", "700");
+    L.forEach((z, i) => { const c = Math.floor(i / per), b = { id: z.id, x: 12 + c * cw, y: y0 + (i % per) * rh, w: cw - 4, h: rh - 2 }; ROWS.push(b); const out = v.wrong.includes(z.id) || (diff.words && !fits(z, v.seen, v.say)), on = pick === z.id; box(ctx, b.x, b.y, b.w, b.h, on ? "#ffe08a" : i % 2 ? "rgba(140,100,60,.1)" : "rgba(140,100,60,.17)", 6); ctx.globalAlpha = out ? 0.35 : 1; text(z.n, b.x + 8, b.y + b.h / 2 - 4.5, 12, "#2e1c12", "left", "800"); text(z.say.map((s) => SAYN[s]).join(", "), b.x + 8, b.y + b.h / 2 + 7.5, 8.8, "#7a6450", "left", "600"); const S2 = Object.entries(z.s); if (S2.length) S2.forEach(([e, s], j) => sign(ctx, b.x + b.w - 15 - j * 27, b.y + b.h / 2, Math.min(12.5, b.h / 2 - 0.5), e, s, v.sp, 0, clock)); else text("tutto a posto", b.x + b.w - 8, b.y + b.h / 2, 10, "#3a7a48", "right", "800"); ctx.globalAlpha = 1; if (v.wrong.includes(z.id)) line(ctx, b.x + 6, b.y + b.h / 2 - 4, b.x + 8 + 150, b.y + b.h / 2 - 4, "#b83820", 2); });
+    BACK = up ? { x: 14, y: H - 56, w: 120, h: 42 } : { x: 14, y: H - 47, w: 150, h: 34 }; GO = up ? { x: 144, y: H - 56, w: 202, h: 42 } : { x: 400, y: H - 47, w: 226, h: 34 }; box(ctx, BACK.x, BACK.y, BACK.w, BACK.h, "#d8c4a0", 9); text("INDIETRO", BACK.x + BACK.w / 2, BACK.y + BACK.h / 2, 12.5, "#4a3424", "center", "900"); button(GO, pick ? "È QUESTO: CURA!" : "SCEGLI UNA RIGA", !!pick, 14);
+  }
+  function cure() {
+    const k = cu.k, { x, y, r } = CU; if (k !== "mani" && k !== "bagno") {
+      ctx.save(); ctx.fillStyle = "rgba(30,18,12,.62)"; ctx.fillRect(0, 24, W, H); ctx.restore(); ell(ctx, x, y, r + 5, r + 5, "#5a3c28"); ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip(); const ex = Object.keys(v.ill.s)[0], big = (e, val) => sign(ctx, x, y, r + 3, e, val, v.sp, 0, clock);
+      if (k === "pinza") { const e = v.ill.id === "zecche" ? "pelo" : v.ill.id === "traverso" ? "bocca" : "zampa"; big(e, e === "pelo" ? "liscio" : OKAY); for (const z of cu.things) if (!z.out) { const X = x + z.x * r, Y = y + z.y * r; if (v.ill.id === "zecche") tick(ctx, X, Y, r / 46); else if (v.ill.id === "sasso") stone(ctx, X, Y, r / 46); else if (v.ill.id === "spina") thorn(ctx, X, Y, r / 46); else { curve(ctx, [X - r * 0.4, Y + 6, X - 14, Y + 30, X + 14, Y - 24, X + r * 0.36, Y + 8], "#1a4a6a", 15); curve(ctx, [X - r * 0.4, Y + 6, X - 14, Y + 30, X + 14, Y - 24, X + r * 0.36, Y + 8], "#58b0e0", 9); } ctx.strokeStyle = cu.a === z ? "#8ae08a" : `rgba(255,210,90,${0.7 + Math.sin(clock * 6) * 0.3})`; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(X, Y, r * 0.2, 0, TAU); ctx.stroke(); ctx.setLineDash([]); } if (cu.a && ptr.on) { const X = x + cu.a.x * r, Y = y + cu.a.y * r; line(ctx, X, Y, ptr.x, ptr.y, cu.pull > 0.25 ? "#ff5a3a" : "#dfe6ea", 5); } }
+      if (k === "fascia") { const s = SHAPE[v.sp] || { c: "#f09030", hoof: "#f09030" }, n = cu.p * 9; ell(ctx, x, y, r, r, "#dfeec8"); group(ctx, [[P.limb(x, y - r * 1.2, r * 0.3, x, y + r * 0.6, r * 0.24), v.sp === "oca" ? "#f09030" : s.c], [P.ell(x, y, r * (0.42 - cu.p * 0.07), r * 0.4), mix("#f0685a", v.sp === "oca" ? "#f09030" : s.c, cu.p * 0.5)], [P.blob([[x - r * 0.42, y + r * 0.95], [x - r * 0.3, y + r * 0.55], [x + r * 0.3, y + r * 0.55], [x + r * 0.42, y + r * 0.95]]), s.hoof]], 3); for (let i = 0; i < 9; i++) { const f = clamp(n - i, 0, 1); if (f) { const Y = y + r * 0.42 - i * r * 0.1, w = r * 0.45; ctx.save(); ctx.beginPath(); ctx.rect(x - w, Y - r * 0.12, w * 2 * f, r * 0.24); ctx.clip(); group(ctx, [[P.poly([[x - w, Y - 7], [x + w, Y - 15], [x + w, Y + 3], [x - w, Y + 11]]), i % 2 ? "#fff" : "#f2f4f0"]], 1.2); ctx.restore(); } } ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 4; ctx.setLineDash([9, 8]); ctx.lineDashOffset = -clock * 30; ctx.beginPath(); ctx.arc(x, y, r * 0.72, 0, TAU); ctx.stroke(); ctx.setLineDash([]); if (ptr.on) { line(ctx, x + r * 0.3, y, ptr.x, ptr.y, "#fff", 7); ell(ctx, ptr.x, ptr.y, 15, 15, INK); ell(ctx, ptr.x, ptr.y, 13, 13, "#fff"); ell(ctx, ptr.x, ptr.y, 5, 5, "#d8dcd8"); } }
+      if (k === "dose") { ell(ctx, x, y, r, r, "#cfe6ea"); const w = r * 0.56, h = r * 1.35, X = x - w / 2, Y = y - h / 2, col = { polvere: "#58b0e8", mangime: "#e0b050", scorpacciata: "#a8c860" }[v.ill.id] || "#f08a9a"; box(ctx, X - 5, Y - 5, w + 10, h + 10, INK, 14); box(ctx, X, Y, w, h, "#fff", 10); const t = h * cu.lv; ctx.save(); ctx.beginPath(); ctx.roundRect(X, Y, w, h, 10); ctx.clip(); ctx.fillStyle = col; ctx.fillRect(X, Y + h - t, w, t); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(X + 6, Y, 8, h); ctx.restore(); for (let i = 1; i < 10; i++) line(ctx, X + w - (i % 5 ? 12 : 20), Y + h - (h * i) / 10, X + w, Y + h - (h * i) / 10, "#4a5a60", 2); const gy = Y + h - h * cu.goal; line(ctx, X - 16, gy, X + w + 16, gy, "#e0382e", 3.4); poly(ctx, [[X - 28, gy - 9], [X - 28, gy + 9], [X - 12, gy]], "#e0382e"); if (ptr.on && !cu.end) { ell(ctx, x, Y + h - t - 12, 4, 7, col); ell(ctx, x, Y - 2, 5, 8, col); } text({ polvere: "acqua", mangime: "mangime", scorpacciata: "tisana" }[v.ill.id] || "medicina", x, Y + h + 17, 13, "#2a4a54", "center", "900"); }
+      if (k === "goccia") { const s = SHAPE[v.sp] || { c: "#fbfaf4" }, skin = v.sp === "pecora" ? "#6a5c66" : s.c, o = lid(), red = 1 - cu.p; ell(ctx, x, y, r, r, skin); ell(ctx, x, y + 6, r * 0.66, r * 0.5 + 4, INK); ell(ctx, x, y + 6, r * 0.6, r * 0.45, mix("#ffffff", "#f6907e", red)); ell(ctx, x, y + 6, r * 0.29, r * 0.33, "#3a2418"); ell(ctx, x, y + 6, r * 0.14, r * 0.2, "#120a08"); ell(ctx, x - r * 0.1, y - r * 0.08, r * 0.08, r * 0.08, "#fff"); ctx.save(); ctx.beginPath(); ctx.ellipse(x, y + 6, r * 0.66, r * 0.5 + 4, 0, 0, TAU); ctx.clip(); ctx.fillStyle = mix(skin, "#3a1a10", 0.14); const lh = (r + 10) * (1 - o); ctx.fillRect(x - r, y - r * 0.5, r * 2, lh); line(ctx, x - r, y - r * 0.5 + lh, x + r, y - r * 0.5 + lh, INK, 5); ctx.restore(); const dy = cu.drop ? cu.drop.t / 0.32 : 0; group(ctx, [[P.poly([[x - 8, y - r * 1.1], [x + 8, y - r * 1.1], [x + 3, y - r * 0.64], [x - 3, y - r * 0.64]]), "#bfe6f4"]], 2); if (cu.drop) ell(ctx, x, y - r * 0.6 + dy * r * 0.6, 6, 9, "#58b8f0"); for (let i = 0; i < 3; i++) ell(ctx, x - 24 + i * 24, y + r * 0.78, 7, 9, i < cu.n ? "#58b8f0" : "rgba(0,0,0,.25)"); }
+      if (k === "lima") { ell(ctx, x, y, r, r, "#6a1c24"); ctx.fillStyle = "#e87880"; ctx.fillRect(x - r, y - r, r * 2, r * 0.62); const t = (1 - cu.p) * 34; for (let i = -2; i < 3; i++) { const X = x + i * r * 0.42, w = r * 0.38, top = y - r * 0.46; if (i) { box(ctx, X - w / 2 - 2, top - 2, w + 4, r * 0.62 + 4, INK, 12); box(ctx, X - w / 2, top, w, r * 0.62, "#fffdf2", 10); } else { const b = y + r * 0.16; group(ctx, [[P.poly([[X - w / 2, top], [X + w / 2, top], [X + w / 2, b], [X + w * 0.2, b + t * 0.2], [X, b + t], [X - w * 0.2, b + t * 0.1], [X - w / 2, b]]), mix("#fffdf2", "#d8b070", 1 - cu.p)]], 2.4); } } ell(ctx, x, y + r * 0.95, r * 0.7, r * 0.3, "#f08a90"); const X = ptr.on ? ptr.x : x + Math.sin(clock * 3) * 26, Y = y + r * 0.3 + t * 0.6; ctx.save(); ctx.translate(X, Y); box(ctx, -r * 0.62, -8, r * 1.24, 16, INK, 4); box(ctx, -r * 0.6, -6, r * 1.2, 12, "#c8d0d6", 3); for (let i = 0; i < 20; i++) line(ctx, -r * 0.58 + i * r * 0.06, -5, -r * 0.55 + i * r * 0.06, 5, "#8a949c", 1.2); ctx.restore(); }
+      if (cu.warn) { ctx.fillStyle = `rgba(224,56,46,${0.25 + Math.sin(clock * 16) * 0.1})`; ctx.fillRect(x - r, y - r, r * 2, r * 2); text("FERMI!", x, y - r * 0.68, 26, "#fff", "center", "900"); } ctx.restore();
+    } else { if (ptr.on && inside(SC, ptr.x, ptr.y)) { if (k === "bagno") { group(ctx, [[P.ell(ptr.x, ptr.y, 20, 13), "#ffd25a"]], 2); ell(ctx, ptr.x - 6, ptr.y - 3, 3, 2, "#e0a830"); ell(ctx, ptr.x + 6, ptr.y + 2, 3, 2, "#e0a830"); } else toolIcon(ctx, "mano", ptr.x, ptr.y, 1.5); } if (k === "mani") { const b = 1 + Math.max(0, 0.25 - (cu.bt || 0)) * 1.1; heart(ctx, SC.x + 40, SC.y + 42, 21 * b, "#f05a5a"); } if (cu.warn) { const [a] = spot([0, 0]); ctx.font = "1px x"; box(ctx, a - 52, SC.y + 20, 104, 34, "#e0382e", 9); text("FERMI!", a, SC.y + 38, 22, "#fff", "center", "900"); } if (k === "mani" && !ptr.on && cu.p < 0.05) { const t = (clock * 0.5) % 1; toolIcon(ctx, "mano", AN.x - 50 + t * 90, AN.y - 92 * AN.s, 1.4); } }
+    if (!say || say.t > 2.2) { ctx.font = `800 13px ${FONT}`; const w = ctx.measureText(v.ill.does).width + 24; if (k === "mani" || k === "bagno") ribbon(v.ill.does, "#ffe9b0", SC.y + SC.h - 6); else { box(ctx, CU.x - w / 2, CU.y - r - (up ? 46 : 31), w, 24, "rgba(40,26,18,.95)", 9); text(v.ill.does, CU.x, CU.y - r - (up ? 34 : 19), 13, "#ffe9b0", "center", "800"); } }
+    const gw = up ? 220 : 150, gx = up ? 70 : SC.x + SC.w / 2 - gw / 2, gy = k === "mani" || k === "bagno" ? SC.y + 8 : up ? CU.y + r + 22 : SC.y + SC.h - 9; if (k !== "dose" && k !== "goccia" && (up || k === "mani" || k === "bagno")) { box(ctx, gx, gy, gw, 9, "rgba(40,26,18,.8)", 4); box(ctx, gx, gy, Math.max(6, gw * cu.p), 9, "#8ad88a", 4); } 
+  }
+  function result() {
+    const h = up ? 300 : 158, y = up ? 322 : 196, p = v.pts, x = 8, w = W - 16; box(ctx, x, y + 3, w, h, "rgba(0,0,0,.4)", 12); box(ctx, x, y, w, h, PAPER, 12); text(v.ill.n, x + 14, y + 20, 18, "#2f7a44", "left", "italic 900", SERIF); ctx.font = `600 13px ${FONT}`; const tw = up ? w - 28 : 318, L = wrapText(ctx, v.ill.why, tw); L.forEach((r, i) => text(r, x + 14, y + 43 + i * 17, 13, "#2e1c12", "left", "600")); const gy = y + 52 + L.length * 17; text(`${v.a.owner} ringrazia con ${v.a.gift}.`, x + 14, gy, 12, "#8a5a20", "left", "800"); const R = [[v.wrong.length ? `diagnosi al colpo n° ${v.wrong.length + 1}` : "diagnosi al primo colpo", p.first], [p.guess ? "hai tirato a indovinare" : p.extra ? "qualche esame di troppo" : "esami giusti, non uno di più", p.sure], [v.jumps ? `${v.jumps === 1 ? "uno spavento" : `${v.jumps} spaventi`}` : "nessuno spavento", p.calm], ["cura", p.cure]], rx = up ? x + 14 : x + 352, rw = up ? w - 28 : w - 366, ry = up ? gy + 26 : y + 20; R.forEach(([a, b], i) => { text(a, rx, ry + i * 20, 12, "#4a3424", "left", "700"); text(`+${b}`, rx + rw, ry + i * 20, 13, "#2e1c12", "right", "900"); }); line(ctx, rx, ry + 72, rx + rw, ry + 72, "#c8b494", 1.5); text("totale", rx, ry + 84, 12.5, "#8a3a20", "left", "900"); text(`+${v.sum}`, rx + rw, ry + 84, 15, "#8a3a20", "right", "900"); GO = up ? { x: 90, y: y + h - 50, w: 180, h: 38 } : { x: x + 14, y: y + h - 42, w: 170, h: 32 }; button(GO, g.i < 5 ? "PROSSIMA VISITA" : "TORNA A CASA", true, 13.5);
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); ctx.globalAlpha = 1; box(ctx, 0, 0, W, H, "#5a4030"); if (!v) { const was = v; v = newVisit({ sp: "mucca", ill: ILLS[ILLS.length - 1], say: "agitata", line: "" }, diff); scene(); v = was; if (up) { for (let i = 0; i < 9; i++) line(ctx, 0, 330 + i * 36, W, 330 + i * 36, "rgba(0,0,0,.15)", 2); } return; }
+    scene(); if (phase === "libro") book(); else { if (phase !== "arrivo" && phase !== "esito") panel(); if (phase === "arrivo") arrival(); if (phase === "esito") result(); if (phase === "cura") cure(); bubbleBox(); if (say && phase !== "esito" && phase !== "arrivo") { ctx.globalAlpha = clamp((3.2 - say.t) * 3, 0, 1); ribbon(say.s, say.c, phase === "cura" && up && !["mani", "bagno"].includes(cu.k) ? 142 : SC.y + SC.h - 6); ctx.globalAlpha = 1; } }
+    box(ctx, 0, 0, W, 24, "#2e1e16"); text("Il Veterinario di Campagna", 9, 12.5, 13, "#ffdf9a", "left", "italic 900", SERIF); text(`${nf(g.score)} punti`, W - (touchMode ? 58 : 9), 12.5, 12.5, "#fff", "right", "900"); if (!up) text(`visita ${Math.min(6, g.i + 1)} di 6 · ${v.a.place}`, W / 2, 12.5, 11.5, "#e8c8a0", "center", "700");
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join(""), best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(`<h1>IL VETERINARIO <span>DI CAMPAGNA</span></h1>
+       <p>Sei cascine, sei animali che non sanno dire dove fa male. Guarda, ascolta, misura: poi cerca nel libro che cos’hanno.</p>
+       <ul class="rules help"><li><b>Esami:</b> scegli uno strumento e <b>tienilo premuto</b> su un cerchietto.</li><li><b>Orecchie basse</b>: togli subito la mano, o si spaventa. Le carezze calmano.</li><li><b>Quando hai capito</b>, apri il libro: le figure dei segni sono le stesse.</li></ul>
+       <p class="muted help">${touchMode ? "Si gioca con un dito." : "Si gioca con il mouse o con un dito. P pausa."} È un gioco: gli animali veri li cura chi ha studiato per farlo.</p>
+       ${difficultyHTML()}<button class="start" data-start>COMINCIA</button>`);
+    syncControls();
+  }
+  function togglePause() { release(); if (state === "play") { state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">${v.a.n} aspetta, più o meno con pazienza.</p><button class="start" data-resume>CONTINUA</button>`); } else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); } syncControls(); }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); state = "play"; gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => { const q = (s) => e.target.closest(s); let el; if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; } if (q("[data-start]")) { begin(); return; } if (q("[data-resume]")) togglePause(); });
+
+  // ---------- Input ----------
+  const at = (e) => { const r = canvas.getBoundingClientRect(); return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height]; }; let finger = null;
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); if (state !== "play" || finger !== null) return; finger = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } press(...at(e)); });
+  canvas.addEventListener("pointermove", (e) => { if (e.pointerId === finger) drag(...at(e)); });
+  const lift = (e) => { if (e.pointerId === finger) { finger = null; release(); } }; canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift); canvas.addEventListener("lostpointercapture", lift); canvas.addEventListener("contextmenu", (e) => e.preventDefault()); canvas.addEventListener("touchend", (e) => e.preventDefault(), { passive: false });
+  window.addEventListener("keydown", (e) => { const onButton = e.target.closest && e.target.closest("button"); if (e.repeat) return; if ((state === "menu" || state === "over") && e.key === "Enter" && !onButton) { e.preventDefault(); begin(); return; } if (e.key === "p" || e.key === "P" || e.key === "Escape") { togglePause(); return; } if (state !== "play") return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onward(); } const i = ["1", "2", "3", "4"].indexOf(e.key); if (i >= 0 && phase === "visita") { tool = TOOLS[i][0]; sfx.tool(); } });
+  window.addEventListener("blur", () => { if (state === "play") release(); });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; if (state !== "paused") update(dt); draw(); requestAnimationFrame(frame); }
+  if (location.hash === "#prova") window.__vete = { get: () => ({ state, phase, pt, g, v, W, H, SC, AN, CU, CELLS, TB, BOOKB, ROWS, GO, BACK, cu, tool, bubble, lid: cu ? lid() : 0 }), run: (s, f) => { for (let t = 0; t < s; t += 1 / 60) { if (f) f(1 / 60); update(1 / 60); } draw(); }, press, drag, release, spot, placesOf, loveOf, bookFor, fits, signOf, ILLS, ANIMALS, EX, EXAMS, DIFFICULTIES, set: (o, ill) => { g.list[g.i] = { ...g.list[g.i], ...o, ill: ILLS.find((z) => z.id === ill) || g.list[g.i].ill }; const z = g.list[g.i]; z.say = o.say || z.ill.say[0]; z.line = SAYS[z.say][0]; z.least = fewest(z.sp, z.ill, z.say); arrive(); }, go, setTool: (k) => { tool = k; }, startCure, animal: (q, sp, o) => animal(q, sp, o), sign, person, FOLK };
+  resize(); showTitle(); requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="vete-best-" data-kind="score"></script>
+</body>
+</html>
