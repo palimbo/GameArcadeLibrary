@@ -43,7 +43,6 @@ Per la scheda Telefonino resta un'idea nuova, con scheda di progetto e modelli 3
 - **Il Finestrino**: un viaggio in treno senza fretta. Guardi fuori, noti le cose, le disegni sul taccuino, e il paesaggio cambia con le ore e le stagioni.
 - **Il Giardino in Bottiglia**: sassi, terra, muschio e piantine in un vaso di vetro. Trovi l'equilibrio fra acqua e luce, e nei giorni cresce da solo.
 - **Il Bonsai**: poti, pieghi col filo e aspetti. L'albero ricorda ogni taglio e invecchia bene.
-- **Cocci d'Oro**: una ciotola rotta da ricomporre senza fretta. Le crepe si riparano con la lacca e la polvere d'oro, e alla fine è più bella di prima; ogni ciotola ricorda come si era rotta.
 - **La Spiaggia dopo la Mareggiata**: cammini sulla riva al mattino e raccogli vetrini levigati, conchiglie e legni. A casa li metti in fila sulla mensola, e qualcuno ha una storia da raccontare.
 
 ### 🃏 Carte
@@ -329,3 +328,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Torneo dei Pupi* (Picchiaduro e In due: sette duelli fra marionette di latta mosse dalla mano del puparo, la spada che arriva dopo, i fili che si ingarbugliano se ti agiti, la testa che vola e si riavvita)
 - *Il Paese delle Doppie* (Parole e Rompicapo: una lettera in più o in meno e la cosa si trasforma davanti a te, pala e palla, mola e molla; dieci quadri in cui anche l'ordine conta)
 - *Machiavelli al Bar* (Carte: il ramino in cui ogni turno si smonta e si rimonta tutto il tavolo, contro due avversari del bar; un risolutore esatto gioca per loro e dà gli aiuti)
+- *Cocci d'Oro* (Relax: dodici oggetti rotti da ricomporre, laccare e coprire d'oro, ognuno con la storia di come si è rotto; la rottura è diversa ogni volta e i riparati restano sulla mensola)
