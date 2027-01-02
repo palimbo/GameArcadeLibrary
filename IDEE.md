@@ -44,7 +44,6 @@ Le trenta idee per la scheda Telefonino, con i modelli 3D fatti in Blender, sono
 - **La Spiaggia dopo la Mareggiata**: cammini sulla riva al mattino e raccogli vetrini levigati, conchiglie e legni. A casa li metti in fila sulla mensola, e qualcuno ha una storia da raccontare.
 
 ### 🃏 Carte
-- **Briscola Chiamata**: in cinque, si fa l'asta e chi vince chiama una carta: chi ce l'ha è il suo socio, ma nessuno lo sa. Le facce e le giocate fanno capire chi mente.
 - **Il Solitario del Ragno**: dieci colonne e due mazzi, con uno, due o quattro semi a seconda della difficoltà. Alla fine il gioco ti mostra il punto in cui si poteva ancora vincere.
 - **Cirulla**: la scopa alla ligure, con le prese che fanno quindici e le bussate dichiarate a inizio mano. Si gioca in un carruggio, davanti a una focaccia. Le regole cambiano un poco da un tavolo all'altro: se ne sceglie una versione e il gioco lo dice.
 - **Il Mercante in Fiera**: le carte coperte si comprano all'asta e si rivendono al tavolo dei parenti. Conta poco la fortuna e molto capire quando la zia sta bluffando sul prezzo.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Cocci d'Oro* (Relax: dodici oggetti rotti da ricomporre, laccare e coprire d'oro, ognuno con la storia di come si è rotto; la rottura è diversa ogni volta e i riparati restano sulla mensola)
 - *La Sega a Due Mani* (In due e Ritmo: una lama con due manici, si tira a turno e non insieme; nodi, resina e uno scoiattolo, sei tronchi contro sei coppie rivali; da soli il socio lo fa il Nonno)
 - *Il Veterinario di Campagna* (Simulazione e Rompicapo: sei visite in cascina, esami con lente, fonendoscopio e termometro, un libro dei malanni da confrontare con i segni e cure fatte a mano; gli animali abbassano le orecchie prima di spaventarsi)
+- *Briscola Chiamata* (Carte e Giochi da tavolo: in cinque al bar della spiaggia, asta, carta chiamata e socio segreto; gli altri ragionano solo su quello che si è visto, e si può puntare il dito su chi sembra il socio)

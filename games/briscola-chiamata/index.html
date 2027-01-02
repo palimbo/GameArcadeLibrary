@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="../../shared/preferenze.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Briscola Chiamata</title>
+<style>
+  :root {
+    --bg: #2c1812;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd25a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #7a4a2c, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(44, 22, 16, 0.9);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #c83c2c, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay ul.rules { flex: none; width: min(560px, 92vw); margin: 0; padding-left: 20px; text-align: left; font-size: 13.5px; line-height: 1.4; }
+  #overlay ul.rules li { margin-bottom: 5px; }
+  /* small phones: keep the start button in sight */
+  @media (max-width: 480px) and (max-height: 760px) { #overlay { gap: 8px; } #overlay h1 { font-size: 30px; } #overlay p { line-height: 1.35; font-size: 12.5px; } #overlay .diff button { padding: 8px 12px; font-size: 13px; } #overlay .help { display: none; } }
+  @media (max-height: 700px) and (min-width: 481px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Briscola Chiamata: five at a table, an auction going down from the ace, and a partner nobody knows.
+//  - whoever calls the lowest card picks the trump suit: the holder of that very card is the partner, in secret, until it is played;
+//  - the auction goes on from the two with the points to make (65, 70, 75, 80); those who pass stay out; no duty to follow suit;
+//  - caller ±2, partner ±1, the others ∓1; calling a card of one's own means playing alone (±4); 75 and more, or all eight tricks, count double;
+//    rules change from bar to bar: these follow the common scheme described by pagat.com and by the Board Game Arena help pages;
+//  - the other players never look at hidden cards: they imagine deals that fit what they have seen, and play them out in their head;
+//  - records under "socio-best-<difficulty>", feats "muto", "fiuto", "solo".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFF_KEY = "socio-difficulty";
+  const bestKey = (id) => `socio-best-${id}`;
+
+  const DIFFICULTIES = {
+    facile: { label: "FACILE", color: "#8be08b", mul: 0.8, deals: 0, nose: 0.4, tell: 0.9, help: true, show: true, desc: "avversari distratti, punti di ognuno in vista e un consiglio quando vuoi" },
+    normale: { label: "NORMALE", color: "#ffd25a", mul: 1, deals: 14, nose: 0.8, tell: 0.6, help: false, show: false, desc: "avversari che contano le briscole e si chiedono chi è il socio" },
+    difficile: { label: "DIFFICILE", color: "#ff7a6a", mul: 1.3, deals: 44, nose: 1, tell: 0, help: false, show: false, desc: "avversari che ragionano sulle giocate, e un socio che non si tradisce in faccia" },
+  };
+  // ---------- The rules ----------
+  // a card is suit * 10 + strength; strength goes from the two (0) to the ace (9). Seats run anticlockwise: 0 is the player, 1 sits on the right.
+  const SUITS = ["denari", "coppe", "spade", "bastoni"], RANKS = ["due", "quattro", "cinque", "sei", "sette", "fante", "cavallo", "re", "tre", "asso"];
+  const PT = [0, 0, 0, 0, 0, 2, 3, 4, 10, 11];
+  const suitOf = (c) => (c / 10) | 0, rankOf = (c) => c % 10, worth = (c) => PT[c % 10];
+  const cardName = (c) => `${RANKS[rankOf(c)]} di ${SUITS[suitOf(c)]}`, theCard = (c) => (rankOf(c) === 9 ? "l’" : "il ") + cardName(c), theRank = (r) => (r === 9 ? "l’asso" : `il ${RANKS[r]}`);
+  // the auction goes down from the ace to the two, then up with the points to make
+  const LEVELS = 14, rankAt = (l) => 9 - Math.min(9, l), goalAt = (l) => (l < 10 ? 61 : 65 + (l - 10) * 5), twice = (l) => goalAt(l) >= 75;
+  const levelName = (l) => (l < 10 ? RANKS[rankAt(l)] : `due a ${goalAt(l)}`);
+  function shuffle(a, rnd = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function newHand(dealer, rnd = Math.random) {
+    const d = shuffle([...Array(40).keys()], rnd), hands = [0, 1, 2, 3, 4].map((p) => d.slice(p * 8, p * 8 + 8).sort((a, b) => a - b));
+    return { hands, dealt: hands.map((h) => h.slice()), dealer, first: (dealer + 1) % 5, turn: (dealer + 1) % 5, level: -1, caller: -1, passed: [0, 0, 0, 0, 0], called: -1, trump: -1, socio: -1, trick: [], tricks: [], got: [0, 0, 0, 0, 0], out: new Uint8Array(40), shown: false, bel: [0, 0, 0, 0, 0] };
+  }
+  // one step of the auction: a level, or -1 to pass. Returns "won", "void" or "".
+  function bid(M, l) {
+    const p = M.turn; if (l > M.level) { M.level = l; M.caller = p; } else M.passed[p] = 1;
+    const left = [0, 1, 2, 3, 4].filter((q) => !M.passed[q]); if (!left.length) return "void"; if (left.length === 1 && M.caller === left[0]) return "won";
+    if (M.level === LEVELS - 1) return "won"; do M.turn = (M.turn + 1) % 5; while (M.passed[M.turn]); return "";
+  }
+  function callCard(M, s) { M.trump = s; M.called = s * 10 + rankAt(M.level); M.socio = M.hands.findIndex((h) => h.includes(M.called)); M.goal = goalAt(M.level); M.turn = M.leader = M.first; M.bel = [0, 1, 2, 3, 4].map((p) => (p === M.caller ? -2.2 : 0)); }
+  const beats = (a, b, t) => { const s = suitOf(a), z = suitOf(b); return s === z ? a > b : s === t; }; // does a, played after b, take the trick?
+  const winnerOf = (k, t) => { let w = k[0]; for (const x of k) if (x !== w && beats(x.c, w.c, t)) w = x; return w; };
+  function playCard(M, c) {
+    const p = M.turn, h = M.hands[p]; if (!h.includes(c)) return null;
+    if (p !== M.caller && !M.shown) suspect(M, p, c);
+    h.splice(h.indexOf(c), 1); M.trick.push({ p, c }); M.out[c] = 1; const ev = { p, c }; if (c === M.called) { M.shown = ev.shown = true; }
+    if (M.trick.length < 5) { M.turn = (p + 1) % 5; return ev; }
+    const w = winnerOf(M.trick, M.trump); ev.by = w.p; ev.pts = M.trick.reduce((s, x) => s + worth(x.c), 0); M.got[w.p] += ev.pts; M.tricks.push({ by: w.p, k: M.trick, pts: ev.pts }); M.trick = []; M.leader = M.turn = w.p; ev.end = M.tricks.length === 8; return ev;
+  }
+  const inTeam = (M, p) => p === M.caller || p === M.socio;
+  function result(M) { const pts = M.got.reduce((s, v, p) => s + (inTeam(M, p) ? v : 0), 0), won = pts >= M.goal, solo = M.socio === M.caller, all = M.tricks.every((t) => inTeam(M, t.by)), none = M.tricks.every((t) => !inTeam(M, t.by)), k = (twice(M.level) ? 2 : 1) * (all || none ? 2 : 1) * (won ? 1 : -1); return { pts, won, solo, sweep: all || none, table: [0, 1, 2, 3, 4].map((p) => k * (p === M.caller ? (solo ? 4 : 2) : p === M.socio ? 1 : -1)) }; }
+
+  // ---------- How a player judges a card ----------
+  const KEEP = [2, 2.4, 2.8, 3.2, 3.6, 3.6, 4.2, 5, 6, 8]; // what it costs to part with a trump
+  // fr[q]: how likely q plays on my side (1 or 0 when known); hi[c]: trumps above c not seen yet; n: cards still hidden; size: cards in each hand
+  function judge(c, p, trick, t, fr, nT, hiT, hid, size) {
+    let pts = PT[c % 10], w = c, wp = p, ours; if (trick.length) { w = trick[0].c; wp = trick[0].p; pts += PT[w % 10]; for (let i = 1; i < trick.length; i++) { const x = trick[i].c; pts += PT[x % 10]; if (beats(x, w, t)) { w = x; wp = trick[i].p; } } if (beats(c, w, t)) { w = c; wp = p; } }
+    ours = wp === p ? 1 : fr[wp]; const trumpW = suitOf(w) === t; let all = pts;
+    for (let i = trick.length + 1, q = (p + 1) % 5; i < 5; i++, q = (q + 1) % 5) {
+      const pool = trumpW ? hiT[w % 10] : nT + (w % 10 < 8 ? 1.2 : 0); let b = 1 - Math.pow(1 - Math.min(0.95, pool / Math.max(1, hid)), size); b *= pts >= 10 ? 0.85 : pts >= 4 ? 0.5 : 0.28; const f = fr[q];
+      ours = ours * (1 - b * (1 - f)) + (1 - ours) * b * f; all += 1.1;
+    }
+    return (2 * ours - 1) * all - (suitOf(c) === t ? KEEP[c % 10] : c % 10 >= 8 ? 1.5 : 0);
+  }
+  const hiBuf = new Float64Array(11);
+  function tables(out, mine, t) { let n = 0; const base = t * 10; hiBuf[10] = 0; for (let r = 9; r >= 0; r--) { hiBuf[r] = n; const c = base + r; if (!out[c] && !mine.includes(c)) n++; } return n; }
+  function choose(p, hand, trick, t, fr, out, hid, size, noise) { const nT = tables(out, hand, t); let b = hand[0], v = -1e9; for (const c of hand) { const s = judge(c, p, trick, t, fr, nT, hiBuf, hid, size) + (noise ? (Math.random() - 0.5) * noise : 0); if (s > v) { v = s; b = c; } } return b; }
+  // does this card look like the partner's? compare it with a plain throw, under both stories
+  function suspect(M, p, c) {
+    if (c === M.called) return; const size = M.hands[p].length, hid = M.hands.reduce((s, h) => s + h.length, 0) - size, nT = tables(M.out, [], M.trump); const ally = [0, 0, 0, 0, 0], foe = [1, 1, 1, 1, 1]; ally[M.caller] = 1; foe[M.caller] = 0; const k = M.trick;
+    const throwOff = [0, 1, 2, 3].filter((s) => s !== M.trump && !(k.length && s === suitOf(k[0].c)))[0] * 10; const d = judge(c, p, k, M.trump, ally, nT, hiBuf, hid, size) - judge(throwOff, p, k, M.trump, ally, nT, hiBuf, hid, size) - judge(c, p, k, M.trump, foe, nT, hiBuf, hid, size) + judge(throwOff, p, k, M.trump, foe, nT, hiBuf, hid, size);
+    M.bel[p] = clamp(M.bel[p] + clamp(d * 0.1, -1.6, 1.6), -5, 5);
+  }
+  // what seat p may think about who holds the called card (probabilities)
+  function thinks(M, p, nose = 1) { const r = [0, 0, 0, 0, 0]; if (M.shown) { r[M.socio] = 1; return r; } if (M.hands[p].includes(M.called)) { r[p] = 1; return r; } let s = 0; for (let q = 0; q < 5; q++) if (q !== p && !(p === M.caller && q === p)) s += r[q] = Math.exp(M.bel[q] * nose); for (let q = 0; q < 5; q++) r[q] /= s; return r; }
+  function friends(M, p, nose) { const r = thinks(M, p, nose), f = [0, 0, 0, 0, 0]; const mine = p === M.caller || r[p] === 1; for (let q = 0; q < 5; q++) { const a = q === M.caller ? 1 : r[q]; f[q] = mine ? a : 1 - a; } f[p] = 1; return f; }
+
+  // ---------- Playing it out in the head ----------
+  function playOut(hands, trick, turn, t, side, out, got, noise) {
+    let left = 0; for (const h of hands) left += h.length; const fr = [[], []]; for (let q = 0; q < 5; q++) { fr[0].push(side[q] ? 0 : 1); fr[1].push(side[q] ? 1 : 0); }
+    while (left) { const h = hands[turn], c = h.length === 1 ? h[0] : choose(turn, h, trick, t, fr[side[turn]], out, left - h.length, h.length, noise); h.splice(h.indexOf(c), 1); left--; out[c] = 1; trick.push({ p: turn, c }); if (trick.length === 5) { let w = trick[0], s = PT[w.c % 10]; for (let i = 1; i < 5; i++) { s += PT[trick[i].c % 10]; if (beats(trick[i].c, w.c, t)) w = trick[i]; } got[w.p] += s; trick.length = 0; turn = w.p; } else turn = (turn + 1) % 5; }
+  }
+  function* weigh(M, p, deals, nose) { // the value of every card in hand, over imagined deals that fit what p has seen
+    const mine = M.hands[p], val = mine.map(() => 0), win = mine.map(() => 0), th = thinks(M, p, nose), hidden = []; for (let c = 0; c < 40; c++) if (!M.out[c] && !mine.includes(c) && c !== M.called) hidden.push(c); const loose = !M.out[M.called] && !mine.includes(M.called);
+    for (let d = 0; d < deals; d++) {
+      let who = M.socio; if (loose) { let r = Math.random(); who = -1; for (let q = 0; q < 5; q++) { if (q === p || !M.hands[q].length) continue; who = q; if ((r -= th[q]) < 0) break; } } shuffle(hidden); let i = 0;
+      const H = M.hands.map((h, q) => { if (q === p) return null; const a = loose && q === who ? [M.called] : []; while (a.length < h.length) a.push(hidden[i++]); return a; }), side = [0, 0, 0, 0, 0]; side[M.caller] = 1; side[who] = 1;
+      for (let j = 0; j < mine.length; j++) { const hands = H.map((h, q) => (q === p ? mine.filter((x) => x !== mine[j]) : h.slice())), trick = M.trick.map((x) => ({ p: x.p, c: x.c })), got = M.got.slice(), out = M.out.slice(); trick.push({ p, c: mine[j] }); out[mine[j]] = 1; let turn = (p + 1) % 5; if (trick.length === 5) { const w = winnerOf(trick, M.trump); got[w.p] += trick.reduce((s, x) => s + PT[x.c % 10], 0); trick.length = 0; turn = w.p; } playOut(hands, trick, turn, M.trump, side, out, got, 2); let s = 0; for (let q = 0; q < 5; q++) if (side[q]) s += got[q]; const m = side[p] ? s - M.goal + 0.5 : M.goal - 0.5 - s; win[j] += m > 0 ? 1 : 0; val[j] += 1 / (1 + Math.exp(-m / 7)) + m * 0.0015; }
+      yield;
+    }
+    return { cards: mine.slice(), val: val.map((x) => x / deals), win: win.map((x) => x / deals) };
+  }
+  const finish = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
+  function* decide(M, p, D) { if (M.hands[p].length === 1) return M.hands[p][0]; if (!D.deals) { const h = M.hands[p]; return choose(p, h, M.trick, M.trump, friends(M, p, D.nose), M.out, M.hands.reduce((s, x) => s + x.length, 0) - h.length, h.length, 9); } const r = yield* weigh(M, p, D.deals, D.nose); return r.cards[r.val.indexOf(Math.max(...r.val))]; }
+  // how often would I make it, calling at this level? For every suit, over imagined deals
+  function* chances(M, p, l, deals) {
+    const mine = M.hands[p], rest = []; for (let c = 0; c < 40; c++) if (!mine.includes(c)) rest.push(c); const r = rankAt(l), goal = goalAt(l), res = [0, 0, 0, 0];
+    for (let s = 0; s < 4; s++) { const own = mine.filter((c) => suitOf(c) === s); if (own.length < 2) continue; const called = s * 10 + r; for (let d = 0; d < deals; d++) { shuffle(rest); const H = [], side = [0, 0, 0, 0, 0]; side[p] = 1; for (let q = 0, i = 0; q < 5; q++) { if (q === p) { H.push(mine.slice()); continue; } const a = rest.slice(i, i + 8); i += 8; if (a.includes(called)) side[q] = 1; H.push(a); } const got = [0, 0, 0, 0, 0]; playOut(H, [], M.first, s, side, new Uint8Array(40), got, 2); let t = 0; for (let q = 0; q < 5; q++) if (side[q]) t += got[q]; if (t >= goal) res[s] += 1 / deals; if (d % 6 === 5) yield; } if (mine.includes(called)) res[s] = res[s] * 2 - 0.5; }
+    const b = Math.max(...res); return { p: b, suit: b > 0 ? res.indexOf(b) : suitOf(mine[0]), res };
+  }
+  // the mood of each caller: how good the hand must look before speaking
+  function* wantsToBid(M, p, mood = 0.5) { const l = M.level + 1; if (l >= LEVELS) return -1; const r = yield* chances(M, p, l, 24); return r.p > mood + (l >= 10 ? 0.06 : 0) ? l : -1; }
+
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, up = false, sprites = {}, K = [];
+  const calm = () => !!window.SalaCalma;
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function resize() {
+    up = window.innerHeight > window.innerWidth * 1.05; const oldW = W, oldR = pxRatio;
+    W = up ? 360 : 640; H = up ? 640 : 360;
+    const k = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, k * (window.devicePixelRatio || 1));
+    canvas.style.width = W * k + "px"; canvas.style.height = H * k + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    if (oldW !== W || oldR !== pxRatio) sprites = {};
+    layout();
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound (starts on the first click, as browsers require) ----------
+  let audioCtx = null, noiseBuf = null;
+  function wake() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, to = 0, rise = 0.005) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, freq, q = 0.8, delay = 0, rise = 0.01) {
+    if (!audioCtx) return;
+    if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = audioCtx.currentTime + delay, b = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    b.buffer = noiseBuf; b.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    b.connect(f).connect(g).connect(audioCtx.destination); b.start(t, Math.random()); b.stop(t + dur + 0.02);
+  }
+
+  // ---------- Drawing: small helpers ----------
+  const INK = "#2a1a14";
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+  const ell = (q, x, y, rx, ry, fill, a = 0) => { q.fillStyle = fill; q.beginPath(); q.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a, 0, TAU); q.fill(); };
+  const poly = (q, pts, fill) => { q.fillStyle = fill; q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.fill(); };
+  const box = (q, x, y, w, h, fill, r = 0) => { q.fillStyle = fill; q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+  const line = (q, x0, y0, x1, y1, c, w = 1) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); };
+  const mix = (a, b, k) => { const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join(""); };
+  function wrapText(q, text, width) { const rows = [""]; for (const w of text.split(" ")) { const t = rows[rows.length - 1]; if (t && q.measureText(`${t} ${w}`).width > width) rows.push(w); else rows[rows.length - 1] = t ? `${t} ${w}` : w; } return rows; }
+  // ready-made pictures, painted once
+  function layer(key, w, h, k, paint) { let c = sprites[key]; if (!c) { c = sprites[key] = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k)); const z = c.getContext("2d"); z.scale(c.width / w, c.height / h); paint(z); } return c; }
+
+  const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+  function text(s, x, y, size, color, align = "left", weight = "700", family = FONT, edge) { ctx.font = `${weight} ${size}px ${family}`; ctx.textAlign = align; ctx.textBaseline = "middle"; if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = Math.max(3, size * 0.24); ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = color; ctx.fillText(s, x, y); }
+
+  // ---------- Where things are ----------
+  // seats: 0 the player, then anticlockwise: right, top right, top left, left
+  let SEAT = [], SPOT = [], HAND = {}, ASTA = {}, CHIPS = [], PASS = {}, SUITB = [], SIGN = {}, BOARD = {}, HINT = {}, NEXT = {}, TOP = {};
+  function layout() {
+    if (up) {
+      SEAT = [{ x: 180, y: 410, s: 0 }, { x: 314, y: 202, s: 0.84 }, { x: 225, y: 164, s: 0.84 }, { x: 135, y: 164, s: 0.84 }, { x: 46, y: 202, s: 0.84 }];
+      SPOT = [[180, 362], [304, 326], [242, 300], [118, 300], [56, 326]].map(([x, y]) => ({ x, y })); HAND = { w: 67, y: 481, step: 84, rows: 2, dy: 105 }; SIGN = { x: 8, y: 372, w: 126, h: 50 }; BOARD = { x: 226, y: 372, w: 126, h: 50 };
+      ASTA = { x: 8, y: 222, w: 344, h: 196 }; CHIPS = [...Array(LEVELS)].map((_, l) => ({ x: 16 + (l % 5) * 66.5, y: 256 + ((l / 5) | 0) * 38, w: 62, h: 33 })); PASS = { x: 16, y: 374, w: 328, h: 36 };
+      SUITB = [0, 1, 2, 3].map((s) => ({ x: 16 + s * 83.5, y: 264, w: 77, h: 142 })); HINT = { x: 226, y: 378, w: 126, h: 38 }; NEXT = { x: 80, y: 584, w: 200, h: 42 }; TOP = { card: 54 };
+    } else {
+      SEAT = [{ x: 320, y: 260, s: 0 }, { x: 584, y: 226, s: 0.98 }, { x: 428, y: 148, s: 0.98 }, { x: 212, y: 148, s: 0.98 }, { x: 56, y: 226, s: 0.98 }];
+      SPOT = [[320, 224], [432, 211], [376, 200], [264, 200], [208, 211]].map(([x, y]) => ({ x, y })); HAND = { w: 55, y: 312, step: 56, rows: 1, dy: 0 }; SIGN = { x: 4, y: 250, w: 88, h: 106 }; BOARD = { x: 548, y: 250, w: 88, h: 106 };
+      ASTA = { x: 120, y: 168, w: 400, h: 95 }; CHIPS = [...Array(LEVELS)].map((_, l) => ({ x: 127 + (l % 7) * 44, y: 188 + ((l / 7) | 0) * 36, w: 41, h: 34 })); PASS = { x: 438, y: 188, w: 75, h: 67 };
+      SUITB = [0, 1, 2, 3].map((s) => ({ x: 128 + s * 97, y: 187, w: 92, h: 72 })); HINT = { x: 548, y: 250, w: 88, h: 30 }; NEXT = { x: 414, y: 302, w: 190, h: 38 }; TOP = { card: 46 };
+    }
+  }
+  const handSpot = (i, n) => { if (HAND.rows === 1) return { x: 320 + (i - (n - 1) / 2) * HAND.step, y: HAND.y }; const a = n > 4 ? Math.ceil(n / 2) : n, r = i < a ? 0 : 1, m = r ? n - a : a; return { x: 180 + ((r ? i - a : i) - (m - 1) / 2) * HAND.step, y: HAND.y + r * HAND.dy }; };
+  const bustBox = (p) => { const s = SEAT[p]; return { x: s.x - 43 * s.s, y: s.y - 104 * s.s, w: 86 * s.s, h: 126 * s.s }; };
+
+  // ---------- The painted deck and the people at the table ----------
+  // suits, figures and the way a face moves come from the Tressette of this same hall; the six people here are new
+  const ART = (() => {
+  const SIGLE = ["4", "5", "6", "7", "F", "C", "R", "A", "2", "3"], FANTE = 4, RE = 6, ASSO = 7, seme = (c) => (c / 10) | 0, forza = (c) => c % 10, lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const tinta = (col, k) => { const n = parseInt(col.slice(1), 16), f = (v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+  const PENNA = (c) => ({ c,
+    el(x, y, a, b, f, r = 0) { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), r, 0, TAU); c.fill(); },
+    p(d, f, bordo, w = 1.3) { const q = new Path2D(d); if (f) { c.fillStyle = f; c.fill(q); } if (bordo) { c.strokeStyle = bordo; c.lineWidth = w; c.lineJoin = c.lineCap = "round"; c.stroke(q); } },
+    l(d, col, w) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.lineJoin = "round"; c.stroke(new Path2D(d)); },
+    g(x0, y0, x1, y1, ...s) { const g = c.createLinearGradient(x0, y0, x1, y1); s.forEach((q, i) => g.addColorStop(i / (s.length - 1), q)); return g; },
+    lum(col, y0 = 78, y1 = 114) { return this.g(-34, y0, 36, y1, tinta(col, 0.2), col, tinta(col, -0.32)); },
+  });
+  const INK = "#33201a", ORO = "#e2a52c";
+  const TINTE = [{ a: "#c9822a", b: "#8c3b2c", num: "#a35c0c", fondo: "#f7e6bd" }, { a: "#b8352f", b: "#2f6a78", num: "#b0231f", fondo: "#f6dccb" }, { a: "#2d5f9c", b: "#b98a2e", num: "#1f4f92", fondo: "#d9e4ea" }, { a: "#4f8038", b: "#94502c", num: "#2f6a26", fondo: "#e1e8c8" }];
+  // i quattro segni, alti circa 20 e centrati nell'origine
+  const SEGNO = [
+    (c, k) => { // denari: una moneta col girasole
+      k.el(0, 0, 10, 10, INK); const g = c.createRadialGradient(-3, -4, 1, 0, 0, 10); g.addColorStop(0, "#ffe695"); g.addColorStop(0.6, "#ecb03a"); g.addColorStop(1, "#b9741a"); k.el(0, 0, 9, 9, g); c.strokeStyle = "rgba(110,54,12,.8)"; c.lineWidth = 0.8; c.beginPath(); c.arc(0, 0, 7.4, 0, TAU); c.stroke();
+      for (let i = 0; i < 8; i++) { c.save(); c.rotate(i * TAU / 8); k.p("M0 -2 C-2.2 -4 -1.4 -6.4 0 -7 C1.4 -6.4 2.2 -4 0 -2Z", i % 2 ? "#c9402a" : "#dd6a2c"); c.restore(); } k.el(0, 0, 2.5, 2.5, "#7a3a18"); k.el(-0.7, -0.7, 0.9, 0.9, "#ffd98a");
+    },
+    (c, k) => { // coppe: un calice con due anse e l'uva
+      k.l("M-6 -5 C-11 -6 -10.6 2 -4.4 2 M6 -5 C11 -6 10.6 2 4.4 2", INK, 2.6); k.l("M-6 -5 C-11 -6 -10.6 2 -4.4 2 M6 -5 C11 -6 10.6 2 4.4 2", ORO, 1.3);
+      k.p("M-7 -8 C-7.4 1 -4 4 -1.4 4.6 L-1.4 7 C-4 7.4 -5.6 8.4 -5.6 10 L5.6 10 C5.6 8.4 4 7.4 1.4 7 L1.4 4.6 C4 4 7.4 1 7 -8Z", k.g(-7, 0, 7, 0, "#e4594a", "#c0302c", "#841a20"), INK, 1); k.p("M-7.2 -8.4 L7.2 -8.4 L7 -5.6 L-7 -5.6Z", ORO, INK, 0.8); k.l("M-4.6 -3.4 C-4.4 0 -3.4 1.8 -2 2.8", "rgba(255,220,200,.75)", 1);
+      for (const [x, y] of [[0.2, -2.6], [2.4, -2.6], [1.3, -0.7]]) k.el(x, y, 1.15, 1.15, "#ffd36a"); k.el(0, -8.4, 6.6, 1.5, "#5c1030"); k.el(0, 5.8, 1.9, 1.1, ORO);
+    },
+    (c, k) => { // spade: lama a foglia, guardia dorata
+      k.p("M0 -11 C3.4 -7 3.2 -2 2.1 3.4 L-2.1 3.4 C-3.2 -2 -3.4 -7 0 -11Z", k.g(-3, 0, 3, 0, "#d6ebf6", "#7fb0d6", "#2f66a4"), INK, 0.9); k.l("M0 -8 L0 2.4", "rgba(20,50,100,.55)", 0.8);
+      k.p("M-6.4 2.6 C-4 4 4 4 6.4 2.6 L6.4 5.2 C3 6 -3 6 -6.4 5.2Z", ORO, INK, 0.8); k.el(-6.6, 4, 1.5, 1.5, ORO); k.el(6.6, 4, 1.5, 1.5, ORO); k.p("M-1.5 5.8 L1.5 5.8 L1.3 9 L-1.3 9Z", "#b3322c", INK, 0.7); k.el(0, 9.8, 1.9, 1.7, INK); k.el(0, 9.7, 1.3, 1.1, ORO);
+    },
+    (c, k) => { // bastoni: un ramo di vite nodoso con due foglie
+      k.p("M-2.2 10.4 C-3 6 -1.6 3 -2.6 0 C-3.6 -4 -4 -7 -3 -9.6 C-1.4 -11.2 2 -11 3 -9.4 C4 -6 2.4 -3.4 2.2 0 C2 4 2.8 7 2 10.4Z", k.g(-3, 0, 4, 0, "#c08a4c", "#94602e", "#5c3818"), INK, 1); k.l("M-0.6 -8 C-1 -5 0.6 -3 0 0 M0.4 3 C-0.2 5 0.8 7 0.2 9", "rgba(60,30,10,.6)", 0.8); k.el(1.4, 1.6, 1.3, 0.9, "#5c3818");
+      k.p("M2 -3 C4 -8 9 -8 10 -5 C10 -2 6 0 2 -3Z", "#6fa845", INK, 0.8); k.p("M-2.2 3 C-4 -2 -9 -1.6 -10 1.4 C-9 4.6 -5 5.4 -2.2 3Z", "#5a9238", INK, 0.8); k.l("M3 -3.4 L8.4 -5.4 M-3 2.4 L-8.4 1.6", "rgba(230,250,190,.7)", 0.7);
+    },
+  ];
+  function segnoCarta(c, s, x, y, m, r = 0) { c.save(); c.translate(x, y); if (r) c.rotate(r); c.scale(m, m); SEGNO[s](c, PENNA(c)); c.restore(); }
+  // dove stanno i segni delle cartine, in un campo largo 100 e alto 156 (a sinistra in alto c'è il numero)
+  const PIANTA = { 8: [[62, 44, 2.4], [62, 111, 2.4]], 9: [[62, 32, 1.75], [62, 78, 1.75], [62, 124, 1.75]], 0: [[47, 54, 1.42], [80, 54, 1.42], [47, 112, 1.42], [80, 112, 1.42]], 1: [[47, 42, 1.3], [80, 42, 1.3], [63.5, 80, 1.3], [47, 118, 1.3], [80, 118, 1.3]], 2: [[47, 38, 1.26], [80, 38, 1.26], [47, 80, 1.26], [80, 80, 1.26], [47, 122, 1.26], [80, 122, 1.26]], 3: [[48, 52, 1.12], [80, 52, 1.12], [48, 90, 1.12], [80, 90, 1.12], [48, 128, 1.12], [80, 128, 1.12], [64, 21, 1.12]] };
+
+  function viso(k, x, y, m, pelle, barba) { k.el(x, y, 8.6 * m, 10 * m, INK); k.el(x, y, 7.8 * m, 9.2 * m, pelle); k.el(x - 4 * m, y + 2.4 * m, 2 * m, 1.6 * m, "rgba(220,90,60,.4)"); k.el(x + 4.4 * m, y + 2.4 * m, 2 * m, 1.6 * m, "rgba(220,90,60,.4)"); for (const q of [-3, 3.2]) { k.el(x + q * m, y - 0.6 * m, 1.1 * m, 1.4 * m, INK); k.l(`M${x + (q - 1.8) * m} ${y - 3.6 * m} L${x + (q + 1.8) * m} ${y - 3.8 * m}`, barba || "#5a3420", 1); } k.l(`M${x + 0.4 * m} ${y} L${x + 1.4 * m} ${y + 2.4 * m} L${x} ${y + 2.6 * m}`, "rgba(120,50,30,.8)", 0.9); }
+  function fante(c, k, s) {
+    const T = TINTE[s], hair = ["#8a4a1c", "#3a2418", "#d9a441", "#6a3018"][s];
+    k.p("M50 64 C36 76 34 104 28 124 C40 122 48 112 54 98Z", T.b, INK); // mantello
+    k.p("M50 98 L48 136 L56 137 L60 104Z", "#f0dfb8", INK); k.p("M60 100 L64 137 L72 136 L71 98Z", T.b, INK); k.p("M47 134 L57 134 L57 141 L40 141 C41 137 44 136 47 134Z", INK); k.p("M63 134 L73 134 C76 136 79 138 80 141 L63 141Z", INK);
+    k.p("M47 62 C50 58 70 58 73 62 L78 102 L70 98 L66 105 L60 98 L54 105 L49 98 L42 103Z", k.g(44, 60, 78, 100, tinta(T.a, 0.25), T.a, tinta(T.a, -0.25)), INK); k.p("M56 59 L64 59 L64 99 L56 99Z", "#f6e3ae"); for (const y of [66, 73, 91]) k.el(60, y, 1.6, 1.6, T.b); k.p("M45 80 L76 80 L76.6 85 L44.4 85Z", INK); k.p("M57 79 L63 79 L63 86 L57 86Z", ORO);
+    k.p("M48 63 C40 68 38 78 42 86 L48 84 C46 78 48 73 52 70Z", tinta(T.a, 0.1), INK); k.el(45.6, 86, 3, 2.8, "#f0c49c");
+    k.p("M71 62 C78 62 82 58 84 52 L78 48 C76 54 73 56 67 58Z", tinta(T.a, -0.1), INK); k.el(81.6, 48.6, 3.2, 3.2, "#f0c49c"); segnoCarta(c, s, 83, 28, s > 1 ? 1.45 : 1.15);
+    k.p("M50 48 C48 34 54 30 60 30 C67 30 72 34 70 48 C70 53 67 54 66 52 L54 52 C53 54 50 53 50 48Z", hair, INK); viso(k, 60, 44, 0.92, "#f4cda6", hair); k.p("M51 40 C54 35 66 35 69 40 C68 34 64 33 60 33 C56 33 52 34 51 40Z", hair);
+    k.p("M47 36 C48 26 56 23 63 24 C70 25 74 31 73 36 C64 32 56 32 47 36Z", T.b, INK); k.p("M50 30 C40 26 36 16 40 10 C44 14 48 18 54 26Z", "#fbf4e0", INK, 1); k.l("M42 14 C44 20 48 25 52 28", "rgba(80,50,30,.5)", 0.8); k.el(53, 29, 2, 2, ORO);
+  }
+  function re(c, k, s) {
+    const T = TINTE[s], barba = ["#e9e2d2", "#4a2a1c", "#b9b4ac", "#a5562a"][s];
+    k.p("M44 62 C32 90 28 122 25 141 L96 141 C93 122 88 90 76 62Z", k.g(26, 60, 96, 140, tinta(T.a, 0.22), T.a, tinta(T.a, -0.34)), INK); k.l("M40 92 C38 110 36 126 35 138 M82 92 C84 110 86 126 87 138", "rgba(30,14,8,.35)", 1.4);
+    k.p("M52 66 L68 66 L72 141 L48 141Z", T.fondo, INK, 1); for (let i = 0; i < 4; i++) k.p(`M60 ${84 + i * 15} L64.6 ${90 + i * 15} L60 ${96 + i * 15} L55.4 ${90 + i * 15}Z`, i % 2 ? T.b : ORO); k.p("M25 141 L26.6 132 L94.6 132 L96 141Z", "#fbf6ea", INK, 1); for (const x of [32, 42, 79, 89]) k.el(x, 136.4, 1.5, 2.4, INK);
+    k.p("M40 72 C44 60 76 60 80 72 C74 80 46 80 40 72Z", "#fbf6ea", INK, 1); for (const [x, y] of [[46, 72], [53, 75.6], [60, 76.6], [67, 75.6], [74, 72]]) k.el(x, y, 1.1, 2, INK);
+    k.p("M42 74 C34 84 34 94 42 100 L48 95 C44 90 45 85 49 80Z", tinta(T.a, 0.12), INK); k.el(46, 98, 3.4, 3.1, "#efc096"); k.p("M78 74 C86 72 88 64 87 56 L80 55 C80 62 76 66 72 68Z", tinta(T.a, -0.12), INK); k.el(84, 53.6, 3.4, 3.3, "#efc096"); segnoCarta(c, s, 82, 33, s > 1 ? 1.4 : 1.12);
+    k.p("M47 44 C46 58 48 66 52 70 L68 70 C72 66 74 58 73 44Z", barba, INK); viso(k, 60, 45, 1, "#efc096", tinta(barba, -0.4)); k.p("M50.6 48 C50 62 55 71 60 72 C65 71 70 62 69.4 48 C68 53 65 53.6 60 52 C55 53.6 52 53 50.6 48Z", barba, INK, 1); k.l("M56.6 57 C58.6 58.2 61.4 58.2 63.4 57", "#a83c30", 1.4); k.l("M55 62 L57 67 M60 62 L60 69 M65 62 L63 67", "rgba(60,30,10,.35)", 0.9);
+    k.p("M47 37 L44 20 L52 27 L60 15 L68 27 L76 20 L73 37 C65 34 55 34 47 37Z", k.g(44, 18, 76, 36, "#ffe48a", "#e8ac30", "#b0701c"), INK); for (const [x, y] of [[44, 20], [60, 15], [76, 20]]) k.el(x, y, 2, 2, T.a); for (const x of [53, 60, 67]) k.el(x, 32, 1.6, 1.8, x === 60 ? T.a : T.b);
+  }
+  function cavallo(c, k, s) {
+    const T = TINTE[s], M = ["#f3ead8", "#8a4f2c", "#8f949c", "#4b3126"][s], cr = ["#c9a05a", "#33201a", "#f0eee8", "#17100e"][s], om = tinta(M, -0.2);
+    k.p("M33 92 C22 92 20 108 25 122 C28 114 31 108 36 104Z", cr, INK);
+    k.p("M42 104 L36 122 L40 139 L46 139 L45 122 L52 108Z", om, INK); k.p("M66 108 L70 124 L66 139 L73 139 L77 122 L76 104Z", om, INK);
+    k.p("M33 96 C36 84 50 84 62 86 C68 84 70 74 73 64 C76 58 82 55 87 57 L89 52 L92 59 C96 65 97 71 97 77 C95 82 90 81 87 77 C85 82 83 92 80 100 C76 110 66 112 56 111 C44 112 32 110 33 96Z", M, INK);
+    k.p("M34 100 L32 120 L35 139 L41 139 L41 120 L46 106Z", M, INK); k.p("M72 104 C80 104 86 108 86 114 L80 124 L75 121 L78 114 C74 113 70 111 68 108Z", M, INK); for (const [x, y] of [[32.6, 135], [39, 135.4], [66, 135.4]]) k.p(`M${x} ${y} l7.6 0 l1 6 l-9 0Z`, INK); k.p("M73 119 L81 124 L78 129 L70 124Z", INK);
+    k.p("M73 64 C68 70 66 80 62 86 L70 84 C73 76 76 68 80 60Z", cr, INK, 1); k.el(88, 65, 1.5, 1.7, INK); k.el(95, 76, 0.9, 1.1, INK); k.l("M92 60 C88 66 87 72 87 77 M87 72 L96 72", T.a, 1.5); k.l("M87 74 C78 82 72 84 64 80", T.a, 1.4);
+    k.p("M42 88 L64 88 L67 104 L58 101 L52 107 L46 101 L39 104Z", T.b, INK); k.l("M41 98 L65 98", ORO, 1.5);
+    k.p("M50 82 C48 92 52 100 54 108 L62 108 C62 98 62 92 62 82Z", "#f0dfb8", INK); k.p("M53 104 L63 104 L68 111 L53 111Z", INK);
+    k.p("M42 56 C32 62 28 76 24 84 C34 86 42 82 48 74Z", T.b, INK); k.p("M42 56 C46 52 62 52 65 56 L66 87 L43 87Z", k.g(42, 54, 66, 86, tinta(T.a, 0.24), T.a, tinta(T.a, -0.24)), INK); k.p("M42.6 77 L66 77 L66 81 L42.8 81Z", INK); k.el(54, 79, 2.4, 2.4, ORO); k.p("M50 53 L54 62 L58 53Z", "#f6e3ae");
+    k.p("M60 60 C68 60 72 52 72 46 L66 44 C65 50 62 53 58 54Z", tinta(T.a, -0.1), INK); k.el(69.6, 43.6, 3, 3, "#efc79c"); segnoCarta(c, s, 73, 24, s > 1 ? 1.35 : 1.1); k.p("M46 60 C42 70 48 80 58 81 L59 76 C53 75 51 70 52 64Z", tinta(T.a, 0.12), INK); k.el(60, 78.4, 2.8, 2.6, "#efc79c");
+    const h = ["#6a3a1c", "#2c1a14", "#8a8078", "#c07a34"][s]; k.p("M44 40 C43 28 48 24 54 24 C60 24 65 28 64 40 L62 47 L46 47Z", h, INK); viso(k, 54, 39.6, 0.86, "#efc79c", h); k.p("M44 33 C40 33 38 30 40 28 C46 26 48 19 55 19 C62 19 62 25 69 27 C70 31 66 33 62 33 C56 30 50 30 44 33Z", T.b, INK); k.p("M48 22 C44 14 46 8 52 5 C53 11 53 16 54 21Z", "#fbf4e0", INK, 0.9);
+  }
+  function assoCarta(c, k, s) {
+    const T = TINTE[s]; c.save(); c.translate(59, 80);
+    if (s === 0) { for (let i = 0; i < 16; i++) { c.save(); c.rotate(i * TAU / 16); k.p(i % 2 ? "M-3 -26 L0 -36 L3 -26Z" : "M-4 -25 C-5 -32 3 -34 0 -41 C6 -35 4 -30 4 -25Z", i % 2 ? "#c9402a" : ORO, INK, 1); c.restore(); } k.el(0, 0, 28, 28, INK); const g = c.createRadialGradient(-8, -10, 3, 0, 0, 28); g.addColorStop(0, "#ffeaa4"); g.addColorStop(0.65, "#efb43c"); g.addColorStop(1, "#c07a1c"); k.el(0, 0, 26.6, 26.6, g); c.strokeStyle = "#9c4a1c"; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 22.6, 0, TAU); c.stroke(); k.el(-8, -4, 2.4, 3, INK); k.el(8, -4, 2.4, 3, INK); k.l("M-13 -11 C-10 -14 -6 -14 -4 -11 M4 -11 C6 -14 10 -14 13 -11 M-1 -3 C-3 3 -4 5 0 6", INK, 1.5); k.l("M-9 10 C-5 16 5 16 9 10", "#9c2f20", 2.2); k.el(-14, 5, 4, 3, "rgba(214,80,40,.45)"); k.el(14, 5, 4, 3, "rgba(214,80,40,.45)"); }
+    if (s === 1) { segnoCarta(c, 1, 0, 6, 3.3); for (const [x, y] of [[-13, -30], [-5, -33], [4, -33], [12, -30], [-9, -37], [0, -40], [8, -37]]) { k.el(x, y, 5, 5, INK); k.el(x, y, 4.2, 4.2, "#7a3a86"); k.el(x - 1.3, y - 1.5, 1.2, 1.2, "#e0b8ea"); } k.p("M0 -44 C-10 -56 -18 -48 -17 -42 C-11 -39 -5 -40 0 -44Z M1 -44 C9 -55 17 -50 17 -43 C11 -40 6 -41 1 -44Z", "#5f9a3c", INK, 1); k.l("M0 -39 C1 -45 -1 -50 2 -54", INK, 1.6); }
+    if (s === 2) { segnoCarta(c, 2, 0, 0, 4.7); k.p("M-22 20 C-34 14 -34 34 -22 32 C-10 30 8 26 22 34 C36 36 34 18 22 24 C8 30 -8 22 -22 20Z", "#b8352f", INK, 1.2); k.l("M-20 26 C-8 24 8 32 22 29", "rgba(255,210,190,.7)", 1.2); for (const x of [-24, 24]) k.p(`M${x} -30 l2.4 5 l5 1 l-3.8 3.6 l1 5.4 l-4.6 -2.6 l-4.6 2.6 l1 -5.4 l-3.8 -3.6 l5 -1Z`, ORO, INK, 0.9); }
+    if (s === 3) { c.save(); c.rotate(0.22); segnoCarta(c, 3, 0, 0, 3.7); c.restore(); for (const [x, y] of [[-20, -30], [-14, -30], [-17, -24.6], [19, 28], [25, 28], [22, 33.6]]) { k.el(x, y, 3.8, 3.8, INK); k.el(x, y, 3.1, 3.1, "#7a3a86"); k.el(x - 1, y - 1, 0.9, 0.9, "#e0b8ea"); } }
+    c.restore(); k.l("M34 22 C46 14 72 14 84 22 M34 138 C46 146 72 146 84 138", T.a, 1.3); k.el(59, 16, 2, 2, T.b); k.el(59, 144, 2, 2, T.b);
+  }
+  function stampaCarta(c, id) {
+    const k = PENNA(c), s = seme(id), f = forza(id), T = TINTE[s]; c.fillStyle = k.g(0, 0, 100, 156, "#fffaee", "#faf0d8", "#efe0bd"); c.beginPath(); c.roundRect(0, 0, 100, 156, 9); c.fill(); c.strokeStyle = "rgba(70,40,20,.75)"; c.lineWidth = 1.6; c.beginPath(); c.roundRect(0.8, 0.8, 98.4, 154.4, 8.4); c.stroke();
+    const fig = f >= FANTE && f <= RE; if (fig) { c.fillStyle = T.fondo; c.beginPath(); c.roundRect(20, 6, 75, 144, 6); c.fill(); c.strokeStyle = T.a; c.lineWidth = 1.2; c.stroke(); c.save(); c.clip(); k.p("M18 142 C40 134 76 134 97 142 L97 152 L18 152Z", tinta(T.a, 0.35)); k.l("M26 146 l3 -5 M34 147 l-2 -5 M90 146 l-3 -5", "#4f7a34", 1.2); [fante, cavallo, re][f - FANTE](c, k, s); c.restore(); }
+    else if (f === ASSO) assoCarta(c, k, s); else for (const [x, y, m] of PIANTA[f]) segnoCarta(c, s, x, y, m * (s === 0 ? 0.95 : 1.06));
+    c.save(); if (fig) { c.fillStyle = "rgba(255,250,238,.96)"; c.beginPath(); c.roundRect(2, 3, 30, 58, 7); c.fill(); } c.font = `900 37px ${SERIF}`; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = T.num; c.fillText(SIGLE[f], 17, 33); c.restore(); segnoCarta(c, s, 16.5, 48, 0.98);
+  }
+  function stampaDorso(c) {
+    const k = PENNA(c); c.fillStyle = "#fbf3df"; c.beginPath(); c.roundRect(0, 0, 100, 156, 9); c.fill(); c.strokeStyle = "rgba(70,40,20,.75)"; c.lineWidth = 1.6; c.stroke(); c.save(); c.beginPath(); c.roundRect(7, 7, 86, 142, 5); c.clip(); c.fillStyle = k.g(0, 0, 100, 156, "#e8604a", "#c8443a", "#962c2a"); c.fillRect(0, 0, 100, 156);
+    for (let r = -1; r < 9; r++) for (let i = -1; i < 5; i++) { c.save(); c.translate(i * 25 + (r % 2 ? 12 : 0) + 8, r * 20 + 8); c.rotate(r % 2 ? 0.5 : -0.5); k.p("M0 -7 C6 -5 6 3 0 7 C-6 3 -6 -5 0 -7Z", "rgba(250,226,150,.32)"); k.l("M0 -5 L0 6", "rgba(110,24,20,.6)", 1); c.restore(); }
+    c.restore(); k.el(50, 78, 22, 27, "#fbf3df"); k.el(50, 78, 19.6, 24.6, "#c8443a"); for (const [x, y] of [[41, 74], [50, 74], [59, 74], [45.5, 82], [54.5, 82], [50, 90]]) { k.el(x, y, 5, 5, "#f3c65a"); k.el(x - 1.4, y - 1.6, 1.4, 1.4, "#fff3c8"); } k.p("M50 70 C44 58 34 60 35 66 C40 70 46 71 50 70Z M50 70 C56 58 66 60 65 66 C60 70 54 71 50 70Z", "#8fc45a");
+  }
+  // ogni carta si dipinge una volta per misura e poi si copia
+  const magazzino = new Map();
+  function carta(c, id, x, y, w) {
+    const px = Math.max(1, pxRatio) * 1.15, kk = id + "|" + Math.round(w * px); let t = magazzino.get(kk);
+    if (!t) { t = document.createElement("canvas"); const m = Math.round(w * px); t.width = m; t.height = Math.round(m * 1.56); const g = t.getContext("2d"); g.scale(m / 100, m / 100); if (id < 0) stampaDorso(g); else stampaCarta(g, id); if (magazzino.size > 260) magazzino.clear(); magazzino.set(kk, t); }
+    c.imageSmoothingQuality = "high"; c.drawImage(t, x - w / 2, y - w * 0.78, w, w * 1.56);
+  }
+
+
+  const FACCE = { //          ciglia (+ in pena, − arrabbiate), alza, occhi aperti, sguardo x y, bocca (sorriso), apri, storta
+    cosi:   { ci: 0, al: 0, oc: 0.95, sx: 0, sy: 0.3, bo: 0.18, ap: 0, st: 0 },
+    pensa:  { ci: -0.3, al: 0.35, oc: 0.8, sx: 0.5, sy: 0.85, bo: -0.1, ap: 0, st: 0.7 },
+    giu:    { ci: 1, al: 0.35, oc: 1.08, sx: -0.4, sy: 0.7, bo: -0.8, ap: 0, st: 0 },
+    su:     { ci: 0.15, al: 0.75, oc: 0.7, sx: 0, sy: -0.1, bo: 1, ap: 0.12, st: 0 },
+    stupito:{ ci: 0.35, al: 1.2, oc: 1.36, sx: 0, sy: 0, bo: -0.2, ap: 0.85, st: 0 },
+    rabbia: { ci: -1.15, al: -0.25, oc: 0.9, sx: 0, sy: 0.3, bo: -0.9, ap: 0.25, st: 0 },
+    ride:   { ci: 0.1, al: 0.8, oc: 0.12, sx: 0, sy: 0, bo: 1.05, ap: 0.9, st: 0 },
+  };
+  const P0 = () => ({ ...FACCE.cosi });
+  function versoFaccia(e, nome, k) { const f = FACCE[nome] || FACCE.cosi; for (const q in f) e[q] += (f[q] - e[q]) * k; }
+
+  const VOLTI = {
+    ersilia: { pelle: "#eeb795", l: 1.02, m: 0.98, occhi: "#3f6f8c", cig: "#a8683a", naso: 1.05, guance: 0.9, donna: 1, trucco: 1, rughe: 0.9 },
+    tullio: { pelle: "#c98656", l: 1.06, m: 1.08, occhi: "#4a3422", cig: "#1f1512", naso: 1.3, guance: 0.3, cigw: 3.4 },
+    gilda: { pelle: "#f0c3a0", l: 0.94, m: 0.88, occhi: "#3a5a3a", cig: "#5a2a1c", naso: 0.85, guance: 0.4, donna: 1, trucco: 1, neo: 1 },
+    samir: { pelle: "#a86c44", l: 0.96, m: 0.96, occhi: "#2f1d10", cig: "#140e0c", naso: 1.1, guance: 0.25, cigw: 3, giovane: 1 },
+    pino: { pelle: "#f0b998", l: 1.14, m: 1.14, occhi: "#4f6f8c", cig: "#c8c2bc", naso: 1.2, guance: 1, cigw: 2.6, rughe: 0.5 },
+    nives: { pelle: "#eab68c", l: 0.94, m: 0.9, occhi: "#2f7f9c", cig: "#b08a4a", naso: 0.85, guance: 0.55, donna: 1, giovane: 1, lent: 1 },
+  };
+  const SPALLE = (w, y = 82) => `M${-w} 114 C${-w} 94 ${-w * 0.62} 88 -11 ${y} L11 ${y} C${w * 0.62} 88 ${w} 94 ${w} 114Z`;
+  const fiore = (k, x, y, r, col) => { for (let i = 0; i < 5; i++) k.el(x + Math.cos(i * 1.257 - 1.5) * r, y + Math.sin(i * 1.257 - 1.5) * r, r * 0.78, r * 0.78, col); k.el(x, y, r * 0.6, r * 0.6, "#ffd84a"); };
+  const VESTI = {
+    ersilia: { // swimming cap full of flowers
+      abito(k) { k.p(SPALLE(43), k.g(0, 80, 0, 114, "#f2c09c", "#d99a74")); k.p("M-30 92 C-20 98 -14 104 0 104 C14 104 20 98 30 92 L34 114 L-34 114Z", k.lum("#2f5fa8")); k.p("M-30 92 L-22 86 L-17 101 L-26 97Z M30 92 L22 86 L17 101 L26 97Z", "#2f5fa8"); for (const [x, y] of [[-20, 107], [-8, 110], [6, 108], [19, 106], [30, 111], [-31, 111]]) k.el(x, y, 2.2, 2.2, "#fff"); for (let i = -4; i <= 4; i++) k.el(i * 4.4, 89 + (16 - i * i) * 0.42, 2.6, 2.6, i % 2 ? "#ffffff" : "#f6a0b4"); },
+      davanti(k) { k.p("M-29 42 C-34 10 -20 -2 0 -2 C20 -2 34 10 29 42 C24 29 14 25 0 25 C-14 25 -24 29 -29 42Z", k.g(-28, 0, 30, 40, "#8fe0dc", "#3fb0b4", "#1f7a86")); k.l("M-27.6 37 C-22 27.6 -12 23 0 23 C12 23 22 27.6 27.6 37", "rgba(255,255,255,.6)", 1.6); for (const [x, y, r, c] of [[-19, 13, 4.2, "#ff8fa8"], [-7, 4, 4.6, "#fff"], [8, 5, 4.4, "#ffb25a"], [20, 14, 4.2, "#fff"], [0, 15, 4.2, "#ff8fa8"], [-26, 26, 3.4, "#fff"], [26, 27, 3.4, "#ff8fa8"], [12, 17, 3.2, "#fff"], [-11, 18, 3, "#ffb25a"]]) fiore(k, x, y, r, c); for (const m of [-1, 1]) k.el(m * 27, 60, 3.4, 3.4, "#ffdf6a"); },
+    },
+    tullio: { // rents the pedal boats: zinc cream on the nose, striped vest, captain's ambitions
+      abito(k) { k.p(SPALLE(46), k.g(-34, 80, 40, 114, "#d8986a", "#c07f50", "#8f5632")); k.p("M-24 87 C-20 101 -12 106 0 106 C12 106 20 101 24 87 L33 91 L36 114 L-36 114 L-33 91Z", "#fbf6ea"); for (const y of [95, 102, 109]) k.l(`M-33 ${y} C-22 ${y + 4} ${-10 - (y - 95)} ${y + 8} 0 ${y + 10} C${10 + y - 95} ${y + 8} 22 ${y + 4} 33 ${y}`, "#2f5fa8", 3); k.l("M-9 82 C-6 97 2 100 6 102 M9 82 C10 92 8 98 6 102", "#e8503a", 1.6); k.p("M2 101 L10 101 L11 107 L6 109 L2 107Z", "#ffd25a"); },
+      davanti(k) { k.p("M-27 42 C-30 30 -28 22 -24 18 L-22 38Z M27 42 C30 30 28 22 24 18 L22 38Z", "#1f1512"); k.p("M-29 30 C-32 8 -18 -1 0 -1 C18 -1 32 8 29 30 C14 22 -14 22 -29 30Z", k.g(-28, 0, 30, 28, "#f2694e", "#d23f30", "#962420")); for (const [x, y] of [[-20, 16], [-9, 8], [4, 6], [16, 11], [24, 20], [-3, 17], [10, 18], [-14, 23]]) k.el(x, y, 2, 2, "#fff4e0"); k.p("M26 22 C36 16 42 20 40 27 C35 29 30 28 26 26Z M26 25 C34 27 38 35 33 40 C28 37 26 31 25 27Z", "#d23f30", "#962420", 1); k.p("M0 60.5 C-6 55.5 -14 58 -19 64 C-21 67 -24 67 -25 64.6 C-25 70.6 -19 72 -14 69.6 C-9 67 -4 67.6 0 65 C4 67.6 9 67 14 69.6 C19 72 25 70.6 25 64.6 C24 67 21 67 19 64 C14 58 6 55.5 0 60.5Z", "#1f1512"); k.p("M-5 50 C-3 47.6 3 47.6 5 50 L6 57 C3 59 -3 59 -6 57Z", "rgba(255,255,255,.92)"); },
+    },
+    gilda: { // sunglasses: her eyes never say anything
+      dietro(k) { k.p("M-27 40 C-40 50 -38 76 -30 88 C-24 92 -18 84 -18 76 L18 76 C18 84 24 92 30 88 C38 76 40 50 27 40Z", k.g(-34, 20, 38, 84, "#c0502c", "#96361c", "#641f10")); },
+      abito(k) { k.p(SPALLE(36), k.g(0, 80, 0, 114, "#f4caa8", "#dca07a")); k.p("M-28 97 C-16 91 -6 100 0 103 C6 100 16 91 28 97 L32 114 L-32 114Z", k.lum("#f2b632")); k.l("M-20 94 C-14 86 -11 83 -9 80 M20 94 C14 86 11 83 9 80", "#f2b632", 3); for (const [x, y] of [[-20, 105], [-8, 109], [9, 109], [21, 104]]) k.p(`M${x} ${y - 3} l3 3 l-3 3 l-3 -3Z`, "#c84a2a"); for (let i = -3; i <= 3; i++) k.el(i * 4.6, 87 + (9 - i * i) * 0.5, 2, 2, "#e8483c"); },
+      davanti(k) { k.p("M-27 50 C-31 24 -18 16 0 17 C18 16 31 24 27 50 C25 38 18 29 5 28 C-8 28 -22 34 -27 50Z", k.g(-27, 16, 28, 48, "#d8643a", "#a63e20", "#702614")); k.p("M-54 30 C-38 14 38 14 54 30 C40 38 20 34 0 34 C-20 34 -40 38 -54 30Z", k.g(-50, 16, 54, 36, "#fff6de", "#f0deb4", "#bb9c62")); k.p("M-25 24 C-27 0 -14 -5 0 -5 C14 -5 27 0 25 24 C10 28 -10 28 -25 24Z", k.g(-25, -4, 26, 26, "#fffaea", "#f0deb4", "#c4a66c")); k.p("M-25.6 25 C-10 29 10 29 25.6 25 L25 15 C10 19 -10 19 -25 15Z", "#c8324a"); k.p("M22 16 C32 10 38 16 36 22 C32 24 27 23 23 21Z M23 20 C31 23 34 32 29 36 C25 32 23 27 22 22Z", "#c8324a", "#8c1f30", 0.8); for (let i = -4; i <= 4; i++) k.l(`M${i * 10} ${31.4 - i * i * 0.2} L${i * 11.4} ${27 - i * i * 0.1}`, "rgba(140,105,50,.35)", 1); },
+      occhiali(k) { for (const m of [-1, 1]) { k.p(`M${1.8 * m} 42 C${5 * m} 39.6 ${17 * m} 38.6 ${20 * m} 41 C${20.6 * m} 50 ${16 * m} 55 ${10 * m} 55 C${4.4 * m} 55 ${2 * m} 49 ${1.8 * m} 42Z`, k.g(0, 39, 0, 55, "#2a1c2c", "#5a3a5c"), "#c8324a", 1.8); k.l(`M${5 * m} 43 L${9 * m} 42.4`, "rgba(255,255,255,.75)", 1.8); k.l(`M${20 * m} 42 L${25 * m} 44`, "#c8324a", 1.8); } k.l("M-2 42.6 C-1 41.6 1 41.6 2 42.6", "#c8324a", 2); },
+    },
+    samir: { // sells coconut on the beach
+      dietro(k) { k.p("M-27 40 C-30 14 -14 4 2 4 C20 4 30 16 27 40Z", "#17100e"); },
+      abito(k) { k.p(SPALLE(41), k.lum("#2f9f8c")); k.p("M-12 80 L0 99 L12 80 L8 77 L-8 77Z", "#945c38"); k.p("M-12 79 L-21 88 L-5 104 L0 97Z M12 79 L21 88 L5 104 L0 97Z", "#25806f"); for (const [x, y, r] of [[-27, 100, 0.3], [-16, 109, -0.5], [18, 104, 0.6], [30, 109, -0.3]]) { k.c.save(); k.c.translate(x, y); k.c.rotate(r); k.p("M0 6 C-1 2 -1 0 0 -2 M0 -2 C-6 -6 -9 -2 -9 1 C-6 -2 -3 -2 0 -2 C-3 -8 2 -10 5 -8 C2 -6 1 -4 0 -2 C4 -4 9 -2 9 2 C6 -1 3 -2 0 -2Z", "#f6e27a"); k.c.restore(); } k.l("M-30 88 L26 114", "#8a5a2e", 4); },
+      davanti(k) { k.p("M-27 46 C-28 70 -14 81 0 82 C14 81 28 70 27 46 C24 60 17 66 12 64 C7 61.6 3 62 0 63 C-3 62 -7 61.6 -12 64 C-17 66 -24 60 -27 46Z M-8.4 66 C-8.4 71.6 8.4 71.6 8.4 66 C5 64.4 -5 64.4 -8.4 66Z", "rgba(24,14,12,.42)"); k.p("M-27 42 C-31 18 -20 4 -2 3 C6 -3 24 0 26 12 C32 20 29 34 27 42 C26 32 24 27 20 25 C8 29 -8 24 -16 18 C-22 24 -26 32 -27 42Z", k.g(-26, 0, 28, 40, "#3a2a26", "#1c1311", "#0e0908")); k.l("M-12 14 C-2 20 10 22 20 20 M-4 7 C4 12 14 14 23 13", "rgba(210,170,140,.35)", 1.5); k.el(-27, 59, 2, 2, "#ffd25a"); },
+    },
+    pino: { // the parish priest on holiday, a knotted handkerchief on his head
+      abito(k) { k.p(SPALLE(47), k.lum("#8fb8d8")); for (const x of [-34, -24, 24, 34]) k.l(`M${x} ${90 + Math.abs(x) * 0.1} L${x * 1.04} 114`, "rgba(255,255,255,.55)", 2); k.p("M-13 80 L-16 90 L0 96 L16 90 L13 80 L9 77 L-9 77Z", "#33302e"); k.p("M-5 82 L5 82 L5 91 L-5 91Z", "#ffffff"); k.l("M0 96 L0 114", "#5f8cae", 1.4); for (const y of [101, 109]) k.el(0, y, 1.6, 1.6, "#fff"); k.p("M17 99 L30 97 L31 108 L18 109Z", "#7aa6c8"); k.p("M20 99 L22 91 L27 91 L28 98Z", "#fff"); },
+      davanti(k) { k.p("M-29 46 C-33 34 -31 26 -27 23 L-25 40Z M29 46 C33 34 31 26 27 23 L25 40Z", "#d6d0c8"); k.p("M-31 27 C-32 6 -18 0 0 0 C18 0 32 6 31 27 C16 20 -16 20 -31 27Z", k.g(-30, 0, 32, 28, "#ffffff", "#f2eee6", "#c8c0b4")); k.l("M-29 23 C-14 16 14 16 29 23 M-20 6 L-15 19 M0 1 L0 17 M20 6 L15 19", "#d8524a", 1.3); for (const m of [-1, 1]) { k.p(`M${m * 29} 25 C${m * 38} 18 ${m * 42} 22 ${m * 38} 27 C${m * 35} 29 ${m * 31} 29 ${m * 29} 27Z`, "#f6f2ea", "#b8ae9e", 1); k.p(`M${m * 24} 6 C${m * 30} -4 ${m * 35} -1 ${m * 32} 5 C${m * 30} 8 ${m * 27} 9 ${m * 25} 8Z`, "#fff", "#b8ae9e", 1); } },
+      occhiali(k) { for (const m of [-1, 1]) { k.el(m * 10.4, 47, 7.6, 7.6, "rgba(225,240,250,.25)"); k.c.strokeStyle = "#8a6a3a"; k.c.lineWidth = 1.5; k.c.beginPath(); k.c.arc(m * 10.4, 47, 7.6, 0, TAU); k.c.stroke(); k.l(`M${m * 18} 46 L${m * 27} 46`, "#8a6a3a", 1.4); } k.l("M-2.8 46 C-1 44.8 1 44.8 2.8 46", "#8a6a3a", 1.6); },
+    },
+    nives: { // dives from the pier
+      dietro(k) { k.p("M-27 42 C-31 12 31 12 27 42 C30 52 28 60 24 64 L-24 64 C-28 60 -30 52 -27 42Z", k.g(-28, 10, 30, 64, "#e8c878", "#c89a4a", "#94682a")); },
+      abito(k) { k.p(SPALLE(40), k.g(0, 80, 0, 114, "#f0be94", "#d2946a")); k.p("M-25 90 C-16 99 -8 100 0 100 C8 100 16 99 25 90 L32 114 L-32 114Z", k.lum("#e0483c")); k.l("M-25 90 L-17 83 M25 90 L17 83", "#e0483c", 6); k.l("M-27 106 L27 106", "#fff", 3); k.p("M-44 114 C-46 98 -38 90 -30 89 L-24 114Z", "#58b8d8"); k.l("M-40 100 L-27 98 M-41 107 L-25 105", "#fff", 2); },
+      davanti(k) { k.p("M-27 50 C-32 20 -18 9 0 9 C18 9 32 20 27 50 C26 40 24 34 21 31 L16 36 L11 30 L4 35 L-3 29 L-10 35 L-15 30 L-21 35 C-24 38 -26 42 -27 50Z", k.g(-27, 8, 28, 46, "#f8dc8c", "#dcae58", "#a8783a")); k.l("M-16 16 C-20 21 -21 26 -21 31 M-4 13 C-6 20 -6 24 -4 28 M10 14 C12 20 12 25 11 29 M19 19 C21 24 22 28 21 31", "rgba(255,248,210,.55)", 1.4); k.l("M-28 24 C-14 15 14 15 28 24", "#22344a", 3); for (const m of [-1, 1]) { k.p(`M${m * 2.5} 17 C${m * 5} 12 ${m * 16} 12 ${m * 19} 18 C${m * 19} 25 ${m * 13} 27 ${m * 8} 26 C${m * 4} 25 ${m * 2} 22 ${m * 2.5} 17Z`, k.g(0, 12, 0, 27, "#8fe4f4", "#2f8fb4"), "#22344a", 2); k.l(`M${m * 6} 17.6 L${m * 10} 16.4`, "#fff", 1.6); } },
+    },
+  };
+  const COLLO = {}, SOTTO = ["tullio", "samir"];
+  // batt = 0…1 palpebre chiuse
+  function volto(c, id, e, batt = 0) {
+    const V = VOLTI[id], W = VESTI[id], k = PENNA(c), S = V.pelle, om = tinta(S, -0.2), L = V.l, M = V.m; if (!V) return;
+    c.save(); if (W.dietro) W.dietro(k);
+    W.abito(k); k.p("M-9 64 L9 64 L11 84 C5 91 -5 91 -11 84Z", k.g(0, 70, 0, 90, tinta(S, -0.34), tinta(S, -0.12)));
+    if (COLLO[id]) k.p("M-11 82 C-5 90 5 90 11 82 L9 78 L-9 78Z", tinta(S, -0.12));
+    k.el(-26 * L, 51, 5.4, 7.6, om); k.el(26 * L, 51, 5.4, 7.6, om); k.el(-26.4 * L, 51, 2.8, 4.6, tinta(S, -0.32)); k.el(26.4 * L, 51, 2.8, 4.6, tinta(S, -0.32));
+    const g = c.createRadialGradient(-10, 38, 4, 2, 50, 40); g.addColorStop(0, tinta(S, 0.32)); g.addColorStop(0.5, S); g.addColorStop(1, om);
+    k.p(`M${-26 * L} 42 C${-27 * L} 9 ${27 * L} 9 ${26 * L} 42 C${27 * L} 62 ${17 * M} 80 0 80 C${-17 * M} 80 ${-27 * L} 62 ${-26 * L} 42Z`, g);
+    c.save(); c.globalAlpha = 0.35; k.l(`M${24.6 * L} 42 C${25 * L} 58 ${16.4 * M} 76 4 78.6`, "#ffb070", 1.6); c.restore(); // la luce del tramonto
+    const gu = V.guance * (0.6 + 0.4 * Math.max(0, e.bo)); for (const m of [-1, 1]) { const q = c.createRadialGradient(15.6 * m * L, 58, 0.5, 15.6 * m * L, 58, 8); q.addColorStop(0, `rgba(226,84,66,${0.62 * gu + 0.05})`); q.addColorStop(1, "rgba(226,84,66,0)"); c.fillStyle = q; c.fillRect(-28 * L, 48, 56 * L, 20); }
+    if (V.lent) for (const [x, y] of [[-15, 55], [-11, 57.6], [-18, 59], [-13, 61], [15, 55], [11, 57.6], [18, 59], [13, 61]]) k.el(x, y, 0.9, 0.9, "rgba(140,66,26,.6)");
+    if (V.rughe) { const r = `rgba(120,60,40,${0.3 * V.rughe})`; k.l(`M${-13 * L} 60 C${-15 * L} 64 ${-14 * L} 68 ${-12 * L} 71 M${13 * L} 60 C${15 * L} 64 ${14 * L} 68 ${12 * L} 71 M-20 50 L-23 49 M-20 52 L-23 53 M20 50 L23 49 M20 52 L23 53`, r, 1.1); if (e.al > 0.2) k.l("M-9 30 C-4 28 4 28 9 30 M-7 33.4 C-3 32 3 32 7 33.4", r, 1); }
+    // occhi
+    const ap = lim(e.oc * (1 - (V.palp || 0)) * (1 - batt), 0.04, 1.4), felice = e.bo > 0.9 && e.ap > 0.5;
+    for (const m of [-1, 1]) {
+      const x = 9.8 * m * Math.min(1.08, L), y = 46.4, rx = 5.2, ry = 5.4 * ap;
+      if (ap < 0.2) k.l(felice ? `M${x - 5} ${y + 1.4} C${x - 2.4} ${y - 3.6} ${x + 2.4} ${y - 3.6} ${x + 5} ${y + 1.4}` : `M${x - 5} ${y} C${x - 2.4} ${y + 2.6} ${x + 2.4} ${y + 2.6} ${x + 5} ${y}`, "#3a2220", 2);
+      else {
+        c.save(); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fillStyle = "#fffaf2"; c.fill(); c.clip(); const px = x + e.sx * 2.3, py = y + e.sy * 1.7;
+        k.el(px, py, 3.1, 3.2, V.occhi); k.el(px, py, 1.7, 1.8, "#150e12"); k.el(px - 1, py - 1.3, 1.1, 1.1, "#fff"); c.fillStyle = "rgba(60,30,30,.20)"; c.fillRect(x - 6, y - ry, 12, 1.6 + ry * 0.2); c.restore();
+        const q = V.trucco || V.donna ? 1.9 : 1.5; k.l(`M${x - rx} ${y - ry * 0.25} C${x - rx * 0.6} ${y - ry * 1.18} ${x + rx * 0.6} ${y - ry * 1.18} ${x + rx} ${y - ry * 0.25}`, "#3a2220", q);
+        if (V.donna) k.l(`M${x + m * rx} ${y - ry * 0.3} L${x + m * (rx + 2.6)} ${y - ry * 0.3 - 2.4}`, "#3a2220", 1.5); if (V.trucco) k.l(`M${x - rx} ${y - ry * 0.6} C${x - rx * 0.5} ${y - ry * 1.6} ${x + rx * 0.5} ${y - ry * 1.6} ${x + rx} ${y - ry * 0.6}`, "rgba(120,80,160,.38)", 2);
+      }
+      const by = 37.6 - e.al * 3.4 - (ap > 1 ? 1 : 0), dn = e.ci * 3.4; k.l(`M${x - 5.4 * m} ${by - Math.max(0, dn) + Math.max(0, -dn)} C${x - 1.6 * m} ${by - 2.4 - Math.max(0, dn) * 0.5} ${x + 2.4 * m} ${by - 1.8 + (m > 0 && e.st > 0.4 ? -2.4 * e.st : 0)} ${x + 6.6 * m} ${by + 1 + Math.max(0, dn) * 0.7 - Math.max(0, -dn) * 0.4 + (m > 0 ? -2 * e.st : 0)}`, V.cig, V.cigw || (V.donna ? 1.9 : 2.8));
+    }
+    // naso
+    const nz = V.naso; k.p(`M${-1.6 * nz} 47 C${-2 * nz} 53 ${-5.4 * nz} 56 ${-4.4 * nz} 59.6 C${-2 * nz} 62.6 ${2 * nz} 62.6 ${4.4 * nz} 59.6 C${5.4 * nz} 56 ${2 * nz} 53 ${1.6 * nz} 47Z`, k.g(-5, 50, 6, 62, tinta(S, 0.1), nz > 1.2 ? tinta(S, -0.1) : S, tinta(S, -0.26))); k.el(-1.2 * nz, 56, 1.3 * nz, 1.6 * nz, "rgba(255,255,255,.4)");
+    if (SOTTO.includes(id)) W.davanti(k);
+    // bocca
+    const y = 68.4, w = 7.4 + Math.max(0, e.bo) * 2.6 - e.ap * 0.8, cu = e.bo * 4.6, lab = V.trucco ? "#b52c3c" : V.donna ? "#b04a44" : "#8c3c34";
+    if (e.ap > 0.12) { const h = 3 + e.ap * 7; const d = `M${-w} ${y - cu * 0.5} C${-w * 0.4} ${y - 0.4 + (e.bo < 0 ? -2.4 : 0.6)} ${w * 0.4} ${y - 0.4 + (e.bo < 0 ? -2.4 : 0.6)} ${w} ${y - cu * 0.5} C${w * 0.8} ${y + h} ${-w * 0.8} ${y + h} ${-w} ${y - cu * 0.5}Z`; c.save(); k.p(d, "#6a2020"); c.clip(new Path2D(d)); if (e.bo > 0.3) { c.fillStyle = "#fff8ec"; c.fillRect(-w, y - 5, w * 2, 6.4); } k.el(0, y + h, w * 0.6, h * 0.42, "#e07868"); c.restore(); k.l(d, lab, V.trucco ? 2.2 : 1.3); }
+    else { const s = e.st; k.l(`M${-w + s * 2.4} ${y - cu * 0.45 + s * 1.6} C${-w * 0.4} ${y + cu * 0.55 + s * 1.2} ${w * 0.4} ${y + cu * 0.55 + s * 0.4} ${w + s} ${y - cu * 0.45 - s * 3}`, lab, V.trucco ? 3 : 2.2); if (s > 0.4) k.l(`M${w + 2} ${y - 6} C${w + 4} ${y - 4} ${w + 4} ${y - 2} ${w + 3} ${y - 0.4}`, "rgba(120,50,40,.5)", 1.2); if (e.bo < -0.5) k.l(`M-3 ${y + 5.4} C-1 ${y + 4.4} 1 ${y + 4.4} 3 ${y + 5.4}`, "rgba(120,50,40,.4)", 1.2); }
+    if (V.neo) k.el(9.4, 64.4, 1.2, 1.2, "#4a2420");
+    if (!SOTTO.includes(id)) W.davanti(k);
+    if (W.occhiali) W.occhiali(k);
+    c.restore();
+  }
+
+  const ORDER = [8, 0, 1, 2, 3, 4, 5, 6, 9, 7]; // from strength at briscola to the order the deck was painted in
+  return { card: (c, id, x, y, w) => carta(c, id < 0 ? -1 : ((id / 10) | 0) * 10 + ORDER[id % 10], x, y, w), suit: segnoCarta, face: volto, FACCE, P0, moveFace: versoFaccia, PENNA };
+  })();
+  const sfx = {
+    card: () => { hiss(0.06, 0.16, 1900, 0.9); tone(170, 0.06, "sine", 0.06, 0, 90); }, deal: () => hiss(0.05, 0.06, 2600, 1), lift: () => tone(620, 0.04, "triangle", 0.02), bid: () => tone(440, 0.09, "triangle", 0.035), pass: () => tone(250, 0.1, "triangle", 0.025, 0, 200), take: () => { hiss(0.14, 0.07, 1300, 0.8); tone(520, 0.12, "triangle", 0.025, 0.04); }, big: () => [523, 784].forEach((f, i) => tone(f, 0.16, "triangle", 0.035, i * 0.08)), bad: () => [330, 262].forEach((f, i) => tone(f, 0.2, "triangle", 0.03, i * 0.13)), reveal: () => [392, 523, 659, 784].forEach((f, i) => tone(f, 0.2, "triangle", 0.035, i * 0.07)), point: () => tone(700, 0.08, "square", 0.014, 0, 920), talk: (p) => [0, 0.07].forEach((d) => tone(190 + p * 46 + Math.random() * 30, 0.06, "triangle", 0.018, d)),
+    won: () => [[523, 0], [659, 1], [784, 2], [1047, 3]].forEach(([f, n]) => tone(f, 0.24, "triangle", 0.035, n * 0.11)), lost: () => [[392, 0], [349, 1], [294, 2]].forEach(([f, n]) => tone(f, 0.26, "triangle", 0.03, n * 0.16)), fine: () => [[392, 0], [523, 1], [659, 2], [784, 3], [659, 4], [784, 5], [1047, 7]].forEach(([f, n]) => { tone(f, 0.3, "triangle", 0.035, n * 0.13); tone(f / 2, 0.3, "sine", 0.025, n * 0.13); }),
+  };
+  const PEOPLE = {
+    ersilia: { n: "Ersilia", mood: 0.39, hi: "Io chiamo sempre. Poi si vedrà.", bid: ["Scendo:", "E io dico…"], pass: ["Passo, uffa."], take: ["Tutta mia!", "Grazie, tesori!"], lose: ["Ma che modi!"], blame: ["{x}, ti ho visto!", "È {x}, ci scommetto la cuffia!"], deny: ["Io? Ma se sono un’anima candida!"] },
+    tullio: { n: "Tullio", mood: 0.43, hi: "Un’ora di pedalò a chi mi batte.", bid: ["Salpiamo:", "Più giù:"], pass: ["Resto a riva."], take: ["Presa al volo!", "In porto!"], lose: ["Mare mosso…"], blame: ["{x} rema dall’altra parte!", "Il socio è {x}, sicuro!"], deny: ["Io? Io affitto pedalò!"] },
+    gilda: { n: "Gilda", mood: 0.45, hi: "Con questi occhiali, buona fortuna.", bid: ["Mh. Dico", "Facciamo"], pass: ["Passo."], take: ["Ovvio.", "Prevedibile."], lose: ["Che caldo."], blame: ["{x}. Si vede lontano un miglio.", "Per me è {x}."], deny: ["Guardami negli occhi. Ah già."] },
+    samir: { n: "Samir", mood: 0.42, hi: "Cocco fresco! E carte ancora di più.", bid: ["Bello fresco:", "Offro"], pass: ["Passo, è caldo."], take: ["Cocco bello!", "Venduta!"], lose: ["Sconto oggi…"], blame: ["{x}, tu mi nascondi il cocco!", "Il socio? {x}!"], deny: ["Io? Io vendo cocco, mica segreti."] },
+    pino: { n: "Don Pino", mood: 0.5, hi: "Bluffare a carte non è peccato. Ho controllato.", bid: ["Con umiltà:", "Mi permetto:"], pass: ["Passo, in pace."], take: ["Provvidenza!", "Deo gratias."], lose: ["Pazienza, pazienza."], blame: ["{x}, vuoi confessarti?", "Una vocina mi dice {x}."], deny: ["Io? Con questa faccia?"] },
+    nives: { n: "Nives", mood: 0.44, hi: "Una smazzata e poi un tuffo!", bid: ["Mi butto:", "Di testa:"], pass: ["Passo, esco dall’acqua."], take: ["Splash!", "Carpiato!"], lose: ["Spanciata…"], blame: ["È {x}, è {x}!", "{x}, hai la faccia color anguria!"], deny: ["Io? Ho l’acqua nelle orecchie!"] },
+  };
+  const HANDS = 5, DAY = ["Mattina", "Mezzogiorno", "Pomeriggio", "Tramonto", "Notte"];
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0, g = null, M = null, phase = "asta", pt = 0, think = null, hand = [], flies = [], say = [], look = [], faces = [], mark = null, aim = -1, pick = -1, ribbonS = null, bids = [], tip = null, pile = null, sum = null;
+  const any = (a) => a[Math.floor(Math.random() * a.length)], nameOf = (p) => (p ? g.who[p].n : "tu"), thinkTime = () => 0.5 + Math.random() * 0.35;
+  function speak(p, s, d = 2) { if (!p) return; say[p] = { s, t: 0, d }; sfx.talk(p); }
+  function mood(p, f, d = 1.8) { if (p) look[p] = { f, t: d }; }
+  const ribbon = (s, c = "#fff", d = 2.6) => { ribbonS = { s, c, t: 0, d }; };
+  function begin() {
+    wake(); menu = null; state = "play"; const ids = shuffle(Object.keys(PEOPLE)).slice(0, 4); g = { ids: [null, ...ids], who: [null, ...ids.map((i) => PEOPLE[i])], n: 0, dealer: Math.floor(Math.random() * 5), table: [0, 0, 0, 0, 0], score: 0, won: 0, right: 0, log: [] }; faces = [0, 1, 2, 3, 4].map(() => ART.P0()); overlay.classList.add("hidden"); deal(); syncControls();
+  }
+  function deal() {
+    M = newHand(g.dealer); phase = "dai"; pt = 0; hand = M.hands[0].slice().sort(bySuit).map((c) => ({ c, x: SEAT[g.dealer].x, y: SEAT[g.dealer].y, lift: 0 })); flies = []; say = []; look = []; bids = [null, null, null, null, null]; mark = null; aim = -1; pick = -1; think = null; tip = null; pile = null; sum = null; ribbonS = null;
+    if (!g.n) speak(1 + Math.floor(Math.random() * 4), "", 0.01); if (!g.n) { const p = 1 + Math.floor(Math.random() * 4); speak(p, g.who[p].hi, 3); } sfx.deal();
+  }
+  const bySuit = (a, b) => (M && M.trump >= 0 ? (suitOf(b) === M.trump) - (suitOf(a) === M.trump) : 0) || suitOf(a) - suitOf(b) || b - a;
+  const go = (p) => { phase = p; pt = 0; think = null; };
+  const start = (gen, after, min = thinkTime()) => { think = { gen, after, min, t: 0, r: undefined, done: false }; };
+
+  // ---------- The auction ----------
+  function askBid() { const p = M.turn; if (!p) { go("tuo-asta"); return; } go("asta"); start(wantsToBid(M, p, g.who[p].mood + (diff.deals ? 0 : 0.07)), (l) => heard(p, l), 0.6 + Math.random() * 0.5); }
+  function heard(p, l) {
+    bids[p] = l; if (p) speak(p, l < 0 ? any(g.who[p].pass) : `${any(g.who[p].bid)} ${levelName(l)}!`, 1.9); (l < 0 ? sfx.pass : sfx.bid)(); const r = bid(M, l);
+    if (r === "void") { ribbon("Passano tutti: si rimescola.", "#ffe27a", 2.2); go("vuota"); return; }
+    if (r === "won") { if (!M.caller) { go("seme"); return; } go("asta"); start(chances(M, M.caller, M.level, 24), (x) => named(x.suit), 0.9); return; } askBid();
+  }
+  function named(s) {
+    callCard(M, s); go("annuncio"); hand.sort((a, b) => bySuit(a.c, b.c)); sfx.reveal(); if (M.caller) speak(M.caller, `Chiamo ${theCard(M.called)}!`, 2.8);
+    // the partner may smile, and so may somebody who has nothing to do with it
+    for (let p = 1; p < 5; p++) if (p !== M.caller) { const smile = p === M.socio ? Math.random() < 0.15 + diff.tell * 0.75 : Math.random() < 0.34 - diff.tell * 0.2; mood(p, smile ? "su" : any(["pensa", "cosi", "stupito", "giu"]), 1.3 + Math.random() * 0.8); }
+    if (M.caller && M.socio === 0) ribbon("Ce l’hai tu: sei il socio segreto!", "#ffe27a", 4); else if (!M.caller && !M.socio) ribbon("La carta è tua: giochi da solo contro quattro!", "#ffe27a", 4);
+  }
+
+  // ---------- The tricks ----------
+  function askCard() { const p = M.turn; pick = -1; if (!p) { go("tuo"); if (M.hands[0].length === 1) start(wait(0.35), () => throwCard(M.hands[0][0]), 0.35); return; } go("gioco"); start(decide(M, p, diff), (c) => throwCard(c)); }
+  function* wait() { yield; }
+  function throwCard(c) {
+    const p = M.turn, n = M.trick.length, from = p ? { x: SEAT[p].x, y: SEAT[p].y - 20 } : hand.find((h) => h.c === c); const ev = playCard(M, c); if (!ev) return; tip = null;
+    flies.push({ c, p, x: from.x, y: from.y, tx: SPOT[p].x, ty: SPOT[p].y, r: (hash(c * 7 + g.n) - 0.5) * 0.2, w: p ? 30 : HAND.w, k: 0, n }); if (!p) hand = hand.filter((h) => h.c !== c); sfx.card();
+    if (ev.shown) revealed(); if (ev.by === undefined) { go("posa"); return; } pile = ev; go("presa");
+  }
+  function revealed() {
+    sfx.reveal(); const s = M.socio; aim = -1; if (s && s !== M.caller) { mood(s, "ride", 2.2); speak(s, "Ebbene sì: ero io!", 2.2); } for (let p = 1; p < 5; p++) if (p !== s && p !== M.caller) mood(p, "stupito", 1.6);
+    if (mark) { mark.ok = mark.p === s; mark.pts = mark.ok ? mark.worth : 0; if (mark.ok) { g.right++; if (mark.at <= 3) feat("fiuto"); ribbon(`L’avevi capito: +${mark.pts}`, "#b8f0a8", 3); } else ribbon(`Sospetto sbagliato: era ${s === M.caller ? `solo ${nameOf(s)}` : nameOf(s)}`, "#ffc8a0", 3); } else ribbon(s === M.caller ? `Nessun socio: ${s ? nameOf(s) : "giochi"} da solo` : s ? `Il socio era ${nameOf(s)}` : "Ora lo sanno tutti: sei il socio", "#ffe27a", 2.6);
+  }
+  function collected() {
+    const { by, pts } = pile; if (pts >= 10) { (sfx.big)(); for (let p = 1; p < 5; p++) { const f = friends(M, p, diff.nose || 0.5); let good = f[by] > 0.5; if (p === M.socio && p !== M.caller && !M.shown && Math.random() > diff.tell) good = !inTeam(M, by); if (!M.shown && p !== M.caller && Math.abs(f[by] - 0.5) < 0.12) mood(p, "pensa"); else mood(p, good ? (pts > 18 ? "ride" : "su") : pts > 18 ? "rabbia" : "giu"); } } else sfx.take();
+    if (by) { if (pts >= 10 || Math.random() < 0.25) speak(by, any(g.who[by].take), 1.5); } else if (pts >= 10) ribbon(`Presa da ${pts} punti!`, "#b8f0a8", 1.6); pile = null; if (M.tricks.length === 8) { finishHand(); return; } gossip(); askCard();
+  }
+  function gossip() { // talk at the table: the partner points at somebody else
+    if (M.shown || M.tricks.length < 2 || Math.random() > 0.42) return; const p = 1 + Math.floor(Math.random() * 4); if (p === M.caller || say[p]) return; let x = -1; if (p === M.socio) { const r = [0, 1, 2, 3, 4].filter((q) => q !== p && q !== M.caller); x = r.reduce((a, q) => (M.bel[q] > M.bel[a] ? q : a), r[0]); } else { const t = thinks(M, p, diff.nose); const b = t.indexOf(Math.max(...t)); if (t[b] > 0.48) x = b; }
+    if (x < 0) return; speak(p, x ? any(g.who[p].blame).replace("{x}", g.who[x].n) : any(["Il socio sei tu, di’ la verità!", "Per me sei tu. Ti guardo, eh.", "Quel sorrisetto… sei tu!"]), 2.6); mood(p, "pensa", 2); if (x) { look[x] = { f: any(["stupito", "ride", "rabbia"]), t: 2.4 }; say[x] = { s: any(g.who[x].deny), t: -1.3, d: 2.2 }; }
+  }
+  function finishHand() {
+    const R = result(M), mine = inTeam(M, 0), won = mine === R.won, k = Math.max(...R.table.map(Math.abs)) / (R.solo ? 4 : 2), base = won ? (M.caller === 0 ? (R.solo ? 500 : 300) : mine ? 220 : 160) * k : 0, side = mine ? R.pts : 120 - R.pts, nose = mark && mark.ok ? mark.pts : 0; R.table.forEach((x, p) => { g.table[p] += x; }); const pts = base + side + nose; g.score += pts; if (won) g.won++;
+    sum = { ...R, mine, wonMe: won, base, side, nose, total: pts, k }; if (won && M.caller === 0 && R.solo) feat("solo"); if (won && M.socio === 0 && M.caller && M.tricks.findIndex((t) => t.k.some((x) => x.c === M.called)) >= 6) feat("muto"); (won ? sfx.won : sfx.lost)(); for (let p = 1; p < 5; p++) mood(p, inTeam(M, p) === R.won ? "ride" : "giu", 9); aim = -1; go("conto");
+  }
+  function onward() { if (phase !== "conto" || pt < 0.4) return; g.n++; if (g.n >= HANDS) { const place = g.table.filter((x) => x > g.table[0]).length; g.place = place; g.bonus = [400, 200, 100][place] || 0; g.score += g.bonus; sfx.fine(); gameOver(false); return; } g.dealer = (g.dealer + 1) % 5; deal(); }
+  function gameOver(quit) {
+    if (state === "over") return; state = "over"; think = null; const raw = g.score; g.score = Math.round(raw * diff.mul); const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = g.score > prev; if (record) store(bestKey(difficulty), String(g.score)); const order = [0, 1, 2, 3, 4].sort((a, b) => g.table[b] - g.table[a] || a - b), sg = (x) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : "0");
+    menu = () => showOverlay(`<h2>${quit ? "CI SI ALZA" : ["VINCI TU!", "SECONDO POSTO", "TERZO POSTO"][g.place] || "SARÀ PER DOMANI"}</h2>
+       <p>${order.map((p) => (p ? `${g.who[p].n} ${sg(g.table[p])}` : `<b>tu ${sg(g.table[0])}</b>`)).join(" · ")}</p>
+       <p class="muted">${g.won === 1 ? "Una smazzata vinta" : `${g.won} smazzate vinte`}${g.right ? ` · ${g.right === 1 ? "un socio smascherato" : `${g.right} soci smascherati`}` : ""}${g.bonus ? ` · premio di classifica ${g.bonus}` : ""}${diff.mul !== 1 && raw ? ` · ${nf(raw)} × ${String(diff.mul).replace(".", ",")}` : ""}</p><p>Punti: <b>${nf(g.score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}${difficultyHTML()}<button class="start" data-start>UN ALTRO GIRO</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Pointing the finger, and advice ----------
+  const canPoint = (p) => p > 0 && p !== M.caller && !M.shown && !mark && M.caller >= 0 && M.trump >= 0 && M.socio !== 0 && ["tuo", "gioco", "posa", "presa"].includes(phase), pointWorth = () => (8 - M.tricks.length) * 20;
+  function point(p) { if (aim !== p) { aim = p; sfx.point(); return; } mark = { p, at: M.tricks.length + 1, worth: pointWorth() }; aim = -1; sfx.point(); speak(p, any(g.who[p].deny), 2.2); mood(p, any(["stupito", "ride", "rabbia"]), 2); }
+  function advise() { if (!diff.help || phase !== "tuo" || think || M.hands[0].length < 2) return; start(weigh(M, 0, 46, 0.8), (r) => { const b = r.val.indexOf(Math.max(...r.val)), c = r.cards[b]; pick = c; const s = reason(c); tip = { s: s[0].toUpperCase() + s.slice(1), t: 0 }; sfx.lift(); }, 0.1); }
+  function reason(c) {
+    const k = M.trick, v = worth(c), on = k.reduce((s, x) => s + worth(x.c), 0), w = k.length ? winnerOf(k, M.trump) : null, wins = !w || beats(c, w.c, M.trump), f = friends(M, 0, 0.8), what = theCard(c), trump = suitOf(c) === M.trump; if (w && !wins && v >= 10) return `${what}: sta prendendo ${nameOf(w.p)}, e per me è dei tuoi`; if (w && !wins) return v ? `${what}: meglio perdere questa che un carico` : `${what}: non vale niente, e non conviene prendere`;
+    if (k.length === 4) return trump ? `${what}: sei ultimo, prendi ${on + v} punti` : `${what}: sei ultimo e prendi senza briscola`; if (!k.length) return trump ? `${what}: esci di briscola e falle uscire` : v >= 10 ? `${what}: rischioso, ma chi può tagliare è quasi finito` : `${what}: esci basso e guarda chi si scopre`; return trump ? `${what}: ${on + v >= 10 ? `in tavola ci sono già ${on} punti` : "prendi la mano finché costa poco"}` : f[w.p] > 0.5 ? `${what}: passi davanti, ma resti in famiglia` : `${what}: prendi senza sprecare briscole`;
+  }
+
+  // ---------- Input ----------
+  const inside = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; let grab = null;
+  function cardAt(x, y) { for (let i = hand.length - 1; i >= 0; i--) { const h = hand[i]; if (Math.abs(x - h.x) < HAND.w / 2 + 1 && y > h.y - HAND.w * 0.78 - 6 && y < h.y + HAND.w * 0.78 + 8) return h; } return null; }
+  function press(x, y) {
+    if (phase === "conto") { onward(); return; } if (phase === "tuo-asta") { if (pt < 0.15) return; if (inside(PASS, x, y)) { heard(0, -1); return; } const l = CHIPS.findIndex((b) => inside(b, x, y)); if (l > M.level) heard(0, l); return; }
+    if (phase === "seme") { if (pt < 0.25) return; const s = SUITB.findIndex((b) => inside(b, x, y)); if (s >= 0) named(s); return; }
+    if (diff.help && phase === "tuo" && inside(HINT, x, y)) { advise(); return; }
+    if (phase === "tuo" && !think) { const h = cardAt(x, y); if (h) { grab = { h, x, y, moved: false }; return; } }
+    for (let p = 1; p < 5; p++) if (canPoint(p) && inside(bustBox(p), x, y)) { point(p); return; } aim = -1; if (phase === "tuo") pick = -1;
+  }
+  function drag(x, y) { if (!grab) return; const dy = y - grab.y; if (Math.hypot(x - grab.x, dy) > 8) grab.moved = true; if (grab.moved) { grab.h.dx = x - grab.x; grab.h.dy = dy; } }
+  function release(y) { if (!grab) return; const { h, moved } = grab, dy = h.dy || 0; grab = null; h.dx = h.dy = 0; if (phase !== "tuo" || think) return; if (moved) { if (dy < -46) { h.y += dy; throwCard(h.c); } return; } if (pick === h.c) { throwCard(h.c); return; } pick = h.c; tip = null; sfx.lift(); }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; if (state !== "play") return; pt += dt; for (let p = 1; p < 5; p++) { if (say[p]) { say[p].t += dt; if (say[p].t > say[p].d) say[p] = null; } if (look[p]) { look[p].t -= dt; if (look[p].t < 0) look[p] = null; } ART.moveFace(faces[p], look[p] ? look[p].f : think && M.turn === p && ["asta", "gioco"].includes(phase) ? "pensa" : "cosi", 1 - Math.exp(-dt * 9)); }
+    if (ribbonS) { ribbonS.t += dt; if (ribbonS.t > ribbonS.d) ribbonS = null; } if (tip) { tip.t += dt; } const e = 1 - Math.exp(-dt * 13); hand.forEach((h, i) => { const s = handSpot(i, hand.length); if (phase === "dai" && pt < i * 0.07) return; h.x += (s.x - h.x) * e; h.y += (s.y - h.y) * e; h.lift += ((pick === h.c ? 1 : 0) - h.lift) * e; }); for (const f of flies) f.k = Math.min(1, f.k + dt * 4.2);
+    if (think) { think.t += dt; if (!think.done) { const t0 = performance.now(); do { const r = think.gen.next(); if (r.done) { think.done = true; think.r = r.value; break; } } while (performance.now() - t0 < 7); } if (think && think.done && think.t >= think.min) { const { after, r } = think; think = null; after(r); } return; }
+    if (phase === "dai" && pt > 0.95) askBid(); else if (phase === "vuota" && pt > 1.9) { g.dealer = (g.dealer + 1) % 5; deal(); } else if (phase === "annuncio" && pt > 2.5) askCard(); else if (phase === "posa" && pt > 0.3) askCard(); else if (phase === "presa") { if (pt > 1.25) { const s = pile.by ? SEAT[pile.by] : { x: W / 2, y: H + 60 }; for (const f of flies) if (!f.away) { f.away = true; f.x = f.tx; f.y = f.ty; f.w = TOP.card; f.tx = s.x; f.ty = s.y - (pile.by ? 10 : 0); f.k = 0; } } if (pt > 1.5) { flies = []; collected(); } }
+  }
+
+  // ---------- The bar on the beach, from morning to night ----------
+  const HOURS = [
+    { sky: ["#8fd0f0", "#fdf2d8"], sea: ["#4fb8c8", "#a8e0d4"], sand: "#f2dcae", sun: [0.2, 0.62, "#fff6d0", 14], far: "#a8c8cc", veil: null },
+    { sky: ["#3fa4e6", "#c8ecfa"], sea: ["#1f9cc0", "#7fdcd6"], sand: "#f8e4b4", sun: [0.5, 0.2, "#ffffff", 15], far: "#8fbccc", veil: null },
+    { sky: ["#5fb0e4", "#fbe6b8"], sea: ["#2f94b8", "#9adccc"], sand: "#f4d8a0", sun: [0.76, 0.42, "#fff0b0", 16], far: "#98b8c0", veil: "rgba(255,190,90,.07)" },
+    { sky: ["#5a4f9c", "#f08a6a", "#ffd08a"], sea: ["#7a5a94", "#f2a47c"], sand: "#e0ac84", sun: [0.5, 0.86, "#ffe69a", 24], far: "#8a6490", veil: "rgba(240,110,50,.13)" },
+    { sky: ["#0e1840", "#2c4a80"], sea: ["#16305c", "#3a6490"], sand: "#6a6a82", sun: [0.74, 0.34, "#fbf6dc", 13], far: "#2a3c68", veil: "rgba(14,20,64,.3)", night: 1 },
+  ];
+  const LAMPS = () => (up ? [40, 110, 180, 250, 320] : [60, 190, 320, 450, 580]);
+  function tablePath(q) { q.beginPath(); if (up) { q.moveTo(-10, 660); q.lineTo(-10, 214); q.quadraticCurveTo(180, 150, 370, 214); q.lineTo(370, 660); } else { q.moveTo(-10, 380); q.lineTo(-10, 236); q.bezierCurveTo(60, 120, 580, 120, 650, 236); q.lineTo(650, 380); } q.closePath(); }
+  function paintScene(q, hour) {
+    const o = HOURS[hour], hy = up ? 112 : 98, sy = up ? 138 : 116, grad = (a, b, c) => { const z = q.createLinearGradient(0, a, 0, b); c.forEach((x, i) => z.addColorStop(i / (c.length - 1), x)); return z; }; q.fillStyle = grad(20, hy, o.sky); q.fillRect(0, 0, W, hy);
+    if (o.night) for (let i = 0; i < 46; i++) ell(q, hash(i) * W, 26 + hash(i + 50) * (hy - 34), 0.5 + hash(i * 3) * 0.7, 0.5 + hash(i * 3) * 0.7, "rgba(255,255,255,.8)"); const sx = W * o.sun[0], sv = 24 + (hy - 24) * o.sun[1], r = o.sun[3], h = q.createRadialGradient(sx, sv, 2, sx, sv, r * 4.5); h.addColorStop(0, o.sun[2]); h.addColorStop(0.24, o.sun[2] + "88"); h.addColorStop(1, o.sun[2] + "00"); q.save(); q.beginPath(); q.rect(0, 0, W, hy); q.clip(); q.fillStyle = h; q.fillRect(0, 0, W, hy); ell(q, sx, sv, r, r, o.sun[2]); if (o.night) for (const [a, b, c] of [[-4, -3, 2.6], [4, 3, 3], [3, -5, 1.6]]) ell(q, sx + a, sv + b, c, c, "rgba(200,196,170,.5)");
+    if (!o.night) for (const [x, y, k] of [[0.1, 0.4, 1], [0.62, 0.32, 0.8], [0.92, 0.55, 0.9]]) for (let i = 0; i < 6; i++) ell(q, W * x + (i - 2.5) * 13 * k, 24 + (hy - 24) * y + Math.abs(i - 2.5) * 2.4, 14 * k, (9 - Math.abs(i - 2.5) * 2) * k, hour === 3 ? "rgba(255,190,160,.6)" : "rgba(255,255,255,.8)"); q.fillStyle = o.far; q.beginPath(); q.moveTo(W * 0.6, hy); q.quadraticCurveTo(W * 0.72, hy - 22, W * 0.82, hy - 15); q.quadraticCurveTo(W * 0.95, hy - 34, W + 10, hy - 20); q.lineTo(W + 10, hy); q.fill(); q.restore();
+    q.fillStyle = grad(hy, sy + 8, o.sea); q.fillRect(0, hy, W, sy - hy + 10); q.globalAlpha = 0.5; for (let i = 0; i < 40; i++) { const y = hy + 2 + hash(i) * (sy - hy), x = hash(i * 7) * W; line(q, x, y, x + 6 + hash(i * 3) * 14, y, "rgba(255,255,255,.6)", 1); } for (let i = 0; i < 12; i++) { const y = hy + 1 + i * 2; line(q, sx - r * (0.5 + hash(i) * 0.7), y, sx + r * (0.5 + hash(i + 9) * 0.7), y, o.sun[2], 1.4); } q.globalAlpha = 1;
+    const bx = W * 0.27, by = hy + 3; poly(q, [[bx - 11, by - 2], [bx + 12, by - 2], [bx + 8, by + 3], [bx - 8, by + 3]], o.night ? "#1a2444" : "#a84a34"); poly(q, [[bx, by - 22], [bx + 11, by - 4], [bx, by - 4]], o.night ? "#8a98b8" : "#fffaf0"); poly(q, [[bx - 1, by - 19], [bx - 9, by - 4], [bx - 1, by - 4]], o.night ? "#7a88a8" : "#ffe0c8");
+    q.fillStyle = o.sand; q.beginPath(); q.moveTo(0, sy); for (let x = 0; x <= W; x += 10) q.lineTo(x, sy + Math.sin(x * 0.03) * 3); q.lineTo(W, H); q.lineTo(0, H); q.fill(); q.strokeStyle = "rgba(255,255,255,.75)"; q.lineWidth = 2.4; q.beginPath(); for (let x = 0; x <= W; x += 6) q[x ? "lineTo" : "moveTo"](x, sy - 1 + Math.sin(x * 0.03) * 3 + Math.sin(x * 0.21) * 0.8); q.stroke();
+    const um = (x, y, s, a, b) => { line(q, x, y, x, y + 34 * s, "#f6ead0", 2.4 * s); if (o.night) { poly(q, [[x, y - 12 * s], [x + 4 * s, y + 18 * s], [x - 4 * s, y + 18 * s]], a); return; } for (let i = 0; i < 6; i++) { q.fillStyle = i % 2 ? a : b; q.beginPath(); q.moveTo(x, y - 12 * s); q.quadraticCurveTo(x + (i - 3) * 10 * s, y - 10 * s, x + (i - 3) * 10 * s, y + 3 * s); q.quadraticCurveTo(x + (i - 2.5) * 10 * s, y + 6 * s, x + (i - 2) * 10 * s, y + 3 * s); q.quadraticCurveTo(x + (i - 2) * 10 * s, y - 10 * s, x, y - 12 * s); q.fill(); } ell(q, x, y - 12 * s, 1.8 * s, 1.8 * s, "#fff"); };
+    const L = up ? [[24, 128, 0.7], [92, 122, 0.6], [180, 126, 0.66], [270, 122, 0.6], [338, 128, 0.7]] : [[18, 106, 0.72], [128, 104, 0.66], [320, 108, 0.78], [512, 104, 0.66], [622, 106, 0.72]]; L.forEach(([x, y, s], i) => um(x, y, s, o.night ? ["#4a3a6a", "#2f5a7a"][i % 2] : ["#e8503f", "#2f8fc0", "#f2a93a"][i % 3], "#fff8ea")); if (o.veil) { q.fillStyle = o.veil; q.fillRect(0, 24, W, H); }
+    // the table: painted planks
+    q.save(); q.shadowColor = "rgba(50,26,10,.45)"; q.shadowBlur = 14; tablePath(q); q.fillStyle = "#7a4a2c"; q.fill(); q.restore(); q.save(); q.translate(0, up ? 7 : 6); tablePath(q); q.clip(); q.fillStyle = grad(up ? 180 : 140, H, o.night ? ["#41688a", "#2c4a6c"] : hour === 3 ? ["#dca890", "#b8788a"] : ["#a4d4dc", "#6fb0c4"]); q.fillRect(0, 0, W, H); const vx = W / 2, vy = up ? -560 : -420;
+    for (let i = -9; i < 10; i++) { const x = vx + i * (up ? 46 : 74); line(q, vx + (x - vx) * 0.55, vy + (H - vy) * 0.55, x, H, "rgba(20,50,70,.28)", 2); line(q, vx + (x - vx) * 0.55 + 1.6, vy + (H - vy) * 0.55, x + 2, H, "rgba(255,255,255,.22)", 1); } for (let i = 0; i < 90; i++) { const x = hash(i) * W, y = (up ? 180 : 140) + hash(i * 3) * H * 0.7; line(q, x, y, x + (x - vx) * 0.03, y + 8 + hash(i * 7) * 16, `rgba(${i % 2 ? "255,255,255" : "30,60,80"},.13)`, 1.2); }
+    const z = q.createRadialGradient(W / 2, up ? 320 : 220, 20, W / 2, up ? 320 : 220, up ? 260 : 330); z.addColorStop(0, o.night ? "rgba(255,206,120,.34)" : "rgba(255,255,255,.26)"); z.addColorStop(1, o.night ? "rgba(8,14,40,.34)" : "rgba(20,50,80,.16)"); q.fillStyle = z; q.fillRect(0, 0, W, H); q.restore(); tablePath(q); q.strokeStyle = o.night ? "#2a2036" : "#8a5632"; q.lineWidth = 3; q.stroke();
+    // the cane roof
+    box(q, 0, 22, W, 12, o.night ? "#4a3a34" : "#c89a58"); for (let i = 0; i < W / 3; i++) { const x = i * 3 + hash(i) * 2; line(q, x, 22, x + hash(i * 5) * 2 - 1, 35 + hash(i * 3) * 9, o.night ? mix("#3a2c2a", "#6a5444", hash(i)) : mix("#a87838", "#ecc884", hash(i)), 2.2); } box(q, 0, 22, W, 3, "rgba(60,30,10,.4)"); line(q, 0, 34, W, 34, "rgba(90,50,20,.5)", 1.4);
+    if (o.night) for (const x of LAMPS()) { const c = q.createRadialGradient(x, 52, 1, x, 52, 44); c.addColorStop(0, "rgba(255,214,120,.75)"); c.addColorStop(1, "rgba(255,200,100,0)"); q.fillStyle = c; q.fillRect(x - 46, 24, 92, 78); line(q, x, 30, x, 45, "#2a1a14", 1.4); ell(q, x, 51, 6, 7.4, "#ffe9a8"); ell(q, x, 51, 3, 4, "#fff"); box(q, x - 4, 43, 8, 3, "#6a4428", 1); }
+  }
+
+  // ---------- People, cards, panels ----------
+  const PAPER = "#fff6e2", TEAM = ["#2f5f94", "#b83c2c", "#5a4434"]; const signed = (x) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : "0");
+  const sideOf = (p) => (M.caller < 0 || M.trump < 0 ? 2 : p === M.caller ? 1 : M.shown ? +inTeam(M, p) : p === 0 ? +inTeam(M, 0) : M.socio === 0 ? 0 : 2);
+  function button(b, s, on = true, size = 14, fill = "#ffd25a") { box(ctx, b.x, b.y + 3, b.w, b.h, "rgba(40,20,10,.4)", 9); box(ctx, b.x, b.y, b.w, b.h, on ? fill : "#b8a892", 9); text(s, b.x + b.w / 2, b.y + b.h / 2 + 0.5, size, on ? "#3a2008" : "#6a5c4c", "center", "900"); }
+  function person(p) {
+    const s = SEAT[p], n = M.hands[p].length, active = M.turn === p && ["asta", "gioco"].includes(phase); if (active) { const z = ctx.createRadialGradient(s.x, s.y - 50 * s.s, 8, s.x, s.y - 50 * s.s, 62 * s.s); z.addColorStop(0, "rgba(255,236,150,.75)"); z.addColorStop(1, "rgba(255,236,150,0)"); ctx.fillStyle = z; ctx.fillRect(s.x - 64, s.y - 118, 128, 130); }
+    const jump = look[p] && look[p].f === "ride" && !calm() ? Math.abs(Math.sin(clock * 9)) * 3 : 0; ctx.save(); ctx.beginPath(); ctx.rect(s.x - 62, 20, 124, s.y - 20 + 2); ctx.clip(); ctx.translate(s.x, s.y - 113 * s.s - jump + Math.sin(clock * 1.6 + p * 2)); ctx.scale(s.s, s.s); const bl = (clock * 0.31 + p * 0.37) % 1; ART.face(ctx, g.ids[p], faces[p], bl > 0.965 ? 1 - Math.abs(bl - 0.9825) / 0.0175 : 0); ctx.restore();
+    if (phase !== "dai" || pt > 0.5) for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 0.13; ctx.save(); ctx.translate(s.x, s.y + 34); ctx.rotate(a); ART.card(ctx, -1, 0, -44, 17); ctx.restore(); }
+  }
+  function plate(p) {
+    const s = SEAT[p], side = sideOf(p), won = M.tricks.filter((t) => t.by === p).length; let extra = ""; if (["asta", "tuo-asta", "seme"].includes(phase)) { extra = bids[p] === null ? "" : bids[p] < 0 ? "passa" : levelName(bids[p]); } else if (M.trump >= 0) extra = diff.show ? `${M.got[p]}` : won ? `${won} ${won === 1 ? "presa" : "prese"}` : ""; const nm = g.who[p].n; ctx.font = `900 11.5px ${FONT}`; const a = ctx.measureText(nm).width; ctx.font = `800 10.5px ${FONT}`; const b = extra ? ctx.measureText(extra).width + 7 : 0, w = a + b + 16, x = clamp(s.x - w / 2, 2, W - w - 2); box(ctx, x - 1.5, s.y - 1.5, w + 3, 20, "rgba(255,246,226,.85)", 9); box(ctx, x, s.y, w, 17, TEAM[side], 8); text(nm, x + 8, s.y + 9, 11.5, "#fff", "left", "900"); if (extra) text(extra, x + w - 7, s.y + 9, 10.5, "#ffe08a", "right", "800");
+    if (M.trump >= 0) { const tag = p === M.caller ? "chiama" : M.shown && p === M.socio ? "socio" : ""; if (tag) { box(ctx, s.x - 23, s.y - 15, 46, 14, "#ffd25a", 7); text(tag, s.x, s.y - 7.6, 10, "#6a1c10", "center", "900"); } }
+    if (mark && mark.p === p && mark.ok === undefined) { const X = s.x + 33 * s.s, Y = s.y - 92 * s.s; ell(ctx, X, Y, 11, 11, "#fff"); ell(ctx, X, Y, 9.5, 9.5, "#c83c2c"); text("?", X, Y + 1, 14, "#fff", "center", "900"); } else if (canPoint(p) && aim !== p) { const X = s.x + 33 * s.s, Y = s.y - 92 * s.s; ctx.globalAlpha = 0.72; ell(ctx, X, Y, 8.5, 8.5, "#3a2418"); text("?", X, Y + 0.6, 11.5, "#ffe9b0", "center", "900"); ctx.globalAlpha = 1; }
+    if (aim === p && canPoint(p)) { const w2 = 100, X = clamp(s.x - w2 / 2, 3, W - w2 - 3), Y = s.y - 41; box(ctx, X, Y + 2, w2, 40, "rgba(0,0,0,.4)", 9); box(ctx, X, Y, w2, 40, "#c83c2c", 9); text(`È ${nm}?`, X + w2 / 2, Y + 13, 13, "#fff", "center", "900"); text(`tocca: +${pointWorth()}`, X + w2 / 2, Y + 28, 11, "#ffe08a", "center", "800"); }
+  }
+  function balloon(p) {
+    const b = say[p]; if (!b || b.t < 0 || !b.s) return; const s = SEAT[p], k = clamp(b.t * 9, 0, 1) * clamp((b.d - b.t) * 6, 0, 1); ctx.save(); ctx.globalAlpha = k; ctx.font = `800 12px ${FONT}`; const R = wrapText(ctx, b.s, up ? 104 : 120), w = Math.max(...R.map((r) => ctx.measureText(r).width)) + 16, h = R.length * 14 + 9, right = s.x > W / 2, top = up ? s.y - 100 * s.s - h + 8 : p === 1 || p === 4 ? 44 : 40; let x = up ? s.x - w / 2 : p === 1 || p === 4 ? s.x - w / 2 : right ? s.x + 34 : s.x - 34 - w; x = clamp(x, 3, W - w - 3); const y = Math.max(28, top);
+    ctx.fillStyle = "#fffdf6"; ctx.strokeStyle = "rgba(60,30,16,.55)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.stroke(); ctx.fill(); const tx = clamp(s.x, x + 10, x + w - 10); if (up || p === 1 || p === 4) poly(ctx, [[tx - 5, y + h - 1], [tx + 5, y + h - 1], [s.x, y + h + 7]], "#fffdf6"); else { const ex = right ? x : x + w; poly(ctx, [[ex, y + h - 12], [ex, y + h - 4], [ex + (right ? -8 : 8), y + h + 1]], "#fffdf6"); } R.forEach((r, i) => text(r, x + w / 2, y + 12 + i * 14, 12, "#3a2014", "center", "800")); ctx.restore();
+  }
+  function strip(s, c, y, size = 12.5) { ctx.font = `800 ${size}px ${FONT}`; const R = wrapText(ctx, s, up ? 320 : 420), w = Math.max(...R.map((r) => ctx.measureText(r).width)) + 24, h = R.length * 16 + 9; if (up) y = 223 + h; box(ctx, W / 2 - w / 2, y - h, w, h, "rgba(44,24,16,.92)", 9); R.forEach((r, i) => text(r, W / 2, y - h + 12.6 + i * 16, size, c, "center", "800")); }
+  function signBoard() {
+    const b = SIGN; if (M.trump < 0) return; box(ctx, b.x, b.y + 2, b.w, b.h, "rgba(40,20,10,.35)", 9); box(ctx, b.x, b.y, b.w, b.h, PAPER, 9); const who = M.caller ? `chiama ${g.who[M.caller].n}` : "chiami tu"; if (up) { ART.card(ctx, M.called, b.x + 21, b.y + 25, 28); text(who, b.x + 40, b.y + 12, who.length > 14 ? 9.4 : 10.5, "#8a3a20", "left", "900"); ART.suit(ctx, M.trump, b.x + 51, b.y + 33, 1.05); text(`da ${M.goal}`, b.x + 66, b.y + 34, 14, "#2e1a10", "left", "900"); } else { text(who, b.x + b.w / 2, b.y + 11, 10.5, "#8a3a20", "center", "900"); ART.card(ctx, M.called, b.x + 27, b.y + 54, 44); ART.suit(ctx, M.trump, b.x + 68, b.y + 42, 1.35); text("briscola", b.x + 68, b.y + 64, 8.8, "#6a5040", "center", "700"); text(`servono ${M.goal} punti`, b.x + b.w / 2, b.y + 97, 9.8, "#2e1a10", "center", "800"); }
+  }
+  function board() {
+    const help = diff.help && ["tuo", "gioco", "posa", "presa", "annuncio"].includes(phase); if (help) { const on = phase === "tuo" && !(think && think.done) && M.hands[0].length > 1; if (up) { if (phase === "tuo") { button(HINT, think ? "penso…" : "CONSIGLIO", on, 13); return; } } else button(HINT, think && phase === "tuo" ? "penso…" : "CONSIGLIO", on, 11.5); }
+    const b = help && !up ? { x: BOARD.x, y: BOARD.y + 36, w: BOARD.w, h: BOARD.h - 36 } : BOARD; box(ctx, b.x, b.y, b.w, b.h, "rgba(44,24,16,.72)", 9); const order = [0, 1, 2, 3, 4].sort((x, y) => g.table[y] - g.table[x] || x - y); if (up) { order.slice(0, 5).forEach((p, i) => { const X = b.x + 8 + (i % 2) * 58, Y = b.y + 10 + ((i / 2) | 0) * 15; text(`${p ? g.who[p].n : "tu"} ${signed(g.table[p])}`, X, Y, 9.6, p ? "#f0dcc0" : "#ffe08a", "left", p ? "700" : "900"); }); return; } const rh = help ? 13 : 16.2, y0 = help ? b.y + 9 : b.y + 24; if (!help) text("classifica", b.x + b.w / 2, b.y + 9, 9.5, "#d8b890", "center", "700"); order.forEach((p, i) => { text(p ? g.who[p].n : "tu", b.x + 8, y0 + i * rh, 10.8, p ? "#f0dcc0" : "#ffe08a", "left", p ? "700" : "900"); text(signed(g.table[p]), b.x + b.w - 8, y0 + i * rh, 11, p ? "#fff" : "#ffe08a", "right", "900"); });
+  }
+  function auction() {
+    const b = ASTA, mine = phase === "tuo-asta"; box(ctx, b.x, b.y + 3, b.w, b.h, "rgba(40,20,10,.4)", 11); box(ctx, b.x, b.y, b.w, b.h, PAPER, 11); const head = M.level < 0 ? (mine ? "Apri tu: fin dove scendi?" : `Comincia ${nameOf(M.turn)}`) : `${M.caller ? g.who[M.caller].n : "Tu"}: ${levelName(M.level)}${mine ? " · scendi ancora?" : ""}`; text(head, b.x + 12, b.y + (up ? 17 : 13), up ? 14.5 : 13.5, "#8a3a20", "left", "italic 900", SERIF); if (!up) text("il più basso sceglie la briscola", b.x + b.w - 12, b.y + 13, 10, "#7a6450", "right", "700");
+    CHIPS.forEach((c, l) => { const cur = l === M.level, dead = l < M.level, on = mine && !dead && !cur, nm = l < 10 ? ["asso", "tre", "re", "cav.", "fante", "7", "6", "5", "4", "2"][l] : `${goalAt(l)}`; box(ctx, c.x, c.y + 2, c.w, c.h - 2, "rgba(90,50,20,.3)", 7); box(ctx, c.x, c.y, c.w, c.h - 3, cur ? "#c83c2c" : dead ? "#e4d8c0" : on ? (l === M.level + 1 ? "#ffd25a" : "#ffe7a6") : "#efe2c6", 7); text(nm, c.x + c.w / 2, c.y + c.h / 2 - (l > 9 ? 5 : 1.5), l > 9 ? 13 : 13.5, cur ? "#fff" : dead ? "#b8a890" : "#3a2008", "center", "900"); if (l > 9) text(twice(l) ? "punti ×2" : "punti", c.x + c.w / 2, c.y + c.h / 2 + 7.5, 8.6, cur ? "#ffe0c0" : dead ? "#b8a890" : "#7a5a30", "center", "800"); }); button(PASS, "PASSO", mine, 15, "#e8a08a");
+  }
+  function suits() { const b = ASTA; box(ctx, b.x, b.y + 3, b.w, b.h, "rgba(40,20,10,.4)", 11); box(ctx, b.x, b.y, b.w, b.h, PAPER, 11); text(`Chiami ${theRank(rankAt(M.level))}. Di che seme?`, b.x + 12, b.y + (up ? 20 : 12), up ? 15.5 : 13.5, "#8a3a20", "left", "italic 900", SERIF); SUITB.forEach((c, s) => { const n = M.hands[0].filter((x) => suitOf(x) === s).length, own = M.hands[0].includes(s * 10 + rankAt(M.level)); box(ctx, c.x, c.y + 2, c.w, c.h, "rgba(90,50,20,.3)", 8); box(ctx, c.x, c.y, c.w, c.h - 2, "#ffe7a6", 8); ART.suit(ctx, s, c.x + c.w / 2, c.y + (up ? 42 : 22), up ? 2.4 : 1.6); text(SUITS[s], c.x + c.w / 2, c.y + (up ? 84 : 46), 12.5, "#3a2008", "center", "900"); text(own ? "l’hai tu: da solo" : n === 1 ? "ne hai 1" : n ? `ne hai ${n}` : "non ne hai", c.x + c.w / 2, c.y + (up ? 104 : 61), up ? 9.5 : 10, own ? "#b83820" : "#7a5a30", "center", "800"); }); }
+  function summary() {
+    const R = sum, b = up ? { x: 10, y: 254, w: 340, h: 380 } : { x: 22, y: 34, w: 596, h: 318 }; ctx.fillStyle = "rgba(30,14,10,.45)"; ctx.fillRect(0, 24, W, H); box(ctx, b.x, b.y + 4, b.w, b.h, "rgba(0,0,0,.4)", 13); box(ctx, b.x, b.y, b.w, b.h, PAPER, 13); const C = M.caller, who = R.solo ? (C ? `${g.who[C].n} da solo` : "Tu da solo") : C === 0 ? `Tu e ${g.who[M.socio].n}` : M.socio === 0 ? `${g.who[C].n} e tu` : `${g.who[C].n} e ${g.who[M.socio].n}`, x = b.x + 16, rw = up ? b.w - 32 : 282;
+    text(`${who}: ${R.pts} punti`, x, b.y + 22, up ? 17 : 19, R.wonMe ? "#2f7a44" : "#b83820", "left", "italic 900", SERIF); text(`${M.goal === 61 ? "ne servivano 61" : `ne avevano promessi ${M.goal}`}${R.sweep ? " · cappotto: vale doppio" : twice(M.level) ? " · vale doppio" : ""}. ${R.wonMe ? "Hai vinto la smazzata." : "Smazzata persa."}`, x, b.y + 43, up ? 11.5 : 12.5, "#4a3424", "left", "700");
+    const y0 = b.y + 70, cx = [x, x + rw * 0.66, x + rw - 4]; text("al tavolo", cx[0], y0, 10, "#8a7460", "left", "700"); text("questa", cx[1], y0, 10, "#8a7460", "right", "700"); text("totale", cx[2], y0, 10, "#8a7460", "right", "700"); [0, 1, 2, 3, 4].sort((p, q) => g.table[q] - g.table[p] || p - q).forEach((p, i) => { const y = y0 + 20 + i * 22; box(ctx, x - 6, y - 10, rw + 8, 20, p ? (i % 2 ? "rgba(140,100,60,.08)" : "rgba(140,100,60,.15)") : "#ffe7a6", 5); text(p ? g.who[p].n : "tu", cx[0], y, 13, "#2e1a10", "left", "900"); text(p === C ? "ha chiamato" : p === M.socio ? "socio" : "", x + 74, y, 10, "#b83820", "left", "700"); text(signed(R.table[p]), cx[1], y, 13, R.table[p] > 0 ? "#2f7a44" : "#b83820", "right", "900"); text(signed(g.table[p]), cx[2], y, 13, "#2e1a10", "right", "900"); });
+    const rx = up ? x : b.x + 326, w2 = up ? rw : 252, ry = up ? y0 + 140 : b.y + 78; const L = [[R.wonMe ? (C === 0 ? (R.solo ? "vinta da solo" : "vinta da chi ha chiamato") : R.mine ? "vinta da socio" : "difesa riuscita") : "smazzata persa", R.base], [`punti presi dai ${R.mine ? "vostri" : "tuoi"}`, R.side]]; if (mark) L.push([mark.ok ? "dito puntato bene" : "dito puntato male", R.nose]); L.forEach(([a, n], i) => { text(a, rx, ry + i * 21, 12.5, "#4a3424", "left", "700"); text(`+${n}`, rx + w2, ry + i * 21, 13.5, "#2e1a10", "right", "900"); }); line(ctx, rx, ry + L.length * 21 - 8, rx + w2, ry + L.length * 21 - 8, "#c8b494", 1.4); text("punti tuoi", rx, ry + L.length * 21 + 6, 13, "#8a3a20", "left", "900"); text(`+${R.total}`, rx + w2, ry + L.length * 21 + 6, 16, "#8a3a20", "right", "900");
+    if (!up) { const tk = M.tricks.slice().sort((p, q) => q.pts - p.pts)[0]; text(`la presa più ricca: ${tk.pts} punti, ${tk.by ? g.who[tk.by].n : "tua"}`, x, b.y + b.h - 88, 11, "#7a6450", "left", "700"); tk.k.forEach((z, i) => ART.card(ctx, z.c, x + 20 + i * 42, b.y + b.h - 44, 36)); } button(NEXT, g.n + 1 < HANDS ? "PROSSIMA MANO" : "SI TIRA LE SOMME", true, 14);
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); ctx.globalAlpha = 1; const hour = g ? Math.min(4, g.n) : 0; ctx.drawImage(layer(`scene${hour}`, W, H, pxRatio, (q) => paintScene(q, hour)), 0, 0, W, H);
+    if (!g) { [[0.2, 7], [0.35, 18], [0.5, 29], [0.65, 39], [0.8, 26]].forEach(([x, c], i) => { ctx.save(); ctx.translate(W * x, H * 0.78 + Math.abs(i - 2) * 6); ctx.rotate((i - 2) * 0.1); ART.card(ctx, c, 0, 0, up ? 62 : 70); ctx.restore(); }); return; }
+    for (const p of up ? [3, 2, 4, 1] : [2, 3, 1, 4]) person(p); for (let p = 1; p < 5; p++) plate(p); signBoard(); board();
+    const w = M.trick.length || pile ? winnerOf(pile ? M.tricks[M.tricks.length - 1].k : M.trick, M.trump) : null; for (const f of flies) { const k = 1 - Math.pow(1 - f.k, 3), x = f.x + (f.tx - f.x) * k, y = f.y + (f.ty - f.y) * k, cw = f.away ? f.w * (1 - k * 0.6) : f.w + (TOP.card - f.w) * k; ctx.save(); ctx.translate(x, y); ctx.rotate(f.r * k); if (w && f.c === w.c && !f.away && f.k > 0.9) { ctx.shadowColor = "#ffd84a"; ctx.shadowBlur = 14 * pxRatio; ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.roundRect(-cw / 2 - 2.5, -cw * 0.78 - 2.5, cw + 5, cw * 1.56 + 5, 6); ctx.fill(); ctx.shadowBlur = 0; } else { ctx.shadowColor = "rgba(30,20,10,.5)"; ctx.shadowBlur = 5 * pxRatio; ctx.shadowOffsetY = 2 * pxRatio; } ART.card(ctx, f.c, 0, 0, cw); if (f.c === M.called && M.shown) { ctx.shadowColor = "transparent"; ctx.strokeStyle = "#e0301c"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.roundRect(-cw / 2, -cw * 0.78, cw, cw * 1.56, 5); ctx.stroke(); } ctx.restore(); }
+    if (pile && pt > 0.25 && pt < 1.3) text(`+${pile.pts}`, W / 2, up ? 316 : 172, 24, "#fff", "center", "900", FONT, "#4a2414");
+    if (phase === "asta" || phase === "tuo-asta") auction(); if (phase === "seme") suits();
+    for (const h of hand) { const mine = phase === "tuo" && !think; ctx.save(); ctx.translate(h.x + (h.dx || 0), h.y + (h.dy || 0) - h.lift * (up ? 16 : 14)); if (M.trump >= 0 && suitOf(h.c) === M.trump) { ctx.fillStyle = "#ffcf3a"; ctx.beginPath(); ctx.roundRect(-HAND.w / 2 - 2, -HAND.w * 0.78 - 2, HAND.w + 4, HAND.w * 1.56 + 4, 6); ctx.fill(); } ART.card(ctx, h.c, 0, 0, HAND.w); if (h.c === M.called) { box(ctx, -HAND.w / 2 + 3, HAND.w * 0.78 - 17, HAND.w - 6, 14, "#c83c2c", 5); text("chiamata", 0, HAND.w * 0.78 - 9.6, 9.4, "#fff", "center", "900"); } if (M.trump >= 0 && !mine && phase !== "annuncio") { ctx.fillStyle = "rgba(40,24,30,.16)"; ctx.beginPath(); ctx.roundRect(-HAND.w / 2, -HAND.w * 0.78, HAND.w, HAND.w * 1.56, 5); ctx.fill(); } ctx.restore(); }
+    for (const [a, b] of up ? [[2, 3]] : [[1, 2], [3, 4]]) if (say[a] && say[b] && say[a].t >= 0 && say[b].t >= 0) say[say[a].t > say[b].t ? a : b] = null; for (let p = 1; p < 5; p++) balloon(p); const ry = up ? 426 : 266; if (ribbonS) { ctx.globalAlpha = clamp((ribbonS.d - ribbonS.t) * 4, 0, 1); strip(ribbonS.s, ribbonS.c, ry); ctx.globalAlpha = 1; } else if (tip) strip(tip.s, "#b8f0a8", ry); else if (phase === "tuo" && !think) strip(pick >= 0 ? `Tocca di nuovo per giocare ${theCard(pick)}` : g.n === 0 && M.tricks.length < 2 ? (M.socio === 0 && M.caller ? "Tocca a te: aiuta chi chiama, senza farti scoprire" : "Tocca a te: scegli una carta qualunque, non c’è obbligo di seme") : "Tocca a te", "#fff", ry, 12);
+    if (phase === "conto") summary();
+    box(ctx, 0, 0, W, 24, "#3a2016"); text(up ? `Mano ${Math.min(HANDS, g.n + 1)} di ${HANDS}` : "Briscola Chiamata", 9, 12.5, 13, "#ffdf9a", "left", "italic 900", SERIF); if (!up) text(`mano ${Math.min(HANDS, g.n + 1)} di ${HANDS} · ${DAY[hour].toLowerCase()}`, W / 2, 12.5, 11.5, "#e8c8a0", "center", "700"); text(`${nf(g.score)} punti`, W - (touchMode ? 58 : 9), 12.5, 12.5, "#fff", "right", "900");
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join(""), best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(`<h1>BRISCOLA <span>CHIAMATA</span></h1>
+       <p>In cinque al bar della spiaggia: chi vince l’asta chiama una carta, e chi ce l’ha è il suo socio. Ma non lo dice.</p>
+       <ul class="rules help"><li><b>Asta:</b> dall’asso in giù. Chi chiama la carta più bassa sceglie la briscola.</li><li><b>Si gioca</b> come a briscola, 61 punti su 120. I due contro gli altri tre, che non sanno chi è il socio.</li><li><b>Hai un sospetto?</b> Tocca una faccia e punta il dito: prima indovini, più vale.</li></ul>
+       <p class="muted help">${touchMode ? "Una carta si tocca due volte, o si trascina in su." : "Clic due volte sulla carta, o trascinala. P pausa."} Le regole cambiano da un bar all’altro: qui si gioca così.</p>
+       ${difficultyHTML()}<button class="start" data-start>COMINCIA</button>`);
+    syncControls();
+  }
+  function togglePause() { if (state === "play") { grab = null; for (const h of hand) h.dx = h.dy = 0; state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">Le carte restano coperte. Nessuno sbircia, pare.</p><button class="start" data-resume>CONTINUA</button>`); } else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); } syncControls(); }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); state = "play"; g.place = 9; g.bonus = 0; gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => { const q = (s) => e.target.closest(s); let el; if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; } if (q("[data-start]")) { begin(); return; } if (q("[data-resume]")) togglePause(); });
+
+  // ---------- Input ----------
+  const at = (e) => { const r = canvas.getBoundingClientRect(); return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height]; }; let finger = null;
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); if (state !== "play" || finger !== null) return; finger = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } press(...at(e)); });
+  canvas.addEventListener("pointermove", (e) => { if (e.pointerId === finger) drag(...at(e)); });
+  const lift = (e) => { if (e.pointerId === finger) { finger = null; release(); } }; canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift); canvas.addEventListener("lostpointercapture", lift); canvas.addEventListener("contextmenu", (e) => e.preventDefault()); canvas.addEventListener("touchend", (e) => e.preventDefault(), { passive: false });
+  window.addEventListener("keydown", (e) => {
+    const onButton = e.target.closest && e.target.closest("button"); if (e.repeat) return; if ((state === "menu" || state === "over") && e.key === "Enter" && !onButton) { e.preventDefault(); begin(); return; } if (e.key === "p" || e.key === "P" || e.key === "Escape") { togglePause(); return; } if (state !== "play") return; const k = e.key;
+    if (phase === "conto" && (k === "Enter" || k === " ")) { e.preventDefault(); onward(); } else if (phase === "tuo-asta") { if (k === "Enter" && M.level < LEVELS - 1) { e.preventDefault(); heard(0, M.level + 1); } else if (k === " ") { e.preventDefault(); heard(0, -1); } } else if (phase === "seme") { const s = ["1", "2", "3", "4"].indexOf(k); if (s >= 0) named(s); }
+    else if (phase === "tuo" && !think) { const i = hand.findIndex((h) => h.c === pick); if (k === "ArrowRight" || k === "ArrowLeft") { e.preventDefault(); pick = hand[(i < 0 ? (k === "ArrowRight" ? 0 : hand.length - 1) : i + (k === "ArrowRight" ? 1 : hand.length - 1)) % hand.length].c; tip = null; sfx.lift(); } else if ((k === "Enter" || k === " ") && pick >= 0) { e.preventDefault(); throwCard(pick); } else if (k === "c" || k === "C") advise(); }
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; if (state !== "paused") update(dt); draw(); requestAnimationFrame(frame); }
+  if (location.hash === "#prova") window.__socio = { get: () => ({ state, phase, pt, g, M, W, H, SEAT, SPOT, HAND, CHIPS, PASS, SUITB, NEXT, HINT, hand, think: !!think, mark, sum, pick, tip, aim }), run: (s) => { for (let t = 0; t < s; t += 1 / 60) update(1 / 60); draw(); }, press, release, heard, named, throwCard, point, canPoint, advise, wantsToBid, chances, decide, weigh, thinks, finish, DIFFICULTIES, setM: (f) => { f(M, g); hand = M.hands[0].map((c, i) => ({ c, ...handSpot(i, M.hands[0].length), lift: 0 })); }, speak, mood, askBid, go, revealed, summary: () => sum, clear: () => { mark = null; } };
+  resize(); showTitle(); requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="socio-best-" data-kind="score"></script>
+</body>
+</html>

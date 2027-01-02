@@ -1833,6 +1833,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Le cure a mano (pinzette, benda, misurino, gocce, lima, bagno, coccole): ce n'è una che non risponde come ti aspetti?
 - [ ] A Normale, con le sole figure, è un bel ragionamento o si va a caso?
 
+## Gioco nuovo: Briscola Chiamata
+
+- [ ] L'asta si capisce alla prima partita, anche per chi non ha mai giocato alla chiamata?
+- [ ] I tempi degli altri quattro vanno bene, o si aspetta troppo prima del proprio turno?
+- [ ] Le facce aiutano a indovinare il socio, o sembrano messe a caso?
+- [ ] Puntare il dito (due tocchi sulla faccia) viene naturale sul telefono?
+- [ ] A Facile il pulsante «Consiglio» dà consigli sensati a chi sa giocare?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

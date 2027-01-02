@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "socio-best-": [   // briscola-chiamata
+      { id: "muto", name: "Socio muto", desc: "vinci da socio tenendo nascosta la carta chiamata fino alle ultime due prese" },
+      { id: "fiuto", name: "Fiuto da bar", desc: "punta il dito sul socio giusto entro la terza presa" },
+      { id: "solo", name: "Uno contro quattro", desc: "chiama una carta che hai già in mano e vinci da solo" },
+    ],
     "vete-best-": [   // il-veterinario-di-campagna
       { id: "clinico", name: "Occhio clinico", desc: "sei diagnosi giuste al primo colpo nello stesso giro" },
       { id: "velluto", name: "Mano di velluto", desc: "finisci un giro senza spaventare nessun animale" },
