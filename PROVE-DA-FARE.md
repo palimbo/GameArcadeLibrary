@@ -1969,6 +1969,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Le crocette rimaste nei posti sbagliati servono a ricordare, o fanno confusione?
 - [ ] Le due manie insieme, a Difficile, sono una bella sfida o un mal di testa?
 
+## Gioco nuovo: Il Lavavetri
+
+- [ ] Col dito, il mirino un po' più su si controlla bene, o viene da toccare proprio la macchia?
+- [ ] Il dondolio della navicella e il vento sono divertenti da correggere, o sembrano un errore del gioco?
+- [ ] Il punto esclamativo basta per accorgersi che qualcuno sta per affacciarsi?
+- [ ] Si capisce che la marmellata vuole due colpi con l'attesa in mezzo?
+- [ ] Le impronte che compaiono da sole fanno venire voglia di scoprire chi le lascia?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

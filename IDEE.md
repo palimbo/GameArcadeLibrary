@@ -157,7 +157,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 
 ### 🚀 Sparatutto senza guerra
 - **La Notte degli Spauracchi**: uno spaventapasseri con la fionda e un frutteto da difendere fino all'alba. Tiri torsoli e campanelli per far scappare gli uccelli golosi, senza fare male a nessuno.
-- **Il Lavavetri**: una navicella appesa a un grattacielo e una lancia di schiuma. Colpisci macchie, fuliggine e impronte misteriose, mentre il vento ti dondola e i piccioni ripassano dove hai appena pulito.
 - **La Zanzara delle Tre**: una camera al buio, un cuscino e un ronzio che gira. La trovi con l'orecchio e con la sua ombra sulla lampada, e la rispedisci fuori dalla finestra senza svegliare chi dorme.
 - **Colore contro Grigio**: il Grigio si allarga sui muri di un quartiere e tu hai palloncini di vernice. Ogni tinta fa una cosa diversa, e i muri salvati restano dipinti come li hai fatti tu.
 - **Meteore in Do**: ogni meteora colpita suona una nota, e il cielo diventa una melodia. Se spari a caso viene un baccano; se segui il motivo i colpi si caricano e arriva il ritornello.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Mercante in Fiera* (Carte: aste, scambi e trattative coi parenti; qualcuno ha sbirciato le carte, e un gesto che si ripete lo tradisce)
 - *Il Sidecar* (Corse: si gioca dalla parte del passeggero, che si sporge per tenere giù la ruota; quattro tappe, balle di fieno, dossi e sette avversari)
 - *La Credenza della Nonna* (Rompicapo: stoviglie da sistemare senza sapere la regola; la nonna dice solo «mah», e la mania si scopre ragionando sul taccuino)
+- *Il Lavavetri* (Sparatutto senza guerra: una lancia di schiuma su una navicella che dondola, piccioni da scacciare, gente da non bagnare e stanze da scoprire dietro i vetri)

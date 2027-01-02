@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "lavavetri-best-": [4000, 9000, 14000],   // il-lavavetri (da oltre 1.000 giornate simulate: chi spruzza a caso fa circa 1.000 punti, una mano lenta e poco precisa circa 8.000 a Facile, 11.000 a Normale e 13.000 a Difficile, una buona mano circa 17.000 a Difficile)
     "credenza-best-": [1200, 2600, 3600],   // la-credenza-della-nonna (da 1.800 partite simulate col taccuino: chi mette le cose a caso fa circa 500 punti a Facile e 250 a Normale; chi ragiona sulle frasi del taccuino ne fa circa 1.950 a Facile, 2.800 a Normale e 3.500 a Difficile)
     "sidecar-best-": [1500, 3300, 5600],   // il-sidecar (da 1.200 gare simulate: chi si sporge bene e frena fa circa 2.700 punti a Facile, 4.100 a Normale e 5.600 a Difficile; chi resta al centro di solito non arriva alla prima tappa)
     "fiera-best-": [200, 350, 550],   // il-mercante-in-fiera (da 18.000 partite simulate: chi non legge i gesti arriva a circa 130 punti a Facile e 190 a Normale; chi li legge a circa 380 a Facile, 330 a Normale e 490 a Difficile)

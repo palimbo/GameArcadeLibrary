@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "lavavetri-best-": [   // il-lavavetri
+      { id: "gatto", name: "Chi va là?", desc: "copri di schiuma l'ospite invisibile che cammina sui vetri" },
+      { id: "asciutti", name: "Tutti asciutti", desc: "finisci le sei facciate senza nemmeno un reclamo" },
+      { id: "riflesso", name: "Colpo di sole", desc: "fai scappare due piccioni con un solo riflesso del sole" },
+    ],
     "credenza-best-": [   // la-credenza-della-nonna
       { id: "occhio", name: "Occhio di lince", desc: "capisci una mania con almeno cinque cose ancora da sistemare" },
       { id: "zitta", name: "Nemmeno un mah", desc: "riempi una credenza senza far storcere il naso alla nonna" },
