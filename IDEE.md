@@ -104,7 +104,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 ### 🥊 Picchiaduro
 - **Il Fioretto**: scherma in punta di piedi, con finta, parata e risposta. Conta la distanza più della velocità.
 - **La Zuffa dei Cuochi**: una rissa in cucina con padelle, impasti e baguette rafferme: ogni arma si consuma, e il piatto da servire deve restare intero.
-- **La Zuffa dei Granchi**: due granchi su uno scoglio, e si cammina solo di lato. Le chele prendono, spingono e parano, e a ogni onda lo scoglio è un po' più piccolo.
 
 ### ⚽ Sport
 - **La Pantalera**: la sorella di piazza della pallapugno piemontese: si colpisce col pugno fasciato e si gioca di sponda su muri, tetti e balconi del paese. Le regole del punto sono da controllare sul regolamento prima di cominciare.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Tandem* (Sfide a due e Corse: uno sterza, l'altro frena, e si pedala una volta per uno a tempo; dodici uova nella cassetta da consegnare in tre tappe, con buche, fieno, galline e oche. Da soli, dietro pedala Ines)
 - *L'Orologio Fermo* (Gialli e misteri: qualcuno ha fermato apposta l'orologio della torre, e si scopre chi ricostruendo la mattina del paese su una mappa, persona per persona e ora per ora; i casi nascono sul momento, con una soluzione sola che si trova ragionando, e ognuno ha un motivo gentile)
 - *Il Gioco del Faraone* (Giochi da tavolo: il senet, la corsa di pedine dell'antico Egitto con i bastoncini al posto dei dadi; le regole sono una ricostruzione moderna semplificata, con tre avversari, l'ultima è una gatta, oppure in due)
+- *La Zuffa dei Granchi* (Picchiaduro: due granchi su uno scoglio che si stringe a ogni onda; spinta, presa e parata si battono a vicenda; cinque rivali da soli, oppure in due sullo stesso schermo)

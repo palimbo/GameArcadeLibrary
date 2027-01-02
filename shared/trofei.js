@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "granchi-best-": [700, 1300, 1700],   // la-zuffa-dei-granchi (da zuffe simulate: chi sta imparando fa circa 1.000 a Facile, 870 a Normale e 560 a Difficile; chi è bravo 1.500, 1.460 e 1.270; chi è esperto 1.550, 1.740 e 1.660)
     "faraone-best-": [400, 650, 800],   // il-gioco-del-faraone (da partite simulate: chi gioca con attenzione fa circa 510 a Facile, 580 a Normale e 675 a Difficile; una volta su quattro arriva a 630, 670 e 760. Chi ragiona anche sulla mossa dopo supera 820 a Difficile una volta su quattro)
     "fermo-best-": [400, 750, 1000],   // l-orologio-fermo (stima: partite simulate passo per passo, con i tempi di lettura e ragionamento supposti. Chi gioca la prima volta fa circa 390 a Facile, 460 a Normale e 550 a Difficile; chi ci sa fare 640, 820 e 970; chi è esperto 780, 955 e 1.195)
     "tandem-best-": [900, 1400, 1750],   // il-tandem (partite simulate con Ines: chi è alle prime volte fa circa 1.150 a Facile, 1.375 a Normale e 1.570 a Difficile; chi ci sa fare 1.260, 1.495 e 1.700; chi pedala preciso 1.265, 1.525 e 1.810. In due, ben affiatati, a Difficile si arriva verso 1.950)

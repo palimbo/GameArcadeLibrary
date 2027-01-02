@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "granchi-best-": [   // la-zuffa-dei-granchi
+      { id: "ribalta", name: "Spalle al mare", desc: "dal bordo dello scoglio, butta l’altro in acqua con una presa" },
+      { id: "onda", name: "Ci pensa il mare", desc: "resisti all’onda che porta via l’altro granchio" },
+      { id: "imbattuto", name: "Signoria dello scoglio", desc: "vinci tutte e cinque le zuffe senza perdere riprese, a Normale o Difficile" },
+    ],
     "faraone-best-": [   // il-gioco-del-faraone
       { id: "tre", name: "Alla corte del faraone", desc: "vinci tutte e tre le sere della stessa partita" },
       { id: "netta", name: "Nessuno in porto", desc: "vinci una sera prima che l’avversario porti fuori una pedina" },

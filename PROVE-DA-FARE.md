@@ -1881,6 +1881,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La gatta a Difficile è una sfida vera, o conta solo la fortuna?
 - [ ] In due, sul telefono, si capisce bene di chi è il turno?
 
+## Gioco nuovo: La Zuffa dei Granchi
+
+- [ ] Si fa in tempo a vedere le chele alzate e a spingere prima della presa?
+- [ ] In due sul telefono, i pulsanti sono abbastanza grandi per quattro pollici?
+- [ ] L'avviso dell'onda si nota in tempo per parare?
+- [ ] Briciola a Facile è alla portata di un bambino di otto anni?
+- [ ] La Granseola a Difficile è dura al punto giusto?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
