@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "contrade-best-": [   // il-domino-delle-contrade
+      { id: "piena", name: "Valle senza buchi", desc: "riempi tutte le ventiquattro caselle della valle" },
+      { id: "canto", name: "Una terra da cantare", desc: "fai una terra sola che vale almeno 40 punti" },
+      { id: "ultimi", name: "Gli ultimi saranno i primi", desc: "vinci pur avendo scelto per ultimo almeno sei volte" },
+    ],
     "socio-best-": [   // briscola-chiamata
       { id: "muto", name: "Socio muto", desc: "vinci da socio tenendo nascosta la carta chiamata fino alle ultime due prese" },
       { id: "fiuto", name: "Fiuto da bar", desc: "punta il dito sul socio giusto entro la terza presa" },

@@ -51,7 +51,6 @@ Le trenta idee per la scheda Telefonino, con i modelli 3D fatti in Blender, sono
 ### 🎲 Giochi da tavolo
 - **La Volpe e le Oche**: tredici oche contro una volpe sola, sulla stessa tavola a croce. Le due parti hanno regole diverse, e si gioca una volta per parte.
 - **Il Gioco del Faraone**: il senet, la corsa di pedine dell'antico Egitto, con quattro bastoncini al posto dei dadi. Le regole vere sono perdute: si usa una ricostruzione, e il gioco lo dice.
-- **Il Domino delle Contrade**: accosti tessere di campi, vigne, boschi e borghi per far crescere la tua valle. Chi sceglie la tessera migliore, al giro dopo sceglie per ultimo.
 - **Fanorona**: il gioco del Madagascar dove si cattura andando incontro ai pezzi oppure scappando via da loro. Una mossa può prenderne una fila intera. Le regole sono da controllare su una fonte seria prima di cominciare.
 
 ### 🎨 Crea e disegna
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *La Sega a Due Mani* (In due e Ritmo: una lama con due manici, si tira a turno e non insieme; nodi, resina e uno scoiattolo, sei tronchi contro sei coppie rivali; da soli il socio lo fa il Nonno)
 - *Il Veterinario di Campagna* (Simulazione e Rompicapo: sei visite in cascina, esami con lente, fonendoscopio e termometro, un libro dei malanni da confrontare con i segni e cure fatte a mano; gli animali abbassano le orecchie prima di spaventarsi)
 - *Briscola Chiamata* (Carte e Giochi da tavolo: in cinque al bar della spiaggia, asta, carta chiamata e socio segreto; gli altri ragionano solo su quello che si è visto, e si può puntare il dito su chi sembra il socio)
+- *Il Domino delle Contrade* (Giochi da tavolo e Strategia: una valle di cinque per cinque intorno al campanile, 48 tessere da dividere con due contrade rivali e due usanze diverse a ogni partita; chi prende la tessera ricca poi sceglie per ultimo)

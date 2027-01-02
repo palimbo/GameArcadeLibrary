@@ -1841,6 +1841,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Puntare il dito (due tocchi sulla faccia) viene naturale sul telefono?
 - [ ] A Facile il pulsante «Consiglio» dà consigli sensati a chi sa giocare?
 
+## Gioco nuovo: Il Domino delle Contrade
+
+- [ ] Trascinare la tessera nella valle col dito è comodo, o finisce nel posto sbagliato?
+- [ ] Si capisce da soli che la tessera si gira toccandola ancora?
+- [ ] La regola «chi prende la più povera poi sceglie per primo» è chiara alla prima partita?
+- [ ] Le bandierine si leggono bene anche nelle valli piccole delle altre contrade?
+- [ ] A Difficile le contrade sono una bella sfida o sono troppo forti?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

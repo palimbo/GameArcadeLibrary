@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="../../shared/preferenze.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Il Domino delle Contrade</title>
+<style>
+  :root {
+    --bg: #2e2a14;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd25a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #7a5a2c, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(42, 34, 14, 0.88);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #a8341f, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay ul.rules { flex: none; width: min(560px, 92vw); margin: 0; padding-left: 20px; text-align: left; font-size: 13.5px; line-height: 1.4; }
+  #overlay ul.rules li { margin-bottom: 5px; }
+  /* small phones: keep the start button in sight */
+  @media (max-width: 480px) and (max-height: 760px) { #overlay { gap: 8px; } #overlay h1 { font-size: 28px; } #overlay p { line-height: 1.35; font-size: 12.5px; } #overlay .diff button { padding: 8px 12px; font-size: 13px; } #overlay .help { display: none; } }
+  @media (max-height: 700px) and (min-width: 481px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Il Domino delle Contrade: three villages lay double tiles around their bell tower and watch what the neighbours take.
+//  - every round four tiles, from the poorest to the richest: who takes a poor one chooses first in the next round;
+//  - a land is worth its cells times its flags, and two customs, different in each game, give extra points;
+//  - a tile must touch the bell tower or a land of its own kind; if it fits nowhere it is thrown away;
+//  - the neighbours know only the tiles on the table and which ones have not come out yet; at "difficile" they play out the rest in their head;
+//  - records under "contrade-best-<difficulty>", feats "piena", "canto", "ultimi".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFF_KEY = "contrade-difficulty";
+  const bestKey = (id) => `contrade-best-${id}`;
+
+  // ---------- Rules: a valley of five by five, the bell tower in the middle ----------
+  const DIFFICULTIES = {
+    facile: { label: "FACILE", color: "#8fe08f", desc: "contrade distratte, e vedi subito quanti punti vale ogni posto", sims: 0, blur: 9, show: true, mul: 0.8 },
+    normale: { label: "NORMALE", color: "#ffd25a", desc: "contrade che pensano al giro dopo", sims: 0, blur: 1.2, show: false, mul: 1 },
+    difficile: { label: "DIFFICILE", color: "#ff8a7a", desc: "contrade che provano tutta la partita nella testa", sims: 1, blur: 0, show: false, mul: 1.25 },
+  };
+  const GRANO = 0, PRATO = 1, VIGNA = 2, LAGO = 3, BOSCO = 4, BORGO = 5, LAND = ["grano", "prato", "vigna", "lago", "bosco", "borgo"], N = 5, MID = 12, ROUNDS = 12, ROW = 4;
+  const NEAR = [...Array(25)].map((_, i) => { const x = i % 5, y = (i / 5) | 0, r = []; if (y) r.push(i - 5); if (x < 4) r.push(i + 1); if (y < 4) r.push(i + 5); if (x) r.push(i - 1); return r; });
+  // every way of laying two cells: [cell of the first half, cell of the second]
+  const LAYS = []; for (let i = 0; i < 25; i++) for (const j of NEAR[i]) if (i !== MID && j !== MID) LAYS.push([i, j]);
+  // 48 tiles, always the same: [land, flags, land, flags]; the order is their worth
+  const TILES = [
+    [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 1, 0], [1, 0, 1, 0], [0, 0, 4, 0], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [0, 0, 2, 0], [0, 0, 3, 0], [1, 0, 4, 0], [1, 0, 3, 0],
+    [2, 0, 4, 0], [2, 0, 3, 0], [3, 0, 4, 0], [1, 0, 2, 0], [0, 0, 5, 0], [1, 0, 5, 0], [0, 1, 1, 0], [0, 1, 3, 0], [0, 1, 4, 0], [0, 1, 2, 0], [0, 1, 5, 0], [1, 1, 0, 0],
+    [3, 1, 0, 0], [3, 1, 1, 0], [4, 1, 0, 0], [4, 1, 3, 0], [2, 1, 0, 0], [2, 1, 1, 0], [1, 1, 3, 0], [1, 1, 2, 0], [4, 1, 2, 0], [3, 1, 2, 0], [2, 1, 4, 0], [5, 1, 0, 0],
+    [5, 1, 3, 0], [5, 1, 4, 0], [1, 2, 0, 0], [1, 2, 4, 0], [3, 2, 0, 0], [3, 2, 1, 0], [4, 2, 0, 0], [2, 2, 1, 0], [2, 2, 3, 0], [5, 2, 0, 0], [5, 2, 2, 0], [5, 3, 1, 0],
+  ].map(([t, f, u, g], n) => ({ n, c: [{ t, f }, { t: u, f: g }] }));
+  const shuffle = (a, rnd = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const edge = (i) => i < 5 || i > 19 || i % 5 === 0 || i % 5 === 4;
+  // customs: two are drawn for each game, the same for everybody
+  const CUSTOMS = [
+    { id: "rive", n: "Rive abitate", d: "+3 per ogni lago accanto a un borgo", f: (v) => { let s = 0; for (let i = 0; i < 25; i++) if (v[i] && v[i].t === LAGO && NEAR[i].some((j) => v[j] && v[j].t === BORGO)) s += 3; return s; } },
+    { id: "confine", n: "Boschi di confine", d: "+2 per ogni bosco sul bordo", f: (v) => { let s = 0; for (let i = 0; i < 25; i++) if (v[i] && v[i].t === BOSCO && edge(i)) s += 2; return s; } },
+    { id: "strade", n: "Quattro strade", d: "+2 per ogni terra diversa intorno al campanile", f: (v) => 2 * new Set(NEAR[MID].filter((j) => v[j]).map((j) => v[j].t)).size },
+    { id: "piena", n: "Valle piena", d: "+12 se non resta neanche un buco", f: (v) => { for (let i = 0; i < 25; i++) if (i !== MID && !v[i]) return 0; return 12; } },
+    { id: "sole", n: "Vigne al sole", d: "+2 per ogni vigna nelle due file in alto", f: (v) => { let s = 0; for (let i = 0; i < 10; i++) if (v[i] && v[i].t === VIGNA) s += 2; return s; } },
+    { id: "tutto", n: "Un po’ di tutto", d: "+2 per ogni terra con almeno 3 caselle", f: (v) => { const c = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < 25; i++) if (v[i]) c[v[i].t]++; return 2 * c.filter((x) => x > 2).length; } },
+    { id: "pane", n: "Pane fresco", d: "+1 per ogni grano nel campo più grande", f: (v) => areas(v).reduce((m, a) => (a.t === GRANO ? Math.max(m, a.cells.length) : m), 0) },
+    { id: "angoli", n: "Cantoni", d: "+2 per ogni angolo con una terra diversa", f: (v) => 2 * new Set([0, 4, 20, 24].filter((j) => v[j]).map((j) => v[j].t)).size },
+    { id: "gregge", n: "Pecore alla porta", d: "+3 per ogni prato accanto a un borgo", f: (v) => { let s = 0; for (let i = 0; i < 25; i++) if (v[i] && v[i].t === PRATO && NEAR[i].some((j) => v[j] && v[j].t === BORGO)) s += 3; return s; } },
+  ];
+  const CLASH = { confine: ["angoli"], angoli: ["confine"], rive: ["gregge"], gregge: ["rive"] };
+  function areas(v) {
+    const seen = new Uint8Array(25), out = []; for (let s = 0; s < 25; s++) { if (!v[s] || seen[s]) continue; const t = v[s].t, cells = [s]; let f = 0, open = 0; seen[s] = 1; for (let k = 0; k < cells.length; k++) { const i = cells[k]; f += v[i].f; for (const j of NEAR[i]) { if (v[j]) { if (!seen[j] && v[j].t === t) { seen[j] = 1; cells.push(j); } } else if (j !== MID) open++; } } out.push({ t, cells, f, open, pts: f * cells.length }); } return out;
+  }
+  const landPoints = (v) => areas(v).reduce((s, a) => s + a.pts, 0), customPoints = (v, cs) => cs.reduce((s, c) => s + c.f(v), 0), total = (v, cs) => landPoints(v) + customPoints(v, cs);
+  function fits(v, tile, [i, j]) { if (v[i] || v[j]) return false; for (let h = 0; h < 2; h++) { const c = h ? j : i, t = tile.c[h].t; for (const q of NEAR[c]) if (q === MID || (v[q] && v[q].t === t)) return true; } return false; }
+  const places = (v, tile) => LAYS.filter((l) => fits(v, tile, l));
+  function lay(v, tile, l) { const w = v.slice(); w[l[0]] = tile.c[0]; w[l[1]] = tile.c[1]; return w; }
+  function newGame(players, rnd = Math.random) {
+    const a = CUSTOMS[Math.floor(rnd() * CUSTOMS.length)], rest = CUSTOMS.filter((c) => c !== a && !(CLASH[a.id] || []).includes(c.id)), b = rest[Math.floor(rnd() * rest.length)];
+    const G = { players, valleys: [...Array(players)].map(() => Array(25).fill(null)), deck: shuffle(TILES.slice(), rnd), round: 0, row: [], order: shuffle([...Array(players).keys()], rnd), turn: 0, customs: [a, b], lost: Array(players).fill(0) }; newRow(G); return G;
+  }
+  function newRow(G) { G.row = G.deck.splice(0, ROW).sort((a, b) => a.n - b.n).map((tile) => ({ tile, by: -1 })); G.turn = 0; }
+  // the player takes tile k and lays it at l (null: it fits nowhere and is thrown away). Returns "next", "row" or "end"
+  function take(G, k, l) {
+    const p = G.order[G.turn], s = G.row[k]; if (s.by >= 0) return ""; s.by = p; if (l) G.valleys[p] = lay(G.valleys[p], s.tile, l); else G.lost[p]++; if (++G.turn < G.players) return "next"; G.round++; return G.round < ROUNDS ? "row" : "end";
+  }
+  function nextRow(G) { G.order = G.row.filter((s) => s.by >= 0).map((s) => s.by); newRow(G); } // whoever took the poorest tile chooses first
+
+  // ---------- How the other villages think ----------
+  const WT = { grow: 0.9, seed: 0.28, hole: 2.6, slot: 0.5, block: 0.35, lost: 7 };
+  function worthOf(v, cs, left, w = WT, love = -1) { // points now, plus what the valley can still become
+    const k = Math.min(1, left / 8); let s = customPoints(v, cs); for (const a of areas(v)) { const g = Math.min(a.open, 4) * k; s += a.pts + w.grow * a.f * g + w.seed * a.cells.length * (a.open ? 1 : 0) * k * (a.t === GRANO ? 0.7 : a.t === BORGO ? 1.6 : 1); if (a.t === love) s += 0.5 * a.cells.length; }
+    const seen = new Uint8Array(25); for (let i = 0; i < 25; i++) { if (v[i] || i === MID || seen[i]) continue; const q = [i]; seen[i] = 1; for (let k = 0; k < q.length; k++) for (const j of NEAR[q[k]]) if (!v[j] && j !== MID && !seen[j]) { seen[j] = 1; q.push(j); } if (q.length % 2) s -= w.hole; } return s; // an odd patch will keep a gap
+  }
+  function options(G, p, w = WT, love = -1) { // every free tile with its best place
+    const v = G.valleys[p], left = ROUNDS - G.round - 1, out = []; G.row.forEach((s, k) => { if (s.by >= 0) return; let best = null; for (const l of places(v, s.tile)) { const x = worthOf(lay(v, s.tile, l), G.customs, left, w, love); if (!best || x > best.x) best = { k, l, x }; } out.push(best || { k, l: null, x: worthOf(v, G.customs, left, w, love) - w.lost }); });
+    for (const o of out) o.x -= w.slot * o.k * (left ? 1 : 0); return out.sort((a, b) => b.x - a.x);
+  }
+  function playOut(v, cs, pool, rounds, rnd) { // alone to the end, with tiles that nobody has seen yet
+    let at = 0; for (let r = 0; r < rounds; r++) { let best = null; for (let k = 0; k < 2 && at < pool.length; k++, at++) { const t = pool[at]; for (const l of places(v, t)) { const w = lay(v, t, l), x = worthOf(w, cs, rounds - r - 1) + (rnd ? 0 : 0); if (!best || x > best.x) best = { w, x }; } } if (best) v = best.w; } return total(v, cs);
+  }
+  function* choose(G, p, D, love = -1, rnd = Math.random) {
+    const O = options(G, p, WT, D.sims ? -1 : love); if (!D.sims) { for (const o of O) o.x += (rnd() + rnd() - 1) * D.blur; return O.sort((a, b) => b.x - a.x)[0]; }
+    // difficile: for each tile the three best places, each tried on the same imagined future
+    const v = G.valleys[p], left = ROUNDS - G.round - 1, C = []; G.row.forEach((s, k) => { if (s.by >= 0) return; const L = places(v, s.tile).map((l) => ({ k, l, x: worthOf(lay(v, s.tile, l), G.customs, left) })).sort((a, b) => b.x - a.x).slice(0, 3); if (L.length) C.push(...L); else C.push({ k, l: null, x: worthOf(v, G.customs, left) - 7 }); }); C.sort((a, b) => b.x - a.x); C.length = Math.min(C.length, 7); yield;
+    if (!left) { for (const o of C) { o.w = o.l ? lay(v, G.row[o.k].tile, o.l) : v; o.m = total(o.w, G.customs); } return C.sort((a, b) => b.m - a.m)[0]; }
+    for (const o of C) { o.w = o.l ? lay(v, G.row[o.k].tile, o.l) : v; o.s = 0; } const sims = Math.round(2 + 6 * (1 - left / 12)); for (let i = 0; i < sims; i++) { const pool = shuffle(G.deck.slice(), rnd); for (const o of C) { o.s += playOut(o.w, G.customs, pool, left); yield; } }
+    for (const o of C) o.m = o.s / sims - 0.8 * o.k; return C.sort((a, b) => b.m - a.m)[0];
+  }
+  const finish = (gen) => { for (;;) { const r = gen.next(); if (r.done) return r.value; } };
+
+
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, up = false, sprites = {}, K = [];
+  const calm = () => !!window.SalaCalma;
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function resize() {
+    up = window.innerHeight > window.innerWidth * 1.05; const oldW = W, oldR = pxRatio;
+    W = up ? 360 : 640; H = up ? 640 : 360;
+    const k = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, k * (window.devicePixelRatio || 1));
+    canvas.style.width = W * k + "px"; canvas.style.height = H * k + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    if (oldW !== W || oldR !== pxRatio) sprites = {};
+    layout();
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound (starts on the first click, as browsers require) ----------
+  let audioCtx = null, noiseBuf = null;
+  function wake() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, to = 0, rise = 0.005) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, freq, q = 0.8, delay = 0, rise = 0.01) {
+    if (!audioCtx) return;
+    if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = audioCtx.currentTime + delay, b = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    b.buffer = noiseBuf; b.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    b.connect(f).connect(g).connect(audioCtx.destination); b.start(t, Math.random()); b.stop(t + dur + 0.02);
+  }
+
+  // ---------- Drawing: small helpers ----------
+  const INK = "#2a1a14";
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+  const ell = (q, x, y, rx, ry, fill, a = 0) => { q.fillStyle = fill; q.beginPath(); q.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a, 0, TAU); q.fill(); };
+  const poly = (q, pts, fill) => { q.fillStyle = fill; q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.fill(); };
+  const box = (q, x, y, w, h, fill, r = 0) => { q.fillStyle = fill; q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+  const line = (q, x0, y0, x1, y1, c, w = 1) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); };
+  const mix = (a, b, k) => { const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join(""); };
+  function wrapText(q, text, width) { const rows = [""]; for (const w of text.split(" ")) { const t = rows[rows.length - 1]; if (t && q.measureText(`${t} ${w}`).width > width) rows.push(w); else rows[rows.length - 1] = t ? `${t} ${w}` : w; } return rows; }
+  // ready-made pictures, painted once
+  function layer(key, w, h, k, paint) { let c = sprites[key]; if (!c) { c = sprites[key] = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k)); const z = c.getContext("2d"); z.scale(c.width / w, c.height / h); paint(z); } return c; }
+
+  const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+  function text(s, x, y, size, color, align = "left", weight = "700", family = FONT, edge, q = ctx) { q.font = `${weight} ${size}px ${family}`; q.textAlign = align; q.textBaseline = "middle"; if (edge) { q.strokeStyle = edge; q.lineWidth = Math.max(3, size * 0.24); q.lineJoin = "round"; q.strokeText(s, x, y); } q.fillStyle = color; q.fillText(s, x, y); }
+
+  // ---------- Six lands, painted as on an old map (cells of 56) ----------
+  const TINT = ["#f2c750", "#a5d46a", "#c79a68", "#63bce0", "#4d9a5c", "#ecd6ac"], DEEP = ["#b07818", "#5a9434", "#6a4488", "#2878a8", "#1f5a36", "#b04a30"];
+  const tree = (q, x, y, r, c) => { ell(q, x + r * 0.35, y + r * 0.95, r * 0.95, r * 0.34, "rgba(10,40,20,.28)"); box(q, x - r * 0.13, y + r * 0.3, r * 0.26, r * 0.7, "#6a4428"); ell(q, x, y, r, r * 0.95, c); ell(q, x - r * 0.28, y - r * 0.3, r * 0.5, r * 0.42, "rgba(255,255,190,.28)"); };
+  const cypress = (q, x, y, h) => { ell(q, x + h * 0.14, y, h * 0.22, h * 0.07, "rgba(10,40,20,.3)"); q.fillStyle = "#235c3c"; q.beginPath(); q.moveTo(x, y - h); q.bezierCurveTo(x + h * 0.27, y - h * 0.5, x + h * 0.18, y, x, y); q.bezierCurveTo(x - h * 0.18, y, x - h * 0.27, y - h * 0.5, x, y - h); q.fill(); line(q, x - h * 0.06, y - h * 0.62, x - h * 0.08, y - h * 0.15, "rgba(160,220,140,.45)", h * 0.06); };
+  function house(q, x, y, w, h, wall, roof) { ell(q, x + w * 0.62, y, w * 0.6, h * 0.14, "rgba(80,40,20,.28)"); box(q, x - w / 2, y - h, w, h, wall); box(q, x + w * 0.18, y - h, w * 0.32, h, "rgba(120,60,20,.16)"); poly(q, [[x - w * 0.62, y - h + 1], [x - w * 0.36, y - h * 1.55], [x + w * 0.36, y - h * 1.55], [x + w * 0.62, y - h + 1]], roof); line(q, x - w * 0.34, y - h * 1.5, x + w * 0.34, y - h * 1.5, "rgba(255,220,180,.6)", 1); box(q, x - w * 0.11, y - h * 0.5, w * 0.22, h * 0.5, "#6a4028"); box(q, x - w * 0.38, y - h * 0.75, w * 0.17, h * 0.3, "#5a7a88"); box(q, x + w * 0.2, y - h * 0.75, w * 0.17, h * 0.3, "#5a7a88"); }
+  function sheep(q, x, y, k, flip) { q.save(); q.translate(x, y); q.scale(flip ? -k : k, k); ell(q, 1, 5, 7, 1.8, "rgba(30,70,20,.3)"); for (const a of [-3, 2.6]) box(q, a, 2, 1.3, 3.4, "#4a3a34"); for (const [a, b, r] of [[-3, 0, 3.6], [0, -1.4, 4], [3, 0, 3.6], [0, 1.2, 3.8]]) ell(q, a, b, r, r * 0.85, "#fffaf0"); ell(q, 6, -1.4, 2.3, 2, "#4a3a34"); ell(q, 4.9, -2.8, 1.2, 0.7, "#4a3a34", -0.5); q.restore(); }
+  function land(q, t, x, y, s, seed) {
+    q.save(); q.beginPath(); q.rect(x - 0.3, y - 0.3, s + 0.6, s + 0.6); q.clip(); q.translate(x, y); q.scale(s / 56, s / 56); const r = (n) => hash(seed * 13.7 + n); box(q, -1, -1, 58, 58, TINT[t]);
+    if (t === GRANO) { for (let i = -3; i < 12; i++) { q.strokeStyle = i % 2 ? "rgba(200,138,30,.5)" : "rgba(255,240,160,.6)"; q.lineWidth = 2.6; q.beginPath(); for (let k = 0; k <= 56; k += 8) q[k ? "lineTo" : "moveTo"](k, i * 7 + k * 0.28 + Math.sin(k * 0.11 + i) * 1.4); q.stroke(); } for (let i = 0; i < 22; i++) { const a = r(i) * 54 + 1, b = r(i + 40) * 48 + 6; line(q, a, b + 4, a + 0.8, b, "#a8721c", 1); ell(q, a + 1, b - 1.6, 1.3, 2.7, "#fbe48c", 0.25); } for (let i = 0; i < 3; i++) ell(q, r(i + 80) * 50 + 3, r(i + 90) * 46 + 6, 1.7, 1.5, "#e04a30"); if (r(7) > 0.55) { const a = 14 + r(8) * 24, b = 22 + r(9) * 22; ell(q, a + 2, b + 5, 9, 3, "rgba(120,70,10,.35)"); ell(q, a, b, 8, 6.4, "#e2a832"); ell(q, a - 4, b, 4, 6.2, "#f8d878"); ell(q, a - 4, b, 2, 3.2, "#d89a28"); } }
+    else if (t === PRATO) { for (let i = 0; i < 5; i++) ell(q, r(i) * 56, r(i + 9) * 56, 12 + r(i + 3) * 8, 6, i % 2 ? "rgba(255,255,190,.2)" : "rgba(80,150,50,.18)"); for (let i = 0; i < 12; i++) { const a = r(i + 20) * 54 + 1, b = r(i + 30) * 52 + 3; for (const d of [-1.4, 0, 1.4]) line(q, a, b + 3, a + d * 1.3, b - 1, "#5f9c38", 0.9); } for (let i = 0; i < 6; i++) { const a = r(i + 50) * 52 + 2, b = r(i + 60) * 50 + 3; ell(q, a, b, 1.7, 1.5, i % 3 ? "#fff" : "#ffb0c8"); ell(q, a, b, 0.7, 0.7, "#f8c020"); } const n = r(5) > 0.35 ? 2 : 1; for (let i = 0; i < n; i++) sheep(q, 15 + i * 21 + r(70 + i) * 6, 24 + r(75 + i) * 20, 1.15, r(78 + i) > 0.5); }
+    else if (t === VIGNA) { for (let i = 0; i < 4; i++) { const b = 8 + i * 14; box(q, -1, b + 4, 58, 3.4, "rgba(120,70,40,.35)"); line(q, 0, b - 4, 56, b - 4, "rgba(90,60,40,.55)", 0.8); for (let k = 0; k < 5; k++) { const a = 6 + k * 11.2 + (r(i * 7 + k) - 0.5) * 3; line(q, a, b + 5, a, b - 5, "#6a4428", 1.6); ell(q, a, b - 1, 6, 4.5, k % 2 ? "#6fae4a" : "#5c9a40"); ell(q, a - 2, b - 2.6, 2.6, 1.7, "rgba(230,255,160,.45)"); if (r(i * 11 + k * 3) > 0.28) for (const [u, v] of [[0, 1.2], [2.3, 1.2], [1.15, 3.2]]) ell(q, a + u - 1, b + v, 1.45, 1.45, "#7a3c98"); } } }
+    else if (t === LAGO) { for (let i = 0; i < 4; i++) ell(q, r(i) * 56, r(i + 9) * 56, 16, 8, i % 2 ? "rgba(255,255,255,.13)" : "rgba(20,90,150,.14)"); for (let i = 0; i < 8; i++) { const a = r(i + 20) * 44 + 2, b = 5 + i * 6.6; q.strokeStyle = "rgba(255,255,255,.6)"; q.lineWidth = 1.3; q.beginPath(); q.moveTo(a, b); q.quadraticCurveTo(a + 3, b - 2.4, a + 6, b); q.quadraticCurveTo(a + 9, b + 2.4, a + 12, b); q.stroke(); } const a = 16 + r(4) * 24, b = 26 + r(6) * 18; if (r(5) > 0.5) { ell(q, a, b + 4, 11, 2.4, "rgba(10,60,110,.3)"); poly(q, [[a - 10, b - 1], [a + 10, b - 1], [a + 6, b + 4], [a - 6, b + 4]], "#9a4a2c"); line(q, a, b - 1, a, b - 15, "#6a4428", 1.2); poly(q, [[a + 1, b - 15], [a + 10, b - 3], [a + 1, b - 3]], "#fffaf0"); poly(q, [[a - 1, b - 12], [a - 7, b - 3], [a - 1, b - 3]], "#ffd9b0"); } else if (r(5) > 0.2) { ell(q, a, b + 2.4, 7, 1.6, "rgba(10,60,110,.3)"); ell(q, a, b, 6, 3.4, "#fff"); ell(q, a + 5, b - 4, 2.6, 2.4, "#fff"); poly(q, [[a + 7, b - 4.6], [a + 10.4, b - 3.6], [a + 7, b - 3]], "#f09a20"); ell(q, a + 5.6, b - 4.6, 0.6, 0.6, "#222"); } else for (const d of [0, 9]) { ell(q, a + d, b + d * 0.5, 4.6, 3, "#4a9a4a"); ell(q, a + d + 1, b + d * 0.5 - 1, 1.7, 1.4, "#ffd0e0"); } }
+    else if (t === BOSCO) { const P = [...Array(9)].map((_, i) => [6 + (i % 3) * 20 + r(i) * 9, 12 + ((i / 3) | 0) * 17 + r(i + 20) * 7, r(i + 30)]).sort((a, b) => a[1] - b[1]); for (let i = 0; i < 6; i++) ell(q, r(i + 50) * 56, r(i + 60) * 56, 9, 5, "rgba(20,70,40,.25)"); for (const [a, b, c] of P) c > 0.72 ? cypress(q, a, b + 9, 24) : tree(q, a, b, 8 + c * 3, c > 0.45 ? "#3a8048" : c > 0.2 ? "#5aa554" : "#2f7044"); if (r(8) > 0.6) { ell(q, 30, 51, 1.3, 2, "#fff4e0"); ell(q, 30, 49, 3.2, 1.9, "#d83a28"); } }
+    else { for (let i = 0; i < 22; i++) ell(q, r(i) * 56, r(i + 30) * 56, 2.6, 1.5, "rgba(190,150,100,.35)"); const R = ["#c8553a", "#b8482f", "#d4694a"], Q = ["#fff0d0", "#f6d8a8", "#fbe4c8", "#f2c8a0"]; house(q, 15 + r(1) * 4, 23, 17, 11, Q[(r(2) * 4) | 0], R[(r(3) * 3) | 0]); house(q, 39 + r(4) * 4, 27, 15, 13, Q[(r(5) * 4) | 0], R[(r(6) * 3) | 0]); house(q, 26 + r(7) * 5, 49, 20, 12, Q[(r(8) * 4) | 0], R[(r(9) * 3) | 0]); tree(q, 48, 43, 5, "#5a9a48"); if (r(11) > 0.5) cypress(q, 7, 50, 17); }
+    q.restore();
+  }
+  function flags(q, n, x, y, s, c) { const k = s < 34 ? 1.5 : 1, h = s * 0.34 * k, w = s * 0.19 * k; for (let i = 0; i < n; i++) { const X = x + s * 0.93 - w - i * (w + s * 0.035), Y = y + s * 0.07; line(q, X, Y - 0.5, X, Y + h, "#fff8e4", s * 0.085); line(q, X, Y, X, Y + h, "#4a2c18", s * 0.034); const P = [[X, Y], [X + w, Y + h * 0.24], [X, Y + h * 0.5]]; q.strokeStyle = "#fff8e4"; q.lineWidth = s * 0.06; q.lineJoin = "round"; q.beginPath(); P.forEach(([a, b], j) => (j ? q.lineTo(a, b) : q.moveTo(a, b))); q.closePath(); q.stroke(); poly(q, P, c); } }
+  function tower(q, x, y, s, c) {
+    q.save(); q.translate(x, y); q.scale(s / 56, s / 56); box(q, 0, 0, 56, 56, "#f0dcb4"); for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) box(q, k * 11.6 + (i % 2) * 3, i * 11.6, 10, 10, hash(i * 5 + k) > 0.5 ? "rgba(200,150,96,.28)" : "rgba(255,250,230,.4)", 2); ell(q, 32, 48, 22, 6, "rgba(90,50,20,.3)"); box(q, 26, 28, 24, 20, "#fff2d8"); poly(q, [[23, 29], [38, 17], [53, 29]], "#c8553a"); box(q, 34, 37, 8, 11, "#7a4428", 4); ell(q, 38, 30.5, 2.6, 2.6, "#5a7a88"); box(q, 9, 14, 15, 34, "#f6dcb4"); box(q, 19, 14, 5, 34, "rgba(150,90,40,.2)"); box(q, 12, 18, 9, 9, "#5a3a28", 4); ell(q, 16.5, 23, 2.8, 3, "#f0b830"); box(q, 7.4, 29, 18, 2, "#d8a878"); poly(q, [[6, 14.5], [16.5, 1.5], [27, 14.5]], "#b8482f"); line(q, 16.5, 2, 16.5, -2, "#4a2c18", 1.2); ell(q, 16.5, 38, 4, 4, "#fff"); line(q, 16.5, 38, 16.5, 35.4, "#333", 0.9); line(q, 16.5, 38, 18.4, 39, "#333", 0.9); box(q, 44, 4, 1.4, 20, "#6a4428"); poly(q, [[45, 4], [54, 7.6], [45, 11.4]], c); q.restore();
+  }
+
+  // ---------- Six villages and their animals ----------
+  const CONTRADE = {
+    lepre: { n: "della Lepre", s: "Lepre", c: "#d8862a", d: "#8a4a10", love: GRANO }, grillo: { n: "del Grillo", s: "Grillo", c: "#3f9a4a", d: "#1c5a2c", love: PRATO }, volpe: { n: "della Volpe", s: "Volpe", c: "#8a3f9c", d: "#54205e", love: VIGNA },
+    trota: { n: "della Trota", s: "Trota", c: "#2c7ec0", d: "#124a80", love: LAGO }, riccio: { n: "del Riccio", s: "Riccio", c: "#3c6e64", d: "#1a4038", love: BOSCO }, gazza: { n: "della Gazza", s: "Gazza", c: "#c8382e", d: "#7a1a18", love: BORGO },
+  };
+  function shield(q, id, x, y, r) {
+    const o = CONTRADE[id]; q.save(); q.translate(x, y); q.scale(r / 20, r / 20); const path = () => { q.beginPath(); q.moveTo(-15, -17); q.lineTo(15, -17); q.quadraticCurveTo(17, 8, 0, 20); q.quadraticCurveTo(-17, 8, -15, -17); q.closePath(); }; path(); q.fillStyle = o.c; q.fill(); q.save(); path(); q.clip(); box(q, 0, -20, 20, 44, "rgba(255,255,255,.2)"); q.restore(); path(); q.strokeStyle = "#fff4d8"; q.lineWidth = 2.6; q.stroke();
+    const e = (a, b) => { ell(q, a, b, 1.5, 1.7, "#1c1410"); ell(q, a + 0.5, b - 0.6, 0.5, 0.5, "#fff"); };
+    if (id === "lepre") { for (const a of [-1, 1]) { ell(q, a * 3.6, -8.5, 2.6, 7.6, "#f8e4c4", a * 0.14); ell(q, a * 3.6, -8, 1.2, 5.4, "#f0a898", a * 0.14); } ell(q, 0, 3, 8, 7.4, "#f8e4c4"); e(-3.2, 1.6); e(3.2, 1.6); ell(q, 0, 4.8, 1.3, 1, "#d8685a"); box(q, -1.6, 6.6, 3.2, 2.8, "#fff", 0.6); }
+    else if (id === "grillo") { line(q, -2, -6, -9, -14, "#e0ffb0", 1.1); line(q, 2, -6, 9, -14, "#e0ffb0", 1.1); q.strokeStyle = "#d8f8a0"; q.lineWidth = 2; q.lineJoin = "round"; for (const a of [-1, 1]) { q.beginPath(); q.moveTo(a * 4, 8); q.lineTo(a * 11, 0); q.lineTo(a * 10, 11); q.stroke(); } ell(q, 0, 6, 5, 7.5, "#a8dc60"); ell(q, 0, -3, 6.6, 5.4, "#d8f8a0"); e(-3.4, -3.6); e(3.4, -3.6); q.strokeStyle = "#3a6a1c"; q.lineWidth = 1; q.beginPath(); q.arc(0, -2.4, 2.6, 0.3, 2.8); q.stroke(); }
+    else if (id === "volpe") { for (const a of [-1, 1]) { poly(q, [[a * 10, -13], [a * 2.4, -6], [a * 9.6, -1]], "#f08a34"); poly(q, [[a * 8.8, -10], [a * 5, -6], [a * 8.6, -3]], "#4a2418"); } poly(q, [[-10, -4], [10, -4], [0, 13]], "#f08a34"); ell(q, 0, -3.4, 10, 4.4, "#f08a34"); poly(q, [[-9.6, -1], [-2, 1], [0, 13]], "#fff6e8"); poly(q, [[9.6, -1], [2, 1], [0, 13]], "#fff6e8"); e(-4, -1.6); e(4, -1.6); ell(q, 0, 11.6, 2, 1.7, "#2a1a14"); }
+    else if (id === "trota") { poly(q, [[-6, 0], [-13, -6.5], [-12, 7]], "#ffd9a8"); ell(q, 1, 0, 10.4, 6, "#ffe6c0"); ell(q, 1, 2.4, 9, 3, "#fff6e4"); poly(q, [[-2, -5.4], [5, -5.6], [1, -10]], "#ffc890"); for (const [a, b] of [[-4, -2], [-1, -3.4], [2, -1.6], [-2, 0.6]]) ell(q, a, b, 0.9, 0.9, "#d8583a"); e(7, -1); line(q, 9.4, 2, 11, 1.4, "#8a4a30", 1); }
+    else if (id === "riccio") { for (let i = 0; i < 13; i++) { const a = -Math.PI * 1.08 + i * 0.27; poly(q, [[Math.cos(a - 0.17) * 8, 4 + Math.sin(a - 0.17) * 8], [Math.cos(a) * 13.4, 4 + Math.sin(a) * 13.4], [Math.cos(a + 0.17) * 8, 4 + Math.sin(a + 0.17) * 8]], "#6a4a34"); } ell(q, 0, 4, 9, 9, "#8a6244"); ell(q, 2.4, 6, 7.4, 5.6, "#f4dcb8"); ell(q, 10, 5.6, 1.9, 1.7, "#2a1a14"); e(4.6, 3.6); }
+    else { ell(q, 0, 4, 6.6, 8.6, "#1e2430"); ell(q, 0, 7, 4.4, 5.4, "#fff"); ell(q, 0, -6, 5.6, 5.2, "#1e2430"); poly(q, [[4, -7.6], [12, -5], [4, -3.4]], "#f2b030"); ell(q, 2, -7, 1.7, 1.8, "#fff"); ell(q, 2.4, -7, 0.9, 1, "#111"); poly(q, [[-5, 8], [-11, 14], [-3, 12]], "#2c5aa0"); ell(q, -5.4, 4, 2.4, 6.4, "#2c4a80", 0.2); } q.restore();
+  }
+
+  // ---------- Where things are ----------
+  let VAL = {}, OFF = [], ORD = {}, TURN = {}, PUT = {}, MINI = [], CUS = [], DOM = 40;
+  function layout() {
+    if (up) { VAL = { x: 42, y: 185, s: 55 }; DOM = 40; OFF = [0, 1, 2, 3].map((k) => ({ x: 8 + k * 88, y: 499, w: 80, h: 40 })); ORD = { x: 12, y: 475 }; TURN = { x: 8, y: 572, w: 112, h: 54 }; PUT = { x: 128, y: 572, w: 224, h: 54 }; MINI = [{ x: 8, y: 31, s: 20, w: 168, h: 104 }, { x: 184, y: 31, s: 20, w: 168, h: 104 }]; CUS = [{ x: 8, y: 138, w: 168, h: 37 }, { x: 184, y: 138, w: 168, h: 37 }]; }
+    else { VAL = { x: 15, y: 33, s: 54 }; DOM = 42; OFF = [0, 1, 2, 3].map((k) => ({ x: 308, y: 60 + k * 49, w: 84, h: 42 })); ORD = { x: 308, y: 42 }; TURN = { x: 306, y: 260, w: 128, h: 38 }; PUT = { x: 306, y: 305, w: 128, h: 48 }; MINI = [{ x: 444, y: 31, s: 26, w: 190, h: 158 }, { x: 444, y: 196, s: 26, w: 190, h: 158 }]; CUS = [{ x: 8, y: 313, w: 142, h: 42 }, { x: 155, y: 313, w: 142, h: 42 }]; }
+  }
+  const cellAt = (i) => [VAL.x + (i % 5) * VAL.s, VAL.y + ((i / 5) | 0) * VAL.s], miniBox = (p) => { const m = MINI[p - 1], e = (m.h - 5 * m.s) / 2; return { x: m.x + e, y: m.y + e, s: m.s }; };
+
+  const sfx = {
+    pick: () => tone(560, 0.05, "triangle", 0.03), turn: () => { tone(420, 0.05, "triangle", 0.03); hiss(0.05, 0.05, 2200, 1); }, no: () => tone(190, 0.12, "triangle", 0.03, 0, 150), bell: () => { for (const [f, v] of [[587, 0.05], [1174, 0.02], [1480, 0.012]]) tone(f, 1.1, "sine", v); }, deal: (k) => hiss(0.07, 0.07, 1700 + k * 160, 1, k * 0.09),
+    lay: (t) => { hiss(0.08, 0.2, 620, 0.9); tone(130, 0.09, "sine", 0.1, 0, 80); [() => { hiss(0.3, 0.05, 3400, 0.6, 0.08); }, () => { tone(330, 0.3, "sawtooth", 0.012, 0.1, 290); tone(345, 0.3, "triangle", 0.03, 0.1, 300); }, () => [523, 659].forEach((f, i) => tone(f, 0.12, "triangle", 0.03, 0.08 + i * 0.07)), () => [700, 900, 620].forEach((f, i) => tone(f, 0.09, "sine", 0.035, 0.08 + i * 0.08, f * 1.5)), () => [1400, 1700, 1400].forEach((f, i) => tone(f, 0.06, "sine", 0.02, 0.1 + i * 0.08, f * 1.1)), () => [784, 988].forEach((f) => tone(f, 0.5, "sine", 0.02, 0.1))][t](); },
+    throw: () => { hiss(0.2, 0.09, 700, 0.7); tone(240, 0.2, "triangle", 0.03, 0.05, 140); }, count: (k) => { tone(392 * Math.pow(1.0595, [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19][Math.min(11, k)]), 0.2, "triangle", 0.045); }, fine: () => [[392, 0], [523, 1], [659, 2], [784, 3], [659, 4], [784, 5], [1047, 7]].forEach(([f, n]) => { tone(f, 0.3, "triangle", 0.035, n * 0.13); tone(f / 2, 0.3, "sine", 0.025, n * 0.13); }), sad: () => [[392, 0], [349, 1], [330, 2], [262, 4]].forEach(([f, n]) => tone(f, 0.3, "triangle", 0.032, n * 0.17)),
+  };
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0, g = null, G = null, phase = "riga", pt = 0, think = null, sel = null, fly = null, pop = [], info = null, peek = 0, count = null, drift = 0;
+  const mine = () => G.valleys[0], nameOf = (p) => CONTRADE[g.ids[p]].s, article = (p) => ({ lepre: "la Lepre", grillo: "il Grillo", volpe: "la Volpe", trota: "la Trota", riccio: "il Riccio", gazza: "la Gazza" }[g.ids[p]]), cap = (s) => s[0].toUpperCase() + s.slice(1);
+  const dirty = (p) => { for (const k of Object.keys(sprites)) if (k.startsWith(`val${p}_`)) delete sprites[k]; };
+  function begin() { wake(); menu = null; state = "play"; const ids = shuffle(Object.keys(CONTRADE)).slice(0, 3); G = newGame(3); g = { ids, score: 0, last: 0, place: 0, bonus: 0 }; sel = fly = info = count = null; pop = []; peek = 0; think = null; for (let p = 0; p < 3; p++) dirty(p); overlay.classList.add("hidden"); go("riga"); rowSound(); syncControls(); }
+  function rowSound() { sfx.bell(); for (let k = 0; k < ROW; k++) sfx.deal(k); }
+  const go = (p) => { phase = p; pt = 0; };
+  function nextTurn() { sel = null; const p = G.order[G.turn]; if (!p) { if (G.turn === 2) g.last++; go("tu"); return; } go("altri"); think = { gen: choose(G, p, diff, CONTRADE[g.ids[p]].love), t: 0, min: 0.65 + Math.random() * 0.4, r: null }; }
+  function play(k, l) { const p = G.order[G.turn], tile = G.row[k].tile; fly = { p, k, l, tile, t: 0, before: total(G.valleys[p], G.customs) }; if (!p && l) fly.t = 0.999; sel = null; info = null; go("volo"); if (!l) sfx.throw(); }
+  function landed() {
+    const { p, k, l, tile, before } = fly, r = take(G, k, l); fly = null; dirty(p); if (l) { sfx.lay(tile.c[+(tile.c[1].f > tile.c[0].f)].t); const d = total(G.valleys[p], G.customs) - before; if (p) { const m = miniBox(p); pop.push({ s: `${d >= 0 ? "+" : ""}${d}`, x: m.x + m.s * 2.5, y: m.y + m.s * 2.5, t: 0, c: "#fff" }); } else { const a = cellAt(l[0]), b = cellAt(l[1]); pop.push({ s: d ? `${d > 0 ? "+" : ""}${d}` : "posata", x: (a[0] + b[0] + VAL.s) / 2, y: (a[1] + b[1] + VAL.s) / 2, t: 0, c: d > 0 ? "#ffe27a" : "#fff", big: d > 0 }); g.glow = { l, t: 0 }; } } if (r === "next") nextTurn(); else go(r === "row" ? "giro" : "ultimo");
+  }
+  function startCount() { const v = mine(), L = areas(v).filter((a) => a.pts > 0).sort((a, b) => a.pts - b.pts).map((a) => ({ cells: a.cells, s: `${a.cells.length} × ${a.f}`, pts: a.pts, t: a.t })); G.customs.forEach((c, i) => L.push({ custom: i, s: c.n, pts: c.f(v) })); count = { L, k: -1, sum: 0 }; go("conta"); }
+  function counted() {
+    const T = G.valleys.map((v) => total(v, G.customs)), place = T.filter((x, p) => p && x > T[0]).length; g.T = T; g.place = place; g.bonus = [200, 80, 0][place]; g.score = T[0] * 10 + g.bonus; const v = mine(); if (v.filter(Boolean).length === 24) feat("piena"); if (areas(v).some((a) => a.pts >= 40)) feat("canto"); if (!place && g.last >= 6) feat("ultimi"); (place ? sfx.sad : sfx.fine)(); go("conto");
+  }
+  function gameOver(quit) {
+    if (state === "over") return; state = "over"; think = null; if (quit) { g.T = G.valleys.map((v) => total(v, G.customs)); g.score = g.T[0] * 10; g.bonus = 0; } const raw = g.score; g.score = Math.round(raw * diff.mul); const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = g.score > prev; if (record) store(bestKey(difficulty), String(g.score)); const order = [0, 1, 2].sort((a, b) => g.T[b] - g.T[a] || a - b);
+    menu = () => showOverlay(`<h2>${quit ? "LA VALLE RESTA COSÌ" : ["È FESTA IN PAESE!", "SECONDI, CON ONORE", "SI RIPROVA A SETTEMBRE"][g.place]}</h2>
+       <p>${order.map((p) => (p ? `${nameOf(p)} ${g.T[p]}` : `<b>tu ${g.T[0]}</b>`)).join(" · ")}</p>
+       <p class="muted">${g.T[0]} punti della valle × 10${g.bonus ? ` · premio ${g.bonus}` : ""}${diff.mul !== 1 && raw ? ` · × ${String(diff.mul).replace(".", ",")}` : ""}</p><p>Punti: <b>${nf(g.score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}${difficultyHTML()}<button class="start" data-start>UN’ALTRA VALLE</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Choosing and laying ----------
+  const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1], midOf = (l) => { const a = cellAt(l[0]), b = cellAt(l[1]); return [(a[0] + b[0] + VAL.s) / 2, (a[1] + b[1] + VAL.s) / 2]; };
+  function select(k) { if (G.row[k].by >= 0) return; if (sel && sel.k === k) return; sel = { k, L: places(mine(), G.row[k].tile), l: null, a: -1 }; info = null; sfx.pick(); if (diff.show) { const v = mine(), base = total(v, G.customs); sel.gain = new Map(); for (const l of sel.L) { const d = total(lay(v, G.row[k].tile, l), G.customs) - base; sel.gain.set(l, d); } } }
+  function around(i) { return sel.L.filter((l) => l[0] === i || l[1] === i); }
+  function touchCell(i) { const L = around(i); if (!L.length) { sfx.no(); return; } if (sel.l && sel.l.includes(i)) { spin(); return; } sel.a = i; sel.l = L.find((l) => l[0] === i) || L[0]; sfx.pick(); }
+  function spin() { if (!sel || !sel.l) return; const L = around(sel.a); if (L.length < 2) { sfx.no(); return; } sel.l = L[(L.findIndex((l) => same(l, sel.l)) + 1) % L.length]; sfx.turn(); }
+  function hover(x, y) { // while dragging: the nearest place that is allowed
+    let b = null, bd = 1e9; for (const l of sel.L) { const [u, v] = midOf(l), d = Math.hypot(u - x, v - y) + (sel.l && l[0] === sel.l[0] && l[1] === sel.l[1] ? -3 : sel.l && l[0] === sel.l[1] && l[1] === sel.l[0] ? 2 : 0); if (d < bd) { bd = d; b = l; } } const next = bd < VAL.s * 0.95 ? b : null; if (!same(next, sel.l)) { if (next) { sfx.turn(); sel.a = next[0]; } sel.l = next; }
+  }
+  function confirm() { if (phase !== "tu" || !sel) return; if (!sel.L.length) { play(sel.k, null); return; } if (sel.l) play(sel.k, sel.l); else sfx.no(); }
+
+  // ---------- Input ----------
+  const inside = (b, x, y, e = 0) => x >= b.x - e && x <= b.x + b.w + e && y >= b.y - e && y <= b.y + b.h + e; let grab = null;
+  const cellOf = (x, y) => { const c = Math.floor((x - VAL.x) / VAL.s), r = Math.floor((y - VAL.y) / VAL.s); return c < 0 || r < 0 || c > 4 || r > 4 ? -1 : r * 5 + c; };
+  function press(x, y) {
+    if (phase === "conta") { count.fast = true; return; } if (phase === "conto") { if (pt > 0.5) gameOver(false); return; } for (let p = 1; p < 3; p++) if (inside(MINI[p - 1], x, y)) { peek = p; return; }
+    if (phase === "tu") { const k = OFF.findIndex((o) => inside(o, x, y, 4)); if (k >= 0) { if (G.row[k].by >= 0) { sfx.no(); return; } select(k); grab = { x, y, moved: false, from: "off" }; return; } if (inside(TURN, x, y)) { spin(); return; } if (inside(PUT, x, y)) { confirm(); return; } }
+    const i = cellOf(x, y); if (i < 0) { info = null; return; } if (phase === "tu" && sel && !mine()[i] && i !== MID) { grab = { x, y, moved: false, from: "val", i, on: sel.l && sel.l.includes(i) }; return; }
+    if (mine()[i]) { const a = areas(mine()).find((z) => z.cells.includes(i)); info = { a, i, t: 0 }; sfx.pick(); } else info = null;
+  }
+  function drag(x, y) { if (!grab || !sel) return; if (Math.hypot(x - grab.x, y - grab.y) > 7) grab.moved = true; if (!grab.moved) return; const Y = y - (touchMode ? 30 : 0); grab.px = x; grab.py = Y; if (sel.L.length) hover(x, Y); }
+  function release() { peek = 0; if (!grab) return; const o = grab; grab = null; if (phase !== "tu" || !sel) return; if (!o.moved && o.from === "val") touchCell(o.i); }
+  function key(k) {
+    if (phase === "conta") { count.fast = true; return; } if (phase === "conto") { if (pt > 0.5 && (k === "Enter" || k === " ")) gameOver(false); return; } if (phase !== "tu") return; const n = "1234".indexOf(k); if (n >= 0 && k.length === 1) { select(n); return; } if (k === "r" || k === "R" || k === " ") { spin(); return; } if (k === "Enter") { confirm(); return; } if (!sel || !sel.L.length) return;
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; if (!d) return; const [x, y] = sel.l ? midOf(sel.l) : [VAL.x + VAL.s * 2.5, VAL.y + VAL.s * 2.5]; let b = null, bd = 1e9; for (const l of sel.L) { const [u, v] = midOf(l), f = (u - x) * d[0] + (v - y) * d[1], s = Math.abs((u - x) * d[1]) + Math.abs((v - y) * d[0]); if (f < 2) continue; const z = f + s * 1.8; if (z < bd) { bd = z; b = l; } } if (b) { sel.l = b; sel.a = b[0]; sfx.pick(); } else sfx.no();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; if (state !== "play") return; pt += dt; drift += dt; for (const p of pop) p.t += dt; pop = pop.filter((p) => p.t < 1.5); if (g.glow && (g.glow.t += dt) > 1) g.glow = null;
+    if (phase === "riga" && pt > 0.75) nextTurn(); else if (phase === "altri") { think.t += dt; if (!think.r) { const t0 = performance.now(); do { const r = think.gen.next(); if (r.done) { think.r = r.value; break; } } while (performance.now() - t0 < 7); } if (think.r && think.t >= think.min) { const { k, l } = think.r; think = null; play(k, l); } }
+    else if (phase === "volo") { fly.t += dt * 1.5; if (fly.t >= 1) landed(); } else if (phase === "giro" && pt > 0.55) { nextRow(G); go("riga"); rowSound(); } else if (phase === "ultimo" && pt > 0.9) startCount();
+    else if (phase === "conta" && pt > (count.fast ? 0.12 : count.k < 0 ? 0.5 : 0.85)) { pt = 0; count.k++; if (count.k >= count.L.length) { counted(); return; } count.sum += count.L[count.k].pts; sfx.count(count.k); }
+  }
+
+  // ---------- Drawing ----------
+  const PAPER = "#fbeecb", BROWN = "#4a2c18", colorOf = (p) => CONTRADE[g.ids[p]].c; const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+  function paintGround(q) { // an old map of the hills, under everything
+    const z = q.createLinearGradient(0, 0, W, H); z.addColorStop(0, "#dfe6b4"); z.addColorStop(0.5, "#cfdc9c"); z.addColorStop(1, "#b8cc8a"); q.fillStyle = z; q.fillRect(0, 0, W, H); for (let i = 0; i < 26; i++) { const x = hash(i) * W, y = hash(i * 3) * H; for (let k = 3; k > 0; k--) { q.strokeStyle = `rgba(110,130,60,${0.1 + k * 0.03})`; q.lineWidth = 1; q.beginPath(); q.ellipse(x, y, k * 22 + hash(i * 7) * 12, k * 11 + 6, hash(i) * 3, 0, TAU); q.stroke(); } } for (let i = 0; i < 130; i++) { const x = hash(i * 1.7 + 5) * W, y = hash(i * 2.3 + 9) * H; if (i % 3) { line(q, x, y, x + 2, y - 4, "rgba(90,120,50,.35)", 1); line(q, x + 2, y, x + 5, y - 3, "rgba(90,120,50,.35)", 1); } else cypress(q, x, y, 9 + hash(i) * 5); }
+    q.strokeStyle = "rgba(250,240,200,.75)"; q.lineWidth = 5; for (const [a, b] of [[0.1, 0.9], [0.75, 0.15]]) { q.beginPath(); q.moveTo(-10, H * a); q.bezierCurveTo(W * 0.35, H * (a + 0.2), W * 0.6, H * (b - 0.2), W + 10, H * b); q.stroke(); } const v = q.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, Math.max(W, H) * 0.72); v.addColorStop(0, "rgba(60,40,10,0)"); v.addColorStop(1, "rgba(60,40,10,.34)"); q.fillStyle = v; q.fillRect(0, 0, W, H);
+  }
+  function cells(q, v, s, c, big) { // lands, the lanes between them, flags
+    for (let i = 0; i < 25; i++) { const x = (i % 5) * s, y = ((i / 5) | 0) * s; if (i === MID) tower(q, x, y, s, c); else if (v[i]) land(q, v[i].t, x, y, s, i + v[i].t * 31); else { box(q, x, y, s, s, (i + ((i / 5) | 0)) % 2 ? "#e9d9ac" : "#efe1b8"); if (big) { for (let k = 0; k < 5; k++) { const a = x + 6 + hash(i * 9 + k) * (s - 14), b = y + 8 + hash(i * 5 + k) * (s - 14); line(q, a, b, a + 4, b, "rgba(150,120,70,.28)", 1); } } } }
+    q.lineCap = "round"; for (let i = 0; i < 25; i++) { const x = (i % 5) * s, y = ((i / 5) | 0) * s, t = i === MID ? 9 : v[i] ? v[i].t : -1; for (const [d, j, a] of [[i % 5 < 4, i + 1, 0], [i < 20, i + 5, 1]]) { if (!d) continue; const u = j === MID ? 9 : v[j] ? v[j].t : -1; if (u === t && t >= 0) continue; const both = t >= 0 && u >= 0, P = a ? [x, y + s, x + s, y + s] : [x + s, y, x + s, y + s]; line(q, ...P, both ? "#fff3d0" : t < 0 && u < 0 ? "rgba(140,110,60,.25)" : "rgba(90,60,30,.55)", both ? s * 0.065 : s * 0.03); } } q.lineCap = "butt"; for (let i = 0; i < 25; i++) if (v[i] && v[i].f) flags(q, v[i].f, (i % 5) * s, ((i / 5) | 0) * s, s, c);
+  }
+  function valley(p, x, y, s, big) { const id = `val${p}_${s}`, c = layer(id, s * 5, s * 5, pxRatio, (q) => cells(q, G.valleys[p], s, colorOf(p), big)), e = big ? 7 : 4; box(ctx, x - e, y - e + 3, s * 5 + e * 2, s * 5 + e * 2, "rgba(50,30,10,.4)", e); box(ctx, x - e, y - e, s * 5 + e * 2, s * 5 + e * 2, "#8a5a34", e); box(ctx, x - e + 1.6, y - e + 1.6, s * 5 + e * 2 - 3.2, s * 5 + e * 2 - 3.2, "#c08a54", e - 1); box(ctx, x - 1.5, y - 1.5, s * 5 + 3, s * 5 + 3, "#5a3820"); ctx.drawImage(c, x, y, s * 5, s * 5); }
+  function domino(tile, x, y, s, vertical, c = "#d8a020") { const w = vertical ? s : s * 2, h = vertical ? s * 2 : s, im = layer(`dom${tile.n}_${s}_${+!!vertical}_${c}`, w + 6, h + 8, pxRatio, (q) => { box(q, 1, 4, w + 4, h + 3, "rgba(50,30,10,.45)", 6); box(q, 1, 1, w + 4, h + 4, "#fff3d0", 6); q.save(); q.beginPath(); q.roundRect(3, 3, w, h, 4); q.clip(); tile.c.forEach((o, i) => land(q, o.t, 3 + (vertical ? 0 : i * s), 3 + (vertical ? i * s : 0), s, tile.n * 2 + i + 40)); if (tile.c[0].t !== tile.c[1].t) vertical ? line(q, 3, 3 + s, 3 + s, 3 + s, "#fff3d0", 2.6) : line(q, 3 + s, 3, 3 + s, 3 + s, "#fff3d0", 2.6); q.restore(); tile.c.forEach((o, i) => o.f && flags(q, o.f, 3 + (vertical ? 0 : i * s), 3 + (vertical ? i * s : 0), s, c)); }); ctx.drawImage(im, x - 3, y - 3, w + 6, h + 8); }
+  function button(b, s, on = true, size = 15, fill = "#ffd25a") { box(ctx, b.x, b.y + 3, b.w, b.h, "rgba(50,28,10,.45)", 10); box(ctx, b.x, b.y, b.w, b.h, on ? fill : "#d8cba4", 10); text(s, b.x + b.w / 2, b.y + b.h / 2 + 0.5, size, on ? "#3a2008" : "#7a6a4c", "center", "900"); }
+  function laid(tile, l, a = 1) { ctx.globalAlpha = a; [0, 1].forEach((h) => { const [x, y] = cellAt(l[h]), c = tile.c[h], s = VAL.s, im = layer(`half${tile.n}_${h}_${s}`, s, s, pxRatio, (q) => { land(q, c.t, 0, 0, s, l[h] + c.t * 31); if (c.f) flags(q, c.f, 0, 0, s, colorOf(0)); }); ctx.drawImage(im, x, y, s, s); }); ctx.globalAlpha = 1; const [x0, y0] = cellAt(Math.min(...l)), [x1, y1] = cellAt(Math.max(...l)); return { x: x0, y: y0, w: x1 - x0 + VAL.s, h: y1 - y0 + VAL.s }; }
+  function outline(list, color, w) { const S = new Set(list), s = VAL.s; ctx.lineCap = "round"; for (const i of list) { const [x, y] = cellAt(i); if (i < 5 || !S.has(i - 5)) line(ctx, x, y, x + s, y, color, w); if (i > 19 || !S.has(i + 5)) line(ctx, x, y + s, x + s, y + s, color, w); if (i % 5 === 0 || !S.has(i - 1)) line(ctx, x, y, x, y + s, color, w); if (i % 5 === 4 || !S.has(i + 1)) line(ctx, x + s, y, x + s, y + s, color, w); } ctx.lineCap = "butt"; }
+  function drawMine() {
+    const s = VAL.s; valley(0, VAL.x, VAL.y, s, true); if (!calm()) { ctx.save(); ctx.beginPath(); ctx.rect(VAL.x, VAL.y, s * 5, s * 5); ctx.clip(); const v = mine(); for (let i = 0; i < 25; i++) { if (!v[i]) continue; const [x, y] = cellAt(i); if (v[i].t === LAGO) { const k = (clock * 0.5 + hash(i)) % 1; ctx.globalAlpha = Math.sin(k * Math.PI) * 0.8; line(ctx, x + 8 + hash(i + 3) * 26, y + 10 + hash(i + 5) * 34, x + 15 + hash(i + 3) * 26, y + 10 + hash(i + 5) * 34, "#fff", 1.6); } else if (v[i].t === BORGO) for (let k = 0; k < 3; k++) { const a = (clock * 0.35 + k / 3 + hash(i)) % 1; ctx.globalAlpha = (1 - a) * 0.4; ell(ctx, x + 18 + Math.sin(a * 5 + i) * 3, y + 7 - a * 13, 1.5 + a * 3.4, 1.4 + a * 3, "#fff"); } } ctx.globalAlpha = 0.085; for (const [a, b, k] of [[0, 0.25, 1], [0.55, 0.7, 0.8]]) { const x = VAL.x - 90 + ((drift * 9 + a * 460) % 460), y = VAL.y + b * s * 5; ctx.fillStyle = "#1a2a50"; ctx.beginPath(); for (let i = 0; i < 4; i++) { ctx.moveTo(x + i * 22 * k + 26 * k, y + Math.sin(i * 2) * 7); ctx.ellipse(x + i * 22 * k, y + Math.sin(i * 2) * 7, 26 * k, 17 * k, 0, 0, TAU); } ctx.fill(); } ctx.restore(); }
+    if (g.glow) { ctx.globalAlpha = 1 - g.glow.t; outline(g.glow.l, "#fff", 5); ctx.globalAlpha = 1; }
+    if (phase === "tu" && sel && sel.L.length) { const S = new Map(); for (const l of sel.L) for (const i of l) S.set(i, Math.max(S.get(i) ?? -99, sel.gain ? sel.gain.get(l) : 0)); const best = sel.gain ? Math.max(...sel.gain.values()) : 0; for (const [i, d] of S) { if (sel.l && sel.l.includes(i)) continue; const [x, y] = cellAt(i), k = 0.7 + Math.sin(clock * 4 + i) * 0.12; ctx.globalAlpha = k; if (sel.gain) { ell(ctx, x + s / 2, y + s / 2, 13, 13, d === best && d > 0 ? "#3f8a3a" : "#8a6238"); text(`${d > 0 ? "+" : ""}${d}`, x + s / 2, y + s / 2 + 0.6, 12.5, "#fff", "center", "900"); } else { ell(ctx, x + s / 2, y + s / 2, 7.5, 7.5, "#8a6238"); ell(ctx, x + s / 2, y + s / 2, 4, 4, "#fff3d0"); } ctx.globalAlpha = 1; } }
+    if (sel && sel.l) { const t = G.row[sel.k].tile, b = laid(t, sel.l, 0.93); ctx.setLineDash([7, 5]); ctx.lineDashOffset = -clock * 14; ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2); ctx.strokeStyle = "#c83828"; ctx.lineWidth = 2.6; ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2); ctx.setLineDash([]); if (sel.gain) { const d = [...sel.gain].find(([l]) => same(l, sel.l))[1]; text(`${d > 0 ? "+" : ""}${d}`, b.x + b.w / 2, b.y + b.h / 2, 21, "#fff", "center", "900", FONT, "#3a5a1c"); } }
+  }
+  function drawInfo() {
+    const s = VAL.s; if (info) { outline(info.a.cells, "#fff", 5.5); outline(info.a.cells, "#c83828", 2.6); const [x, y] = cellAt(info.i), a = info.a, n = a.cells.length, S = `${cap(LAND[a.t])}: ${n} ${n === 1 ? "casella" : "caselle"} × ${a.f} ${a.f === 1 ? "bandiera" : "bandiere"} = ${a.pts}`; tag(S, x + s / 2, y - 6); }
+  }
+  function tag(s, x, y, size = 12) { ctx.font = `800 ${size}px ${FONT}`; const w = ctx.measureText(s).width + 18, X = clamp(x - w / 2, 4, W - w - 4), Y = Math.max(27, y - 22); box(ctx, X, Y, w, 22, "rgba(52,30,16,.94)", 8); text(s, X + w / 2, Y + 11.6, size, "#fff3d0", "center", "800"); }
+  function drawCustoms() { G.customs.forEach((c, i) => { const b = CUS[i], on = phase === "conta" && count.k >= 0 && count.L[Math.min(count.k, count.L.length - 1)].custom === i; box(ctx, b.x, b.y + 2, b.w, b.h, "rgba(50,28,10,.4)", 8); box(ctx, b.x, b.y, b.w, b.h, on ? "#ffd25a" : PAPER, 8); text(c.n, b.x + 8, b.y + 10, 11.5, "#a03020", "left", "italic 900", SERIF); text(`${c.f(mine())}`, b.x + b.w - 8, b.y + 10, 12.5, BROWN, "right", "900"); ctx.font = `700 9.8px ${FONT}`; const R = wrapText(ctx, c.d, b.w - 13); R.forEach((r, k) => text(r, b.x + 8, b.y + (R.length > 1 ? 21.5 : 26) + k * 10.2, 9.8, "#5a4028", "left", "700")); }); }
+  function drawOffer() {
+    const dealt = phase === "riga" ? pt : 9; text("scelgono", ORD.x, ORD.y, 10.5, BROWN, "left", "800"); G.order.forEach((p, i) => { const x = ORD.x + 62 + i * 25, now = i === G.turn && ["altri", "tu", "volo"].includes(phase); if (now) ell(ctx, x, ORD.y, 12.5, 12.5, "#ffd25a"); ctx.globalAlpha = i < G.turn ? 0.35 : 1; shield(ctx, g.ids[p], x, ORD.y, now ? 10.5 : 9); ctx.globalAlpha = 1; }); if (up) text(`giro ${Math.min(ROUNDS, G.round + 1)} di ${ROUNDS}`, W - 12, ORD.y, 11, BROWN, "right", "800");
+    G.row.forEach((o, k) => { const b = OFF[k]; if (fly && fly.k === k) return; const e = clamp((dealt - k * 0.09) * 4, 0, 1), away = phase === "giro" ? clamp(pt * 3, 0, 1) : 0, y = b.y + (1 - e) * (up ? 130 : 0), x = b.x + (1 - e) * (up ? 0 : 300) + (o.by < 0 ? away * 40 : 0), on = sel && sel.k === k; if (o.by >= 0) { box(ctx, b.x, b.y, b.w, b.h, "rgba(80,56,24,.2)", 5); shield(ctx, g.ids[o.by], b.x + b.w / 2, b.y + b.h / 2, 14); if (!up && G.turn > 2) text(`${G.row.filter((z, j) => z.by >= 0 && j < k).length + 1}°`, b.x + b.w + 20, b.y + b.h / 2, 12, BROWN, "center", "900"); return; }
+      ctx.globalAlpha = e * (1 - away); if (on) { box(ctx, x - 6, y - 6, b.w + 12, b.h + 12, "#c83828", 9); } else if (phase === "tu") { ctx.globalAlpha *= 0.55 + Math.sin(clock * 4 + k) * 0.2; box(ctx, x - 5, y - 5, b.w + 10, b.h + 10, "#ffe27a", 9); ctx.globalAlpha = e * (1 - away); } domino(o.tile, x, y, DOM, false); ctx.globalAlpha = 1; }); if (!up) { if (G.turn < 3) [["povera", 76], ["poi 1°", 87], ["ricca", 223], ["poi 3°", 234]].forEach(([s, y]) => text(s, 400, y, 10, "#4a3c1c", "left", "800")); } else { text("povera: poi scegli per primo", 10, 553, 9.4, "#4a3c1c", "left", "700"); text("ricca", W - 10, 553, 9.4, "#4a3c1c", "right", "700"); }
+  }
+  function drawButtons() {
+    const me = phase === "tu", lost = me && sel && !sel.L.length; if (["conta", "conto", "ultimo"].includes(phase)) return; button(TURN, "GIRA", me && sel && sel.l && around(sel.a).length > 1, 14, "#a8d8ec"); const p = G.order[Math.min(G.turn, 2)], s = lost ? "SCARTALA" : me ? (sel ? (sel.l ? "POSA" : up ? "tocca la valle" : "tocca la valle") : "scegli una tessera") : phase === "altri" || (phase === "volo" && p) ? `tocca ${{ la: "alla", il: "al" }[article(p).slice(0, 2)]} ${nameOf(p)}` : "…"; button(PUT, s, me && sel && (sel.l || lost), sel && (sel.l || lost) ? 17 : up ? 14 : 12.5, lost ? "#f0a088" : "#ffd25a"); if (lost) tag("Non tocca il campanile né una terra uguale", W / 2, VAL.y + VAL.s * 5 - 4);
+  }
+  function drawRivals() {
+    for (let p = 1; p < 3; p++) { const m = MINI[p - 1], o = CONTRADE[g.ids[p]], b = miniBox(p), now = G.order[G.turn] === p && ["altri", "volo"].includes(phase); box(ctx, m.x, m.y + 2, m.w, m.h, "rgba(50,28,10,.35)", 10); box(ctx, m.x, m.y, m.w, m.h, now ? "#ffe9a8" : "rgba(251,238,203,.93)", 10); valley(p, b.x, b.y, b.s); const x = b.x + b.s * 5 + (m.x + m.w - b.x - b.s * 5) / 2 + 2; shield(ctx, g.ids[p], x, m.y + (up ? 20 : 28), up ? 14 : 18); text(o.s, x, m.y + (up ? 43 : 58), 11, o.d, "center", "900"); text(`${total(G.valleys[p], G.customs)}`, x, m.y + (up ? 61 : 82), up ? 18 : 22, BROWN, "center", "900"); if (difficulty !== "difficile") { text("cerca", x, m.y + (up ? 77 : 106), 9, "#7a6440", "center", "700"); text(LAND[o.love], x, m.y + (up ? 89 : 119), 10.5, DEEP[o.love], "center", "900"); } else text("punti", x, m.y + (up ? 77 : 102), 9.5, "#7a6440", "center", "700"); }
+  }
+  function drawCount() {
+    if (phase !== "conta" || count.k < 0) return; const o = count.L[Math.min(count.k, count.L.length - 1)]; ctx.fillStyle = "rgba(40,24,10,.42)"; const S = new Set(o.cells || []); for (let i = 0; i < 25; i++) if (!S.has(i)) { const [x, y] = cellAt(i); ctx.fillRect(x, y, VAL.s, VAL.s); } if (o.cells) { outline(o.cells, "#fff", 5); let x = 0, y = 0; for (const i of o.cells) { const c = cellAt(i); x += c[0]; y += c[1]; } x = x / o.cells.length + VAL.s / 2; y = y / o.cells.length + VAL.s / 2; text(`${o.s} = ${o.pts}`, clamp(x, VAL.x + 62, VAL.x + VAL.s * 5 - 62), y, 24, "#fff", "center", "900", FONT, "#7a2a14"); } else text(`${o.s} +${o.pts}`, VAL.x + VAL.s * 2.5, VAL.y + VAL.s * 2.5, 22, "#ffe27a", "center", "900", FONT, "#7a2a14"); const b = PUT; box(ctx, b.x, b.y, b.w, b.h, "#c83828", 10); text(`${count.sum}`, b.x + b.w / 2, b.y + b.h / 2, 24, "#fff", "center", "900");
+  }
+  function drawTable() {
+    if (phase !== "conto") return; ctx.fillStyle = "rgba(40,24,10,.5)"; ctx.fillRect(0, 24, W, H); const b = up ? { x: 14, y: 168, w: 332, h: 300 } : { x: 140, y: 52, w: 360, h: 268 }; box(ctx, b.x, b.y + 4, b.w, b.h, "rgba(0,0,0,.4)", 14); box(ctx, b.x, b.y, b.w, b.h, PAPER, 14); text(["È festa in paese!", "Secondi, con onore", "Sarà per la prossima"][g.place], b.x + b.w / 2, b.y + 26, 21, "#a03020", "center", "italic 900", SERIF); const X = [b.x + 52, b.x + b.w - 148, b.x + b.w - 84, b.x + b.w - 20]; ["terre", "usanze", "totale"].forEach((s, i) => text(s, X[i + 1], b.y + 54, 10.5, "#8a7048", "right", "800"));
+    [0, 1, 2].sort((p, q) => g.T[q] - g.T[p] || p - q).forEach((p, i) => { const y = b.y + 78 + i * 38; box(ctx, b.x + 10, y - 17, b.w - 20, 34, p ? "rgba(140,100,50,.1)" : "#ffe08a", 8); shield(ctx, g.ids[p], b.x + 31, y, 12); text(p ? nameOf(p) : `Tu (${nameOf(0)})`, X[0], y, 14, BROWN, "left", "900"); const v = G.valleys[p]; text(`${landPoints(v)}`, X[1], y, 14, BROWN, "right", "800"); text(`${customPoints(v, G.customs)}`, X[2], y, 14, BROWN, "right", "800"); text(`${g.T[p]}`, X[3], y, 17, BROWN, "right", "900"); }); text(`${g.T[0]} × 10${g.bonus ? ` + premio ${g.bonus}` : ""} = ${nf(g.score)} punti`, b.x + b.w / 2, b.y + 194, 14, "#5a3a20", "center", "800"); button({ x: b.x + b.w / 2 - 90, y: b.y + b.h - 56, w: 180, h: 40 }, "AVANTI", true, 15);
+  }
+  function draw() {
+    ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(layer("ground", W, H, pxRatio, paintGround), 0, 0, W, H); if (!G) { [[0.18, 47], [0.5, 46], [0.82, 42], [0.32, 44], [0.68, 31]].forEach(([x, n], i) => { ctx.save(); ctx.translate(W * x, H * (up ? 0.86 : 0.84) + (i > 2 ? -66 : 0)); ctx.rotate((i % 3 - 1) * 0.14); domino(TILES[n], -46, -23, 46, false); ctx.restore(); }); return; }
+    drawMine(); drawCustoms(); drawInfo(); drawOffer(); drawRivals(); drawButtons(); if (peek) { ctx.fillStyle = "rgba(40,24,10,.35)"; ctx.fillRect(0, 24, W, H); valley(peek, VAL.x, VAL.y, VAL.s, true); tag(`La valle ${CONTRADE[g.ids[peek]].n}: ${total(G.valleys[peek], G.customs)} punti`, VAL.x + VAL.s * 2.5, VAL.y + VAL.s * 5 - 2, 13); }
+    if (fly && !(fly.p === 0 && fly.l)) { const k = clamp(fly.t, 0, 1), e = k * k * (3 - 2 * k), b = OFF[fly.k]; let x = W / 2, y = H + 50, s = DOM, v = false; if (fly.l) { const m = miniBox(fly.p), i = Math.min(...fly.l); x = m.x + (i % 5) * m.s; y = m.y + ((i / 5) | 0) * m.s; s = m.s; v = Math.abs(fly.l[0] - fly.l[1]) === 5; } const S = DOM + (s - DOM) * e; ctx.save(); ctx.translate(b.x + (x - b.x) * e, b.y + (y - b.y) * e - Math.sin(k * Math.PI) * 24); ctx.scale(S / DOM, S / DOM); const tile = fly.l && fly.l[0] > fly.l[1] ? { n: `${fly.tile.n}r`, c: [fly.tile.c[1], fly.tile.c[0]] } : fly.tile; domino(typeof tile.n === "string" ? { n: fly.tile.n + 0.5, c: tile.c } : tile, 0, 0, DOM, v && e > 0.5, fly.p ? colorOf(fly.p) : undefined); ctx.restore(); }
+    if (grab && grab.moved && sel && !sel.l && grab.px !== undefined) { ctx.globalAlpha = 0.85; domino(G.row[sel.k].tile, grab.px - DOM, grab.py - DOM / 2, DOM, false); ctx.globalAlpha = 1; } drawCount(); for (const p of pop) { ctx.globalAlpha = clamp((1.5 - p.t) * 2, 0, 1); text(p.s, p.x, p.y - p.t * 24, p.big ? 28 : 18, p.c, "center", "900", FONT, "#4a2414"); ctx.globalAlpha = 1; } drawTable();
+    box(ctx, 0, 0, W, 24, "#5a2f1a"); text(up ? "Il Domino delle Contrade" : "Il Domino delle Contrade", 9, 12.5, 13, "#ffdf9a", "left", "italic 900", SERIF); if (!up) text(`giro ${ROMAN[Math.min(11, G.round)]} di XII · contrada ${CONTRADE[g.ids[0]].n}`, 318, 12.5, 11.5, "#f0d0a4", "center", "700"); text(`${total(mine(), G.customs)} punti`, W - (touchMode ? 58 : 9), 12.5, 12.5, "#fff", "right", "900");
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join(""), best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(`<h1>IL DOMINO <span style='display:inline-block'>DELLE CONTRADE</span></h1>
+       <p>Una valle vuota, un campanile in mezzo e due contrade vicine che vogliono le stesse tessere.</p>
+       <ul class="rules help"><li><b>Scegli e posa:</b> la tessera deve toccare il campanile o una terra uguale.</li><li><b>I punti:</b> ogni terra vale le sue caselle per le sue bandiere. Due usanze, diverse ogni volta, ne danno altri.</li><li><b>Chi prende la tessera ricca</b> al giro dopo sceglie per ultimo.</li></ul>
+       <p class="muted help">${touchMode ? "Trascina la tessera nella valle, o tocca dove la vuoi. Toccala ancora per girarla." : "Trascina o clicca; R gira, 1–4 e frecce dalla tastiera, P pausa."}</p>
+       ${difficultyHTML()}<button class="start" data-start>COMINCIA</button>`);
+    syncControls();
+  }
+  function togglePause() { if (state === "play") { grab = null; peek = 0; state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">Le contrade si fermano a fare merenda.</p><button class="start" data-resume>CONTINUA</button>`); } else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); } syncControls(); }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); state = "play"; gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => { const q = (s) => e.target.closest(s); let el; if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; } if (q("[data-start]")) { begin(); return; } if (q("[data-resume]")) togglePause(); });
+
+  // ---------- Input ----------
+  const at = (e) => { const r = canvas.getBoundingClientRect(); return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height]; }; let finger = null;
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); if (state !== "play" || finger !== null) return; finger = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } press(...at(e)); });
+  canvas.addEventListener("pointermove", (e) => { if (e.pointerId === finger) drag(...at(e)); });
+  const lift = (e) => { if (e.pointerId === finger) { finger = null; release(); } }; canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift); canvas.addEventListener("lostpointercapture", lift); canvas.addEventListener("contextmenu", (e) => e.preventDefault()); canvas.addEventListener("touchend", (e) => e.preventDefault(), { passive: false });
+  window.addEventListener("keydown", (e) => {
+    const onButton = e.target.closest && e.target.closest("button"); if (e.repeat) return; if ((state === "menu" || state === "over") && e.key === "Enter" && !onButton) { e.preventDefault(); begin(); return; } if (e.key === "p" || e.key === "P" || e.key === "Escape") { togglePause(); return; } if (state !== "play") return; if (e.key.startsWith("Arrow") || e.key === " " || e.key === "Enter") e.preventDefault(); key(e.key);
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; if (state !== "paused") update(dt); draw(); requestAnimationFrame(frame); }
+  if (location.hash === "#prova") window.__contrade = { get: () => ({ state, phase, pt, g, G, W, H, VAL, OFF, TURN, PUT, MINI, sel, fly, count, think: !!think, info, peek, L: sel && sel.L }), run: (s) => { for (let t = 0; t < s; t += 1 / 60) update(1 / 60); draw(); }, press, release, select, play, choose, finish, total, areas, places, cellAt, midOf, go, TILES, CUSTOMS, DIFFICULTIES, CONTRADE, dirty, setG: (f) => { f(G, g); for (let p = 0; p < 3; p++) dirty(p); } };
+  resize(); showTitle(); requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="contrade-best-" data-kind="score"></script>
+</body>
+</html>

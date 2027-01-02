@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "contrade-best-": [500, 800, 1100],   // il-domino-delle-contrade (partite simulate: chi guarda solo i punti di adesso fa circa 530 a Facile, 620 a Normale e 700 a Difficile; chi pensa al giro dopo 640, 710 e 840; chi prova tutta la partita nella testa 760, 940 e 980)
     "socio-best-": [700, 1200, 1600],   // briscola-chiamata (partite simulate: chi gioca a caso dell’asta fa circa 700 a Facile, 600 a Normale e 900 a Difficile; chi conta le carte 1.350, 1.250 e 1.500)
     "vete-best-": [800, 1250, 1700],   // il-veterinario-di-campagna (partite simulate: una mano incerta fa circa 950 a Facile, 1.200 a Normale e 1.350 a Difficile; una esperta 1.150, 1.450 e 1.900)
     "sega-best-": [2800, 4100, 5100],   // la-sega-a-due-mani (partite simulate: una coppia incerta fa circa 3.300 a Facile, 3.600 a Normale e 4.250 a Difficile; una affiatata 3.700, 4.350 e 5.200)
