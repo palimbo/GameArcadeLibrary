@@ -127,7 +127,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **La Mille Colline**: gara di regolarità con auto d'epoca. Non vince chi va più forte: vince chi passa ai controlli al secondo giusto, leggendo le note di chi gli siede accanto.
 - **Carretti in Discesa**: costruisci un carretto di legno coi pezzi trovati in cantina e lo butti giù per il paese. Peso, ruote e freno a pantofola si sentono in ogni curva.
 - **La Corsa dei Letti**: la gara di mezza estate coi letti a rotelle: quattro spingono, uno sta sotto le coperte. Dài il cambio agli stanchi, pieghi in curva e non svegli chi dorme.
-- **Il Sidecar**: uno guida, l'altro si sporge. In curva sposti il peso del passeggero fino a sfiorare l'asfalto, e se sbagli lato la ruota si alza e si sente tutto il paese trattenere il fiato.
 
 ### 🦘 Piattaforme
 - **L'Ombra di Sotto**: due mondi sullo stesso schermo: sopra cammini sulle cose, sotto sulle loro ombre. Spostando la lampada le ombre si allungano e si apre la strada.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Telegramma* (Parole: ogni parola costa una lira; si accorciano i messaggi di quaranta clienti, e se si toglie la parola sbagliata la risposta racconta che cosa hanno capito)
 - *Semi al Vento* (Sparatutto: un dirigibile spara semi e nuvole su un deserto ad anello; il prato cresce, fa alberi e sorgenti, e al tramonto gli alberi frenano la tempesta di sabbia)
 - *Il Mercante in Fiera* (Carte: aste, scambi e trattative coi parenti; qualcuno ha sbirciato le carte, e un gesto che si ripete lo tradisce)
+- *Il Sidecar* (Corse: si gioca dalla parte del passeggero, che si sporge per tenere giù la ruota; quattro tappe, balle di fieno, dossi e sette avversari)

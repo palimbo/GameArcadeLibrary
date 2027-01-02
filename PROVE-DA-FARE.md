@@ -1953,6 +1953,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Sul telefono le carte piccole dei parenti si toccano bene e si riconoscono?
 - [ ] Cinque serate sono la misura giusta, o se ne vorrebbero di meno?
 
+## Gioco nuovo: Il Sidecar
+
+- [ ] Si capisce in fretta che ci si sporge verso l'interno della curva, o le prime volte viene da fare il contrario?
+- [ ] Sul telefono, trascinare il dito per sporgersi è comodo, e il freno si raggiunge senza guardarlo?
+- [ ] I cartelli e le grida di Ottavia arrivano in tempo per rientrare prima di una balla?
+- [ ] Ribaltarsi fa ridere o fa arrabbiare? Il tempo che si perde è giusto?
+- [ ] Il rumore del motore sta bene sotto, o dopo un po' dà fastidio?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

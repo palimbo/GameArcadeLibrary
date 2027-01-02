@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "sidecar-best-": [   // il-sidecar
+      { id: "volo", name: "Su due ruote", desc: "tieni una ruota in aria per quasi due secondi senza ribaltarti" },
+      { id: "podio", name: "Spumante sul podio", desc: "arriva in paese fra i primi tre" },
+      { id: "intero", name: "Neanche un graffio", desc: "finisci la gara senza mai ribaltarti e senza nessun urto" },
+    ],
     "fiera-best-": [   // il-mercante-in-fiera
       { id: "volpe", name: "Più volpe della zia", desc: "strappa una carta vincente a un parente che l’aveva sbirciata" },
       { id: "fumo", name: "Fumo negli occhi", desc: "vendi per almeno 30 lire una carta che non vince niente" },

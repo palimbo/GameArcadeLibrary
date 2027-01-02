@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "sidecar-best-": [1500, 3300, 5600],   // il-sidecar (da 1.200 gare simulate: chi si sporge bene e frena fa circa 2.700 punti a Facile, 4.100 a Normale e 5.600 a Difficile; chi resta al centro di solito non arriva alla prima tappa)
     "fiera-best-": [200, 350, 550],   // il-mercante-in-fiera (da 18.000 partite simulate: chi non legge i gesti arriva a circa 130 punti a Facile e 190 a Normale; chi li legge a circa 380 a Facile, 330 a Normale e 490 a Difficile)
     "semi-best-": [700, 2500, 4500],   // semi-al-vento (da 1.050 partite simulate: chi vola distratto arriva a circa 900 punti a Facile, chi se la cava a circa 3.400 a Normale, chi è bravo a circa 5.700 a Difficile)
     "telegramma-best-": [600, 1500, 2100],   // il-telegramma (da 12.000 partite simulate: chi sbaglia spesso arriva a circa 800 punti a Facile, chi sta attento a circa 1.600 a Normale e 2.000 a Difficile; il massimo è 2.400)
