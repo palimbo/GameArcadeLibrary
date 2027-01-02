@@ -1703,6 +1703,42 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La luce che cala: mette fretta al punto giusto, o sarebbe meglio senza?
 - [ ] I suoni: lo strofinio, l'avviso quando si tocca il colore, la scoperta (nessuno li ha ancora ascoltati)
 
+## Gioco nuovo: Tutto Cade sul Pancione
+
+- [ ] La cosa più importante: si capisce che il giù è chi pesa di più, e che un biscotto a un altro ribalta il mondo? Quanto ci vuole prima che diventi naturale?
+- [ ] Il primo ribaltamento fa effetto? E dopo venti notti è ancora bello vedere la valanga che ti corre dietro?
+- [ ] Cadere da tutte le parti fa girare la testa o dà fastidio a qualcuno? (lo sfondo non ruota mai, ma nessuna persona ci ha ancora giocato)
+- [ ] Trascinare e toccare si distinguono bene con un dito vero? Capita di lanciare un biscotto mentre si voleva guidare, o il contrario? Le piccole correzioni in volo guidano, e i tocchi lenti sugli animali partono?
+- [ ] Il pollice può stare davvero sempre in basso? Si usa il cuscino acceso, o si allunga il dito fino agli animali? Il cuscino che si accende è quello che si voleva?
+- [ ] La lezione (circa mezzo minuto, tre prove) è chiara? Chi sbaglia capisce perché? Chi dà il biscotto all'orsa, che è già la più pesante, capisce che deve darlo a un altro?
+- [ ] Si capisce da soli che le ghiande sulla pancia non si prendono, e che bisogna ribaltare per averle? Che dopo due secondi diventano dorate e valgono di più? Il cerchio che dice quando scivolano via si nota?
+- [ ] La tentazione «ancora un attimo?» si sente, o si ribalta a caso? (coi bot chi sceglie quando fa più del doppio)
+- [ ] È chiaro che le ghiande valgono solo alla tana? Si trova la tana al volo, mentre gira?
+- [ ] Nelle prime notti i cartelli accompagnano una fila in volo fino al ×3: si riesce a seguirli, o il rallentatore dà fastidio? Dopo, si rifà da soli?
+- [ ] Il moltiplicatore si capisce? Si prova davvero a non toccare mai una pancia, o stare seduti a riprendere biscotti sembra la cosa normale?
+- [ ] Quando il giù sei tu è un momento buffo o un guaio? Si capisce come uscirne? (un cartello dice di correre alla tana, una scia di stelline la indica e lei prende da un po' più lontano: mai provato con un dito vero)
+- [ ] Il cielo fermo sembra una pausa o un guasto? Si capisce che basta un biscotto?
+- [ ] I ricci (punte bianche, disco rosso) si vedono arrivare, su ogni cielo e anche per chi distingue male i colori? Quando pungono sembra che tocchino davvero? Il cartello che compare al primo riccio si legge in tempo? Si capisce che sedie e tazze non fanno niente? A Normale e Difficile uno che cade subito dopo un ribaltamento sembra ingiusto?
+- [ ] I sette caratteri si ricordano? Una cosa nuova per notte è il ritmo giusto, o nelle prime notti ci si annoia? Quale animale diverte di più, e quale dà fastidio?
+- [ ] Gli animali fanno tenerezza, e nessuno si sente preso in giro per la pancia? Il tono è quello giusto anche per i bambini?
+- [ ] I quattro cieli si sentono diversi? Il vento è una bella complicazione o un dispetto?
+- [ ] Una notte dura due minuti e tre quarti: è il tempo giusto? Viene voglia di farne subito un'altra?
+- [ ] La difficoltà è giusta? A Difficile, senza la scia di stelline, si capisce ancora da che parte si cade?
+- [ ] I trofei (3.500 / 6.500 / 9.000) sono giusti? Vengono dai bot, non da persone. Per chi gioca bene una notte ricca vale anche il doppio di una avara: si sente, e dispiace?
+- [ ] *Mai a terra*, *Il giù sono io* e *E se cadesse la luna?* sono alla portata? (al bot bravo la prima riesce in due notti su tre a Facile, tre su dieci a Normale e una su otto a Difficile; la seconda mai per caso e quasi una volta su due se la cerca apposta, ma allo scarso, che porta tante ghiande alla volta, capita in una notte su quattro; la terza capita al bravo in due notti su tre a Facile, una su due a Normale e una su quattro a Difficile)
+- [ ] I consigli che compaiono arrivano al momento giusto, o sono troppi? I cartelli si leggono mentre si cade?
+- [ ] Le scritte e i numeri che volano coprono qualcosa di importante?
+- [ ] L'alba e la foto si guardano volentieri o si saltano? Il conto finale si capisce?
+- [ ] Il Diario del cielo fa venire voglia di riempirlo? Gli indizi bastano? La tana con gli ospiti e i regali fa affezionare?
+- [ ] In orizzontale si gioca comodi quanto in verticale? I pollici coprono gli animali negli angoli?
+- [ ] Con la tastiera si guida e si lancia bene? I tasti da 1 a 5, a posto fisso sullo schermo, si imparano? Le frecce che riposano un attimo mentre si lancia si notano, o sembra che un tasto non abbia preso?
+- [ ] Su un telefono con la tacca, in orizzontale, punti, biscotti e pulsante di pausa restano fuori dalla tacca?
+- [ ] Su un telefono molto piccolo tenuto in orizzontale la finestra per le iniziali del record si vede tutta? (a 568×320 esce un po' dallo schermo)
+- [ ] Su Safari e Firefox va tutto? (provato solo in Chromium)
+- [ ] Lasciando la notte a metà e riaprendola il giorno dopo si riprende bene il filo? Ricevendo una chiamata in piena caduta si riparte bene?
+- [ ] Il gioco resta fluido anche su un telefono non recente? Scalda o consuma molto? (provato solo in un browser rallentato)
+- [ ] I ruttini, il ribaltamento, la tana e la vibrazione sono piacevoli? Nessuno li ha ancora sentiti
+
 ## Gioco nuovo: Il Torneo dei Pupi
 
 - [ ] Muovere la mano invece del pupo: dopo due o tre atti si impara, o resta la sensazione di colpire a caso?
