@@ -1782,7 +1782,7 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Il mare che rallenta mentre si ha un buco in mano aiuta? Il solletico dopo quattro secondi è buffo o un dispetto?
 - [ ] La lezione (circa 25 secondi, cinque passi) è chiara? Chi sbaglia capisce perché? Chi resta fermo resta nella lezione: si capisce che tocca a lui?
 - [ ] Bandierina uguale pieno, anello uguale quanto resta, etichetta coi secondi uguale quanto manca a riempirsi: si capiscono da soli? E si capisce che il posto vuoto pesa?
-- [ ] La festa si capisce? Viene voglia di tenere i posti pieni e aprirli insieme, o si mettono i buchi dove capita? (coi bot chi prepara fa quattro o cinque volte i punti di chi usa il primo posto libero)
+- [ ] La festa si capisce? Viene voglia di tenere i posti pieni e aprirli insieme, o si mettono i buchi dove capita? (coi bot chi prepara fa da cinque a sette volte i punti di chi usa il primo posto libero)
 - [ ] Nei primi tre viaggi i cartelli accompagnano una festa: si riesce a seguirli? Dopo, si rifà da soli?
 - [ ] I sette posti si ricordano? Quale piace di più, e quale non si usa mai? (coi bot l'organetto rende sempre, il cannone parecchio a Difficile, e a Facile fa perdere)
 - [ ] Unire due buchi in uno grande: si scopre da soli? Capita di unirli per sbaglio? Si capisce perché nello scafo non si può?
@@ -1791,13 +1791,16 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Chi passa si vede arrivare in tempo? Si capisce che cosa vuole ognuno e che cosa succede se non gli si dà niente? I rimedi (vela, zuppa, cannone, organetto) si scoprono?
 - [ ] Le isole: si sceglie davvero guardando chi si incontra e quale posto sale, o si va a caso? Dispiace lasciare un buco?
 - [ ] Quando si affonda si capisce perché? Sembra colpa propria o del picchio?
-- [ ] Un viaggio dura tre minuti e mezzo: è il tempo giusto? Viene voglia di farne subito un altro?
+- [ ] Un viaggio dura poco più di tre minuti: è il tempo giusto? Viene voglia di farne subito un altro?
+- [ ] Il «porto in vista», che a 17 secondi dalla fine riempie tutti i posti, si nota? Il viaggio finisce davvero in festa?
 - [ ] Nell'ultimo tratto c'è troppo da fare tutto insieme, o è il bello? E nel primo ci si annoia?
-- [ ] La difficoltà è giusta? A Difficile coi bot lo scarso arriva in porto sette volte su dieci
-- [ ] I trofei (1.500 / 2.500 / 2.800) sono giusti? Vengono dai bot, non da persone. Il bot che ubbidisce sempre e subito ai consigli prende l'argento a Normale due volte su tre: a una persona che li segue riesce così spesso?
-- [ ] *Porto asciutto*, *Pace armata* e *Lascia passare una stella* sono alla portata? (al bot bravo, se le cerca, la prima riesce in un viaggio su tre a Facile, uno su cinque a Normale e uno su dieci a Difficile; la seconda dipende dai pirati, che non passano sempre due volte: senza cercarla capita in un viaggio su nove circa; la terza in un viaggio su tre a Facile, più di uno su due a Normale e uno su cinque a Difficile. L'indizio della stella basta?)
+- [ ] La difficoltà è giusta? A Difficile coi bot il principiante arriva in porto sette volte su dieci
+- [ ] I trofei (2.000 / 3.100 / 3.500) sono giusti? Vengono dai bot, non da persone. Il bot che fa solo le mosse mostrate da cartelli e manina prende l'argento a Normale una volta su due e l'oro a Difficile una su dieci: a una persona che li segue riesce così spesso? A Facile rende parecchio anche una regola fissa («sempre il primo posto pieno, organetto in testa»): giocando così ci si annoia?
+- [ ] *Porto asciutto*, *Pace armata* e *Lascia passare una stella* sono alla portata? (al bot bravo, senza cercarle, la prima riesce in un viaggio su cinque o sei; la seconda, che dipende dai pirati, in uno su dieci circa; la terza va cercata apposta. L'indizio della stella basta?)
 - [ ] I consigli arrivano al momento giusto, o sono troppi? I cartelli si leggono mentre si gioca? Quando dicono «aspetta» o «non c'è dove metterlo», è vero?
-- [ ] Nei primi viaggi ci sono momenti in cui non si può toccare niente di utile? (coi bot nel secondo viaggio sono circa quattro secondi su dieci, a pezzi corti)
+- [ ] Nei primi viaggi ci sono momenti in cui non si può toccare niente di utile? (coi bot, seguendo i consigli, i momenti senza festa né niente da fare non passano gli otto secondi; col cannone aperto e la festa accesa si aspetta anche 15-18 secondi)
+- [ ] «Picchio coi tappi»: quando il cannone tiene lontano il picchio e non resta niente da fare, torna una volta per tratto e becca lo stesso. Si capisce, fa ridere, o sembra un torto?
+- [ ] Nel formaggio si riesce a prendere proprio il buco che si tocca? E l'allarme rosso «SI VA A FONDO!» adesso arriva quando serve davvero, o troppo tardi?
 - [ ] I «+punti» che volano e i cartelli coprono qualcosa di importante? (qualche volta due scritte si toccano)
 - [ ] Su un telefono molto piccolo tenuto in orizzontale i cartelli lunghi danno fastidio? (a 568×320 quelli di cinque righe coprono metà del buco in basso a sinistra)
 - [ ] Il Quaderno e gli indizi fanno venire voglia di riempirlo? La carta del mare e le isole che cambiano si guardano volentieri?
