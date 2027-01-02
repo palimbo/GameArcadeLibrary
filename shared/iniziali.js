@@ -448,6 +448,18 @@
     else if (e.target.closest("[data-leave]")) { e.stopPropagation(); e.preventDefault(); leave(); }
     else if (!goingHome && e.target.closest("#homeLink") && paused()) { e.stopImmediatePropagation(); e.preventDefault(); leave(); }
   }, true);
+  // ---------- One touch, one thing ----------
+  // On a phone the "click" goes to whatever is under the finger when it lifts. If that touch has just ended the
+  // game, it would also press the menu that opened meanwhile (or the link to the hall, or the initials screen).
+  // So a click counts only on what was already on the screen when the finger came down; the keyboard, the
+  // gamepad and the script of a game (clicks without a pointer: detail 0) are left alone.
+  const SOPRA = ["overlay", "homeLink", "ai-modal"];
+  let assenti = [];
+  window.addEventListener("pointerdown", () => { assenti = SOPRA.filter((id) => { const n = document.getElementById(id); return !n || !n.getClientRects().length; }); }, true);
+  window.addEventListener("click", (e) => {
+    if (!e.isTrusted || !e.detail || !assenti.some((id) => e.target.closest && e.target.closest(`#${id}`))) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+  }, true);
   // while a game is open the hall must not change who is playing (its keys would go to the wrong person)
   try { navigator.locks.request("sala-gioco", { mode: "shared" }, () => new Promise(() => {})).catch(() => {}); } catch { /* ignore */ }
   // the hall may change the setting in another tab

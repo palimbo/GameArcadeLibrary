@@ -1,6 +1,6 @@
 // Quick test of a game in a real browser, as a player would use it:
 //  - desktop: title screen, Enter starts, P (or Esc) pauses, "Termina partita" ends the game;
-//  - phone in portrait, by touch: the start button, the pause button;
+//  - phone in portrait, by touch: the start button, the pause button, one touch never does two things;
 //  - the hall: the game's card is there and opens the game.
 // Screenshots go in .prove/ (not committed). Usage: node tools/nuovo-gioco/prova.mjs <id>
 import fs from 'fs';
@@ -43,6 +43,20 @@ p = await c.newPage(); watch(p);
 await p.goto(url); await p.waitForTimeout(500); await shot(p, 'telefono-titolo');
 await p.locator('[data-start]').first().tap(); await p.waitForTimeout(1500);
 o = await overlay(p); check(!o.shown, 'telefono: il pulsante fa partire la partita'); await shot(p, 'telefono-gioco');
+// a menu that opens while the finger is down must not be pressed by that same touch (shared/iniziali.js)
+const dito = await c.newCDPSession(p), premuto = async (at, apri) => {
+  await dito.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); if (apri) await p.evaluate(() => window.__apri());
+  await p.waitForTimeout(40); await dito.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(100);
+  return p.evaluate(() => window.__premuto);
+};
+await p.evaluate(() => {
+  const o = document.getElementById('overlay'), prima = [o.innerHTML, o.className]; window.__premuto = 0;
+  window.__apri = () => { o.innerHTML = '<button id="sonda" style="position:fixed;inset:0;width:100%;height:100%;z-index:99"></button>'; o.classList.remove('hidden'); document.getElementById('sonda').onclick = (e) => { e.stopPropagation(); window.__premuto++; }; };
+  window.__rimetti = () => { [o.innerHTML, o.className] = prima; };
+});
+const dove = { x: 195, y: 440 }, colpo = await premuto(dove, true), vero = await premuto(dove, false);
+check(colpo === 0 && vero === 1, 'telefono: il tocco che apre un menu non lo preme, quello dopo sì');
+await p.evaluate(() => window.__rimetti());
 const pause = p.locator('#pauseBtn');
 check(await pause.isVisible(), 'telefono: il pulsante di pausa si vede');
 if (await pause.isVisible()) { await pause.tap(); await p.waitForTimeout(300); check((await overlay(p)).resume, 'telefono: il pulsante di pausa funziona'); }
