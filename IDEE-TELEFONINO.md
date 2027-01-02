@@ -1,14 +1,407 @@
 # Idee per giochi da telefono, con i modelli 3D
 
-Trenta giochi per la scheda Telefonino, nati qui come idee e ormai fatti tutti e trenta: si giocano in verticale con una mano, in partite brevi o da lasciare e riprendere. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
+Trentacinque giochi per la scheda Telefonino, trenta già fatti e cinque da fare: si giocano in verticale con una mano, in partite brevi o da lasciare e riprendere. Ognuno ha i suoi modelli 3D low-poly costruiti in Blender, in `modelli-3d/<id>/`: `costruisci.py` li rifà da zero (`python costruisci.py` con il modulo `bpy` di Blender 5.3, rendering Cycles), i `.glb` sono pronti per un gioco web, `modelli.png` e `scena.png` sono le anteprime.
 
-Di ognuno resta qui la scheda di progetto con il link al gioco, e il gioco è fra i «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!*, *Balla sul Tronco*, *Sottile, per Favore!*, *Incarta e Rotola*, *La Coperta è Corta*, *Toc Toc, Sei Sveglio?*, *Prurito!*, *Sotto il Pollice*, *Tutto Cade sul Pancione* e *I Buchi non si Tappano*.
+Di quelli fatti resta qui la scheda di progetto con il link al gioco, e il gioco è fra i «Fatti» in [IDEE.md](IDEE.md). Già fatti: *Rimbalzello sul Lago*, *Polpo Ventosa*, *Svita e Smonta*, *Il Campanaro Matto*, *Rodeo dei Carrelli*, *Via la Tovaglia!*, *Etciù, Zenzero!*, *La Palla di Zia Berta*, *Il Dentista dei Draghi*, *Il Divano non Passa*, *Chiudi Quella Valigia!*, *Biscotti col Bungee*, *La Corda la Giri Tu*, *Coda di Mucca*, *Il Gran Crollo*, *Il Gatto in Grembo*, *Lecca Prima che Coli*, *L'Idrante Imbizzarrito*, *Tutti a Letto al Grand Hotel*, *Doccia Scozzese*, *Tieni l'Ombrello!*, *Balla sul Tronco*, *Sottile, per Favore!*, *Incarta e Rotola*, *La Coperta è Corta*, *Toc Toc, Sei Sveglio?*, *Prurito!*, *Sotto il Pollice*, *Tutto Cade sul Pancione* e *I Buchi non si Tappano*.
 
-## Le ultime cinque, già diventate giochi
+## Le cinque idee nuove
+
+Anche questa volta ogni gioco ha al centro una regola che non abbiamo trovato altrove e qualcosa da scoprire dopo molte partite. In più, dalle cinque fatte prima abbiamo imparato tre cose: il finale dev'essere il momento più bello, non ci devono essere attese lunghe senza una mossa utile, e ripetere sempre la stessa mossa non deve bastare. Sono ancora tutte da fare, in ordine dalla più convincente; i numeri vengono da prototipi simulati e vanno ricontrollati sul gioco vero.
+
+![Le cinque scene nuove e i modelli](modelli-3d/anteprima-7.jpg)
+
+- **Chi Corre Dietro a Chi**: Tiri una freccia da una bestia all'altra e la prima s'innamora della seconda, che scappa: il gioco è decidere chi insegue chi e farli ricambiare un attimo prima che si prendano.
+- **Cado Dopo**: Sei una capra che cammina nel vuoto senza cadere, accumula i metri che deve e li paga tutti in un colpo, sfondando i piani di un palazzo che si ricorda ogni buco.
+- **L'Ora la Dico Io**: Sei l'orologio del porto e ognuno crede all'ora che segnavi quando ha alzato gli occhi: giri la lancetta, e uno fa colazione seduto accanto a chi sta già ballando.
+- **Il Lupo Sbaglia il Passo**: Sei la pecora in testa e ogni cosa che fai diventa usanza per tutti, te compresa: chi non la conosce è un lupo travestito.
+- **Ha Visto Te**: Annaffi una pianta verde davanti a un ospite venuto da lontano, e la sera lui annaffia tutto quello che è verde: tu fai tre gesti, lui ne trae le regole.
+
+## Chi Corre Dietro a Chi
+
+**Genere**: Coreografia di cotte: non muovi nessuno, decidi soltanto chi è innamorato di chi · **id**: `chi-corre-dietro-a-chi` · **prefisso**: `cotte` · **modelli**: [modelli-3d/chi-corre-dietro-a-chi](modelli-3d/chi-corre-dietro-a-chi/)
+
+![Scena di Chi Corre Dietro a Chi](modelli-3d/chi-corre-dietro-a-chi/scena.png)
+
+### Gancio
+Nella piazza di notte ci sono cinque bestie ferme. Passi il dito dalla tartaruga alla lepre: la tartaruga s'innamora della lepre e le va dietro sospirando, la lepre se ne accorge e scappa. Passi il dito dalla lepre al gufo, e adesso corrono in tre. I cuori crescono. Poi, quando la lepre sta per essere raggiunta, tiri una freccia al contrario: si voltano, si riconoscono, e le luminarie della piazza si riaccendono.
+
+Nella raccolta «Lucciole nel Bosco» guida uno stormo con una lanterna, «Pecore Testarde» dà mestieri, «Rubabandiera» è un inseguimento in cui corri tu; «Fili di Luce» collega punti fermi. Fra le trenta schede «Prurito!» muove la gente attirandone la mano: qui non si attira e non si schiva niente, e il comando è un legame che resta acceso. In nessuno si tocca **soltanto la relazione fra due personaggi**.
+
+### Come si gioca (verticale, un pollice)
+La piazza sta tutta in una schermata, vista dall'alto a tre quarti, con la fontana al centro. C'è **un gesto solo**.
+- **Trascina da una bestia a un'altra**: la prima prende una cotta per la seconda. Parte la bestia più vicina al dito, entro 44 punti, e arriva a quella più vicina a dove lo alzi. Il filo rosa si vede sopra il dito, e le due bestie scelte si illuminano.
+- **Mentre trascini il mondo rallenta a un terzo**, orologio della notte compreso: si riesce a prendere anche chi corre.
+- Ognuno ha una cotta sola, e la nuova cancella la vecchia senza costi. Lasciare il filo nel vuoto non cambia niente.
+- Un filo che farebbe nascere un **bacio** diventa oro mentre lo tieni, e accanto si legge quanto vale in quel momento.
+- **In orizzontale** la piazza è la stessa, girata su un fianco, con le stesse distanze. **Tastiera**: i numeri da 1 a 7, prima chi ama e poi chi è amato.
+- **Prima partita**: lezione di circa 30 secondi con tre cose: accendi una cotta, guarda crescere il cuore, fai ricambiare prima che si prendano.
+
+### Le regole che contano
+- **Chi ama insegue, chi è inseguito scappa**, a meno che non ami a sua volta chi lo insegue. Chi è innamorato corre un po' di traverso, per timidezza: da qui nascono curve, code e girotondi.
+- **Il cuore cresce correndo.** Si porta sul petto un cuore da 1 a 9, che sale di uno ogni 45 passi fatti dietro a qualcuno. Star fermi non lo fa crescere, e cambiare cotta non lo fa calare.
+- **Il bacio vale un cuore per l'altro.** Se due si amano e si toccano si baciano: 7 per 8 rende molto più di 2 per 2. Poi ballano un attimo, e i loro cuori tornano a 1. Chi guarda da vicino si commuove: +2 al suo cuore.
+- **Il due di picche.** Se chi insegue raggiunge chi non lo ama, il suo cuore si dimezza, si spegne un pezzetto di luminaria e per dieci secondi gira al largo da quella bestia, con un filo grigio. Un broncio però piega anche le traiettorie, e si usa.
+- **Ogni coppia si bacia una volta sola** per notte. In sette fanno 21 coppie, e un dischetto in basso segna quelle fatte. Bruciare una coppia con due cuori piccoli è uno spreco che si sente.
+- **Un cuore a 9 trema** e dopo dieci secondi trabocca: torna a 1.
+- **Le luminarie** attorno alla piazza calano piano e risalgono a ogni bacio, di più se vale tanto. Se si spengono tutte la notte finisce.
+- **Ogni bestia ha un corpo, non una regola da leggere**: la lepre è la più svelta, la lumaca la più lenta e lascia una scia su cui si scivola, il gufo passa sopra la fontana, l'istrice fa girare largo chi gli passa accanto, la tartaruga si innamora in fretta (un cuore ogni 25 passi), il fenicottero bacia da lontano, il gatto corre dritto e non di traverso, l'orso commuove di più chi lo guarda (+3).
+
+### Ciclo di una partita (2 minuti e 45)
+Si comincia in cinque. Dopo 40 e dopo 80 secondi entra una bestia nuova, **scelta fra due** che aspettano sotto l'arco. Gli ultimi trenta secondi sono **l'ultimo ballo**: la banda attacca il valzer e le coppie già fatte possono baciarsi un'altra volta. Chi ha tenuto cuori grandi da parte ha la piazza piena di occasioni insieme. Un giocatore simulato tira una freccia ogni due secondi circa, e la piazza non resta mai ferma più di due. La pausa ferma tutto e la notte si riprende da lì.
+
+### Punteggio
+- Bacio: **5 punti per il cuore dell'uno per il cuore dell'altro**. Due cuori da 2 fanno 20, 6 per 6 fa 180, 9 per 9 fa 405.
+- Con un prototipo senza grafica ma con le particolarità delle bestie (tranne la scia), a Normale si hanno circa 2.500 punti per uno scarso, 3.600 per un medio, 4.900 per un bravo, con 17-19 baci. L'ultimo ballo rende un quarto del totale in meno di un quinto del tempo. Trofei di partenza: 1.800, 3.400 e 4.700.
+- Record in `cotte-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: bestie più lente, luminarie che calano a poco più di metà, due di picche più leggero. Nel prototipo finiscono tutti.
+- **Normale**: i valori scritti sopra. Finiscono circa nove partite su dieci, anche quelle dello scarso.
+- **Difficile**: bestie più svelte di un decimo, luminarie che calano un decimo più in fretta, il due di picche spegne un quarto in più. Arrivano all'alba tre scarsi su quattro, otto medi su dieci e nove bravi su dieci.
+
+Le strategie pigre a Normale: far ricambiare subito ogni coppia rende 1.700 punti e spegne la piazza una volta su due, tirare frecce a caso 1.100, mettere tutti in girotondo e raccogliere solo i cuori grandi 1.650 e non arriva mai all'alba. A Facile il girotondo è il primo trucco che si scopre: fa 3.100 punti, più di uno scarso e meno di un medio.
+
+### Progressione e imprese
+Resta salvato l'**Album delle Coppie**: otto bestie fanno 28 coppie, ognuna con una scenetta e una riga su come si sono conosciute («Lui le ha portato un'insalata. Lei la sta ancora finendo.»). Accanto, dodici **figure di ballo** da riconoscere, come il girotondo a tre, l'otto e la coda di sette. L'album si guarda e non dà vantaggi. Dopo tre notti si apre la notte del giorno, uguale per tutti e fuori dal record.
+
+Imprese: «All'ultimo sospiro» (un bacio da almeno 300 punti), «Nessun broncio» (una notte intera senza due di picche, con almeno dieci baci), «E la luna?» (negli ultimi trenta secondi far innamorare qualcuno della luna riflessa nella fontana mentre tutti gli altri ballano).
+
+### Perché diverte
+Si tira un filo e parte una commedia. Nei primi dieci secondi la tartaruga insegue la lepre, e la sproporzione fa ridere. Poi si impara a tenerli sulle spine: ancora un giro, ancora un cuore, e se adesso lo prende è un disastro. Il bacio all'ultimo mezzo metro è insieme il punto più alto e il sospiro di sollievo.
+
+### Perché è unico
+Non comandi le creature e non comandi le cose: comandi la freccia fra due di loro. Poche frecce bastano a far nascere code, cerchi e scontri che nessuno ha disegnato. Il parente più vicino è un gioco da cortile in cui ognuno sceglie in segreto chi seguire. Esistono rompicapi in cui si legano o si avvicinano due innamorati, ma lì l'amore è il traguardo: qui è il motore, e chi è amato scappa.
+
+### Che cosa resta da scoprire
+- **Partita 1**: che chi è inseguito scappa, che i cuori crescono correndo e che il bacio si paga a cuori moltiplicati.
+- **Partita 5**: le otto bestie. Una lepre dietro a una lumaca dura un secondo, una lumaca dietro a una lepre tutta la notte. Si capisce che conviene baciarsi in mezzo alla folla, perché chi guarda si commuove.
+- **Partita 20**: si progettano figure. Le cotte fra sette bestie possono disporsi in **100 schemi diversi** (13 in cinque, 40 in sei), contati uno per uno: il girotondo, la coda che si allunga, due cerchi che si sfiorano. Nel prototipo il bravo ne attraversa tredici in una notte, lo scarso quasi nessuno. Si usa un broncio per far deviare chi insegue e si tengono da parte le coppie migliori.
+- **Partita 50**: i baci a catena, dove chi si commuove arriva a 9 proprio mentre viene ricambiato; l'ultimo ballo preparato con sette cuori grandi; le ultime coppie dell'album. Cinque bestie su otto per cominciare, e poi due scelte su due, danno ogni notte una compagnia che si muove in modo suo: in cinquanta notti di prova, due qualunque avevano in comune circa una coppia baciata su sette.
+
+### Direzione artistica 3D low-poly
+Una piazza di paese in notte blu, lucida come dopo la pioggia, con le luminarie a fare da barra della vita. Tutto è freddo tranne fili, cuori e luci. Ogni bestia ha un corpo solo, a figura piena, in tre versi (di fronte, di lato, di schiena; il quarto si specchia) e due passi, più il broncio e un abbraccio; sospiri, sobbalzi e giravolte li fa il canvas. In tutto circa settanta sprite piccoli. Il fondo è un'immagine ferma e i fili sono linee, quindi pesa poco. Il cuore ha sempre la cifra, e il filo grigio è tratteggiato: si capisce anche senza distinguere i colori e a volume spento.
+
+### Modelli 3D
+
+- **Le otto bestie**: Alte da 0,7 a 1,2, forme tonde, testa grande. Tartaruga verde oliva #7E9B57 con guscio a spicchi; lepre crema #EBDCC3 con orecchie lunghe; fenicottero corallo chiaro #F2A48E su gambe sottili; lumaca lilla #A79BD0; gufo bruno #8C6A4F; gatto grigio #8F98A8; istrice ardesia #4D5668 con aculei chiari; orso cannella #A9693F. Ognuna con 2 passi per tre versi (fronte, fianco, schiena), una posa seduta di broncio e una d'abbraccio a mezza figura da accostare a qualunque altra.
+- **Cuori, fili e luminarie**: Cuore gonfio rosa #FF5C93 in tre misure con spazio per la cifra, versione che trema con bordo chiaro, versione spezzata grigia. Punta di freccia rosa, oro e grigia (il filo lo disegna il canvas). Carta del due di picche. Festone di luminarie ad archi con dieci lampade, accese #FFB347 e spente #394566. Dischetto delle coppie. Scia di lumaca lucida.
+- **La banda e gli arredi**: Banda di tre topolini con fisarmonica, tromba e grancassa su un palchetto, 2 pose (suona, valzer). Arco d'ingresso con due ombre che aspettano. Panchina, lampione spento e acceso, tavolino con due bicchieri, carretto dei lupini chiuso: tutti ai bordi, mai in mezzo alla corsa. Luna tonda con viso e luna riflessa nell'acqua.
+- **La piazza**: Piano di selciato a ventaglio blu notte #16203A con riflessi #2B3B63, largo 3,4 e profondo 4,6, visto dall'alto a 55 gradi. Fontana tonda al centro, diametro 1, in pietra #6F7C99 con acqua turchese scura. Corona di facciate basse con persiane e qualche finestra accesa. Due immagini già pronte, una per verticale e una per orizzontale; variante dell'alba solo come velo di colore.
+
+**Palette**: «Luminarie in blu notte», fredda e lucida con pochi accenti caldi: blu selciato #16203A, riflesso #2B3B63, pietra lunare #6F7C99, grigio lampada spenta #394566, ambra luminaria #FFB347, crema #EBDCC3, corallo #F2A48E, oliva #7E9B57, lilla #A79BD0. Il rosa acceso #FF5C93 è riservato alle cotte: fili e cuori.
+
+## Cado Dopo
+
+**Genere**: Discesa a debito: le cadute si rimandano camminando nel vuoto, poi si pagano tutte insieme · **id**: `cado-dopo` · **prefisso**: `cado` · **modelli**: [modelli-3d/cado-dopo](modelli-3d/cado-dopo/)
+
+![Scena di Cado Dopo](modelli-3d/cado-dopo/scena.png)
+
+### Gancio
+La capra Ortensia cammina oltre il bordo del tetto e non cade. Sulla zampa le compare un cartellino: «mi devi 9 metri». Continua a passeggiare nel vuoto e il conto sale. Poi, in piedi sul pavimento di una cucina, tocchi lo schermo e paga tutto in una volta: sfonda quattro piani da ferma, pianoforte compreso. Arrivata in cantina riprende l'ascensore e ricomincia dal tetto. Il palazzo è lo stesso, e i buchi sono i suoi.
+
+Nella raccolta «Trivella Matta», «Scavatore» e «Ciliegie e Mele» scendono scavando poco per volta, senza niente da mettere da parte; «Lancio Libero» e «Formazione in Volo» sono cadute libere; «Il Gomitolo» sfonda la carta quando è grosso, ma cade come tutti; «La Palla di Zia Berta» demolisce da fuori con un pendolo. Fra le trenta schede «Tutto Cade sul Pancione» cambia la direzione in cui si cade: qui la direzione è sempre quella, e si sceglie **quando**. In nessuno la caduta è una moneta che si accumula e si spende.
+
+### Come si gioca (verticale, un pollice)
+Il palazzo è visto in spaccato, largo quanto lo schermo: sette mattonelle per piano, più un passo di cornicione fuori da ogni lato. Si vedono circa sette piani alla volta e la vista scende con Ortensia, che resta nel terzo alto: quello che conta sta sempre sotto di lei, e il pollice sta più in basso ancora. I gesti sono due.
+- **Trascina**, in qualunque punto: Ortensia cammina a destra o a sinistra, sul pavimento o nel vuoto, sempre alla stessa altezza.
+- **Tocca**, in qualunque punto: paga. Cade dritta dov'è e rompe solai finché il conto basta.
+- Alzare il dito dopo aver camminato non paga mai. È un tocco solo se il dito si è spostato meno di 11 punti.
+- **Prima di pagare si vede tutto**: una linea scende dalla capra, attraversa i solai che si romperanno e finisce con la sua sagoma dove atterrerà, con il resto scritto accanto.
+- **In orizzontale** il palazzo sta al centro con gli stessi piani, più bassi, e ai lati si vede la città; conto e corvo stanno a sinistra. **Tastiera**: frecce e Spazio.
+- **Prima partita**: lezione di circa 25 secondi con tre cose: cammina nel vuoto e guarda salire il conto, tocca e sfonda due piani, paga il conto giusto.
+
+### Le regole che contano
+- **Il vuoto fa debito.** Ogni mattonella di vuoto su cui passi aggiunge tanti metri quanti sono i piani vuoti sotto, da 1 a 6. Il numero è scritto per terra, cioè nell'aria. Il cornicione fuori dal palazzo vale sempre 2. Il conto arriva al massimo a 30.
+- **Un vuoto si conta una volta sola.** Le orme restano sospese e quella mattonella non dà più niente finché non cadi: avanti e indietro non serve.
+- **I solai costano.** Legno 2 o 3 metri, cotto 4, marmo 6: si riconoscono dal colore e dallo spessore, e il numero è scritto sul bordo. Il vuoto che si attraversa cadendo è gratis.
+- **Il resto resta.** Se avanzano 3 metri, Ortensia si ferma e ne deve ancora 3: fanno parte del prossimo conto.
+- **Quello che cade con te ti aiuta.** Se sfondi la mattonella di un pianoforte, il pianoforte viene giù e aggiunge 6 metri; l'armadio 4, la stufa 3. Una colonna con due mobili pesanti è un invito.
+- **Il palazzo si ricorda.** Si scende tre volte nello stesso palazzo, e quello che hai rotto resta rotto: i tuoi pozzi diventano il vuoto che ti fa credito la volta dopo. Ma le colonne già sfondate non danno più punti, e quelle buone finiscono. Fra una discesa e l'altra quattro inquilini arrabbiati mettono sul buco una **lastra di ferro** da 8 metri.
+- **Il corvo esattore** scende lungo la facciata con la borsa. A Normale arriva in 14 secondi, e il suo percorso si vede. Quando tocca Ortensia, il conto si paga **lì dove si trova**. Camminare da un muro all'altro prende meno di tre secondi: quello che il corvo toglie è il tempo di pensarci. Dopo ogni caduta ricomincia dall'alto.
+- **Nessun piano è una trappola.** Se il conto non basta nemmeno per un solaio, toccare fa solo un saltello. Se arriva il corvo, la differenza la mette lui: si scende di un piano, senza punti.
+- **Chi dorme non si sveglia.** In qualche letto c'è un inquilino. Cadergli addosso toglie una delle cinque campanelle della portinaia, e la linea di caduta diventa rossa prima. Finite le campanelle, la portinaia accompagna Ortensia all'uscita.
+- Dalla seconda discesa arrivano due cose che piegano le regole: il **letto a molle** vuoto (il resto si paga all'insù, passando dai buchi già fatti) e la **vasca** (rotta, bagna le tre mattonelle sotto, che costano un metro in meno).
+
+### Ciclo di una partita (circa 3-4 minuti)
+Un palazzo di **venti piani**, ogni partita diverso: attico, appartamenti, albergo, uffici, cantine. **Tre discese**, da sette o otto cadute l'una. La prima è un palazzo quasi intero, e ogni buco è un investimento. La seconda passa accanto ai pozzi della prima. La terza è il finale: il palazzo è un colabrodo, i conti salgono in due passi e i punti valgono il triplo, ma le colonne intere sono quelle che hai saputo risparmiare. Alla fine lo spaccato intero resta a schermo, con tutte le cadute disegnate. La partita si riprende da dove Ortensia ha appoggiato gli zoccoli.
+
+### Punteggio
+- Una caduta vale **2 punti per i metri spesi a rompere solai, per il numero di solai rotti**. Un cotto solo: 8. Tre cotti: 72. Sei solai da 24 metri: 288.
+- Ogni mobile trascinato giù: +20, se i solai rotti sono almeno due.
+- **Conto esatto** (resto zero, con almeno due solai): metà punti in più, e Ortensia atterra in posa.
+- Seconda discesa: tutto per due. Terza: tutto per tre.
+- Un prototipo senza grafica, con solai, mobili, resto, lastre e tre discese ma senza dormienti, letti e vasche, dà circa 1.600 punti allo scarso, 2.200 al medio e 3.350 al bravo; la terza discesa ne vale circa metà. Trofei di partenza, da rifare col gioco vero: 1.200, 2.400 e 3.500.
+- Record in `cado-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: corvo in 18 secondi, linea di caduta completa, sette campanelle, pochi dormienti.
+- **Normale**: corvo in 14 secondi, cinque campanelle, linea precisa per i primi tre solai; oltre, i costi sono scritti e la somma la fai tu.
+- **Difficile**: corvo in 10 secondi, quattro campanelle, meno buchi all'inizio, la linea mostra solo dove colpisce il primo solaio. Il rosso dei dormienti resta a tutte le difficoltà.
+
+Nel prototipo le ricette fisse non rendono: pagare al primo vuoto fa 10 punti in tutto, camminare e cadere a caso 700. Caricare sempre il conto più alto possibile ne fa 860, meno della metà del medio, perché consuma le colonne buone e si ritrova la terza discesa senza niente da rompere. Chi pianifica due cadute avanti supera di circa metà chi guarda solo quella presente.
+
+### Progressione e imprese
+Resta salvato il **Registro dei Danni**, 30 righe scritte dalla portinaia: cinque zone, otto mobili, sette cadute speciali, sei inquilini, quattro cose che stanno sotto la cantina. Ogni riga che manca ha un indizio. Gli inquilini visti tornano con il loro nome e la loro reazione, mai con un vantaggio. Dopo tre partite si apre il palazzo del giorno, uguale per tutti, fuori dal record.
+
+Imprese: «Pago in contanti» (cinque conti esatti nella stessa partita), «Trasloco rapido» (tre mobili pesanti giù nella stessa caduta), «Sogni d'oro» (finire le tre discese senza svegliare nessuno, con almeno quindici cadute).
+
+### Perché diverte
+Nei primi dieci secondi succede una cosa proibita, camminare nel vuoto, e una liberatoria, crollare attraverso un palazzo. Poi si comincia a contare: quattro metri per il cotto, due già in tasca, il pianoforte sotto ne regala sei. La caduta preparata bene dura un secondo e mezzo ed è tutta merito tuo. E quando torni sul tetto, il palazzo porta la tua firma da cima a fondo.
+
+### Perché è unico
+La gag del personaggio dei cartoni che non cade finché non guarda giù la conoscono tutti. Qui diventa una moneta: si guadagna passeggiando, si conserva, si spende dove conviene, e il resto si tiene. Ci sono giochi di discesa in cui si cade sparando o saltando, e rompicapi in cui l'altezza di un salto si conserva per il rimbalzo dopo; lì però la caduta avviene sempre subito. Qui si decide quando, e ogni buco fatto oggi è il credito della prossima volta.
+
+### Che cosa resta da scoprire
+- **Partita 1**: che il vuoto si paga dopo, che i vuoti profondi contano di più, che i mobili aiutano e che i buchi restano.
+- **Partita 5**: il conto esatto, il resto tenuto apposta, letto a molle e vasca. Si smette di caricare al massimo e si comincia a scegliere la colonna.
+- **Partita 20**: si scava per dopo. Un pozzo profondo accanto a tre colonne intere è un tesoro per la terza discesa, una colonna sfondata subito no. Risparmiare rende l'ultima discesa più ricca e le prime due più povere: quanto, lo decidi palazzo per palazzo. Il corvo diventa un aiuto: lo si aspetta nel punto giusto.
+- **Partita 50**: le sette cadute speciali del registro, come salire di tre piani sul letto a molle per ricaricare sui propri buchi e riscendere accanto; la caduta unica dal tetto alla cantina; e quello che c'è sotto, dove si arriva solo alla terza discesa con almeno 20 metri di resto. In cinquanta palazzi di prova la partenza non è mai stata due volte la stessa.
+
+### Direzione artistica 3D low-poly
+Una casa di bambola verticale in pieno sole, polvere di calce nell'aria. Ogni stanza è un fondo di carta da parati con pochi mobili davanti. I solai sono mattonelle singole in due stati, intero e rotto, e i calcinacci sono sei schegge riusate e mosse dal canvas. Ortensia ha sette pose, lo schiacciamento lo fa il canvas. I pezzi fermi del palazzo si preparano una volta per piano e si rifanno solo dove si rompe qualcosa: a ogni fotogramma si ridisegnano capra, corvo e cose che cadono. Conto, orme e costi sono cifre grandi e si leggono senza audio.
+
+### Modelli 3D
+
+- **Ortensia e il corvo esattore**: Capra di profilo alta 1, corpo a cassetta bianco calce #F7F1E6, muso e zampe color biscotto #C9996B, corna corte ardesia #4B5560, foulard verde bottiglia #1F6B57. Sette pose: passo A e passo B, passo nel vuoto con la zampa che tasta, sguardo al cartellino, caduta a uovo, atterraggio seduta con le stelline, atterraggio in posa. Cartellino di carta con spago, bianco, da riempire con le cifre del canvas. Corvo nero inchiostro #2A2D34 alto 0,7 con borsa da esattore e occhialini, 2 pose (scende, presenta il conto). Orma sospesa di zoccolo.
+- **Solai e mobili**: Mattonella di solaio larga 1 e spessa secondo il costo: legno #C98F4E (0,15), cotto #C4583C (0,25), marmo #E9E6DE con vene grigie (0,35), lastra di ferro grigia #6E7680 con bulloni e un biglietto di protesta (0,2), ognuna intera e spezzata, più la versione bagnata tinta dal canvas. Sei schegge di calcinaccio. Mobili alti da 0,5 a 1, una posa sola: pianoforte verticale verde bottiglia, armadio senape #E0A526, stufa di ghisa, letto a molle teso e compresso, vasca con i piedini piena e rotta, lampadario, acquario, credenza coi piatti.
+- **Inquilini e portinaia**: Portinaia tonda con grembiule a quadretti celesti e cinque campanelle appese a un asse, 2 pose (ascolta, indica l'uscita). Sei dormienti a letto, un solo corpo sotto la coperta e sei teste (bigodini, berretto da notte, cane, neonato, baffi, gemelli), 2 facce (dorme, apre un occhio). Il letto occupato ha la coperta rosso mattone #B8432F, mai usata altrove.
+- **Il palazzo in spaccato**: Moduli di stanza larghi 7 e alti 2, solo parete di fondo, in cinque zone: attico con cielo, appartamenti con carta a fiori celeste #A9D3DC, albergo a righe senape, uffici verde salvia #A8BFA0, cantine di mattoni in ombra. Cornicioni e facciata bianca con finestre per i lati, gabbia dell'ascensore per risalire. Caveau in fondo con porta tonda e pile di cartellini, e sotto una grotta con un laghetto. Striscia di città bassa e cielo #8FD0EA, versione larga per l'orizzontale.
+
+**Palette**: «Calce e carta da parati», luminosa, polverosa e mediterranea: bianco calce #F7F1E6, cielo #8FD0EA, celeste parati #A9D3DC, cotto #C4583C, legno #C98F4E, senape #E0A526, verde bottiglia #1F6B57, salvia #A8BFA0, marmo #E9E6DE, ferro #6E7680, inchiostro #2A2D34. Il rosso mattone #B8432F è riservato a chi dorme e alla linea di caduta pericolosa.
+
+## L'Ora la Dico Io
+
+**Genere**: Sei l'orologio della torre: ognuno vive all'ora dell'ultima volta che ti ha guardato · **id**: `l-ora-la-dico-io` · **prefisso**: `quadrante` · **modelli**: [modelli-3d/l-ora-la-dico-io](modelli-3d/l-ora-la-dico-io/)
+
+![Scena di L'Ora la Dico Io](modelli-3d/l-ora-la-dico-io/scena.png)
+
+### Gancio
+È l'alba, il sole spunta sul porto e Berto esce di casa. Alza gli occhi alla torre per vedere che ore sono. Tu sei la torre: giri la lancetta di un'ora indietro, su Notte. Berto sbadiglia, si rimette il pigiama e si stende sulla prima panchina. Un minuto dopo passa Ines, a cui avevi detto che è l'ora del ballo, e si mette a ballargli intorno. Nessuno dei due ha torto: hanno guardato l'orologio.
+
+Nella raccolta «Ore e Minuti» insegna a leggere le lancette; «La Casa di Cent'Anni» fa passare i decenni sulla stessa casa. Fra le idee «L'Orologio Fermo» è un giallo in cui si ricostruisce la giornata di un paese, e «L'Orologiaio» ripara meccanismi. Fra le trenta schede «Sotto il Pollice» fa scorrere il tempo solo dove si tocca: qui il tempo vero non si sposta di un secondo, il sole tira dritto, e cambia soltanto **l'ora che ciascuno crede che sia**. In nessuno si governa la gente mostrandole un'ora falsa.
+
+### Come si gioca (verticale, un pollice)
+Si guarda il porto dall'alto, da dietro il quadrante. Il quadrante sta in basso, grande, dove arriva il pollice, e il paese sta tutto sopra, in una schermata. C'è **un gesto solo**.
+- **Trascina la lancetta in tondo.** Scatta su otto ore, ognuna con il suo disegno: Colazione, Lavoro, Pranzo, Siesta, Gelato, Passeggio, Ballo, Notte. Un solino sul bordo segna l'ora vera.
+- **Chi sta per alzare gli occhi si vede tre secondi prima**: un raggio sottile lo unisce alla torre e si accorcia. Quando arriva in fondo, quella persona prende l'ora che segni in quel momento e se la porta via, scritta nell'orologino che ha sul petto.
+- **Mentre giri la lancetta si vede che cosa succederà**: una linea tratteggiata parte da chi sta per guardare e arriva dove andrebbe con quell'ora, e accanto si legge quanto vale l'incontro. Se il raggio è rosso, a quell'ora non ci crederebbe.
+- Se non fai niente vale lo stesso: chi guarda prende l'ora che c'è.
+- **Un tocco su una persona** mostra le sue abitudini già scoperte. Non ferma il tempo e non cambia niente.
+- **In orizzontale** il quadrante sta a sinistra e il porto a destra. **Tastiera**: frecce a sinistra e a destra.
+- **Prima partita**: lezione di circa 30 secondi con tre cose: dai a Berto un'ora sbagliata, guarda dove va, fallo incontrare con qualcuno che ne ha un'altra.
+
+### Le regole che contano
+- **Ognuno ha la sua ora.** Da quando ti ha guardato, il suo orologino va avanti alla velocità di tutti, mezzo minuto per ogni ora, finché non ti guarda di nuovo.
+- **A ogni ora si fa una cosa, in un posto.** Colazione al forno, lavoro in bottega, pranzo in trattoria, siesta e notte sulle panchine all'ombra, gelato al chiosco, passeggio sul molo, ballo in piazzetta. Ma ogni abitante ha **fino a tre abitudini strane**: c'è chi pranza sul molo, chi fa la siesta al forno. Sono quelle che rendono possibili gli incontri.
+- **L'incontro impossibile.** Quando due persone stanno nello stesso posto a due ore diverse nasce una scena, e vale per lo **scarto** fra le loro ore, da 1 a 4. Chi fa colazione accanto a chi balla è uno scarto di 2, chi pranza accanto a chi balla è uno scarto di 4.
+- **La prima volta vale quattro volte di più.** Ogni coppia di ore è una scena: in tutto sono 28. Una scena già vista oggi rende un quarto. E le stesse due persone, nello stesso posto, contano di nuovo solo con uno scarto più grande.
+- **Si crede a due ore di salto, non di più.** Se l'ora che mostri è più lontana di così dalla sua, la persona scuote la testa, resta alla sua e costa un punto di **fiducia**. Per portare qualcuno lontano ci vogliono più sguardi.
+- **Il sole ti smentisce.** Chi vive a tre ore o più dal sole vero consuma un punto di fiducia ogni mezzo minuto che ci resta. Due avanti e due indietro, invece, non costano niente: ed è già uno scarto di 4.
+- **Chi si è conosciuto cambia.** Dopo un incontro con scarto 3 o 4 i due si scambiano un'abitudine, e da quel momento uno dei due va a pranzo dove andava l'altro. Le tue coincidenze cambiano la mappa.
+- **Finita la fiducia** arriva l'orologiaio, rimette a posto la lancetta e la giornata si chiude prima, senza fotografia.
+
+### Ciclo di una partita (4 minuti)
+Una giornata, otto ore da mezzo minuto. All'alba ci sono quattro persone, entro il primo minuto e mezzo sono sette, prese da dodici e sempre con abitudini diverse. Gli sguardi sono una settantina: uno ogni tre secondi circa, mai due insieme e mai più di quattro secondi senza. Non accelerano. Alle due di notte il fotografo chiama tutti in piazzetta per **la foto dell'ora sbagliata**, ognuno vestito per l'ora che crede: è il finale, e si prepara da almeno un minuto prima, perché conta quante ore diverse ci sono nella foto. Si può lasciare in qualunque momento: la giornata si ferma e riprende da lì.
+
+### Punteggio
+- Scena nuova: **20 punti per lo scarto, per lo scarto**: 20, 80, 180, 320. Scena già vista oggi: 5, 20, 45, 80.
+- Foto finale: **40 punti per il numero di ore diverse, per sé stesso**. Cinque ore fanno 1.000, tutte e sette 1.960.
+- Con un prototipo senza grafica, a Normale si hanno circa 2.000 punti per chi comincia, 3.200 per uno scarso che guarda le anteprime, 3.900 per un medio, 4.300 per un bravo. La foto vale un quarto del totale in un colpo solo. Trofei di partenza: 1.500, 3.000 e 4.300.
+- Record in `quadrante-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: 18 punti di fiducia, sei persone, sguardi un po' più radi, anteprima completa. Nel prototipo finiscono tutti, anche chi comincia.
+- **Normale**: 12 punti di fiducia, sette persone. Chi comincia finisce una volta su cinque, lo scarso sei su dieci, medio e bravo nove su dieci.
+- **Difficile**: 8 punti di fiducia, sguardi più fitti, e l'anteprima mostra dove va la persona ma non quanto vale l'incontro. Il medio finisce una volta su due.
+
+Le strategie pigre: segnare sempre l'ora giusta fa 170 punti e una giornata noiosissima, lasciare la lancetta ferma 360 e finisce prima, sempre notte 900, lancetta a caso 1.050. La ricetta sensata, mezzo paese due ore avanti e mezzo due ore indietro, ne fa 2.650: meno di uno scarso che varia, perché le scene si ripetono e nella foto restano due ore sole.
+
+### Progressione e imprese
+Il record riparte sempre da un paese che non ti conosce. Resta salvato l'**Almanacco delle Ore Sbagliate**, 46 pagine: le 28 scene, ognuna con il suo disegno e una riga («Lui inzuppava il biscotto, lei faceva il casquè»), i dodici abitanti con quello che hai capito di loro, e sei fatti, come il paese intero che dorme a mezzogiorno. Ricordarsi le abitudini degli abitanti aiuta a leggere, ma ogni giornata le abitudini strane si rimescolano. C'è anche **Il Porto di Sempre**, senza record, dove le abitudini scambiate restano da un giorno all'altro. La giornata del giorno è uguale per tutti e fuori dal record.
+
+Imprese: «Buonanotte, è mezzogiorno» (tre persone in pigiama con il sole a picco), «Sette orologi, sette ore» (la foto finale con tutte ore diverse), «Parola di torre» (una giornata intera senza che nessuno scuota la testa, con almeno venti incontri).
+
+### Perché diverte
+Fai un giro di lancetta e qualcuno, in pieno sole, si infila il pigiama. Fa ridere subito, e un secondo dopo pensi: e se adesso gli mandassi accanto quello della colazione? Il piacere è vedere un paese intero convinto di avere ragione, sette persone e sette ore, e sapere che l'unico a sapere l'ora vera sei tu.
+
+### Perché è unico
+Di solito nei giochi con gli orari si imparano quelli degli altri e ci si adatta, oppure si rallenta e si riavvolge il tempo. Qui il tempo non si tocca: si tocca quello che la gente ne crede, e ognuno porta in giro la sua ora personale, presa in un istante preciso. La trovata di spostare un orologio per ingannare qualcuno si è già vista in qualche racconto; farne l'unico comando, su un paese intero e per tutta la partita, per quanto ne so no.
+
+### Che cosa resta da scoprire
+- **Partita 1**: che ognuno resta alla sua ora, che un'ora troppo lontana non la credono, e che gli incontri valgono per lo scarto.
+- **Partita 5**: due avanti e due indietro, il trucco che non costa niente. Poi ci si accorge che le scene si ripetono, e si comincia a cercare quelle che mancano.
+- **Partita 20**: si usa la mappa che cambia. Far conoscere apposta due persone perché si scambino il posto del pranzo, e avere così due incontri in più nel pomeriggio. Si accompagna qualcuno a quattro ore dal sole in due sguardi, si prende la scena, e lo si riporta indietro prima che costi troppo.
+- **Partita 50**: la giornata costruita all'indietro dalla foto. Cinque ore diverse vengono gratis, la sesta e la settima si pagano in fiducia, e quindi bisogna esserci arrivati con qualcosa da spendere. Ventotto scene in sette luoghi, sette abitanti su dodici e tre abitudini strane a testa: in cinquanta giornate di prova, due qualunque avevano in comune circa un incontro su dieci.
+
+### Direzione artistica 3D low-poly
+Un porticciolo da cartolina in una luce che cambia per davvero: rosa all'alba, bianca a mezzogiorno, arancio la sera, blu la notte. La luce è quella del sole, mai quella della lancetta, così si vede sempre chi è fuori ora. Il porto è un'immagine ferma con quattro veli di colore. Gli abitanti sono un corpo solo con dodici teste e due passi; l'ora che credono si legge dal **costume**, che è un pezzo da sovrapporre: tovagliolo, cappello da lavoro, pigiama, cono gelato, fiore all'occhiello. Sul petto c'è anche il disegno dell'ora, quindi non servono né i colori né l'audio. In tutto una sessantina di sprite piccoli; raggi, linee tratteggiate e lancetta li disegna il canvas.
+
+### Modelli 3D
+
+- **Il quadrante**: Grande disco d'avorio smaltato #FFF8E6, diametro 3, visto da dietro e leggermente dal basso, con ghiera d'ottone #B98A2F e otto spicchi in rilievo, ognuno con il suo disegno (tazza, martello, piatto, cappello sugli occhi, cono, scarpe, nota, luna). Lancetta unica separata, a forma di mano con l'indice teso, lunga 1,2. Solino di ottone che corre sul bordo per l'ora vera. Due ingranaggi lenti ai lati. Mezzo busto dell'orologiaio con lente e cacciavite per la fine anticipata.
+- **Gli abitanti**: Un corpo solo a pedina alto 1, con giacca da tingere, in tre versi (fronte, fianco, schiena) e 2 passi, più sdraiato e mentre balla. Dodici teste: Berto coi baffi, Ines con la treccia, il sagrestano, la maestra, il pescatore, la gelataia, due gemelli, il postino, la nonna, il dottore, il gatto del porto con il gilet. Tre facce da sovrapporre (guarda in su, convinto, scuote la testa). Orologino sul petto con spazio per il disegno dell'ora.
+- **I costumi delle ore**: Otto pezzi da sovrapporre al corpo, larghi da 0,3 a 0,8: tovagliolo e biscotto (Colazione), cappello e attrezzi (Lavoro), piatto di spaghetti fumante (Pranzo), cappello di paglia sugli occhi (Siesta), cono a due gusti (Gelato), bastone e fiore all'occhiello (Passeggio), scarpe lucide e coriandoli (Ballo), pigiama a righe viola #7A6BB5 con berretto (Notte). Più sei oggetti da posare nei luoghi: brioche, sedia, cuscino, giornale, grammofono, lampada.
+- **Il porto**: Piccola baia vista dall'alto a 50 gradi, larga 3,6 e profonda 4, con sette luoghi ben distinti e distanziati: forno con insegna, botteghe, trattoria con tre tavoli, panchine sotto i pini, chiosco dei gelati limone #F0CB45, molo di legno con due barche rosse #C8463C, piazzetta con pedana. Case rosa intonaco #E8A598 con persiane #2E6E62 e tetti ardesia #56616B, acqua verde #4FB3A9. Una sola immagine per orientamento, con i posti dove si fermano le persone già liberi. Lenza di panni, lampioni accesi e spenti.
+
+**Palette**: «Cartolina dal porto», limpida e un po' stinta dal sale: acqua #4FB3A9, rosa intonaco #E8A598, sabbia #F1DDB4, persiana #2E6E62, limone #F0CB45, rosso barca #C8463C, ardesia #56616B. L'avorio #FFF8E6 e l'ottone #B98A2F sono riservati all'orologio e ai raggi degli sguardi, il viola pigiama #7A6BB5 a chi crede che sia notte.
+
+## Il Lupo Sbaglia il Passo
+
+**Genere**: Inventare usanze: i tuoi gesti diventano legge per tutto il gregge, e smascherano chi non la conosce · **id**: `il-lupo-sbaglia-il-passo` · **prefisso**: `usanze` · **modelli**: [modelli-3d/il-lupo-sbaglia-il-passo](modelli-3d/il-lupo-sbaglia-il-passo/)
+
+![Scena di Il Lupo Sbaglia il Passo](modelli-3d/il-lupo-sbaglia-il-passo/scena.png)
+
+### Gancio
+Sei la pecora in testa, e il gregge fa quello che fai tu. Passando accanto a un fiore fai un saltello? Da oggi davanti ai fiori si saltella. Ma nel gregge ci sono lupi con addosso una pelle di pecora, e le usanze non le conoscono: chi passa davanti al fiore e tira dritto ha i denti lunghi.
+
+Nella raccolta «Pecore Testarde» dà mestieri a pecore che camminano dritte; «Il Coro degli Animali» fa ripetere una sequenza data dal gioco; «La Virgola del Re» fa obbedire il paese a un testo; «Impronte nella Neve», «Il Falsario» e «Delitto a Villa Glicine» cercano il bugiardo fra indizi già scritti. Fra le trenta schede «Toc Toc, Sei Sveglio?» inventa una lingua segreta fra due: qui il gesto è pubblico, obbligatorio e non vuol dire niente, ed è proprio questo che smaschera. In nessuno **le regole della partita le scrivi tu camminando, e poi ti tocca rispettarle**.
+
+### Come si gioca (verticale, un pollice)
+Il gregge cammina da solo lungo il sentiero verso chi guarda: tu sei davanti, in basso, e sette pecore ti seguono in fila verso l'alto dello schermo. Le cose sul ciglio entrano dal basso: passano prima accanto a te, poi davanti alle altre, una alla volta, un secondo circa fra l'una e l'altra. Chi sta per passare è sempre in vista. **Il passo non accelera mai.**
+- **Scorri in su, in giù o di lato**, dovunque: saltello, inchino, giravolta. Accanto a te è disegnata la prossima cosa in arrivo, con la zona in cui il gesto conta, larga circa un secondo e mezzo.
+- **Non fare niente** è una quarta scelta, e vale anche lei come usanza.
+- **Tocca una bestia della fila** per accusarla. La più vicina al dito si illumina finché non lo alzi, e si può ancora scivolare via.
+- Il tocco non fa mai un gesto e lo scorrimento non accusa mai: non si confondono.
+- **In orizzontale** il gregge cammina verso destra e la fila si vede tutta. **Tastiera**: frecce per i gesti, da 1 a 7 per accusare.
+- **Prima partita**: lezione di circa 30 secondi con tre cose: fai un gesto davanti a un fiore, guarda il gregge rifarlo, tocca chi non lo fa.
+
+### Le regole che contano
+- **La prima volta crea, le altre obbligano.** Davanti a una cosa mai vista il tuo gesto diventa l'usanza. Dalla volta dopo, se non la rispetti per distrazione, il gregge si scandalizza e perdi un punto di **fiducia** su dieci. I cartelli delle usanze in vigore restano a margine: non è una prova di memoria.
+- **I lupi imparano guardando.** Dopo aver visto un'usanza due volte, la sanno.
+- **Le usanze diventano famose.** Alla terza volta che la rispetti, un'usanza prende la cornice d'ottone: vale il triplo nel punteggio, ma ormai la conoscono tutti, **anche i lupi che arriveranno**. Le tue leggi più preziose sono quelle che non prendono più nessuno.
+- **Cambiare idea è una riforma.** Scorri tenendo il dito giù un attimo alla fine, e davanti a una cosa nota il gesto diverso diventa la legge nuova. Costa un punto di fiducia e la cornice d'ottone, ma entra in vigore subito e **nessun lupo la conosce**. Chi scorre e basta, e sbaglia, non riforma niente.
+- **Le novità finiscono.** In un viaggio si incontrano solo **quattro cose** delle sei possibili: due nel primo tratto, la terza nel secondo, la quarta nel terzo. Negli ultimi due tratti non c'è più niente di nuovo da inventare: o rinunci a una legge famosa, o i lupi passano.
+- **Ogni lupo sbaglia a modo suo.** Il **pigro** non fa niente. Lo **zelante** fa un gesto, ma quello sbagliato, e saltella anche dove non si fa nulla. Il **copione** rifà quello che vede davanti a sé, quindi lo fa **troppo presto**. Anche le pecore hanno carattere: la **sorda** fa il gesto giusto ma **troppo tardi**. Presto è un lupo, tardi è una nonna.
+- **Quanti sono si sa.** Al cancello di ogni tratto c'è scritto quanti lupi si sono infilati. Chi sono, no.
+- **Accusare.** Se è un lupo, la pelle vola via e lui scappa per i prati in mutande. Se è una pecora si offende, lascia il gregge e costa un punto di fiducia. Se alla staccionata restano lupi nella fila costano un punto l'uno, due al massimo, e proseguono con te.
+
+### Ciclo di una partita (circa 4 minuti)
+Cinque tratti di sentiero da 45 secondi: prato, torrente, bosco, pietraia, paese. I lupi nuovi sono 2, 3, 3, 4 e 5, e ai cancelli pecore fresche riempiono i posti vuoti. Nei primi tre tratti la rete la tendono le cose nuove; nella pietraia bisogna scegliere la prima legge da sacrificare. L'ultimo tratto è la **processione**: il gregge entra in paese, le cose sono quasi il doppio che nel prato, con cinque lupi che conoscono già tutto quello che è famoso. Si salva a ogni staccionata; lasciando a metà si riprende dall'ultima.
+
+### Punteggio
+- Lupo scoperto: **10 punti per le usanze in vigore**. Una famosa conta tre, quindi si va da 1 a 12: 10 punti all'inizio, fino a 120 alla fine.
+- **Retata**: il secondo lupo tradito dal passaggio della stessa cosa vale doppio, il terzo triplo e così via. Una legge nuova con quattro lupi in fila è il colpo grosso.
+- Staccionata: 10 punti per ogni usanza inventata fin lì.
+- Con un prototipo senza grafica, a Normale si hanno circa 1.550 punti per uno scarso, 2.100 per un medio, 2.650 per un bravo. L'ultimo tratto vale da un quarto a più di un terzo del totale. Trofei di partenza: 1.000, 2.000 e 2.700.
+- Record in `usanze-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: 1, 2, 3, 3 e 4 lupi, tredici punti di fiducia, cose un po' più rade, e chi sta vicino a un lupo che sbaglia si gira a guardarlo per due secondi. Nel prototipo finiscono otto scarsi su dieci e tutti gli altri.
+- **Normale**: i valori scritti sopra; il vicino si gira per un secondo. Finiscono uno scarso su quattro, nove medi su dieci e tutti i bravi.
+- **Difficile**: otto punti di fiducia, e nessuno si gira. Con otto punti nel prototipo finiscono sei medi su dieci, quasi tutti i bravi e pochissimi scarsi.
+
+**Scegliere conta più che essere svelti.** Lo stesso bravo che non riforma mai si ferma a 1.350 punti, metà di quello che fa chi riforma una volta al momento giusto; chi riforma appena può ne fa 1.450 e arriva in fondo una volta su due. Un medio che sa quando cambiare legge batte un bravo che non cambia mai. Non fare mai un gesto rende 700 punti, accusare a caso 800.
+
+### Progressione e imprese
+Il record riparte sempre da un gregge senza usanze. Resta salvato il **Libro delle Usanze**: le quattro possibilità per ognuna delle sei cose (24 pagine), ognuna con la storia inventata di come sarebbe nata, e i ritratti di dodici lupi con la scusa che hanno trovato («Ero lana anch'io, da giovane»). C'è anche il **Gregge di Casa**, senza record, che porta avanti le stesse usanze da una partita all'altra. Il sentiero del giorno è uguale per tutti e fuori dal record.
+
+Imprese: «Retata» (tre lupi smascherati dal passaggio della stessa cosa), «Davanti alla campana, niente» (scoprire due lupi con un'usanza che consiste nel non fare nulla), «Legge di ferro» (arrivare in fondo al paese con quattro usanze famose, senza aver mai sbagliato né riformato).
+
+### Perché diverte
+Vedere sette pecore che fanno la giravolta davanti a un sasso perché l'hai fatta tu per sbaglio fa ridere subito. Un secondo dopo ti accorgi che al prossimo sasso la devi fare anche tu. Ogni usanza è una rete per i lupi e una catena al tuo piede, e il sospetto cresce insieme alla ridicolaggine della processione.
+
+### Perché è unico
+Di solito le regole le fa il gioco e il giocatore le impara; qui le fai tu, e chi le deve imparare è il nemico. Il parente più vicino è un gioco di carte in cui si puniscono regole mai spiegate; i giochi in cui un infiltrato si tradisce non sapendo una parola si fanno in tanti attorno a un tavolo; quelli di sequenze chiedono di ripetere quello che ha scelto il computer. Qui la regola è assurda, è tua, e la sua unica utilità è che gli altri non la sanno.
+
+### Che cosa resta da scoprire
+- **Partita 1**: che ti copiano, che sei obbligata anche tu, e che chi sbaglia è un lupo.
+- **Partita 5**: i tre modi di sbagliare, e la nonna sorda che non è un lupo. Arriva la prima usanza famosa che non prende più nessuno, e con lei la prima riforma.
+- **Partita 20**: si decide **quando**. Appena passato il cancello i lupi sono tutti in fila e la retata è grossa; qualche cosa più in là, però, un'altra legge è diventata famosa e ogni lupo vale di più. Nel prototipo aspettare rende un decimo in più, ma se aspetti troppo il tratto finisce. Si sceglie quale legge sacrificare: quella che si incontra più spesso è la rete migliore e anche la più preziosa.
+- **Partita 50**: si progettano sistemi interi. Quindici gruppi di quattro cose e quattro possibilità per ognuna fanno **3.840 viaggi di leggi diverse**, e non sono equivalenti: troppi «niente» lasciano in pace i pigri, due cose che arrivano spesso vicine con lo stesso gesto nascondono i copioni, con gesti diversi li tradiscono. E c'è la leggenda della legge di ferro, da portare in paese intera.
+
+### Direzione artistica 3D low-poly
+Un alpeggio nella nebbia dell'alba: pochi colori, lana chiara su prati spenti, sagome di larici che si perdono. Le cose del ciglio sono le sole macchie di colore. Il gregge è un corpo solo in nove varianti di testa e di lana: saltello, inchino e giravolta li fa il canvas muovendo, piegando e specchiando lo sprite, con una posa in più per ciascuno. Il lupo è la stessa pecora con una coda che spunta solo mentre sbaglia. La nebbia è una striscia già pronta che scorre, non un effetto calcolato. Ogni gesto ha anche un segno disegnato (arco, V, ricciolo), quindi il campanaccio è solo un di più.
+
+### Modelli 3D
+
+- **Il gregge**: Pecora alta 1, lana a grumi sfaccettati bianco nebbia #ECE8DD, muso e zampe grigio tortora #6B6560, vista di tre quarti da davanti e da un fianco. Quattro pose: passo A, passo B, saltello raccolto, inchino; più una vista da dietro per la giravolta. La capofila ha campanaccio d'ottone #C99A3A e fiocco. Nove teste intercambiabili: ricciolo, occhiali, cuffia (la sorda, con cornetto acustico), corna piccole, frangia, macchia nera, agnello, naso lungo, cappello di paglia. Una posa offesa, di spalle.
+- **I lupi**: Stessa sagoma della pecora con tre dettagli da sovrapporre mentre sbagliano: coda ardesia #4A5563, zampa con le unghie, mezzo sorriso coi denti. Lupo svelato: magro, alto 1,2, grigio ardesia, mutande a pois, 2 pose (scoperto, in fuga). Pelle di pecora che vola, in 2 stati. Dodici ritratti nel libro ottenuti da tre musi e quattro accessori.
+- **Le cose del ciglio**: Sei oggetti alti da 0,5 a 1,2, saturi e diversi anche di sagoma: genziana azzurra #2F63C9, sasso con muschio #8BAA5A, pozza a specchio, campana su paletto #C99A3A, spaventapasseri con giacca ruggine #A8482E, fungo rosso #C7372F. Cartelli di larice con i quattro segni (arco, V, ricciolo, trattino), versione semplice e con cornice d'ottone. Cancello con la lavagna dei lupi.
+- **Il sentiero nella nebbia**: Cinque fondi a moduli ripetibili, larghi 3,6: prato grigio verde #93A58F, torrente con passerella, bosco di larici in silhouette #55645F, pietraia, strada di paese con fontana e bandierine. Staccionata di legno #8A7460. Una striscia di nebbia #CBD3D2 semitrasparente da far scorrere. Chiesetta e piazza per l'arrivo. Versione di lato per l'orizzontale.
+
+**Palette**: «Alpeggio nella nebbia», smorzata e fredda, con pochi colori accesi e piccoli: nebbia #CBD3D2, lana #ECE8DD, prato spento #93A58F, larice lontano #55645F, tortora #6B6560, legno #8A7460, ruggine #A8482E, genziana #2F63C9, rosso fungo #C7372F. L'ardesia #4A5563 è riservata ai lupi e l'ottone #C99A3A alle usanze.
+
+## Ha Visto Te
+
+**Genere**: Insegnare con l'esempio a un ospite che generalizza: rompicapo di malintesi utili · **id**: `ha-visto-te` · **prefisso**: `ummo` · **modelli**: [modelli-3d/ha-visto-te](modelli-3d/ha-visto-te/)
+
+![Scena di Ha Visto Te](modelli-3d/ha-visto-te/scena.png)
+
+### Gancio
+Nel salotto di zia Ottavia è atterrato Ummo, mezzo uovo e mezzo sofà, educatissimo. Ti guarda annaffiare il ficus, che è verde, e si illumina: ha capito. La sera annaffia il cactus. Annaffia la poltrona verde. Annaffia la zia, che ha la vestaglia verde. Non sbaglia, generalizza. Tu hai tre gesti al giorno, lui ne ha quanti ne vuole.
+
+Nella raccolta «Bravo, Bit!» premia e rimprovera mosse fatte a caso, qui non ci sono premi e conta quale somiglianza si legge in un esempio; «Il Premio Sbagliato» fa scrivere i punteggi a un robot; «La Domanda Giusta» e «Confine di Decisione» sono esercizi con figure astratte. Fra le idee «Lo Specchio Storto» prepara esempi per riconoscere le mele e «Preso in Parola» lavora sulle richieste a parole. Fra le trenta schede «Toc Toc, Sei Sveglio?» costruisce una lingua fra due: qui non si comunica niente, si fa, e l'altro imita a modo suo. In nessuno **il malinteso è l'attrezzo più potente**.
+
+### Come si gioca (verticale, un pollice)
+Il salotto è una griglia di **sedici posti**, quattro per quattro. In basso c'è la mensola con gli attrezzi, tre il primo giorno e cinque dal quarto. Non c'è orologio.
+- **Trascina un attrezzo su una cosa** e fai il gesto. L'attrezzo resta disegnato sopra il dito. Si può anche toccare l'attrezzo e poi la cosa.
+- **Prima di alzare il dito si vede già che cosa capirebbe**: sopra la testa di Ummo compare la regola, come figurine («annaffiare ciò che è verde»), e nel salotto si accendono tutte le cose a cui la applicherebbe stasera. Se non ti piace, riporti l'attrezzo sulla mensola.
+- **Tocca Ummo**: chiude gli occhi per il gesto dopo, che così lo fai tu e basta.
+- **Tocca un'idea** e le metti il berretto da notte: per quella sera dorme. Una sola per sera, e il giorno dopo si risveglia.
+- I gesti sono tre al massimo, non per forza. Quando vuoi tocchi **la finestra della sera** e Ummo fa il suo giro.
+- **In orizzontale** la griglia sta al centro, attrezzi a sinistra, Ummo e le sue idee a destra. **Tastiera**: frecce, Invio, da 1 a 5 per gli attrezzi.
+- **Prima partita**: lezione di circa 35 secondi con tre cose: fai un gesto, guarda la regola che nasce e Ummo che la mette subito in pratica, dai un secondo esempio e guardala cambiare. Il berretto da notte si presenta da solo la prima volta che un'idea vecchia farebbe danni.
+
+### Le regole che contano
+- **Ogni cosa ha tre tratti che si vedono**: il colore (blu, giallo, rosso, verde), la forma (tonda, lunga, quadrata), la pelle (morbida, dura, pelosa). Sono trentasei tipi in tutto.
+- **Ogni cosa ha una voglia**, in una nuvoletta: sete, freddo, sgonfia, sbiadita, impolverata. Qualcuna ne ha due. Quando non ha più voglie è contenta e va sulla mensola in alto, liberando il posto.
+- **Cinque attrezzi.** Ognuno leva una voglia e **cambia un tratto**, sempre allo stesso modo: l'annaffiatoio leva la sete e fa diventare **blu**; la coperta leva il freddo e fa diventare **morbido**; la pompa leva lo sgonfio e fa diventare **tondo**; il pennello leva lo sbiadito e fa diventare **giallo**; la cera leva la polvere e fa diventare **duro**. La cosa trattata cambia davvero aspetto.
+- **Un esempio solo**: Ummo bada al tratto che gli sta a cuore. Ogni Ummo ha il suo, colore, forma o pelle, e si vede dagli occhiali che porta.
+- **Due esempi dello stesso attrezzo**: bada a **quello che le due cose hanno in comune**. Una zucca gialla e un cuscino rosso sono tondi tutti e due, e l'idea diventa «tondo». Se in comune hanno due tratti, valgono tutti e due insieme. Se non hanno niente, conta solo l'ultimo. Di ogni attrezzo ricorda gli ultimi due esempi, che restano in vista.
+- **La sera Ummo applica tutte le idee, una per attrezzo, nell'ordine in cui le hai rinfrescate.** È qui che nascono le catene: annaffia chi è verde, tutti diventano blu, e poi copre chi è blu. Le idee **restano** anche il giorno dopo, finché non le cambi.
+- **I malintesi.** Un gesto fatto a chi non ne aveva voglia cambia lo stesso il tratto, e zia Ottavia perde un punto di pazienza su ottanta. Anche la zia e il gatto occupano due posti: toccati senza voglia ne costano tre. Finita la pazienza, Ummo torna a casa prima.
+- **Si vede prima come va a finire.** Accanto a ogni idea c'è quanti ne farà contenti e quanti no, contando anche i cambi fatti dalle idee precedenti. È esattamente quello che succederà.
+
+### Ciclo di una partita (circa 4-5 minuti, a turni)
+Sei giorni da tre gesti. Ogni mattina arrivano due gruppi di tre o quattro cose, e **quelle dello stesso gruppo hanno quasi sempre un tratto in comune** («oggi chi ha sete è peloso») più qualche eccezione: la prima domanda del giorno è che cosa li unisce. La sera dura da 4 a 8 secondi, una cosa per volta ma svelta, e un tocco la accelera. Il sesto è il **giorno dei saluti**: arrivano quattro gruppi, molte cose hanno due voglie, e la sera Ummo fa **il giro due volte**, con tutte le idee costruite nei giorni prima. Nulla scorre da solo: si lascia in qualunque momento.
+
+### Punteggio
+- Cosa accontentata da te: 5.
+- Cose accontentate da Ummo **con la stessa idea nello stesso giro**: 4, 32, 108, 256, 500, 864 punti per una, due, tre, quattro, cinque, sei. Una buona idea vale molto più di tante piccole.
+- Con un prototipo senza grafica, zia e gatto compresi e occhi chiusi esclusi, a Normale si hanno circa 1.850 punti per chi guarda soltanto le cose che si accendono adesso e non le catene, 3.700 per un medio che legge il conto accanto alle idee, 4.900 per un bravo che prepara due gesti insieme. L'ultima sera vale due o tre volte le altre. Trofei di partenza: 1.300, 3.200 e 4.800.
+- Record in `ummo-best-<difficoltà>`.
+
+### Difficoltà
+- **Facile**: tre attrezzi fino al terzo giorno e quattro dopo, pazienza 110, conteggio completo delle catene. Con questa pazienza finiscono la settimana nove su dieci.
+- **Normale**: i valori scritti sopra. Finiscono circa otto medi su dieci; i bravi rischiano di più e finiscono sette volte su dieci.
+- **Difficile**: pazienza 60, più eccezioni nei gruppi; si accendono le cose che ogni idea toccherebbe adesso, ma le catene fra un'idea e l'altra le calcoli tu. Finiscono sei medi su dieci.
+
+Fare gesti a caso rende circa 650 punti e fa finire la pazienza quasi sempre. Accontentare ogni volta una cosa qualunque, senza pensare a Ummo, ne rende 700; usare sempre l'attrezzo più richiesto sulla prima cosa che capita, 360.
+
+### Progressione e imprese
+Il record riparte sempre da un Ummo che non sa niente. Resta salvato il **Quaderno dei Malintesi**, 36 pagine: una per tipo di cosa, con la scena più buffa in cui è finita. In più quattordici catene da scoprire, con un titolo e un indizio («Come si fa un sole?»: pompa e poi pennello). Gli Ummo ospitati mandano cartoline e lasciano un oggetto sulla credenza, da guardare. Dopo tre partite si apre la settimana del giorno, fuori dal record.
+
+Imprese: «Basta un esempio» (sei cose contente con una sola idea nata da un esempio solo), «Tutti a posto» (salotto vuoto alla fine di una sera, zia e gatto a parte), «Scusi, zia» (accontentare la zia con un malinteso: una voglia sua risolta da un'idea nata per qualcos'altro).
+
+### Perché diverte
+Il primo malinteso arriva al primo gesto ed è logico, quindi fa ridere davvero. Poi si passa dal correggerlo allo sfruttarlo. Il piacere più grande è la sera: hai fatto tre cose piccole, e guardi qualcun altro rimettere a posto mezza casa credendo di imitarti. E anche quando va male, si vede benissimo il perché.
+
+### Perché è unico
+Insegni soltanto con l'esempio, a qualcuno che decide da sé che cosa c'era di importante. Ci sono giochi da tavolo in cui si indovina una regola guardando esempi, e giochi con una grande creatura che osserva il giocatore e va premiata o punita; lì però il malinteso è un difetto da correggere. Qui la regola la fai nascere tu scegliendo **quali due cose mostrare**, la vedi scritta, e il mondo cambia tratti mentre la regola viene applicata. È programmazione vera, senza una riga da scrivere.
+
+### Che cosa resta da scoprire
+- **Partita 1**: che Ummo allarga, che il secondo esempio cambia l'idea, e che le idee restano anche domani.
+- **Partita 5**: i tre caratteri di Ummo. Con quello che bada alla forma, lo stesso gesto fa nascere un'altra idea. Si impara a scegliere i due esempi per quello che hanno in comune, non per la voglia che hanno, e a mettere a dormire l'idea giusta.
+- **Partita 20**: le catene. Ogni attrezzo fabbrica il tratto che serve a un altro. L'ordine in cui le idee vengono eseguite, 120 con cinque attrezzi, decide se funziona. Per ogni attrezzo le idee possibili sono **79**, fra un tratto, due e tre. Si sciupa un gesto per rinfrescare un'idea e metterla in fondo alla fila.
+- **Partita 50**: la settimana progettata dal primo giorno per il doppio giro: idee che al primo passaggio preparano e al secondo raccolgono; le quattordici catene del quaderno; la sera in cui il salotto resta vuoto. In cinquanta settimane di prova, su trecento sere, le idee in testa a Ummo e il loro ordine non si sono quasi mai ripetuti.
+
+### Direzione artistica 3D low-poly
+Un salotto anni Settanta visto dall'alto a tre quarti, arancio e avocado, moquette e legno laccato, tutto tondo agli angoli. Le cose sono diciotto sagome, sei per forma, rese in grigio chiaro e **colorate dal canvas** una volta sola. La pelle è uno strato sopra (lucido, lana, pelo). Ogni sagoma ha anche la versione gonfia, per la pompa: trentasei sprite piccoli coprono tutto. I colori hanno anche un segno sulla cosa (goccia, sole, cuore, foglia), così si gioca senza distinguerli. Ummo ha cinque pose e cammina con un saltello del canvas.
+
+### Modelli 3D
+
+- **Ummo**: Corpo a uovo imbottito alto 1,3, velluto viola malva #8E5C9E con bottoni da divano, quattro zampette tornite di legno, un occhio solo enorme, due braccia molli. Cinque pose: guarda, capisce (pancia illuminata crema), porta un attrezzo, fiero, saluta con la valigetta. Occhi chiusi come ritaglio. Tre occhiali da sovrapporre: a spicchi colorati (colore), a triangolo e cerchio (forma), di pelo (pelle). Berrettino da notte da mettere alle idee.
+- **Le cose del salotto**: Diciotto sagome in grigio chiaro #D9D9D9 da tingere, alte da 0,5 a 0,9. Tonde: zucca, cuscino, mappamondo, teiera, pouf, gomitolo. Lunghe: ficus, lampada a stelo, salsicciotto paraspifferi, ombrello, chitarra, orologio a pendolo. Quadrate: radio, televisore a valvole, valigia, libro, tostapane, poltroncina. Ognuna normale e gonfia come un palloncino. Tre strati di pelle (riflesso lucido, maglia, pelo). Due occhietti e tre bocche da sovrapporre.
+- **Attrezzi, zia e gatto**: Cinque attrezzi larghi 0,7: annaffiatoio blu #2F7FB8, coperta a quadri, pompa da bicicletta, pennello con barattolo giallo #F2C230, scatola di cera. Ognuno con la sua nuvoletta di voglia. Zia Ottavia seduta con vestaglia e bigodini, un corpo solo da tingere e quattro teste (serena, perplessa, offesa, commossa). Gatto lungo steso, 2 pose. Cartellini delle idee con due caselle per gli esempi.
+- **Il salotto**: Pavimento di moquette arancio bruciato #C8612B a cerchi larghi, largo 4 e profondo 4, con sedici tondini crema come posti. Parete con pannelli di legno #7A4A2B e carta a onde senape #D79A2B. Mensola dei contenti in alto, credenza laccata avocado #7C8B3A per i ricordi, mensola degli attrezzi in basso. Finestra in tre luci: mattina, sera, notte con l'astronave parcheggiata. Versione larga per l'orizzontale.
+
+**Palette**: «Salotto del '74», satura, calda e vellutata: arancio moquette #C8612B, senape #D79A2B, avocado #7C8B3A, legno laccato #7A4A2B, crema #F4E3C1, bruno televisore #3D2A20. I quattro colori-tratto sono blu #2F7FB8, giallo #F2C230, rosso #D93A32 e verde #3F9B57. Il malva #8E5C9E è riservato a Ummo e alle sue idee.
+
+## Le seste cinque, già diventate giochi
 
 Questa volta la richiesta era qualcosa di unico, in cui venga voglia di passare del tempo. Quindi niente mestieri buffi con i clienti in fila e novanta secondi: ogni gioco ha al centro una regola mai vista e qualcosa da scoprire anche dopo molte partite. Anche queste cinque sono giochi della raccolta. Restano le schede di progetto, con le regole aggiornate a come funzionano davvero, e i modelli 3D.
 
-![Le ultime cinque scene e i modelli](modelli-3d/anteprima-6.jpg)
+![Le seste cinque scene e i modelli](modelli-3d/anteprima-6.jpg)
 
 - ✅ **Prurito!** ([fatto](games/prurito/)): Non sei una persona, sei un prurito: dove ti fermi arriva una mano, e se quella mano regge una torta arriva la torta.
 - ✅ **Tutto Cade sul Pancione** ([fatto](games/tutto-cade-sul-pancione/)): In un cielo senza sotto tutto cade verso l'animale più pesante, e tu lanci biscotti agli altri per decidere da che parte cadrà il mondo.
