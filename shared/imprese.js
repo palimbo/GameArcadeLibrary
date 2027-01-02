@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "sega-best-": [   // la-sega-a-due-mani
+      { id: "orologio", name: "Come un orologio", desc: "quindici passaggi perfetti di fila sullo stesso tronco" },
+      { id: "sei", name: "Campioni della festa", desc: "vinci la gara su tutti e sei i tronchi" },
+      { id: "molla", name: "Mani leggere", desc: "molla in tempo quando il ciocco cede, su tutti e sei i tronchi" },
+    ],
     "navebuca-best-": [   // i-buchi-non-si-tappano
       { id: "portoasciutto", name: "Porto asciutto", desc: "arriva in porto con almeno otto buchi a bordo (quelli grandi valgono due) e la stiva asciutta" },
       { id: "pacearmata", name: "Pace armata", desc: "dai un buco ai pirati due volte nello stesso viaggio, senza mai usare il cannone" },

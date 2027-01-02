@@ -1818,6 +1818,13 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Quando una partita finisce mentre tocchi lo schermo, il menu resta lì e non si preme da solo?
 - [ ] I pulsanti dei menu rispondono sempre al primo tocco?
 
+## Gioco nuovo: La Sega a Due Mani
+
+- [ ] In due sullo stesso telefono, in verticale: ci state con le mani, e si capisce al volo a chi tocca?
+- [ ] Il passaggio da una mano all'altra dà soddisfazione? La lama scivola troppo o troppo poco dopo che molli?
+- [ ] Con il Nonno come socio: tira al momento giusto o ti sembra in ritardo?
+- [ ] A Normale, senza freccia dal secondo tronco in poi, si va ancora a tempo? I rivali sono troppo svelti?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

@@ -34,7 +34,6 @@ Le trenta idee per la scheda Telefonino, con i modelli 3D fatti in Blender, sono
 - **Il Vignaiolo**: potatura, grandine, vendemmia e cantina. Decidi quando raccogliere guardando il cielo e assaggiando l'uva, e ogni annata lascia una bottiglia diversa.
 
 ### 👫 Sfide a due (sullo stesso telefono)
-- **La Sega a Due Mani**: tiri solo quando tocca a te, lasci andare quando tocca all'altro. Se si forza, la lama si pianta.
 - **Il Tandem**: uno sterza, l'altro frena e si pedala insieme, a tempo, giù per le colline.
 - **A Occhi Chiusi**: uno vede un disegno e lo descrive a voce, l'altro lo rifà senza vederlo. Poi si confrontano i due fogli, e di solito si ride.
 - **Quattro Mani**: un pianoforte solo, uno alla melodia e uno agli accordi, ai due lati del telefono. Il pezzo viene bene se ci si aspetta.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Paese delle Doppie* (Parole e Rompicapo: una lettera in più o in meno e la cosa si trasforma davanti a te, pala e palla, mola e molla; dieci quadri in cui anche l'ordine conta)
 - *Machiavelli al Bar* (Carte: il ramino in cui ogni turno si smonta e si rimonta tutto il tavolo, contro due avversari del bar; un risolutore esatto gioca per loro e dà gli aiuti)
 - *Cocci d'Oro* (Relax: dodici oggetti rotti da ricomporre, laccare e coprire d'oro, ognuno con la storia di come si è rotto; la rottura è diversa ogni volta e i riparati restano sulla mensola)
+- *La Sega a Due Mani* (In due e Ritmo: una lama con due manici, si tira a turno e non insieme; nodi, resina e uno scoiattolo, sei tronchi contro sei coppie rivali; da soli il socio lo fa il Nonno)
