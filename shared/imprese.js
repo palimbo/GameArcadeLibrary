@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "volta-best-": [   // un-mattone-alla-volta
+      { id: "progetto", name: "Come da progetto", desc: "finisci tutti e sei gli archi senza una pietra più del progetto" },
+      { id: "scorciatoia", name: "La scorciatoia", desc: "chiudi un arco con meno pietre del progetto" },
+      { id: "pulito", name: "Mani d’oro", desc: "porta l’acqua in paese senza pietre crepate e senza aiuti" },
+    ],
     "contrade-best-": [   // il-domino-delle-contrade
       { id: "piena", name: "Valle senza buchi", desc: "riempi tutte le ventiquattro caselle della valle" },
       { id: "canto", name: "Una terra da cantare", desc: "fai una terra sola che vale almeno 40 punti" },

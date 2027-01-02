@@ -70,7 +70,6 @@ Le trenta idee per la scheda Telefonino, con i modelli 3D fatti in Blender, sono
 
 ### 🔤 Parole
 - **Il Telegramma**: ogni parola costa. Accorci il messaggio di un cliente senza cambiarne il senso, e la risposta che arriva fa capire se l'hanno capito.
-- **Un Mattone alla Volta**: da una parola all'altra cambiando una lettera per volta, come togliere e mettere un mattone. Ogni passaggio dev'essere una parola vera.
 - **Il Rebus del Giorno**: un rebus al giorno, disegnato: figure, lettere e spazi da contare, dai più facili a quelli da settimanale.
 - **Una Parola Sola**: due figure che non c'entrano niente, una lenza nel lago e un frutto maturo: la parola è la stessa per tutt'e due. Riso, vite, tasso, lira: ogni quadro nasconde un doppio senso.
 - **Preso alla Lettera**: qualcuno piove a catinelle, un altro ha le mani bucate, e il disegno li prende sul serio. Trovi il modo di dire, poi lo usi nella frase giusta.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Veterinario di Campagna* (Simulazione e Rompicapo: sei visite in cascina, esami con lente, fonendoscopio e termometro, un libro dei malanni da confrontare con i segni e cure fatte a mano; gli animali abbassano le orecchie prima di spaventarsi)
 - *Briscola Chiamata* (Carte e Giochi da tavolo: in cinque al bar della spiaggia, asta, carta chiamata e socio segreto; gli altri ragionano solo su quello che si è visto, e si può puntare il dito su chi sembra il socio)
 - *Il Domino delle Contrade* (Giochi da tavolo e Strategia: una valle di cinque per cinque intorno al campanile, 48 tessere da dividere con due contrade rivali e due usanze diverse a ogni partita; chi prende la tessera ricca poi sceglie per ultimo)
+- *Un Mattone alla Volta* (Parole e Rompicapo: da una parola all'altra cambiando una lettera, con le parole che diventano le pietre di un acquedotto; 109 strade, e con una parola rara si batte il progetto della capomastra)

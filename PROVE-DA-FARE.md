@@ -1849,6 +1849,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Le bandierine si leggono bene anche nelle valli piccole delle altre contrade?
 - [ ] A Difficile le contrade sono una bella sfida o sono troppo forti?
 
+## Gioco nuovo: Un Mattone alla Volta
+
+- [ ] Si capisce subito che prima si tocca la lettera da togliere e poi quella da mettere?
+- [ ] È chiaro che si può lavorare da tutte e due le pile?
+- [ ] Ci sono parole che il gioco rifiuta e che invece esistono, o parole accettate che sembrano strane?
+- [ ] A Difficile le strade lunghe divertono o bloccano? L'aiuto si usa troppo?
+- [ ] Le lettere sull'arco finito si leggono bene sul telefono?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

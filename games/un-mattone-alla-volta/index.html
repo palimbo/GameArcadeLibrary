@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="../../shared/preferenze.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Un Mattone alla Volta</title>
+<style>
+  :root {
+    --bg: #2a1e18;
+    --fg: #f4f6ee;
+    --muted: #c8d0dc;
+    --gold: #ffd25a;
+    --red: #ff5a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: pointer; display: block; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 2px #8a5a3c, 0 10px 40px rgba(0,0,0,0.6); }
+  #pauseBtn {
+    position: fixed; z-index: 3; display: none; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px));
+    font: 700 13px system-ui, sans-serif; color: var(--fg);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 246, 238, 0.35);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  #touch { display: none !important; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 14px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(38, 26, 20, 0.88);
+  }
+  #overlay > :first-child { margin-top: auto; }
+  #overlay > :last-child { margin-bottom: auto; }
+  #overlay.hidden { display: none; }
+  #homeLink {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 6;
+    font: 600 13px/1 system-ui, sans-serif; color: #fff; text-decoration: none;
+    padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  #homeLink:hover { background: rgba(0,0,0,.8); }
+  #overlay.hidden ~ #homeLink { display: none; }
+  @media (max-width: 700px) { #overlay { padding-top: calc(52px + env(safe-area-inset-top, 0px)); } }
+  #overlay h1 { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; color: var(--gold);
+    text-shadow: 3px 3px 0 #b8452c, 0 0 22px rgba(255,210,58,0.35); }
+  #overlay h1 span { color: #fff; }
+  #overlay h2 { font-size: clamp(26px, 7vw, 42px); font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+  #overlay h2.lose { color: var(--red); }
+  #overlay p { max-width: 540px; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.55; }
+  #overlay p.muted { color: var(--muted); }
+  #overlay .pts { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 13px; color: var(--muted); text-align: left; max-width: 560px; }
+  #overlay .pts b { color: var(--fg); }
+  #overlay .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay button {
+    font: 800 15px system-ui, sans-serif; letter-spacing: 1.5px; color: var(--fg);
+    background: transparent; cursor: pointer;
+    border: 2px solid rgba(244,246,238,0.3); border-radius: 10px; padding: 9px 16px;
+  }
+  #overlay .diff button.on { border-color: var(--c); color: var(--c); box-shadow: 0 0 12px var(--c); }
+  #overlay button.start { border-color: var(--gold); color: #2a1a02; background: var(--gold); padding: 11px 30px; box-shadow: 0 4px 0 #a87a0a; }
+  #overlay ul.rules { flex: none; width: min(560px, 92vw); margin: 0; padding-left: 20px; text-align: left; font-size: 13.5px; line-height: 1.4; }
+  #overlay ul.rules li { margin-bottom: 5px; }
+  /* small phones: keep the start button in sight */
+  @media (max-width: 480px) and (max-height: 760px) { #overlay { gap: 8px; } #overlay h1 { font-size: 28px; } #overlay p { line-height: 1.35; font-size: 12.5px; } #overlay .diff button { padding: 8px 12px; font-size: 13px; } #overlay .help { display: none; } }
+  @media (max-height: 700px) and (min-width: 481px) {
+    #overlay { gap: 8px; }
+    #overlay h1 { font-size: 30px; }
+    #overlay p { font-size: 13px; line-height: 1.4; }
+    #overlay .help, #overlay .pts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<div id="touch"></div>
+<button id="pauseBtn" type="button" aria-label="Pausa">❚❚</button>
+<div id="overlay"></div>
+<a id="homeLink" href="../../index.html">← Sala Giochi</a>
+
+
+<script>
+// Un Mattone alla Volta: a word ladder that becomes an aqueduct.
+//  - every arch has two piers, each with a word at the bottom; a new stone is the word before with one letter changed;
+//  - both piers can grow; when their tops differ by one letter the arch closes, and all the words line up along it;
+//  - any word of the dictionary is good (also rare ones); the plan of the master builder uses common words only, so it can sometimes be beaten;
+//  - six arches, no clock against the player: time, cracked stones and advice only change the points;
+//  - records under "volta-best-<difficulty>", feats "progetto", "scorciatoia", "pulito".
+(() => {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const nf = (n) => Math.floor(n).toLocaleString("it-IT");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const feat = (id) => window.dispatchEvent(new CustomEvent("sala:impresa", { detail: id }));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  const DIFF_KEY = "volta-difficulty";
+  const bestKey = (id) => `volta-best-${id}`;
+
+  // ---------- Words ----------
+  // four and five letters, accents left out; from the dictionary of Il Paroliere del Borgo (see README). Each word: letters kept from the one before (digit: rare, capital: common), then the rest
+  const DIZ = [
+    "0abba3eDi3o3u2io2lo2na2re3i1cao2ca3i2ha2ia2me2ne2ra3eDi3o2ta3o1dao2da3o2ia3e3o2me2ra2ua1eda3o2gu2re3o2se3i2ta2ve1fai2fa3i3o2ia2ne2ra3o2ta3e1gai2da2ga3iChi2ieDoCli2ni2ra3o1ibi3o2da3e3o2fa2ge2la2me3i3o2na3e3i3o2pa2ra3o2si2ta3i2ve2za3i1lai3o3uCba3e3i3oCce3i2di2eaCfa2ga3o2ioClaDe3iDo2mi3o2oe2pa3eCtaDeDiDo2ue2va3e3i3oCzaDiDo1mbi3o3u2di2la2me3i2oa2ra2sa2to1naiCca3o2daDi2eo2fi2gaDe3o2ia3e3oCneDiDo3u2oi2sa3e3i2ta3e3u2va2zaDi3o1ola3e3i3o2mi2ri2to2zi1pia3i2pa3e3iCraDeDiDo2se2ua1qua1rao3uCcaDo2da3eCeaDe2fo2geCiaDe3oCloCma3eDi3o2oeCpa3e3i2ra3i3o2sa3e3oCteDiDoDu2va2zi1sce3o2ee3i3o2li3oCma2poCseDiDoCtaDe3i2vi1tau2ee3iDo2ia3e3o2ma2ra3e3iCtiDo2uo1uce3i2daDi3o2geCla3e3i3o2me3o2ne2re3i3o3u2si2tiDo2ve2zi1vao2iaCra3eDo2vi1zio2ziAbaci3oCdaDi3oCia3e2ma2naCraDe3oCsaDeDiCvaBebe2ga2leCneDiCreCta3e2vaDeDiDo1iceDi2di2ga3i2le3i2ri3o2so2vi2za1leuCue1obe2diCia2la3i3o2na3e3i3oCra3e3o1rio2soBucaDoCia3eDoCoi2se0caca3eCdaDeDiDoCfe2go2ioClaDiDo2naDeDi3o3u2pa3eDiDo2raDiDoCsaDeDiDo2ti3oCva3eDiDo2za1eca3e3i3o2daDeDo2goCla3i2maCnaDeCra3e3i3o2se2ta3iDo1hai2ea3i2ia3o2la2ne2oaBiao2baDiDoCmaDe2neCoe2ra2soCta3e3iDo3u1llaBocaCda3i2go2iiCla3e3i3oCmaDe3o2ni3oCre3iDoCsaDeDiDo2ta2va3iDoBreaDiDo2io1uba3eDiDo2ce2ieCpa3e3iDoCraDeDi3u2si2te0dadaDiDo2le3iCma3i3o2noCraDeDoCtaDeDiDoCva3iDo2zi1ebo2fi2ia2la3e3o2mi3o2ra2siCveDiDo1ibeCcaDeDiDo2doCga3e2la3e2me2na3e3i3o2poCraDeDo2soCtaDeDo2va3e3o1lle1obe2ci3o3u2do2ge2lo2moCna3eDiDoCpo2ra3o2saDeDi3o2taDeDiCve3o1ree2moBuca3e2ma2na3eCraDeDiDo0eace2de2fa2no2te3i2veBbbeDi3o2do1cca3e3iDo3u2ha3e3i3o2no1dau2da3i2ea2io2mi2ra3o1ffi2la2oe1ggo2ioCli2no2ra3e3i2ui3o1ica3i2da3e3i2la2na3e2ra2ta1lbo2co2daCfiDo2ga3i2ie3oCla2ma3iDo2se2ta2va3e2zo1mba2ma3e2na2pa3i1nai2ci3o2ge3o2ia2ne3i2oa2ri2seCte3i2ze3i3o1ola3e3o2na3e3i2ri2va1ppa3e2ri2siBqua3e3iDoBrbaDe3i3o2ci3o2da3i2fi2ga3e3o2li3o3u2ma3e2na3e3i3oCoeDi2pa2ra3e3i3oCta3e3i3o2vi3o1sboCcaDeDiDo2eo2ia3o2la3i2pa3eCsaDeDiDo2vi1tao2co2no2raCta3i3o1uce3i2ma2riDo2ta2ze1via3e3o2viAface3i2doCloCmaDe3oCraDeDiDoCseDiCtaDeDoCva1eai2boCceDiCdeDiCfe2li2ro2ta3iDo1iciDoCdiDo2faCgoClaDiDmDo2naDeDiDoCre2ti3oCve1luoBoca3e3oCga2ia2leCriDo2saCto1ucoCgaCmaDiDo2ne3iCsa3e3iDo2ti0gadi2la3eCra2taDe1edoClaDoCneDi2re1hei1iea2ga3i2le2meCraDiDoCtaDe2ve2ziBlieBodaDeDiDo2goCla3eDf3i2ne3o2ra2ta3eBuai2fiDoCru0iada2gi2le2ma3i2na3e2re2se3i2te3o2va3e1bba2ia3o2re1cci2ea3i3o3uChi2ia3o2ra3o1ddi3o3uCeaDe2ge2ia2ne2ra3i3o1ece2go2li2na3i2ra3eDi3o2se2ti2vo1ffa3i1gbo2hi2na3e3o2ra3e3o2ue1lbo2ce3o2da3e2ge2la3i3o3u2ma2na2va1mae3i2ba3u2eo2ma3e3i3o2pa3o1nai2ca3i3o2da3i3o2eo2fe2gi3o2ia3i2li2na3e3iDo2po2re2se3i2te3i3u2vi1ofi2ga3o2le3iCni2re2sa3e3i3u2ta2ve1ppa3i3o2ri3o2so1rai2ce3o2ei3o2gi3o2ia3e3o2po2ro2ta3e3o1sci2ei2ia3o2lo2mi2pa3i1tae2ra2sa3u2ta3e3i1uda2ra3e3o2si1via3o1zmo2za3i3o0lace2da3e3i2geDo2ieCmaDe3oCnaDe2ra3o2si2teDiDo3uCvaDiDo2za1eda3eCgaDo2ma3i2na2pi2ri2sa3e3oCva3e3iDo1ice3o2de3i3o2fo2gi3oCma3e3i3o2na3oCraDe2saDe3i3o2taDeDi2vi3o1oba3e3iDo2ciDo2daDeDi3oCgo2me3o2na3i2pe2reDo2sa3e2ta3o2voBuceDi2di3o2ieCme3i2naDe2pa3i3o2re2zi0madu2fe2ga3iDo2ie3oClaDeDi3o2maDiCniDo2raDe3i2te3i2va3o1eco2diClaDe3o2me3i3o2naDoDuCra3i3oCseDiCta3e3i3u2zo1iai3oCca2diCei2ga3oCla3e2maDi3o2naDeDi2ra3e3i3oCseDi3oCteDiDo1obi2ciCdaDiDo2laDe3iDoCno2ra3i3o2tiDo3u2ve3iBuco2daCliDo2raDiDoCsa3eDiDoCta3eDiDo3u0nade2go2li2me3oCna3e3iDo2re3i2sa3iDoCtaDeDiDoCveDi2zi1eci2diCgaDoCraDeDiDoCveDi1ibo2ce2de3iDo2fe2ro2ta3e3i3oBoceDi2deDiDoCia3e2liCmeDi2na3eDoCrd2siCtaDeDiDoCve3oBubeDiCca3eCdaDeDiDo2me0oana2qu2roCsi2vi1bba3i2ia2lo2ra1cci3oChe2ia2oa2ra3i1dgeCia3eDo2ra1eli2mi2re3i3o2se1ffo2ia3e2ri2ti1gba2ei2geDi2he2ma3iCni2oi2ue1iba2ce2na2ra3e2se2to1lai3u2co2de3o2ee3o2fe3o2go2ia3e3iDo2le3i3u2mi3o2na2si2ui2va3o2za1mai3u2bo3u2ei3o2mi2pi3o2te1nca3e3i3oCdaDe2ga3e3o2ia3o2lu2sa2te3i2vi2za3e3i3o1pio2oiCpa3e3i3u2ta3i3o1rae2be3i3o2ca3eDoCda3e2ea3o2ge3i3o2io2la3iDo2maDe3i3o2na3e3i3o2ra3e3i3oCsa3eDiDo2te3iDo2vo2ziDo1sca3o2ia3o2ma3i3o2na3iCsa3iDo3u2ta3e3i1tai2la2re2se2tiDo2za1via3e2vi1zda2io2mo2si2ziApace3i2da3eCgaDoCiaDoClaDeDi3oCne3iCpaDi2raDeDi3o2te3i1ece2di3oCliDoCnaDe3i2peCraDeDiDoDuCsiDo2to1ici2diClaDe3iCni3oCpa3eDi2ra3o2ti2vo1neaBoca3iDo2di2go2ie2la3e3iDo2moCne3i2peCri3oCsaDeDi3o2ta1rei2ia3e3i3o2oi2ua1sso1ube2la3iCoi2pa3i3oCraDeDiDo2ta0quaeCei0raba3e3iCce3o2da3e3i2fi2ga3e3o3u2ia2liCmeDiDoCnaDeCpa3eCraDeDiDoCsaDoCtaDe3i3oCviBeca3e3i3o2fi2go2la2meDiDo3u2na3eDi2raCsaDe3iDo2taDeDiBiceCdeDiDo2eu2foCga2loCmaDe2sa3e3iDo2teDiDoCvaDe3o2zaBobaDe2ca3e3o2daDe3i2giDo2ia3e2le2ne3i3oCsaDe3i2ta3o2voBuba3i3o2ceCde3i2ga3o2le3o2moCnaDe3i3o2pi2sa2ti0saco2feCga2ioClaDeDi3o2maCnaDeDiDo2peCro2ve3o2ziBcia3e3iDo3u2ri1eboCde3i2go3u2laCmeDiCniDoCraDeDi3oCtaDe2vi1gli2ra1iae2coCde2lo2na3eDo2roCtiDo2ze1mai1obeCciCda3e3iDoCiaClaDeDiDo2ma2neDo2po2ti1peaCiaDe3i3o2ra1rcaBtaiCia2ra3e1uca2da3i3o2fiCgo2la3eCoi2po2ra1via0tabu2ca3e3i2go2iaCleDi3o2na3e3o2pe3i2ra3e3i2si2ti1ebe2ca2diClaDe3iDoCmaDeDiDo2na3e3oCsaDeDiDo2ti2ve1ifa3iDo2lo2mo2ni3oCpaDeDiDoCra3eDiDo2si2va3i3uCzi1odaCfuCga2mi3o2na3iDoCpiDo2reDi3o2toBrae3iDmCeeCio3s2lo2ue1ubeDiDo2ca2fo2ne3iCoi2ra3iCtaDe3i0uaga2la2na2va2zo1bai2ba2ia3o1cca3i2ha2ia3o1dda3e2ge2ii2va1ede2na2va3oBffa3i3o2io2ti2ui1ggi1idi3o2gi2ne3i2sa3e3i2te3o2za1lbo2ci2da2ga2ie3i2li2pi2se3i1mai2ba3i3o2ia2mo1nai3o2da3e3i3o3u2eo2gi3u2ma2ni3o2ro2tiDoBomo2po2roCvaDo1ppi2ta1rba3i2ci3o2di3u2ga3e2ia3e3i3oClaDiDoCna3eCra3e3i3u2si2ta3iDo1saiCci3o2ee3i3o2ie3o2la2ma2ra2sa3o3u1tea2ia3e2ra1zio2li2na2zi3o0vabe2caCda3iDoCgaDoCleDi3oCnaDe3iDo2po2ra3eDi3oCsiDo2te3i1ece3iCdaDeDiDoClaDe3iDoCnaDeCraDiDo2tiDoBice2daDeDi2geCle3iCniDo2raCsiDoCtaDe3i3oCvaDeDiDoCzi1lla2taBoceDiCgaClaDiDo2niCta3eDiDo1rea1ulaCoi0zara1ebu2loCriDo2ta1igaBolaCnaDe1ulu2me",
+    "0abana4i3ra3te4oCbia4e3ri2ele4o3ro3te4i2ilaEeEi3ne4oDtaEiEo4u2oni3to2rio2ula3saEiEo1cace4o3na3ri2chiCero3teEo2hea2ida4eEiEo3ni4o3ti4o2ola3ma3ne3po3voCquaEe4i2ume3soDta4e4iEo1dama4e3na4i3teCdiiEo2ena3ra2ice4o3eu3ni4o3pe3se3to2olaDra4iEo3va1edra2lla2nzaCreaEeEiEo2sta2tta1fano3re4i2ele2fei2ona4i3si4o2uni1gami3ni3ta3ve4i4o2gia4e4oCile4i3noDreDta4eEo3va2nai2ona3re4i2roa2usa3toBhime1iamo3no2cie2due2lla2mie2nte2olo3ne3ri2rne3ro2tta2unoDtaEiEo2zza1labi3ce3di3ga4i3la4i3me4o3ni4o3pa3ta4e4i4o3zo2boaDum2cea3hiDol2eae3ma4i3na4o3ri4oCgheCibi3ci4o3ge3mi3na4e4i4o3to2lai3ea4o3ia4o2oma3naEe4i2piu2que2teaDraEeEiEo2uso3ti2veo3ia2zai3oe1maca3da4i3ge3lo3naEoDraEe4iEo3taEeEi4oDvaEiEo2bra2eba4e3la4i3na4oDra4eEo3tiCicaEiEo3da4i4o3gi3la3na4e4o3ra3to2oli3neDreEi4u2peiDiaEeEo3li3ti1nada3ge3ma4e3na3ra4o2cge3haEe4o3ii3riCdai4u3iaDraEe4iEo2ela4i4o3se3te2gea3he3io3la4o2ica4e3go3la4oDmaEeEiEo3ne4i3ta2lio3le2ndi3ia4eDoi3ua4i4o2olo3mi3ra3sa3va4iCsia4e2tri4o2uso3ta2zai3io1orle1pale3to2era4i4o3te3voCice4i3ni3ra4o3te2nea2oli2rie4i4o3te2tia2ura3ti1raba4eEiEo3ci3de3ge3le3ni4o3re3ta4i4o2bie3ra2cheEi2dio3ua4e4iEo2edo3ga3moDna4e3se4i3to2ice3da4e4i4o3fa3gi3na4e4i4o3sa4i2nia4e2odi3loDma4i3ne4i4o3se4i2pie2que2rie4o2tei3re2ufi3go3so2zia4o1sabi3le4i3na4e4i3ri3va2bro2chaDia2eio3ra2iliEo3naEiEo3to2oio3la4e4o3ni2pei3ra4e4i4o2quaCsai4u3ei3ia4e4u2tia4o3ri4o2uda2zlo1tale4i3na4i4o3ri3to2cha2eau3ci3lo3me4i3ra3se3vi2ico3ma3na4i3ri4o3ve2oloDmiEo3na4e3re4u2que2riaEo2tai3ea4i4o3ia3oi3ra3ua2uma3re4i1ucco2dio2ini2lle3to2reo2sti4o2tre2zzi1vabo3ge3la4e3ni3ra4e4i4o2emoDnaDreEi4o3se3taEeDvaEiEo2icoDda4eEiEo3go3le3na4o2oca3ia3na4e4iCraiDeiCutaEeEiEoCvia4iEo1zara2ebo3ra2idi3la3ma3raCoto2slo2zei4o0babbiEo2ccaDiaEoCdgeCffi4oCgnaEiEoCita4e2ldi4oDiaDlaEeEiEo3sa3za4iEoCmbuCncaEoDdaEe4iEo3tu2oriCrba4eDca3doDraEe2sai3ca4oDsaEeEiEoDtaEi4o2teoDteEiEoCule4iBeata4i4oCccaEoCffa4e2ghe3liCigeClga4iDlaEeEiEo3va4e2mbe2nda4e3naDsi2ota2ppe2rci3ee3la4o3mi3ne3raEo3si2vve1iada3no3ta2eca4o2gne3oiCmbaEeEiEo2ngeEo2rciDraEe2sce3siCvio1lema4i2ica4o2usa1oatoCcca4e4i2ema4oCllaEe4i4oCmbaEe4oCnta3zoCrdiEo3go3iaDsaEeCscoCttaEe4iEoCzzaEeBrace4i3doDma4e4i4oDniEo3re3saDvaEeEiEo2edeDveEi2idiDga3na2oda4iEoCuciEo3ma3na4e4i3ta4e4iEo1ubbo2cceDheEi2dgeCffa4e4iEoCgiaEe2lbi4oDliEo2nga3tuConaEeEiEo2rbe3la3riEoCssaEi4oDtaEe4iEoCttaEiEoAcacaoDca4e4i3heEi3ioCddeDra4o2eteCffe2gli3na4e2lca4eEiDdaEeEiEo3ia3leEiDma4eEiEo3viEoDzaEeCmbi3eo3paEiEo2neaDnaEe4oDoa4eDtaEiEo3za4i2oda3ti2piaEi3paDraEeEo3ta2rde4oDgoDieDneEi3pa4eDriEoDtaEeCscaEo3eiDsaEeDta4e4o2udaDsaEeDta4eEi4o2vie1eage3no2chi2dri4o2ffi4o2gli2lba3goDlaEe3si2nao3di4o3niEo3soDto2ppiEo2rboDcaEoDtaEeEiEo3vi4o2sio3saDta4e4iEo2tte1hdei2edi3se4i3ta2ico3du3eiDliEoDna4i4o3pa2olo2ula3so1iati2cca4uDliEoCecaEoDliEo3saCfraEe2gliDniEo2iti2lea3io3la2mae2nge3seDta4i2pia3pa4oCrcaEo2sti4o2taiDta1lame3va4i2eroCima4i3to2onaEeEiDro3se1occiEo2eli3sa4e4i4o3va4i2fee3fe2ggiDli2itoClei3ga4oDla4e4iEo3ma4e4iEoDpaEeEiEo3seDta4eEiEoDui3za2mau3bo3ma4e4i3pa4i4o3te2nca4i3di3ia4o3la3si4oDtaEiEo2osoCpiaEe4oDpaEe4i3raEeEiEo3taCrdaEe3eo3goDna4iEoDpiEoDraEeEiEoDsaEeEiEoDtaEeEiEoDviEo3za2scaEe3moDtaEeEiEoCtta4eEiEo4u2zia3za4eBredaEeEiEoDmaEeDpaEe4i4o3ta2iba3ca3me3neDsi3vi4o2oceEi3mo3noCuda4e4iEo3to1ucco4uClla4e3pa3tiEo2mpa2neo3tiCoca4e4o3iaEoDreEi3to2pio2rai3da4e4i4o3ia3reDvaEe4i4o0dabda2ccaCgliCllaEeEo4u2mmeEiCndo3naEiEo3seDzaEe4i4oCraiDci3di4oDeiDlaEeEiEoDmiDneDsiDtiDvi2zio1eareCbba4oCgliDna4eEiEo2lioDlaEeEoDta4o2mmoCnsa4e4iEoDteEi4o2ole2pti2rlo3ma3si2ssaEe4o3ta4iCttaEe4iEo2via1iamiEo3noDri3te4i3va4o2cci3hiCeciDdeEiDta4e2ghe3li2lloCmmi2ndi2osoCraiDciDeiDlaEeEoDmiDneDsiDti4oDviCsco3fa3loDseEi4oDtaCtta4e1laroBocce3no2gma4iClceEi3fo3se2ndeDnaEeCppi2rmaEeEiEo3noDso2ssiEo2tta4e4i4oCvraEo1ragoDma2enoCiveCogaDneEi2upe3sa1uale4iCbbi2chiCole3mo0eague2lla2nne2rdo3le2tro2zza1bano3te2bie3re4o2ete4i2ora2reaEiEo2ula1caro3va2hia2ico3di4o3fe3pe3si2ora4e2rae2ure1dalo3to2eli3mi3ra3se3vi2ilaEe4i3mi3na3ta4e4o3zi2ora4i3va4e2rai2uca4e4i4o3li3ri3sa1fana2eli2fee2ore1gana4o3si4o2eni3te2gia4e4o2ida3na4e3zi2lie2nai2uii1iani2rce2sti1lado3ia3no3te4i2eco3ne3to3va2gio2ica4i3do3go3ne4i3pe3se4iDte4o2lie2ogi3ni3pe3si2rio2tre4i2uli3se4o1maleDna4e4i3to2ene3ro3si3vo2ima3ni3ri3se2mai2ona3ri3te2pia4o2ula4e4i4o1nace3pe3ri3te4i4o2cha3ia2dai2eau3ca3si3ta4e4o3vo2gai2ice4i3ni3se3te4o2nea3ui2obi3mi3ne4i3sa3va2pai2sai2tia4oDraEiEo2usi2vee2zie1omra2nue2rge3ia2ssa2tta4o1paci3ge3te2eroCica4iEo3no3te4oCoca3lo3re3si2pia1quee3io1rada3moDno3ri3to2bia2cai3he3ioCedeEi3go3mi4o3na4i3re4o3sa4i2gioCica4i4o3ni4o3pa2maiCnia4e2oga4e3la4i3na4e4i3sa4e2rei3ua2seo3ia2uda3lo3ta1salaDmeEi3na4i3re4i4oCche3ue2ena4i2faiCige3le4i3ma4i4o3no3re3taEiEo2lie2odi4o3lo3se4i4o2pii2sai4u3ie3na3oa2tai3ia3re4o2ula4e4i1talo3na3raCereEoCica4iEo3mi4o3na2nia4e2ofi3la3na2rie1ucci2tra4i1vada4e3se4iEo2era4e4o3so3te2ica3lo3taEiEo2oca3li3toAfacce4i3ti4o2ggi3liCida3na3re2lce4i4o3da4eDlaEeEiEoDsaEeEiEo2mmeEiCngo3neEo3ta4e4iCraiDciDeiDlaEeEiEoDmiDne3roDsaEiDtiDviCsce4i3tiCttaEeEiEo3uo2uciDna4o3te2zzaBelpa4e2mme2nde2riaEeDmaEeEiEo3ri4o3vo2ssaEi4oDtaEeCttaEe2udi4oBiabaEe3ma3tiEo2biaDraEe2cheEi2dei2eleDnoDraEeEi4o3siCghiDli2ldo3ma4e4o3ze2ndaDge4iEo3ie4i3qu3seDtaEeEiEo2oca4o3reEi2rcoDmaEe4i4oCsco3ioDsa4eEiEo2tneDta4e4i4oCumeEi3taEo1lame3re3tiCebo2ilo3po2oraBobia4eCche2ggeDliDna4e2lieDlaEeEi3ta4e4i4oCnda4eEiEo3ia3taEeEi2rcaEeDmaEe4i4o4u3niEoDseDteEiDzaEe2sca4oDsaEeEiEoDte2ttaEe4i4o2vea1radi3meDna4eDseEiDte4iCegaEo3meDnaEiEo3sa4e2ica4oDgo3sa2odaEe4i2uga1uffa2ggaEeEiDhe2lla3vo2maiDmo2ndo3ga4eEoCocoDriCrba4eEiEoDiaEeDtiEoCsto0gaeta2ffe2leeDlaEi4oCmbaEe4i4oDma2nci3da3ga3zo2rba4i4o3re4o3za4e4iCtta4e4iEo2zio1echi2lsi2mba3maEe2nda4e3iaEoDte4i2ode3meCrgo3lo3me4iCssoDtaEiEoCttaEiEo1hisa1iabaDce3da3mo3no3re2dii4oCgli2lde2niaCocaEo3goDiaEe3le3no3re4i3va2rai2sci2tto2udaDra4iEo3so2zio1laia3li3ze2ide3fi4o3seCobo1nace3ra3te3vi3zi2ese4i2omo3si2una4o1obba4i4oCcce2dra4o2ffa4iEo2gna2lfiEo3peCmmaEeCnfiDnaEe3za4i2rdo3go3no2sce3to2tta2zzo1radeEiEo3fo3maDna4e4iEoDta4eEi4o3vaEeEi2ecaEi4o3to3ve4iCidaEiEo3fa4o3geEi3me2umi4o1uadoDio3na4o2eciCidaEi4o3la3sa3toCsci3taEiEoAhanno0iablo2cco3ta2fra2gio3ra2lle3to2mpi2nca4i3ge4i4o3na4i3si2obo3mi3ne2pre4o2rio2sco2zza4i4o1bali3no3ri2bia4o2iri2lio2ola3na2ria2ure3ti1camo3ri3so3ta2cio2eli3ne4o3vi4o2hie2ila2ola4eDna4e2uta1dane4i3ti2ela2oli4o3ri3ti2uci1ecco2ffe2lla4o3te2mme3po2nna3zi4o2rce3ia3la3ra4e4i3vo2sso3ta4o2tri3to1fano3vo2esa2ica3so3ve2tci1gala3ri4o3ta2gie4o2ili3ni3ti2oli3ne4i2uno3ri1lali3ni4o3re4i3si3ti4o2bao4u2eda3na3vi4o2ita4o2lie4o2ome3sa2tuo2via4o1mage3ni3si3ta4e3vo2ico3mi3ni4o2ona4e4o2pro2uli1naba3mi3ri3te4o2che3io2due2eco3da3ta4e2fee4o3lu3oi2gia3ra2ini3saDzi2nai2oli3na3pe2tei3no3ra4o2una3ta4eCvia4iEo2zia4o1obbe2cci4o2dio2lfi2mbi2ndi3ie4o3ni2rgi3io2ssi2tti4o1paie2epe3ra3ti4o2ino3ta2oli3ne3sa2sia1raci3da3na4i4o3ta4e4i4o3vo2ceo2ese2ica3de4i2lsa2oli4o4u3na3so2que2tue2una1sana4i4o4u3to2boa2cia3oe2ele3ri2ida3fo3si3ta4oColaEe4i4o3re2sau3to3ue2tmo3ri4o4u1talo3no3ri3si2ela4o3mi2iga2omi2roe2sui2ula1udea4i2lia4e4o3li2ngo3ta4i2oco2rca3no1vaio3ti2eca3di4o3ra3te3vo2ica3na4e4o3ta4i2ola4i4o2rai3ea1zzee0laccaEi3hi2draEiEo2ere3se2gga4iDhiDna4e4o2ica4i4o3da4i4o3re3se2lleCmpiEo2ncaEi4o3da4e4i3ga4e3na2pseCrdoDga4eEo3ia4o3ve2scaEi4o3ioDsoEu2traDtaEe4i2uco3de4i4o3re3ti4o2via4o3ni2zziBealeEi3se3veCcca4i3ta2ese2gaiDgaEeEiEoDheEiDna4e4iEo3re2llo2mbi4o3ma4i2niaDtaEeEiEo3za2ona4e4i2ppe4o3re2rte2sbo3sa4e4i4o3toCttaEeEiEo2zza1iade3na4e4o2breEiEo2cca4o3eiEo3ia3ra2ela4e4i3ma3na3se3ta4eEi4oDve4i2gio2llaCmbo3po2nci3da4i4oDeaEeDfa3io2sceEi3ei4o3seDtaEe2tioDriEo2uti2via2zio1oale2dge3io2gga4e3hi3ia4o2isa2mbi4o2ndo3ga2rca3de4i4o3ia4oCsco2tioDtaEeEiEo1uana2cro2edo2mia3ni2ndoDga4iEoCogoCsso2ttiEoAmacho3ro2deoDreEiCfia4eCghiDiaEe3li3ma3noDraEe4iEo2ldi3fi3ga4eDia3ta4e4o2mboDmaEeCncaEoDdaEiEo3gaEiEoDiaEe3na3ti4o3zoCppaEe2rcaEe4iDeaEe3miEo3siDzo2sca3eoDsaEe4iEo2taiDta4eEiEo2zza4e4iEo1eato2cca2deoDiaEeEo2lee3ia4e4oDmaCnsa4eDtaEeEiEo2raiDceEi3lo3tiCssaEeEiEo3te4oCteoDriEoDtaEeEiEo2zciDzaEeEiEo1iata2cce4iDio3ro2dioCele3te2gra4o2leu3ia4oDleDza2nta2ope4i2rne3ra3toCsta4e4iEoCtra1ochi2dei4o3ioCgli3na2ine3reCllaEeEiEoDtaEeEiEo2ncoDdiEoDta4e4i4oCrbo3daEeEi3ia4o3naDsa4eEiEoDtaEeEiEoCsca4e4iDsaEeEiEo3to2tta4iEo2vie2zza4oBuccaCffa4eCltaEe4i2ndi4o3toCoiaEoDreEiDvaEeEiEo2rgaCseiEo2tuaEiEo0nacio2fta2ggi3ni2ive2mmo2ndaDna4e2omiCrra4oCscaEe4i4o3sa4i2tia4o2ura3sa1ecroCgli2ideCllaEeEo2ndo3ia4e2rie3no3oiDviEo2sco4u3siEoCtta4e4iEo2uro2vee2zda1iene3ro2gra2nfa4eDna4e2one4i2ppo2que2rmi2sba3ci2tre2vea1obii2ise2lfi3te2mao3ea2nceDnaEeEiEoCrmaEe2taiDteEiCzze1udgeClla4e4i4o2oce3raDtaEoDvaEeEiEo2traEe4iEo3ti0oabro2gli2sio2tti1bagi3ne2bia4e4o2esa4i4o2ile2liiEo2olo3so3ta4o2uzi1cane3teCchi3ia2ene2hte2ulo1dama3no3ri4oCdio2ega3na3ri3si2ica3ea3le3na4i4o2oli3ma3noDraEeEi2ula4e3ti1eeui2lle2nna3ta2pli1ffee3iaDraEeEiEo2oio1gana3ro2ele2gia4o2ita4o3ve1hime1iani4o2chi2elo3ro1lace3na3re2edo3ri3vi4o2ice3na4e3seDvaEe4i4o2lio2omo3na4i3sa4oCtre4i2zio1maba3de4i3li3na4o3si4o2bieDraEeCega3na4o3ri4o2ici3laDno3to3zi2mie2nia2olo3ne3re2pei4o2une4i1naca4o3le3ni4o3ta4i4o2chi4o3ia2draCere4i4o2ghi3ia3ue2ica3ni4o3ti3zi2lia2nie4o2omoDraEeEi2roe2tra4i2zio1paca4o3liCeraEe4i4o2ona2peaDio3ue2tai1rafoDle4i3mi3ni4oDri3ta4e2che4i3ia2dai3oi2eca3na4i4o3si4u3to2fea4i4oCgia3ue2ica4e3na4i4o3vaCmai3ia4o2nai2odi3na4e4i2que2rei3ie2tai2ureBsanoDre3tiEo3va4i4o2chi3oe2imi4o3na4i3ta2mio2nia2one4i3vo2que2sae3ea4e4oDia2tei3ie3ui1tari3te3vo2ero3ti2ice3to2olo3ro2rei2tai1vage3ieDle4i3na4e3ra4o3ta4i2ela3naDst3vo2ice3go3le4i3ni3sa2oli3ni2uli4oCviaEeEo1zano2ito2ono2zaoApacca4iEo3ee3heCdreEiCeseEi2ggiDhi3na2iniClco3eoDioDla3maEe4i4o3po3taCncaDdaDna4eEiEo3ta2oli2pliDpa4e2rcaEo3di3ee4o3ia4eDla4eEiEo3ro3saEoDtaEeEiEo3ve2sciDsa4eEiEoDta4eEiEoCtio3ri3taEiEoCuraEeDsaEe2via2ziaDzaEeEiEo1eace2cca2gni4oClleEi2ndaEe4i3goDnaEeDsaEiEo3teEi3zo2plo3pa2que2rae3ciDdaEeEiEo3ia3la4e3ni4oDsaEeEiEoCscaEeEiEo3taEeEiEoCtto2ziaDza4eEiEoBiaceEiDga3na4eEiEo2cca4iEoCedeEiDga4oDnaEeEiEoDta3ve2gneDra4eEiEo2mpa2nea3gi4o3naEeDta4e3zaEe2oli3ne3vaEe2pia3pe4i2rlo2sciDtaEe2umaEeCzzaEe4iEo1lacaEe4o3na3teDza2ebe2ice4i4o2ume3ri1nosiBocheEi3ooCdioCema4iDtaEi2gea4o3gi2lcaDliEo3pa4e4iEoDsiEoCmpaEe2ngaEo3noDteEiCppa2que2rge4iEo3ia3la4e3miDnoDre3se4iDtaEeEiEoDviCssa4eEoDtaEeEiEo2teiDraEo3ti2vriCzza4eEiEo1ragaDtiEoCedaEeDgaEiEo3li4oDmeEi4o3naDsaEeEiEoDteEi3vi3zi2ica4e3leDmaEeEiEo3te4iDvaEeEiEo3zi2oda4e4iDle3mo3ne4i4o4u3sa4e3ta4oDvaEeEiEo2ude1sico1ucia2gnaEiEoClceEi3sa4e4i2nge3seDtaEeEiEo2rea3ga4e4oCzza4e4iEoAqualeEi3no3reDsi3ti2esi3ta2ila4e3no3pe3re2ndoCotaEe4i2rra2sta0rabia2cci4o3ia2deoDio2evo2ffaCggi4o3hiDniEo2ldo2maiDpa4e4i2nca4i4o3da4oDgeEo3ia4o3si3ta4i3za2ppa2rsi2sca3mo3ne3oi3so3ta2tio3teEiEo2uca4o2vda2zia4e4oDzaEeEiEoBealeEiDme4iDtiEo2bbi2cai3hi3ia2dia2ene3ve3zeCggaEeEoDia4oDnaEiEo2lla4o2mio2nae3daEeEiEo3goDnaEe3ta4o3za2sci3da3no3pi3sa4eDta4eEiEo2tnaDroDta4e4iEo1iale3mo3na4e3poCcca4e4iEo3hi2ddaDge3ia2eco3da4e3ge3la3se4i3te2ffoCghe2llo2mea3ia2nce3ni2oli4o3ne4i3re2ppa4i3ta4e2sci4o3maDsaEe3ta4e4oCtmiEo3ta4e4o2uli3si4o2zza4i4o1oane3ti4o2bba2ccaEe3he4i3io2feo2ghi3naEe2ica4i3si2ldo3la2mbiEo3paEeEi4o2nca3de4i3za2sea4e4i4o3piEoDsaEe4iEoCttaEeEiEo3zu2vai2zza4e4iEo1ubai3li4o2che3io2ela2gaeDhe4i3na2ido3ne3se2lliEo2mbo2ndo3eiColiEoDtaEe4i2piaDpe4i2sca3oe3pa4eDsaEeEi4oAsaccaEoDraEeEiEoCggeEi3he3ne3ra4e2idiClda4eEiEoDgaEo3iiDma4i4o3paDsaEeDtaEiEoDvaEe4i4oCnno3ta4e4i4oCppiDraEoCrai3da4i4oDeiDta4e4iEoCssi4o2tto2uceDna4e3ri2via4o2zia4e4o1bafo3vi4o2uca4o1cadaEe3fiEoDlaEe4iEo3ni3pe3ri3tiDvaEiEoCenaEe3reDsaEeEiEo2hei3ia2ivo2oli4o3naDpa4eEiEo3re3va4oCudiEo3laDraEeEiEoDsaEeEiEo1draiBeccaEoCdiaEe3uaCggiDnaEiEoDuaEeEiEoClla3va4e2mpeCnno3seEiEo4uDtaEeEiEoDzaCppeEi2rbaEiEo3goDiaEeEo3peDra4e3toDvaEeEiEo2ssa4iEoDta4oCttaEe4i4o2voi1fama4o3taCeraEeCidaEe4iEo3eiDga3la4i4o2oca4i3gaEo3ri2uma3si4o1glie1iagoDmoDnoDte2dro2edaEeEiEo3noDpe4iDroDteCgla4o3ma3ni4o2mpa2nti3uo2odo3ne4i3re4i2sma4i2tua4i1lava4i2ega2ice2oga3pe1mile3niDse4i1noda4i4o1oave2breEi2cheDia4eEoCdio2ffiCgnaEiEo2lai3ca4oDdiEo3ea3faCmme4iEoCndaEe3niEo3zoCpraCrda4eEiEo3fa3gaEe4o3io3ri3se4iEoDtaEeEiEoCsiaDta4e2ttaEo2vra2zza4oBpace3daEeDgo3la3naDraEiEoDziCeraEiEoDsaEeEiEo2ice3naEe3ra4e4o2ola3niDreEtDsaEeEiEo3ti2ree2uma3riDtaEiEoBtadiDge3na4i4oDraEeEoDsiDtaEeEiEoDvaEiEo2eli4o3riDsa4eEiEo2ica3laEeEiDmaEe4iEo3pa3raEoDva4e2ona4oCudiDfaEiEo3ni3pi3ra1uaza2cceEo2ghiDli2ini4oDteCllaEeEo3to2mma2nna3toCola4eEoDnaEiEoDraEe2pra2rfa3geBvago2ela4i4o2ito0tabia2cca4eEo3ia2gga4oDli3no2lcoDia4e3laDpaEe2mmi2ncu3do3fo3geEoDtaEeEiEoCppaEe4iEoCrda4eEiEoDga3lo3raCscaDsaEeEiEoDtiEoCtto2zzaEe1ease3to3ua2che3no2lai3co3io3lo2mleDpiEoCndaEe4iEo3eoDgaEo3iaDne4iDtaEoDue4i2pee2rci3ei3ga4o3loDme4oDraEeEo3soDza4eEiEo2sseDtaEeEiEo2tra4e4iEoDtiEo2via4eBieneEi2gnaDreEi2nga4e4iDta4e4i4o2one3pi2pli2rai3iaCzia4o1oaleCccaEo2gheDli2ileClgaEoDse4iDtaEeEiEoCmbaEe2nda4iEoDfo3niEoDto2pia3oi3pa4o2rba3caEe3da4i3ma4e4i4oDnaEiEoDreEi3siEoDtaEeEiEo3va4e4i4o2scoDseDta4eEiEo2zze4i4oBrama4e4oDveEi2egaDma4eEoDniEoCibu3pe3ta4e4i4oCono3poDta4eDvaEiEo2uce1uffa4iEo2lle2mpo2ona4iEo2ppoCrba4e4iEo3caEo3laDniEo3pe4iCttaEeEiEo0uadio2gli3ua2ldo2nda3ne2rdo3ni3zi1bana3te3va4o2ici3ni4o3ti2lai1cale3ne4i4o3to2chi3ia4o2ide3ne4i4o3te2ola1dace3vo2ima3neDreDte4iEo2rio2uro1eblo2lfi4o2nte2rte4o2tta4i1fala3ta2ini1gabe3ce3ni4o3ro3zi2ene3ri2gia2ine2lia2nai2uri1ilio2nea1lero3se4i2imi3no3va4i4o2lioCtra2ula2via4o1mamiDnaEeEiEo3vo2bai3ra4e4i4o2iciDda4e4iEo3leEi3ni3to2olaDre4i1nafa3le3me3ri2dee3ra2edi2gie4u3laCicaEiEo3miDraEe4o3siDtaEeEiEo3va4e2nia2zia4o1omoe2ngo2zzi1pero2ica3do3ni1race3le4i3no3ro3ti2cia4o2eau3na2gia2ico3goDna4e4i2lai2oma3ne3pa4e3ra2sia2zio1sali4o3na4iEoDre4oDtaEeEiEoDva4iEo2cia4i4oCeraEo2iciDno3tu2one2sia4e2ura4e1taia2eraEoCileEi3na4o3tu2olo3ma2uli1vesi2ola2viaAvabbeCcca3he3ua4e4i4o2ffa2gheEi3liClga4oDleEi4oDsa4e4o3ue3ve2mmi3pa4e2ngaDnoDtaEo3zi4o2rcaEoDiaEe4oDra4oCscaDta4e4iEoBedraEo2llo2nco3daEeEi3euDgaEo3iaDneEiDtiEo3ue2rba4iEoDde3ieDmeEi3na3oeDraEoDsaEiEo3te3ve3za4e2spa4e3sa3taEeEi4oCtriEoDta4e2via2zda3ia3zi4oBiale4i3no3reCbra2cieCdeo3ia4o3se2edoDneEi3reDta4i2gna4e2inoClla4e2meoCncaEeEi4oDse4iDta4eEiEo2ola4e4iCrtuDus2spa4e4oDse4iDtaEeEiEo2tae4i3ro3toCvraEo2ziaEo1oiceDla2lga4e4o3ioDle4i3peEi3se4iDtaEeEiEo3vo2que2rioDraEo1ucca2lvaColeDtaEeEiEo0zaccoCiniEo2mpaEe2nne3te2ppa4o2ssuBebra4eCcca2ppa4e4iEo1illa2nco2osoCtta4e4iEo2zzeBolfo3leCmbi3ma2nzo2ppa4iEo2zza4e4i1uavaCcca2ffa4eCppa4e",
+  ];
+  const SILENT = "boia cago coca nuda nudo cagna cagne ebrea ebrei ebreo fessa fessi fesso pisci porno sessi pene fotte fotto fotti seni puta pipi cacca droga nazi sesso orge orgia"; // good for the player, never suggested
+  // from, to, steps of the plan (with common words only), what the master builder says
+  const ROADS = [
+    ["auto", "moto", 2, "Quattro ruote o due? Basta cambiare due mattoni."],
+    ["gatto", "tetto", 2, "Al gatto il tetto piace asciutto. Facciamo presto."],
+    ["porta", "ponte", 2, "Chi apre una porta, prima o poi costruisce un ponte."],
+    ["mano", "naso", 2, "Sotto l’arco si sta all’ombra, non con le mani nel naso."],
+    ["mela", "pera", 2, "Le mele con le pere, oggi si può."],
+    ["dado", "gara", 3, "Un tiro di dado e la gara comincia."],
+    ["detto", "fatto", 3, "Detto, fatto. Così mi piacciono i cantieri."],
+    ["duca", "dama", 3, "Il duca paga i lavori, la dama li controlla."],
+    ["forno", "torta", 3, "Il forno è caldo: manca solo la torta."],
+    ["gatto", "latte", 3, "Una ciotola di latte e il gatto fa la guardia."],
+    ["naso", "dito", 3, "Il dito indica, il naso annusa la malta."],
+    ["palla", "parco", 3, "Dopo il lavoro, tutti al parco con la palla."],
+    ["pane", "vino", 3, "Pane e vino: la merenda di chi mura."],
+    ["pero", "mela", 3, "Un pero che fa le mele. Mai visto, ma proviamo."],
+    ["ponte", "torre", 3, "Dal ponte si vede la torre. E viceversa."],
+    ["posta", "carta", 3, "La posta porta carta. Spero buone notizie."],
+    ["rosa", "vaso", 3, "La rosa nel vaso, il vaso sull’arco finito."],
+    ["seme", "pero", 3, "Dal seme al pero ci vogliono anni. Noi, tre mattoni."],
+    ["tela", "seta", 3, "Tela per i sacchi, seta per la festa."],
+    ["torta", "festa", 3, "Se c’è la torta, c’è la festa."],
+    ["vite", "vino", 3, "Dalla vite al vino senza passare dalla cantina."],
+    ["bene", "male", 4, "Un lavoro fatto bene non finisce male."],
+    ["caro", "vino", 4, "Il vino buono è caro, l’acqua no."],
+    ["carta", "penna", 4, "Carta e penna: il progetto si fa così."],
+    ["corsa", "pista", 4, "La corsa vuole la sua pista."],
+    ["cubo", "dado", 4, "Un cubo coi puntini diventa un dado."],
+    ["faro", "nave", 4, "Il faro parla e la nave capisce."],
+    ["fata", "mago", 4, "Né fate né maghi: solo malta e pazienza."],
+    ["fetta", "torta", 4, "Una fetta di torta a chi trova la strada più corta."],
+    ["filo", "tela", 4, "Filo dopo filo si fa la tela. Come noi coi mattoni."],
+    ["fosso", "ponte", 4, "Un fosso da solo è un guaio, con un ponte è una strada."],
+    ["gelo", "sole", 4, "Col gelo la malta non prende. Meno male che c’è il sole."],
+    ["gente", "festa", 4, "Quando arriva la gente comincia la festa."],
+    ["lago", "nave", 4, "Una nave sul lago: esagerati."],
+    ["letto", "sonno", 4, "Chi si alza presto dal letto porta via il sonno."],
+    ["mano", "dito", 4, "Dammi un dito e mi prendo la mano."],
+    ["mare", "nave", 4, "Dal mare alla nave, senza bagnarsi i piedi."],
+    ["ramo", "nido", 4, "Su quel ramo c’è un nido: qui si lavora piano."],
+    ["rana", "lago", 4, "La rana torna al lago, e salta da una parola all’altra."],
+    ["remo", "vela", 4, "Se cala il vento, ai remi. Se torna, su la vela."],
+    ["rima", "voce", 4, "La rima c’è, mettici la voce."],
+    ["salsa", "pasta", 4, "La salsa aspetta solo la pasta."],
+    ["tetto", "torre", 4, "Dal tetto alla torre, un piano alla volta."],
+    ["borsa", "soldi", 5, "Nella borsa i soldi per i mattoni. Pochi, temo."],
+    ["cane", "topo", 5, "Il cane dorme, il topo passa."],
+    ["carro", "posta", 5, "Una volta la posta arrivava col carro."],
+    ["casa", "nido", 5, "Anche il nido è una casa, senza mutuo."],
+    ["conto", "soldi", 5, "Il conto è salato. Contiamo i soldi due volte."],
+    ["coro", "voce", 5, "Un coro è fatto di una voce alla volta."],
+    ["dente", "torta", 5, "Chi ha il dente dolce trova sempre la torta."],
+    ["fame", "cena", 5, "La fame c’è. La cena, appena chiudiamo l’arco."],
+    ["fiume", "ponte", 5, "Senza fiume nessuno avrebbe inventato il ponte."],
+    ["gatto", "sonno", 5, "Il gatto ha sonno anche quando dorme."],
+    ["lago", "mare", 5, "Dal lago al mare l’acqua sa la strada."],
+    ["lente", "vetro", 5, "La lente è un vetro che ha studiato."],
+    ["lento", "corsa", 5, "Il più lento in cantiere arriva prima: non rifà niente."],
+    ["lite", "pace", 5, "Dopo ogni lite si fa pace. E si riprende a murare."],
+    ["moto", "gara", 5, "La moto romba, la gara parte."],
+    ["mulo", "cava", 5, "Il mulo porta le pietre dalla cava. Un applauso al mulo."],
+    ["muro", "casa", 5, "Un muro non fa una casa, ma è un buon inizio."],
+    ["nave", "molo", 5, "La nave cerca il suo molo."],
+    ["nero", "rosa", 5, "Dal nero della notte al rosa del mattino."],
+    ["pacco", "posta", 5, "Un pacco alla posta: dev’essere la mia cazzuola."],
+    ["passo", "corsa", 5, "Un passo, poi un altro, e diventa una corsa."],
+    ["polo", "neve", 5, "Al polo la neve non manca. Qui per fortuna sì."],
+    ["riso", "pane", 5, "Col riso si fanno gli arancini, col pane la scarpetta."],
+    ["seta", "lana", 5, "La seta d’estate, la lana d’inverno."],
+    ["sogno", "letto", 5, "Il sogno migliore comincia da un letto rifatto."],
+    ["testa", "collo", 5, "La testa comanda, ma è il collo che la gira."],
+    ["vela", "riva", 5, "Ogni vela prima o poi torna a riva."],
+    ["carne", "pesce", 6, "Né carne né pesce: questo arco dev’essere qualcosa."],
+    ["cera", "lume", 6, "Goccia di cera, lume acceso: si lavora fino a tardi."],
+    ["corte", "trono", 6, "A corte tutti guardano il trono. Io guardo la volta."],
+    ["fumo", "naso", 6, "Il fumo del camino arriva sempre al naso."],
+    ["gara", "meta", 6, "Una gara si vince guardando la meta."],
+    ["neve", "sole", 6, "Neve al mattino, sole a mezzogiorno."],
+    ["papa", "fede", 6, "Il papa ha la fede, io ho il filo a piombo."],
+    ["pesca", "torta", 6, "Con le pesche mature si fa una torta."],
+    ["rete", "gola", 6, "Chi pesca con la rete mangia di gola."],
+    ["riso", "cena", 6, "Riso per cena. Di nuovo."],
+    ["salto", "fosso", 6, "Un bel salto e il fosso è passato."],
+    ["sete", "vino", 6, "Per la sete l’acqua, per la festa il vino."],
+    ["banca", "soldi", 7, "In banca ci sono i soldi. Gli altri, dicono."],
+    ["banco", "legno", 7, "Il banco del falegname è di legno buono."],
+    ["barba", "nonno", 7, "La barba del nonno ha più malta che peli."],
+    ["canto", "ballo", 7, "Chi canta e chi balla, e la trave regge."],
+    ["carro", "fango", 7, "Il carro è nel fango: tutti a spingere."],
+    ["culla", "sonno", 7, "Una culla, un dondolio, e arriva il sonno."],
+    ["latte", "burro", 7, "A forza di sbattere, il latte diventa burro."],
+    ["orto", "rapa", 7, "Nell’orto è rimasta una rapa. Enorme."],
+    ["piano", "forte", 7, "Chi va piano costruisce forte."],
+    ["porto", "barca", 7, "Un porto senza barca è solo un muretto."],
+    ["prete", "messa", 7, "Il prete suona, la messa comincia, noi si mura piano."],
+    ["rosso", "verde", 7, "Col rosso si aspetta, col verde si passa sotto."],
+    ["siepe", "prato", 7, "Dietro la siepe c’è un prato, e dentro al prato le oche."],
+    ["treno", "carro", 7, "Prima del treno, c’era il carro."],
+    ["vacca", "latte", 7, "Una vacca contenta fa il latte buono."],
+    ["vento", "barca", 7, "Il vento spinge la barca e asciuga la malta."],
+    ["mosca", "latte", 8, "Le mosche vanno al latte, i muratori alla merenda."],
+    ["corvo", "becco", 8, "Il corvo ha nel becco il mio pennello."],
+    ["latte", "miele", 8, "Latte e miele, e il mal di gola passa."],
+    ["legno", "barca", 8, "Con il legno giusto si fa una barca."],
+    ["luce", "buio", 8, "Chiudiamo l’arco finché c’è luce, prima del buio."],
+    ["mosca", "miele", 8, "Con il miele si prendono le mosche."],
+    ["notte", "sogno", 8, "Ogni notte ha il suo sogno."],
+    ["sera", "alba", 8, "Dalla sera all’alba: turno lungo."],
+    ["tasca", "soldi", 8, "In tasca ho più calce che soldi."],
+    ["valle", "fiume", 8, "La valle l’ha fatta il fiume, un sasso alla volta."],
+    ["verme", "pesca", 8, "Nella pesca c’è un verme. Ha gusto."],
+  ];
+
+  // ---------- Rules ----------
+  const DIFFICULTIES = {
+    facile: { label: "FACILE", color: "#8fe08f", desc: "strade corte, e si accendono le lettere che fanno una parola", steps: [2, 3, 3, 3, 4, 4], keys: true, left: true, nod: true, time: 16, mul: 0.8 },
+    normale: { label: "NORMALE", color: "#ffd25a", desc: "strade medie, e la capomastra ti dice se ti avvicini", steps: [3, 4, 4, 5, 5, 6], keys: false, left: false, nod: true, time: 12, mul: 1 },
+    difficile: { label: "DIFFICILE", color: "#ff8a7a", desc: "strade lunghe e nessuno che ti aiuti", steps: [5, 6, 6, 7, 7, 8], keys: false, left: false, nod: false, time: 11, mul: 1.25 },
+  };
+  const SPANS = 6, LETTERS = "ABCDEFGHILMNOPQRSTUVZ";
+  const ALL = new Set(), COMMON = new Set(), HOLES = new Map(); // HOLES: "ga.to" -> words that fit
+  (() => { const quiet = new Set(SILENT.split(" ")); DIZ.forEach((s, q) => { const n = q + 4; let prev = "", i = 0; while (i < s.length) { const c = s.charCodeAt(i++), common = c > 64, k = common ? c - 65 : c - 48, w = prev.slice(0, k) + s.slice(i, i + n - k); i += n - k; ALL.add(w); if (common && !quiet.has(w)) COMMON.add(w); for (let p = 0; p < n; p++) { const h = w.slice(0, p) + "." + w.slice(p + 1); if (HOLES.has(h)) HOLES.get(h).push(w); else HOLES.set(h, [w]); } prev = w; } }); })();
+  function near(w, only) { const r = []; for (let p = 0; p < w.length; p++) for (const x of HOLES.get(w.slice(0, p) + "." + w.slice(p + 1)) || []) if (x !== w && (!only || only.has(x))) r.push(x); return r; }
+  function far(from, only, to) { const d = new Map([[from, 0]]); let q = [from]; while (q.length) { const z = []; for (const w of q) for (const x of near(w, only)) if (!d.has(x)) { d.set(x, d.get(w) + 1); if (x === to) return d; z.push(x); } q = z; } return d; }
+  const steps = (a, b, only) => far(a, only, b).get(b) ?? 99;
+  const gap = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) n += a[i] !== b[i]; return n; };
+  const shuffle = (a, rnd = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // six roads of growing length; at least one (not at "facile") that can be made shorter with rarer words
+  function plan(D, seen = new Set(), rnd = Math.random) { const used = new Set(), pool = (s) => { const L = ROADS.filter((r) => r[2] === s && !used.has(r[0]) && !used.has(r[1])), f = L.filter((r) => !seen.has(r[0] + r[1])); return f.length ? f : L; }; return D.steps.map((s) => { const L = pool(s), r = L[Math.floor(rnd() * L.length)]; used.add(r[0]); used.add(r[1]); return rnd() < 0.5 ? r : [r[1], r[0], r[2], r[3]]; }); }
+  function newArch([a, b, s, line]) { return { from: a, to: b, plan: s - 1, line, L: [a], R: [b], order: [], bad: 0, hints: 0, t: 0, closed: false }; }
+  const topOf = (A, q) => { const P = q ? A.R : A.L; return P[P.length - 1]; };
+  // one stone: word w on side q. Returns "ok", "closed", or what is wrong
+  function stone(A, q, w) { const t = topOf(A, q); if (w === t) return "same"; if (gap(w, t) !== 1) return "two"; if (A.L.includes(w) || A.R.includes(w)) return "twice"; if (!ALL.has(w)) { A.bad++; return "none"; } (q ? A.R : A.L).push(w); A.order.push(q); if (gap(A.L[A.L.length - 1], A.R[A.R.length - 1]) === 1) { A.closed = true; return "closed"; } return "ok"; }
+  function takeOff(A) { if (!A.order.length || A.closed) return null; const q = A.order.pop(); return { q, w: (q ? A.R : A.L).pop() }; }
+  function advice(A) { const a = topOf(A, 0), b = topOf(A, 1); for (const S of [COMMON, null]) { const d = far(b, S, a); if (!d.has(a)) continue; const w = near(a, S).filter((x) => d.get(x) === d.get(a) - 1 && !A.L.includes(x) && !A.R.includes(x))[0]; if (w) return { q: 0, w, p: [...w].findIndex((c, i) => c !== a[i]) }; } return null; }
+  function pay(A, D) { const n = A.order.length, extra = n - A.plan, t = D.time * A.plan + 8, left = clamp(1 - (A.t - t) / (t * 2), 0, 1); const r = { base: 50 + 15 * A.plan, fit: extra < 0 ? 140 : Math.max(0, 80 - 20 * extra), time: Math.round(40 * left), bad: -Math.min(25, 5 * A.bad), hints: -30 * A.hints, extra }; r.sum = Math.max(30, r.base + r.fit + r.time + r.bad + r.hints); return r; }
+
+
+  const DIFF_IDS = Object.keys(DIFFICULTIES);
+  let difficulty = DIFFICULTIES[load(DIFF_KEY)] ? load(DIFF_KEY) : "normale";
+  let diff = DIFFICULTIES[difficulty];
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay"), pauseBtn = document.getElementById("pauseBtn");
+  let W = 640, H = 360, pxRatio = 1, up = false, sprites = {}, K = [];
+  const calm = () => !!window.SalaCalma;
+  let touchMode = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function resize() {
+    up = window.innerHeight > window.innerWidth * 1.05; const oldW = W, oldR = pxRatio;
+    W = up ? 360 : 640; H = up ? 640 : 360;
+    const k = Math.max(0.2, Math.min((window.innerWidth - 4) / W, (window.innerHeight - 4) / H));
+    pxRatio = Math.min(3, k * (window.devicePixelRatio || 1));
+    canvas.style.width = W * k + "px"; canvas.style.height = H * k + "px";
+    canvas.width = Math.round(W * pxRatio); canvas.height = Math.round(H * pxRatio);
+    if (oldW !== W || oldR !== pxRatio) sprites = {};
+    layout();
+  }
+  window.addEventListener("resize", () => syncControls());
+
+  // ---------- Sound (starts on the first click, as browsers require) ----------
+  let audioCtx = null, noiseBuf = null;
+  function wake() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; } }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type = "triangle", vol = 0.04, delay = 0, to = 0, rise = 0.005) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, freq, q = 0.8, delay = 0, rise = 0.01) {
+    if (!audioCtx) return;
+    if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = audioCtx.currentTime + delay, b = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    b.buffer = noiseBuf; b.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    b.connect(f).connect(g).connect(audioCtx.destination); b.start(t, Math.random()); b.stop(t + dur + 0.02);
+  }
+
+  // ---------- Drawing: small helpers ----------
+  const INK = "#2a1a14";
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+  const ell = (q, x, y, rx, ry, fill, a = 0) => { q.fillStyle = fill; q.beginPath(); q.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a, 0, TAU); q.fill(); };
+  const poly = (q, pts, fill) => { q.fillStyle = fill; q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.fill(); };
+  const box = (q, x, y, w, h, fill, r = 0) => { q.fillStyle = fill; q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+  const line = (q, x0, y0, x1, y1, c, w = 1) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); };
+  const mix = (a, b, k) => { const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join(""); };
+  function wrapText(q, text, width) { const rows = [""]; for (const w of text.split(" ")) { const t = rows[rows.length - 1]; if (t && q.measureText(`${t} ${w}`).width > width) rows.push(w); else rows[rows.length - 1] = t ? `${t} ${w}` : w; } return rows; }
+  // ready-made pictures, painted once
+  function layer(key, w, h, k, paint) { let c = sprites[key]; if (!c) { c = sprites[key] = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k)); const z = c.getContext("2d"); z.scale(c.width / w, c.height / h); paint(z); } return c; }
+
+  const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+  function text(s, x, y, size, color, align = "left", weight = "700", family = FONT, edge, q = ctx) { q.font = `${weight} ${size}px ${family}`; q.textAlign = align; q.textBaseline = "middle"; if (edge) { q.strokeStyle = edge; q.lineWidth = Math.max(3, size * 0.24); q.lineJoin = "round"; q.strokeText(s, x, y); } q.fillStyle = color; q.fillText(s, x, y); }
+  const SAND = ["#e6cb98", "#dcbd86", "#ead3a6", "#d8b67c", "#e2c590"], sand = (n) => SAND[Math.floor(hash(n) * 5)], BRICK = "#bf4f31";
+  const codeOf = (w) => [...w].reduce((a, c) => a * 7 + c.charCodeAt(0), 3) % 991;
+  // a block of stone: body, light edge, shade, little holes
+  function block(q, x, y, w, h, c, n, r = 3) { box(q, x, y, w, h, mix(c, "#5a3a1c", 0.45), r); box(q, x, y, w, h - 2, c, r); q.save(); q.beginPath(); q.roundRect(x, y, w, h - 2, r); q.clip(); q.globalAlpha = 0.5; q.fillStyle = "#fff6dc"; q.fillRect(x, y, w, 1.6); q.fillRect(x, y, 1.4, h); q.globalAlpha = 0.16; q.fillStyle = "#6a4418"; q.fillRect(x, y + h * 0.72, w, h * 0.3); for (let i = 0; i < (w * h) / 130; i++) ell(q, x + hash(n + i * 3.1) * w, y + hash(n * 1.7 + i) * h, 0.7 + hash(i + n) * 1.5, 0.6 + hash(i) * 0.7, "#6a4418"); q.globalAlpha = 1; q.restore(); }
+  function brick(q, x, y, w, h, c, n, r = 4) { box(q, x, y, w, h, mix(c, "#2a0e08", 0.5), r); box(q, x, y, w, h - 3, c, r); q.save(); q.beginPath(); q.roundRect(x, y, w, h - 3, r); q.clip(); q.globalAlpha = 0.28; q.fillStyle = "#ffe2c0"; q.fillRect(x, y, w, 2); q.globalAlpha = 0.13; for (let i = 0; i < 9; i++) ell(q, x + hash(n + i * 2.3) * w, y + hash(n + i * 5.9) * h, 1 + hash(i + n) * 3, 0.8 + hash(i) * 1.2, i % 2 ? "#2a0e08" : "#ffd8b0"); q.globalAlpha = 1; q.restore(); }
+  const carved = (q, c, x, y, size, hot) => { if (hot) { text(c, x, y + 1, size, "rgba(60,10,0,.5)", "center", "900", FONT, null, q); text(c, x, y, size, "#fff1d6", "center", "900", FONT, null, q); } else { text(c, x, y + 1, size, "rgba(255,248,222,.85)", "center", "900", FONT, null, q); text(c, x, y, size, "#54341a", "center", "900", FONT, null, q); } };
+  // a stone of the pier: the word, with the letter that changed on a brick
+  function slab(word, ch, w, h) { return layer(`st${word}${ch}_${w}`, w, h, pxRatio, (q) => { const n = codeOf(word), k = (w - 8) / word.length; block(q, 0, 0, w, h, sand(n), n); [...word].forEach((c, i) => { const x = 4 + k * (i + 0.5); if (i === ch) brick(q, x - k / 2 + 1.5, 2, k - 3, h - 6, BRICK, n); carved(q, c.toUpperCase(), x, h / 2 - 0.5, 16.5, i === ch); }); }); }
+  // a stone of the finished arch, cut to measure
+  function wedge(q, a0, a1, r0, r1, word, ch) {
+    const n = codeOf(word), c = sand(n), g0 = 0.9 / r1, path = (d) => { q.beginPath(); q.arc(0, 0, r1 - d, a0 + g0, a1 - g0); q.arc(0, 0, r0 + d, a1 - g0 * 1.6, a0 + g0 * 1.6, true); q.closePath(); }; path(0); q.fillStyle = c; q.fill(); q.save(); q.clip(); for (let i = 0; i < 26; i++) { const a = a0 + (a1 - a0) * hash(n + i), r = r0 + (r1 - r0) * hash(n * 2 + i * 3); q.globalAlpha = 0.16; ell(q, Math.cos(a) * r, Math.sin(a) * r, 1 + hash(i) * 1.6, 1, "#6a4418"); } q.globalAlpha = 0.2; q.strokeStyle = "#6a4418"; q.lineWidth = (r1 - r0) * 0.16; q.beginPath(); q.arc(0, 0, r0, a0, a1); q.stroke(); q.globalAlpha = 0.6; q.strokeStyle = "#fff6dc"; q.lineWidth = 2.4; q.beginPath(); q.arc(0, 0, r1, a0, a1); q.stroke(); q.restore(); path(0); q.strokeStyle = "#7a5630"; q.lineWidth = 1.3; q.stroke();
+    const m = (a0 + a1) / 2, L = word.length, rm = (r0 + r1) / 2, arc = (a1 - a0) * rm; q.save(); q.translate(Math.cos(m) * rm, Math.sin(m) * rm); const along = arc > L * 9, size = along ? Math.min(25, (arc * 0.84) / L / 0.78) : Math.min(arc * 0.7, ((r1 - r0) * 0.9) / L / 0.76), st = size * 0.78; q.rotate(along ? m + Math.PI / 2 : m < Math.PI * 1.5 - 0.01 ? m + Math.PI : m); [...word].forEach((l, i) => { const x = (i - (L - 1) / 2) * st; if (i === ch) box(q, x - st * 0.5, -size * 0.6, st, size * 1.18, BRICK, 2); carved(q, l.toUpperCase(), x, 0, size, i === ch); }); q.restore();
+  }
+
+  // ---------- Nives, the master builder ----------
+  function nives(q, x, y, s, mood, t, body) {
+    q.save(); q.translate(x, y); q.scale(s, s); const blink = Math.sin(t * 1.3) > 0.985, talkK = body; q.lineCap = "round"; q.lineJoin = "round";
+    poly(q, [[-27, 38], [-24, 18], [-10, 10], [10, 10], [24, 18], [27, 38]], "#3f6f8a"); for (let i = -2; i < 3; i++) line(q, i * 9, 12 + Math.abs(i) * 2, i * 10, 38, "rgba(255,255,255,.22)", 2); line(q, -25, 24, 25, 24, "rgba(255,255,255,.2)", 2); poly(q, [[-13, 38], [-12, 20], [12, 20], [13, 38]], "#a87842"); line(q, -12, 20, -15, 11, "#8a5e30", 3.4); line(q, 12, 20, 15, 11, "#8a5e30", 3.4); box(q, -6, 25, 12, 8, "#8a5e30", 2); line(q, 2, 27, 5, 18, "#e8c040", 2);
+    box(q, -6, 4, 12, 12, "#c98a60", 4); ell(q, 15, -6, 5.6, 8, "#b8b4ac"); ell(q, 0, -8, 16, 17.5, "#dba077"); ell(q, 0, -4, 14.6, 13, "#e4ae84"); ell(q, -8.4, -1, 3.6, 2.5, "rgba(214,96,70,.42)"); ell(q, 8.4, -1, 3.6, 2.5, "rgba(214,96,70,.42)");
+    q.fillStyle = "#c9c5bc"; q.beginPath(); q.moveTo(-16, -6); q.quadraticCurveTo(-17, -22, 0, -24); q.quadraticCurveTo(17, -22, 16, -6); q.quadraticCurveTo(13, -14, 4, -15); q.quadraticCurveTo(-10, -15, -16, -6); q.fill();
+    q.fillStyle = "#c23a28"; q.beginPath(); q.moveTo(-17, -12); q.quadraticCurveTo(-15, -28, 0, -28); q.quadraticCurveTo(15, -28, 17, -12); q.quadraticCurveTo(0, -20, -17, -12); q.fill(); for (const [a, b] of [[-9, -20], [0, -24], [9, -20], [-4, -19.4], [5, -19.4]]) ell(q, a, b, 1.3, 1.3, "#ffe6c8"); poly(q, [[16, -14], [25, -18], [23, -10]], "#c23a28"); poly(q, [[16, -13], [24, -6], [18, -5]], "#a42e1e"); line(q, -17, -9, -6, -17, "#e8b23a", 2.6); line(q, -17, -9, -18.6, -8, "#3a2a1a", 2);
+    const by = mood === 1 ? -11 : -10; if (mood === 2) { line(q, -9, by - 1.5, -3.4, by + 0.4, "#8f8a80", 2.1); line(q, 9, by - 3, 3.4, by - 1.6, "#8f8a80", 2.1); } else for (const d of [-1, 1]) { q.strokeStyle = "#8f8a80"; q.lineWidth = 2.1; q.beginPath(); q.moveTo(d * 3.4, by); q.quadraticCurveTo(d * 6.4, by - 2.6, d * 9.4, by + 0.4); q.stroke(); }
+    for (const d of [-1, 1]) if (blink || mood === 1) { q.strokeStyle = "#3a2414"; q.lineWidth = 1.7; q.beginPath(); q.arc(d * 6.2, -5, 2.6, Math.PI * 1.1, TAU * 0.95); q.stroke(); } else { ell(q, d * 6.2, -6, 2.9, 3.1, "#fff"); ell(q, d * 6.2 + (mood === 2 ? 0.8 : 0), -5.6, 1.7, 2, "#3a2414"); ell(q, d * 6.2 + 0.7, -6.5, 0.6, 0.6, "#fff"); }
+    q.strokeStyle = "#b8744e"; q.lineWidth = 1.5; q.beginPath(); q.moveTo(-0.6, -5); q.quadraticCurveTo(-3, 0, 1.6, 0.2); q.stroke(); const o = talkK ? Math.abs(Math.sin(t * 13)) * 2.6 : 0; if (mood === 1) { q.fillStyle = "#7a2a1e"; q.beginPath(); q.moveTo(-5.4, 3.2); q.quadraticCurveTo(0, 9.6 + o, 5.4, 3.2); q.closePath(); q.fill(); poly(q, [[-4, 3.2], [4, 3.2], [3, 4.8], [-3, 4.8]], "#fff"); } else if (o > 0.6) ell(q, 0, 4.8, 3, 1 + o * 0.7, "#7a2a1e"); else { q.strokeStyle = "#8a4230"; q.lineWidth = 1.8; q.beginPath(); if (mood === 2) { q.moveTo(-3.6, 5.4); q.quadraticCurveTo(0, 3.4, 4, 4.8); } else { q.moveTo(-4, 4); q.quadraticCurveTo(0, 6.6, 4, 4); } q.stroke(); } q.restore();
+  }
+
+  // ---------- Landscape ----------
+  function tree(q, x, y, s, c = "#3f6a3a") { line(q, x, y, x, y - s * 0.3, "#5a3a20", s * 0.09); ell(q, x, y - s * 0.62, s * 0.15, s * 0.44, c); ell(q, x - s * 0.04, y - s * 0.66, s * 0.07, s * 0.34, mix(c, "#d8e890", 0.28)); }
+  function house(q, x, y, s, i) { const c = ["#f0dcae", "#e6bc8c", "#f4e6c8", "#dca47c"][i % 4]; q.fillStyle = c; q.fillRect(x, y - s, s * 0.9, s); q.fillStyle = "rgba(80,40,20,.14)"; q.fillRect(x + s * 0.64, y - s, s * 0.26, s); poly(q, [[x - s * 0.08, y - s], [x + s * 0.45, y - s * 1.42], [x + s * 0.98, y - s]], "#b8543a"); q.fillStyle = "#5a7a8a"; q.fillRect(x + s * 0.18, y - s * 0.74, s * 0.17, s * 0.24); q.fillRect(x + s * 0.54, y - s * 0.74, s * 0.17, s * 0.24); q.fillStyle = "#6a4024"; q.fillRect(x + s * 0.34, y - s * 0.34, s * 0.22, s * 0.34); }
+  function sky(q, hz) { const z = q.createLinearGradient(0, 0, 0, hz); z.addColorStop(0, "#6fb4d8"); z.addColorStop(0.6, "#bfe0e0"); z.addColorStop(1, "#fbe8c0"); q.fillStyle = z; q.fillRect(0, 0, W, hz + 4); const s = q.createRadialGradient(W * 0.72, hz * 0.55, 2, W * 0.72, hz * 0.55, W * 0.3); s.addColorStop(0, "rgba(255,246,200,.95)"); s.addColorStop(0.12, "rgba(255,240,180,.55)"); s.addColorStop(1, "rgba(255,240,190,0)"); q.fillStyle = s; q.fillRect(0, 0, W, hz + 4); for (let k = 0; k < 3; k++) { q.fillStyle = ["#a9c4d6", "#8fb2b8", "#86ac86"][k]; q.beginPath(); q.moveTo(0, hz + 6); for (let x = 0; x <= W; x += 6) q.lineTo(x, hz - (Math.sin(x * 0.012 * (k + 1) + k * 2.2) * 0.5 + 0.5) * hz * (0.42 - k * 0.11) - Math.sin(x * 0.05 + k) * hz * 0.025 - hz * 0.02); q.lineTo(W, hz + 6); q.fill(); } }
+  const gorge = (x) => AQ.y + AQ.h * (0.7 + 0.3 * Math.sin(Math.PI * clamp((x - AQ.x) / AQ.w, 0, 1)));
+  function paintLand(q, hz) { // meadow, and the river that comes down towards us
+    const z = q.createLinearGradient(0, hz, 0, H); z.addColorStop(0, "#9cbc6a"); z.addColorStop(0.5, "#7ca552"); z.addColorStop(1, "#5f8740"); q.fillStyle = z; q.fillRect(0, hz, W, H - hz); const c = AQ.x + AQ.w / 2, b = (k, y) => c + Math.sin(y * 0.021) * 16 + k * (7 + (y - hz) * (up ? 0.16 : 0.34)); for (const [e, col] of [[1.5, "#c9b884"], [1.18, "#a8905c"], [1, "#4d9cb4"]]) { q.fillStyle = col; q.beginPath(); for (let y = hz; y <= H; y += 6) q.lineTo(b(-e, y), y); for (let y = H; y >= hz; y -= 6) q.lineTo(b(e, y), y); q.fill(); } for (let i = 0; i < 46; i++) { const y = hz + 5 + hash(i) * (H - hz), x = b((hash(i * 3) - 0.5) * 1.5, y); line(q, x, y, x + 4 + hash(i * 5) * 8, y, "rgba(255,255,255,.4)", 1.2); }
+    for (let i = 0; i < 120; i++) { const y = hz + 4 + Math.pow(hash(i * 1.3), 1.4) * (H - hz), x = hash(i * 2.9) * W, s = 3 + (y - hz) * 0.03; if (Math.abs(x - b(0, y)) < (b(1.6, y) - b(-1.6, y)) / 2) continue; if (i % 7 === 0) tree(q, x, y, s * 4.4); else { line(q, x, y, x + 1.5, y - s, "rgba(50,90,40,.45)", 1); line(q, x + 2, y, x + 4.5, y - s * 0.8, "rgba(50,90,40,.45)", 1); if (i % 5 === 0) ell(q, x + 4.5, y - s, 1.4, 1.4, ["#f6d24a", "#f4f0e4", "#e0604a"][i % 3]); } }
+  }
+  function sheep(q, x, y, s) { for (const d of [-0.5, -0.2, 0.25, 0.5]) line(q, x + d * s, y, x + d * s, y - s * 0.5, "#4a3a30", s * 0.12); for (const [a, b, r] of [[-0.45, 0.75, 0.38], [0, 0.9, 0.46], [0.42, 0.76, 0.38], [0, 0.62, 0.5]]) ell(q, x + a * s, y - b * s, r * s, r * s * 0.86, "#f6f1e4"); ell(q, x + s * 0.84, y - s * 0.86, s * 0.2, s * 0.26, "#4a3a30", -0.4); }
+  const DECK = () => AQ.y + 13, spanW = () => AQ.w / SPANS;
+  function spans(q, done) { // the six arches seen from afar
+    const s = spanW(), p = s * 0.2, r = (s - p) / 2, d = DECK(), c0 = "#dcc08c"; for (let i = 0; i <= SPANS; i++) { const x = AQ.x + i * s, y = gorge(x) + 3, built = i <= done + 1, t = built ? d + 7 + r : y - 9; if (i && i < SPANS) { q.fillStyle = built ? c0 : "#c9ad7c"; q.fillRect(x - p / 2, t, p, y - t); q.fillStyle = "rgba(90,50,20,.22)"; q.fillRect(x + p * 0.16, t, p * 0.34, y - t); for (let k = t + 4; k < y; k += 5) line(q, x - p / 2, k, x + p / 2, k, "rgba(110,70,30,.35)", 0.7); box(q, x - p / 2 - 1.5, y - 3, p + 3, 5, "#b89a68", 1); } }
+    for (let i = 0; i < SPANS; i++) { const x = AQ.x + i * s, cx = x + s / 2, cy = d + 7 + r; if (i < done) { q.fillStyle = c0; q.beginPath(); q.moveTo(x - p / 2, d); q.lineTo(x + s + p / 2, d); q.lineTo(x + s + p / 2, cy); q.lineTo(cx + r, cy); q.arc(cx, cy, r, 0, Math.PI, true); q.lineTo(x - p / 2, cy); q.closePath(); q.fill(); q.strokeStyle = "#f0dcb0"; q.lineWidth = 3.4; q.beginPath(); q.arc(cx, cy, r + 2, Math.PI, 0); q.stroke(); for (let k = 1; k < 9; k++) { const a = Math.PI + (k * Math.PI) / 9; line(q, cx + Math.cos(a) * r, cy + Math.sin(a) * r, cx + Math.cos(a) * (r + 4), cy + Math.sin(a) * (r + 4), "rgba(110,70,30,.6)", 0.8); } box(q, x - p / 2, d - 5, s + p, 5.5, "#cba872"); } else if (i === done) { q.strokeStyle = "#9a6a38"; q.lineWidth = 2; q.beginPath(); q.arc(cx, cy, r, Math.PI, 0); q.stroke(); line(q, cx - r, cy, cx + r, cy, "#9a6a38", 1.8); for (const a of [-0.6, 0, 0.6]) line(q, cx, cy, cx + Math.sin(a) * r, cy - Math.cos(a) * r, "#9a6a38", 1.4); line(q, cx, cy, cx, gorge(cx), "#9a6a38", 1.8); } }
+  }
+  function paintBack(q, done) { const hz = AQ.y + AQ.h * 0.66; sky(q, hz); paintLand(q, hz); const a = AQ.x, b = AQ.x + AQ.w; // spring on the left, village on the right
+    if (!up) { poly(q, [[0, 62], [60, 44], [120, 46], [a + 12, 47], [a + 12, 92], [0, 100]], "#86a25a"); poly(q, [[a - 30, 47], [a + 12, 47], [a + 12, 92], [a - 30, 92]], "#a8935e"); poly(q, [[b - 12, 47], [b + 40, 46], [W, 52], [W, 104], [b + 30, 92]], "#86a25a"); poly(q, [[b - 12, 47], [b + 22, 47], [b + 40, 97], [b - 12, 92]], "#a8935e"); for (let i = 0; i < 6; i++) house(q, b + 4 + i * 22, 50 + (i % 2) * 5, 15 + (i % 3) * 3, i); for (let i = 0; i < 7; i++) tree(q, 12 + i * 18, 62 + (i % 2) * 8, 24); } else { poly(q, [[0, AQ.y + 13], [a + 9, AQ.y + 13], [a + 9, gorge(a) + 20], [0, gorge(a) + 20]], "#a8935e"); poly(q, [[b - 9, AQ.y + 13], [W, AQ.y + 13], [W, gorge(b) + 20], [b - 9, gorge(b) + 20]], "#a8935e"); }
+    for (const [u, v, s] of up ? [[38, 232, 10], [66, 246, 11], [300, 214, 9], [318, 290, 12], [288, 306, 12]] : [[34, 168, 11], [66, 182, 12], [96, 164, 11], [552, 150, 10], [584, 236, 13], [548, 250, 13]]) sheep(q, u, v, s);
+    spans(q, done);
+  }
+  function paintFar(q) { const hz = up ? 250 : 236; sky(q, hz); paintLand(q, hz); for (let i = 0; i < 7; i++) house(q, W * 0.62 + i * (up ? 15 : 22), hz + 4 + (i % 2) * 3, (up ? 12 : 17) + (i % 3) * 3, i); const { x, y, r0, r1 } = ARC, top = y - r1 - 12; // the wall around the arch
+    q.save(); q.beginPath(); q.rect(0, top, W, H - top); q.moveTo(x - r1 + 1, y); q.arc(x, y, r1 - 1, Math.PI, 0); q.lineTo(x + r0, y); q.lineTo(x + r0, H); q.lineTo(x - r0, H); q.lineTo(x - r0, y); q.closePath(); q.clip("evenodd"); q.fillStyle = "#cfae78"; q.fillRect(0, top, W, H - top); for (let j = 0, b = top; b < H; j++, b += 17) for (let a = (j % 2) * -20 - 10; a < W; a += 41) block(q, a + 0.7, b + 0.7, 39.6, 15.6, mix(sand(j * 31 + a), "#a88450", 0.28), j * 9 + a, 2); q.restore(); box(q, 0, top - 15, W, 16, "#b8925a"); box(q, 0, top - 15, W, 3, "#ecd6a6"); q.fillStyle = "rgba(70,40,10,.25)"; q.fillRect(0, top + 1, W, 4);
+  }
+  // ---------- Where things are ----------
+  let PIER = [], SH = 25, MAXH = 0, AQ = {}, SAY = {}, TILE = {}, UNDO = {}, HINT = {}, KEYS = [], TABLE = {}, ARC = {}, CARD = {}, NEXT = {}, FACE = {};
+  function layout() {
+    if (up) { PIER = [{ x: 6, y: 374, w: 118 }, { x: 236, y: 374, w: 118 }]; MAXH = 226; AQ = { x: 6, y: 36, w: 348, h: 88 }; FACE = { x: 180, y: 336, s: 1.35 }; SAY = { x: 8, y: 379, w: 344, h: 36 }; TILE = { y: 423, s: 45, g: 4 }; UNDO = { x: 6, y: 423, w: 48, h: 45 }; HINT = { x: 306, y: 423, w: 48, h: 45 }; TABLE = { x: 0, y: 376, w: 360, h: 264 }; keys(7, 493, 47.5, 45.5, 2.5); ARC = { x: 180, y: 334, r0: 100, r1: 166 }; CARD = { x: 14, y: 356, w: 332, h: 270 }; }
+    else { PIER = [{ x: 8, y: 352, w: 132 }, { x: 500, y: 352, w: 132 }]; MAXH = 300; AQ = { x: 148, y: 34, w: 344, h: 70 }; FACE = { x: 170, y: 143, s: 0.62 }; SAY = { x: 196, y: 108, w: 292, h: 35 }; TILE = { y: 152, s: 45, g: 4 }; UNDO = { x: 150, y: 152, w: 44, h: 45 }; HINT = { x: 446, y: 152, w: 44, h: 45 }; TABLE = { x: 144, y: 146, w: 352, h: 214 }; keys(152, 223, 45.5, 41.5, 3); ARC = { x: 320, y: 344, r0: 176, r1: 262 }; CARD = { x: 186, y: 190, w: 268, h: 164 }; }
+    NEXT = { x: CARD.x + CARD.w / 2 - 90, y: CARD.y + CARD.h - 44, w: 180, h: 36 };
+  }
+  function keys(x, y, w, h, g) { KEYS = [...LETTERS].map((c, i) => ({ c, x: x + (i % 7) * (w + g), y: y + ((i / 7) | 0) * (h + g), w, h })); }
+  const tileAt = (i, n) => { const w = n * TILE.s + (n - 1) * TILE.g; return { x: W / 2 - w / 2 + i * (TILE.s + TILE.g), y: TILE.y, w: TILE.s, h: TILE.s }; };
+  const sinkOf = (q) => Math.max(0, (q ? A.R : A.L).length * (SH + 1) - MAXH);
+  const stoneAt = (q, k) => ({ x: PIER[q].x, y: PIER[q].y - (k + 1) * (SH + 1) + sink[q], w: PIER[q].w, h: SH });
+
+  const SCALE = [392, 440, 494, 523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319];
+  const sfx = {
+    pick: () => { hiss(0.05, 0.06, 1500, 1); tone(300, 0.05, "triangle", 0.03); }, fly: () => hiss(0.16, 0.03, 900, 0.7, 0, 0.08), no: () => tone(190, 0.12, "triangle", 0.03, 0, 150), side: () => { tone(260, 0.06, "triangle", 0.03); tone(390, 0.06, "triangle", 0.025, 0.05); },
+    lay: (n) => { hiss(0.09, 0.22, 480, 0.8); tone(110, 0.12, "sine", 0.12, 0, 70); tone(SCALE[Math.min(12, n)], 0.25, "triangle", 0.035, 0.05); }, crack: () => { hiss(0.07, 0.2, 2600, 0.7); hiss(0.25, 0.1, 700, 0.6, 0.06); tone(150, 0.25, "sawtooth", 0.02, 0.02, 70); }, off: () => { hiss(0.12, 0.08, 800, 0.8); tone(330, 0.1, "triangle", 0.025, 0, 220); },
+    hint: () => [660, 880].forEach((f, i) => tone(f, 0.16, "sine", 0.03, i * 0.09)), set: (k) => { hiss(0.05, 0.1, 600, 0.9); tone(SCALE[Math.min(12, k)], 0.2, "triangle", 0.035); }, close: () => { hiss(0.14, 0.25, 360, 0.7); tone(82, 0.3, "sine", 0.14, 0, 55); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.5, "triangle", 0.03, 0.06 + i * 0.07)); }, water: () => { hiss(2.4, 0.045, 1100, 0.5, 0, 0.5); hiss(2.2, 0.03, 2600, 0.6, 0.2, 0.6); },
+    fine: () => [[392, 0], [523, 1], [659, 2], [784, 3], [659, 4], [784, 5], [1047, 7]].forEach(([f, n]) => { tone(f, 0.32, "triangle", 0.035, n * 0.14); tone(f / 2, 0.32, "sine", 0.025, n * 0.14); }),
+  };
+
+  // ---------- State ----------
+  let state = "menu", menu = null, clock = 0, g = null, A = null, phase = "pronto", pt = 0, side = 0, sel = -1, tip = null, lit = null, act = null, falling = [], sink = [0, 0], talk = { s: "", mood: 0, t: 0 }, card = null, grab = null, ring = null;
+  const go = (p) => { phase = p; pt = 0; }, say = (s, mood = 0) => { talk = { s, mood, t: 0 }; }, big = (w) => `«${w.toUpperCase()}»`, stones = (n) => (n === 1 ? "una pietra" : `${n} pietre`);
+  const seen = () => { try { return JSON.parse(load("volta-viste")) || []; } catch { return []; } };
+  function begin() { wake(); menu = null; state = "play"; const old = seen(); g = { roads: plan(diff, new Set(old)), i: 0, score: 0, over: 0, under: 0, dirty: 0, n: 0 }; store("volta-viste", JSON.stringify([...old, ...g.roads.map((r) => (ROADS.some((z) => z[0] === r[0] && z[1] === r[1]) ? r[0] + r[1] : r[1] + r[0]))].slice(-48))); overlay.classList.add("hidden"); openArch(); syncControls(); }
+  function openArch() { A = newArch(g.roads[g.i]); side = 0; sel = -1; tip = lit = act = card = ring = null; falling = []; sink = [0, 0]; for (const k of Object.keys(sprites)) if (/^(st|vo|bg|far)/.test(k)) delete sprites[k]; say(g.i ? A.line : `Da ${big(A.from)} a ${big(A.to)}: cambia una lettera alla volta.`, 0); go("pronto"); for (const k of [0, 1]) hiss(0.1, 0.16, 420, 0.8, 0.25 + k * 0.18); }
+  const top = () => topOf(A, side), len = () => A.from.length;
+  function toSide(q) { if (q === side) return; side = q; sel = -1; tip = lit = null; sfx.side(); }
+  function pickTile(i) { if (i < 0 || i >= len()) return; sel = sel === i ? -1 : i; sfx.pick(); glow(); }
+  function glow() { lit = null; if (sel < 0 || !diff.keys) return; const t = top(); lit = new Set([...LETTERS].filter((c) => { const w = t.slice(0, sel) + c.toLowerCase() + t.slice(sel + 1); return w !== t && ALL.has(w) && !A.L.includes(w) && !A.R.includes(w); })); if (!lit.size) say("Qui nessuna lettera fa una parola nuova: prova un’altra casella.", 2); }
+  function put(c, i, from) { // letter c goes in place i of the word on top
+    if (phase !== "gioca") return; if (i < 0) { say("Prima tocca la lettera da togliere, poi quella da mettere.", 0); sfx.no(); return; } const t = top(), w = t.slice(0, i) + c.toLowerCase() + t.slice(i + 1); if (w === t) { sfx.no(); return; } act = { c, i, w, from: from || KEYS.find((k) => k.c === c), q: side }; sel = i; sfx.fly(); go("vola");
+  }
+  function check() {
+    const r = stone(A, act.q, act.w); tip = lit = null;
+    if (r === "none" || r === "twice" || r === "same" || r === "two") { go("crepa"); sfx.crack(); if (r === "none") { g.dirty++; say([`${big(act.w)}? Nel mio vocabolario non c’è.`, `${big(act.w)} non è una parola: la pietra si crepa.`, `${big(act.w)}… no, non l’ho mai sentita.`][A.bad % 3], 2); } else say(`${big(act.w)} c’è già in questo arco.`, 2); return; }
+    sel = -1; g.n++; sfx.lay(A.order.length); act.t = 0;
+    if (r === "closed") { say("È la chiave di volta: l’arco si chiude!", 1); go("posa"); return; }
+    go("posa"); if (diff.nod || diff.left) { const a = topOf(A, 0), b = topOf(A, 1), d = Math.min(steps(a, b, COMMON), steps(a, b, null)), was = A.near ?? 99; A.near = d; if (d > 90) say("Da qui non vedo una strada. Forse conviene togliere una pietra.", 2); else if (diff.left) say(d === 2 ? "Ne basta una giusta e si chiude!" : `Bene. Servono ancora almeno ${stones(d - 1)}.`, d < was ? 1 : 0); else say(d === 2 ? "Ci siamo quasi: ne manca una!" : d < was ? ["Bene, ci avviciniamo.", "Così si fa: avanti.", "Bella pietra, al posto giusto."][g.n % 3] : d > was ? "Parola buona, ma ci stiamo allontanando." : "Buona, ma siamo lontani come prima.", d < was ? 1 : d > was ? 2 : 0); } else say(["Pietra buona.", "Avanti.", "Regge.", "Un’altra."][g.n % 4], 0);
+  }
+  function undo() { if (phase !== "gioca") return; const o = takeOff(A); if (!o) { say("La prima pietra non si tocca.", 2); sfx.no(); return; } const k = (o.q ? A.R : A.L).length; falling.push({ ...stoneAt(o.q, k), word: o.w, ch: -1, t: 0, d: o.q ? 1 : -1 }); side = o.q; sel = -1; tip = lit = null; A.near = undefined; sfx.off(); say("Tolta. Si riparte da qui.", 0); }
+  function help() {
+    if (phase !== "gioca") return; if (tip && tip.step === 1) { tip.step = 2; side = tip.q; sel = tip.p; lit = null; sfx.hint(); say(`Metti la ${tip.w[tip.p].toUpperCase()}: viene ${big(tip.w)}.`, 1); return; } if (tip) { say(`La ${tip.w[tip.p].toUpperCase()}, quella che brilla!`, 1); return; } const h = advice(A); if (!h) { say("Di qui non si passa: togli qualche pietra.", 2); sfx.no(); return; } A.hints++; g.dirty++; tip = { ...h, step: 1 }; side = h.q; sel = h.p; glow(); sfx.hint(); say(`Io toglierei la ${top()[h.p].toUpperCase()}. Chiedi ancora e ti dico che cosa metterci.`, 0);
+  }
+  const route = () => [...A.L, ...A.R.slice().reverse()], common = () => { const d = far(A.to, COMMON, A.from), r = [A.from]; while (r[r.length - 1] !== A.to) { const w = r[r.length - 1]; r.push(near(w, COMMON).find((x) => d.get(x) === d.get(w) - 1)); } return r; };
+  function closeArch() { const r = pay(A, diff); g.score += r.sum; if (r.extra > 0) g.over++; if (r.extra < 0) { g.under++; feat("scorciatoia"); } card = { ...r, plan: r.extra > 0 ? common() : null }; const P = route(); ring = P.map((w, k) => { const l = k < A.L.length, q = l ? 0 : 1, j = l ? k : P.length - 1 - k; return { w, ch: k ? [...w].findIndex((c, i) => c !== P[k - 1][i]) : -1, from: stoneAt(q, j), lag: (l ? k / A.L.length : j / A.R.length) * 0.7, set: false }; }); go("chiude"); }
+  function nextArch() { g.i++; if (g.i < SPANS) { openArch(); return; } if (!g.over) feat("progetto"); if (!g.dirty) feat("pulito"); go("festa"); sfx.fine(); sfx.water(); }
+  function gameOver(quit) {
+    if (state === "over") return; state = "over"; const raw = g.score; g.score = Math.round(raw * diff.mul); const prev = parseInt(load(bestKey(difficulty)), 10) || 0, record = g.score > prev; if (record) store(bestKey(difficulty), String(g.score)); const done = Math.min(SPANS, quit ? g.i + (card ? 1 : 0) : SPANS);
+    menu = () => showOverlay(`<h2>${quit ? "CANTIERE CHIUSO" : "L’ACQUA È ARRIVATA!"}</h2>
+       <p>${done === 1 ? "Un arco" : done ? `${done} archi` : "Nessun arco"} su ${SPANS} · ${g.n === 1 ? "una parola posata" : `${g.n} parole posate`}</p>
+       <p class="muted">${g.under ? `${g.under === 1 ? "Un arco" : `${g.under} archi`} con meno pietre del progetto` : !quit && !g.over ? "Tutti gli archi come da progetto" : "Ogni pietra in meno vale punti in più"}${diff.mul !== 1 && raw ? ` · ${nf(raw)} × ${String(diff.mul).replace(".", ",")}` : ""}</p>
+       <p>Punti: <b>${nf(g.score)}</b> · ${diff.label}</p>
+       ${record ? "<p style='color:var(--gold)'>★ NUOVO RECORD! ★</p>" : ""}${difficultyHTML()}<button class="start" data-start>UN ALTRO ACQUEDOTTO</button>`);
+    menu(); syncControls();
+  }
+
+  // ---------- Input ----------
+  const inside = (b, x, y, e = 0) => x >= b.x - e && x <= b.x + b.w + e && y >= b.y - e && y <= b.y + b.h + e;
+  const keyAt = (x, y) => KEYS.find((k) => inside(k, x, y, 1.4)), tileOf = (x, y, e = 2) => { for (let i = 0; i < len(); i++) if (inside(tileAt(i, len()), x, y, e)) return i; return -1; };
+  function press(x, y) {
+    if (phase === "conto") { if (pt > 0.3 && inside(NEXT, x, y, 8)) nextArch(); return; } if (phase === "chiude") { if (pt > 0.5) pt = Math.max(pt, 2.3); return; } if (phase === "festa") { if (pt > 1.2) gameOver(false); return; } if (phase !== "gioca") return;
+    const k = keyAt(x, y); if (k) { grab = { k, x, y, px: x, py: y, moved: false }; return; } const i = tileOf(x, y); if (i >= 0) { pickTile(i); return; } if (inside(UNDO, x, y, 2)) { undo(); return; } if (inside(HINT, x, y, 2)) { help(); return; }
+    for (const q of [0, 1]) { const P = PIER[q]; if (x >= P.x - 4 && x <= P.x + P.w + 4 && y < P.y && y > P.y - MAXH - 20) { const s = stoneAt(q, (q ? A.R : A.L).length - 1); toSide(q); if (inside(s, x, y, 3)) { const c = clamp(Math.floor((x - s.x - 4) / ((s.w - 8) / len())), 0, len() - 1); if (sel !== c) pickTile(c); } return; } }
+  }
+  function drag(x, y) { if (!grab) return; grab.px = x; grab.py = y; if (Math.hypot(x - grab.x, y - grab.y) > 9) grab.moved = true; }
+  function release(x, y) { if (!grab) return; const o = grab; grab = null; if (phase !== "gioca") return; if (!o.moved || (x === undefined ? true : inside(o.k, x, y))) { put(o.k.c, sel); return; } const i = tileOf(x, y - (touchMode ? 26 : 0), 12); if (i >= 0) put(o.k.c, i, { x: x - o.k.w / 2, y: y - o.k.h / 2 - (touchMode ? 26 : 0), w: o.k.w, h: o.k.h }); }
+  function key(k) {
+    if (phase === "conto" && (k === "Enter" || k === " ")) { if (pt > 0.3) nextArch(); return; } if (phase === "chiude" && k === "Enter") { pt = Math.max(pt, 2.3); return; } if (phase === "festa" && (k === "Enter" || k === " ")) { if (pt > 1.2) gameOver(false); return; } if (phase !== "gioca") return;
+    if (k === "ArrowLeft" || k === "ArrowRight") { const n = len(); sel = sel < 0 ? (k === "ArrowLeft" ? n - 1 : 0) : (sel + (k === "ArrowLeft" ? n - 1 : 1)) % n; sfx.pick(); glow(); return; } if (k === "ArrowUp" || k === "ArrowDown" || k === "Tab") { toSide(1 - side); return; } if (k === "Backspace") { undo(); return; } if (k === " " || k === "?") { help(); return; } if (k >= "1" && k <= "5" && k.length === 1) { if (+k <= len() && sel !== +k - 1) pickTile(+k - 1); return; }
+    const c = k.length === 1 ? k.toUpperCase() : ""; if (c && LETTERS.includes(c)) put(c, sel);
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    clock += dt; if (state !== "play") return; pt += dt; talk.t += dt; for (const f of falling) f.t += dt; falling = falling.filter((f) => f.t < 0.9); for (const q of [0, 1]) { const s = sinkOf(q); sink[q] += (s - sink[q]) * Math.min(1, dt * 9); if (Math.abs(s - sink[q]) < 0.2) sink[q] = s; }
+    if (phase === "gioca") A.t += dt;
+    if (phase === "pronto" && pt > 0.7) go("gioca"); else if (phase === "vola" && pt > 0.2) check(); else if (phase === "crepa" && pt > 0.6) { act = null; go("gioca"); } else if (phase === "posa" && pt > (A.closed ? 0.75 : 0.3)) { act = null; if (A.closed) closeArch(); else go("gioca"); }
+    else if (phase === "chiude") { ring.forEach((r) => { if (!r.set && pt > r.lag + 0.55) { r.set = true; sfx.set(ring.filter((z) => z.set).length); } }); if (!ring.done && pt > 1.35) { ring.done = true; sfx.close(); } if (!ring.wet && pt > 1.8) { ring.wet = true; sfx.water(); } if (pt > 2.7) go("conto"); } else if (phase === "conto" && !ring.wet) { ring.wet = ring.done = true; sfx.water(); }
+  }
+
+  // ---------- Drawing ----------
+  const CREAM = "#fff6e0", BROWN = "#4a2c18", put2 = (im, x, y, w, h) => ctx.drawImage(im, x, y, w, h);
+  function plank(b, r = 8) { const im = layer(`plank${b.w}x${b.h}`, b.w, b.h, pxRatio, (q) => { box(q, 0, 0, b.w, b.h, "#6a4526", r); box(q, 0, 0, b.w, b.h - 3, "#8f6236", r); q.save(); q.beginPath(); q.roundRect(0, 0, b.w, b.h - 3, r); q.clip(); for (let y = 0, i = 0; y < b.h; y += 24, i++) { q.fillStyle = i % 2 ? "#96683a" : "#8a5d33"; q.fillRect(0, y, b.w, 24); line(q, 0, y, b.w, y, "rgba(50,26,8,.5)", 1.4); for (let k = 0; k < 7; k++) { const x = hash(i * 9 + k) * b.w, v = y + 4 + hash(i * 5 + k * 3) * 16; q.strokeStyle = "rgba(60,32,12,.22)"; q.lineWidth = 1; q.beginPath(); q.moveTo(x, v); q.quadraticCurveTo(x + 30, v + 3, x + 62, v); q.stroke(); } } q.restore(); }); put2(im, b.x, b.y, b.w, b.h); }
+  function water(x, y, w, h) { box(ctx, x, y, w, h, "#3f9cc4"); ctx.fillStyle = "#8fd8ee"; ctx.fillRect(x, y, w, h * 0.3); ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); for (let i = 0; i < w / 26 + 2; i++) { const a = x + ((i * 26 + (calm() ? 0 : clock * 46)) % (w + 26)) - 13; line(ctx, a, y + h * 0.58, a + 10, y + h * 0.58, "rgba(255,255,255,.75)", Math.max(1, h * 0.16)); } ctx.restore(); }
+  function backdrop(done) { put2(layer(`bg${done}`, W, H, pxRatio, (q) => paintBack(q, done)), 0, 0, W, H); const d = DECK(), e = AQ.x + done * spanW(); if (up) water(0, d - 4, e, 3); else { water(AQ.x - 30, d - 4, 30 + e - AQ.x, 3); ell(ctx, AQ.x - 30, d - 2, 6, 3.4, "#6fc0dc"); } if (done < SPANS) { const k = calm() ? 0.5 : (clock * 1.4) % 1; ctx.globalAlpha = 1 - k; if (done) ell(ctx, e + 2, d + k * 12, 1.4, 2.2, "#8fd8ee"); ctx.globalAlpha = 1; } else if (!up) water(AQ.x + AQ.w, d - 4, 40, 3);
+    if (!calm()) for (let i = 0; i < 3; i++) { const x = ((clock * (9 + i * 3) + i * 260) % (W + 60)) - 30, y = AQ.y - 2 + i * 7 + Math.sin(clock + i) * 3, f = Math.sin(clock * 7 + i * 2) * 2.4; ctx.strokeStyle = "rgba(60,60,80,.6)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 5, y - f); ctx.quadraticCurveTo(x - 2, y - 2, x, y); ctx.quadraticCurveTo(x + 2, y - 2, x + 5, y - f); ctx.stroke(); } }
+  function pier(q) {
+    const P = PIER[q], L = q ? A.R : A.L, on = side === q && phase !== "pronto"; ctx.save(); ctx.beginPath(); ctx.rect(P.x - 12, 0, P.w + 24, P.y); ctx.clip(); const drop = phase === "pronto" ? ease((pt - 0.12 - q * 0.18) / 0.3) : 1;
+    L.forEach((w, k) => { const s = stoneAt(q, k), last = k === L.length - 1; if (s.y > P.y) return; let y = s.y, x = s.x, a = 1; if (!k) { y -= (1 - drop) * 90; a = drop; } if (last && act && act.t === 0 && phase === "posa" && act.q === q) { const e = ease(pt / 0.24), t = tileAt(0, 4); x += (W / 2 - s.w / 2 - s.x) * (1 - e); y += (t.y - 20 - s.y) * (1 - e) - Math.sin(e * Math.PI) * 14; } ctx.globalAlpha = a; box(ctx, x + 1, y + 3, s.w, s.h, "rgba(40,20,5,.32)", 3); const ch = k ? [...w].findIndex((c, i) => c !== L[k - 1][i]) : -1; put2(slab(w, ch, s.w, s.h), x, y, s.w, s.h); ctx.globalAlpha = 1; if (!k && drop === 1) { ctx.strokeStyle = "#8a4a20"; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, s.w - 2, s.h - 3); } });
+    ctx.restore(); box(ctx, P.x - 6, P.y, P.w + 12, 7, "#a8875a", 2); const s = stoneAt(q, L.length - 1); if (on && (phase === "gioca" || phase === "vola" || phase === "crepa")) { ctx.strokeStyle = "#ffe27a"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.roundRect(s.x - 2, s.y - 2, s.w + 4, s.h + 3, 5); ctx.stroke(); const y = s.y - 8 - (calm() ? 0 : Math.abs(Math.sin(clock * 3.2)) * 4); poly(ctx, [[s.x + s.w / 2 - 7, y - 8], [s.x + s.w / 2 + 7, y - 8], [s.x + s.w / 2, y]], "#ffe27a"); } else if (phase === "gioca") text("tocca per lavorare qui", s.x + s.w / 2, s.y - 9, 10.5, CREAM, "center", "800", FONT, "rgba(50,28,10,.75)");
+  }
+  function bubble() { // what Nives says
+    const b = SAY, k = ease(talk.t / 0.2); box(ctx, b.x, b.y + 2, b.w, b.h, "rgba(50,28,10,.35)", 10); box(ctx, b.x, b.y, b.w, b.h, CREAM, 10); if (up) poly(ctx, [[W / 2 - 9, b.y + 1], [W / 2 + 9, b.y + 1], [W / 2, b.y - 9]], CREAM); else poly(ctx, [[b.x + 1, b.y + 12], [b.x + 1, b.y + 26], [b.x - 9, b.y + 22]], CREAM); let z = 13, R; for (; z > 9.5; z -= 0.5) { ctx.font = `700 ${z}px ${FONT}`; R = wrapText(ctx, talk.s, b.w - 18); if (R.length < 3) break; } ctx.globalAlpha = k; R.forEach((r, i) => text(r, b.x + b.w / 2, b.y + b.h / 2 + 0.5 + (i - (R.length - 1) / 2) * (z + 2.4), z, talk.mood === 2 ? "#9a3418" : talk.mood === 1 ? "#2f6a2a" : BROWN, "center", "700")); ctx.globalAlpha = 1; }
+  function tool(b, s, icon, on) { box(ctx, b.x, b.y + 3, b.w, b.h, "rgba(40,20,5,.5)", 8); box(ctx, b.x, b.y, b.w, b.h, on ? "#ffd25a" : "#c8a870", 8); const x = b.x + b.w / 2, y = b.y + 16, c = on ? "#4a2808" : "#8a6c40"; if (icon) { ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 1, y + 2, 7, Math.PI * 1.05, Math.PI * 2.4); ctx.stroke(); poly(ctx, [[x - 12, y - 1], [x - 1, y - 2], [x - 7, y + 7]], c); } else { text("?", x, y + 1, 25, c, "center", "900"); } text(s, x, b.y + b.h - 8.5, 10.5, c, "center", "900"); }
+  function editor() {
+    const t = top(), n = len(), other = topOf(A, 1 - side), fly = phase === "vola", bad = phase === "crepa", lay = phase === "posa", sh = bad && !calm() ? Math.sin(pt * 60) * 4 * (1 - pt / 0.6) : 0;
+    for (let i = 0; i < n; i++) { const b = tileAt(i, n), open = sel === i || (act && act.i === i && !lay), x = b.x + sh; box(ctx, x - 1, b.y + 2, b.w + 2, b.h, "rgba(40,20,5,.45)", 6); if (open && !bad && !lay) { box(ctx, x, b.y, b.w, b.h, "#4a2c16", 6); box(ctx, x + 2, b.y + 3, b.w - 4, b.h - 4, "#5f3b1f", 5); const e = fly ? 1 : 0; if (!e) { const u = calm() ? 3 : 3 + Math.sin(clock * 4) * 1.6; ctx.globalAlpha = 0.5; put2(tile(t[i], 0), x + 4, b.y - u + 2, b.w - 8, b.h - 8); ctx.globalAlpha = 1; } ctx.strokeStyle = tip ? "#8fe08f" : "#ffe27a"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.roundRect(x, b.y, b.w, b.h, 6); ctx.stroke(); } else { const hot = bad && act && act.i === i; put2(tile(hot ? act.c : t[i], hot ? 1 : 0), x, b.y, b.w, b.h); if (hot) { ctx.strokeStyle = "#2a0e08"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 8, b.y + 3); ctx.lineTo(x + 20, b.y + 15); ctx.lineTo(x + 15, b.y + 25); ctx.lineTo(x + 30, b.y + 42); ctx.moveTo(x + 20, b.y + 15); ctx.lineTo(x + 35, b.y + 10); ctx.stroke(); } }
+      const eq = other[i] === t[i], y = TILE.y + TILE.s + (up ? 13 : 12); box(ctx, b.x + b.w / 2 - 12, y - 9, 24, 18, eq ? "#3f8a3a" : "rgba(40,20,5,.55)", 5); text(other[i].toUpperCase(), b.x + b.w / 2, y + 0.5, 14, CREAM, "center", "900"); }
+    if (fly) { const e = ease(pt / 0.2), b = tileAt(act.i, n), f = act.from; put2(tile(act.c, 1), f.x + (b.x - f.x) * e, f.y + (b.y - f.y) * e - Math.sin(e * Math.PI) * 16, f.w + (b.w - f.w) * e, f.h + (b.h - f.h) * e); }
+    const y = TILE.y + TILE.s + (up ? 13 : 12); text("di là c’è", (up ? 30 : 172), y, 11, "#ffe9c0", "center", "800"); text(`${gap(t, other)} divers${gap(t, other) === 1 ? "a" : "e"}`, W - (up ? 30 : 172), y, 11, "#ffe9c0", "center", "800"); tool(UNDO, "TOGLI", 1, A.order.length > 0); tool(HINT, "AIUTO", 0, true);
+  }
+  const tile = (c, hot) => layer(`tile${c.toUpperCase()}${hot}`, TILE.s, TILE.s, pxRatio, (q) => { const n = c.toUpperCase().charCodeAt(0); if (hot) brick(q, 0, 0, TILE.s, TILE.s, BRICK, n, 6); else block(q, 0, 0, TILE.s, TILE.s, sand(n), n, 6); carved(q, c.toUpperCase(), TILE.s / 2, TILE.s / 2, 31, hot); });
+  function board() { for (const k of KEYS) { const held = grab && grab.k === k, tipOn = tip && tip.step === 2 && tip.w[tip.p].toUpperCase() === k.c, dim = lit && !lit.has(k.c) && phase === "gioca"; const im = layer(`key${k.c}${+!!dim}`, k.w, k.h, pxRatio, (q) => { brick(q, 0, 0, k.w, k.h, dim ? "#8a6650" : "AEIOU".includes(k.c) ? "#d08a34" : BRICK, k.c.charCodeAt(0) * 3, 6); text(k.c, k.w / 2, k.h / 2 - 0.5, 24, dim ? "rgba(255,240,214,.45)" : "#fff3dc", "center", "900", FONT, null, q); }); if (held && grab.moved) { ctx.globalAlpha = 0.35; put2(im, k.x, k.y, k.w, k.h); ctx.globalAlpha = 1; } else put2(im, k.x, k.y + (held ? 2 : 0), k.w, k.h); if (tipOn) { ctx.strokeStyle = "#8fe08f"; ctx.lineWidth = 3 + (calm() ? 0 : Math.sin(clock * 6)); ctx.beginPath(); ctx.roundRect(k.x, k.y, k.w, k.h, 6); ctx.stroke(); } } }
+  function bar(s, m, r) { ctx.fillStyle = "rgba(42,24,12,.82)"; ctx.fillRect(0, 0, W, up ? 30 : 26); const y = up ? 15.5 : 13.5; text(s, 10, y, 13.5, "#ffe27a", "left", "900"); text(m, W / 2, y, 13, CREAM, "center", "800"); text(r, W - (touchMode ? 64 : 10), y, 14, CREAM, "right", "900"); }
+  const drawFalling = () => { for (const f of falling) { const t = f.t; ctx.save(); ctx.globalAlpha = clamp(1.4 - t * 1.7, 0, 1); ctx.translate(f.x + f.w / 2 + f.d * t * 60, f.y + f.h / 2 - t * 90 + t * t * 420); ctx.rotate(f.d * t * 1.6); put2(slab(f.word, -1, f.w, f.h), -f.w / 2, -f.h / 2, f.w, f.h); ctx.restore(); } };
+
+  // ---------- The arch closes ----------
+  function bigArch() {
+    const k = ease(pt / 0.35), all = phase === "conto"; if (k < 1) { backdrop(g.i); } ctx.globalAlpha = all ? 1 : k; const im = layer("far", W, H, pxRatio, paintFar), wall = layer("farsky", W, H, pxRatio, (q) => { const hz = up ? 250 : 236; sky(q, hz); paintLand(q, hz); }); put2(wall, 0, 0, W, H); const w = all ? 1 : ease((pt - 1.3) / 0.45); if (w > 0) { ctx.globalAlpha = w; put2(im, 0, 0, W, H); } ctx.globalAlpha = 1;
+    const n = ring.length, { x, y, r0, r1 } = ARC, st = Math.PI / n, rm = (r0 + r1) / 2; if (w < 1) { ctx.globalAlpha = (1 - w) * k; ctx.strokeStyle = "#9a6a38"; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, y, r0 - 4, Math.PI, 0); ctx.stroke(); for (let i = 1; i < 6; i++) { const a = Math.PI + (i * Math.PI) / 6; line(ctx, x, y, x + Math.cos(a) * r0, y + Math.sin(a) * r0, "#8a5c30", 4); } line(ctx, x - r0, y, x + r0, y, "#8a5c30", 6); ctx.globalAlpha = 1; }
+    for (let pass = 0; pass < 2; pass++) { if (pass && sprites.vo) put2(sprites.vo, 0, 0, W, H); ring.forEach((r, i) => { const a = Math.PI + i * st, set = all || r.set; if (set === !!pass) return; if (set) { const v = layer("vo", W, H, pxRatio, () => {}); v.done ||= new Set(); if (!v.done.has(i)) { const q = v.getContext("2d"); q.save(); q.translate(x, y); wedge(q, a, a + st, r0, r1, r.w, r.ch); q.restore(); v.done.add(i); } } else { const e = ease((pt - r.lag) / 0.55), m = a + st / 2, tx = x + Math.cos(m) * rm, ty = y + Math.sin(m) * rm, rot = m + Math.PI / 2, f = r.from, al = clamp(r.lag > pt ? 1 : 1, 0, 1), sc = 1 + (Math.min(1, (st * rm) / f.w) - 1) * e; ctx.save(); ctx.globalAlpha = al; ctx.translate(f.x + f.w / 2 + (tx - f.x - f.w / 2) * e, f.y + f.h / 2 + (ty - f.y - f.h / 2) * e - Math.sin(e * Math.PI) * 30); ctx.rotate((rot > Math.PI * 2 ? rot - TAU : rot > Math.PI ? rot - TAU : rot) * e); ctx.scale(sc, sc); put2(slab(r.w, r.ch, f.w, f.h), -f.w / 2, -f.h / 2, f.w, f.h); ctx.restore(); } }); }
+    const fl = all ? 1 : clamp((pt - 1.35) / 0.5, 0, 1); if (fl > 0 && fl < 1) { const a = Math.PI + A.L.length * st; ctx.globalAlpha = 1 - fl; ctx.strokeStyle = "#fff6c8"; ctx.lineWidth = 7 * (1 - fl) + 1; line(ctx, x + Math.cos(a) * (r0 - 8), y + Math.sin(a) * (r0 - 8), x + Math.cos(a) * (r1 + 8), y + Math.sin(a) * (r1 + 8), "#fff6c8", 9 * (1 - fl) + 1); for (let i = 0; i < 14; i++) { const b = hash(i) * TAU, d = fl * (30 + hash(i * 3) * 50); ell(ctx, x + Math.cos(a) * rm + Math.cos(b) * d, y + Math.sin(a) * rm + Math.sin(b) * d, 4 * (1 - fl), 4 * (1 - fl), i % 2 ? "#fff6dc" : "#e0c490"); } ctx.globalAlpha = 1; }
+    const wet = all ? 1 : ease((pt - 1.8) / 0.8); if (wet > 0) { const wy = y - r1 - 12 - 13; water(0, wy, W * wet, 9); if (wet < 1) for (let i = 0; i < 7; i++) ell(ctx, W * wet + hash(i + ((clock * 20) | 0)) * 10 - 3, wy + 2 - hash(i * 3 + ((clock * 16) | 0)) * 12, 2, 2.4, "#c8f0fa"); }
+    bar(`ARCO ${g.i + 1} / ${SPANS}`, `da ${A.from.toUpperCase()} a ${A.to.toUpperCase()}`, nf(g.score));
+  }
+  function cardDraw() {
+    const c = card, b = CARD, k = ease(pt / 0.25), y0 = b.y + (1 - k) * 24, x = b.x + b.w / 2; ctx.globalAlpha = k; box(ctx, b.x, y0 + 4, b.w, b.h, "rgba(40,20,5,.5)", 12); box(ctx, b.x, y0, b.w, b.h, CREAM, 12); ctx.strokeStyle = "#c8a46a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(b.x + 4, y0 + 4, b.w - 8, b.h - 8, 9); ctx.stroke(); const big2 = up ? 1 : 0;
+    text(c.extra < 0 ? "MEGLIO DEL PROGETTO!" : !c.extra ? "COME DA PROGETTO!" : "ARCO CHIUSO", x, y0 + (big2 ? 28 : 21), big2 ? 21 : 18, c.extra <= 0 ? "#2f7a2a" : "#a8401e", "center", "900"); text(`${stones(A.order.length)} · progetto ${c.extra === 0 ? "uguale" : A.plan}`.replace(/^u/, "U"), x, y0 + (big2 ? 54 : 40), big2 ? 14.5 : 12.5, BROWN, "center", "700");
+    const rows = [["arco", c.base], ["pietre", c.fit], ["tempo", c.time], ...(c.bad ? [["crepe", c.bad]] : []), ...(c.hints ? [["aiuti", c.hints]] : [])], cw = (b.w - 20) / rows.length, ry = y0 + (big2 ? 88 : 64); rows.forEach(([s, v], i) => { const a = b.x + 10 + cw * (i + 0.5); text(`${v >= 0 ? "+" : "−"}${Math.abs(v)}`, a, ry, big2 ? 19 : 16, v < 0 ? "#a8401e" : "#2f6a8a", "center", "900"); text(s, a, ry + (big2 ? 19 : 15), big2 ? 12.5 : 11.5, "#7a5a38", "center", "700"); });
+    if (c.plan) { const z = big2 ? 12.5 : 11.5; ctx.font = `700 ${z}px ${FONT}`; const R = wrapText(ctx, `Il progetto: ${c.plan.map((w) => w.toUpperCase()).join(" · ")}`, b.w - 28); R.slice(0, 3).forEach((r, i) => text(r, x, y0 + (big2 ? 142 : 99) + i * (z + 3), z, BROWN, "center", "700")); } else if (c.extra < 0) text("La tua strada è più corta di quella di Nives.", x, y0 + (big2 ? 146 : 102), big2 ? 13.5 : 12, BROWN, "center", "700"); else text(`«${["Un arco così regge mille anni.", "Neanche una pietra sprecata.", "Questo lo firmo anch’io."][g.i % 3]}»`, x, y0 + (big2 ? 146 : 102), big2 ? 13.5 : 12, BROWN, "center", "700");
+    if (up && b.h > 250) text(`In tutto ${nf(g.score)} punti`, x, y0 + 200, 15, "#a8401e", "center", "900"); const n = { ...NEXT, y: NEXT.y + y0 - b.y }; box(ctx, n.x, n.y + 3, n.w, n.h, "#8a4a1a", 10); box(ctx, n.x, n.y, n.w, n.h, "#ffd25a", 10); text(g.i + 1 < SPANS ? "ALTRO ARCO ▸" : "APRI L’ACQUA ▸", x, n.y + n.h / 2 + 0.5, 15.5, "#4a2808", "center", "900"); ctx.globalAlpha = 1;
+  }
+  function party() { // water reaches the village
+    put2(layer("festa", W, H, pxRatio, (q) => { const hz = H * (up ? 0.42 : 0.56); sky(q, hz); q.fillStyle = "#8fb45e"; q.fillRect(0, hz, W, H); const s = W / 8, d = hz - (up ? 74 : 86); q.fillStyle = "#d8ba84"; q.fillRect(0, d, W, 20); for (let i = -1; i < 7; i++) { const x = i * s + s * 0.5, r = s * 0.39; q.fillStyle = "#d8ba84"; q.beginPath(); q.rect(x, d + 10, s, hz - d + 16); q.moveTo(x + s / 2 - r, hz + 27); q.lineTo(x + s / 2 - r, d + 24 + r); q.arc(x + s / 2, d + 24 + r, r, Math.PI, 0); q.lineTo(x + s / 2 + r, hz + 27); q.closePath(); q.fill("evenodd"); q.strokeStyle = "#f0dcb0"; q.lineWidth = 5; q.beginPath(); q.arc(x + s / 2, d + 24 + r, r + 2, Math.PI, 0); q.stroke(); } box(q, 0, d - 8, W, 9, "#b8925a"); for (let i = 0; i < 8; i++) house(q, W * (up ? -0.02 : 0.02) + i * W * 0.135, hz + 34 + (i % 2) * 9, (up ? 42 : 56) + (i % 3) * 7, i); q.fillStyle = "#dcc49a"; q.beginPath(); q.ellipse(W / 2, H * (up ? 0.74 : 0.86), W * 0.72, H * (up ? 0.24 : 0.28), 0, 0, TAU); q.fill(); for (let i = 0; i < 60; i++) { const a = hash(i) * TAU, r = Math.sqrt(hash(i * 3)); ell(q, W / 2 + Math.cos(a) * r * W * 0.5, H * (up ? 0.74 : 0.86) + Math.sin(a) * r * H * 0.2, 7, 2.6, "rgba(120,84,40,.16)"); } }), 0, 0, W, H);
+    const hz = H * (up ? 0.42 : 0.56), d = hz - (up ? 74 : 86), t = calm() ? 1 : clock; water(0, d - 9, W, 6); const fx = W / 2, fy = H * (up ? 0.7 : 0.82); ell(ctx, fx, fy + 14, 62, 20, "#a8875a"); ell(ctx, fx, fy + 9, 62, 19, "#d8ba84"); ell(ctx, fx, fy + 8, 54, 15, "#3f9cc4"); box(ctx, fx - 7, fy - 46, 14, 54, "#cba872", 3); ell(ctx, fx, fy - 44, 24, 7, "#d8ba84"); ell(ctx, fx, fy - 46, 20, 5, "#6fc0dc"); const pw = ease(pt / 0.9); for (let i = 0; i < 54; i++) { const k = (t * 0.9 + hash(i)) % 1, a = hash(i * 7) * TAU, r = k * 40 * (0.5 + hash(i * 3) * 0.5); ctx.globalAlpha = pw * (1 - k * 0.5); ell(ctx, fx + Math.cos(a) * r, fy - 50 - Math.sin(k * Math.PI * 0.85) * 44 * pw + k * k * 62 + Math.sin(a) * r * 0.25, 1.9, 2.5, i % 3 ? "#c8f0fa" : "#fff"); } ctx.globalAlpha = 1;
+    const cols = ["#c23a28", "#3f6f8a", "#e0a030", "#5a8a3a", "#8a4a8a", "#d87048"]; for (let i = 0; i < 7; i++) { const [u, v] = [[-0.62, -0.5], [0.62, -0.5], [-1, 0.1], [1, 0.1], [-0.5, 0.9], [0.5, 0.9], [0, 1.2]][i], x = fx + u * W * (up ? 0.36 : 0.27), y = fy + 18 + v * H * (up ? 0.1 : 0.075), j = calm() ? 0 : Math.abs(Math.sin(t * 5 + i * 1.3)) * 9, s = up ? 1.05 : 1; ell(ctx, x, y + 15, 11, 3.4, "rgba(60,30,10,.25)"); line(ctx, x - 8, y - 10 - j, x - 15, y - 25 - j, "#e0a880", 3.4); line(ctx, x + 8, y - 10 - j, x + 15, y - 25 - j, "#e0a880", 3.4); poly(ctx, [[x - 8, y - 13 - j], [x + 8, y - 13 - j], [x + 11, y + 13 - j], [x - 11, y + 13 - j]], cols[i % 6]); ell(ctx, x, y - 21 - j, 8, 8.6, "#e4b088"); ell(ctx, x, y - 25 - j, 8.4, 5.6, ["#4a2c18", "#c8a050", "#2a1a14", "#9a9488"][i % 4]); ell(ctx, x - 3, y - 20 - j, 1, 1.3, "#2a1a14"); ell(ctx, x + 3, y - 20 - j, 1, 1.3, "#2a1a14"); ctx.strokeStyle = "#8a3a28"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y - 18 - j, 3, 0.2, Math.PI - 0.2); ctx.stroke(); }
+    nives(ctx, up ? 62 : 84, H - 64, 1.75, 1, t, false);
+    for (let i = 0; i < 40; i++) { const y = ((hash(i) + t * 0.11 * (0.6 + hash(i * 3))) % 1) * H, x = hash(i * 5) * W + Math.sin(t * 2 + i) * 9; ctx.save(); ctx.translate(x, y); ctx.rotate(t * 2 + i); ctx.fillStyle = cols[i % 6]; ctx.fillRect(-2.6, -1.6, 5.2, 3.2); ctx.restore(); }
+    bar("FESTA IN PIAZZA", "", nf(g.score)); const ty = up ? 74 : 56; text("L’ACQUA È ARRIVATA!", W / 2, ty, up ? 27 : 34, "#ffe27a", "center", "900", FONT, "#5a2a10"); text(`${SPANS} archi, ${g.n} parole`, W / 2, ty + 28, 15, CREAM, "center", "800", FONT, "#5a2a10"); if (pt > 1.2) text(touchMode ? "tocca per continuare" : "clicca per continuare", up ? W / 2 + 50 : W - 96, H - 14, 13, CREAM, "center", "800", FONT, "#5a2a10");
+  }
+
+  function draw() {
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0); ctx.imageSmoothingEnabled = true; if (!g || !A || state === "menu") { backdrop(3); return; } if (phase === "festa") { party(); return; } if (phase === "chiude" || phase === "conto") { bigArch(); if (phase === "conto") cardDraw(); return; }
+    backdrop(g.i); if (up) nives(ctx, FACE.x, FACE.y - 8, FACE.s, talk.mood, clock, talk.t < Math.min(2.4, talk.s.length * 0.04)); plank(TABLE); pier(0); pier(1); drawFalling(); if (!up) nives(ctx, FACE.x, FACE.y - 14, FACE.s, talk.mood, clock, talk.t < Math.min(2.4, talk.s.length * 0.04)); bubble(); editor(); board();
+    if (act && phase === "posa") pier(act.q); if (grab && grab.moved) { const k = grab.k, d = touchMode ? 26 : 0; ctx.globalAlpha = 0.94; put2(tile(k.c, 1), grab.px - k.w / 2, grab.py - k.h / 2 - d, k.w, k.h); ctx.globalAlpha = 1; }
+    bar(`ARCO ${g.i + 1} / ${SPANS}`, up ? `pietre ${A.order.length} · progetto ${A.plan}` : `da ${A.from.toUpperCase()} a ${A.to.toUpperCase()} · pietre ${A.order.length} · progetto ${A.plan}`, nf(g.score));
+  }
+
+  // ---------- Menus ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove("hidden"); }
+  function difficultyHTML() {
+    const buttons = DIFF_IDS.map((id) => { const d = DIFFICULTIES[id]; return `<button type="button" data-diff="${id}" class="${id === difficulty ? "on" : ""}" style="--c:${d.color}">${d.label}</button>`; }).join(""), best = parseInt(load(bestKey(difficulty)), 10);
+    return `<div class="diff">${buttons}</div><p class="muted">${diff.desc}${best ? ` · Record: ${nf(best)}` : ""}</p>`;
+  }
+  function setDifficulty(id) { if (!DIFFICULTIES[id]) return; difficulty = id; diff = DIFFICULTIES[id]; store(DIFF_KEY, id); if (menu) menu(); }
+  function showTitle() {
+    menu = showTitle; state = "menu";
+    showOverlay(`<h1>UN MATTONE <span style='display:inline-block'>ALLA VOLTA</span></h1>
+       <p>L’acqua della sorgente deve arrivare in paese. Ogni arco unisce due parole, una lettera per volta.</p>
+       <ul class="rules help"><li><b>Togli e metti:</b> tocca una lettera e scegline un’altra. Se viene una parola vera, la pietra si posa.</li><li><b>Da tutte e due le parti:</b> le due pile crescono finché le cime differiscono per una lettera sola: lì si chiude l’arco.</li><li><b>Meno pietre, più punti:</b> con una parola che pochi conoscono si può battere il progetto.</li></ul>
+       <p class="muted help">${touchMode ? "Tocca la pila su cui lavorare. La lettera si può anche trascinare nella casella." : "Mouse o tastiera: frecce per casella e pila, lettere per scrivere, Canc toglie, Spazio consiglio, Esc pausa."}</p>
+       ${difficultyHTML()}<button class="start" data-start>COMINCIA</button>`);
+    syncControls();
+  }
+  function togglePause() { if (state === "play") { grab = null; state = "paused"; showOverlay(`<h2>PAUSA</h2><p class="muted">Il cantiere si ferma: pane, formaggio e ombra.</p><button class="start" data-resume>CONTINUA</button>`); } else if (state === "paused") { state = "play"; overlay.classList.add("hidden"); lastT = performance.now(); } syncControls(); }
+  window.addEventListener("sala:termina", () => { if (state !== "paused") return; overlay.classList.add("hidden"); state = "play"; gameOver(true); });
+  function syncControls() { pauseBtn.style.display = state === "play" && touchMode ? "block" : "none"; resize(); }
+  pauseBtn.addEventListener("click", () => togglePause());
+  overlay.addEventListener("click", (e) => { const q = (s) => e.target.closest(s); let el; if ((el = q("[data-diff]"))) { setDifficulty(el.dataset.diff); return; } if (q("[data-start]")) { begin(); return; } if (q("[data-resume]")) togglePause(); });
+
+  // ---------- Input ----------
+  const at = (e) => { const r = canvas.getBoundingClientRect(); return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height]; }; let finger = null;
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); if (state !== "play" || finger !== null) return; finger = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } press(...at(e)); });
+  canvas.addEventListener("pointermove", (e) => { if (e.pointerId === finger) drag(...at(e)); });
+  const lift = (e) => { if (e.pointerId === finger) { finger = null; if (e.type === "pointerup") release(...at(e)); else grab = null; } }; canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift); canvas.addEventListener("lostpointercapture", lift); canvas.addEventListener("contextmenu", (e) => e.preventDefault()); canvas.addEventListener("touchend", (e) => e.preventDefault(), { passive: false });
+  window.addEventListener("keydown", (e) => {
+    const onButton = e.target.closest && e.target.closest("button"); if (e.repeat) return; if ((state === "menu" || state === "over") && e.key === "Enter" && !onButton) { e.preventDefault(); begin(); return; } if (e.key === "Escape" || ((e.key === "p" || e.key === "P") && state === "paused")) { togglePause(); return; } if (state !== "play") return; if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key.startsWith("Arrow") || [" ", "Enter", "Tab", "Backspace"].includes(e.key)) e.preventDefault(); key(e.key);
+  });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && !touchMode) { touchMode = true; syncControls(); if (menu) menu(); } }, true);
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function frame(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; if (state !== "paused") update(dt); draw(); requestAnimationFrame(frame); }
+  if (location.hash === "#prova") window.__volta = { get: () => ({ state, phase, pt, g, A, W, H, side, sel, tip, lit: lit && [...lit].join(""), talk, card, ring, PIER, KEYS, UNDO, HINT, NEXT, SAY, ALL, COMMON }), run: (s) => { for (let t = 0; t < s; t += 1 / 60) update(1 / 60); draw(); }, press, drag, release, key, put, undo, help, advice, near, far, steps, tileAt, stoneAt, toSide, go, ROADS, DIFFICULTIES, road: (i, r) => { g.i = i; g.roads[i] = r; openArch(); }, tune: (f) => f(g, A) };
+  resize(); showTitle(); requestAnimationFrame(frame);
+})();
+</script>
+<script src="../../shared/iniziali.js" data-record="volta-best-" data-kind="score"></script>
+</body>
+</html>
