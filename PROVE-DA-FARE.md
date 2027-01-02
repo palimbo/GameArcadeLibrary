@@ -1905,6 +1905,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] «Si poteva ancora vincere?» è chiaro, e riprendere da lì diverte?
 - [ ] Quattro semi a Difficile: è dura al punto giusto?
 
+## Gioco nuovo: La Voce nel Pozzo
+
+- [ ] Dopo la prima notte si capisce come ragionare sulla parola falsa?
+- [ ] Sul telefono le caselle del taccuino si leggono e si toccano bene?
+- [ ] Il lume aiuta al punto giusto, o a Normale toglie il gusto di ragionare?
+- [ ] Fa un po' di paura senza esagerare? E il finale si capisce?
+- [ ] Sette notti sono la lunghezza giusta?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

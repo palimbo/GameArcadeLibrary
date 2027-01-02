@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "pozzo-best-": [   // la-voce-nel-pozzo
+      { id: "due", name: "Due domande bastano", desc: "risolvi una notte da quattro parole con due domande al massimo" },
+      { id: "candele", name: "Tre candele accese", desc: "arriva all’alba del settimo giorno senza perdere nemmeno una candela" },
+      { id: "buio", name: "Al buio", desc: "arriva all’alba del settimo giorno senza mai usare il lume" },
+    ],
     "soliragno-best-": [   // il-solitario-del-ragno
       { id: "filo", name: "Tutto d’un filo", desc: "completa una scala prima di chiedere carte nuove" },
       { id: "vuote", name: "Tre colonne vuote", desc: "tieni tre colonne vuote nello stesso momento, prima della settima scala" },

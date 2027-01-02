@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "pozzo-best-": [600, 2000, 2600],   // la-voce-nel-pozzo (da 3.000 partite simulate: chi ha fretta ottiene circa 800 punti a Facile, chi ragiona e ogni tanto sbaglia circa 2.250 a Normale, chi non sbaglia mai un ragionamento circa 2.800 a Difficile)
     "soliragno-best-": [500, 1300, 1700],   // il-solitario-del-ragno (da partite simulate: a Facile un giocatore attento finisce circa cinque scale su otto, cioè 500 punti; l’argento è una vittoria a Normale e l’oro una vittoria a Difficile, con cinque consigli al massimo)
     "mulino-best-": [2500, 60000, 450000],   // il-mulino-sul-torrente (da mulini simulati: il bronzo arriva dopo 6–25 minuti di gioco, l’argento dopo 25–80 e l’oro dopo 55–155, secondo quanto si sta attenti; il lavoro a gioco chiuso non è contato)
     "granchi-best-": [700, 1300, 1700],   // la-zuffa-dei-granchi (da zuffe simulate: chi sta imparando fa circa 1.000 a Facile, 870 a Normale e 560 a Difficile; chi è bravo 1.500, 1.460 e 1.270; chi è esperto 1.550, 1.740 e 1.660)

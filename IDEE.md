@@ -83,7 +83,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 ### 👻 Brividi
 - **La Cartolina dal Lago**: una vecchia foto cambia un poco ogni volta che distogli lo sguardo. Confronti le copie e scopri chi si sta avvicinando.
 - **Il Numero Sbagliato**: squilla il telefono di una casa vuota, e la voce racconta quello che succederà fra dieci minuti. Decidi a chi credere e quale porta non aprire.
-- **La Voce nel Pozzo**: fai una domanda e l'eco risponde, ma cambia sempre una parola. Bisogna capire quale, perché le altre dicono la verità, e qualcuno laggiù ti sta avvisando.
 
 ### 🎵 Ritmo
 - **La Tammurriata**: un tamburo a cornice, con la mano che batte e il polso che scuote i sonagli. Il giro di ballo accelera se tieni il tempo.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *La Zuffa dei Granchi* (Picchiaduro: due granchi su uno scoglio che si stringe a ogni onda; spinta, presa e parata si battono a vicenda; cinque rivali da soli, oppure in due sullo stesso schermo)
 - *Il Mulino sul Torrente* (Idle e gestione: una ruota sola per macina, sega e maglio; si regola la paratoia secondo il tempo che fa e si divide la forza con tre leve; il paese cresce con la fama e il mulino lavora anche a gioco chiuso)
 - *Il Solitario del Ragno* (Carte: due mazzi, dieci colonne, otto scale con uno, due o quattro semi; 840 smazzate tutte risolvibili, un ragno che dà consigli e che alla fine dice fino a che mossa si poteva ancora vincere)
+- *La Voce nel Pozzo* (Brividi: sette notti di domande a un'eco che cambia sempre una parola; si deduce chi viene, da dove, a che ora e che cosa teme, e ogni notte ha una regola sua)
