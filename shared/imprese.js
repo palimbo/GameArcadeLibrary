@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "navebuca-best-": [   // i-buchi-non-si-tappano
+      { id: "portoasciutto", name: "Porto asciutto", desc: "arriva in porto con almeno otto buchi a bordo (quelli grandi valgono due) e la stiva asciutta" },
+      { id: "pacearmata", name: "Pace armata", desc: "dai un buco ai pirati due volte nello stesso viaggio, senza mai usare il cannone" },
+      { id: "stella", name: "Lascia passare una stella", desc: "nell'ultimo tratto, di notte, buca il cielo vuoto con almeno sei bandierine aperte" },
+    ],
     "pancione-best-": [   // tutto-cade-sul-pancione
       { id: "maiaterra", name: "Mai a terra", desc: "ribalta il mondo dieci volte di fila in volo, senza mai toccare una pancia" },
       { id: "giusonoio", name: "Il giù sono io", desc: "resta il più pesante per cinque secondi senza farti pungere, poi porta alla tana almeno 25 ghiande in una volta" },

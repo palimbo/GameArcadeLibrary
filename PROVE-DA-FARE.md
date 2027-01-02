@@ -1773,6 +1773,43 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Cinque oggetti a partita sono giusti, o sono troppi?
 - [ ] I suoni: rottura, cocci che combaciano, oro, oggetto finito (nessuno li ha ancora ascoltati)
 
+## Gioco nuovo: I Buchi non si Tappano
+
+- [ ] La cosa più importante: si capisce che un buco non si ripara, si sposta? Quanto ci vuole prima che diventi naturale?
+- [ ] Il primo buco staccato con l'acqua che smette fa ridere? E dopo venti viaggi è ancora bello?
+- [ ] Trascinare col dito è comodo? Il buco che sta sopra il dito si vede bene, e si aggancia dove si voleva? È meglio trascinare o toccare il buco e poi il posto?
+- [ ] Il pollice arriva a tutto, dalla stiva alla nuvola, senza cambiare presa? (nei tragitti lunghi verso l'alto il buco corre più del dito: si nota, o dà fastidio? E il posto si accende anche quando ci arriva il dito: aiuta?)
+- [ ] Il mare che rallenta mentre si ha un buco in mano aiuta? Il solletico dopo quattro secondi è buffo o un dispetto?
+- [ ] La lezione (circa 25 secondi, cinque passi) è chiara? Chi sbaglia capisce perché? Chi resta fermo resta nella lezione: si capisce che tocca a lui?
+- [ ] Bandierina uguale pieno, anello uguale quanto resta, etichetta coi secondi uguale quanto manca a riempirsi: si capiscono da soli? E si capisce che il posto vuoto pesa?
+- [ ] La festa si capisce? Viene voglia di tenere i posti pieni e aprirli insieme, o si mettono i buchi dove capita? (coi bot chi prepara fa quattro o cinque volte i punti di chi usa il primo posto libero)
+- [ ] Nei primi tre viaggi i cartelli accompagnano una festa: si riesce a seguirli? Dopo, si rifà da soli?
+- [ ] I sette posti si ricordano? Quale piace di più, e quale non si usa mai? (coi bot l'organetto rende sempre, il cannone parecchio a Difficile, e a Facile fa perdere)
+- [ ] Unire due buchi in uno grande: si scopre da soli? Capita di unirli per sbaglio? Si capisce perché nello scafo non si può?
+- [ ] Si capisce quando il formaggio è pieno, e che lì un buco non fa niente?
+- [ ] Il mare che rende tutto più uno si capisce prima di provarlo? Il gorgo che conta alla rovescia si nota? I 25 punti in meno in porto sembrano giusti?
+- [ ] Chi passa si vede arrivare in tempo? Si capisce che cosa vuole ognuno e che cosa succede se non gli si dà niente? I rimedi (vela, zuppa, cannone, organetto) si scoprono?
+- [ ] Le isole: si sceglie davvero guardando chi si incontra e quale posto sale, o si va a caso? Dispiace lasciare un buco?
+- [ ] Quando si affonda si capisce perché? Sembra colpa propria o del picchio?
+- [ ] Un viaggio dura tre minuti e mezzo: è il tempo giusto? Viene voglia di farne subito un altro?
+- [ ] Nell'ultimo tratto c'è troppo da fare tutto insieme, o è il bello? E nel primo ci si annoia?
+- [ ] La difficoltà è giusta? A Difficile coi bot lo scarso arriva in porto sette volte su dieci
+- [ ] I trofei (1.500 / 2.500 / 2.800) sono giusti? Vengono dai bot, non da persone. Il bot che ubbidisce sempre e subito ai consigli prende l'argento a Normale due volte su tre: a una persona che li segue riesce così spesso?
+- [ ] *Porto asciutto*, *Pace armata* e *Lascia passare una stella* sono alla portata? (al bot bravo, se le cerca, la prima riesce in un viaggio su tre a Facile, uno su cinque a Normale e uno su dieci a Difficile; la seconda dipende dai pirati, che non passano sempre due volte: senza cercarla capita in un viaggio su nove circa; la terza in un viaggio su tre a Facile, più di uno su due a Normale e uno su cinque a Difficile. L'indizio della stella basta?)
+- [ ] I consigli arrivano al momento giusto, o sono troppi? I cartelli si leggono mentre si gioca? Quando dicono «aspetta» o «non c'è dove metterlo», è vero?
+- [ ] Nei primi viaggi ci sono momenti in cui non si può toccare niente di utile? (coi bot nel secondo viaggio sono circa quattro secondi su dieci, a pezzi corti)
+- [ ] I «+punti» che volano e i cartelli coprono qualcosa di importante? (qualche volta due scritte si toccano)
+- [ ] Su un telefono molto piccolo tenuto in orizzontale i cartelli lunghi danno fastidio? (a 568×320 quelli di cinque righe coprono metà del buco in basso a sinistra)
+- [ ] Il Quaderno e gli indizi fanno venire voglia di riempirlo? La carta del mare e le isole che cambiano si guardano volentieri?
+- [ ] Il viaggio del giorno si rifà? Si capisce che non vale per il record?
+- [ ] In orizzontale si gioca comodi quanto in verticale? I pollici coprono i posti negli angoli?
+- [ ] Con la tastiera si sceglie bene? Le frecce vanno al buco e al posto che ci si aspetta?
+- [ ] Su un telefono con la tacca, in orizzontale, punti, casse e pulsante di pausa restano fuori dalla tacca?
+- [ ] Su Safari e Firefox va tutto? (provato solo in Chromium)
+- [ ] Lasciando il viaggio a metà e riaprendolo il giorno dopo si riprende bene il filo? Ricevendo una chiamata con un buco in mano si riparte bene?
+- [ ] Il gioco resta fluido anche su un telefono non recente? Scalda o consuma molto?
+- [ ] Il canto dei marinai, l'organetto, lo schiocco del buco che si stacca e la vibrazione sono piacevoli? Nessuno li ha ancora sentiti
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
