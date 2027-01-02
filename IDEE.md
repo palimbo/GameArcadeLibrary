@@ -125,7 +125,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **Il Labirinto di Mais**: visto dall'alto è facile, ma tu lo vedi solo da dentro. Hai una torretta per sbirciare, un gomitolo e il sole che si sposta con le ombre.
 - **La Biblioteca che si Sposta**: gli scaffali scorrono su binari. Per arrivare al libro richiesto sposti i corridoi, e ogni passaggio che apri ne chiude un altro.
 - **Gemelli allo Specchio**: due labirinti affiancati e un comando solo: quando uno va a destra, l'altro va a sinistra. Usi i muri per sfasarli e li porti all'uscita insieme.
-- **Dentro il Formaggio**: il labirinto lo scavi tu, mordendo. Ogni galleria ti avvicina all'uscita e indebolisce la forma: se ne fai troppe crolla, se ne fai poche ti raggiunge il gatto.
 
 ### 🏎️ Corse
 - **La Mille Colline**: gara di regolarità con auto d'epoca. Non vince chi va più forte: vince chi passa ai controlli al secondo giusto, leggendo le note di chi gli siede accanto.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Mulino sul Torrente* (Idle e gestione: una ruota sola per macina, sega e maglio; si regola la paratoia secondo il tempo che fa e si divide la forza con tre leve; il paese cresce con la fama e il mulino lavora anche a gioco chiuso)
 - *Il Solitario del Ragno* (Carte: due mazzi, dieci colonne, otto scale con uno, due o quattro semi; 840 smazzate tutte risolvibili, un ragno che dà consigli e che alla fine dice fino a che mossa si poteva ancora vincere)
 - *La Voce nel Pozzo* (Brividi: sette notti di domande a un'eco che cambia sempre una parola; si deduce chi viene, da dove, a che ora e che cosa teme, e ogni notte ha una regola sua)
+- *Dentro il Formaggio* (Labirinti: il labirinto lo scava il topo a morsi; le gallerie troppo dritte crollano, il gatto le segue e un crollo lo blocca; otto formaggi diversi)

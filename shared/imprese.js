@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "cacio-best-": [   // dentro-il-formaggio
+      { id: "trappola", name: "Gatto al formaggio", desc: "blocca un gatto facendogli cadere addosso il soffitto" },
+      { id: "intera", name: "Quasi intera", desc: "esci da una forma lasciando almeno l’86% del formaggio" },
+      { id: "cinque", name: "Cinque senza un graffio", desc: "finisci le prime cinque forme senza perdere un topolino" },
+    ],
     "pozzo-best-": [   // la-voce-nel-pozzo
       { id: "due", name: "Due domande bastano", desc: "risolvi una notte da quattro parole con due domande al massimo" },
       { id: "candele", name: "Tre candele accese", desc: "arriva all’alba del settimo giorno senza perdere nemmeno una candela" },

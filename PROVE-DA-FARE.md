@@ -1913,6 +1913,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Fa un po' di paura senza esagerare? E il finale si capisce?
 - [ ] Sette notti sono la lunghezza giusta?
 
+## Gioco nuovo: Dentro il Formaggio
+
+- [ ] Si capisce da soli perché il formaggio crolla, e come scavare per non farlo cadere?
+- [ ] Sul telefono, trascinando il dito, il topo va dove vuoi senza coprirlo con la mano?
+- [ ] Il gatto a Normale mette fretta al punto giusto, o arriva troppo presto?
+- [ ] Riesci a far cadere apposta il soffitto in testa al gatto?
+- [ ] Nell'Affumicato, al buio, si vede abbastanza?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.
