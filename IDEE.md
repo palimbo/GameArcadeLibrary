@@ -43,7 +43,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **La Spiaggia dopo la Mareggiata**: cammini sulla riva al mattino e raccogli vetrini levigati, conchiglie e legni. A casa li metti in fila sulla mensola, e qualcuno ha una storia da raccontare.
 
 ### 🃏 Carte
-- **Il Solitario del Ragno**: dieci colonne e due mazzi, con uno, due o quattro semi a seconda della difficoltà. Alla fine il gioco ti mostra il punto in cui si poteva ancora vincere.
 - **Cirulla**: la scopa alla ligure, con le prese che fanno quindici e le bussate dichiarate a inizio mano. Si gioca in un carruggio, davanti a una focaccia. Le regole cambiano un poco da un tavolo all'altro: se ne sceglie una versione e il gioco lo dice.
 - **Il Mercante in Fiera**: le carte coperte si comprano all'asta e si rivendono al tavolo dei parenti. Conta poco la fortuna e molto capire quando la zia sta bluffando sul prezzo.
 
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Gioco del Faraone* (Giochi da tavolo: il senet, la corsa di pedine dell'antico Egitto con i bastoncini al posto dei dadi; le regole sono una ricostruzione moderna semplificata, con tre avversari, l'ultima è una gatta, oppure in due)
 - *La Zuffa dei Granchi* (Picchiaduro: due granchi su uno scoglio che si stringe a ogni onda; spinta, presa e parata si battono a vicenda; cinque rivali da soli, oppure in due sullo stesso schermo)
 - *Il Mulino sul Torrente* (Idle e gestione: una ruota sola per macina, sega e maglio; si regola la paratoia secondo il tempo che fa e si divide la forza con tre leve; il paese cresce con la fama e il mulino lavora anche a gioco chiuso)
+- *Il Solitario del Ragno* (Carte: due mazzi, dieci colonne, otto scale con uno, due o quattro semi; 840 smazzate tutte risolvibili, un ragno che dà consigli e che alla fine dice fino a che mossa si poteva ancora vincere)

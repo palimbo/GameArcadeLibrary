@@ -1897,6 +1897,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] Dopo una notte a gioco chiuso, quello che il mulino ha fatto da solo sembra giusto?
 - [ ] L'oro a 450.000 a Difficile è lontano al punto giusto?
 
+## Gioco nuovo: Il Solitario del Ragno
+
+- [ ] Sul telefono in verticale le carte si leggono e si toccano bene, anche nelle colonne lunghe?
+- [ ] Toccando una carta, va dove ti aspettavi? E trascinarla è comodo?
+- [ ] I consigli di Ottavia aiutano senza giocare al posto tuo?
+- [ ] «Si poteva ancora vincere?» è chiaro, e riprendere da lì diverte?
+- [ ] Quattro semi a Difficile: è dura al punto giusto?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "soliragno-best-": [   // il-solitario-del-ragno
+      { id: "filo", name: "Tutto d’un filo", desc: "completa una scala prima di chiedere carte nuove" },
+      { id: "vuote", name: "Tre colonne vuote", desc: "tieni tre colonne vuote nello stesso momento, prima della settima scala" },
+      { id: "pulita", name: "Senza ripensamenti", desc: "finisci la ragnatela senza annullare mosse e senza chiedere consigli" },
+    ],
     "mulino-best-": [   // il-mulino-sul-torrente
       { id: "piena", name: "La piena in tasca", desc: "supera un temporale senza che la gora trabocchi, e finiscilo con la gora piena almeno al 90%" },
       { id: "verde", name: "Tutte al loro passo", desc: "tieni le tre macchine nel verde insieme per venti secondi" },
