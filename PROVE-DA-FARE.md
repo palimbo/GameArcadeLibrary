@@ -1945,6 +1945,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] La tempesta fa venire voglia di piantare alberi, o sembra solo che porti via il lavoro?
 - [ ] I suoni del prato che cresce piacciono, o dopo un po' stancano?
 
+## Gioco nuovo: Il Mercante in Fiera
+
+- [ ] Nella prima serata si capisce che il gesto conta, o sembra solo un abbellimento?
+- [ ] A Normale, dopo quante serate si riconosce il gesto giusto di un parente?
+- [ ] «LA PRENDO IO» si capisce subito, o non è chiaro che si sta rilanciando sull'affare di un altro?
+- [ ] Sul telefono le carte piccole dei parenti si toccano bene e si riconoscono?
+- [ ] Cinque serate sono la misura giusta, o se ne vorrebbero di meno?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

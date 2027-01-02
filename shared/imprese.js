@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "fiera-best-": [   // il-mercante-in-fiera
+      { id: "volpe", name: "Più volpe della zia", desc: "strappa una carta vincente a un parente che l’aveva sbirciata" },
+      { id: "fumo", name: "Fumo negli occhi", desc: "vendi per almeno 30 lire una carta che non vince niente" },
+      { id: "tris", name: "Piatto ricco", desc: "finisci una serata con tutte e tre le carte vincenti in mano" },
+    ],
     "semi-best-": [   // semi-al-vento
       { id: "muro", name: "Il muro d’alberi", desc: "ferma una tempesta di sabbia con gli alberi del tuo prato" },
       { id: "sorgente", name: "Acqua nuova", desc: "fai nascere una sorgente da un prato lungo e cresciuto" },

@@ -9,6 +9,7 @@
   "use strict";
   // record key prefix → [bronzo, argento, oro] (and t for times)
   const DATA = {
+    "fiera-best-": [200, 350, 550],   // il-mercante-in-fiera (da 18.000 partite simulate: chi non legge i gesti arriva a circa 130 punti a Facile e 190 a Normale; chi li legge a circa 380 a Facile, 330 a Normale e 490 a Difficile)
     "semi-best-": [700, 2500, 4500],   // semi-al-vento (da 1.050 partite simulate: chi vola distratto arriva a circa 900 punti a Facile, chi se la cava a circa 3.400 a Normale, chi è bravo a circa 5.700 a Difficile)
     "telegramma-best-": [600, 1500, 2100],   // il-telegramma (da 12.000 partite simulate: chi sbaglia spesso arriva a circa 800 punti a Facile, chi sta attento a circa 1.600 a Normale e 2.000 a Difficile; il massimo è 2.400)
     "vigna-best-": [600, 1400, 1900],   // il-vignaiolo (da 3.600 partite simulate: chi fa a caso ottiene circa 430 punti a Facile, chi sta attento al cielo circa 1.350 a Normale e circa 1.400 a Difficile; a 1.900 a Difficile arriva una partita attenta su quattro o cinque)

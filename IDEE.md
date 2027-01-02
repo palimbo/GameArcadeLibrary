@@ -43,7 +43,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 
 ### 🃏 Carte
 - **Cirulla**: la scopa alla ligure, con le prese che fanno quindici e le bussate dichiarate a inizio mano. Si gioca in un carruggio, davanti a una focaccia. Le regole cambiano un poco da un tavolo all'altro: se ne sceglie una versione e il gioco lo dice.
-- **Il Mercante in Fiera**: le carte coperte si comprano all'asta e si rivendono al tavolo dei parenti. Conta poco la fortuna e molto capire quando la zia sta bluffando sul prezzo.
 
 ### 🎲 Giochi da tavolo
 - **La Volpe e le Oche**: tredici oche contro una volpe sola, sulla stessa tavola a croce. Le due parti hanno regole diverse, e si gioca una volta per parte.
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Il Vignaiolo* (Simulazione: cinque annate su tre filari; si pota, si difende la vigna con poche giornate di lavoro, si sceglie il giorno della vendemmia e si decide quali bottiglie far invecchiare)
 - *Il Telegramma* (Parole: ogni parola costa una lira; si accorciano i messaggi di quaranta clienti, e se si toglie la parola sbagliata la risposta racconta che cosa hanno capito)
 - *Semi al Vento* (Sparatutto: un dirigibile spara semi e nuvole su un deserto ad anello; il prato cresce, fa alberi e sorgenti, e al tramonto gli alberi frenano la tempesta di sabbia)
+- *Il Mercante in Fiera* (Carte: aste, scambi e trattative coi parenti; qualcuno ha sbirciato le carte, e un gesto che si ripete lo tradisce)
