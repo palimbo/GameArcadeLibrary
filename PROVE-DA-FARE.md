@@ -1857,6 +1857,14 @@ Provati con partite automatiche su un iPhone simulato, in verticale e in orizzon
 - [ ] A Difficile le strade lunghe divertono o bloccano? L'aiuto si usa troppo?
 - [ ] Le lettere sull'arco finito si leggono bene sul telefono?
 
+## Gioco nuovo: Il Tandem
+
+- [ ] In due sullo stesso telefono le mani ci stanno, o ci si pestano le dita?
+- [ ] Si capisce quando tocca a te pedalare? La lancetta va troppo veloce in discesa?
+- [ ] Da soli col tocco: si riesce a sterzare con un pollice e pedalare con l'altro?
+- [ ] Ines frena al momento giusto o rallenta troppo?
+- [ ] Le oche si vedono in tempo per frenare?
+
 ## Ancora da decidere
 
 - **Cose da vendere** nell'Isola dei Gatti: solo oggetti estetici (arredi speciali, cappellini, colori della barca, temi dell'isola), senza pubblicità e senza vantaggi a pagamento.

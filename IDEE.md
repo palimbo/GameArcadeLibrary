@@ -33,7 +33,6 @@ Per la scheda Telefonino ci sono cinque idee nuove, con schede di progetto e mod
 - **Il Vignaiolo**: potatura, grandine, vendemmia e cantina. Decidi quando raccogliere guardando il cielo e assaggiando l'uva, e ogni annata lascia una bottiglia diversa.
 
 ### 👫 Sfide a due (sullo stesso telefono)
-- **Il Tandem**: uno sterza, l'altro frena e si pedala insieme, a tempo, giù per le colline.
 - **A Occhi Chiusi**: uno vede un disegno e lo descrive a voce, l'altro lo rifà senza vederlo. Poi si confrontano i due fogli, e di solito si ride.
 - **Quattro Mani**: un pianoforte solo, uno alla melodia e uno agli accordi, ai due lati del telefono. Il pezzo viene bene se ci si aspetta.
 
@@ -330,3 +329,4 @@ Non sono giochi: sono lavori sulla pagina che li raccoglie. In ordine di utilit�
 - *Briscola Chiamata* (Carte e Giochi da tavolo: in cinque al bar della spiaggia, asta, carta chiamata e socio segreto; gli altri ragionano solo su quello che si è visto, e si può puntare il dito su chi sembra il socio)
 - *Il Domino delle Contrade* (Giochi da tavolo e Strategia: una valle di cinque per cinque intorno al campanile, 48 tessere da dividere con due contrade rivali e due usanze diverse a ogni partita; chi prende la tessera ricca poi sceglie per ultimo)
 - *Un Mattone alla Volta* (Parole e Rompicapo: da una parola all'altra cambiando una lettera, con le parole che diventano le pietre di un acquedotto; 109 strade, e con una parola rara si batte il progetto della capomastra)
+- *Il Tandem* (Sfide a due e Corse: uno sterza, l'altro frena, e si pedala una volta per uno a tempo; dodici uova nella cassetta da consegnare in tre tappe, con buche, fieno, galline e oche. Da soli, dietro pedala Ines)

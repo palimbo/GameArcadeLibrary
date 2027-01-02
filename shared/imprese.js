@@ -9,6 +9,11 @@
   "use strict";
   // record key prefix of the game (as in trofei.js) → its feats
   const LIST = {
+    "tandem-best-": [   // il-tandem
+      { id: "intere", name: "Nemmeno una crepa", desc: "consegna tutte e dodici le uova di una tappa intere" },
+      { id: "intesa", name: "Due paia di gambe", desc: "fate quaranta spinte giuste di fila" },
+      { id: "mazzo", name: "Il mazzo completo", desc: "raccogli tutti i fiori di una tappa" },
+    ],
     "volta-best-": [   // un-mattone-alla-volta
       { id: "progetto", name: "Come da progetto", desc: "finisci tutti e sei gli archi senza una pietra più del progetto" },
       { id: "scorciatoia", name: "La scorciatoia", desc: "chiudi un arco con meno pietre del progetto" },
